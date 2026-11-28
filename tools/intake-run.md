@@ -1,10 +1,9 @@
 # Unattended intake run
 
 You were started by `tools/intake-watch.js` because a new or unfinished PDF is waiting in the owner's source folder. You
-run without a person watching. **Process one document, leave the content ready in your worktree, write a result file, and end.** This is long
-work, often an hour or more for a full paper: go through every question; do not end your turn early, and never end
-it without writing `INTAKE_RESULT`. If you cannot finish, write `{"status": "stopped", "reason": ...}`. An empty
-worksheet that fails `check` is your starting point, not a reason to stop. **This file is the whole brief**: it
+run without a person watching. **Do the one task the watcher started you for, save it, and end.** Everything that needs
+no judgement (registering the PDF, checking, building, publishing) the watcher does itself, without a model. An
+empty worksheet that fails `check` is your starting point, not a reason to stop. **This file is the whole brief**: it
 carries the rules of `AGENTS.md`, `docs/SOURCE_INTAKE.md` and `docs/CONTENT_GUIDE.md` that intake needs, so do not read
 those files (or `SPEC.md`), even where `CLAUDE.md` or `AGENTS.md` says to read them first. The tools below print what
 each step needs.
@@ -62,19 +61,22 @@ Do not re-run a command to see output you already have, and do not open page ima
 
 ## The steps
 
-1. **The watcher has already chosen the document; do not scan the folder.** `INTAKE_PICK` is its absolute path,
-   `INTAKE_PICK_KIND` its kind (`questions` or `learning`) and `INTAKE_PICK_ID` its workspace id. If
-   `$INTAKE_DIR/$INTAKE_PICK_ID/source.json` exists (the watcher registers a new document before you start), continue
-   that workspace. Otherwise register it with
-   `node tools/intake.js add "$INTAKE_PICK" --kind "$INTAKE_PICK_KIND"`. Only if `INTAKE_PICK` is empty, fall back to
-   `node tools/intake.js scan "$INTAKE_FOLDER" --add`, and if that reports nothing to process, write
-   `{"status": "nothing"}` and end.
+1. **The watcher has already chosen the document and your task; do not scan the folder.** `INTAKE_PICK` is the PDF's
+   absolute path, `INTAKE_PICK_KIND` its kind (`questions` or `learning`), `INTAKE_PICK_ID` its workspace id, and
+   `INTAKE_TASK` what this run is for. The watcher has registered the document already. For a skim, `INTAKE_PACK`
+   lists the workspace ids this run covers (several small documents can share one run): do them in that order.
 2. The workspace is `$INTAKE_DIR/<id>/`, **outside your worktree**. Always use that absolute path, never
-   `.cache/intake/` relative to your working directory. Run `node tools/intake.js next <id>`: it says where this batch
-   starts and which page images to open (for a question document, the images, not the `.txt` files). On a new
-   worksheet it also prints the batch file's fields. **This brief and `next` are all you need, on every batch.** For
-   learning material, go to step 3L.
-3. **Fill the worksheet in batches, solving and explaining as you go.** It lives in the workspace and survives between
+   `.cache/intake/` relative to your working directory. Run `node tools/intake.js next <id>`: it says what this batch
+   needs (and on a new worksheet the batch file's fields). **This brief and `next` are all you need.**
+3. **The worksheet is the record.** Save each batch with `put`; the watcher sees the worksheet change and starts the
+   next batch, builds the bank, finishes a learning source and publishes, all by itself, with no model. You need not
+   write `INTAKE_RESULT` after a batch. Write it only to stop (see Stop conditions) or, for a lesson edit, at the end.
+   When `next` says "Nothing here needs you", end your run.
+
+<!-- only: transcribe explain fix repeats any -->
+## Question documents
+
+**Transcribe** (task `transcribe`). **Fill the worksheet in batches in batches, solving and explaining as you go.** It lives in the workspace and survives between
    runs, so a long document takes several runs. In this run, add **at most 25 questions**, continuing where `next`
    says. Give `covers` (the first and last question numbers printed in the document) in your first batch file. For
    each question, while you have it in front of you:
@@ -98,89 +100,95 @@ Do not re-run a command to see output you already have, and do not open page ima
      `node tools/intake.js put <id> batch.json --verify batch_verify.py`. An item replaces only the fields it gives
      (`null` removes one), and a `q<n>()` replaces its namesake, so the same two files can be rewritten and put again.
      `put` warns at once about a topic id that does not exist, with the near ones. Delete the two files before you end.
-   - a question that repeats an earlier one in this document is `repeat` with a note naming it; `gaps` (step 4) finds
-     repeats of questions already in the app.
+   - a question that repeats an earlier one in this document is `repeat` with a note naming it; the watcher finds
+     repeats of questions already in the app and asks about the few that need judging.
+
 
    Then run `node tools/intake.js explain <id>`. It runs every `q<n>()` against the worksheet: fix each disagreement it
    reports (re-solve; correct the answer, with a `keyNote` where it now differs from the key, or leave the question out
-   with a note). Then:
-   - if questions remain, write `{"status": "progress", "done": <questions now in the worksheet>, "total": <questions in
-     the document>}` to `INTAKE_RESULT`, commit nothing, and end. The watcher starts the next batch at once;
-   - if the worksheet now covers every question, continue with step 4 in this same run.
+   with a note), save with `put`, and end.
 
-   **3L. Learning material** (a textbook, notes, a cheat sheet) is read for what the lessons lack; its prose is never
-   copied or closely paraphrased. Most of it is already taught: of the first 60 concepts recorded (28 Nov 2026), 46
-   were covered, 13 outside the syllabus and one partial. So **skim first, read in full only where it may add
-   something**:
-   - `node tools/intake.js skim <id>` prints each page's digest (headings, definition and theorem lines, each
-     paragraph's first line, then "also:" the technical words those lines leave out) from the first page not yet
-     accounted for, as many pages as fit one run. Contents, index and references pages and copies of a page already
-     read are accounted for by rule. **Open every page marked "no text layer" or "thin digest"** before you list it in
-     `read`: nothing else has looked at it.
-   - Group the pages into concepts (a section is usually one or two). Compare each with the lessons using
-     `map <word or topic id>` (the lessons' scene titles); `outline <lesson> <scene id>` prints one scene when a title
-     does not settle it.
-   - A concept the lessons plainly teach is `covered`; one off the Paper 2 syllabus is `outside`. **Only where the
-     source may add something the lessons lack** (a method, result, worked example or trap), open those pages in full
-     with `pages <id> <n>` and decide `partial` or `missing` with a note naming what is lacking and the page.
-   - Save with `put` a batch `{"read": [<every page skimmed or read>], "items": [{"concept": <name>, "pages": [..],
-     "status": "covered" | "partial" | "missing" | "outside", "topic": <id>, "lesson": <lesson id, for covered and
-     partial>, "note": <what the lesson lacks, with the page; or why it is outside the syllabus>}]}`. Save after each
-     skim, then skim again if the run has room.
-   If pages remain, write `{"status": "progress", "done": <pages accounted for>, "total": <pages>}` and end. When every
-   page is accounted for, run `check`; if nothing is `partial` or `missing`, run `node tools/intake.js finish <id>`:
-   it registers the source as assessed and writes your result (no lesson change, no verification script, no
-   `check.sh` or build: the watcher re-checks and publishes such sources together in one PR), and you are done.
-   Otherwise continue with step 4.
-4. `node tools/intake.js check <id>` until it passes. Then `node tools/intake.js gaps <id>`, **before** you add any new
-   bank file (otherwise new items match themselves). Read the report: a likely repeat becomes a `repeat` in the worksheet.
-5. **Finish what is missing** (only worksheets started before solutions were written during transcription). If
-   `node tools/intake.js next <id>` lists a next batch, do **at most 30** of those questions as in step 3 (the
-   `explanation`, `whys` or `check`, and the `q<n>()`, saved with `put`), run `explain` and fix what it reports. If questions are
-   still listed, write `{"status": "progress", "stage": "explain", "done": <explained>, "total": <kept>}` to
-   `INTAKE_RESULT`, commit nothing, and end; otherwise continue with step 6 in this same run.
-6. Build the content:
-   - **Questions:** `node tools/intake.js build <id> --name <snake_case_name>` (for example `jam_probability_assignment`;
-     `--title` overrides the source's title). It writes `<name>_bank.py` and `verify_<name>.py` from the worksheet and
-     `verify_work.py`, runs both (the bank lands in `seed/`), registers the source in `tools/intake-sources/<id>.json`, and
-     prints the `files` and `verify` for your result and the path of a PR description, `pr-body.md`. Do not write or
-     edit these scripts by hand; if build fails, fix the worksheet or `verify_work.py` and run it again.
-   - **Learning material:** each `partial` or `missing` concept becomes an edit to that lesson's
-     `seed/lesson_<stem>.json` (`outline` names the file): a new scene, a worked example, a trap or a revision line, in
-     fresh prose. Keep every existing id (lesson, scene, question); add new ones after the last. Copy the shape of a new
-     scene from an existing scene of the same kind in that lesson (`outline <id> <scene id>`). Every new number comes
-     from a verification script, `verify_<name>.py`, that computes it. Bump `version`, and add the source and pages to
-     `provenance`. Check each changed lesson with `python -I tools/audit-lesson.py seed/lesson_<stem>.json` and
-     `node vcheck.js seed/lesson_<stem>.json`. If every concept is `covered` or `outside`, change no lesson. Add the source
-     as `tools/intake-sources/<id>.json`: title, kind, outputs, sha256 and file name (`source.json` gives the sha256).
-7. Run `bash check.sh` and `npm run build` (and, for learning material, your verification script). All must pass.
+**Explain** (task `explain`, only worksheets begun before solutions were written during transcription): `next` lists
+up to 30 kept questions; give each its `explanation` (and `whys` or `check`) and a `q<n>()` as above, save with `put`,
+run `explain`, fix what it reports, and end.
+
+**Fix** (task `fix`): `next` lists what `check` or `explain` found wrong. Correct each with `put` (re-solve where
+an answer disagrees), run `explain` again, and end.
+
+**Repeats** (task `repeats`): `next` prints each kept question beside the most similar one already in the app. For
+each pair decide: the same question (same numbers, or only reworded) is `{"n": <n>, "decision": "repeat", "note":
+"repeats <id>"}`; a different one is `{"n": <n>, "distinctFrom": "<id>"}`. Save them in one `put` and end.
+<!-- end -->
+
+<!-- only: skim fix edit-lessons any -->
+## Learning material
+
+**Skim** (task `skim`). Learning material (a textbook, notes, a cheat sheet) is read for what the lessons lack; its prose is never
+copied or closely paraphrased. Most of it is already taught: of the first 60 concepts recorded (28 Nov 2026), 46
+were covered, 13 outside the syllabus and one partial. So **skim first, read in full only where it may add
+something**:
+- `node tools/intake.js skim <id>` prints each page's digest (headings, definition and theorem lines, each
+  paragraph's first line, then "also:" the technical words those lines leave out) from the first page not yet
+  accounted for, as many pages as fit one run. Contents, index and references pages and copies of a page already
+  read are accounted for by rule. **Open every page marked "no text layer" or "thin digest"** before you list it in
+  `read`: nothing else has looked at it.
+- Group the pages into concepts (a section is usually one or two). Compare each with the lessons using
+  `map <word or topic id>` (the lessons' scene titles); `outline <lesson> <scene id>` prints one scene when a title
+  does not settle it.
+- A concept the lessons plainly teach is `covered`; one off the Paper 2 syllabus is `outside`. **Only where the
+  source may add something the lessons lack** (a method, result, worked example or trap), open those pages in full
+  with `pages <id> <n>` and decide `partial` or `missing` with a note naming what is lacking and the page.
+- Save with `put` a batch `{"read": [<every page skimmed or read>], "items": [{"concept": <name>, "pages": [..],
+  "status": "covered" | "partial" | "missing" | "outside", "topic": <id>, "lesson": <lesson id, for covered and
+  partial>, "note": <what the lesson lacks, with the page; or why it is outside the syllabus>}]}`. Save after each
+  skim, then skim again if the run has room.
+If the pages of every document in `INTAKE_PACK` are saved, end: the watcher checks the worksheets and, for a source
+with nothing `partial` or `missing`, registers it as assessed and publishes it with others in one PR.
+<!-- end -->
+
+<!-- only: edit-lessons any -->
+## Lesson edits (task `edit-lessons`)
+
+The worksheet passes `check` and has `partial` or `missing` concepts. Run `node tools/intake.js gaps <id>` for the
+list, then:
+
+4. Each `partial` or `missing` concept becomes an edit to that lesson's
+   `seed/lesson_<stem>.json` (`outline` names the file): a new scene, a worked example, a trap or a revision line, in
+   fresh prose. Keep every existing id (lesson, scene, question); add new ones after the last. Copy the shape of a new
+   scene from an existing scene of the same kind in that lesson (`outline <id> <scene id>`). Every new number comes
+   from a verification script, `verify_<name>.py`, that computes it. Bump `version`, and add the source and pages to
+   `provenance`. Check each changed lesson with `python -I tools/audit-lesson.py seed/lesson_<stem>.json` and
+   `node vcheck.js seed/lesson_<stem>.json`. If every concept is `covered` or `outside`, change no lesson. Add the source
+   as `tools/intake-sources/<id>.json`: title, kind, outputs, sha256 and file name (`source.json` gives the sha256).
+5. Run `bash check.sh` and `npm run build` (and, for learning material, your verification script). All must pass.
    Git Bash is on your PATH; do not search for it.
-8. **Do not run `git add` or `git commit`.** The sandbox cannot write git's metadata (a worktree's index lives in the
+6. **Do not run `git add` or `git commit`.** The sandbox cannot write git's metadata (a worktree's index lives in the
    main repository's `.git`), so the watcher commits for you. List every file the content needs, new or changed, as
-   paths relative to your worktree, in the result's `files` (for questions, exactly what `build` printed). Never list
+   paths relative to your worktree, in the result's `files` . Never list
    anything under `.cache/`, a PDF, page text or an image. Scratch files you do not list are deleted before the
    re-checks; a changed tracked file you do not list rejects the run.
-9. Write `INTAKE_RESULT` (JSON):
+7. Write `INTAKE_RESULT` (JSON):
 
    ```json
    { "status": "ready",
      "title": "<PR title, under 100 characters>",
-     "bodyFile": "<questions: the pr-body.md path build printed; the watcher reads it as UTF-8>",
-     "body": "<anything to add: what you repaired; for learning material, the whole PR description>",
+     "body": "<the whole PR description: each concept, what the lesson lacked and what was added>",
      "verify": "python verify_<name>.py",
-     "files": ["<build script>.py", "verify_<name>.py", "seed/<bank>.json", "tools/intake-sources/<id>.json"],
+     "files": ["seed/lesson_<stem>.json", "verify_<name>.py", "tools/intake-sources/<id>.json"],
      "source": "<source file name>" }
    ```
 
-   Do not copy `pr-body.md` into `body`: reading it through PowerShell garbles its symbols. `verify` must be exactly
+   `verify` must be exactly
    `python <script>.py`; the watcher re-runs it and rejects anything else. Write the file with your
    file-editing tool (UTF-8), never a PowerShell redirect or a command line that carries the text.
+
+<!-- end -->
 
 ## Stop conditions
 
 Write `{"status": "stopped", "reason": "<what and why>"}`, commit nothing, and end when:
 
-- the file is unreadable, or `scan` says it needs a look;
+- the file is unreadable;
 - you cannot produce defensible answers for most of the document. A single question you cannot settle, or one off the
   syllabus, is `left-out` with its reason, not a stop;
 - the work would require editing `.github/workflows`, `contracts/`, `src/`, `seed/catalog.json` or an existing

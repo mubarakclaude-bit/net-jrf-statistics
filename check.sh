@@ -33,3 +33,5 @@ out=$(node tests/intake-watch.test.js) || { echo "$out"; exit 1; }   # the folde
 echo "$out" | tail -1
 out=$(node tests/intake-publish.test.js) || { echo "$out"; exit 1; }   # re-checking and publishing a run's work (fake git and gh)
 echo "$out" | tail -1
+out=$(node tests/intake-flow.test.js) || { echo "$out"; exit 1; }   # who acts next, packing, parking, the brief per task, CI reconcile (fake git and gh)
+echo "$out" | tail -1

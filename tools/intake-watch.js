@@ -4,6 +4,10 @@
  *   node tools/intake-watch.js [--folder "<dir>"] [--agent codex|claude|none] [--model <name>] [--command "<cmd>"]
  *                              [--interval 300] [--settle 30] [--max-runs-per-day 6] [--once] [--merge | --no-merge]
  *
+ * The whole flow, node by node, with who does each step (code or the model): docs/INTAKE_ARCHITECTURE.md. In short,
+ * after every step code reads the worksheet and decides who acts next (tools/intake-flow.js); the model is started only
+ * for a task that needs judgement. --status prints the queue that way.
+ *
  * What it does, on a folder change or every --interval seconds:
  *   1. waits until every PDF in the folder has stopped changing (its mtime is at least --settle seconds old and its size
  *      holds steady), so a half-copied download is never read;
@@ -40,6 +44,7 @@
  * --once checks one time and exits (for Windows Task Scheduler or any other scheduler). Without it, it keeps watching.
  * Everything it writes stays in .cache/intake/: watch.log, run.lock, runs/<time>.log. Standard library only. */
 const fs = require("fs"), path = require("path"), { spawn, spawnSync } = require("child_process");
+const F = require("./intake-flow.js");
 
 const ROOT = process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(__dirname, "..");
 const DIR = process.env.INTAKE_DIR ? path.resolve(process.env.INTAKE_DIR) : path.join(ROOT, ".cache", "intake");
@@ -178,7 +183,7 @@ function bundleState() {
     return { count: fsx.length, oldest: Math.min(...fsx.map(f => fs.statSync(path.join(BUNDLE(), f)).mtimeMs)) };
   } catch (e) { return { count: 0, oldest: Infinity }; }
 }
-function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused, bundle, bundleSize, now }) {
+function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused, bundle, bundleSize, now, action }) {
   if (unsettled.length) return { start: false, why: "waiting for " + unsettled.join(", ") + " to finish copying" };
   if (locked) return { start: false, why: "a run is already active" };
   const b = bundle || { count: 0 };
@@ -187,11 +192,15 @@ function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused, bu
   // publishing the bundle uses no AI, so only a pause for failures holds it
   if (flush && (!paused || paused.reason !== "failures") && today < max) return { start: true, bundle: true, why: "publishing the " + b.count + " assessed source(s) waiting in the bundle as one PR" };
   if (!todo.length) return { start: false, why: "nothing to process; " + b.count + " assessed source(s) wait in the bundle" };
+  // a step that needs no model runs whatever the run cap or the engine's limit say; a build also publishes a PR
+  if (action && action.kind === "code" && !(action.task === "build" && today >= max)) return { start: true, code: true, action, why: action.task + " " + action.pick.name + " (code, no model); " + todo.length + " file(s) in the queue" };
   if (paused) return { start: false, why: "paused: " + (paused.reason === "failures" ? paused.streak + " runs failed in a row" : (paused.engine || "the engine") + "'s usage limit") +
     " until " + new Date(paused.until).toISOString().slice(0, 16).replace("T", " ") + " UTC; " + todo.length + " file(s) wait" };
   if (today >= max) return { start: false, why: "daily limit of " + max + " published PRs reached; " + todo.length + " file(s) wait for tomorrow" };
   if (maxRuns && runs >= maxRuns) return { start: false, why: "daily cap of " + maxRuns + " agent runs reached; " + todo.length + " file(s) wait for tomorrow" };
-  return { start: true, why: todo.length + " file(s) to process, first " + todo[0].name + " (" + todo[0].kind + ")" };
+  if (action === null) return { start: false, why: "nothing in the queue needs the model" };
+  const first = action ? action.pick : todo[0];
+  return { start: true, action, why: todo.length + " file(s) to process, first " + first.name + " (" + first.kind + (action && action.task !== "any" ? ", task " + action.task : "") + (action && action.picks && action.picks.length > 1 ? ", with " + (action.picks.length - 1) + " more document(s) in the same run" : "") + ")" };
 }
 
 /* An npm-installed CLI is a .cmd shim on Windows, which spawn() cannot start without a shell, and a shell mangles a long
@@ -258,9 +267,12 @@ function tick(opts, planner) {
   const ls = lockState(now);
   if (ls.stale) { log("removing a stale lock from pid " + ls.stale.pid); try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ } }
   let todo = [];
-  if (!unsettled.length && !ls.locked) todo = planner(opts.folder).todo;
-  const d = decide({ todo, unsettled, locked: ls.locked, today: publishedToday(now), max: opts.max, runs: agentRunsToday(now), maxRuns: opts.maxRuns, paused: pausedState(now),
-    bundle: opts.bundle === false ? null : bundleState(), bundleSize: opts.bundleSize, now });
+  if (!unsettled.length && !ls.locked) todo = F.unparked(DIR, planner(opts.folder).todo);
+  const today = publishedToday(now), runs = agentRunsToday(now), paused = pausedState(now);
+  // who acts next, over the whole queue; without opts.actors (a test's stub planner) the first document goes to the model
+  const action = opts.actors && todo.length ? F.nextAction(opts.actors(todo), !paused && today < opts.max && !(opts.maxRuns && runs >= opts.maxRuns)) : undefined;
+  const d = decide({ todo, unsettled, locked: ls.locked, today, max: opts.max, runs, maxRuns: opts.maxRuns, paused,
+    bundle: opts.bundle === false ? null : bundleState(), bundleSize: opts.bundleSize, now, action });
   return Object.assign({ todo }, d);
 }
 
@@ -333,7 +345,7 @@ function moveToDone(folder, file, sub) {
   return target;
 }
 
-function start(opts, onExit, pick) {
+function start(opts, onExit, pick, action) {
   if (pick && !pick.file && pick.name) pick = Object.assign({}, pick, { file: path.join(opts.folder, pick.name) });
   const pf = (opts.preflight || codexPreflight)(opts);
   if (!pf.ok) {
@@ -345,7 +357,8 @@ function start(opts, onExit, pick) {
     onExit && onExit(null);
     return null;
   }
-  const brief = fs.readFileSync(BRIEF, "utf8");
+  const brief = F.briefFor(fs.readFileSync(BRIEF, "utf8"), action && action.task);      // only the steps this task needs
+  const ids = (action && action.picks || [pick]).map(F.idOf).filter(Boolean), prints = ids.map(id => F.fingerprint(DIR, id));
   if (!engineCommand(opts.agent, brief, opts.command, opts.folder)) { log("would start a run now, but no engine is set (--agent claude|codex or --command)"); onExit && onExit(null); return null; }
   const P = opts.publisher || require("./intake-publish.js");
   let prep;
@@ -376,7 +389,9 @@ function start(opts, onExit, pick) {
     // Python writes UTF-8 by default, so ∩, ∪ and ᶜ survive a worksheet saved from a script.
     PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8",
     // The document the watcher chose, so the agent does not rescan the whole folder.
-    INTAKE_PICK: pick ? pick.file : "", INTAKE_PICK_KIND: pick ? pick.kind || "" : "", INTAKE_PICK_ID: pick && pick.sha256 ? pick.sha256.slice(0, 12) : "" });
+    INTAKE_PICK: pick ? pick.file : "", INTAKE_PICK_KIND: pick ? pick.kind || "" : "", INTAKE_PICK_ID: pick && pick.sha256 ? pick.sha256.slice(0, 12) : "",
+    // The task the watcher started this run for, and every workspace it covers (several small documents share a skim run).
+    INTAKE_TASK: action && action.task || "", INTAKE_PACK: ids.join(" ") });
   /* Git Bash on the agent's PATH: Codex's shell had none, so `bash check.sh` and `npm run build` (which calls bash)
      failed and a run spent minutes looking for it (28 Nov 2026). Same key spelling as the parent ("Path" on Windows). */
   const bash = P.bashPath ? P.bashPath() : "bash";
@@ -396,50 +411,115 @@ function start(opts, onExit, pick) {
     let usage = null; try { usage = runUsage(fs.readFileSync(path.join(DIR, "runs", stamp + ".log"), "utf8").slice(-200000)); } catch (e) { /* no log */ }
     log("agent finished with exit code " + code + (usage ? " (" + usage + ")" : "") + "; publishing");
     let res;
+    const moved = ids.map((id, k) => F.fingerprint(DIR, id) !== prints[k]), advanced = moved.some(Boolean);
     const limited = !fs.existsSync(resultFile) && (() => { try { return usageLimit(fs.readFileSync(path.join(DIR, "runs", stamp + ".log"), "utf8").slice(-20000), Date.now()); } catch (e) { return null; } })();
     if (limited) {
       const engine = opts.command ? "the engine" : opts.agent;
       try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: limited.until, engine, message: limited.message, since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
       res = { outcome: "usage-limit", until: limited.until, login: limited.login, note: engine + (limited.login ? " is signed out (" : " reports its usage limit (") + limited.message + "); no runs until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
     } else {
+      // The worksheet is the record of a batch, so a run that saved one needs no result file: 15 runs had been rejected
+      // for "no readable result file" by 28 Nov 2026.
+      if (!fs.existsSync(resultFile) && advanced) {
+        let a = null; try { a = require("./intake.js").actor(ids[0], require("./intake.js").loadSeed()); } catch (e) { /* counts unknown */ }
+        fs.writeFileSync(resultFile, JSON.stringify({ status: "progress", done: a ? Math.min(a.done, a.total) : 0, total: a ? Math.max(a.total, 1) : 1 }));
+      }
       try { res = failedToStart ? { outcome: "rejected", note: "the engine did not start" } : P.publish(prep, resultFile, mergeOn(opts), opts.sh, publishOpts(opts, { engine: opts.command || opts.agent })); }
       catch (e) { res = { outcome: "rejected", note: "publishing failed: " + e.message }; }
     }
-    const pushed = ["left-open", "merged", "ci-failed", "pr-failed"].includes(res.outcome);
-    // Moved once the branch is on GitHub, even if the PR or CI then failed: the work is there to finish by hand, and
-    // leaving the file would make the next check start the same document again. A bundled source is done too.
-    if (pick && pick.file && opts.done !== null && (pushed || res.outcome === "bundled")) {
-      try { const to = moveToDone(opts.folder, pick.file, opts.done || "Done"); log("moved " + path.basename(pick.file) + " to " + to); res.movedTo = to; }
-      catch (e) { log("could not move " + path.basename(pick.file) + " to the Done folder: " + e.message); }
-    }
-    const quiet = ["nothing", "stopped", "progress", "usage-limit", "bundled"].includes(res.outcome);
-    // A run that ended without publishing but left changes keeps its worktree, so the work is not thrown away.
-    let keepTree = false;
-    if (!pushed && !["progress", "nothing", "bundled"].includes(res.outcome) && P.hasChanges) { try { keepTree = P.hasChanges(prep, opts.sh); } catch (e) { /* remove it */ } }
-    try { P.cleanup(ROOT, prep, (!pushed && !quiet) || keepTree, opts.sh, keepTree); } catch (e) { log("cleanup: " + e.message); }
-    if (keepTree) { log("kept " + prep.wt + " (branch " + prep.branch + "): it holds this run's unpublished changes"); res.kept = prep.wt; }
-    if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "\n"); } catch (e) { /* log has it */ } }
-    log("run " + stamp + ": " + res.outcome + (res.pr ? " " + res.pr : "") + " — " + res.note);
-    const seconds = (Date.now() - startedAt) / 1000;
-    recordOutcome(Date.now(), stamp, res.outcome, seconds);
-    if (isFree(res.outcome, seconds)) log("not counted toward the daily cap (" + (res.outcome === "usage-limit" ? "usage limit" : "failed in " + Math.round(seconds) + " s") + ")");
-    const streak = FAILED.includes(res.outcome) ? failStreak() : 0, holdUntil = failurePause(streak, Date.now());
-    if (holdUntil) {
-      try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: holdUntil, reason: "failures", streak, engine: opts.command || opts.agent, message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
-      log("paused until " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC: " + streak + " runs failed in a row");
-      noteOnce("## Paused: " + streak + " runs failed in a row (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\nThe last one: " + res.outcome + " — " + res.note +
-        "\n\nThe watcher tries again at " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC, waiting longer (up to 12 hours) while failures go on. Delete .cache/intake/paused.json to try sooner.");
-    }
-    if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
-      ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
-    else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
-      ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
-    else if (!["nothing", "progress", "bundled"].includes(res.outcome)) noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
-      (pushed ? "" : res.outcome === "stopped" ? "" : "\n\nThe local branch " + prep.branch + " was kept for inspection."));
-    try { fs.unlinkSync(LOCK()); } catch (e) { /* already gone */ }
+    conclude(opts, P, prep, pick, res, { startedAt, agent: true, ids, moved, names: (action && action.picks || [pick]).map(p => p && p.name) });
     onExit && onExit(code, res);
   });
   return child;
+}
+/* Everything after a run's publishing step, the same for an agent's run and for a build the watcher did itself: move the
+   PDF, remove the worktree, record the outcome, set a stuck document aside, pause after failures, tell the owner. */
+function conclude(opts, P, prep, pick, res, run) {
+  const stamp = prep.stamp, startedAt = run.startedAt;
+  const pushed = ["left-open", "merged", "ci-failed", "pr-failed"].includes(res.outcome);
+  // Moved once the branch is on GitHub, even if the PR or CI then failed: the work is there to finish by hand, and
+  // leaving the file would make the next check start the same document again. A bundled source is done too.
+  if (pick && pick.file && opts.done !== null && (pushed || res.outcome === "bundled")) {
+    try { const to = moveToDone(opts.folder, pick.file, opts.done || "Done"); log("moved " + path.basename(pick.file) + " to " + to); res.movedTo = to; }
+    catch (e) { log("could not move " + path.basename(pick.file) + " to the Done folder: " + e.message); }
+  }
+  const quiet = ["nothing", "stopped", "progress", "usage-limit", "bundled"].includes(res.outcome);
+  // A run that ended without publishing but left changes keeps its worktree, so the work is not thrown away.
+  let keepTree = false;
+  if (!pushed && !["progress", "nothing", "bundled"].includes(res.outcome) && P.hasChanges) { try { keepTree = P.hasChanges(prep, opts.sh); } catch (e) { /* remove it */ } }
+  try { P.cleanup(ROOT, prep, (!pushed && !quiet) || keepTree, opts.sh, keepTree); } catch (e) { log("cleanup: " + e.message); }
+  if (keepTree) { log("kept " + prep.wt + " (branch " + prep.branch + "): it holds this run's unpublished changes"); res.kept = prep.wt; }
+  if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "\n"); } catch (e) { /* log has it */ } }
+  log("run " + stamp + ": " + res.outcome + (res.pr ? " " + res.pr : "") + " — " + res.note);
+  const seconds = (Date.now() - startedAt) / 1000;
+  recordOutcome(Date.now(), stamp, res.outcome, seconds);
+  if (isFree(res.outcome, seconds)) log("not counted toward the daily cap (" + (res.outcome === "usage-limit" ? "usage limit" : "failed in " + Math.round(seconds) + " s") + ")");
+  // per document: a run that left it as it was counts against it, unless the engine itself was the trouble
+  let parked = null;
+  // (a quick "stopped" is the model judging the document, so it counts; a quick "rejected" is the engine falling over)
+  if (res.outcome !== "usage-limit" && !(run.agent && res.outcome === "rejected" && isFree(res.outcome, seconds))) (run.ids || []).forEach((id, k) => {
+    const on = pushed || res.outcome === "bundled" || !!(run.moved && run.moved[k] && res.outcome !== "stopped");
+    if (k > 0 && !on) return;
+    const d = F.recordRun(DIR, id, (run.names || [])[k] || id, on || (k === 0 && (run.moved || []).some(Boolean) && res.outcome !== "stopped"), res.outcome + ": " + res.note);
+    if (d && d.parked && !on) parked = d;
+  });
+  if (parked) {
+    log("set aside " + parked.name + ": " + parked.last);
+    noteOnce("## Set aside: " + parked.name + "\n\n" + (parked.stalls >= F.MAX_STALLS ? parked.stalls + " runs in a row did not move it" : parked.runs + " runs without finishing") + ". The last: " + parked.last +
+      "\n\nThe rest of the queue goes on. To try it again, delete its entry in .cache/intake/docs.json.");
+  }
+  // a document that is set aside explains its own failures: no pause for the others
+  const streak = FAILED.includes(res.outcome) && !parked ? failStreak() : 0, holdUntil = failurePause(streak, Date.now());
+  if (holdUntil) {
+    try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: holdUntil, reason: "failures", streak, engine: opts.command || opts.agent, message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
+    log("paused until " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC: " + streak + " runs failed in a row");
+    noteOnce("## Paused: " + streak + " runs failed in a row (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\nThe last one: " + res.outcome + " — " + res.note +
+      "\n\nThe watcher tries again at " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC, waiting longer (up to 12 hours) while failures go on. Delete .cache/intake/paused.json to try sooner.");
+  }
+  if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
+    ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
+  else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
+    ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
+  else if (!["nothing", "progress", "bundled"].includes(res.outcome)) noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
+    (pushed ? "" : res.outcome === "stopped" ? "" : "\n\nThe local branch " + prep.branch + " was kept for inspection."));
+  try { fs.unlinkSync(LOCK()); } catch (e) { /* already gone */ }
+}
+
+/* A step that needs no model: register a document, finish a learning source, or build and publish a question bank. */
+function runCode(opts, action, onExit) {
+  const pick = Object.assign({}, action.pick, { file: action.pick.file || path.join(opts.folder, action.pick.name) }), id = F.idOf(pick), t0 = Date.now();
+  const tool = path.join(ROOT, "tools", "intake.js"), secs = () => Math.round((Date.now() - t0) / 1000) + " s";
+  const stuck = why => {
+    log(action.task + " failed for " + pick.name + ": " + why);
+    const d = F.recordRun(DIR, id, pick.name, false, action.task + " failed: " + why);
+    if (d && d.parked) noteOnce("## Set aside: " + pick.name + "\n\n" + action.task + " failed twice: " + why + "\n\nThe rest of the queue goes on. To try it again, delete its entry in .cache/intake/docs.json.");
+  };
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(LOCK(), JSON.stringify({ pid: process.pid, started: Date.now(), engine: "code: " + action.task }));
+  let res = { outcome: "progress", note: action.task };
+  try {
+    if (action.task === "register") {
+      const a = (opts.run || spawnSync)(process.execPath, [tool, "add", pick.file, "--kind", pick.kind], { cwd: ROOT, encoding: "utf8", timeout: 30 * 60 * 1000, windowsHide: true, env: Object.assign({}, process.env, { INTAKE_DIR: DIR }) });
+      if (a.status === 0) log("registered " + pick.name + " as " + id + " in " + secs()); else stuck(String(a.stderr || a.error || "").trim().slice(0, 200));
+    } else if (action.task === "finish" && opts.bundle !== false) {
+      const I = opts.intake || require("./intake.js");
+      I.finish(id, I.loadSeed(), BUNDLE());
+      log("finished " + pick.name + " with no model: nothing partial or missing; it waits in the bundle");
+      if (opts.done !== null) { try { moveToDone(opts.folder, pick.file, opts.done || "Done"); } catch (e) { log("could not move " + pick.name + ": " + e.message); } }
+      res = { outcome: "bundled", note: "assessed with no lesson change" };
+    } else {
+      const P = opts.publisher || require("./intake-publish.js"), prep = P.prepare(ROOT, opts.sh);
+      fs.mkdirSync(path.join(DIR, "results"), { recursive: true });
+      const resultFile = path.join(DIR, "results", prep.stamp + ".json");
+      const a = (opts.run || spawnSync)(process.execPath, [path.join(prep.wt, "tools", "intake.js"), action.task === "build" ? "autobuild" : "finish", id],
+        { cwd: prep.wt, encoding: "utf8", timeout: 30 * 60 * 1000, windowsHide: true, env: Object.assign({}, process.env, { INTAKE_DIR: DIR, INTAKE_RESULT: resultFile, PYTHONUTF8: "1" }) });
+      if (a.status !== 0) res = { outcome: "rejected", note: action.task + " failed: " + String(a.stderr || a.stdout || a.error || "").trim().slice(0, 400) };
+      else { try { res = P.publish(prep, resultFile, mergeOn(opts), opts.sh, publishOpts(opts, { engine: "no model: the watcher's " + action.task })); } catch (e) { res = { outcome: "rejected", note: "publishing failed: " + e.message }; } }
+      conclude(opts, P, prep, pick, res, { startedAt: t0, agent: false, ids: [id], moved: [false], names: [pick.name] });
+    }
+  } catch (e) { stuck(e.message.slice(0, 300)); res = { outcome: "rejected", note: e.message }; }
+  try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ }
+  onExit && onExit(0, res);
 }
 
 /* What publish() is told: hold register-only results in the bundle, and wait for CI only when it decides a merge. */
@@ -469,7 +549,7 @@ function flushBundle(opts, onExit) {
 
 /* One check: start a run if the decision says so. After a run that saved a batch ("progress"), start the next batch of
    the same document at once, even with --once, up to maxBatches in a row, so one start finishes one document. */
-function makeChecker(opts, planner, startFn, schedule, flushFn) {
+function makeChecker(opts, planner, startFn, schedule, flushFn, codeFn) {
   let batches = 0;
   const check = (reason) => {
     let r;
@@ -477,12 +557,13 @@ function makeChecker(opts, planner, startFn, schedule, flushFn) {
     log((reason ? reason + ": " : "") + r.why);
     if (!r.start) return;
     if (r.bundle) { (flushFn || flushBundle)(opts, () => { if (!opts.once) schedule(() => check("after the bundle"), 60 * 1000); }); return; }
+    if (r.code) { (codeFn || runCode)(opts, r.action, () => schedule(() => check("after a code step"), 1000)); return; }
     startFn(opts, (code, res) => {
       if (res && res.outcome === "progress" && batches + 1 < (opts.maxBatches || 8)) { batches++; schedule(() => check("next batch (" + res.done + "/" + res.total + ")"), 5000); return; }
       if (res && res.outcome === "progress") log("stopping after " + (opts.maxBatches || 8) + " batches in a row; the next check resumes the document");
       batches = 0;
       if (!opts.once) schedule(() => check("after the run"), 60 * 1000);
-    }, r.todo && r.todo[0]);
+    }, r.action ? r.action.pick : r.todo && r.todo[0], r.action);
   };
   return check;
 }
@@ -509,6 +590,8 @@ function normalise(f) {
   if (f && f.bundleSize !== undefined) o.bundleSize = f.bundleSize;
   if (f && f.bundle === false) o.bundle = false;
   if (f && f.waitForCi === true) o.waitForCi = true;
+  if (f && f.mergeRegisterOnly === true) o.mergeRegisterOnly = true;
+  if (f && f.selfUpdate === false) o.selfUpdate = false;
   if (f && f.notify !== undefined) o.notify = f.notify;
   return o;
 }
@@ -528,6 +611,7 @@ function parse(argv, fileSettings) {
     const k = argv[i];
     if (k === "--once") o.once = true;
     else if (k === "--show-settings") o.show = true;
+    else if (k === "--status") o.status = true;
     else if (k === "--folder") o.folder = argv[++i];
     else if (k === "--agent") o.agent = argv[++i];
     else if (k === "--model") o.model = argv[++i];
@@ -551,7 +635,7 @@ function main(argv) {
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
     console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
-      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, notify: opts.notify !== false }, null, 1));
+      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
     return 0;
   }
   if (!opts.folder || !fs.existsSync(opts.folder)) {
@@ -562,9 +646,35 @@ function main(argv) {
   if (opts.sandbox && !["workspace-write", "danger-full-access"].includes(opts.sandbox)) { console.error("sandbox must be workspace-write or danger-full-access"); return 2; }
   if (opts.effort && !["low", "medium", "high", "xhigh"].includes(opts.effort)) { console.error("reasoningEffort must be low, medium, high or xhigh"); return 2; }
   if (opts.notify === false) setNotifier(null);
-  const { plan } = require("./intake.js");
-  const check = makeChecker(opts, plan, start, setTimeout);
-  if (opts.once) { check("one-off check"); return 0; }
+  const I = require("./intake.js"), plan = I.plan;
+  opts.actors = todo => F.actors(I, DIR, todo, F.headOf(ROOT));
+  if (opts.status) {
+    const now = Date.now(), p = pausedState(now), b = bundleState();
+    console.log(F.status(opts.actors(F.unparked(DIR, plan(opts.folder).todo)), DIR, ["Bundle: " + b.count + " assessed source(s) waiting",
+      "Today: " + agentRunsToday(now) + " of " + opts.maxRuns + " model runs, " + publishedToday(now) + " of " + opts.max + " PRs" + (p ? "; paused until " + new Date(p.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "")]));
+    return 0;
+  }
+  if (opts.once) { makeChecker(opts, plan, start, setTimeout)("one-off check"); return 0; }
+  /* Two processes: this one only restarts the other, so the watcher comes back after a crash and picks up its own merged
+     changes (exit code 75) with nobody at the keyboard. */
+  if (!process.env.INTAKE_CHILD) return supervise(argv);
+  const checkQueue = makeChecker(opts, plan, start, setTimeout);
+  let lastCare = 0;
+  const check = reason => {
+    if (Date.now() - lastCare >= 10 * 60 * 1000 && !lockState(Date.now()).locked) {      // between runs, every ten minutes
+      lastCare = Date.now();
+      if (opts.selfUpdate !== false) {
+        const u = F.selfUpdate(ROOT);
+        if (u.updated) log("updated the watcher's copy " + u.from.slice(0, 7) + " -> " + u.to.slice(0, 7) + (u.restart ? "; restarting on the new code" : ""));
+        if (u.updated && u.restart) process.exit(75);
+      }
+      for (const e of F.reconcile(ROOT, DIR, opts).events) {
+        log("PR " + e.pr.url + ": " + (e.kind === "green" ? "CI green" + (e.pr.registerOnly ? " (register entries only)" : ", waits for review") : e.kind === "red" ? "CI failed" : e.kind + " " + (e.note || "")));
+        if (e.kind !== "green") noteOnce("## PR #" + e.pr.number + ": " + (e.kind === "red" ? "CI failed on " + e.pr.sha.slice(0, 7) : e.kind) + "\n\n" + e.pr.url + " " + e.pr.title);
+      }
+    }
+    checkQueue(reason);
+  };
   log("watching " + opts.folder + " (engine: " + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + (mergeOn(opts) ? ", merging on" : ", merging off") + ", every " + opts.interval + " s, settle " + opts.settle + " s)");
   check("start");
   let timer = null;
@@ -579,5 +689,22 @@ function main(argv) {
   return null;   // keep running
 }
 
+function supervise(argv) {
+  let wait = 30 * 1000;
+  const run = () => {
+    const t0 = Date.now(), c = spawn(process.execPath, [__filename].concat(argv), { stdio: "inherit", env: Object.assign({}, process.env, { INTAKE_CHILD: "1" }) });
+    c.on("close", (code, signal) => {
+      if (code === 75) return run();
+      if (signal || code === 0 || code === 2 || code === 130 || code === 3221225786) process.exit(code || 0);    // stopped on purpose (Ctrl-C), or bad settings
+      if (Date.now() - t0 > 10 * 60 * 1000) wait = 30 * 1000;
+      log("the watcher stopped with code " + code + "; starting it again in " + wait / 1000 + " s");
+      setTimeout(run, wait); wait = Math.min(wait * 2, 10 * 60 * 1000);
+    });
+  };
+  process.on("SIGINT", () => { /* the child gets Ctrl-C too; leave when it does */ });
+  run();
+  return null;
+}
+
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };

@@ -217,7 +217,21 @@ expect("put refuses a batch whose symbols were lost, and writes nothing", r.code
 r = run("put", id, bf("b3.json", { items: [{ n: 4, keyNote: null }, { n: 3, note: "Same as Q2 (both ask for the variance)" }] }));
 expect("put removes a field given as null and edits a non-kept entry", r.code === 0 && !("keyNote" in JSON.parse(fs.readFileSync(path.join(ws, "questions.json"), "utf8")).items[3]), r.out);
 r = run("next", id);
-expect("next on a finished worksheet says to build", r.code === 0 && /Nothing left to explain. Next: node tools\/intake.js build/.test(r.out), r.out);
+expect("a finished worksheet whose questions match nothing in the app goes to code: the model is told there is nothing for it",
+  r.code === 0 && /the watcher does the rest \(build\)/.test(r.out) && T.nearRepeats(id, T.loadSeed()).length === 0 && T.actor(id, T.loadSeed()).who === "code", r.out);
+// a question that looks like one in a bank: the pair goes to the model, and its answer settles it
+w("seed/zeta_bank.json", { items: [{ id: "zb-1", topic: "alpha-t1", stem: "A fair die is thrown twice; find the probability that the sum of the faces is seven", options: ["1/6", "1/12", "1/36", "5/36"] }] });
+const dieQ = { n: 1, decision: "keep", topic: "alpha-t1", stem: "A fair die is thrown twice; find the probability that the sum of the faces is seven", options: ["1/6", "1/12", "1/36", "5/36"] };
+const sheetNow = JSON.parse(fs.readFileSync(path.join(ws, "questions.json"), "utf8"));
+fs.writeFileSync(path.join(ws, "questions.json"), JSON.stringify(Object.assign({}, sheetNow, { items: sheetNow.items.map(q => q.n === 1 ? Object.assign({}, q, dieQ) : q) })));
+const nearQ = T.nearRepeats(id, T.loadSeed());
+r = run("next", id);
+expect("a kept question that looks like one already in the app goes to the model as a pair to judge, and only that one",
+  nearQ.length === 1 && nearQ[0].n === 1 && nearQ[0].id === "zb-1" && /Q1 \(1\) A fair die/.test(r.out) && /zb-1: A fair die/.test(r.out) && T.actor(id, T.loadSeed()).task === "repeats", r.out);
+run("put", id, bf("b4.json", { items: [{ n: 1, distinctFrom: "zb-1" }] }));
+expect("judged distinct, it goes back to code", T.actor(id, T.loadSeed()).who === "code" && T.nearRepeats(id, T.loadSeed()).length === 0);
+fs.writeFileSync(path.join(ws, "questions.json"), JSON.stringify(sheetNow));
+fs.unlinkSync(path.join(tmp, "seed", "zeta_bank.json"));
 const id2 = "0123456789ab";
 w("ws/" + id2 + "/source.json", { schema: 1, id: id2, sha256: id2 + "1".repeat(52), file: "q2.pdf", pages: 4, kind: "questions", title: "Another", imagePages: [] });
 w("ws/" + id2 + "/questions.json", { source: id2, covers: { from: 1, to: 40 }, items: [keep(1, { page: 2 }), keep(2, { page: [2, 3] })] });
@@ -305,7 +319,23 @@ expect("finish registers the source as assessed in the standard shape", r.status
 expect("finish writes a ready result listing only the register file, with no verify script",
   fres && fres.status === "ready" && fres.verify === undefined && JSON.stringify(fres.files) === JSON.stringify(["tools/intake-sources/" + id7 + ".json"]) && /1 concepts covered, 1 outside/.test(fres.body), JSON.stringify(fres));
 r = run("next", id7);
-expect("next on a finished learning worksheet with nothing partial says to run finish", /finish ccccddddeeee/.test(r.out), r.out);
+expect("next on a finished learning worksheet with nothing partial tells the model the watcher finishes it", /the watcher does the rest \(finish\)/.test(r.out), r.out);
+r = run("state", id7, "--json");
+const st7 = JSON.parse(r.out);
+expect("state says code finishes a learning source with nothing partial or missing", st7.who === "code" && st7.task === "finish" && st7.done === 4 && st7.total === 4, r.out);
+// finish straight into the bundle, as the watcher runs it
+const bdir = path.join(tmp, "bundle");
+T.finish(id7, T.loadSeed(), bdir);
+const held7 = JSON.parse(fs.readFileSync(path.join(bdir, id7 + ".json"), "utf8"));
+expect("the watcher's finish puts the entry in the bundle with its PR text, and writes nothing in the repository",
+  held7.status === "assessed" && /1 concepts covered/.test(held7.bundle.body) && !fs.existsSync(path.join(tmp, "tools", "intake-sources", id7 + ".json.tmp")), JSON.stringify(held7));
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2], items: [{ concept: "Widget counting", pages: [2], status: "covered", topic: "alpha-t1", lesson: "alphat1" }] });
+const st7b = T.actor(id7, T.loadSeed());
+expect("state says the model skims while pages remain, with what is left to print", st7b.who === "model" && st7b.task === "skim" && st7b.remaining >= 4000 && st7b.done === 3, JSON.stringify(st7b));
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ concept: "Widget counting", pages: [2], status: "missing", topic: "alpha-t1", note: "no worked example (p2)" }] });
+expect("state gives a gap to the model as a lesson edit", T.actor(id7, T.loadSeed()).task === "edit-lessons");
+expect("a bank name comes from the title, and never one already taken",
+  T.bankName("JAM 2024 — Probability (set 2)", "abcdef123456") === "jam_2024_probability_set_2" && T.bankName("12", "abcdef123456") === "source_abcdef");
 expect("a document waiting in the bundle is skipped by the planner",
   T.classify({ name: "x.pdf", sha256: "9".repeat(64), pages: 3, text: "", textChars: 900, bundled: true }, [], {}).decision === "skip");
 const id5 = "def0def0def0";
