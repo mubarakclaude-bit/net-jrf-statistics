@@ -39,7 +39,7 @@
  *
  * --once checks one time and exits (for Windows Task Scheduler or any other scheduler). Without it, it keeps watching.
  * Everything it writes stays in .cache/intake/: watch.log, run.lock, runs/<time>.log. Standard library only. */
-const fs = require("fs"), path = require("path"), { spawn } = require("child_process");
+const fs = require("fs"), path = require("path"), { spawn, spawnSync } = require("child_process");
 
 const ROOT = process.env.CONTENT_ROOT ? path.resolve(process.env.CONTENT_ROOT) : path.join(__dirname, "..");
 const DIR = process.env.INTAKE_DIR ? path.resolve(process.env.INTAKE_DIR) : path.join(ROOT, ".cache", "intake");
@@ -168,10 +168,25 @@ function pausedState(now) {
   return null;
 }
 
-function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused }) {
+/* Assessed learning sources with no lesson change wait in .cache/intake/bundle/ and go out as one PR: when nothing else is
+   left to process, when bundleSize of them are waiting, or when the oldest has waited 12 hours. */
+const BUNDLE = () => path.join(DIR, "bundle");
+const BUNDLE_MAX_AGE = 12 * 3600 * 1000;
+function bundleState() {
+  try {
+    const fsx = fs.readdirSync(BUNDLE()).filter(f => /^[0-9a-f]{12}\.json$/.test(f));
+    return { count: fsx.length, oldest: Math.min(...fsx.map(f => fs.statSync(path.join(BUNDLE(), f)).mtimeMs)) };
+  } catch (e) { return { count: 0, oldest: Infinity }; }
+}
+function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused, bundle, bundleSize, now }) {
   if (unsettled.length) return { start: false, why: "waiting for " + unsettled.join(", ") + " to finish copying" };
   if (locked) return { start: false, why: "a run is already active" };
-  if (!todo.length) return { start: false, why: "nothing to process" };
+  const b = bundle || { count: 0 };
+  const flush = b.count > 0 && (!todo.length || b.count >= (bundleSize || 8) || (now || Date.now()) - b.oldest >= BUNDLE_MAX_AGE);
+  if (!todo.length && !flush) return { start: false, why: "nothing to process" };
+  // publishing the bundle uses no AI, so only a pause for failures holds it
+  if (flush && (!paused || paused.reason !== "failures") && today < max) return { start: true, bundle: true, why: "publishing the " + b.count + " assessed source(s) waiting in the bundle as one PR" };
+  if (!todo.length) return { start: false, why: "nothing to process; " + b.count + " assessed source(s) wait in the bundle" };
   if (paused) return { start: false, why: "paused: " + (paused.reason === "failures" ? paused.streak + " runs failed in a row" : (paused.engine || "the engine") + "'s usage limit") +
     " until " + new Date(paused.until).toISOString().slice(0, 16).replace("T", " ") + " UTC; " + todo.length + " file(s) wait" };
   if (today >= max) return { start: false, why: "daily limit of " + max + " published PRs reached; " + todo.length + " file(s) wait for tomorrow" };
@@ -244,7 +259,8 @@ function tick(opts, planner) {
   if (ls.stale) { log("removing a stale lock from pid " + ls.stale.pid); try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ } }
   let todo = [];
   if (!unsettled.length && !ls.locked) todo = planner(opts.folder).todo;
-  const d = decide({ todo, unsettled, locked: ls.locked, today: publishedToday(now), max: opts.max, runs: agentRunsToday(now), maxRuns: opts.maxRuns, paused: pausedState(now) });
+  const d = decide({ todo, unsettled, locked: ls.locked, today: publishedToday(now), max: opts.max, runs: agentRunsToday(now), maxRuns: opts.maxRuns, paused: pausedState(now),
+    bundle: opts.bundle === false ? null : bundleState(), bundleSize: opts.bundleSize, now });
   return Object.assign({ todo }, d);
 }
 
@@ -343,6 +359,16 @@ function start(opts, onExit, pick) {
   fs.mkdirSync(path.join(DIR, "results"), { recursive: true });
   const stamp = prep.stamp;
   const resultFile = path.join(DIR, "results", stamp + ".json");
+  /* Register a new document before the agent starts: `add` extracts and renders every page (64 s for a 195-page book,
+     29 Nov 2026), plain tool work that the agent otherwise waits out inside its run. */
+  const addTool = path.join(prep.wt, "tools", "intake.js");
+  if (pick && pick.file && pick.sha256 && ["questions", "learning"].includes(pick.kind) && fs.existsSync(addTool) &&
+      !fs.existsSync(path.join(DIR, pick.sha256.slice(0, 12), "source.json"))) {
+    const t0 = Date.now(), a = spawnSync(process.execPath, [addTool, "add", pick.file, "--kind", pick.kind], { cwd: prep.wt, encoding: "utf8", timeout: 20 * 60 * 1000, windowsHide: true,
+      env: Object.assign({}, process.env, { INTAKE_DIR: DIR }) });
+    log(a.status === 0 ? "registered " + path.basename(pick.file) + " as " + pick.sha256.slice(0, 12) + " in " + Math.round((Date.now() - t0) / 1000) + " s"
+      : "could not register " + path.basename(pick.file) + " beforehand (the agent will try): " + String(a.stderr || a.error || "").trim().slice(0, 200));
+  }
   const eng = engineCommand(opts.agent, brief, opts.command, opts.folder, undefined, opts.model, opts.sandbox, prep.wt, [DIR], opts.effort);
   const out = fs.openSync(path.join(DIR, "runs", stamp + ".log"), "a");
   const env = Object.assign({}, process.env, { INTAKE_FOLDER: opts.folder, INTAKE_PROMPT_FILE: path.join(prep.wt, "tools", "intake-run.md"),
@@ -376,20 +402,20 @@ function start(opts, onExit, pick) {
       try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: limited.until, engine, message: limited.message, since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
       res = { outcome: "usage-limit", until: limited.until, login: limited.login, note: engine + (limited.login ? " is signed out (" : " reports its usage limit (") + limited.message + "); no runs until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
     } else {
-      try { res = failedToStart ? { outcome: "rejected", note: "the engine did not start" } : P.publish(prep, resultFile, mergeOn(opts), opts.sh, { engine: opts.command || opts.agent }); }
+      try { res = failedToStart ? { outcome: "rejected", note: "the engine did not start" } : P.publish(prep, resultFile, mergeOn(opts), opts.sh, publishOpts(opts, { engine: opts.command || opts.agent })); }
       catch (e) { res = { outcome: "rejected", note: "publishing failed: " + e.message }; }
     }
     const pushed = ["left-open", "merged", "ci-failed", "pr-failed"].includes(res.outcome);
     // Moved once the branch is on GitHub, even if the PR or CI then failed: the work is there to finish by hand, and
-    // leaving the file would make the next check start the same document again.
-    if (pick && pick.file && opts.done !== null && pushed) {
+    // leaving the file would make the next check start the same document again. A bundled source is done too.
+    if (pick && pick.file && opts.done !== null && (pushed || res.outcome === "bundled")) {
       try { const to = moveToDone(opts.folder, pick.file, opts.done || "Done"); log("moved " + path.basename(pick.file) + " to " + to); res.movedTo = to; }
       catch (e) { log("could not move " + path.basename(pick.file) + " to the Done folder: " + e.message); }
     }
-    const quiet = ["nothing", "stopped", "progress", "usage-limit"].includes(res.outcome);
+    const quiet = ["nothing", "stopped", "progress", "usage-limit", "bundled"].includes(res.outcome);
     // A run that ended without publishing but left changes keeps its worktree, so the work is not thrown away.
     let keepTree = false;
-    if (!pushed && !["progress", "nothing"].includes(res.outcome) && P.hasChanges) { try { keepTree = P.hasChanges(prep, opts.sh); } catch (e) { /* remove it */ } }
+    if (!pushed && !["progress", "nothing", "bundled"].includes(res.outcome) && P.hasChanges) { try { keepTree = P.hasChanges(prep, opts.sh); } catch (e) { /* remove it */ } }
     try { P.cleanup(ROOT, prep, (!pushed && !quiet) || keepTree, opts.sh, keepTree); } catch (e) { log("cleanup: " + e.message); }
     if (keepTree) { log("kept " + prep.wt + " (branch " + prep.branch + "): it holds this run's unpublished changes"); res.kept = prep.wt; }
     if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "\n"); } catch (e) { /* log has it */ } }
@@ -408,7 +434,7 @@ function start(opts, onExit, pick) {
       ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
     else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
       ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
-    else if (res.outcome !== "nothing" && res.outcome !== "progress") noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
+    else if (!["nothing", "progress", "bundled"].includes(res.outcome)) noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
       (pushed ? "" : res.outcome === "stopped" ? "" : "\n\nThe local branch " + prep.branch + " was kept for inspection."));
     try { fs.unlinkSync(LOCK()); } catch (e) { /* already gone */ }
     onExit && onExit(code, res);
@@ -416,15 +442,41 @@ function start(opts, onExit, pick) {
   return child;
 }
 
+/* What publish() is told: hold register-only results in the bundle, and wait for CI only when it decides a merge. */
+function publishOpts(opts, extra) {
+  return Object.assign({ bundleDir: opts.bundle === false ? null : BUNDLE(), ciWait: mergeOn(opts) || opts.waitForCi === true }, extra || {});
+}
+/* Publish the bundle: no agent, so no run log and nothing counted toward the agent-run cap. */
+function flushBundle(opts, onExit) {
+  const P = opts.publisher || require("./intake-publish.js");
+  fs.writeFileSync(LOCK(), JSON.stringify({ pid: process.pid, started: Date.now(), engine: "bundle" }));
+  let res;
+  try { res = P.publishBundle(ROOT, BUNDLE(), mergeOn(opts), opts.sh, publishOpts(opts, { engine: "bundle", bundleDir: null })); }
+  catch (e) { res = { outcome: "rejected", note: "publishing the bundle failed: " + e.message }; }
+  const pushed = ["left-open", "merged", "ci-failed", "pr-failed"].includes(res.outcome);
+  if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "  bundle of " + res.count + "\n"); } catch (e) { /* log has it */ } }
+  log("bundle: " + res.outcome + (res.pr ? " " + res.pr : "") + " — " + res.note);
+  const stamp = res.prep ? res.prep.stamp : new Date().toISOString().replace(/[-:]/g, "").slice(0, 15).replace("T", "-");
+  recordOutcome(Date.now(), "bundle-" + stamp, res.outcome, 999);
+  if (FAILED.includes(res.outcome)) {
+    const streak = failStreak(), until = failurePause(streak, Date.now());
+    if (until) { try { fs.writeFileSync(PAUSED(), JSON.stringify({ until, reason: "failures", streak, engine: "bundle", message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* log has it */ } }
+    noteOnce("## Publishing the bundle failed (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\n" + res.note + "\n\nThe entries stay in .cache/intake/bundle/ and are tried again.");
+  } else if (pushed) noteOnce("## Bundle " + stamp + ": " + res.outcome + "\n\nPR: " + res.pr + "\n\n" + res.count + " assessed learning source(s), no lesson changes. " + res.note);
+  try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ }
+  onExit && onExit(0, res);
+}
+
 /* One check: start a run if the decision says so. After a run that saved a batch ("progress"), start the next batch of
    the same document at once, even with --once, up to maxBatches in a row, so one start finishes one document. */
-function makeChecker(opts, planner, startFn, schedule) {
+function makeChecker(opts, planner, startFn, schedule, flushFn) {
   let batches = 0;
   const check = (reason) => {
     let r;
     try { r = tick(opts, planner); } catch (e) { log("check failed: " + e.message); return; }
     log((reason ? reason + ": " : "") + r.why);
     if (!r.start) return;
+    if (r.bundle) { (flushFn || flushBundle)(opts, () => { if (!opts.once) schedule(() => check("after the bundle"), 60 * 1000); }); return; }
     startFn(opts, (code, res) => {
       if (res && res.outcome === "progress" && batches + 1 < (opts.maxBatches || 8)) { batches++; schedule(() => check("next batch (" + res.done + "/" + res.total + ")"), 5000); return; }
       if (res && res.outcome === "progress") log("stopping after " + (opts.maxBatches || 8) + " batches in a row; the next check resumes the document");
@@ -454,6 +506,9 @@ function normalise(f) {
   if (f && f.maxPublishesPerDay !== undefined) o.max = f.maxPublishesPerDay;
   if (f && f.maxAgentRunsPerDay !== undefined) o.maxRuns = f.maxAgentRunsPerDay;
   if (f && f.maxBatchesInARow !== undefined) o.maxBatches = f.maxBatchesInARow;
+  if (f && f.bundleSize !== undefined) o.bundleSize = f.bundleSize;
+  if (f && f.bundle === false) o.bundle = false;
+  if (f && f.waitForCi === true) o.waitForCi = true;
   if (f && f.notify !== undefined) o.notify = f.notify;
   return o;
 }
@@ -496,7 +551,7 @@ function main(argv) {
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
     console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
-      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, notify: opts.notify !== false }, null, 1));
+      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, notify: opts.notify !== false }, null, 1));
     return 0;
   }
   if (!opts.folder || !fs.existsSync(opts.folder)) {
@@ -525,4 +580,4 @@ function main(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };

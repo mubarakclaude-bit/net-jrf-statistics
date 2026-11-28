@@ -94,6 +94,39 @@ expect("the PR title and branch come from the result and the prepared run", ran(
 sh = happy();
 res = P.publish(prepX, rf("good", good), false, sh, { bash: "bash", wait: false });
 expect("merging off: CI green leaves the PR open, no merge", res.outcome === "left-open" && !ran(sh, /^gh pr merge/), JSON.stringify(res));
+sh = happy();
+res = P.publish(prepX, rf("good", good), false, sh, { bash: "bash", wait: false, ciWait: false });
+expect("merging off and ciWait false: the PR is opened and nothing waits for CI", res.outcome === "left-open" && ran(sh, /^gh pr create/) && !ran(sh, /^gh run/), JSON.stringify(res) + sh.log.join(" | "));
+sh = happy();
+res = P.publish(prepX, rf("good", good), true, sh, { bash: "bash", wait: false, ciWait: false });
+expect("with merging on, CI is always waited for", res.outcome === "merged" && ran(sh, /^gh run watch 555/), JSON.stringify(res));
+
+// register-only results (intake.js finish): no verify script, and held in a bundle for one PR
+const regRel = "tools/intake-sources/0123456789ab.json", entry = { title: "Notes", kind: "learning", status: "assessed", outputs: [], sha256: ["0123456789ab" + "0".repeat(52)], files: ["notes.pdf"] };
+const regOnly = { status: "ready", title: "Assess Notes: the lessons already cover it", body: "Learning source notes.pdf assessed: 12 covered, 2 outside, nothing missing.", files: [regRel], source: "notes.pdf" };
+expect("a result listing only register entries needs no verify script", P.readResult(rf("reg", regOnly)).status === "ready" && P.readResult(rf("reg", regOnly)).registerOnly === true);
+expect("any other result still needs one", P.readResult(rf("noverify", Object.assign({}, regOnly, { files: ["seed/lesson_x.json"] }))).status === "invalid");
+fs.mkdirSync(path.join(prepX.wt, "tools", "intake-sources"), { recursive: true });
+fs.writeFileSync(path.join(prepX.wt, regRel), JSON.stringify(entry));
+const bdir = path.join(tmp, "state", "bundle");
+sh = happy();
+res = P.publish(prepX, rf("reg", regOnly), false, sh, { bash: "bash", wait: false, bundleDir: bdir });
+const held = (() => { try { return JSON.parse(fs.readFileSync(path.join(bdir, "0123456789ab.json"), "utf8")); } catch (e) { return null; } })();
+expect("a register-only result is held in the bundle: no commit, no push, no PR", res.outcome === "bundled" && held && held.status === "assessed" && held.bundle.title === regOnly.title && !ran(sh, /^git (commit|push)|^gh /), JSON.stringify(res) + sh.log.join(" | "));
+sh = happy();
+res = P.publish(prepX, rf("reg", regOnly), false, sh, { bash: "bash", wait: false });
+expect("without a bundle folder it is published at once, skipping the verify step", res.outcome === "left-open" && !ran(sh, /^python/) && ran(sh, /^bash check\.sh/), JSON.stringify(res));
+fs.writeFileSync(path.join(bdir, "ba9876543210.json"), JSON.stringify(Object.assign({}, entry, { title: "Book", sha256: ["ba9876543210" + "1".repeat(52)], files: ["book.pdf"], bundle: { title: "Assess Book", body: "- Markov chains (pp. 3): covered" } })));
+const prepB = { stamp: "b1", branch: "content/intake-b1", wt: path.join(tmp, "wtB") };
+fs.mkdirSync(prepB.wt, { recursive: true });
+sh = fakeSh([[/^git rev-list --count/, { out: "0" }], [/^git status --porcelain/, { out: "" }], [/^git rev-parse HEAD/, { out: SHA }], [/^gh pr create/, { out: "https://github.com/o/r/pull/88" }]]);
+res = P.publishBundle(tmp, bdir, false, sh, { bash: "bash", wait: false, ciWait: false, prep: prepB });
+const copied = fs.readdirSync(path.join(prepB.wt, "tools", "intake-sources")).sort();
+const copiedEntry = JSON.parse(fs.readFileSync(path.join(prepB.wt, "tools", "intake-sources", "ba9876543210.json"), "utf8"));
+expect("publishBundle puts every held entry in one PR and empties the bundle", res.outcome === "left-open" && res.count === 2 && JSON.stringify(copied) === JSON.stringify(["0123456789ab.json", "ba9876543210.json"]) && fs.readdirSync(bdir).length === 0, JSON.stringify(res));
+expect("the committed entries carry no bundle notes, and the PR is titled for both",
+  copiedEntry.bundle === undefined && ran(sh, /^git add -- tools\/intake-sources\/0123456789ab\.json tools\/intake-sources\/ba9876543210\.json$/) && ran(sh, /^gh pr create .*--title Assess 2 learning sources/), sh.log.join(" | "));
+expect("an empty bundle publishes nothing", P.publishBundle(tmp, bdir, false, fakeSh([]), { prep: prepB }).outcome === "nothing");
 
 // failures that must stop before anything is published
 const failing = (rule, note) => {

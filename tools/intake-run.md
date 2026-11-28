@@ -53,7 +53,8 @@ largest outputs measured on 28 Nov 2026 were all avoidable:
 |---|---|
 | printing `seed/catalog.json` to find topic ids | `node tools/intake.js topics <word> [word ...]` (ids, names, each topic's lesson) |
 | printing a lesson's JSON, or `npm run content -- topic` | `node tools/intake.js outline <lesson or topic id>`, then `outline <id> <scene or field>` for the part you edit |
-| reading a learning document's `.txt` files | `node tools/intake.js pages <id> <from>-<to>` (compact text; it names the pages to read as images) |
+| reading a learning document's `.txt` files | `node tools/intake.js skim <id>` (page digests, ~90 pages a run), then `pages <id> <n>` for a page the digest leaves in doubt or marks thin |
+| `outline` of lesson after lesson to compare a section | `node tools/intake.js map <word or topic id>` (each matching lesson with its scene titles, one line) |
 | listing the workspace or its `pages` folder | the page paths `next` prints |
 | `git diff` of a lesson file | `git diff --stat`, and `outline` for the scene you changed |
 
@@ -63,7 +64,8 @@ Do not re-run a command to see output you already have, and do not open page ima
 
 1. **The watcher has already chosen the document; do not scan the folder.** `INTAKE_PICK` is its absolute path,
    `INTAKE_PICK_KIND` its kind (`questions` or `learning`) and `INTAKE_PICK_ID` its workspace id. If
-   `$INTAKE_DIR/$INTAKE_PICK_ID/source.json` exists, continue that workspace. Otherwise register it with
+   `$INTAKE_DIR/$INTAKE_PICK_ID/source.json` exists (the watcher registers a new document before you start), continue
+   that workspace. Otherwise register it with
    `node tools/intake.js add "$INTAKE_PICK" --kind "$INTAKE_PICK_KIND"`. Only if `INTAKE_PICK` is empty, fall back to
    `node tools/intake.js scan "$INTAKE_FOLDER" --add`, and if that reports nothing to process, write
    `{"status": "nothing"}` and end.
@@ -107,14 +109,29 @@ Do not re-run a command to see output you already have, and do not open page ima
    - if the worksheet now covers every question, continue with step 4 in this same run.
 
    **3L. Learning material** (a textbook, notes, a cheat sheet) is read for what the lessons lack; its prose is never
-   copied or closely paraphrased. `next` names the pages to read; read **at most 25 pages** in this run with
-   `node tools/intake.js pages <id> <from>-<to>`. For each concept the pages treat, find its topic and lesson with
-   `topics <word>` and compare with the lesson's actual content using `outline` (the scene titles; print a scene only
-   when the title does not settle it). Save with `put` a batch `{"read": [<every page you read>], "items": [{"concept":
-   <name>, "pages": [..], "status": "covered" | "partial" | "missing" | "outside", "topic": <id>, "lesson": <lesson id,
-   for covered and partial>, "note": <what the lesson lacks, with the page; or why it is outside the syllabus>}]}`.
-   If pages remain, write `{"status": "progress", "done": <pages accounted for>, "total": <pages>}` and end; otherwise
-   continue with step 4.
+   copied or closely paraphrased. Most of it is already taught: of the first 60 concepts recorded (28 Nov 2026), 46
+   were covered, 13 outside the syllabus and one partial. So **skim first, read in full only where it may add
+   something**:
+   - `node tools/intake.js skim <id>` prints each page's digest (headings, definition and theorem lines, each
+     paragraph's first line, then "also:" the technical words those lines leave out) from the first page not yet
+     accounted for, as many pages as fit one run. Contents, index and references pages and copies of a page already
+     read are accounted for by rule. **Open every page marked "no text layer" or "thin digest"** before you list it in
+     `read`: nothing else has looked at it.
+   - Group the pages into concepts (a section is usually one or two). Compare each with the lessons using
+     `map <word or topic id>` (the lessons' scene titles); `outline <lesson> <scene id>` prints one scene when a title
+     does not settle it.
+   - A concept the lessons plainly teach is `covered`; one off the Paper 2 syllabus is `outside`. **Only where the
+     source may add something the lessons lack** (a method, result, worked example or trap), open those pages in full
+     with `pages <id> <n>` and decide `partial` or `missing` with a note naming what is lacking and the page.
+   - Save with `put` a batch `{"read": [<every page skimmed or read>], "items": [{"concept": <name>, "pages": [..],
+     "status": "covered" | "partial" | "missing" | "outside", "topic": <id>, "lesson": <lesson id, for covered and
+     partial>, "note": <what the lesson lacks, with the page; or why it is outside the syllabus>}]}`. Save after each
+     skim, then skim again if the run has room.
+   If pages remain, write `{"status": "progress", "done": <pages accounted for>, "total": <pages>}` and end. When every
+   page is accounted for, run `check`; if nothing is `partial` or `missing`, run `node tools/intake.js finish <id>`:
+   it registers the source as assessed and writes your result (no lesson change, no verification script, no
+   `check.sh` or build: the watcher re-checks and publishes such sources together in one PR), and you are done.
+   Otherwise continue with step 4.
 4. `node tools/intake.js check <id>` until it passes. Then `node tools/intake.js gaps <id>`, **before** you add any new
    bank file (otherwise new items match themselves). Read the report: a likely repeat becomes a `repeat` in the worksheet.
 5. **Finish what is missing** (only worksheets started before solutions were written during transcription). If
