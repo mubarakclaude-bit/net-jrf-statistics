@@ -196,7 +196,7 @@ w("ws/" + id3 + "/source.json", { schema: 1, id: id3, sha256: id3 + "2".repeat(5
   const rl2 = run("put", id3, bl);
   const cs = JSON.parse(fs.readFileSync(path.join(tmp, "ws", id3, "concepts.json"), "utf8"));
   expect("put merges a learning batch by concept name, and an update changes only that concept",
-    rl.code === 0 && rl2.code === 0 && /holds 2 concept/.test(rl2.out) && cs.items.length === 2 && cs.items[1].status === "outside" && cs.items[0].lesson === "alphat1", rl.out + rl2.out);
+    rl.code === 0 && rl2.code === 0 && /Concepts: 2 /.test(rl2.out) && cs.items.length === 2 && cs.items[1].status === "outside" && cs.items[0].lesson === "alphat1", rl.out + rl2.out);
   fs.writeFileSync(bl, JSON.stringify({ items: [{ n: 3 }] }));
   rl = run("put", id3, bl);
   expect("a learning batch needs concept names", rl.code === 2 && /"concept"/.test(rl.out), rl.out);
@@ -223,6 +223,38 @@ w("ws/" + id2 + "/source.json", { schema: 1, id: id2, sha256: id2 + "1".repeat(5
 w("ws/" + id2 + "/questions.json", { source: id2, covers: { from: 1, to: 40 }, items: [keep(1, { page: 2 }), keep(2, { page: [2, 3] })] });
 r = run("next", id2);
 expect("next mid-transcription says where to continue and shows only the last entry", r.code === 0 && /2 entries of Q1-Q40/.test(r.out) && /from Q3 \(38 still missing\), starting on page 3 of 4/.test(r.out) && (r.out.match(/"stem"/g) || []).length === 1, r.out);
+expect("next names the page images the batch likely needs and says not to list the folder",
+  /Page images: .*p003\.png to p004\.png .*Do not list the folder/.test(r.out) && /Topics used so far: alpha-t1 \(2\)/.test(r.out), r.out);
+// the small views: topics, outline, pages, and next for a first batch and for learning material
+r = run("topics", "gadget");
+expect("topics prints only the matching ids, names and lessons", r.code === 0 && /^alpha-t2  Gadgets$/m.test(r.out) && !/alpha-t1/.test(r.out), r.out);
+r = run("topics");
+expect("topics alone lists every topic with its lesson", /alpha-t1  Widgets  \[lesson alphat1\]/.test(r.out) && /alpha-t2/.test(r.out), r.out);
+w("seed/lesson_a1.json", { id: "alphat1", topicId: "alpha-t1", title: "Widgets", version: "1.0", objectives: ["Count widgets"], provenance: "First draft.",
+  scenes: [{ id: "s0", kind: "summary", mins: 3, title: "Start", body: "x".repeat(500) }, { id: "s1", kind: "worked", mins: 5, title: "Counting widgets", body: "y" }] });
+r = run("outline", "alpha-t1");
+expect("outline shows a lesson's head and one line per scene, not the scenes' text", r.code === 0 && /lesson_a1\.json: alphat1 \(topic alpha-t1, version 1\.0/.test(r.out) && /s1  worked  5  Counting widgets/.test(r.out) && !/xxxx/.test(r.out), r.out);
+r = run("outline", "alphat1", "s0", "objectives");
+expect("outline with a scene id or field prints just those in full", /scene s0:/.test(r.out) && /xxxx/.test(r.out) && /Count widgets/.test(r.out) && !/Counting widgets/.test(r.out), r.out);
+expect("outline names a missing lesson", run("outline", "nope").code === 2);
+const id4 = "abcabcabcabc";
+w("ws/" + id4 + "/source.json", { schema: 1, id: id4, sha256: id4 + "4".repeat(52), file: "book.pdf", pages: 5, kind: "learning", title: "Book", imagePages: [4], rendered: [4] });
+w("ws/" + id4 + "/concepts.json", { source: id4, items: [] });
+w("ws/" + id4 + "/pages/p001.txt", "                         Chapter 1        \n\n\n\n\n        The   widget    count   is    n.   \n");
+w("ws/" + id4 + "/pages/p004.png", "png");
+r = run("pages", id4, "1-5");
+expect("pages prints compact text and names the pages to read as images", r.code === 0 && /=== page 1\nChapter 1\n\nThe  widget  count  is  n\./.test(r.out) && /=== page 4: read the image .*p004\.png/.test(r.out), r.out);
+r = run("next", id4);
+expect("next on new learning material says which pages to read, with the pages command", r.code === 0 && /pages accounted for: 0 of 5/.test(r.out) && /pages abcabcabcabc 1-5/.test(r.out), r.out);
+r = run("put", id4, bf("l1.json", { read: [1, 2, 99], items: [{ concept: "Widget counting", pages: [3], status: "covered", topic: "alpha-t9", lesson: "alphat1" }] }));
+expect("put records pages read with nothing to record, and warns at once about a wrong topic id with the near ones",
+  r.code === 0 && /topic 'alpha-t9' is not a topic id; near: alpha-t1 \(Widgets\), alpha-t2/.test(r.out) && /pages accounted for: 3 of 5/.test(r.out) && /read pages 4-5/.test(r.out), r.out);
+const id5 = "def0def0def0";
+w("ws/" + id5 + "/source.json", { schema: 1, id: id5, sha256: id5 + "5".repeat(52), file: "q5.pdf", pages: 30, kind: "questions", title: "Fresh", imagePages: [] });
+w("ws/" + id5 + "/questions.json", { source: id5, covers: { from: 1, to: null }, items: [] });
+r = run("next", id5);
+expect("next on an empty worksheet prints the field reference and the topics command, so the docs need not be read",
+  /Batch file shape/.test(r.out) && /printedKey/.test(r.out) && /topics <word>/.test(r.out) && /Do not read seed\/catalog\.json/.test(r.out), r.out);
 expect("numeric answers compare as numbers, multi answers as sets",
   T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
 
