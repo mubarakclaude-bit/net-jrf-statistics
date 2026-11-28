@@ -76,15 +76,41 @@ function publishedToday(now) {
   const day = new Date(now).toISOString().slice(0, 10);
   try { return fs.readFileSync(PUBLISHED(), "utf8").split("\n").filter(l => l.startsWith(day)).length; } catch (e) { return 0; }
 }
+/* A run that cost nothing does not use up the day's cap: one that met the engine's usage limit or sign-in, and one that
+   failed within two minutes (the engine exited at once). Each finished run is one line of outcomes.log:
+   "<iso>  <outcome>  <stamp>  <seconds>s[  free]". A run still going counts. */
+const OUTCOMES = () => path.join(DIR, "outcomes.log");
+const FAILED = ["rejected", "checks-failed", "push-failed", "stopped"];
+const FREE_SECONDS = 120;
+function outcomeLines() {
+  try { return fs.readFileSync(OUTCOMES(), "utf8").split("\n").map(l => l.trim().split(/\s{2,}/)).filter(p => p.length >= 3); } catch (e) { return []; }
+}
+function isFree(outcome, seconds) { return outcome === "usage-limit" || (FAILED.includes(outcome) && seconds < FREE_SECONDS); }
+function recordOutcome(now, stamp, outcome, seconds) {
+  try { fs.appendFileSync(OUTCOMES(), new Date(now).toISOString() + "  " + outcome + "  " + stamp + "  " + Math.round(seconds) + "s" + (isFree(outcome, seconds) ? "  free" : "") + "\n"); } catch (e) { /* the log has it */ }
+}
 function agentRunsToday(now) {
   const day = new Date(now).toISOString().slice(0, 10).replace(/-/g, "");
-  try { return fs.readdirSync(path.join(DIR, "runs")).filter(f => f.startsWith(day + "-")).length; } catch (e) { return 0; }
+  const free = new Set(outcomeLines().filter(p => p[4] === "free").map(p => p[2]));
+  try { return fs.readdirSync(path.join(DIR, "runs")).filter(f => f.startsWith(day + "-") && !free.has(f.replace(/\.log$/, ""))).length; } catch (e) { return 0; }
+}
+/* Runs that failed in a row, newest first; a usage-limit pause neither breaks nor extends the streak. */
+function failStreak() {
+  let n = 0;
+  for (const p of outcomeLines().reverse()) { if (p[1] === "usage-limit") continue; if (!FAILED.includes(p[1])) break; n++; }
+  return n;
+}
+/* Two failed runs in a row pause the watcher for an hour, then 2, 4 and up to 12 hours while failures go on, instead of
+   starting the same failing run every minute until the cap. A run that does not fail ends the streak. */
+function failurePause(streak, now) {
+  if (streak < 2) return null;
+  return now + Math.min(3600 * 1000 * Math.pow(2, streak - 2), 12 * 3600 * 1000);
 }
 
 /* The engine's own usage limit. On 28 Nov 2026 the ChatGPT account behind Codex ran out ("You've hit your usage limit
    ... try again at Dec 21st, 2026 11:04 PM") and the watcher started 12 more runs in 7 minutes, each failing in seconds,
    until its daily cap stopped it; the next day would have repeated that. A run that ends with that message and no
-   result pauses the watcher until the time the engine gives (6 hours if it gives none), recorded in paused.json. */
+   result pauses the watcher until the time the engine gives (an hour if it gives none), recorded in paused.json. */
 const PAUSED = () => path.join(DIR, "paused.json");
 /* Codex: "You've hit your usage limit ... try again at Dec 21st, 2026 11:04 PM". Claude Code: "Claude AI usage limit
    reached|<unix seconds>", or "You've hit your limit · resets 3pm (Asia/Calcutta)", "5-hour limit reached ∙ resets 3pm".
@@ -146,7 +172,8 @@ function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused }) 
   if (unsettled.length) return { start: false, why: "waiting for " + unsettled.join(", ") + " to finish copying" };
   if (locked) return { start: false, why: "a run is already active" };
   if (!todo.length) return { start: false, why: "nothing to process" };
-  if (paused) return { start: false, why: "paused: " + (paused.engine || "the engine") + "'s usage limit until " + new Date(paused.until).toISOString().slice(0, 16).replace("T", " ") + " UTC; " + todo.length + " file(s) wait" };
+  if (paused) return { start: false, why: "paused: " + (paused.reason === "failures" ? paused.streak + " runs failed in a row" : (paused.engine || "the engine") + "'s usage limit") +
+    " until " + new Date(paused.until).toISOString().slice(0, 16).replace("T", " ") + " UTC; " + todo.length + " file(s) wait" };
   if (today >= max) return { start: false, why: "daily limit of " + max + " published PRs reached; " + todo.length + " file(s) wait for tomorrow" };
   if (maxRuns && runs >= maxRuns) return { start: false, why: "daily cap of " + maxRuns + " agent runs reached; " + todo.length + " file(s) wait for tomorrow" };
   return { start: true, why: todo.length + " file(s) to process, first " + todo[0].name + " (" + todo[0].kind + ")" };
@@ -332,6 +359,7 @@ function start(opts, onExit, pick) {
     env[pk] = path.dirname(bash) + path.delimiter + (env[pk] || "");
   }
   Object.assign(env, eng.env || {});
+  const startedAt = Date.now();
   const child = spawn(eng.cmd, eng.args, { cwd: prep.wt, env, shell: !!eng.shell, stdio: [eng.stdin ? "pipe" : "ignore", out, out], windowsHide: true });
   if (eng.stdin) { child.stdin.on("error", () => { /* the engine exited early; its log says why */ }); child.stdin.end(eng.stdin); }
   let failedToStart = false;
@@ -366,6 +394,16 @@ function start(opts, onExit, pick) {
     if (keepTree) { log("kept " + prep.wt + " (branch " + prep.branch + "): it holds this run's unpublished changes"); res.kept = prep.wt; }
     if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "\n"); } catch (e) { /* log has it */ } }
     log("run " + stamp + ": " + res.outcome + (res.pr ? " " + res.pr : "") + " — " + res.note);
+    const seconds = (Date.now() - startedAt) / 1000;
+    recordOutcome(Date.now(), stamp, res.outcome, seconds);
+    if (isFree(res.outcome, seconds)) log("not counted toward the daily cap (" + (res.outcome === "usage-limit" ? "usage limit" : "failed in " + Math.round(seconds) + " s") + ")");
+    const streak = FAILED.includes(res.outcome) ? failStreak() : 0, holdUntil = failurePause(streak, Date.now());
+    if (holdUntil) {
+      try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: holdUntil, reason: "failures", streak, engine: opts.command || opts.agent, message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
+      log("paused until " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC: " + streak + " runs failed in a row");
+      noteOnce("## Paused: " + streak + " runs failed in a row (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\nThe last one: " + res.outcome + " — " + res.note +
+        "\n\nThe watcher tries again at " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC, waiting longer (up to 12 hours) while failures go on. Delete .cache/intake/paused.json to try sooner.");
+    }
     if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
       ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
     else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
@@ -487,4 +525,4 @@ function main(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
