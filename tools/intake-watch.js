@@ -24,7 +24,9 @@
  * "model": null lets the engine use its own default (Codex: the model in ~/.codex/config.toml, else its built-in one).
  *
  * Engines (--agent; the default is codex):
- *   claude   Claude Code's CLI:  claude -p --permission-mode acceptEdits --allowedTools ...  (brief on stdin)
+ *   claude   Claude Code's CLI:  claude -p --permission-mode acceptEdits --tools/--allowedTools <six tools>
+ *            --strict-mcp-config --disable-slash-commands --no-session-persistence --output-format stream-json
+ *            [--model] [--effort]  (brief on stdin; the native claude.exe of Claude Code 2.1 is found and started directly)
  *   codex    OpenAI Codex CLI:   codex exec -s workspace-write -c approval_policy="never" (network on) -  (brief on stdin)
  *            (the owner's OpenAI key or ChatGPT login; needs Codex's Windows sandbox set up, else see "sandbox")
  *   none     only report what would run
@@ -84,13 +86,56 @@ function agentRunsToday(now) {
    until its daily cap stopped it; the next day would have repeated that. A run that ends with that message and no
    result pauses the watcher until the time the engine gives (6 hours if it gives none), recorded in paused.json. */
 const PAUSED = () => path.join(DIR, "paused.json");
-const LIMIT_RX = /hit your usage limit|usage limit (?:reached|exceeded)|quota (?:exceeded|exhausted)|insufficient_quota|rate limit reached for/i;
+/* Codex: "You've hit your usage limit ... try again at Dec 21st, 2026 11:04 PM". Claude Code: "Claude AI usage limit
+   reached|<unix seconds>", or "You've hit your limit · resets 3pm (Asia/Calcutta)", "5-hour limit reached ∙ resets 3pm".
+   Without a readable time, wait an hour: a run that meets the limit again ends at once and costs nothing. */
+const LIMIT_RX = /hit your (?:usage )?limit|usage limit (?:reached|exceeded)|(?:hour|weekly|session) limit reached|out of (?:extra )?usage|quota (?:exceeded|exhausted)|insufficient_quota|rate limit reached for/i;
+function resetTime(s, now) {
+  const t = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
+  if (!t) return NaN;
+  let h = +t[1] % 12 + (/pm/i.test(t[3]) ? 12 : 0);
+  const d = new Date(now); d.setHours(h, +(t[2] || 0), 0, 0);
+  const md = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})/i);
+  if (md) { d.setMonth("janfebmaraprmayjunjulaugsepoctnovdec".indexOf(md[1].toLowerCase()) / 3, +md[2]); if (d.getTime() <= now) d.setFullYear(d.getFullYear() + 1); return d.getTime(); }
+  const wd = s.match(/\b(sun|mon|tue|wed|thu|fri|sat)/i);
+  if (wd) { const k = "sunmontuewedthufrisat".indexOf(wd[1].toLowerCase()) / 3; d.setDate(d.getDate() + ((k - d.getDay() + 7) % 7)); if (d.getTime() <= now) d.setDate(d.getDate() + 7); return d.getTime(); }
+  if (d.getTime() <= now) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+/* Claude's stream-json log ends in one {"type": "result"} object (its keys in no fixed order): the last one, or null. */
+function resultEvent(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!/"type"\s*:\s*"result"/.test(lines[i]) || lines[i][0] !== "{") continue;
+    try { const j = JSON.parse(lines[i]); if (j.type === "result") return j; } catch (e) { /* a cut line */ }
+  }
+  return null;
+}
+/* Signed out: Claude says "Not logged in · Please run /login". Treated like a limit (an hour's pause, one note) so the
+   watcher does not start a doomed run every minute. */
+const LOGIN_RX = /not logged in|please run \/login|oauth token (?:has )?expired|invalid api key|authentication_error/i;
 function usageLimit(text, now) {
-  if (!LIMIT_RX.test(text || "")) return null;
-  const m = String(text).match(/try again (?:at|after|on) (.+?)(?:\.\s|\.$|\n|$)/i);
-  let until = m ? Date.parse(m[1].replace(/(\d+)(st|nd|rd|th)\b/, "$1").trim()) : NaN;
-  if (!Number.isFinite(until) || until <= now) until = now + 6 * 3600 * 1000;
-  return { until, message: (String(text).match(/[^\n]*(?:usage limit|quota|rate limit)[^\n]*/i) || [""])[0].trim().slice(0, 300) };
+  // judge Claude's final result alone, not tool output earlier in the log that quotes these words
+  const ev = resultEvent(text), T = ev ? String(ev.result || "") : String(text || "");
+  const login = ev ? LOGIN_RX.test(T) : false;
+  if (!login && !LIMIT_RX.test(T)) return null;
+  const m = T.match(/try again (?:at|after|on) (.+?)(?:\.\s|\.$|\n|$)/i), epoch = T.match(/limit reached\|(\d{10})/i), r = T.match(/resets\s+(?:at\s+|on\s+)?([^()\n]{1,40})/i);
+  let until = login ? NaN : epoch ? +epoch[1] * 1000 : m ? Date.parse(m[1].replace(/(\d+)(st|nd|rd|th)\b/, "$1").trim()) : r ? resetTime(r[1], now) : NaN;
+  if (!Number.isFinite(until) || until <= now) until = now + 3600 * 1000;
+  const line = ev ? T : (T.match(/[^\n]*(?:limit|quota|out of (?:extra )?usage)[^\n]*/i) || [""])[0];
+  return { until, login, message: line.trim().slice(0, 300) };
+}
+
+/* What a run cost, from its log: Claude's stream-json result, or Codex's "tokens used" footer. */
+function runUsage(text) {
+  const r = resultEvent(text);
+  if (r) {
+    const u = r.usage || {}, k = n => Math.round((n || 0) / 1000) + "k";
+    return r.num_turns + " turns, " + Math.round((r.duration_ms || 0) / 60000) + " min; tokens in " + k(u.input_tokens) + " + cache read " + k(u.cache_read_input_tokens) +
+      " + cache write " + k(u.cache_creation_input_tokens) + ", out " + k(u.output_tokens) + (r.total_cost_usd != null ? "; API-price equivalent $" + (+r.total_cost_usd).toFixed(2) : "");
+  }
+  const c = String(text || "").match(/tokens used\s*\n\s*([\d,]+)/i);
+  return c ? c[1] + " tokens" : null;
 }
 function pausedState(now) {
   try { const p = JSON.parse(fs.readFileSync(PAUSED(), "utf8")); if (p.until > now) return p; fs.unlinkSync(PAUSED()); } catch (e) { /* not paused */ }
@@ -110,19 +155,33 @@ function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused }) 
 /* An npm-installed CLI is a .cmd shim on Windows, which spawn() cannot start without a shell, and a shell mangles a long
    multi-line brief. So run the package's own Node launcher with this Node, and send the brief on stdin. Elsewhere, or if
    the launcher is not found, run the command by name. INTAKE_<NAME>_JS overrides the launcher path. */
-function launcher(name, pkgRel, env) {
-  const override = (env || process.env)["INTAKE_" + name.toUpperCase() + "_JS"];
-  const roots = [override].concat(process.platform === "win32" && (env || process.env).APPDATA ? [path.join((env || process.env).APPDATA, "npm", "node_modules", pkgRel)] : []);
-  const js = roots.find(r => r && fs.existsSync(r));
-  return js ? { cmd: process.execPath, pre: [js] } : { cmd: name, pre: [] };
+function launcher(name, pkgRels, env, extra) {
+  const E = env || process.env, override = E["INTAKE_" + name.toUpperCase() + "_JS"];
+  const npm = process.platform === "win32" && E.APPDATA ? [].concat(pkgRels).map(r => path.join(E.APPDATA, "npm", "node_modules", r)) : [];
+  const found = [override].concat(npm, extra || []).find(r => r && fs.existsSync(r));
+  if (!found) return { cmd: name, pre: [] };
+  // a native executable (Claude Code 2.1 ships bin/claude.exe and no cli.js) starts directly; a .js file runs with this Node
+  return /\.[cm]?js$/i.test(found) ? { cmd: process.execPath, pre: [found] } : { cmd: found, pre: [] };
 }
+
+/* Claude Code headless, kept lean. Every tool definition, MCP server, skill list and session file is context or clutter
+   in every turn of a long run, so: only the six tools intake needs (no web), no MCP servers (--strict-mcp-config with
+   none given, and the claude.ai connectors off), no skills or slash commands, no saved session, and stream-json output so
+   the run log shows each step and the final token use. The owner's settings, hooks and permission rules still apply. */
+const CLAUDE_TOOLS = "Bash,Read,Write,Edit,Glob,Grep";
 
 function engineCommand(agent, briefText, custom, folder, env, model, sandbox, workdir, extraDirs, effort) {
   if (custom) return { shell: true, cmd: custom, args: [], stdin: null };
   if (agent === "claude") {
-    const l = launcher("claude", path.join("@anthropic-ai", "claude-code", "cli.js"), env);
-    return { cmd: l.cmd, args: l.pre.concat(["-p", "--permission-mode", "acceptEdits",
-      "--allowedTools", "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch"]).concat(model ? ["--model", model] : []), stdin: briefText };
+    const E = env || process.env, pkg = path.join("@anthropic-ai", "claude-code");
+    const l = launcher("claude", [path.join(pkg, "bin", "claude.exe"), path.join(pkg, "cli.js")], env,
+      E.USERPROFILE ? [path.join(E.USERPROFILE, ".local", "bin", "claude.exe")] : []);
+    // the shared intake folder (results, worksheets) lies outside the worktree: name it so Write and Edit may touch it
+    const dirs = [folder].concat(extraDirs || []).filter(Boolean);
+    return { cmd: l.cmd, args: l.pre.concat(["-p", "--permission-mode", "acceptEdits", "--tools", CLAUDE_TOOLS, "--allowedTools", CLAUDE_TOOLS,
+      "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--output-format", "stream-json", "--verbose"])
+      .concat(...dirs.map(d => ["--add-dir", d])).concat(model ? ["--model", model] : []).concat(effort ? ["--effort", effort] : []),
+      stdin: briefText, env: { ENABLE_CLAUDEAI_MCP_SERVERS: "false" } };
   }
   // Codex CLI 0.171. --approve-for-me cannot be combined with --sandbox and in practice left runs read-only, so the
   // sandbox is named explicitly and approvals are off (an unattended run has nobody to ask). workspace-write: writes only
@@ -130,7 +189,7 @@ function engineCommand(agent, briefText, custom, folder, env, model, sandbox, wo
   // publishes (tools/intake-publish.js). danger-full-access: no sandbox at all, an owner-only choice in watch.json.
   // "-" reads the brief from stdin.
   if (agent === "codex") {
-    const l = launcher("codex", path.join("@openai", "codex", "bin", "codex.js"), env);
+    const l = launcher("codex", [path.join("@openai", "codex", "bin", "codex.js")], env);
     const sb = sandbox || "workspace-write";
     const dirs = [folder].concat(extraDirs || []).filter(Boolean);
     const confine = sb === "workspace-write" ? ["-c", "sandbox_workspace_write.network_access=true"].concat(...dirs.map(d => ["--add-dir", d])) : [];
@@ -272,6 +331,7 @@ function start(opts, onExit, pick) {
     const pk = Object.keys(env).find(k => k.toUpperCase() === "PATH") || "PATH";
     env[pk] = path.dirname(bash) + path.delimiter + (env[pk] || "");
   }
+  Object.assign(env, eng.env || {});
   const child = spawn(eng.cmd, eng.args, { cwd: prep.wt, env, shell: !!eng.shell, stdio: [eng.stdin ? "pipe" : "ignore", out, out], windowsHide: true });
   if (eng.stdin) { child.stdin.on("error", () => { /* the engine exited early; its log says why */ }); child.stdin.end(eng.stdin); }
   let failedToStart = false;
@@ -279,13 +339,14 @@ function start(opts, onExit, pick) {
   fs.writeFileSync(LOCK(), JSON.stringify({ pid: child.pid, started: Date.now(), engine: opts.command || opts.agent, log: "runs/" + stamp + ".log", worktree: prep.wt }));
   log("started run (" + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + (mergeOn(opts) ? ", merges green PRs" : ", PRs left open for review") + ") in " + prep.wt + ", pid " + child.pid + ", log .cache/intake/runs/" + stamp + ".log");
   child.on("close", code => {
-    log("agent finished with exit code " + code + "; publishing");
+    let usage = null; try { usage = runUsage(fs.readFileSync(path.join(DIR, "runs", stamp + ".log"), "utf8").slice(-200000)); } catch (e) { /* no log */ }
+    log("agent finished with exit code " + code + (usage ? " (" + usage + ")" : "") + "; publishing");
     let res;
     const limited = !fs.existsSync(resultFile) && (() => { try { return usageLimit(fs.readFileSync(path.join(DIR, "runs", stamp + ".log"), "utf8").slice(-20000), Date.now()); } catch (e) { return null; } })();
     if (limited) {
       const engine = opts.command ? "the engine" : opts.agent;
       try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: limited.until, engine, message: limited.message, since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
-      res = { outcome: "usage-limit", until: limited.until, note: engine + " reports its usage limit (" + limited.message + "); no runs until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
+      res = { outcome: "usage-limit", until: limited.until, login: limited.login, note: engine + (limited.login ? " is signed out (" : " reports its usage limit (") + limited.message + "); no runs until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
     } else {
       try { res = failedToStart ? { outcome: "rejected", note: "the engine did not start" } : P.publish(prep, resultFile, mergeOn(opts), opts.sh, { engine: opts.command || opts.agent }); }
       catch (e) { res = { outcome: "rejected", note: "publishing failed: " + e.message }; }
@@ -305,7 +366,9 @@ function start(opts, onExit, pick) {
     if (keepTree) { log("kept " + prep.wt + " (branch " + prep.branch + "): it holds this run's unpublished changes"); res.kept = prep.wt; }
     if (pushed) { try { fs.appendFileSync(PUBLISHED(), new Date().toISOString() + "  " + res.outcome + "  " + (res.pr || "") + "\n"); } catch (e) { /* log has it */ } }
     log("run " + stamp + ": " + res.outcome + (res.pr ? " " + res.pr : "") + " — " + res.note);
-    if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
+    if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
+      ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
+    else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
       ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
     else if (res.outcome !== "nothing" && res.outcome !== "progress") noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
       (pushed ? "" : res.outcome === "stopped" ? "" : "\n\nThe local branch " + prep.branch + " was kept for inspection."));
@@ -394,7 +457,7 @@ function main(argv) {
   if (opts.error) { console.error(opts.error); return 2; }
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
-    console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent === "codex" ? opts.effort : "n/a",
+    console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
       merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, notify: opts.notify !== false }, null, 1));
     return 0;
   }
@@ -424,4 +487,4 @@ function main(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };

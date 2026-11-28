@@ -139,7 +139,16 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
   output. A run that hits a stop condition, fails or leaves a PR for review writes `.cache/intake/watch-notes.md`, and
   each new note also raises a Windows notification (`"notify": false` in `watch.json` turns that off).
 
-**Engines.** `--agent claude` uses Claude Code's command-line tool, logged in with the owner's Claude account.
+**Engines.** `--agent claude` uses Claude Code's command-line tool (`npm install -g @anthropic-ai/claude-code`, then
+`claude` once in your own terminal and `/login`), logged in with the owner's Claude account. Claude Code 2.1 installs a
+native `claude.exe`, which the watcher starts directly. A run is kept lean, because everything loaded is paid for on
+every step: only the six tools intake needs (`Bash, Read, Write, Edit, Glob, Grep`; no web), no MCP servers or
+claude.ai connectors, no skills, no saved session, and `--permission-mode acceptEdits` with those tools allowed
+(never bypassed). `model` (for example `sonnet`) and `reasoningEffort` (`low` … `xhigh`) in `watch.json` pass through
+as `--model` and `--effort`. The run log is Claude's `stream-json`, so each step is visible, and the watcher writes the
+run's turns, tokens and API-price equivalent into `watch.log` ("agent finished … (40 turns, 9 min; tokens …)"); for
+Codex it writes the "tokens used" total. A usage limit ("hit your limit · resets 3pm", "usage limit reached|<time>")
+pauses the watcher until the reset; a signed-out Claude ("Not logged in") pauses it for an hour with a note.
 `--agent codex` uses OpenAI's Codex CLI (0.171 or later), with the owner's OpenAI API key or ChatGPT login. The watcher runs it as `codex exec -s <sandbox> -c approval_policy="never"`, with no approvals because nobody is there
 to give them. Codex 0.171 rejects `--approve-for-me` together with `--sandbox`, and on its own that flag left runs
 read-only. **On Windows, `workspace-write` needs Codex's Windows sandbox to be set up**: a one-time step the owner runs as
@@ -168,7 +177,16 @@ node tools/intake.js put <id> batch.json --verify batch_verify.py   # merge a UT
 node tools/intake.js explain <id>                          # runs verify_work.py against the worksheet; lists what is missing
 node tools/intake.js build <id> --name <bank_name>         # writes and runs <bank_name>_bank.py and verify_<bank_name>.py
 node tools/intake.js list                                  # every source registered on this machine
+node tools/intake.js topics <word> [word ...]              # topic ids and names matching a word, with each topic's lesson
+node tools/intake.js outline <lesson> [scene|field ...]    # a lesson's head and scene list, or just the named parts
+node tools/intake.js pages <id> <from>-<to>                # a document's pages as compact text, naming image-only pages
 ```
+
+The last three exist to keep a run's context small: on 28 Nov 2026 the largest outputs in the day's runs were the whole
+catalog (47 KB) printed to find a topic id, whole lesson files (40-60 KB each) and a learning document's raw page text
+(90 KB). `outline` prints a 21 KB lesson in 1.6 KB; `pages` prints page text about 40 % shorter than the `.txt` files.
+`next` on a learning worksheet names the pages still to read; a `put` batch for learning material may carry
+`"read": [pages]` for pages with nothing to record (a title page, an index), so `next` moves past them.
 
 `add` hashes the file. The first 12 characters of the hash are the workspace id, so adding the same file twice changes
 nothing. It writes each page's text layer to `.cache/intake/<id>/pages/p###.txt` and renders pages as `p###.png` for

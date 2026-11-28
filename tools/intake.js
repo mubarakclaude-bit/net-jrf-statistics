@@ -19,6 +19,13 @@
  *   node tools/intake.js next <id> [--batch 30]
  *                                          what this batch needs, never the whole worksheet: where transcription
  *                                          continues, or the next kept items still to explain, as they stand
+ *   node tools/intake.js topics [word ...]  topic ids and names (and each topic's lesson) matching any word; never
+ *                                          read seed/catalog.json for this
+ *   node tools/intake.js outline <lesson> [scene|field ...]
+ *                                          a lesson's head and one line per scene, without printing it; named scenes or
+ *                                          fields in full
+ *   node tools/intake.js pages <id> <from>[-<to>]
+ *                                          a document's pages as compact text, naming the pages to read as images
  *   node tools/intake.js put <id> <batch.json> [--verify <batch.py>]
  *                                          merge a batch written as a UTF-8 file into the worksheet (and its q<n>()
  *                                          into verify_work.py); refuses one whose symbols were lost as '?'
@@ -76,6 +83,64 @@ function loadSeed() {
     }
   }
   return { topics, lessons, lessonByTopic, items };
+}
+
+/* ------------------------------------------------------------------ small, targeted views for an agent
+   Every byte a command prints stays in an agent's context for the rest of its run. Measured on 28 Nov 2026 over the day's
+   Codex runs: dumping seed/catalog.json to find topic ids (47 KB), listing the workspace (10-31 KB), reading whole lesson
+   JSON (40-60 KB a lesson) and a learning document's raw page text (90 KB) were the largest outputs. These print only
+   what was asked. */
+function catalogTopics() {
+  const cat = readJSON(path.join(SEED, "catalog.json")), out = {};
+  cat.modules.forEach(m => m.topics.forEach(t => { out[t.id] = { id: t.id, name: t.name, module: m.id }; }));
+  return out;
+}
+function topicLines(S, words) {
+  const ws = (words || []).map(w => String(w).toLowerCase()).filter(Boolean);
+  return Object.values(S.topics).filter(t => !ws.length || ws.some(w => (t.id + " " + t.name).toLowerCase().includes(w)))
+    .map(t => t.id + "  " + t.name + (S.lessonByTopic && S.lessonByTopic[t.id] ? "  [lesson " + S.lessonByTopic[t.id].map(l => l.id).join(", ") + "]" : ""));
+}
+/* Topic ids that look like a wrong one: the same module, or a shared word of three letters or more. */
+function nearTopics(T, bad) {
+  const s = String(bad || "").toLowerCase(), mod = s.split("-t")[0], words = s.split(/[^a-z]+/).filter(w => w.length > 2);
+  return Object.values(T).filter(t => t.module === mod || words.some(w => (t.id + " " + t.name).toLowerCase().includes(w))).slice(0, 6).map(t => t.id + " (" + t.name + ")");
+}
+/* A lesson without printing it: its head and one line per scene. Named scenes or fields print in full. */
+function outline(ref, parts) {
+  const files = fs.readdirSync(SEED).filter(f => /^lesson_.*\.json$/.test(f));
+  let file = null, d = null;
+  for (const f of files) {
+    if (ref === f || ref === "seed/" + f || ref === f.slice(0, -5)) { file = f; d = readJSON(path.join(SEED, f)); break; }
+    const j = readJSON(path.join(SEED, f));
+    if (j.id === ref || j.topicId === ref) { file = f; d = j; break; }
+  }
+  if (!d) throw new Error("No lesson '" + ref + "' in seed/ (give a lesson id, a topic id or a lesson_*.json name; `topics <word>` lists them)");
+  if (parts && parts.length) return parts.map(p => {
+    const sc = (d.scenes || []).find(s => s.id === p);
+    if (sc) return "scene " + p + ":\n" + JSON.stringify(sc, null, 1);
+    if (d[p] !== undefined) return p + ":\n" + JSON.stringify(d[p], null, 1);
+    return p + ": no such scene or field";
+  }).join("\n\n");
+  const size = v => JSON.stringify(v).length;
+  return ["seed/" + file + ": " + d.id + " (topic " + d.topicId + ", version " + d.version + ", " + size(d) + " chars) " + d.title,
+    "fields: " + Object.keys(d).filter(k => k !== "scenes").map(k => k + (Array.isArray(d[k]) ? "[" + d[k].length + "]" : typeof d[k] === "object" && d[k] ? "{" + size(d[k]) + "}" : "")).join(", "),
+    "provenance: " + String(d.provenance || "").slice(0, 240) + (String(d.provenance || "").length > 240 ? " ..." : ""),
+    "scenes (id kind mins title, size):",
+    ...(d.scenes || []).map(s => "  " + s.id + "  " + s.kind + "  " + (s.mins || "") + "  " + (s.title || "") + "  (" + size(s) + ")"),
+    "Print one: node tools/intake.js outline " + d.id + " <scene id or field> ..."].join("\n");
+}
+/* A learning document's pages, compacted: text pages without their layout padding, rendered pages as the image to open. */
+function pagesText(id, range) {
+  const { src } = openWorkspace(id), m = String(range || "").match(/^(\d+)(?:-(\d+))?$/);
+  if (!m) throw new Error("Give a page or a range, e.g. 7 or 7-12 (the document has " + src.pages + " pages)");
+  const from = +m[1], to = Math.min(+(m[2] || m[1]), src.pages), dir = path.join(wsDir(id), "pages"), out = [];
+  for (let p = from; p <= to; p++) {
+    const png = path.join(dir, "p" + pad3(p) + ".png"), txt = path.join(dir, "p" + pad3(p) + ".txt");
+    if ((src.rendered || []).includes(p) && fs.existsSync(png)) { out.push("=== page " + p + ": read the image " + shownPath(png) + (src.kind === "learning" ? " (its text layer is empty or lost symbols)" : "")); continue; }
+    const t = fs.existsSync(txt) ? fs.readFileSync(txt, "utf8") : "";
+    out.push("=== page " + p + "\n" + t.split(/\r?\n/).map(l => l.replace(/\s+$/, "").replace(/^ {4,}/, "").replace(/ {3,}/g, "  ")).join("\n").replace(/\n{3,}/g, "\n\n").trim());
+  }
+  return out.join("\n");
 }
 
 /* ------------------------------------------------------------------ similarity of two question texts */
@@ -498,8 +563,31 @@ function explain(id, opts) {
    character (−, ∩, ᶜ) into "?". `next` prints only what this batch needs; `put` merges a batch written as a UTF-8 file
    and refuses one whose symbols were lost, so the worksheet itself is never edited by hand. */
 const BATCH_FIELDS = ["n", "page", "format", "decision", "topic", "stem", "options", "statements", "printedKey", "answer", "keyNote", "note", "explanation", "whys", "check"];
+/* The field reference a first batch needs, so a run does not read the 20 KB docs/SOURCE_INTAKE.md for it. */
+const FIELD_GUIDE = [
+  "Batch file shape (batch.json): {\"covers\": {\"from\": <first Q printed>, \"to\": <last Q printed>}, \"items\": [ ... ]}; covers only in the first batch.",
+  "Each item: n (printed number), page (int or [ints]), format (single | multi | numeric), decision (keep | repeat | left-out),",
+  "  topic (an id from `node tools/intake.js topics <word>`), stem (as printed, Unicode maths), options (single: the four printed),",
+  "  statements (multi: the four printed), printedKey (single: A-D; multi: true letters e.g. \"AC\"; numeric: the value), answer (what you",
+  "  computed), keyNote (required when answer differs from printedKey), note (required for repeat / left-out), explanation, whys",
+  "  (multi: four reasons), check (numeric: one-line sanity check). An item replaces only the fields it gives; null removes one."].join("\n");
+function learningNext(id, src, sheet, opts) {
+  const items = sheet && Array.isArray(sheet.items) ? sheet.items : [], seen = new Set([].concat(sheet && sheet.read || []));
+  items.forEach(c => [].concat(c.pages || []).forEach(p => seen.add(p)));
+  const left = []; for (let p = 1; p <= src.pages; p++) if (!seen.has(p)) left.push(p);
+  const per = +opts.batch || 12, next = left.slice(0, per), by = {};
+  items.forEach(c => { by[c.status] = (by[c.status] || 0) + 1; });
+  const head = "Concepts: " + items.length + (items.length ? " (" + Object.entries(by).map(([k, v]) => v + " " + k).join(", ") + ")" : "") + "; pages accounted for: " + seen.size + " of " + src.pages + ".";
+  if (!left.length) return { stage: "build", text: [head, "Every page is accounted for. Next: node tools/intake.js check " + id + ", then gaps " + id + ", then edit the lessons it names."].join("\n") };
+  const lo = next[0], hi = next[next.length - 1], run = next.every((p, k) => p === lo + k);
+  return { stage: "read", text: [head,
+    "Next: read pages " + (run ? lo + "-" + hi : next.join(", ")) + " with: node tools/intake.js pages " + id + " " + (run ? lo + "-" + hi : lo) + " (compact text; it names any page to read as an image).",
+    "Record each concept with put ({\"read\": [pages you read], \"items\": [{\"concept\", \"pages\", \"status\", \"topic\", \"lesson\", \"note\"}]}); `read` marks pages with nothing to record (title, index).",
+    "Find a topic and its lesson: node tools/intake.js topics <word>. See a lesson without printing it: node tools/intake.js outline <lesson id>."].join("\n") };
+}
 function nextBatch(id, opts) {
   const { src, sheet } = openWorkspace(id);
+  if (src.kind !== "questions") return learningNext(id, src, sheet, opts);
   const items = sheet && Array.isArray(sheet.items) ? sheet.items.slice().sort((a, b) => a.n - b.n) : [];
   const cov = (sheet && sheet.covers) || {}, last = items[items.length - 1];
   const vf = path.join(wsDir(id), VERIFY_WORK), vsrc = fs.existsSync(vf) ? fs.readFileSync(vf, "utf8") : "";
@@ -507,10 +595,18 @@ function nextBatch(id, opts) {
   const missing = []; if (Number.isInteger(cov.from) && Number.isInteger(cov.to)) for (let n = cov.from; n <= cov.to; n++) if (!items.some(q => q.n === n)) missing.push(n);
   if (!sheet || !Number.isInteger(cov.to) || missing.length) {
     const from = missing.length ? missing[0] : last ? last.n + 1 : 1, page = last ? Math.max(...[].concat(last.page)) : 1;
+    // the pages 25 more questions will likely need, from the questions per page so far (or 2 a page)
+    const firstPage = Math.min(...items.map(q => Math.min(...[].concat(q.page))).concat([page]));
+    const perPage = items.length && page > firstPage ? items.length / (page - firstPage + 1) : 2;
+    const endPage = Math.min(src.pages, page + Math.ceil((+opts.batch || 25) / Math.max(perPage, 0.5)));
+    const used = {}; items.forEach(q => { if (q.topic) used[q.topic] = (used[q.topic] || 0) + 1; });
     return { stage: "transcribe", text: [
       "Worksheet: " + items.length + " entries" + (Number.isInteger(cov.to) ? " of Q" + cov.from + "-Q" + cov.to : " (covers not set yet)") + "; " + verifyFunctions(vsrc).size + " q<n>() in " + VERIFY_WORK + ".",
-      "Next: transcribe and solve from Q" + from + (missing.length > 1 ? " (" + missing.length + " still missing)" : "") + ", starting on page " + page + " of " + src.pages + ": " + pagesDir + "/p" + pad3(page) + ".png onward.",
-      last ? "Last entry: " + JSON.stringify(pick(last)) : "No entries yet."].join("\n") };
+      "Next: transcribe and solve from Q" + from + (missing.length > 1 ? " (" + missing.length + " still missing)" : "") + ", starting on page " + page + " of " + src.pages + ".",
+      "Page images: " + pagesDir + "/p" + pad3(page) + ".png" + (endPage > page ? " to p" + pad3(endPage) + ".png (likely enough for this batch; open more only if needed)" : "") + ". Do not list the folder.",
+      Object.keys(used).length ? "Topics used so far: " + Object.entries(used).sort((a, b) => b[1] - a[1]).map(([t, n]) => t + " (" + n + ")").join(", ") + ". Other ids: node tools/intake.js topics <word>."
+        : "Topic ids: node tools/intake.js topics <word> (e.g. topics poisson). Do not read seed/catalog.json.",
+      last ? "Last entry: " + JSON.stringify(pick(last)) : "No entries yet.\n" + FIELD_GUIDE].join("\n") };
   }
   const st = explainStatus(sheet, vsrc, +opts.batch || 30);
   return { stage: st.left ? "explain" : "build", text: ["Worksheet complete: " + items.length + " entries; explained and recomputed " + st.done.length + " of " + st.kept + " kept questions.",
@@ -558,6 +654,8 @@ function put(id, file, opts) {
   }
   const s = sheet || (learning ? { source: id, items: [] } : { source: id, covers: {}, items: [] });
   if (b.covers && !learning) s.covers = b.covers;
+  // learning: pages read that hold nothing to record (a title page, an index), so `next` moves past them
+  if (learning && Array.isArray(b.read)) s.read = [...new Set([].concat(s.read || [], b.read.filter(p => Number.isInteger(p) && p >= 1 && p <= src.pages)))].sort((x, y) => x - y);
   for (const q of b.items) {
     let t = s.items.find(x => x[key] === q[key]);
     if (!t) { t = { [key]: q[key] }; s.items.push(t); }
@@ -577,7 +675,10 @@ function put(id, file, opts) {
     const out = [head.join("\n").trim(), ...[...cur.defs.keys()].sort((x, y) => x - y).map(n => cur.defs.get(n).join("\n").trimEnd())].filter(Boolean).join("\n\n\n") + "\n";
     fs.writeFileSync(vf, out);
   }
-  return { items: b.items.length, defs: vnew !== null ? splitVerify(vnew).defs.size : 0 };
+  // a wrong topic id is cheaper to fix now than at `check`, after the whole document
+  let T = null; try { T = catalogTopics(); } catch (e) { /* check reports it */ }
+  const badTopics = T ? b.items.filter(q => q.topic != null && !T[q.topic]).map(q => (learning ? q.concept : "Q" + q.n) + ": topic '" + q.topic + "' is not a topic id; near: " + (nearTopics(T, q.topic).join(", ") || "see `topics <word>`")) : [];
+  return { items: b.items.length, defs: vnew !== null ? splitVerify(vnew).defs.size : 0, warnings: badTopics };
 }
 
 /* ------------------------------------------------------------------ the bank, built mechanically from the worksheet
@@ -798,11 +899,19 @@ function main(argv) {
       return 0;
     }
     if (cmd === "next") { console.log(nextBatch(pos[0], opts).text); return 0; }
+    if (cmd === "topics") {
+      const S = loadSeed(), lines = topicLines(S, pos);
+      console.log(lines.length ? lines.join("\n") : "No topic matches " + pos.join(" ") + "; try a shorter word, or `topics` alone for all " + Object.keys(S.topics).length);
+      return 0;
+    }
+    if (cmd === "outline") { console.log(outline(pos[0], pos.slice(1))); return 0; }
+    if (cmd === "pages") { console.log(pagesText(pos[0], pos[1])); return 0; }
     if (cmd === "put") {
       const r = put(pos[0], pos[1], opts);
       console.log("Saved " + r.items + " item(s)" + (opts.verify ? " and " + r.defs + " q<n>()" : "") + ".");
+      r.warnings.forEach(w => console.log("  - " + w));
       const ws = openWorkspace(pos[0]);
-      if (ws.src.kind !== "questions") { console.log("concepts.json now holds " + ws.sheet.items.length + " concept(s). Next: node tools/intake.js check " + pos[0]); return 0; }
+      if (ws.src.kind !== "questions") { console.log(nextBatch(pos[0], {}).text.split("\n").slice(0, 2).join("\n")); return 0; }
       const n = nextBatch(pos[0], {}); console.log(n.text.split("\n").slice(0, n.stage === "transcribe" ? 2 : 1).join("\n"));
       return 0;
     }
@@ -832,4 +941,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { topicLines, nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

@@ -4,8 +4,10 @@ You were started by `tools/intake-watch.js` because a new or unfinished PDF is w
 run without a person watching. **Process one document, leave the content ready in your worktree, write a result file, and end.** This is long
 work, often an hour or more for a full paper: go through every question; do not end your turn early, and never end
 it without writing `INTAKE_RESULT`. If you cannot finish, write `{"status": "stopped", "reason": ...}`. An empty
-worksheet that fails `check` is your starting point, not a reason to stop. This file is
-the whole brief. `AGENTS.md`, `docs/SOURCE_INTAKE.md` and `docs/CONTENT_GUIDE.md` are the rules you follow while doing it.
+worksheet that fails `check` is your starting point, not a reason to stop. **This file is the whole brief**: it
+carries the rules of `AGENTS.md`, `docs/SOURCE_INTAKE.md` and `docs/CONTENT_GUIDE.md` that intake needs, so do not read
+those files (or `SPEC.md`), even where `CLAUDE.md` or `AGENTS.md` says to read them first. The tools below print what
+each step needs.
 
 ## Where you are
 
@@ -42,6 +44,21 @@ Questions are full of symbols (∩ ∪ Aᶜ − ≤ λ σ Σ). Windows PowerShel
 - **Do not print the worksheet or `verify_work.py`** (they grow to 200 KB). `node tools/intake.js next <id>` prints only
   what this batch needs.
 
+## Keep output small
+
+Everything a command prints stays in your context for the rest of the run, and is paid for on every later step. The
+largest outputs measured on 28 Nov 2026 were all avoidable:
+
+| Instead of | Use |
+|---|---|
+| printing `seed/catalog.json` to find topic ids | `node tools/intake.js topics <word> [word ...]` (ids, names, each topic's lesson) |
+| printing a lesson's JSON, or `npm run content -- topic` | `node tools/intake.js outline <lesson or topic id>`, then `outline <id> <scene or field>` for the part you edit |
+| reading a learning document's `.txt` files | `node tools/intake.js pages <id> <from>-<to>` (compact text; it names the pages to read as images) |
+| listing the workspace or its `pages` folder | the page paths `next` prints |
+| `git diff` of a lesson file | `git diff --stat`, and `outline` for the scene you changed |
+
+Do not re-run a command to see output you already have, and do not open page images twice.
+
 ## The steps
 
 1. **The watcher has already chosen the document; do not scan the folder.** `INTAKE_PICK` is its absolute path,
@@ -52,10 +69,9 @@ Questions are full of symbols (∩ ∪ Aᶜ − ≤ λ σ Σ). Windows PowerShel
    `{"status": "nothing"}` and end.
 2. The workspace is `$INTAKE_DIR/<id>/`, **outside your worktree**. Always use that absolute path, never
    `.cache/intake/` relative to your working directory. Run `node tools/intake.js next <id>`: it says where this batch
-   starts and which page image to open. Read only the page images this batch needs from `$INTAKE_DIR/<id>/pages/`
-   (for a question document, the images, not the `.txt` files). **On a continuing batch, this brief and `next` are all
-   you need: do not re-read `AGENTS.md` or the docs.** On the first batch of a document, read
-   `docs/SOURCE_INTAKE.md` once.
+   starts and which page images to open (for a question document, the images, not the `.txt` files). On a new
+   worksheet it also prints the batch file's fields. **This brief and `next` are all you need, on every batch.** For
+   learning material, go to step 3L.
 3. **Fill the worksheet in batches, solving and explaining as you go.** It lives in the workspace and survives between
    runs, so a long document takes several runs. In this run, add **at most 25 questions**, continuing where `next`
    says. Give `covers` (the first and last question numbers printed in the document) in your first batch file. For
@@ -79,7 +95,9 @@ Questions are full of symbols (∩ ∪ Aᶜ − ≤ λ σ Σ). Windows PowerShel
      your worktree with your file-editing tool, then
      `node tools/intake.js put <id> batch.json --verify batch_verify.py`. An item replaces only the fields it gives
      (`null` removes one), and a `q<n>()` replaces its namesake, so the same two files can be rewritten and put again.
-     Delete them before you end. Exactly as `docs/SOURCE_INTAKE.md` describes.
+     `put` warns at once about a topic id that does not exist, with the near ones. Delete the two files before you end.
+   - a question that repeats an earlier one in this document is `repeat` with a note naming it; `gaps` (step 4) finds
+     repeats of questions already in the app.
 
    Then run `node tools/intake.js explain <id>`. It runs every `q<n>()` against the worksheet: fix each disagreement it
    reports (re-solve; correct the answer, with a `keyNote` where it now differs from the key, or leave the question out
@@ -87,6 +105,16 @@ Questions are full of symbols (∩ ∪ Aᶜ − ≤ λ σ Σ). Windows PowerShel
    - if questions remain, write `{"status": "progress", "done": <questions now in the worksheet>, "total": <questions in
      the document>}` to `INTAKE_RESULT`, commit nothing, and end. The watcher starts the next batch at once;
    - if the worksheet now covers every question, continue with step 4 in this same run.
+
+   **3L. Learning material** (a textbook, notes, a cheat sheet) is read for what the lessons lack; its prose is never
+   copied or closely paraphrased. `next` names the pages to read; read **at most 25 pages** in this run with
+   `node tools/intake.js pages <id> <from>-<to>`. For each concept the pages treat, find its topic and lesson with
+   `topics <word>` and compare with the lesson's actual content using `outline` (the scene titles; print a scene only
+   when the title does not settle it). Save with `put` a batch `{"read": [<every page you read>], "items": [{"concept":
+   <name>, "pages": [..], "status": "covered" | "partial" | "missing" | "outside", "topic": <id>, "lesson": <lesson id,
+   for covered and partial>, "note": <what the lesson lacks, with the page; or why it is outside the syllabus>}]}`.
+   If pages remain, write `{"status": "progress", "done": <pages accounted for>, "total": <pages>}` and end; otherwise
+   continue with step 4.
 4. `node tools/intake.js check <id>` until it passes. Then `node tools/intake.js gaps <id>`, **before** you add any new
    bank file (otherwise new items match themselves). Read the report: a likely repeat becomes a `repeat` in the worksheet.
 5. **Finish what is missing** (only worksheets started before solutions were written during transcription). If
@@ -100,9 +128,14 @@ Questions are full of symbols (∩ ∪ Aᶜ − ≤ λ σ Σ). Windows PowerShel
      `verify_work.py`, runs both (the bank lands in `seed/`), registers the source in `tools/intake-sources/<id>.json`, and
      prints the `files` and `verify` for your result and the path of a PR description, `pr-body.md`. Do not write or
      edit these scripts by hand; if build fails, fix the worksheet or `verify_work.py` and run it again.
-   - **Learning material:** edit the named lessons' seed JSON (`docs/CONTENT_GUIDE.md`, 3a), with fresh prose and a
-     verification script for every new number. Bump `version` and record the source and pages in `provenance`. Add the
-     source as `tools/intake-sources/<id>.json`: title, kind, outputs, sha256 and file name (`source.json` gives the sha256).
+   - **Learning material:** each `partial` or `missing` concept becomes an edit to that lesson's
+     `seed/lesson_<stem>.json` (`outline` names the file): a new scene, a worked example, a trap or a revision line, in
+     fresh prose. Keep every existing id (lesson, scene, question); add new ones after the last. Copy the shape of a new
+     scene from an existing scene of the same kind in that lesson (`outline <id> <scene id>`). Every new number comes
+     from a verification script, `verify_<name>.py`, that computes it. Bump `version`, and add the source and pages to
+     `provenance`. Check each changed lesson with `python -I tools/audit-lesson.py seed/lesson_<stem>.json` and
+     `node vcheck.js seed/lesson_<stem>.json`. If every concept is `covered` or `outside`, change no lesson. Add the source
+     as `tools/intake-sources/<id>.json`: title, kind, outputs, sha256 and file name (`source.json` gives the sha256).
 7. Run `bash check.sh` and `npm run build` (and, for learning material, your verification script). All must pass.
    Git Bash is on your PATH; do not search for it.
 8. **Do not run `git add` or `git commit`.** The sandbox cannot write git's metadata (a worktree's index lives in the

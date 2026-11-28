@@ -74,6 +74,29 @@ expect("codex reasons at high effort by default (exec otherwise runs with none a
 expect("the reasoning effort can be set, from watch.json or --effort",
   W.engineCommand("codex", "B", undefined, "C:/src", { APPDATA: tmp }, null, null, null, null, "medium").args.includes('model_reasoning_effort="medium"') &&
   W.parse([], { reasoningEffort: "low" }).effort === "low" && W.parse(["--effort", "xhigh"], {}).effort === "xhigh" && W.parse([], {}).effort === "high");
+// Claude Code: lean headless runs
+const cl = W.engineCommand("claude", "BRIEF", undefined, "C:/src", noShim, "sonnet", null, "C:/wt", ["C:/intake"], "medium");
+const cla = cl.args.join(" ");
+expect("claude gets only the six intake tools, all allowed, and no web tools", cla.includes("--tools " + W.CLAUDE_TOOLS) && cla.includes("--allowedTools " + W.CLAUDE_TOOLS) && !/Web(Fetch|Search)/.test(cla) && W.CLAUDE_TOOLS === "Bash,Read,Write,Edit,Glob,Grep");
+expect("claude starts with no MCP servers, skills or saved session, and logs stream-json",
+  ["--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"].every(a => cl.args.includes(a)) && cla.includes("--output-format stream-json --verbose") && cl.env.ENABLE_CLAUDEAI_MCP_SERVERS === "false");
+expect("claude may write in the source folder and the shared intake folder, with the chosen model and effort",
+  cla.includes("--add-dir C:/src --add-dir C:/intake") && cla.includes("--model sonnet") && cla.includes("--effort medium") && cla.includes("--permission-mode acceptEdits"));
+expect("claude never runs with permissions bypassed", !/dangerously|bypassPermissions/.test(cla));
+const exeDir = path.join(tmp, "appdata", "npm", "node_modules", "@anthropic-ai", "claude-code", "bin"); fs.mkdirSync(exeDir, { recursive: true });
+fs.writeFileSync(path.join(exeDir, "claude.exe"), "");
+const ce = W.engineCommand("claude", "B", undefined, "C:/src", { APPDATA: path.join(tmp, "appdata") });
+expect("Claude Code's native claude.exe (2.1 ships no cli.js) starts directly, not through Node or a shell", ce.cmd === path.join(exeDir, "claude.exe") && ce.args[0] === "-p" && !ce.shell);
+const now0 = Date.parse("2026-11-28T10:00:00");
+const res = msg => "{\"type\":\"system\"}\n" + JSON.stringify({ is_error: true, result: msg, num_turns: 1, type: "result" });
+expect("Claude's 'hit your limit · resets 3pm' pauses until 3pm local", new Date(W.usageLimit(res("You've hit your limit · resets 3pm (Asia/Calcutta)"), now0).until).getHours() === 15);
+expect("Claude's 'usage limit reached|<unix time>' pauses until that time", W.usageLimit(res("Claude AI usage limit reached|4102444800"), now0).until === 4102444800 * 1000);
+expect("a weekday reset is the next such day", new Date(W.resetTime("Mon 9am", now0)).getDay() === 1 && W.resetTime("Mon 9am", now0) > now0);
+expect("a signed-out Claude pauses for an hour and says so", (() => { const u = W.usageLimit(res("Not logged in · Please run /login"), now0); return u && u.login && u.until === now0 + 3600 * 1000; })());
+expect("limit words quoted in a tool's output do not pause a run whose result is fine", W.usageLimit("cat tools/intake-watch.js: usage limit reached\n" + JSON.stringify({ type: "result", result: "Done." }), now0) === null);
+expect("a run's cost is read from Claude's result line or Codex's footer",
+  W.runUsage(JSON.stringify({ num_turns: 40, duration_ms: 540000, total_cost_usd: 2.5, usage: { input_tokens: 900, cache_read_input_tokens: 812000, cache_creation_input_tokens: 64000, output_tokens: 31000 }, type: "result" })) ===
+    "40 turns, 9 min; tokens in 1k + cache read 812k + cache write 64k, out 31k; API-price equivalent $2.50" && W.runUsage("tokens used\n114,550\n") === "114,550 tokens");
 expect("no model means the engine's own default (no -m)", !W.engineCommand("codex", "B", undefined, "C:/src", { APPDATA: tmp }).args.includes("-m"));
 
 // tick() over a real folder, with a fake planner
@@ -222,7 +245,7 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
         expect("the pause is noted once for the owner", /## Paused until 2099-12-2\d: the engine's usage limit/.test(fs.readFileSync(notesFile, "utf8")));
         fs.writeFileSync(path.join(process.env.INTAKE_DIR, "paused.json"), JSON.stringify({ until: Date.now() - 1 }));
         expect("an expired pause clears itself", W.pausedState(Date.now()) === null && !fs.existsSync(path.join(process.env.INTAKE_DIR, "paused.json")));
-        expect("a limit message without a time pauses for 6 hours", Math.abs(W.usageLimit("insufficient_quota", 0).until - 6 * 3600 * 1000) < 1);
+        expect("a limit message without a time pauses for an hour", Math.abs(W.usageLimit("insufficient_quota", 0).until - 3600 * 1000) < 1);
         fs.rmSync(tmp, { recursive: true, force: true });
         console.log((total - failed) + "/" + total + " intake-watch checks passed");
         process.exit(failed ? 1 : 0);
