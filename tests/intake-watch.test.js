@@ -86,7 +86,7 @@ expect("claude never runs with permissions bypassed", !/dangerously|bypassPermis
 const exeDir = path.join(tmp, "appdata", "npm", "node_modules", "@anthropic-ai", "claude-code", "bin"); fs.mkdirSync(exeDir, { recursive: true });
 fs.writeFileSync(path.join(exeDir, "claude.exe"), "");
 const ce = W.engineCommand("claude", "B", undefined, "C:/src", { APPDATA: path.join(tmp, "appdata") });
-expect("Claude Code's native claude.exe (2.1 ships no cli.js) starts directly, not through Node or a shell", ce.cmd === path.join(exeDir, "claude.exe") && ce.args[0] === "-p" && !ce.shell);
+expect("Claude Code's native claude.exe (2.1 ships no cli.js) starts directly, not through Node or a shell", (process.platform === "win32" ? ce.cmd === path.join(exeDir, "claude.exe") : ce.cmd === "claude") && ce.args[0] === "-p" && !ce.shell);  // npm global installs are looked up on Windows only
 const now0 = Date.parse("2026-11-28T10:00:00");
 const res = msg => "{\"type\":\"system\"}\n" + JSON.stringify({ is_error: true, result: msg, num_turns: 1, type: "result" });
 expect("Claude's 'hit your limit · resets 3pm' pauses until 3pm local", new Date(W.usageLimit(res("You've hit your limit · resets 3pm (Asia/Calcutta)"), now0).until).getHours() === 15);
