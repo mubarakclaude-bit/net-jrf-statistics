@@ -140,7 +140,7 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
   that fail in a row (rejected, checks failed, push failed or stopped) pause the watcher for an hour, then 2, 4 and up to
   12 hours while failures go on, with one note; delete `.cache/intake/paused.json` to try sooner. A lock older than 8
   hours is treated as a dead run and cleared.
-- **Learning material in bulk:** a run skims (`skim`: page digests, about 100 pages a run) instead of reading 25 pages
+- **Learning material in bulk:** a run skims (`skim`: page digests, about 90 pages a run) instead of reading 25 pages
   in full, and opens a page in full only where it may add to a lesson. A learning source that changes no lesson ends with
   `intake.js finish`, which registers it as assessed and writes the result with no verification script. The watcher
   holds such results in `.cache/intake/bundle/` (the PDF moves to `Done` at once) and publishes them together as one PR
@@ -203,10 +203,12 @@ The last three exist to keep a run's context small: on 28 Nov 2026 the largest o
 catalog (47 KB) printed to find a topic id, whole lesson files (40-60 KB each) and a learning document's raw page text
 (90 KB). `outline` prints a 21 KB lesson in 1.6 KB; `pages` prints page text about 40 % shorter than the `.txt` files.
 `skim` exists for learning material in bulk. Measured on 29 Nov 2026 over ten learning PDFs (1,092 pages): their compact
-text is 1,069 KB (about 270k tokens to read once), their digests 332 KB: about 9 runs of skimming instead of 44 of
-reading 25 pages each. Contents, index, references and pages whose
-five-word runs mostly appeared on an earlier page or in a learning document added earlier are accounted for by rule
-(about 3 % of those pages). Matching pages to lessons by their words alone was tried and rejected: on the 114 pages of
+text is 1,069 KB (about 270k tokens to read once), their digests 402 KB: at least 11 runs of skimming, plus the pages
+then opened in full and the 62 with no text layer, instead of 44 runs of reading 25 pages each. On the 59 concepts
+with text in the finished worksheets, the digest shows words of 57. Only a contents, index or references page (6 of
+those pages) and a copy of a page already read (nine tenths of its five-word runs) are accounted for by rule. Looking
+for gaps by rule was tried too and rejected: the one gap found so far (the DKW band) is never named in its source.
+Matching pages to lessons by their words alone was tried and rejected: on the 114 pages of
 the three learning documents finished by then, it named the right topic for only half the covered pages, so the
 judgement stays with the reader, on the digest. `map` puts every matching lesson's scene titles in one line each (all
 130 lessons would be 74 KB, so it needs a word). `next` on a learning worksheet says to skim from the first page not yet

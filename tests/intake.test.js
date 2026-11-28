@@ -267,8 +267,15 @@ w("ws/" + id7 + "/concepts.json", { source: id7, items: [] });
 w("ws/" + id7 + "/pages/p001.txt", "Contents\n1  Widgets  ....  3\n2  Gadgets  ....  9\n" + "x".repeat(200));
 w("ws/" + id7 + "/pages/p002.txt", "Chapter 2 Gadgets\n\n" + para + "\nand so on for the rest of this paragraph " + "z".repeat(150));
 w("ws/" + id7 + "/pages/p004.txt", body);
-expect("pageFlags accounts for contents and for a page repeated from an earlier document, never for an image page",
-  JSON.stringify(T.pageFlags(id7)) === JSON.stringify({ 1: "contents, index, references or front matter", 4: "repeats " + id6 + " p1" }), JSON.stringify(T.pageFlags(id7)));
+expect("a copy of a page nobody has read yet is not accounted for", JSON.stringify(T.pageFlags(id7)) === JSON.stringify({ 1: "contents, index or references" }), JSON.stringify(T.pageFlags(id7)));
+w("ws/" + id6 + "/concepts.json", { source: id6, read: [1], items: [] });
+expect("pageFlags accounts for contents and for a page repeated from a page already read, never for an image page",
+  JSON.stringify(T.pageFlags(id7)) === JSON.stringify({ 1: "contents, index or references", 4: "repeats " + id6 + " p1" }), JSON.stringify(T.pageFlags(id7)));
+expect("teaching pages are never front matter: a data table, a chapter opening under a copyright header, prose starting with 'Index'",
+  !T.matterPage(Array.from({ length: 10 }, (_, k) => "Grilled chicken sandwich number " + k + "   306 g   " + (400 + k)).join("\n")) &&
+  !T.matterPage("Copyright 2010 The Authors      Do Not Distribute\n\nChapter 27\nNonparametric Bayesian Methods\n" + para) && !T.matterPage("Index numbers measure change\n" + para));
+expect("the digest is followed by the page's technical words it does not show, from the lessons' own vocabulary",
+  JSON.stringify(T.alsoOnPage("Chapter 9 Other\n\n" + para + "\nwe go on counting here", ["Chapter 9 Other"])) === JSON.stringify(["count", "counting", "widgets"]), JSON.stringify(T.alsoOnPage("Chapter 9 Other\n\n" + para + "\nwe go on counting here", ["Chapter 9 Other"])));
 r = run("skim", id7);
 expect("skim starts at the first page needing a look, prints digests, names image pages, and marks rule pages",
   r.code === 0 && /^Digest of pages 2-4 of 4/.test(r.out) && /--- p2\nChapter 2 Gadgets\nThe widget count/.test(r.out) && /--- p3: no text layer; read the image .*p003\.png/.test(r.out) && /--- p4: repeats aaaabbbbcccc p1 \(accounted for/.test(r.out) && /end of the document/.test(r.out), r.out);

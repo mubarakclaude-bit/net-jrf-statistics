@@ -157,9 +157,10 @@ function pagesText(id, range) {
    270k tokens to read once, and the three learning documents finished before then gave 60 concepts of which 46 were
    already covered and 13 outside the syllabus, one partial. Reading every page in full to find the one gap is where a
    learning run's tokens went. A page's digest (its headings, definition and theorem lines, and the first line of each
-   paragraph, at most eight lines) is 332 KB over the same pages, under a third, and is enough to say "the lessons cover this" for most pages;
-   the full page is opened only where the digest leaves a doubt. Pages that need no reading at all (contents, index,
-   references, and pages repeated from an earlier page or document) are accounted for here, by rule. */
+   paragraph, at most eight lines, then up to ten technical words those lines do not show) is 402 KB over the same pages.
+   Checked against those 60 concepts: of the 59 on pages with text, the digest shows words of 57. The full page is
+   opened where the digest leaves a doubt. Pages that cannot hold teaching (contents, index, references, and copies of a
+   page already read) are accounted for here, by rule. */
 const DIGEST_KEY = /^((\d+(\.\d+)+\.?|\d+\.|[IVX]+\.|chapter|section|unit|lecture)\s+[A-Za-z]|(definition|theorem|lemma|corollary|proposition|remark|result|properties|property|example|note)\b)/i;
 function wordy(l) {
   const letters = l.replace(/[^A-Za-z]/g, "").length, solid = l.replace(/\s/g, "").length;
@@ -184,43 +185,72 @@ function digestPage(text) {
   for (const block of String(text || "").replace(/\r/g, "").split("\n")) { const l = block.trim().replace(/\s{2,}/g, "  ").slice(0, 110); if (keep.has(l) && !all.includes(l)) all.push(l); }
   return all;
 }
-const MATTER = /^\s*(table of contents|contents|index|references|bibliography|further reading|preface|foreword|acknowledge?ments?|about the authors?|copyright|isbn)\b/i;
+/* Only what cannot hold teaching: a page whose first line is nothing but such a heading, or one that is mostly dot-leader
+   lines. A looser first version (any line ending in a number; "Copyright" anywhere in a header) caught 10 pages of the
+   queue of 29 Nov 2026, and 4 were worked tables or data examples; it also caught a chapter's opening page. A page
+   skipped by rule is never read by anyone, so when in doubt it is not skipped: its digest costs a few hundred bytes. */
+const MATTER = /^(table of contents|contents|index|references|bibliography|about the authors?)$/i;
 function matterPage(text) {
-  const lines = String(text || "").split("\n").filter(l => l.trim());
-  const toc = lines.filter(l => /((\.\s?){3,}|\s{2,})\d{1,4}\s*$/.test(l)).length;
-  return MATTER.test(String(text || "").replace(/^\s+/, "").slice(0, 120)) || (lines.length >= 6 && toc > lines.length * 0.5);
+  const lines = String(text || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const toc = lines.filter(l => /(\.\s?){4,}\s*\d{1,4}$/.test(l)).length;
+  return MATTER.test(lines[0] || "") || (lines.length >= 6 && toc > lines.length * 0.5);
 }
 function shingleSet(text) {
   const w = String(text || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").split(" ").filter(x => x.length > 2), s = new Set();
   for (let i = 0; i + 4 < w.length; i++) s.add(w.slice(i, i + 5).join(" "));
   return s;
 }
-const REPEAT = 0.6;
-/* Pages of a learning workspace that need no reading: {page: why}. A page repeats when most of its five-word runs
-   appeared on an earlier page of the same document or on any page of a learning workspace added before it. */
+const REPEAT = 0.9;
+/* Pages of a learning workspace that need no reading: {page: why}. A page repeats when nine tenths of its five-word runs
+   are on ONE earlier page: of this document, or of a learning document added before it whose worksheet already accounts
+   for that page (a copy of a page nobody has read is not a page that was read). */
 function pageFlags(id) {
   const { src } = openWorkspace(id), flags = {}, seen = new Map();
   const added = d => { try { return fs.statSync(path.join(wsDir(d), "source.json")).mtimeMs; } catch (e) { return Infinity; } };
+  const note = (sh, where) => sh.forEach(x => { const l = seen.get(x); if (l) l.push(where); else seen.set(x, [where]); });
   const mine = added(id);
   const others = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(d => d !== id && /^[0-9a-f]{12}$/.test(d) && added(d) < mine) : [];
   for (const d of others) {
-    let s; try { s = readJSON(path.join(wsDir(d), "source.json")); } catch (e) { continue; }
+    let s, sheet; try { s = readJSON(path.join(wsDir(d), "source.json")); sheet = readJSON(path.join(wsDir(d), KINDS.learning)); } catch (e) { continue; }
     if (s.kind !== "learning") continue;
-    for (let p = 1; p <= s.pages; p++) {
+    const done = new Set([].concat(sheet.read || []));
+    (sheet.items || []).forEach(c => [].concat(c.pages || []).forEach(p => done.add(p)));
+    for (const p of done) {
       const f = path.join(wsDir(d), "pages", "p" + pad3(p) + ".txt");
-      if (fs.existsSync(f)) shingleSet(fs.readFileSync(f, "utf8")).forEach(x => { if (!seen.has(x)) seen.set(x, d + " p" + p); });
+      if (fs.existsSync(f)) note(shingleSet(fs.readFileSync(f, "utf8")), d + " p" + p);
     }
   }
   for (let p = 1; p <= src.pages; p++) {
     const f = path.join(wsDir(id), "pages", "p" + pad3(p) + ".txt"), t = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
     if (t.replace(/\s+/g, "").length < TEXT_PAGE) continue;                       // an image page: it must be read
-    if (matterPage(t)) { flags[p] = "contents, index, references or front matter"; continue; }
+    if (matterPage(t)) { flags[p] = "contents, index or references"; continue; }
     const sh = shingleSet(t), where = {};
-    let hit = 0; sh.forEach(x => { const w = seen.get(x); if (w) { hit++; where[w] = (where[w] || 0) + 1; } });
-    if (sh.size >= 10 && hit / sh.size >= REPEAT) flags[p] = "repeats " + Object.entries(where).sort((a, b) => b[1] - a[1])[0][0].replace(id + " ", "");
-    sh.forEach(x => { if (!seen.has(x)) seen.set(x, id + " p" + p); });
+    sh.forEach(x => (seen.get(x) || []).forEach(w => { where[w] = (where[w] || 0) + 1; }));
+    const best = Object.entries(where).sort((x, y) => y[1] - x[1])[0];
+    if (sh.size >= 30 && best && best[1] / sh.size >= REPEAT) flags[p] = "repeats " + best[0].replace(id + " ", "");
+    note(sh, id + " p" + p);
   }
   return flags;
+}
+/* The technical words of a page its digest lines do not show: known to the lessons, but to at most a quarter of them,
+   rarest first. Measured on the 59 concepts with text in the finished worksheets: the digest lines alone showed no word
+   of 5 of them (Jensen and Chebyshev, gamma and beta functions, the empirical CDF); with these, of 2. */
+let lessonWords = null;
+function rareWords() {
+  if (lessonWords) return lessonWords;
+  const df = new Map(); let n = 0;
+  const strings = (o, a) => { if (typeof o === "string") a.push(o); else if (o && typeof o === "object") Object.values(o).forEach(x => strings(x, a)); return a; };
+  for (const f of fs.readdirSync(SEED).filter(x => /^lesson_.*\.json$/.test(x))) {
+    let d; try { d = readJSON(path.join(SEED, f)); } catch (e) { continue; }
+    n++;
+    new Set((strings(d, []).join(" ").normalize("NFKC").toLowerCase().match(/[a-z]{4,}/g) || [])).forEach(w => df.set(w, (df.get(w) || 0) + 1));
+  }
+  return lessonWords = { df, n };
+}
+function alsoOnPage(text, digest) {
+  const { df, n } = rareWords(), shown = digest.join(" ").toLowerCase();
+  const on = new Set(String(text || "").normalize("NFKC").toLowerCase().match(/[a-z]{4,}/g) || []);
+  return [...on].filter(w => df.has(w) && df.get(w) <= Math.max(1, n * 0.25) && !shown.includes(w)).sort((a, b) => df.get(a) - df.get(b) || a.localeCompare(b)).slice(0, 10);
 }
 const SKIM_BUDGET = 40000;
 /* The digests of a learning document's pages from `from`, until the budget of characters is used (a range caps it). */
@@ -239,8 +269,10 @@ function skim(id, range, opts) {
     if (flags[p]) { line = "--- p" + p + ": " + flags[p] + " (accounted for; nothing to read)"; auto.push(p); }
     else if (t.replace(/\s+/g, "").length < TEXT_PAGE) line = "--- p" + p + ": no text layer; read the image " + shownPath(png);
     else {
-      const d = digestPage(t);
-      line = "--- p" + p + ((src.rendered || []).includes(p) ? " (symbols lost in the text; image " + shownPath(png) + ")" : "") + "\n" + (d.length ? d.join("\n") : "(no headings or sentences: formulas or a table; open it with pages if it matters)");
+      const d = digestPage(t), also = alsoOnPage(t, d), thin = d.length < 3 && t.replace(/\s+/g, "").length > 600;
+      line = "--- p" + p + ((src.rendered || []).includes(p) ? " (symbols lost in the text; image " + shownPath(png) + ")" : "") + "\n" + d.join("\n") + (d.length ? "\n" : "") +
+        (also.length ? "also: " + also.join(", ") + "\n" : "") + (thin || !d.length ? "(thin digest: mostly formulas or a table; open this page)\n" : "");
+      line = line.replace(/\n$/, "");
     }
     if (used && used + line.length > budget) break;
     out.push(line); used += line.length + 1; last = p;
@@ -1110,4 +1142,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

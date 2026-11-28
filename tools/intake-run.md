@@ -53,7 +53,7 @@ largest outputs measured on 28 Nov 2026 were all avoidable:
 |---|---|
 | printing `seed/catalog.json` to find topic ids | `node tools/intake.js topics <word> [word ...]` (ids, names, each topic's lesson) |
 | printing a lesson's JSON, or `npm run content -- topic` | `node tools/intake.js outline <lesson or topic id>`, then `outline <id> <scene or field>` for the part you edit |
-| reading a learning document's `.txt` files | `node tools/intake.js skim <id>` (page digests, ~100 pages a run), then `pages <id> <n>` only for a page the digest leaves in doubt |
+| reading a learning document's `.txt` files | `node tools/intake.js skim <id>` (page digests, ~90 pages a run), then `pages <id> <n>` for a page the digest leaves in doubt or marks thin |
 | `outline` of lesson after lesson to compare a section | `node tools/intake.js map <word or topic id>` (each matching lesson with its scene titles, one line) |
 | listing the workspace or its `pages` folder | the page paths `next` prints |
 | `git diff` of a lesson file | `git diff --stat`, and `outline` for the scene you changed |
@@ -113,9 +113,10 @@ Do not re-run a command to see output you already have, and do not open page ima
    were covered, 13 outside the syllabus and one partial. So **skim first, read in full only where it may add
    something**:
    - `node tools/intake.js skim <id>` prints each page's digest (headings, definition and theorem lines, each
-     paragraph's first line) from the first page not yet accounted for, as many pages as fit one run. Contents, index,
-     references and pages repeated from an earlier document are accounted for by rule, and pages with no text layer
-     are named as images to open.
+     paragraph's first line, then "also:" the technical words those lines leave out) from the first page not yet
+     accounted for, as many pages as fit one run. Contents, index and references pages and copies of a page already
+     read are accounted for by rule. **Open every page marked "no text layer" or "thin digest"** before you list it in
+     `read`: nothing else has looked at it.
    - Group the pages into concepts (a section is usually one or two). Compare each with the lessons using
      `map <word or topic id>` (the lessons' scene titles); `outline <lesson> <scene id>` prints one scene when a title
      does not settle it.
