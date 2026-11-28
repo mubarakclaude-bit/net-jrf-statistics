@@ -85,13 +85,18 @@ function readResult(file) {
     r = Object.assign({}, r, { body: decodeText(fs.readFileSync(f)) + (typeof r.body === "string" && r.body.trim() ? "\n\n" + r.body.trim() : "") });
   }
   if (typeof r.body !== "string" || r.body.length < 40) return { status: "invalid", reason: "a ready result needs a PR body" };
-  if (typeof r.verify !== "string" || !/^python3? [A-Za-z0-9_\-/]+\.py$/.test(r.verify.trim())) return { status: "invalid", reason: "verify must be exactly `python <script>.py`" };
   if (r.files !== undefined && !(Array.isArray(r.files) && r.files.length && r.files.every(okPath)))
     return { status: "invalid", reason: "files must be a list of repository paths, with nothing under .cache/ and no PDF, image or page text" };
   const files = r.files && r.files.map(p => p.trim().replace(/\\/g, "/"));
-  return Object.assign({}, r, { title: r.title.trim().slice(0, 120), verify: r.verify.trim() }, files ? { files } : {});
+  // A learning source assessed with no lesson change (`intake.js finish`) commits only its register entry: no numbers,
+  // so no verification script. On 28 Nov 2026 a run wrote a 70-line verify_stats_formula.py for such a PR, removed in review.
+  const registerOnly = !!files && files.every(isRegisterEntry);
+  if (registerOnly && r.verify === undefined) return Object.assign({}, r, { title: r.title.trim().slice(0, 120), files, registerOnly });
+  if (typeof r.verify !== "string" || !/^python3? [A-Za-z0-9_\-/]+\.py$/.test(r.verify.trim())) return { status: "invalid", reason: "verify must be exactly `python <script>.py`" };
+  return Object.assign({}, r, { title: r.title.trim().slice(0, 120), verify: r.verify.trim(), registerOnly }, files ? { files } : {});
 }
 
+const isRegisterEntry = p => /^tools\/intake-sources\/[0-9a-f]{12}\.json$/.test(p);
 /* A path the agent may ask to commit: relative, inside the worktree, and never source material or local state. */
 function okPath(p) {
   if (typeof p !== "string" || !p.trim()) return false;
@@ -112,6 +117,19 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
     note: "batch saved: " + r.done + " of " + r.total + (r.stage === "explain" ? " kept questions now explained and re-solved" : " questions now in the worksheet") };
   if (r.status === "stopped") return { outcome: "stopped", note: "the agent stopped: " + (r.reason || "no reason given") };
   if (r.status === "invalid") return { outcome: "rejected", note: r.reason };
+  /* Bundling: a register-only result is held in opts.bundleDir and published with the others in one PR (publishBundle),
+     instead of a PR, a CI run and a review each. */
+  if (r.registerOnly && opts.bundleDir) {
+    const held = [];
+    for (const f of r.files) {
+      let entry; try { entry = JSON.parse(decodeText(fs.readFileSync(path.join(wt, f)))); } catch (e) { return { outcome: "rejected", note: f + " is not readable JSON: " + e.message }; }
+      if (!entry || entry.status !== "assessed" || !Array.isArray(entry.sha256) || !Array.isArray(entry.files)) return { outcome: "rejected", note: f + " is not an assessed register entry" };
+      fs.mkdirSync(opts.bundleDir, { recursive: true });
+      fs.writeFileSync(path.join(opts.bundleDir, path.basename(f)), JSON.stringify(Object.assign({}, entry, { bundle: { title: r.title, body: r.body, source: r.source || "" } }), null, 2) + "\n");
+      held.push(path.basename(f));
+    }
+    return { outcome: "bundled", note: "assessed with no lesson change; " + held.join(", ") + " waits in the bundle for one PR with the others" };
+  }
 
   const commits = sh("git", ["rev-list", "--count", "origin/main..HEAD"], { cwd: wt });
   const n = commits.code === 0 ? commits.out.trim() : "?";
@@ -129,9 +147,11 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
   const dirty = sh("git", ["status", "--porcelain"], { cwd: wt });
   if (dirty.code !== 0 || dirty.out.trim()) return { outcome: "rejected", note: "changes not in the commit (list them in files): " + dirty.out.trim().slice(0, 300) };
 
-  const script = r.verify.split(" ")[1];
-  const v = sh("python", ["-X", "utf8", script], { cwd: wt, timeout: 20 * 60 * 1000 });
-  if (v.code !== 0) return { outcome: "checks-failed", note: script + " failed when re-run: " + v.out.slice(-600) };
+  if (r.verify) {
+    const script = r.verify.split(" ")[1];
+    const v = sh("python", ["-X", "utf8", script], { cwd: wt, timeout: 20 * 60 * 1000 });
+    if (v.code !== 0) return { outcome: "checks-failed", note: script + " failed when re-run: " + v.out.slice(-600) };
+  }
   const c = sh(opts.bash || bashPath(), ["check.sh"], { cwd: wt, timeout: 20 * 60 * 1000 });
   if (c.code !== 0) return { outcome: "checks-failed", note: "check.sh failed when re-run: " + c.out.slice(-600) };
 
@@ -144,6 +164,9 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
   try { fs.unlinkSync(bodyFile); } catch (e) { /* fine */ }
   if (pr.code !== 0) return { outcome: "pr-failed", note: pr.out.slice(-400) };
   const url = (pr.out.match(/https:\/\/github\.com\/\S+\/pull\/\d+/) || [])[0] || pr.out.trim();
+  /* With merging off nothing here acts on CI's answer: the owner reviews the PR with its checks. Waiting for them held the
+     watcher about six minutes a PR (the browser job), so it returns at once unless told to wait. */
+  if (!mergeOn && opts.ciWait === false) return { outcome: "left-open", pr: url, note: "PR opened; CI runs on GitHub, and merging is off, so the PR waits for review" };
 
   // Find the Validate run for this exact commit (it can take a moment to appear), then wait for it.
   /* Prefer the pull_request run. The push run for the same commit appears first and is then cancelled by the PR's run
@@ -178,6 +201,32 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
   return { outcome: "merged", pr: url, note: "CI green; merged" };
 }
 
+/* Publish the held register entries in one PR: a fresh worktree, the entries copied in, a result written here, and the
+   same publish() as an agent's run. Entries leave the bundle only once the branch is on GitHub. */
+function publishBundle(root, bundleDir, mergeOn, sh, opts) {
+  opts = opts || {};
+  const names = fs.existsSync(bundleDir) ? fs.readdirSync(bundleDir).filter(f => /^[0-9a-f]{12}\.json$/.test(f)).sort() : [];
+  if (!names.length) return { outcome: "nothing", note: "the bundle is empty" };
+  const prep = opts.prep || prepare(root, sh);
+  const entries = names.map(n => JSON.parse(decodeText(fs.readFileSync(path.join(bundleDir, n)))));
+  fs.mkdirSync(path.join(prep.wt, "tools", "intake-sources"), { recursive: true });
+  names.forEach((n, k) => { const e = Object.assign({}, entries[k]); delete e.bundle; fs.writeFileSync(path.join(prep.wt, "tools", "intake-sources", n), JSON.stringify(e, null, 2) + "\n"); });
+  const resultFile = path.join(path.dirname(bundleDir), "results", prep.stamp + ".json");
+  fs.mkdirSync(path.dirname(resultFile), { recursive: true });
+  fs.writeFileSync(resultFile, JSON.stringify({ status: "ready",
+    title: names.length === 1 ? entries[0].bundle.title : "Assess " + names.length + " learning sources: the lessons already cover them",
+    body: "Learning sources read against the lessons with nothing partial or missing, so no lesson changes; each is registered as assessed so it is not read again.\n\n" +
+      entries.map(e => "## " + e.title + "\n\n" + String(e.bundle.body || "")).join("\n\n"),
+    files: names.map(n => "tools/intake-sources/" + n), source: entries.map(e => e.files[0]).join("; ") }));
+  let res;
+  try { res = publish(prep, resultFile, mergeOn, sh, Object.assign({}, opts, { bundleDir: null })); }
+  catch (e) { res = { outcome: "rejected", note: "publishing the bundle failed: " + e.message }; }
+  const pushed = ["left-open", "merged", "ci-failed", "pr-failed"].includes(res.outcome);
+  if (pushed) names.forEach(n => { try { fs.unlinkSync(path.join(bundleDir, n)); } catch (e) { /* gone */ } });
+  if (!opts.prep) cleanup(root, prep, !pushed, sh);
+  return Object.assign({ count: names.length, prep }, res);
+}
+
 /* Remove the worktree. Keep the local branch when the work was not published, so the owner can look at it. */
 function cleanup(root, prep, keepBranch, sh, keepTree) {
   sh = sh || realSh;
@@ -193,4 +242,4 @@ function hasChanges(prep, sh) {
   return st.code === 0 && !!st.out.trim();
 }
 
-module.exports = { prepare, publish, cleanup, hasChanges, okPath, readResult, decodeText, realSh, bashPath, stampOf };
+module.exports = { publishBundle, isRegisterEntry, prepare, publish, cleanup, hasChanges, okPath, readResult, decodeText, realSh, bashPath, stampOf };

@@ -120,7 +120,8 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
 - **When it starts a run:** a PDF's last change is at least `--settle` seconds old (default 30) and its size holds
   steady, so a half-finished download is never read. `scan`'s decisions leave something to process, and no other run
   is active (`.cache/intake/run.lock`). The watcher hands its pick to the agent (`INTAKE_PICK`, `INTAKE_PICK_KIND`,
-  `INTAKE_PICK_ID`), so the agent does not rescan the folder.
+  `INTAKE_PICK_ID`), so the agent does not rescan the folder, and registers a new document first (`add`: page text and
+  images), so the agent does not wait that out inside its run.
 - **What triggers a check:** folder events, plus a poll every `--interval` seconds (default 300), because events are
   unreliable on synced folders such as OneDrive.
 - **Batches:** a long document is done over several runs. Each run adds at most 25 questions to the worksheet, which
@@ -139,6 +140,15 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
   that fail in a row (rejected, checks failed, push failed or stopped) pause the watcher for an hour, then 2, 4 and up to
   12 hours while failures go on, with one note; delete `.cache/intake/paused.json` to try sooner. A lock older than 8
   hours is treated as a dead run and cleared.
+- **Learning material in bulk:** a run skims (`skim`: page digests, about 100 pages a run) instead of reading 25 pages
+  in full, and opens a page in full only where it may add to a lesson. A learning source that changes no lesson ends with
+  `intake.js finish`, which registers it as assessed and writes the result with no verification script. The watcher
+  holds such results in `.cache/intake/bundle/` (the PDF moves to `Done` at once) and publishes them together as one PR
+  when nothing else is left to process, when `bundleSize` (default 8) are waiting, or when the oldest has waited 12
+  hours. Publishing the bundle uses no AI, so the agent-run cap and an engine's usage-limit pause do not hold it; a pause
+  after failures and the publication cap do. `"bundle": false` in `watch.json` publishes each one on its own.
+- **CI:** with merging off, the watcher opens the PR and goes on without waiting for CI (about six minutes a PR, mostly
+  the browser job); the owner reviews the PR with its checks. With merging on, or `"waitForCi": true`, it waits.
 - **Logs:** `.cache/intake/watch.log` holds the decisions, and `.cache/intake/runs/<time>.log` holds each run's full
   output. A run that hits a stop condition, fails or leaves a PR for review writes `.cache/intake/watch-notes.md`, and
   each new note also raises a Windows notification (`"notify": false` in `watch.json` turns that off).
@@ -184,12 +194,23 @@ node tools/intake.js list                                  # every source regist
 node tools/intake.js topics <word> [word ...]              # topic ids and names matching a word, with each topic's lesson
 node tools/intake.js outline <lesson> [scene|field ...]    # a lesson's head and scene list, or just the named parts
 node tools/intake.js pages <id> <from>-<to>                # a document's pages as compact text, naming image-only pages
+node tools/intake.js skim <id> [<from>-<to>] [--budget N]  # learning: page digests from the first page not yet accounted for
+node tools/intake.js map <word|topic id> ...                # matching lessons, one line each with their scene titles
+node tools/intake.js finish <id>                            # learning with no lesson change: register as assessed, write the result
 ```
 
 The last three exist to keep a run's context small: on 28 Nov 2026 the largest outputs in the day's runs were the whole
 catalog (47 KB) printed to find a topic id, whole lesson files (40-60 KB each) and a learning document's raw page text
 (90 KB). `outline` prints a 21 KB lesson in 1.6 KB; `pages` prints page text about 40 % shorter than the `.txt` files.
-`next` on a learning worksheet names the pages still to read; a `put` batch for learning material may carry
+`skim` exists for learning material in bulk. Measured on 29 Nov 2026 over ten learning PDFs (1,092 pages): their compact
+text is 1,069 KB (about 270k tokens to read once), their digests 332 KB: about 9 runs of skimming instead of 44 of
+reading 25 pages each. Contents, index, references and pages whose
+five-word runs mostly appeared on an earlier page or in a learning document added earlier are accounted for by rule
+(about 3 % of those pages). Matching pages to lessons by their words alone was tried and rejected: on the 114 pages of
+the three learning documents finished by then, it named the right topic for only half the covered pages, so the
+judgement stays with the reader, on the digest. `map` puts every matching lesson's scene titles in one line each (all
+130 lessons would be 74 KB, so it needs a word). `next` on a learning worksheet says to skim from the first page not yet
+accounted for; a `put` batch for learning material may carry
 `"read": [pages]` for pages with nothing to record (a title page, an index), so `next` moves past them.
 
 `add` hashes the file. The first 12 characters of the hash are the workspace id, so adding the same file twice changes

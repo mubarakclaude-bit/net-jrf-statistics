@@ -245,10 +245,62 @@ w("ws/" + id4 + "/pages/p004.png", "png");
 r = run("pages", id4, "1-5");
 expect("pages prints compact text and names the pages to read as images", r.code === 0 && /=== page 1\nChapter 1\n\nThe  widget  count  is  n\./.test(r.out) && /=== page 4: read the image .*p004\.png/.test(r.out), r.out);
 r = run("next", id4);
-expect("next on new learning material says which pages to read, with the pages command", r.code === 0 && /pages accounted for: 0 of 5/.test(r.out) && /pages abcabcabcabc 1-5/.test(r.out), r.out);
+expect("next on new learning material sends the run to skim, not to read every page", r.code === 0 && /pages accounted for: 0 of 5/.test(r.out) && /skim abcabcabcabc \(digests of the pages from 1 on/.test(r.out) && /map <word/.test(r.out), r.out);
 r = run("put", id4, bf("l1.json", { read: [1, 2, 99], items: [{ concept: "Widget counting", pages: [3], status: "covered", topic: "alpha-t9", lesson: "alphat1" }] }));
 expect("put records pages read with nothing to record, and warns at once about a wrong topic id with the near ones",
-  r.code === 0 && /topic 'alpha-t9' is not a topic id; near: alpha-t1 \(Widgets\), alpha-t2/.test(r.out) && /pages accounted for: 3 of 5/.test(r.out) && /read pages 4-5/.test(r.out), r.out);
+  r.code === 0 && /topic 'alpha-t9' is not a topic id; near: alpha-t1 \(Widgets\), alpha-t2/.test(r.out) && /pages accounted for: 3 of 5/.test(r.out) && /pages from 4 on/.test(r.out), r.out);
+// skim: digests, image pages named, contents and repeated pages accounted for by rule
+const para = "The widget count of a batch is the number of widgets made in one shift at the plant floor today";
+expect("a digest keeps headings, definition lines and each paragraph's first line, and drops formula debris",
+  JSON.stringify(T.digestPage("3.2 Widget variance\n\nDefinition 3.1 The variance of widgets is the spread\nmore words that follow the definition here\n\n  2   0\n  x = y\n\n" + para + "\nsecond line of it\n")) ===
+  JSON.stringify(["3.2 Widget variance", "Definition 3.1 The variance of widgets is the spread", para.slice(0, 110)]));
+expect("a contents page and a dotted table of contents are front matter; a text page is not",
+  T.matterPage("Contents\n1 Widgets 3\n2 Gadgets 9") && T.matterPage(Array.from({ length: 8 }, (_, k) => "Chapter " + k + " Something ........ " + (k * 7 + 1)).join("\n")) && !T.matterPage(para));
+const id6 = "aaaabbbbcccc", id7 = "ccccddddeeee", body = Array.from({ length: 40 }, (_, k) => "widget term" + k + "x sprocket").join(" ");
+w("ws/" + id6 + "/source.json", { schema: 1, id: id6, sha256: id6 + "6".repeat(52), file: "old.pdf", pages: 1, kind: "learning", title: "Old", rendered: [] });
+w("ws/" + id6 + "/concepts.json", { source: id6, items: [] });
+w("ws/" + id6 + "/pages/p001.txt", body);
+const later = Date.now() / 1000 + 60;
+w("ws/" + id7 + "/source.json", { schema: 1, id: id7, sha256: id7 + "7".repeat(52), file: "new.pdf", pages: 4, kind: "learning", title: "New", rendered: [3] });
+fs.utimesSync(path.join(tmp, "ws", id7, "source.json"), later, later);
+w("ws/" + id7 + "/concepts.json", { source: id7, items: [] });
+w("ws/" + id7 + "/pages/p001.txt", "Contents\n1  Widgets  ....  3\n2  Gadgets  ....  9\n" + "x".repeat(200));
+w("ws/" + id7 + "/pages/p002.txt", "Chapter 2 Gadgets\n\n" + para + "\nand so on for the rest of this paragraph " + "z".repeat(150));
+w("ws/" + id7 + "/pages/p004.txt", body);
+expect("pageFlags accounts for contents and for a page repeated from an earlier document, never for an image page",
+  JSON.stringify(T.pageFlags(id7)) === JSON.stringify({ 1: "contents, index, references or front matter", 4: "repeats " + id6 + " p1" }), JSON.stringify(T.pageFlags(id7)));
+r = run("skim", id7);
+expect("skim starts at the first page needing a look, prints digests, names image pages, and marks rule pages",
+  r.code === 0 && /^Digest of pages 2-4 of 4/.test(r.out) && /--- p2\nChapter 2 Gadgets\nThe widget count/.test(r.out) && /--- p3: no text layer; read the image .*p003\.png/.test(r.out) && /--- p4: repeats aaaabbbbcccc p1 \(accounted for/.test(r.out) && /end of the document/.test(r.out), r.out);
+r = run("skim", id7, "2-4", "--budget", "50");
+expect("skim stops at its budget and says where to continue", /^Digest of pages 2-2 of 4/.test(r.out) && /Next unskimmed page: 3/.test(r.out), r.out);
+r = run("next", id7);
+expect("next counts the rule pages as accounted for", /pages accounted for: 2 of 4 \(2 by rule/.test(r.out) && /pages from 2 on/.test(r.out), r.out);
+r = run("map", "widget");
+expect("map prints the matching lessons with their scene titles, one line each", r.code === 0 && /^alphat1 \[alpha-t1\] Widgets\n  scenes: Start; Counting widgets$/m.test(r.out), r.out);
+expect("map needs a word", run("map").code === 2);
+// finish: a learning document that changes no lesson is registered as assessed, with a result and no verify script
+r = run("finish", id7);
+expect("finish refuses a worksheet that does not pass check", r.code === 2 && /does not pass check/.test(r.out), r.out);
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ concept: "Widget counting", pages: [2], status: "partial", topic: "alpha-t1", lesson: "alphat1", note: "no worked example (p2)" }] });
+r = run("finish", id7);
+expect("finish refuses when a concept is partial or missing: that needs a lesson edit", r.code === 2 && /partial or missing/.test(r.out), r.out);
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ concept: "Widget counting", pages: [2], status: "covered", topic: "alpha-t1", lesson: "alphat1" }, { concept: "Flanges", pages: [3], status: "outside", note: "engineering, not statistics" }] });
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [2], items: [{ concept: "Widget counting", pages: [2], status: "covered", topic: "alpha-t1", lesson: "alphat1" }] });
+r = run("finish", id7);
+expect("finish refuses while a page is still unread (page 3 is an image nobody opened)", r.code === 2 && /Not every page is accounted for/.test(r.out), r.out);
+w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ concept: "Widget counting", pages: [2], status: "covered", topic: "alpha-t1", lesson: "alphat1" }, { concept: "Flanges", pages: [3], status: "outside", note: "engineering, not statistics" }] });
+const resFile = path.join(tmp, "result.json");
+r = spawnSync(process.execPath, [TOOL, "finish", id7], { env: Object.assign({}, process.env, { INTAKE_RESULT: resFile }), encoding: "utf8" });
+const reg7 = (() => { try { return JSON.parse(fs.readFileSync(path.join(tmp, "tools", "intake-sources", id7 + ".json"), "utf8")); } catch (e) { return null; } })();
+const fres = (() => { try { return JSON.parse(fs.readFileSync(resFile, "utf8")); } catch (e) { return null; } })();
+expect("finish registers the source as assessed in the standard shape", r.status === 0 && reg7 && reg7.status === "assessed" && reg7.kind === "learning" && reg7.sha256[0] === id7 + "7".repeat(52) && reg7.files[0] === "new.pdf" && reg7.outputs.length === 0, (r.stdout || "") + (r.stderr || ""));
+expect("finish writes a ready result listing only the register file, with no verify script",
+  fres && fres.status === "ready" && fres.verify === undefined && JSON.stringify(fres.files) === JSON.stringify(["tools/intake-sources/" + id7 + ".json"]) && /1 concepts covered, 1 outside/.test(fres.body), JSON.stringify(fres));
+r = run("next", id7);
+expect("next on a finished learning worksheet with nothing partial says to run finish", /finish ccccddddeeee/.test(r.out), r.out);
+expect("a document waiting in the bundle is skipped by the planner",
+  T.classify({ name: "x.pdf", sha256: "9".repeat(64), pages: 3, text: "", textChars: 900, bundled: true }, [], {}).decision === "skip");
 const id5 = "def0def0def0";
 w("ws/" + id5 + "/source.json", { schema: 1, id: id5, sha256: id5 + "5".repeat(52), file: "q5.pdf", pages: 30, kind: "questions", title: "Fresh", imagePages: [] });
 w("ws/" + id5 + "/questions.json", { source: id5, covers: { from: 1, to: null }, items: [] });

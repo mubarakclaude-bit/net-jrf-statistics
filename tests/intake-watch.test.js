@@ -135,6 +135,8 @@ expect("the note is written once, not on every poll", (fs.readFileSync(notesFile
 // a fake publisher: a prepared worktree that is just a temporary folder, and a record of what was published
 const fakeWt = path.join(tmp, "wt"); fs.mkdirSync(path.join(fakeWt, "tools"), { recursive: true });
 fs.writeFileSync(path.join(fakeWt, "tools", "intake-run.md"), "# brief copy in the worktree");
+const addMarker = path.join(tmp, "add-ran.json");
+fs.writeFileSync(path.join(fakeWt, "tools", "intake.js"), "require('fs').writeFileSync(" + JSON.stringify(addMarker) + ", JSON.stringify({ args: process.argv.slice(2), dir: process.env.INTAKE_DIR }))");
 const calls = [];
 const fakePublisher = {
   prepare: () => { calls.push("prepare"); return { stamp: "20261122-000000", branch: "content/intake-test", wt: fakeWt }; },
@@ -164,6 +166,10 @@ const pick = { file: pickFile, kind: "questions", sha256: "abcdef0123456789" + "
 W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (code, res) => {
   let m = {}; try { m = JSON.parse(fs.readFileSync(marker, "utf8")); } catch (e) { /* missing */ }
   expect("the run exited cleanly", code === 0, code);
+  const added = (() => { try { return JSON.parse(fs.readFileSync(addMarker, "utf8")); } catch (e) { return null; } })();
+  expect("a new document is registered by the watcher before the agent starts, with the worktree's intake.js",
+    added && added.args[0] === "add" && added.args[1] === pickFile && added.args[3] === "questions" && path.resolve(added.dir) === path.resolve(process.env.INTAKE_DIR), JSON.stringify(added));
+  try { fs.unlinkSync(addMarker); } catch (e) { /* none */ }
   expect("the agent received the source folder and a readable brief", m.folder === folder && m.brief === true, JSON.stringify(m));
   expect("the agent runs inside the prepared worktree", path.resolve(m.cwd || "") === path.resolve(fakeWt), m.cwd);
   expect("the agent is told the shared intake folder and where to write its result", path.resolve(m.dir || "") === path.resolve(process.env.INTAKE_DIR) && /results[\\/]20261122-000000\.json$/.test(m.result || ""), JSON.stringify(m));
@@ -192,6 +198,28 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
   expect("agent runs today are counted from the run log names", W.agentRunsToday(Date.now()) >= 3);
   r = W.tick({ folder, settle: 30, max: 6, maxRuns: 3 }, planner);
   expect("after the daily cap of agent runs no further run starts", !r.start && /daily cap of 3 agent runs/.test(r.why), JSON.stringify(r));
+  // the bundle of assessed sources: published as one PR when nothing else is left, when full, or when old
+  const base = { unsettled: [], locked: false, today: 0, max: 6, runs: 0, maxRuns: 30, paused: null, now: 1e12 };
+  const fresh = { count: 2, oldest: 1e12 - 1000 };
+  expect("a bundle waits while documents remain", W.decide(Object.assign({}, base, { todo: t1, bundle: fresh })).bundle !== true);
+  expect("with nothing left to process the bundle is published", W.decide(Object.assign({}, base, { todo: [], bundle: fresh })).bundle === true);
+  expect("a full bundle is published even while documents remain", W.decide(Object.assign({}, base, { todo: t1, bundle: { count: 8, oldest: 1e12 } })).bundle === true);
+  expect("a bundle older than 12 hours is published", W.decide(Object.assign({}, base, { todo: t1, bundle: { count: 1, oldest: 1e12 - 13 * 3600e3 } })).bundle === true);
+  expect("the agent-run cap and an engine's usage-limit pause do not hold the bundle, which uses no AI",
+    W.decide(Object.assign({}, base, { todo: [], bundle: fresh, runs: 99, maxRuns: 3, paused: { until: 2e12, engine: "claude" } })).bundle === true);
+  expect("a pause after failures and the publication cap do hold it",
+    W.decide(Object.assign({}, base, { todo: [], bundle: fresh, paused: { until: 2e12, reason: "failures", streak: 2 } })).start === false &&
+    W.decide(Object.assign({}, base, { todo: [], bundle: fresh, today: 6 })).start === false);
+  expect("an empty bundle changes nothing", /nothing to process/.test(W.decide(Object.assign({}, base, { todo: [], bundle: { count: 0 } })).why));
+  let flushed = 0, started = 0;
+  const bdir = path.join(process.env.INTAKE_DIR, "bundle"); fs.mkdirSync(bdir, { recursive: true }); fs.writeFileSync(path.join(bdir, "0123456789ab.json"), "{}");
+  expect("bundleState counts the held entries", W.bundleState().count === 1);
+  W.makeChecker({ folder, settle: 30, max: 99, maxRuns: 99, once: true }, () => ({ todo: [] }), () => { started++; }, fn => fn(), (o, cb) => { flushed++; cb(0, { outcome: "left-open" }); })("test");
+  expect("the checker publishes a due bundle instead of starting an agent", flushed === 1 && started === 0, JSON.stringify({ flushed, started }));
+  fs.rmSync(bdir, { recursive: true, force: true });
+  expect("publish is told to bundle, and to wait for CI only when it merges",
+    W.publishOpts({ agent: "claude", merge: false }).ciWait === false && /bundle$/.test(W.publishOpts({ agent: "claude", merge: false }).bundleDir) &&
+    W.publishOpts({ agent: "claude", merge: true }).ciWait === true && W.publishOpts({ agent: "claude", merge: false, bundle: false }).bundleDir === null);
   // batches: a "progress" result starts the next batch at once, even with --once, up to maxBatches in a row
   const starts = []; const scheduled = [];
   const outcomes = [{ outcome: "progress", done: 15, total: 50 }, { outcome: "progress", done: 30, total: 50 }, { outcome: "left-open", pr: "u" }];

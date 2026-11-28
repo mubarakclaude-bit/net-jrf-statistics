@@ -26,6 +26,15 @@
  *                                          fields in full
  *   node tools/intake.js pages <id> <from>[-<to>]
  *                                          a document's pages as compact text, naming the pages to read as images
+ *   node tools/intake.js skim <id> [<from>[-<to>]] [--budget 40000]
+ *                                          learning material: each page's digest (headings, definition and theorem lines,
+ *                                          each paragraph's first line), from the first page not yet accounted for, as
+ *                                          many as fit the budget; contents, index, references and repeated pages are
+ *                                          accounted for by rule
+ *   node tools/intake.js map <word|topic id> ...
+ *                                          the matching lessons, one line each with their scene titles
+ *   node tools/intake.js finish <id>       learning material that changes no lesson: register it as assessed in
+ *                                          tools/intake-sources/<id>.json and write the run's result (INTAKE_RESULT)
  *   node tools/intake.js put <id> <batch.json> [--verify <batch.py>]
  *                                          merge a batch written as a UTF-8 file into the worksheet (and its q<n>()
  *                                          into verify_work.py); refuses one whose symbols were lost as '?'
@@ -141,6 +150,146 @@ function pagesText(id, range) {
     out.push("=== page " + p + "\n" + t.split(/\r?\n/).map(l => l.replace(/\s+$/, "").replace(/^ {4,}/, "").replace(/ {3,}/g, "  ")).join("\n").replace(/\n{3,}/g, "\n\n").trim());
   }
   return out.join("\n");
+}
+
+/* ------------------------------------------------------------------ skimming learning material without tokens
+   Measured on 29 Nov 2026 over the ten learning PDFs then waiting (1,092 pages): their compact text is 1,069 KB, about
+   270k tokens to read once, and the three learning documents finished before then gave 60 concepts of which 46 were
+   already covered and 13 outside the syllabus, one partial. Reading every page in full to find the one gap is where a
+   learning run's tokens went. A page's digest (its headings, definition and theorem lines, and the first line of each
+   paragraph, at most eight lines) is 332 KB over the same pages, under a third, and is enough to say "the lessons cover this" for most pages;
+   the full page is opened only where the digest leaves a doubt. Pages that need no reading at all (contents, index,
+   references, and pages repeated from an earlier page or document) are accounted for here, by rule. */
+const DIGEST_KEY = /^((\d+(\.\d+)+\.?|\d+\.|[IVX]+\.|chapter|section|unit|lecture)\s+[A-Za-z]|(definition|theorem|lemma|corollary|proposition|remark|result|properties|property|example|note)\b)/i;
+function wordy(l) {
+  const letters = l.replace(/[^A-Za-z]/g, "").length, solid = l.replace(/\s/g, "").length;
+  return (l.match(/[A-Za-z]{3,}/g) || []).length >= 2 && solid > 0 && letters / solid > 0.6;
+}
+const DIGEST_LINES = 8;
+function digestPage(text) {
+  const key = [], firsts = [];
+  for (const block of String(text || "").replace(/\r/g, "").split(/\n\s*\n/)) {
+    let first = true;
+    for (const raw of block.split("\n")) {
+      const l = raw.trim().replace(/\s{2,}/g, "  ");
+      if (!l) continue;
+      if (DIGEST_KEY.test(l) && wordy(l)) { key.push(l.slice(0, 110)); first = false; }
+      else if (first && wordy(l)) { firsts.push(l.slice(0, 110)); first = false; }
+    }
+  }
+  // headings and definitions first, then paragraph openings, kept in page order, at most DIGEST_LINES a page
+  const keep = new Set(key.slice(0, DIGEST_LINES));
+  for (const l of firsts) { if (keep.size >= DIGEST_LINES) break; keep.add(l); }
+  const all = [];
+  for (const block of String(text || "").replace(/\r/g, "").split("\n")) { const l = block.trim().replace(/\s{2,}/g, "  ").slice(0, 110); if (keep.has(l) && !all.includes(l)) all.push(l); }
+  return all;
+}
+const MATTER = /^\s*(table of contents|contents|index|references|bibliography|further reading|preface|foreword|acknowledge?ments?|about the authors?|copyright|isbn)\b/i;
+function matterPage(text) {
+  const lines = String(text || "").split("\n").filter(l => l.trim());
+  const toc = lines.filter(l => /((\.\s?){3,}|\s{2,})\d{1,4}\s*$/.test(l)).length;
+  return MATTER.test(String(text || "").replace(/^\s+/, "").slice(0, 120)) || (lines.length >= 6 && toc > lines.length * 0.5);
+}
+function shingleSet(text) {
+  const w = String(text || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").split(" ").filter(x => x.length > 2), s = new Set();
+  for (let i = 0; i + 4 < w.length; i++) s.add(w.slice(i, i + 5).join(" "));
+  return s;
+}
+const REPEAT = 0.6;
+/* Pages of a learning workspace that need no reading: {page: why}. A page repeats when most of its five-word runs
+   appeared on an earlier page of the same document or on any page of a learning workspace added before it. */
+function pageFlags(id) {
+  const { src } = openWorkspace(id), flags = {}, seen = new Map();
+  const added = d => { try { return fs.statSync(path.join(wsDir(d), "source.json")).mtimeMs; } catch (e) { return Infinity; } };
+  const mine = added(id);
+  const others = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(d => d !== id && /^[0-9a-f]{12}$/.test(d) && added(d) < mine) : [];
+  for (const d of others) {
+    let s; try { s = readJSON(path.join(wsDir(d), "source.json")); } catch (e) { continue; }
+    if (s.kind !== "learning") continue;
+    for (let p = 1; p <= s.pages; p++) {
+      const f = path.join(wsDir(d), "pages", "p" + pad3(p) + ".txt");
+      if (fs.existsSync(f)) shingleSet(fs.readFileSync(f, "utf8")).forEach(x => { if (!seen.has(x)) seen.set(x, d + " p" + p); });
+    }
+  }
+  for (let p = 1; p <= src.pages; p++) {
+    const f = path.join(wsDir(id), "pages", "p" + pad3(p) + ".txt"), t = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+    if (t.replace(/\s+/g, "").length < TEXT_PAGE) continue;                       // an image page: it must be read
+    if (matterPage(t)) { flags[p] = "contents, index, references or front matter"; continue; }
+    const sh = shingleSet(t), where = {};
+    let hit = 0; sh.forEach(x => { const w = seen.get(x); if (w) { hit++; where[w] = (where[w] || 0) + 1; } });
+    if (sh.size >= 10 && hit / sh.size >= REPEAT) flags[p] = "repeats " + Object.entries(where).sort((a, b) => b[1] - a[1])[0][0].replace(id + " ", "");
+    sh.forEach(x => { if (!seen.has(x)) seen.set(x, id + " p" + p); });
+  }
+  return flags;
+}
+const SKIM_BUDGET = 40000;
+/* The digests of a learning document's pages from `from`, until the budget of characters is used (a range caps it). */
+function skim(id, range, opts) {
+  const { src, sheet } = openWorkspace(id), budget = +(opts && opts.budget) || SKIM_BUDGET, flags = pageFlags(id);
+  const seen = new Set([].concat(sheet && sheet.read || []));
+  ((sheet && sheet.items) || []).forEach(c => [].concat(c.pages || []).forEach(p => seen.add(p)));
+  const m = String(range || "").match(/^(\d+)(?:-(\d+))?$/);
+  let from = m ? +m[1] : 1; const to = m && m[2] ? Math.min(+m[2], src.pages) : src.pages;
+  if (!m) while (from <= src.pages && (seen.has(from) || flags[from])) from++;
+  const dir = path.join(wsDir(id), "pages"), out = [], auto = [];
+  let used = 0, last = from - 1;
+  for (let p = from; p <= to; p++) {
+    let line;
+    const png = path.join(dir, "p" + pad3(p) + ".png"), t = fs.existsSync(path.join(dir, "p" + pad3(p) + ".txt")) ? fs.readFileSync(path.join(dir, "p" + pad3(p) + ".txt"), "utf8") : "";
+    if (flags[p]) { line = "--- p" + p + ": " + flags[p] + " (accounted for; nothing to read)"; auto.push(p); }
+    else if (t.replace(/\s+/g, "").length < TEXT_PAGE) line = "--- p" + p + ": no text layer; read the image " + shownPath(png);
+    else {
+      const d = digestPage(t);
+      line = "--- p" + p + ((src.rendered || []).includes(p) ? " (symbols lost in the text; image " + shownPath(png) + ")" : "") + "\n" + (d.length ? d.join("\n") : "(no headings or sentences: formulas or a table; open it with pages if it matters)");
+    }
+    if (used && used + line.length > budget) break;
+    out.push(line); used += line.length + 1; last = p;
+  }
+  const head = "Digest of pages " + from + "-" + last + " of " + src.pages + ": headings, definition and theorem lines, and each paragraph's first line. " +
+    "Open a page in full (pages " + id + " <n>) only where the digest leaves a doubt, above all for a concept that may be partial or missing.";
+  const tail = last < src.pages ? "Next unskimmed page: " + (last + 1) + " (skim " + id + " continues from there once these are saved with put)." : "That is the end of the document.";
+  return { text: [head].concat(out, [tail]).join("\n"), from, last, auto };
+}
+/* Lessons whose id, topic or title matches any word, one line each with their scene titles: comparing a section of a
+   source with the lessons needs this, not the lesson JSON. All 130 lessons are 74 KB this way, so a word is required. */
+function lessonMap(words) {
+  const ws = (words || []).map(w => String(w).toLowerCase()).filter(Boolean);
+  if (!ws.length) throw new Error("Give a word or a topic id, e.g. map markov, or map stochastic-t4");
+  const T = catalogTopics(), out = [];
+  for (const f of fs.readdirSync(SEED).filter(x => /^lesson_.*\.json$/.test(x)).sort()) {
+    let d; try { d = readJSON(path.join(SEED, f)); } catch (e) { continue; }
+    if (!d || !Array.isArray(d.scenes)) continue;
+    const hay = (d.id + " " + d.topicId + " " + (d.title || "") + " " + ((T[d.topicId] || {}).name || "")).toLowerCase();
+    if (!ws.some(w => hay.includes(w))) continue;
+    out.push(d.id + " [" + d.topicId + "] " + (d.title || "") + "\n  scenes: " + d.scenes.map(s => String(s.title || s.id || "").slice(0, 48)).join("; "));
+  }
+  return out;
+}
+/* A learning document every concept of which is covered or outside the syllabus changes no lesson: record that it was
+   assessed (tools/intake-sources/<id>.json) and write the run's result, with no verification script, which such a
+   change does not need. The watcher gathers these into one PR. */
+function finish(id, S) {
+  const { src, sheet } = openWorkspace(id);
+  if (src.kind !== "learning") throw new Error("finish is for learning material; a question document ends with build");
+  const P = check(id, S);
+  if (P.length) throw new Error("The worksheet does not pass check yet: " + P.slice(0, 5).join("; "));
+  const nx = learningNext(id, src, sheet, {});
+  if (nx.stage !== "build") throw new Error("Not every page is accounted for yet (" + nx.text.split("\n")[0] + "): skim the rest first");
+  const act =sheet.items.filter(c => c.status === "partial" || c.status === "missing");
+  if (act.length) throw new Error(act.length + " concept(s) are partial or missing (" + act.slice(0, 3).map(c => c.concept).join("; ") + "): edit those lessons (step 6) instead of finish");
+  const entry = { title: src.title, kind: "learning", status: "assessed", outputs: [], sha256: [src.sha256], files: [src.file] };
+  const rel = "tools/intake-sources/" + id + ".json";
+  fs.mkdirSync(path.join(ROOT, "tools", "intake-sources"), { recursive: true });
+  writeJSON(path.join(ROOT, rel), entry);
+  gaps(id, S);
+  const n = s => sheet.items.filter(c => c.status === s).length;
+  const result = { status: "ready", title: "Assess " + src.title.slice(0, 60) + ": the lessons already cover it",
+    body: "Learning source `" + src.file + "` (" + src.pages + " pages) assessed against the lessons: " + n("covered") + " concepts covered, " + n("outside") +
+      " outside the Paper 2 syllabus, none partial or missing, so no lesson changes. This registers it as assessed so it is not read again.\n\n" +
+      sheet.items.map(c => "- " + c.concept + " (pp. " + c.pages.join(", ") + "): " + c.status + (c.lesson ? ", `" + c.lesson + "`" : "") + (c.note ? " — " + c.note : "")).join("\n"),
+    files: [rel], source: src.file };
+  if (process.env.INTAKE_RESULT) writeJSON(process.env.INTAKE_RESULT, result);
+  return { rel, result };
 }
 
 /* ------------------------------------------------------------------ similarity of two question texts */
@@ -305,6 +454,7 @@ function classify(f, register, seen) {
   const banked = register.find(s => (s.sha256 || []).includes(f.sha256) || (s.files || []).some(n => n.toLowerCase() === name.toLowerCase()));
   if (banked) return { decision: "skip", why: "already in the app: " + banked.title + " → " + (banked.outputs || []).join(", ") };
   if (seen[f.sha256]) return { decision: "skip", why: "duplicate of " + seen[f.sha256] };
+  if (f.bundled) return { decision: "skip", why: "assessed; waits in the next bundled PR (.cache/intake/bundle/)" };
   if (RX.personalName.test(name) || RX.personalText.test(text.slice(0, 4000))) return { decision: "skip", why: "looks personal (name or first page); never processed" };
   if (!f.pages) return { decision: "skip", why: "unreadable PDF (pdfinfo failed); download it again" };
   if (f.inProgress) {
@@ -367,7 +517,8 @@ function facts(file) {
     const { src, sheet } = openWorkspace(sha256.slice(0, 12));
     inProgress = { kind: src.kind, done: sheet && Array.isArray(sheet.items) ? sheet.items.length : 0 };
   }
-  return { name, file, sha256, pages, text, textChars: text.replace(/\s+/g, "").length, inProgress };
+  const bundled = fs.existsSync(path.join(DIR, "bundle", sha256.slice(0, 12) + ".json"));
+  return { name, file, sha256, pages, text, textChars: text.replace(/\s+/g, "").length, inProgress, bundled };
 }
 
 /* The decisions for a folder, without printing: { rows, todo (best first), rest }. tools/intake-watch.js calls this. */
@@ -574,16 +725,22 @@ const FIELD_GUIDE = [
 function learningNext(id, src, sheet, opts) {
   const items = sheet && Array.isArray(sheet.items) ? sheet.items : [], seen = new Set([].concat(sheet && sheet.read || []));
   items.forEach(c => [].concat(c.pages || []).forEach(p => seen.add(p)));
+  const flags = pageFlags(id), auto = Object.keys(flags).map(Number).filter(p => !seen.has(p));
+  auto.forEach(p => seen.add(p));
   const left = []; for (let p = 1; p <= src.pages; p++) if (!seen.has(p)) left.push(p);
-  const per = +opts.batch || 12, next = left.slice(0, per), by = {};
+  const by = {};
   items.forEach(c => { by[c.status] = (by[c.status] || 0) + 1; });
-  const head = "Concepts: " + items.length + (items.length ? " (" + Object.entries(by).map(([k, v]) => v + " " + k).join(", ") + ")" : "") + "; pages accounted for: " + seen.size + " of " + src.pages + ".";
-  if (!left.length) return { stage: "build", text: [head, "Every page is accounted for. Next: node tools/intake.js check " + id + ", then gaps " + id + ", then edit the lessons it names."].join("\n") };
-  const lo = next[0], hi = next[next.length - 1], run = next.every((p, k) => p === lo + k);
+  const head = "Concepts: " + items.length + (items.length ? " (" + Object.entries(by).map(([k, v]) => v + " " + k).join(", ") + ")" : "") + "; pages accounted for: " + seen.size + " of " + src.pages +
+    (auto.length ? " (" + auto.length + " by rule: contents, index, references or repeated pages)" : "") + ".";
+  if (!left.length) {
+    const act = items.filter(c => c.status === "partial" || c.status === "missing").length;
+    return { stage: "build", text: [head, "Every page is accounted for. Next: node tools/intake.js check " + id + ", then " +
+      (act ? "gaps " + id + ", then edit the lessons it names (" + act + " partial or missing concept(s))." : "finish " + id + " (nothing is partial or missing, so no lesson changes; finish registers the source and writes the result).")].join("\n") };
+  }
   return { stage: "read", text: [head,
-    "Next: read pages " + (run ? lo + "-" + hi : next.join(", ")) + " with: node tools/intake.js pages " + id + " " + (run ? lo + "-" + hi : lo) + " (compact text; it names any page to read as an image).",
-    "Record each concept with put ({\"read\": [pages you read], \"items\": [{\"concept\", \"pages\", \"status\", \"topic\", \"lesson\", \"note\"}]}); `read` marks pages with nothing to record (title, index).",
-    "Find a topic and its lesson: node tools/intake.js topics <word>. See a lesson without printing it: node tools/intake.js outline <lesson id>."].join("\n") };
+    "Next: node tools/intake.js skim " + id + " (digests of the pages from " + left[0] + " on, as many as fit a run). Open a page in full with pages " + id + " <n> only where a digest leaves a doubt.",
+    "Record each concept with put ({\"read\": [every page skimmed or read], \"items\": [{\"concept\", \"pages\", \"status\", \"topic\", \"lesson\", \"note\"}]}); `read` also covers pages with nothing to record.",
+    "Compare with the lessons: node tools/intake.js map <word or topic id> (each lesson's scene titles); outline <lesson id> <scene id> prints one scene."].join("\n") };
 }
 function nextBatch(id, opts) {
   const { src, sheet } = openWorkspace(id);
@@ -906,6 +1063,18 @@ function main(argv) {
     }
     if (cmd === "outline") { console.log(outline(pos[0], pos.slice(1))); return 0; }
     if (cmd === "pages") { console.log(pagesText(pos[0], pos[1])); return 0; }
+    if (cmd === "skim") { console.log(skim(pos[0], pos[1], opts).text); return 0; }
+    if (cmd === "map") {
+      const lines = lessonMap(pos);
+      console.log(lines.length ? lines.join("\n") : "No lesson matches " + pos.join(" ") + "; try topics <word> for topic ids, then map <topic id>");
+      return 0;
+    }
+    if (cmd === "finish") {
+      const r = finish(pos[0], loadSeed());
+      console.log("Registered as assessed: " + r.rel + (process.env.INTAKE_RESULT ? "; result written to INTAKE_RESULT. Nothing more to do in this run." : "") +
+        "\nfiles: " + JSON.stringify(r.result.files));
+      return 0;
+    }
     if (cmd === "put") {
       const r = put(pos[0], pos[1], opts);
       console.log("Saved " + r.items + " item(s)" + (opts.verify ? " and " + r.defs + " q<n>()" : "") + ".");
@@ -941,4 +1110,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { topicLines, nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
