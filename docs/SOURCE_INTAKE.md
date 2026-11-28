@@ -134,7 +134,11 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
   PR description, so no agent writes a 300-question script by hand. The watcher commits and publishes the result.
 - **Limits:** at most `maxPublishesPerDay` published PRs (default 6; merges cost Vercel deployments), counted in
   `.cache/intake/published.log`. At most `maxAgentRunsPerDay` agent runs (default 30; each run costs AI usage), counted
-  from the run logs. A lock older than 8 hours is treated as a dead run and cleared.
+  from the run logs, except runs that cost nothing: one that met the engine's usage limit or sign-in, and one that failed
+  within two minutes. Each finished run is a line of `.cache/intake/outcomes.log` (outcome, seconds, `free`). Two runs
+  that fail in a row (rejected, checks failed, push failed or stopped) pause the watcher for an hour, then 2, 4 and up to
+  12 hours while failures go on, with one note; delete `.cache/intake/paused.json` to try sooner. A lock older than 8
+  hours is treated as a dead run and cleared.
 - **Logs:** `.cache/intake/watch.log` holds the decisions, and `.cache/intake/runs/<time>.log` holds each run's full
   output. A run that hits a stop condition, fails or leaves a PR for review writes `.cache/intake/watch-notes.md`, and
   each new note also raises a Windows notification (`"notify": false` in `watch.json` turns that off).

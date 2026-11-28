@@ -246,9 +246,42 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
         fs.writeFileSync(path.join(process.env.INTAKE_DIR, "paused.json"), JSON.stringify({ until: Date.now() - 1 }));
         expect("an expired pause clears itself", W.pausedState(Date.now()) === null && !fs.existsSync(path.join(process.env.INTAKE_DIR, "paused.json")));
         expect("a limit message without a time pauses for an hour", Math.abs(W.usageLimit("insufficient_quota", 0).until - 3600 * 1000) < 1);
-        fs.rmSync(tmp, { recursive: true, force: true });
-        console.log((total - failed) + "/" + total + " intake-watch checks passed");
-        process.exit(failed ? 1 : 0);
+        // the daily cap counts only runs that cost something; failures in a row back off instead of retrying every minute
+        const outLog = path.join(process.env.INTAKE_DIR, "outcomes.log"), runsDir = path.join(process.env.INTAKE_DIR, "runs");
+        expect("a usage-limit run and a run that failed within two minutes are free; a long failure and a published run are not",
+          W.isFree("usage-limit", 900) && W.isFree("rejected", 30) && !W.isFree("rejected", 600) && !W.isFree("left-open", 10) && !W.isFree("progress", 5));
+        for (const f of fs.readdirSync(runsDir)) fs.unlinkSync(path.join(runsDir, f));
+        try { fs.unlinkSync(outLog); } catch (e) { /* none */ }
+        const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        ["-100000", "-100100", "-100200", "-100300"].forEach(s => fs.writeFileSync(path.join(runsDir, day + s + ".log"), ""));
+        W.recordOutcome(Date.now(), day + "-100000", "left-open", 400);
+        W.recordOutcome(Date.now(), day + "-100100", "usage-limit", 5);
+        W.recordOutcome(Date.now(), day + "-100200", "rejected", 20);
+        expect("today's cap counts the published run and the run still going, not the free ones", W.agentRunsToday(Date.now()) === 2, W.agentRunsToday(Date.now()));
+        expect("one failure is not a streak; a usage limit neither breaks nor extends one", W.failStreak() === 1);
+        W.recordOutcome(Date.now(), day + "-100300", "stopped", 300);
+        expect("two failures in a row are a streak of two", W.failStreak() === 2);
+        W.recordOutcome(Date.now(), day + "-100400", "progress", 300);
+        expect("a run that does not fail ends the streak", W.failStreak() === 0);
+        expect("the pause is an hour after two failures, then doubles, up to 12 hours",
+          W.failurePause(1, 0) === null && W.failurePause(2, 0) === 3600e3 && W.failurePause(3, 0) === 7200e3 && W.failurePause(9, 0) === 12 * 3600e3);
+        try { fs.unlinkSync(outLog); } catch (e) { /* none */ }
+        try { fs.unlinkSync(path.join(process.env.INTAKE_DIR, "paused.json")); } catch (e) { /* none */ }
+        const rejects = Object.assign({}, fakePublisher, { publish: () => ({ outcome: "rejected", note: "no readable result file" }) });
+        const failCmd = "\"" + process.execPath.replace(/\\/g, "/") + "\" -e \"process.exit(1)\"";
+        W.start({ folder, agent: "none", command: failCmd, publisher: rejects }, () => {
+          expect("one failed run does not pause the watcher", W.pausedState(Date.now()) === null);
+          W.start({ folder, agent: "none", command: failCmd, publisher: rejects }, () => {
+            const p2 = W.pausedState(Date.now());
+            expect("a second failed run in a row pauses the watcher for an hour", p2 && p2.reason === "failures" && p2.streak === 2 && Math.abs(p2.until - Date.now() - 3600e3) < 60e3, JSON.stringify(p2));
+            expect("while paused after failures, the reason says so", /paused: 2 runs failed in a row until /.test(W.decide({ todo: t1, unsettled: [], locked: false, today: 0, max: 6, paused: p2 }).why));
+            expect("the owner gets one note about the failures", /## Paused: 2 runs failed in a row/.test(fs.readFileSync(notesFile, "utf8")));
+            expect("both quick failures are left out of the day's cap", /free\n[^\n]*free\n$/.test(fs.readFileSync(outLog, "utf8")), fs.readFileSync(outLog, "utf8"));
+            fs.rmSync(tmp, { recursive: true, force: true });
+            console.log((total - failed) + "/" + total + " intake-watch checks passed");
+            process.exit(failed ? 1 : 0);
+          });
+        });
       }, { file: limitedPdf, kind: "questions", sha256: "e".repeat(64) });
     }, { file: pick2, kind: "questions", sha256: "f".repeat(64) });
   });
