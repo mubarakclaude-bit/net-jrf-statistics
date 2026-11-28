@@ -53,14 +53,19 @@ from offering it again. Never list a personal document there.
 
 ## Run it automatically when a file arrives
 
-`tools/intake-watch.js` watches the folder and starts an unattended run when a new PDF is ready. Each run does one
-document, and the work is split so that **the AI agent never touches GitHub**:
+`tools/intake-watch.js` watches the folder and moves each PDF through the flow in
+[`INTAKE_ARCHITECTURE.md`](INTAKE_ARCHITECTURE.md): after every step, code reads the worksheet and decides who acts
+next (`node tools/intake.js state <id>`). **Code** registers documents, checks worksheets, builds banks, finishes
+learning sources that change no lesson, publishes and reads CI, at no token cost. **The model** is started only for a
+named task that needs judgement (skim, transcribe, explain, fix, repeats, edit-lessons), with `INTAKE_TASK` set and
+the brief cut to that task. The work is split so that **the AI agent never touches GitHub**:
 
 1. **The watcher prepares the run.** It fetches `origin`, adds a fresh worktree on a new `content/intake-<time>` branch
    from `origin/main`, runs `npm ci` in it, and gives the repository a commit identity (`tools/intake-publish.js`).
-2. **The agent does the content** in that worktree, following `tools/intake-run.md`. It picks, reads, solves, writes
-   the worksheet, builds the bank or lesson change, verifies, registers the source, runs `check.sh`, and writes a
-   result file that **lists the files it changed**. It does not commit: Codex's sandbox cannot write git's metadata.
+2. **The agent does its task** in that worktree, following `tools/intake-run.md`, and saves it in the worksheet with
+   `put`. A changed worksheet is the record of a batch; no result file is needed for it. Only a lesson edit ends in a
+   result file that **lists the files it changed**. The agent does not commit: Codex's sandbox cannot write git's
+   metadata.
 3. **The watcher publishes, as the owner.** It commits the listed files (an engine that made exactly one commit itself is accepted too), removes unlisted
    scratch files, requires a clean tree, then re-runs the
    agent's verification script (only a plain `python <script>.py` is accepted) and `check.sh` itself. Only then does it
@@ -77,7 +82,16 @@ clone also keeps unattended work away from the checkout you edit by hand.
 npm run intake:watch                        # keep watching, with the settings below
 npm run intake:watch -- --once              # check once and say what it would do
 npm run intake:watch -- --show-settings     # print the settings in force
+npm run intake:watch -- --status            # each waiting document and who acts next, what is set aside, open PRs
 ```
+
+Kept running, the watcher is two processes: one only restarts the other, after a crash (30 s, doubling to 10 min) or
+when the watcher's own code changed (exit code 75). Between runs, every ten minutes, it fast-forwards its clone to
+`origin/main` (only on a clean `main`; `"selfUpdate": false` turns that off) and reads the checks of the open intake
+PRs (`.cache/intake/open-prs.json`), noting any that fail. A document that two runs in a row did not move, or that 40
+runs did not finish, is set aside in `.cache/intake/docs.json` with a note, and the rest of the queue goes on; delete
+its entry to try it again. `"mergeRegisterOnly": true` lets the watcher merge a green PR that only adds "assessed"
+register entries (no lesson, question or code), on its exact commit; it is off by default because merging publishes.
 
 **Settings** live in `.cache/intake/watch.json`, on the owner's machine only and never committed. Edit that one file to
 change anything; a startup task does not need to change:

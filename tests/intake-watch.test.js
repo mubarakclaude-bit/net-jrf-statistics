@@ -220,6 +220,38 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
   expect("publish is told to bundle, and to wait for CI only when it merges",
     W.publishOpts({ agent: "claude", merge: false }).ciWait === false && /bundle$/.test(W.publishOpts({ agent: "claude", merge: false }).bundleDir) &&
     W.publishOpts({ agent: "claude", merge: true }).ciWait === true && W.publishOpts({ agent: "claude", merge: false, bundle: false }).bundleDir === null);
+  // code before the model: a step that needs no model runs whatever the run cap or the engine's limit say
+  const codeAct = { kind: "code", task: "finish", pick: { name: "c.pdf", kind: "learning" } };
+  const capped = Object.assign({}, base, { todo: t1, runs: 30, maxRuns: 30, paused: { until: 2e12, engine: "claude" }, action: codeAct });
+  expect("a code step starts while the model is capped and paused", W.decide(capped).start === true && W.decide(capped).code === true && /finish c\.pdf \(code, no model\)/.test(W.decide(capped).why));
+  expect("a build waits for the publication cap, since it opens a PR",
+    W.decide(Object.assign({}, capped, { today: 6, action: { kind: "code", task: "build", pick: { name: "q.pdf" } } })).start === false);
+  expect("the model's task and its pack are in the reason given",
+    /task skim, with 2 more document\(s\) in the same run/.test(W.decide(Object.assign({}, base, { todo: t1, action: { kind: "model", task: "skim", pick: t1[0], picks: [t1[0], t1[0], t1[0]] } })).why));
+  let coded = null;
+  W.makeChecker({ folder, settle: 30, max: 99, maxRuns: 99, once: true, actors: todo => todo.map(p => ({ pick: p, actor: { who: "code", task: "finish" } })) }, () => ({ todo: [{ name: "old.pdf", kind: "learning", sha256: "c".repeat(64) }] }),
+    () => { coded = "agent"; }, fn => fn(), null, (o, act, cb) => { if (!coded) { coded = act.task + ":" + act.pick.name; cb(); } })("test");
+  expect("the checker hands a code step to code, not to an agent", coded === "finish:old.pdf", coded);
+  // runCode: finish straight into the bundle and move the PDF; register a new document; build and publish with no agent
+  const finPdf = path.join(folder, "fin.pdf"); fs.writeFileSync(finPdf, "%PDF");
+  let finished = null;
+  W.runCode({ folder, intake: { loadSeed: () => ({}), finish: (id, S, dir) => { finished = [id, dir]; } } }, { kind: "code", task: "finish", pick: { name: "fin.pdf", kind: "learning", sha256: "f1".repeat(32) } });
+  expect("finish runs in the watcher, into the bundle, and the PDF moves to Done", finished && finished[0] === "f1f1f1f1f1f1" && /bundle$/.test(finished[1]) && !fs.existsSync(finPdf) && fs.existsSync(path.join(folder, "Done", "fin.pdf")), JSON.stringify(finished));
+  let ran = null;
+  W.runCode({ folder, run: (cmd, args) => { ran = args; return { status: 0 }; } }, { kind: "code", task: "register", pick: { name: "new.pdf", kind: "questions", sha256: "a1".repeat(32) } });
+  expect("register runs intake.js add on the PDF with its kind", ran && /intake\.js$/.test(ran[0]) && ran[1] === "add" && /new\.pdf$/.test(ran[2]) && ran[4] === "questions", JSON.stringify(ran));
+  W.runCode({ folder, run: () => ({ status: 2, stderr: "pdfinfo failed" }) }, { kind: "code", task: "register", pick: { name: "bad.pdf", kind: "questions", sha256: "b2".repeat(32) } });
+  W.runCode({ folder, run: () => ({ status: 2, stderr: "pdfinfo failed" }) }, { kind: "code", task: "register", pick: { name: "bad.pdf", kind: "questions", sha256: "b2".repeat(32) } });
+  const docsNow = JSON.parse(fs.readFileSync(path.join(process.env.INTAKE_DIR, "docs.json"), "utf8"));
+  expect("a document that fails to register twice is set aside, with a note", !!docsNow.b2b2b2b2b2b2.parked && /Set aside: bad\.pdf/.test(fs.readFileSync(notesFile, "utf8")), JSON.stringify(docsNow));
+  const qPdf = path.join(folder, "q.pdf"); fs.writeFileSync(qPdf, "%PDF");
+  const bcalls = [];
+  const buildPub = { prepare: () => ({ stamp: "20261129-000001", branch: "content/intake-b", wt: fakeWt }), publish: (prep, rf) => { bcalls.push("publish:" + path.basename(rf)); return { outcome: "left-open", pr: "https://github.com/o/r/pull/9", note: "PR opened" }; },
+    cleanup: () => bcalls.push("cleanup"), hasChanges: () => false };
+  W.runCode({ folder, publisher: buildPub, run: (cmd, args) => { bcalls.push(args[1] + " " + args[2]); return { status: 0 }; } }, { kind: "code", task: "build", pick: { name: "q.pdf", kind: "questions", sha256: "c3".repeat(32) } });
+  expect("build runs autobuild in a fresh worktree, then publishes and cleans up like any run, and the PDF moves",
+    JSON.stringify(bcalls) === JSON.stringify(["autobuild c3c3c3c3c3c3", "publish:20261129-000001.json", "cleanup"]) && !fs.existsSync(qPdf), JSON.stringify(bcalls));
+  fs.rmSync(path.join(folder, "Done"), { recursive: true, force: true });
   // batches: a "progress" result starts the next batch at once, even with --once, up to maxBatches in a row
   const starts = []; const scheduled = [];
   const outcomes = [{ outcome: "progress", done: 15, total: 50 }, { outcome: "progress", done: 30, total: 50 }, { outcome: "left-open", pr: "u" }];
@@ -305,6 +337,31 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
             expect("while paused after failures, the reason says so", /paused: 2 runs failed in a row until /.test(W.decide({ todo: t1, unsettled: [], locked: false, today: 0, max: 6, paused: p2 }).why));
             expect("the owner gets one note about the failures", /## Paused: 2 runs failed in a row/.test(fs.readFileSync(notesFile, "utf8")));
             expect("both quick failures are left out of the day's cap", /free\n[^\n]*free\n$/.test(fs.readFileSync(outLog, "utf8")), fs.readFileSync(outLog, "utf8"));
+            // a run that saved a batch but wrote no result file is progress, not "rejected"
+            try { fs.unlinkSync(path.join(process.env.INTAKE_DIR, "paused.json")); } catch (e) { /* none */ }
+            const sid = "d4d4d4d4d4d4", sdir = path.join(process.env.INTAKE_DIR, sid); fs.mkdirSync(sdir, { recursive: true });
+            fs.writeFileSync(path.join(sdir, "concepts.json"), "{\"items\":[]}");
+            const saveCmd = "\"" + process.execPath.replace(/\\/g, "/") + "\" -e \"require('fs').writeFileSync(process.argv[1], '{\\\"items\\\":[1]}')\" \"" + path.join(sdir, "concepts.json").replace(/\\/g, "/") + "\"";
+            let seen = null;
+            const peek = Object.assign({}, fakePublisher, { publish: (prep, rf) => { seen = JSON.parse(fs.readFileSync(rf, "utf8")); return { outcome: "progress", done: 1, total: 2, note: "batch saved" }; } });
+            W.start({ folder, agent: "none", command: saveCmd, publisher: peek }, (c6, res6) => {
+              expect("a run that saved a batch and wrote no result is published as progress", seen && seen.status === "progress" && res6.outcome === "progress", JSON.stringify(seen));
+              const dd = JSON.parse(fs.readFileSync(path.join(process.env.INTAKE_DIR, "docs.json"), "utf8"))[sid];
+              expect("and counts as moving the document on", dd && dd.stalls === 0 && dd.runs === 1, JSON.stringify(dd));
+              const idle = "\"" + process.execPath.replace(/\\/g, "/") + "\" -e \"0\"";
+              const stopP = Object.assign({}, fakePublisher, { publish: () => ({ outcome: "stopped", note: "the agent stopped: no answers" }) });
+              W.start({ folder, agent: "none", command: idle, publisher: stopP }, () => {
+                W.start({ folder, agent: "none", command: idle, publisher: stopP }, () => {
+                  const d2 = JSON.parse(fs.readFileSync(path.join(process.env.INTAKE_DIR, "docs.json"), "utf8"))[sid];
+                  expect("two runs that leave the document as it was set it aside, with a note, and do not pause the others",
+                    d2 && !!d2.parked && /Set aside: /.test(fs.readFileSync(notesFile, "utf8")) && !(W.pausedState(Date.now()) || {}).reason, JSON.stringify(d2));
+                  fs.rmSync(tmp, { recursive: true, force: true });
+                  console.log((total - failed) + "/" + total + " intake-watch checks passed");
+                  process.exit(failed ? 1 : 0);
+                }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });
+              }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });
+            }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });
+            return;
             fs.rmSync(tmp, { recursive: true, force: true });
             console.log((total - failed) + "/" + total + " intake-watch checks passed");
             process.exit(failed ? 1 : 0);

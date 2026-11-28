@@ -1,0 +1,161 @@
+/* The parts of the intake flow that need no model: which document is next and who acts on it, which documents share a
+ * run, which are set aside, what the brief must contain for the task in hand, what the open content PRs' checks say, and
+ * the watcher's own updates. docs/INTAKE_ARCHITECTURE.md has the whole flow. tools/intake-watch.js calls this; every
+ * command goes through an injectable runner, so tests drive it with a fake git and gh. Standard library only. */
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawnSync } = require("child_process");
+
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return d; } };
+const idOf = pick => pick && pick.sha256 ? pick.sha256.slice(0, 12) : null;
+function realSh(cmd, args, opts) {
+  const r = spawnSync(cmd, args, { cwd: opts && opts.cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: (opts && opts.timeout) || 5 * 60 * 1000, windowsHide: true, env: (opts && opts.env) || process.env });
+  return { code: r.error ? -1 : r.status, out: ((r.stdout || "") + (r.stderr || "")).trim() };
+}
+
+/* ------------------------------------------------------------------ has a document moved on?
+   A fingerprint of what a run can change in a workspace. A run that leaves it as it was did nothing for the document,
+   whatever its result file says; one that changes it made progress, even if it wrote no result at all. */
+function fingerprint(dir, id) {
+  const h = crypto.createHash("sha256");
+  for (const f of ["questions.json", "concepts.json", "verify_work.py"]) { try { h.update(f).update(fs.readFileSync(path.join(dir, id, f))); } catch (e) { /* not there */ } }
+  return h.digest("hex").slice(0, 16);
+}
+
+/* ------------------------------------------------------------------ parking
+   Before this, a document whose runs kept stopping stayed first in the queue: every later document waited behind it and
+   each retry cost a full run. Now two runs in a row that do not move a document, or MAX_RUNS runs in all, set it aside with a note; the rest
+   of the queue goes on. The owner brings it back by deleting its entry in docs.json (or the file). */
+const MAX_STALLS = 2, MAX_RUNS = 40;
+const DOCS = dir => path.join(dir, "docs.json");
+function recordRun(dir, id, name, advanced, why, now) {
+  if (!id) return null;
+  const all = readJSON(DOCS(dir), {}), d = all[id] || (all[id] = { name, runs: 0, stalls: 0 });
+  d.runs++; d.stalls = advanced ? 0 : d.stalls + 1; d.last = String(why || "").slice(0, 300);
+  if (!d.parked && (d.stalls >= MAX_STALLS || d.runs >= MAX_RUNS)) d.parked = new Date(now || Date.now()).toISOString();
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(DOCS(dir), JSON.stringify(all, null, 1) + "\n");
+  return d;
+}
+function unparked(dir, todo) { const all = readJSON(DOCS(dir), {}); return todo.filter(t => !(all[idOf(t)] || {}).parked); }
+
+/* ------------------------------------------------------------------ the next action, over the whole queue
+   items: [{pick, actor}] in the planner's order; actor null = not registered yet. canModel: false while the run cap, a
+   usage limit or the like holds the model back. Code always goes first: it is free, and it empties the queue's tail. */
+const LOOKAHEAD = 6, PACK_BUDGET = 80000;
+function nextAction(items, canModel) {
+  const code = items.find(x => x.actor && x.actor.who === "code");
+  if (code) return { kind: "code", task: code.actor.task, pick: code.pick };
+  const fresh = items.find(x => !x.actor), ready = items.filter(x => x.actor && x.actor.who === "model");
+  if (fresh && (ready.length < LOOKAHEAD || !canModel)) return { kind: "code", task: "register", pick: fresh.pick };
+  if (!ready.length) return null;
+  return Object.assign({ kind: "model" }, pack(ready));
+}
+/* One run for several small learning documents. A run's fixed cost (the engine's own prompt, the brief, finding its
+   place) is paid once, so documents still to skim share a run while their digests fit its budget. */
+function pack(ready) {
+  const first = ready[0], picks = [first.pick];
+  if (first.actor.task !== "skim") return { task: first.actor.task, pick: first.pick, picks, actor: first.actor };
+  let left = PACK_BUDGET - first.actor.remaining;
+  for (const x of ready.slice(1)) if (x.actor.task === "skim" && x.actor.remaining <= left) { picks.push(x.pick); left -= x.actor.remaining; }
+  return { task: "skim", pick: first.pick, picks, actor: first.actor };
+}
+/* Who acts on each document, from its workspace. A failure to tell is the model's to look at, never a crash. The answer
+   is kept until the workspace or the content (head: the clone's commit) changes, so a poll over a long queue is cheap. */
+function actors(I, dir, todo, head) {
+  const cf = path.join(dir, "actors.json"), cache = head ? readJSON(cf, {}) : {}, next = {};
+  let S = null, fresh = false;
+  const out = todo.map(pick => {
+    const id = idOf(pick);
+    if (!id) return { pick, actor: { who: "model", task: "any" } };
+    if (!fs.existsSync(path.join(dir, id, "source.json"))) return { pick, actor: null };
+    const key = head + ":" + fingerprint(dir, id);
+    if (head && cache[id] && cache[id].key === key) { next[id] = cache[id]; return { pick, actor: cache[id].actor }; }
+    let actor;
+    try { actor = I.actor(id, S = S || I.loadSeed()); } catch (e) { return { pick, actor: { who: "model", task: "any", error: e.message.slice(0, 200) } }; }
+    next[id] = { key, actor }; fresh = true;
+    return { pick, actor };
+  });
+  if (head && fresh) { try { fs.writeFileSync(cf, JSON.stringify(next)); } catch (e) { /* a cache */ } }
+  return out;
+}
+function headOf(root, sh) { const r = (sh || realSh)("git", ["rev-parse", "HEAD"], { cwd: root }); return r.code === 0 ? r.out.slice(0, 12) : null; }
+
+/* ------------------------------------------------------------------ the brief, cut to the task
+   The brief is sent with every run and stays in context on every turn. Lines between "<!-- only: a b -->" and
+   "<!-- end -->" are kept when the task is a or b; "any" keeps everything. */
+function briefFor(text, task) {
+  const out = []; let keep = true;
+  for (const l of String(text).replace(/\r\n/g, "\n").split("\n")) {
+    const m = l.match(/^\s*<!-- only: ([a-z\- ]+) -->\s*$/);
+    if (m) { keep = !task || task === "any" || m[1].trim().split(/\s+/).includes(task); continue; }
+    if (/^\s*<!-- end -->\s*$/.test(l)) { keep = true; continue; }
+    if (keep) out.push(l);
+  }
+  return out.join("\n");
+}
+
+/* ------------------------------------------------------------------ the open content PRs
+   With merging off the watcher does not wait for CI, so it looks afterwards. For each check the newest run counts: the
+   push run of a commit is cancelled by the pull request's own run and must not read as a failure. */
+function checksState(rollup) {
+  const latest = {};
+  for (const c of rollup || []) { const k = c.name || c.context, t = c.completedAt || c.startedAt || ""; if (String(c.conclusion || "").toUpperCase() === "CANCELLED") continue; if (!latest[k] || t >= latest[k].t) latest[k] = { t, c }; }
+  const cs = Object.values(latest).map(x => String(x.c.conclusion || x.c.state || x.c.status || "").toUpperCase());
+  if (cs.some(s => /FAIL|ERROR|TIMED_OUT|ACTION_REQUIRED/.test(s))) return "red";
+  const need = ["validate", "browser", "acceptance"];
+  return need.every(n => latest[n] && String(latest[n].c.conclusion).toUpperCase() === "SUCCESS") && cs.every(s => /SUCCESS|SKIPPED|NEUTRAL/.test(s)) ? "green" : "pending";
+}
+const REGISTER_ENTRY = /^tools\/intake-sources\/[0-9a-f]{12}\.json$/;
+function openPrs(root, sh) {
+  const r = (sh || realSh)("gh", ["pr", "list", "--state", "open", "--limit", "50", "--json", "number,url,title,headRefName,headRefOid,isDraft,isCrossRepository,files,statusCheckRollup"], { cwd: root });
+  if (r.code !== 0) return null;
+  let list; try { list = JSON.parse(r.out); } catch (e) { return null; }
+  return list.filter(p => /^content\/intake-/.test(p.headRefName) && !p.isCrossRepository).map(p => ({ number: p.number, url: p.url, title: p.title, sha: p.headRefOid, draft: !!p.isDraft,
+    checks: checksState(p.statusCheckRollup), registerOnly: (p.files || []).length > 0 && p.files.every(f => REGISTER_ENTRY.test(f.path) && !f.deletions) }));
+}
+/* Merging a PR that only adds "assessed" register entries needs no reader: it changes no lesson, question or code. It
+   still publishes, so it happens only when the owner sets "mergeRegisterOnly": true. Returns what happened, for the log. */
+function reconcile(root, dir, opts, sh) {
+  const prs = openPrs(root, sh);
+  if (!prs) return { prs: null, events: [] };
+  const before = readJSON(path.join(dir, "open-prs.json"), []), events = [];
+  for (const p of prs) {
+    const was = before.find(b => b.number === p.number && b.sha === p.sha);
+    if (p.checks !== "pending" && (!was || was.checks !== p.checks)) events.push({ kind: p.checks, pr: p });
+    if (opts.mergeRegisterOnly === true && p.checks === "green" && p.registerOnly && !p.draft) {
+      const m = (sh || realSh)("gh", ["pr", "merge", String(p.number), "--merge", "--match-head-commit", p.sha], { cwd: root });
+      events.push({ kind: m.code === 0 ? "merged" : "merge-failed", pr: p, note: m.out.slice(-200) });
+    }
+  }
+  try { fs.writeFileSync(path.join(dir, "open-prs.json"), JSON.stringify(prs, null, 1) + "\n"); } catch (e) { /* a cache */ }
+  return { prs, events };
+}
+
+/* ------------------------------------------------------------------ the watcher's own copy
+   Runs work in fresh worktrees of origin/main, but the planner read the register, the seed and its own code from the
+   watcher's clone, which only moved when someone pulled it. Fast-forward only, on a clean main; anything else is left alone. */
+function selfUpdate(root, sh) {
+  sh = sh || realSh;
+  const g = (...a) => sh("git", a, { cwd: root });
+  if (g("rev-parse", "--abbrev-ref", "HEAD").out !== "main") return { updated: false, why: "not on main" };
+  if (g("fetch", "-q", "origin", "main").code !== 0) return { updated: false, why: "fetch failed" };
+  const from = g("rev-parse", "HEAD").out, to = g("rev-parse", "origin/main").out;
+  if (from === to) return { updated: false, why: "up to date" };
+  if (g("status", "--porcelain", "--untracked-files=no").out) return { updated: false, why: "the clone has local changes" };
+  const changed = g("diff", "--name-only", from, to).out.split("\n");
+  if (g("merge", "--ff-only", "-q", "origin/main").code !== 0) return { updated: false, why: "not a fast-forward" };
+  return { updated: true, from, to, restart: changed.some(f => /^tools\/intake[a-z-]*\.js$/.test(f)) };
+}
+
+/* ------------------------------------------------------------------ the queue at a glance */
+function status(items, dir, extra) {
+  const docs = readJSON(DOCS(dir), {}), n = {};
+  items.forEach(x => { const k = x.actor ? x.actor.who + ": " + x.actor.task : "code: register"; n[k] = (n[k] || 0) + 1; });
+  const parked = Object.values(docs).filter(d => d.parked);
+  return ["Queue: " + items.length + " document(s)" + (items.length ? " (" + Object.entries(n).map(([k, v]) => v + " " + k).join(", ") + ")" : ""),
+    ...items.map(x => "  " + (x.actor ? (x.actor.who + " " + x.actor.task).padEnd(20) + String(x.actor.done).padStart(4) + "/" + String(x.actor.total).padEnd(4) : "code register".padEnd(29)) + " " + x.pick.name),
+    "Set aside: " + (parked.length ? parked.map(d => d.name + " (" + d.last + ")").join("; ") : "none"),
+    "Open content PRs: " + (readJSON(path.join(dir, "open-prs.json"), []).map(p => "#" + p.number + " " + p.checks + (p.registerOnly ? " (register only)" : "")).join(", ") || "none"),
+    ...(extra || [])].join("\n");
+}
+
+module.exports = { headOf, idOf, fingerprint, recordRun, unparked, nextAction, pack, actors, briefFor, checksState, openPrs, reconcile, selfUpdate, status, MAX_STALLS, MAX_RUNS, LOOKAHEAD, PACK_BUDGET };

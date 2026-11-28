@@ -35,6 +35,10 @@
  *                                          the matching lessons, one line each with their scene titles
  *   node tools/intake.js finish <id>       learning material that changes no lesson: register it as assessed in
  *                                          tools/intake-sources/<id>.json and write the run's result (INTAKE_RESULT)
+ *   node tools/intake.js state <id> [--json]  who acts next: the model (skim, transcribe, explain, fix, repeats,
+ *                                          edit-lessons) or code (finish, build)
+ *   node tools/intake.js autobuild <id>    the end of a question document with no agent: build under a name made from the
+ *                                          title, and write the run's result (INTAKE_RESULT)
  *   node tools/intake.js put <id> <batch.json> [--verify <batch.py>]
  *                                          merge a batch written as a UTF-8 file into the worksheet (and its q<n>()
  *                                          into verify_work.py); refuses one whose symbols were lost as '?'
@@ -204,31 +208,50 @@ const REPEAT = 0.9;
 /* Pages of a learning workspace that need no reading: {page: why}. A page repeats when nine tenths of its five-word runs
    are on ONE earlier page: of this document, or of a learning document added before it whose worksheet already accounts
    for that page (a copy of a page nobody has read is not a page that was read). */
+/* At scale: reading every earlier page again for each document took 63 s a call with 300 documents (30,000 pages,
+   synthetic, 29 Nov 2026), several calls a run. So each workspace keeps a sketch of each page (pages/sketch.json: its
+   SKETCH smallest shingle hashes). Pages sharing most of a sketch are candidates, and only those are read and compared. */
+const SKETCH = 16;
+function hash32(x) { let h = 0x811c9dc5; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+function sketchOf(sh) { return [...new Set([...sh].map(hash32))].sort((x, y) => x - y).slice(0, SKETCH); }
+function pageFile(d, p) { return path.join(wsDir(d), "pages", "p" + pad3(p) + ".txt"); }
+function sketches(d, pages) {
+  const f = path.join(wsDir(d), "pages", "sketch.json");
+  try { const s = readJSON(f); if (s.pages === pages && s.k === SKETCH) return s.of; } catch (e) { /* made below */ }
+  const of = {};
+  for (let p = 1; p <= pages; p++) { let t = ""; try { t = fs.readFileSync(pageFile(d, p), "utf8"); } catch (e) { continue; } const sh = shingleSet(t); if (sh.size >= 30) of[p] = sketchOf(sh); }
+  try { fs.writeFileSync(f, JSON.stringify({ pages, k: SKETCH, of })); } catch (e) { /* a cache */ }
+  return of;
+}
 function pageFlags(id) {
-  const { src } = openWorkspace(id), flags = {}, seen = new Map();
+  const { src } = openWorkspace(id), flags = {}, byHash = new Map();
   const added = d => { try { return fs.statSync(path.join(wsDir(d), "source.json")).mtimeMs; } catch (e) { return Infinity; } };
-  const note = (sh, where) => sh.forEach(x => { const l = seen.get(x); if (l) l.push(where); else seen.set(x, [where]); });
-  const mine = added(id);
+  const note = (sk, d, p) => sk.forEach(h => { const l = byHash.get(h); if (l) l.push(d + " " + p); else byHash.set(h, [d + " " + p]); });
+  const mine = added(id), own = sketches(id, src.pages), wanted = new Set(Object.values(own).flat());
   const others = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(d => d !== id && /^[0-9a-f]{12}$/.test(d) && added(d) < mine) : [];
   for (const d of others) {
-    let s, sheet; try { s = readJSON(path.join(wsDir(d), "source.json")); sheet = readJSON(path.join(wsDir(d), KINDS.learning)); } catch (e) { continue; }
-    if (s.kind !== "learning") continue;
+    let s, sheet; try { s = readJSON(path.join(wsDir(d), "source.json")); if (s.kind !== "learning") continue; sheet = readJSON(path.join(wsDir(d), KINDS.learning)); } catch (e) { continue; }
     const done = new Set([].concat(sheet.read || []));
     (sheet.items || []).forEach(c => [].concat(c.pages || []).forEach(p => done.add(p)));
-    for (const p of done) {
-      const f = path.join(wsDir(d), "pages", "p" + pad3(p) + ".txt");
-      if (fs.existsSync(f)) note(shingleSet(fs.readFileSync(f, "utf8")), d + " p" + p);
-    }
+    const sk = sketches(d, s.pages);
+    for (const p of done) if (sk[p]) note(sk[p].filter(h => wanted.has(h)), d, p);
   }
   for (let p = 1; p <= src.pages; p++) {
-    const f = path.join(wsDir(id), "pages", "p" + pad3(p) + ".txt"), t = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+    let t = ""; try { t = fs.readFileSync(pageFile(id, p), "utf8"); } catch (e) { /* none */ }
     if (t.replace(/\s+/g, "").length < TEXT_PAGE) continue;                       // an image page: it must be read
     if (matterPage(t)) { flags[p] = "contents, index or references"; continue; }
-    const sh = shingleSet(t), where = {};
-    sh.forEach(x => (seen.get(x) || []).forEach(w => { where[w] = (where[w] || 0) + 1; }));
-    const best = Object.entries(where).sort((x, y) => y[1] - x[1])[0];
-    if (sh.size >= 30 && best && best[1] / sh.size >= REPEAT) flags[p] = "repeats " + best[0].replace(id + " ", "");
-    note(sh, id + " p" + p);
+    const sk = own[p]; if (!sk) continue;
+    const shared = {}; sk.forEach(h => (byHash.get(h) || []).forEach(w => { shared[w] = (shared[w] || 0) + 1; }));
+    const cands = Object.entries(shared).filter(x => x[1] >= sk.length / 2).sort((x, y) => y[1] - x[1]).slice(0, 3);
+    if (cands.length) {
+      const sh = shingleSet(t);
+      for (const [w] of cands) {
+        const [d, q] = w.split(" "); let other; try { other = shingleSet(fs.readFileSync(pageFile(d, +q), "utf8")); } catch (e) { continue; }
+        let hit = 0; sh.forEach(x => { if (other.has(x)) hit++; });
+        if (hit / sh.size >= REPEAT) { flags[p] = "repeats " + (d === id ? "" : d + " ") + "p" + q; break; }
+      }
+    }
+    note(sk, id, p);
   }
   return flags;
 }
@@ -300,7 +323,7 @@ function lessonMap(words) {
 /* A learning document every concept of which is covered or outside the syllabus changes no lesson: record that it was
    assessed (tools/intake-sources/<id>.json) and write the run's result, with no verification script, which such a
    change does not need. The watcher gathers these into one PR. */
-function finish(id, S) {
+function finish(id, S, bundleDir) {
   const { src, sheet } = openWorkspace(id);
   if (src.kind !== "learning") throw new Error("finish is for learning material; a question document ends with build");
   const P = check(id, S);
@@ -311,8 +334,7 @@ function finish(id, S) {
   if (act.length) throw new Error(act.length + " concept(s) are partial or missing (" + act.slice(0, 3).map(c => c.concept).join("; ") + "): edit those lessons (step 6) instead of finish");
   const entry = { title: src.title, kind: "learning", status: "assessed", outputs: [], sha256: [src.sha256], files: [src.file] };
   const rel = "tools/intake-sources/" + id + ".json";
-  fs.mkdirSync(path.join(ROOT, "tools", "intake-sources"), { recursive: true });
-  writeJSON(path.join(ROOT, rel), entry);
+  if (!bundleDir) { fs.mkdirSync(path.join(ROOT, "tools", "intake-sources"), { recursive: true }); writeJSON(path.join(ROOT, rel), entry); }
   gaps(id, S);
   const n = s => sheet.items.filter(c => c.status === s).length;
   const result = { status: "ready", title: "Assess " + src.title.slice(0, 60) + ": the lessons already cover it",
@@ -320,8 +342,87 @@ function finish(id, S) {
       " outside the Paper 2 syllabus, none partial or missing, so no lesson changes. This registers it as assessed so it is not read again.\n\n" +
       sheet.items.map(c => "- " + c.concept + " (pp. " + c.pages.join(", ") + "): " + c.status + (c.lesson ? ", `" + c.lesson + "`" : "") + (c.note ? " — " + c.note : "")).join("\n"),
     files: [rel], source: src.file };
-  if (process.env.INTAKE_RESULT) writeJSON(process.env.INTAKE_RESULT, result);
+  // the watcher finishes a source itself: the entry goes straight to the bundle, with no worktree and no agent
+  if (bundleDir) { fs.mkdirSync(bundleDir, { recursive: true }); writeJSON(path.join(bundleDir, id + ".json"), Object.assign({}, entry, { bundle: { title: result.title, body: result.body, source: src.file } })); }
+  else if (process.env.INTAKE_RESULT) writeJSON(process.env.INTAKE_RESULT, result);
   return { rel, result };
+}
+
+/* ------------------------------------------------------------------ who acts next on a document: code, or the model
+   Measured on 28 Nov 2026: the runs that only finished a document (check, gaps, build, the result file) cost 72k to 208k
+   tokens each, and every one of those steps is code. So the state of a worksheet decides who acts next. The model is
+   started only for a named task that needs judgement; everything else the watcher does itself. */
+/* Kept questions that look like one already in the app. Over the 357 kept questions of the three banks built by then, 7
+   scored this high and all were new questions, so the pair is a question for a reader; the other 350 are settled here.
+   The reader answers with decision "repeat", or with distinctFrom: the id it was compared with. */
+function nearRepeats(id, S) {
+  const { src, sheet } = openWorkspace(id);
+  const own = new Set(loadRegister().filter(r => (r.sha256 || []).includes(src.sha256)).flatMap(r => r.outputs || []));
+  const index = indexItems(S.items.filter(i => !own.has(i.file)));
+  return (sheet.items || []).filter(q => q && q.decision === "keep").map(q => ({ q, b: nearest(itemText(q), index) }))
+    .filter(x => x.b && x.b.score >= DUPLICATE && x.q.distinctFrom !== x.b.item.id)
+    .map(x => ({ n: x.q.n, score: +x.b.score.toFixed(2), id: x.b.item.id, text: itemText(x.q), other: x.b.item.text }));
+}
+function actor(id, S) {
+  const { src, sheet } = openWorkspace(id);
+  if (src.kind !== "questions") {
+    const nx = learningNext(id, src, sheet, {}), items = (sheet && sheet.items) || [];
+    const seen = new Set([].concat(sheet && sheet.read || [], Object.keys(pageFlags(id)).map(Number)));
+    items.forEach(c => [].concat(c.pages || []).forEach(p => seen.add(p)));
+    const at = { done: Math.min(seen.size, src.pages), total: src.pages };
+    if (nx.stage !== "build") return Object.assign({ who: "model", task: "skim", remaining: remainingDigest(id, seen) }, at);
+    if (items.length) { const P = check(id, S); if (P.length) return Object.assign({ who: "model", task: "fix", problems: P.slice(0, 12) }, at); }
+    else return Object.assign({ who: "model", task: "fix", problems: ["every page is accounted for but no concept is recorded"] }, at);
+    const act = items.filter(c => c.status === "partial" || c.status === "missing");
+    return Object.assign(act.length ? { who: "model", task: "edit-lessons", concepts: act.length } : { who: "code", task: "finish" }, at);
+  }
+  const nb = nextBatch(id, {}), items = (sheet && sheet.items) || [], cov = (sheet && sheet.covers) || {};
+  const at = { done: items.length, total: Number.isInteger(cov.to) ? Math.max(items.length, cov.to - (cov.from || 1) + 1) : Math.max(items.length + 1, src.pages * 2) };
+  if (nb.stage === "transcribe") return Object.assign({ who: "model", task: "transcribe" }, at);
+  const P = check(id, S);
+  if (P.length) return Object.assign({ who: "model", task: "fix", problems: P.slice(0, 12) }, at);
+  const st = explain(id, {});
+  if (st.left) return Object.assign({ who: "model", task: "explain", stage: "explain" }, { done: st.done.length, total: st.kept });
+  if (st.problems.length) return Object.assign({ who: "model", task: "fix", problems: st.problems.slice(0, 12) }, at);
+  const near = nearRepeats(id, S);
+  if (near.length) return Object.assign({ who: "model", task: "repeats", near: near.slice(0, 20) }, at);
+  return Object.assign({ who: "code", task: "build" }, at);
+}
+/* How much digest text the pages still to skim would print: lets the watcher give one run several small documents. */
+function remainingDigest(id, seen) {
+  const { src } = openWorkspace(id); let n = 0;
+  for (let p = 1; p <= src.pages; p++) {
+    if (seen.has(p)) continue;
+    const f = path.join(wsDir(id), "pages", "p" + pad3(p) + ".txt"), t = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "";
+    n += t.replace(/\s+/g, "").length < TEXT_PAGE ? 4000 : digestPage(t).join("\n").length + 120;   // an image costs about 1,000 tokens
+  }
+  return n;
+}
+/* What the model is asked, in words, for the tasks that next's own text does not cover. */
+function taskText(id, a) {
+  if (a.who === "code") return "Nothing here needs you: the watcher does the rest (" + a.task + ") itself. End your run.";
+  if (a.task === "fix") return "Fix these in the worksheet with put (re-solve where an answer disagrees):\n" + a.problems.map(p => "  - " + p).join("\n");
+  if (a.task === "repeats") return "These kept questions look like one already in the app. For each pair decide with put: {\"n\": <n>, \"decision\": \"repeat\", \"note\": \"repeats <id>\"} if it asks the same thing " +
+    "(same numbers or only reworded), or {\"n\": <n>, \"distinctFrom\": \"<id>\"} if it is a different question.\n" +
+    a.near.map(x => "Q" + x.n + " (" + x.score + ") " + x.text.slice(0, 400) + "\n   " + x.id + ": " + String(x.other).slice(0, 400)).join("\n");
+  return null;
+}
+/* A bank name from the title: lower case, digits kept, never one already used. */
+function bankName(title, id) {
+  let n = String(title || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "").slice(0, 34).replace(/_+$/, "");
+  if (n.length < 3) n = "source_" + id.slice(0, 6);
+  const taken = x => fs.existsSync(path.join(ROOT, x + "_bank.py")) || fs.existsSync(path.join(ROOT, "verify_" + x + ".py"));
+  return taken(n) ? n + "_" + id.slice(0, 4) : n;
+}
+/* The end of a question document, with no agent: build, then the run's result. */
+function autobuild(id, S) {
+  const a = actor(id, S);
+  if (a.who !== "code" || a.task !== "build") throw new Error("not ready to build: next is " + a.who + " (" + a.task + ")");
+  const { src } = openWorkspace(id), r = build(id, { name: bankName(src.title, id) }, S);
+  const kept = openWorkspace(id).sheet.items.filter(q => q.decision === "keep").length;
+  const result = { status: "ready", title: ("Add " + kept + " questions: " + src.title).slice(0, 100), bodyFile: path.join(wsDir(id), "pr-body.md"), verify: r.verify, files: r.files, source: src.file };
+  if (process.env.INTAKE_RESULT) writeJSON(process.env.INTAKE_RESULT, result);
+  return result;
 }
 
 /* ------------------------------------------------------------------ similarity of two question texts */
@@ -428,6 +529,7 @@ function add(file, opts) {
   writeJSON(path.join(dir, "source.json"), src);
   const sheet = opts.kind === "questions" ? { source: id, covers: { from: 1, to: null }, items: [] } : { source: id, items: [] };
   writeJSON(path.join(dir, KINDS[opts.kind]), sheet);
+  if (opts.kind === "learning") sketches(id, pages);              // the page sketches that finding copied pages needs
   const rel = shownPath(dir);
   console.log("Registered " + id + ": " + src.title + " (" + pages + " pages, " + opts.kind + ").");
   const notes = [];
@@ -1087,7 +1189,19 @@ function main(argv) {
       console.log("Worksheet " + pos[0] + " passes: " + sheet.items.length + " entries. Next: node tools/intake.js gaps " + pos[0]);
       return 0;
     }
-    if (cmd === "next") { console.log(nextBatch(pos[0], opts).text); return 0; }
+    if (cmd === "next") {
+      const n = nextBatch(pos[0], opts);
+      if (n.stage !== "build") { console.log(n.text); return 0; }
+      const a = actor(pos[0], loadSeed());           // the worksheet is full: what, if anything, still needs the model
+      console.log(taskText(pos[0], a) || n.text);
+      return 0;
+    }
+    if (cmd === "state") {
+      const a = actor(pos[0], loadSeed());
+      console.log(opts.json ? JSON.stringify(a) : pos[0] + ": next is " + a.who + " (" + a.task + "), " + a.done + " of " + a.total);
+      return 0;
+    }
+    if (cmd === "autobuild") { const r = autobuild(pos[0], loadSeed()); console.log(r.title + "\nfiles: " + JSON.stringify(r.files) + "\nverify: " + r.verify); return 0; }
     if (cmd === "topics") {
       const S = loadSeed(), lines = topicLines(S, pos);
       console.log(lines.length ? lines.join("\n") : "No topic matches " + pos.join(" ") + "; try a shorter word, or `topics` alone for all " + Object.keys(S.topics).length);
@@ -1142,4 +1256,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
