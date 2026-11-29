@@ -57,6 +57,7 @@ const BAD = [
   [{ id: "x", kind: "chart", type: "line", title: "t", alt: ALT, x: [1, 2], series: [{ y: [1, 2] }, { y: [2, 1] }] }, /label for the legend/],
   [{ id: "x", kind: "chart", type: "line", title: "t", alt: ALT, x: [1, 2], series: [{ y: [1, 2] }], frames: [{ label: "a", series: [{ y: [1, 2] }] }] }, /at least 2 frames/],
   [{ id: "x", kind: "chart", type: "line", title: "t", alt: ALT, x: [1, 2], xlabels: ["a", "b"], series: [{ y: [1, 2] }] }, /xlabels/],
+  [{ id: "x", kind: "chart", type: "line", title: "t", alt: ALT, x: [1, 2], ylab: "e^(−λ)", series: [{ y: [1, 2] }] }, /\^ notation/],
   [{ id: "x", kind: "steps", title: "t", alt: ALT, items: [{ h: "only one" }] }, /wanted 2-10/],
   [{ id: "x", kind: "tree", title: "t", alt: ALT, branches: [{ label: "a", p: 0.5 }, { label: "b", p: 0.4 }] }, /summing to/],
   [{ id: "x", kind: "anatomy", title: "t", alt: ALT, parts: [{ text: "a" }, { text: "b" }] }, /labels none/],

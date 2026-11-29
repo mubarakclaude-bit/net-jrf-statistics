@@ -80,7 +80,10 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
    chart of the same likelihood. Different view of the same idea: yes. Same picture again: no.
 8. **Density: about one visual for every two or three teaching paragraphs, at most three per scene.** A lesson of
    16 scenes typically gains 6 to 10. The audit's arrows are hints, not orders; most paragraphs need nothing.
-9. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
+9. **Labels inside a chart are plain text.** `xlab`, `ylab` and mark, line and shade labels are printed as typed, so
+   write `exp(−λ)` or `x²`, never `e^(−λ)`. Titles, captions, notes, series labels and steps go through the formula
+   renderer and may use `^` and `/`.
+10. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
    including the key numbers, for a screen reader.
 
 ## Non-negotiables (the same as for a lesson)

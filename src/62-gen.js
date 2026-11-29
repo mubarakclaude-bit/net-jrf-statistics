@@ -165,6 +165,10 @@ function vVisuals(s,at){
       (v.marks||[]).forEach(m=>{if(!(typeof m.x==="number"&&isFinite(m.x)))e.push(w+" has a mark without a numeric x")});
       (v.hline||[]).forEach(h=>{if(!(typeof h.y==="number"&&isFinite(h.y)))e.push(w+" has an hline without a numeric y")});
       if(v.shade&&!(isFinite(v.shade.from)&&isFinite(v.shade.to)&&v.shade.from<v.shade.to))e.push(w+" shade needs numeric from < to");
+      // labels inside the SVG are plain text: the formula renderer does not reach them
+      [v.xlab,v.ylab].concat((v.marks||[]).map(m=>m.label),(v.hline||[]).map(h=>h.label),v.shade?[v.shade.label]:[],
+        [].concat(...(v.frames||[]).map(f=>(f.marks||[]).map(m=>m.label))))
+        .forEach(t=>{if(t&&/\^/.test(t))e.push(w+" has an axis or marker label with ^ notation, which the chart prints raw: '"+t+"'; write it in words or Unicode (e⁻ˣ, x²)")});
       ["ymin","ymax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
     }
     if(v.kind==="steps"){
