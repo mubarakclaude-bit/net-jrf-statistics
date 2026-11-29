@@ -6,15 +6,16 @@
   "breadcrumb": "Probability → Standard continuous distributions",
   "engine": "B",
   "engineName": "Probability — continuous laws and parameterisations",
-  "version": "1.0",
+  "version": "1.1",
   "status": "approved",
-  "estMin": 100,
+  "estMin": 116,
   "objectives": [
     "Identify support and parameterisation of the main continuous distribution families.",
     "Compute probabilities from PDFs, CDFs and survival functions.",
     "Distinguish exponential and gamma rate from scale conventions.",
     "Calculate means and variances for uniform, exponential, gamma, beta and normal laws.",
-    "Recognise chi-square, t and F distributions and their parameter roles."
+    "Recognise chi-square, t and F distributions and their parameter roles.",
+    "Define the lognormal and Pareto Type I families and compute their probabilities."
   ],
   "prereq": [
     {
@@ -39,7 +40,9 @@
     "Gamma rate and scale are reciprocals.",
     "Beta is supported on (0,1); Gamma and chi-square on (0,∞).",
     "For continuous X, P(X=x)=0 even if f(x)>0.",
-    "F degrees of freedom are ordered: numerator first, denominator second."
+    "F degrees of freedom are ordered: numerator first, denominator second.",
+    "For a lognormal X, μ and σ² describe ln X, not X.",
+    "Pareto Type I has support x≥xₘ, not x>0."
   ],
   "revision": {
     "sheet": [
@@ -50,7 +53,9 @@
       "Normal(μ,σ²): Z=(X−μ)/σ.",
       "χ²_ν=Gamma(ν/2, rate 1/2).",
       "t_ν=Z/√(U/ν).",
-      "F=(U₁/ν₁)/(U₂/ν₂)."
+      "F=(U₁/ν₁)/(U₂/ν₂).",
+      "Lognormal: ln X~N(μ,σ²); F(x)=Φ((ln x−μ)/σ), x>0; median e^μ.",
+      "Pareto Type I: P(X>x)=(xₘ/x)^α for x≥xₘ."
     ],
     "cards": [
       [
@@ -143,7 +148,7 @@
     "retestDays": 7,
     "note": "Proposed platform settings, not an NTA rule."
   },
-  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed.",
+  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -500,6 +505,76 @@
         "q": "What is the mean of χ²_6 and its variance?",
         "nudge": "They are ν and 2ν."
       }
+    },
+    {
+      "kind": "theory",
+      "id": "s13",
+      "mins": 8,
+      "title": "Lognormal and Pareto — two positive, right-tailed laws",
+      "objective": "Define each family and read its support and tail.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Lognormal(μ,σ²)",
+          "body": "X is lognormal when ln X ~ N(μ,σ²); equivalently X=e^Y with Y~N(μ,σ²). The support is x>0. Here μ and σ² are the mean and variance of ln X, not of X."
+        },
+        {
+          "t": "formula",
+          "h": "Lognormal CDF and density",
+          "body": "For x>0, F(x)=Φ((ln x−μ)/σ). Differentiating, f(x)=exp[−(ln x−μ)²/(2σ²)]/(xσ√(2π)). The median is e^μ, because ln is increasing."
+        },
+        {
+          "t": "def",
+          "h": "Pareto Type I(xₘ, α)",
+          "body": "With minimum value xₘ>0 and shape α>0, the survival function is P(X>x)=(xₘ/x)^α for x≥xₘ, and 1 for x<xₘ."
+        },
+        {
+          "t": "step",
+          "h": "Pareto density and power-law tail",
+          "body": "Differentiate 1−P(X>x): f(x)=αxₘ^α/x^(α+1) for x≥xₘ. The tail falls as a power of x, so a smaller α gives a heavier tail."
+        }
+      ],
+      "ask": {
+        "q": "If X is lognormal, which quantity has the normal distribution: X or ln X?",
+        "nudge": "Take the logarithm to return to the normal variable."
+      }
+    },
+    {
+      "kind": "guided",
+      "id": "s14",
+      "mins": 8,
+      "title": "On your own — lognormal and Pareto probabilities",
+      "objective": "Use a log transform and a survival function.",
+      "problem": "(a) ln X ~ N(1,4). Find P(X≤e³), given Φ(1)=0.8413. (b) Y is Pareto Type I with xₘ=2 and α=3. Find P(Y>4), P(Y>8 | Y>4) and the median of Y.",
+      "hints": [
+        "For (a), take logs of both sides; the standard deviation of ln X is 2.",
+        "For (b), use (xₘ/x)^α.",
+        "The median m solves (2/m)³=1/2."
+      ],
+      "answer": "P(X≤e³)=0.8413; P(Y>4)=0.125; P(Y>8 | Y>4)=0.125; median=2·2^(1/3)≈2.5198.",
+      "check": "The matching 0.125 values are not memorylessness: adding 4 again gives P(Y>12 | Y>8)=(8/12)³=8/27, so the conditional tail depends on where you start.",
+      "solution": [
+        {
+          "say": "Move to the normal scale",
+          "math": "P(X≤e³)=P(ln X≤3)=Φ((3−1)/2)=Φ(1)=0.8413",
+          "why": "ln is increasing, so the event is unchanged."
+        },
+        {
+          "say": "Pareto tail",
+          "math": "P(Y>4)=(2/4)³=0.125",
+          "why": "4 is above the minimum 2."
+        },
+        {
+          "say": "Conditional tail",
+          "math": "P(Y>8 | Y>4)=(2/8)³/(2/4)³=(4/8)³=0.125",
+          "why": "The event Y>8 lies inside Y>4."
+        },
+        {
+          "say": "Median",
+          "math": "(2/m)³=1/2, so m=2·2^(1/3)≈2.5198",
+          "why": "The median has survival probability one half."
+        }
+      ]
     },
     {
       "kind": "guided",
