@@ -6,9 +6,9 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
-  "estMin": 92,
+  "estMin": 99,
   "objectives": [
     "Identify when a completely randomised, randomised block or Latin square design is appropriate.",
     "Construct treatment allocation layouts and identify experimental units, treatments, blocks, rows and columns.",
@@ -89,7 +89,8 @@
     "A p×p Latin square has p treatments, p rows and p columns; every treatment appears exactly once in every row and column.",
     "Latin square error df is (p−1)(p−2), not p²−p.",
     "Latin square treatment, row and column effects are assumed additive; treatment-by-row and treatment-by-column interactions are not separately estimated.",
-    "Randomisation of a Latin square must preserve the Latin property; arbitrary cell shuffling destroys the design."
+    "Randomisation of a Latin square must preserve the Latin property; arbitrary cell shuffling destroys the design.",
+    "The critical difference uses SE(d) = √(2·EMS/r) with the error df; √(EMS/r) is the standard error of a single mean, not of a difference."
   ],
   "howto": "Read the decision map first. For each design, draw the layout before looking at the ANOVA formula. Work both numerical examples by hand and verify the Latin property cell by cell. Complete the mastery test without hints.",
   "revision": {
@@ -103,7 +104,9 @@
       "Latin square SS rows=ΣRᵢ²/p−CF; columns=ΣCⱼ²/p−CF; treatments=ΣTᵢ²/p−CF.",
       "Latin square df: rows p−1; columns p−1; treatments p−1; error (p−1)(p−2); total p²−1.",
       "Latin square error SS=total SS−row SS−column SS−treatment SS.",
-      "Choose CRD for no dominant nuisance block; RBD for one; Latin square for two crossed nuisance directions."
+      "Choose CRD for no dominant nuisance block; RBD for one; Latin square for two crossed nuisance directions.",
+      "After F rejects: CD = t(α/2, error df) × SE(d); equal replication SE(d) = √(2·EMS/r); a pair differs if |ȳᵢ − ȳⱼ| > CD.",
+      "r and error df: RBD r = b, (a−1)(b−1); Latin square r = p, (p−1)(p−2); CRD error df N−a, unequal replication SE(d) = √(EMS(1/rᵢ+1/rⱼ))."
     ],
     "cards": [
       [
@@ -137,6 +140,10 @@
       [
         "Randomisation",
         "Preserve the required layout"
+      ],
+      [
+        "Critical difference",
+        "t(α/2, error df) × √(2·EMS/r) for equal replication"
       ]
     ],
     "tricks": [
@@ -168,7 +175,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic.",
+  "provenance": "Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -539,6 +546,44 @@
       "ask": {
         "q": "What is the main decision or result in “Worked RBD: block the operator effect”?",
         "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s14",
+      "mins": 7,
+      "title": "After F rejects: the critical difference between two treatment means",
+      "objective": "Compute the critical (least significant) difference and use it to compare pairs of treatment means.",
+      "blocks": [
+        {
+          "t": "step",
+          "h": "What F leaves open",
+          "body": "A significant treatment F says that the treatment effects are not all equal. It does not say which pairs differ. The critical difference (CD), also called the least significant difference, is the smallest gap between two treatment means that a two-sided t test would declare significant."
+        },
+        {
+          "t": "formula",
+          "h": "Equal replication",
+          "body": "If each treatment mean averages r observations and EMS is the error mean square, then\n    SE(d) = √(2·EMS/r),   CD = t(α/2, error df) × SE(d).\nDeclare treatments i and j different when |ȳᵢ − ȳⱼ| > CD. The variance of the difference is σ²/r + σ²/r, and EMS estimates σ². The standard error of ONE mean is √(EMS/r): the whole ratio is under the root."
+        },
+        {
+          "t": "formula",
+          "h": "Which r and which error df",
+          "body": "CRD: error df N − a. For unequal replication, SE(d) = √(EMS·(1/rᵢ + 1/rⱼ)), so each pair can have its own CD.\nComplete RBD: r = b, the number of blocks; error df (a − 1)(b − 1).\np×p Latin square: r = p; error df (p − 1)(p − 2)."
+        },
+        {
+          "t": "step",
+          "h": "On the RBD worked above",
+          "body": "EMS = 5/36 on 6 df and r = b = 4, so SE(d) = √(2 × (5/36)/4) = √(5/72) = 0.2635. At the 5% level t(0.025, 6) = 2.447, giving CD = 0.645.\nThe means are A = 9, B = 11.5 and C = 10.25. The gaps B − A = 2.5, C − A = 1.25 and B − C = 1.25 all exceed 0.645, so every pair differs and the order is B > C > A."
+        },
+        {
+          "t": "assume",
+          "h": "Use it with care",
+          "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α. Using it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
+        }
+      ],
+      "ask": {
+        "q": "An RBD has 4 blocks and error mean square 8. What is the standard error of the difference between two treatment means?",
+        "nudge": "Each treatment mean averages one observation per block. Put 2·EMS/r under one square root."
       }
     },
     {
