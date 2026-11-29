@@ -204,7 +204,10 @@ function vVisuals(s,at){
     if(v.kind==="flow"){
       const ids={};(v.nodes||[]).forEach(n=>{ids[n.id]=1;if(!(isFinite(n.r)&&isFinite(n.c)&&n.label))e.push(w+" node "+n.id+" needs r, c and label")});
       if(!(v.nodes||[]).length)e.push(w+" has no nodes");
-      (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to)});
+      const rowOf={};(v.nodes||[]).forEach(n=>{rowOf[n.id]=n.r});
+      (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
+        // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
+        else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
     }
   });
   return e;

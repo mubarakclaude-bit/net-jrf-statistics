@@ -63,7 +63,8 @@ const BAD = [
   [{ id: "x", kind: "anatomy", title: "t", alt: ALT, parts: [{ text: "a" }, { text: "b" }] }, /labels none/],
   [{ id: "x", kind: "compare", title: "t", alt: ALT, cols: [{ h: "a", items: ["x"] }] }, /2 or 3 columns/],
   [{ id: "x", kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a" }], edges: [{ from: "a", to: "z" }] }, /does not exist/],
-  [{ kind: "steps", title: "t", alt: ALT, items: [{ h: "a" }, { h: "b" }] }, /no id/]
+  [{ kind: "steps", title: "t", alt: ALT, items: [{ h: "a" }, { h: "b" }] }, /no id/],
+  [{ id: "x", kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a" }, { id: "b", r: 1, c: 0, label: "b" }], edges: [{ from: "b", to: "a" }] }, /does not go down a row/]
 ];
 BAD.forEach(([v, re], i) => { const e = errs([v]); ok(e.some(m => re.test(m)), "bad visual " + (i + 1) + " rejected with " + re + ": got " + JSON.stringify(e)); });
 ok(errs([GOOD[4], GOOD[4]]).some(m => /repeats the id/.test(m)), "duplicate ids rejected");
