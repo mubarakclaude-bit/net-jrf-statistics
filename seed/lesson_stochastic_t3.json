@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Markov chains → First Passage and First Return Times",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 82,
+ "estMin": 96,
  "objectives": [
   "Define the relevant Markov-chain quantity and interpret it correctly.",
   "Set up equations using the transition matrix and the correct boundary conditions.",
@@ -38,7 +38,9 @@
   "A hitting probability must lie in [0,1]; a mean time need not be an integer.",
   "Communication is mutual reachability; a one-way path is insufficient.",
   "A closed class has no outgoing transition.",
-  "Period is a gcd, not the smallest return time."
+  "Period is a gcd, not the smallest return time.",
+  "On an infinite state space, a solution of the first-step equations is not automatically the answer: take the minimal non-negative one.",
+  "A last-visit time is generally not a stopping time, so the strong Markov property cannot be applied at it."
  ],
  "howto": "Draw the transition graph first. Mark the target or communicating class, write the relevant definition, and then calculate. Try each scene's question before opening its explanation. Finish by checking the result against the original transition structure.",
  "refs": [
@@ -73,7 +75,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene.",
+ "provenance": "Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. Version 4.2 adds the minimal-solution rule, stopping times and the strong Markov property in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 11, 12 and 14 to 16. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "First passage is the first arrival at a target state.",
@@ -83,7 +85,10 @@
    "The first-step equation counts the transition taken now.",
    "A self-loop consumes one step.",
    "A probability lies in [0,1].",
-   "An expected time can be non-integer or infinite."
+   "An expected time can be non-integer or infinite.",
+   "Hitting probabilities and mean hitting times are the minimal non-negative solutions of their first-step equations.",
+   "Stopping time: the event T=n is decided by X₀,…,Xₙ.",
+   "Strong Markov property: at a finite stopping time with X_T=i the chain starts afresh from i."
   ],
   "cards": [
    [
@@ -109,6 +114,10 @@
    [
     "Period",
     "GCD of possible positive return times."
+   ],
+   [
+    "Stopping time",
+    "You can tell when it happens without seeing the future."
    ]
   ],
   "tricks": [
@@ -487,6 +496,82 @@
    "ask": {
     "q": "Why is the answer not an integer?",
     "nudge": "It is an expectation over paths of different lengths."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s11",
+   "mins": 7,
+   "title": "When the equations have many solutions",
+   "objective": "Select the correct solution of first-step equations as the minimal non-negative one.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Hitting probabilities of a set A",
+     "body": "hᵢ=1 for i in A; hᵢ=Σⱼpᵢⱼhⱼ for i outside A"
+    },
+    {
+     "t": "def",
+     "h": "Minimality rule",
+     "body": "The hitting probabilities are the minimal non-negative solution: every other non-negative solution is at least as large in each state. Mean hitting times kᵢ obey the same rule, with kᵢ=0 on A and kᵢ=1+Σⱼpᵢⱼkⱼ outside A; they may be infinite."
+    },
+    {
+     "t": "step",
+     "h": "A state that can never reach A",
+     "body": "If state d is absorbing and outside A, its equation is only h_d=h_d. Minimality selects h_d=0."
+    },
+    {
+     "t": "step",
+     "h": "Infinite state space",
+     "body": "On 0, 1, 2, … let 0 be the target, with steps up of probability 3/5 and down 2/5. The interior equations with h₀=1 are solved by hᵢ=1−c+c(2/3)ⁱ for any c. Staying within [0,1] for all i means 0≤c≤1. The smallest choice is c=1, so hᵢ=(2/3)ⁱ and h₂=4/9."
+    },
+    {
+     "t": "step",
+     "h": "Why the constant 1 is wrong here",
+     "body": "The vector with every hᵢ=1 satisfies all the equations, but it is not minimal because the walk can drift away for ever."
+    }
+   ],
+   "ask": {
+    "q": "With the same walk, what is the probability of ever hitting 0 from state 1?",
+    "nudge": "Put i=1 into the minimal solution."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s12",
+   "mins": 7,
+   "title": "Stopping times and the strong Markov property",
+   "objective": "Decide whether a random time is a stopping time and use the strong Markov property.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Stopping time",
+     "body": "A random time T with values 0, 1, 2, … or ∞ is a stopping time if, for each n, whether T=n is decided by X₀, …, Xₙ alone."
+    },
+    {
+     "t": "step",
+     "h": "Examples",
+     "body": "The first hitting time H of a state is a stopping time, and so is H+1. In general H−1 is not, because it needs the next state. The time of the last visit to a state is generally not, because it depends on the whole future."
+    },
+    {
+     "t": "def",
+     "h": "Strong Markov property",
+     "body": "Let T be a stopping time. Given T<∞ and X_T=i, the process X_T, X_T₊₁, … is a Markov chain with the same P starting at i, independent of the path before T."
+    },
+    {
+     "t": "step",
+     "h": "Use: a walk that moves down only one step at a time",
+     "body": "Starting at 2, it must reach 1 before 0. Restart at that first arrival: P₂(ever hit 0)=P₂(ever hit 1)×P₁(ever hit 0). For a walk with the same step probabilities at every positive state, the two factors are equal, so h₂=h₁²."
+    },
+    {
+     "t": "step",
+     "h": "Same idea for times",
+     "body": "If the mean time to move down one level is finite, the mean times satisfy k₂=2k₁ for that walk."
+    }
+   ],
+   "ask": {
+    "q": "Is the first time the chain makes its second visit to state j a stopping time?",
+    "nudge": "Can you tell at time n, from the path so far, that it has just happened?"
    }
   },
   {

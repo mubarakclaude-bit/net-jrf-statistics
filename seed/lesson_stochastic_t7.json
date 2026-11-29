@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Birth–death processes → M/M/1 queues",
  "engine": "B",
  "engineName": "Track one-step births and deaths, find equilibrium probabilities, then translate the birth–death model into queueing measures.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 94,
+ "estMin": 103,
  "objectives": [
   "Represent a birth–death process using state-dependent birth and death rates.",
   "Write the forward balance equations and identify stationary probabilities.",
@@ -40,7 +40,9 @@
   "P(N=n)=(1−ρ)ρⁿ includes n=0; the queue is empty with probability 1−ρ.",
   "L is the mean number in the whole system; Lq excludes the customer in service.",
   "W is time in the whole system; Wq is waiting time before service.",
-  "Use the same time unit for λ and μ."
+  "Use the same time unit for λ and μ.",
+  "The departure rate of a stationary M/M/1 queue is the arrival rate λ, not the service rate μ.",
+  "For a birth–death chain on 0, 1, 2, … with 0 absorbing, extinction is certain exactly when Σγⱼ diverges, not merely when qᵢ exceeds pᵢ in some states."
  ],
  "howto": "Define the state n, identify upward and downward transition rates, write local balance, normalise the stationary probabilities, check stability, and only then calculate queueing measures.",
  "refs": [
@@ -75,7 +77,7 @@
    "why": "A foundational reference for queueing systems and steady-state performance."
   }
  ],
- "provenance": "Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure.",
+ "provenance": "Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "A birth–death process moves n→n+1 at rate λ_n and n→n−1 at rate μ_n.",
@@ -87,7 +89,9 @@
    "P(N=n)=(1−ρ)ρⁿ, n=0,1,…; P(N=0)=1−ρ.",
    "L=ρ/(1−ρ); Lq=ρ²/(1−ρ).",
    "W=1/(μ−λ); Wq=ρ/(μ−λ)=λ/[μ(μ−λ)].",
-   "Little’s law: L=λW and Lq=λWq."
+   "Little’s law: L=λW and Lq=λWq.",
+   "Discrete birth–death chain, γᵢ=(q₁⋯qᵢ)/(p₁⋯pᵢ): extinction certain ⇔ Σγⱼ=∞; otherwise hᵢ is the tail sum from i divided by the total sum.",
+   "Burke: a stationary M/M/1 queue has Poisson departures at rate λ."
   ],
   "cards": [
    [
@@ -129,6 +133,10 @@
    [
     "Mean queue wait",
     "Wq=ρ/(μ−λ)."
+   ],
+   [
+    "Burke’s theorem",
+    "Stationary M/M/1 output is Poisson with the arrival rate."
    ]
   ],
   "tricks": [
@@ -625,6 +633,89 @@
      "say": "Check Little’s law: λW=3×0.5=1.5=L and λWq=3×0.3=0.9=Lq. The mean number may be fractional because it is a long-run average."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 9,
+   "title": "Worked example: survival with state-dependent probabilities",
+   "objective": "Decide whether extinction is certain in a birth–death chain and compute its probability.",
+   "problem": "A population moves one step at a time. State 0 is absorbing. From i≥1 it moves up with probability pᵢ and down with qᵢ=1−pᵢ, where qᵢ/pᵢ=i²/(i+1)². Find the extinction probabilities from 1 and 2.",
+   "steps": [
+    {
+     "say": "Write the first-step equations and take differences uᵢ=hᵢ₋₁−hᵢ.",
+     "math": "h₀=1; hᵢ=pᵢhᵢ₊₁+qᵢhᵢ₋₁; pᵢuᵢ₊₁=qᵢuᵢ",
+     "why": "Here hᵢ is the probability of ever reaching 0 from i."
+    },
+    {
+     "say": "Define the products.",
+     "math": "γ₀=1; γᵢ=(q₁q₂⋯qᵢ)/(p₁p₂⋯pᵢ)",
+     "why": "Then uᵢ₊₁=γᵢu₁."
+    },
+    {
+     "say": "Apply the minimal-solution rule.",
+     "math": "If Σγⱼ=∞ then hᵢ=1; if Σγⱼ<∞ then hᵢ=(Σ over j≥i of γⱼ)/(Σ over j≥0 of γⱼ)",
+     "why": "Extinction is certain exactly when the series diverges."
+    },
+    {
+     "say": "Evaluate the products here.",
+     "math": "γⱼ=1/(j+1)²; Σ over j≥0 of γⱼ=π²/6",
+     "why": "The product telescopes and the series converges; here π is the circle constant."
+    },
+    {
+     "say": "Compute.",
+     "math": "h₁=1−6/π²≈0.392; h₂=1−(1+1/4)(6/π²)≈0.240",
+     "why": "The population survives with positive probability from each positive state."
+    },
+    {
+     "say": "Check the constant case.",
+     "math": "pᵢ=2/3: γⱼ=(1/2)ʲ, so hᵢ=(1/2)ⁱ",
+     "why": "This agrees with (q/p)ⁱ for a walk with upward drift."
+    }
+   ],
+   "ask": {
+    "q": "What are the extinction probabilities when qᵢ=pᵢ=1/2 for every i≥1?",
+    "nudge": "Every γ equals 1."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "title": "Reversibility of the queue and Burke’s theorem",
+   "objective": "Use reversibility to describe the departure process of a stationary M/M/1 queue.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Discrete-time picture",
+     "body": "At each time step the queue goes up with probability p<1/2; otherwise, with probability q=1−p, it goes down if non-empty and stays at 0 if empty. Detailed balance pπᵢ=qπᵢ₊₁ holds, so π is geometric with ratio p/q."
+    },
+    {
+     "t": "step",
+     "h": "Reverse time",
+     "body": "At stationarity the reversed chain has the same law, and it turns departures into arrivals. Arrivals occur independently with probability p at each step, so departures do too. A single step has departure probability P(non-empty)×q=(p/q)q=p."
+    },
+    {
+     "t": "def",
+     "h": "Burke’s theorem",
+     "body": "In a stationary M/M/1 queue with arrival rate λ and service rate μ>λ, the departure process is Poisson with rate λ. Also, the number present at time t is independent of the departures before t."
+    },
+    {
+     "t": "step",
+     "h": "Numerical use",
+     "body": "Let λ=3 and μ=5 per hour. In 2 hours the expected number of departures is 6, not 10. The probability of no departure in 20 minutes is exp(−1)≈0.368."
+    },
+    {
+     "t": "step",
+     "h": "Trap",
+     "body": "While the server stays busy, completions occur at rate 5. The overall departure stream also includes idle periods; using rate 5 would wrongly give exp(−5/3)≈0.189."
+    }
+   ],
+   "ask": {
+    "q": "In a stationary M/M/1 queue with λ=4 and μ=9, what is the rate of the departure process?",
+    "nudge": "In equilibrium, what goes out matches what comes in, and the whole process is Poisson."
+   },
+   "ext": true
   },
   {
    "kind": "summary",
