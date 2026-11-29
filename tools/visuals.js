@@ -150,7 +150,7 @@ function renderer() {
   }
   return ctx;
 }
-const BAD = /NaN|Infinity|undefined|\bnull\b|\[object Object\]/;
+const BAD = /NaN|Infinity|undefined|[>"(=]null[<")]|\[object Object\]/;
 
 function checkLesson(l, R) {
   const les = l.data, problems = [];

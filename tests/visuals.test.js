@@ -67,9 +67,13 @@ const BAD = [
 BAD.forEach(([v, re], i) => { const e = errs([v]); ok(e.some(m => re.test(m)), "bad visual " + (i + 1) + " rejected with " + re + ": got " + JSON.stringify(e)); });
 ok(errs([GOOD[4], GOOD[4]]).some(m => /repeats the id/.test(m)), "duplicate ids rejected");
 
+// "null hypothesis" is statistics, not a leaked JavaScript null
+ok(!/NaN|Infinity|undefined|[>"(=]null[<")]|\[object Object\]/.test(require("../tools/visuals.js").renderer().visualHTML(
+  { id: "n", kind: "compare", title: "Under the null", alt: ALT, cols: [{ h: "the null hypothesis", items: ["reject the null"] }, { h: "B", items: ["y"] }] }, "k")),
+  "the word null in prose is not flagged");
 // the renderer draws every kind, every frame, with nothing undefined in it
 const R = renderer();
-const BADOUT = /NaN|Infinity|undefined|\bnull\b|\[object Object\]/;
+const BADOUT = /NaN|Infinity|undefined|[>"(=]null[<")]|\[object Object\]/;
 GOOD.forEach(v => {
   const h = R.visualHTML(v, "s1-" + v.id);
   ok(h && h.includes('class="visbox vis-' + v.kind), v.kind + " draws a figure");
