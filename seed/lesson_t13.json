@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Interval Estimation → Confidence intervals and pivots",
  "engine": "C",
  "engineName": "Interval estimation — a range, and how often the method gets it right",
- "version": "1.3",
+ "version": "1.4",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -206,7 +206,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q10 asked for the (1 − α) upper confidence bound for μ with σ unknown; the official answer is (−∞, x̄ + t(n−1, α) s/√n) and the stored response sheet shows the minus-sign option was marked, so the sign error is treated here as the lesson's central trap and is the subject of its fill-in section. The ten practice variants on that question — the two-sided interval, the lower bound, the σ² pivot, the one-sided versus two-sided multiplier, the degrees of freedom, the sample size to halve the width, the definition of a pivot, the σ known bound, the meaning of 95%, and the effect of raising the level — are each taught in a named section and each appear in the pool. Every numerical value was computed rather than recalled: the t points 2.131, 1.753 and 2.947 at 15 df, the chi-square points 19.023 and 2.700 at 9 df, the resulting intervals (49.20, 55.60), (−∞, 55.03) and (1.892, 13.331), and the exact Wald coverage figures in the optional section (0.957, 0.946, 0.809, 0.782 at n = 30 and 0.878 at n = 100). Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.4, November 2026: visuals added (visuals_t13.py) — the trap-and-rearrange anatomy, one- versus two-sided bounds, the readings of 95%, the uniform pivot played over n, the expected length of a variance interval over tail splits, and the intervals for zero of thirty. Asserts P(U > α^(1/n)) = 1 − α, coverage 0.95 at every split, equal tails not shortest, and the Wilson and Clopper–Pearson upper ends. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q10 asked for the (1 − α) upper confidence bound for μ with σ unknown; the official answer is (−∞, x̄ + t(n−1, α) s/√n) and the stored response sheet shows the minus-sign option was marked, so the sign error is treated here as the lesson's central trap and is the subject of its fill-in section. The ten practice variants on that question — the two-sided interval, the lower bound, the σ² pivot, the one-sided versus two-sided multiplier, the degrees of freedom, the sample size to halve the width, the definition of a pivot, the σ known bound, the meaning of 95%, and the effect of raising the level — are each taught in a named section and each appear in the pool. Every numerical value was computed rather than recalled: the t points 2.131, 1.753 and 2.947 at 15 df, the chi-square points 19.023 and 2.700 at 9 df, the resulting intervals (49.20, 55.60), (−∞, 55.03) and (1.892, 13.331), and the exact Wald coverage figures in the optional section (0.957, 0.946, 0.809, 0.782 at n = 30 and 0.878 at n = 100). Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -445,7 +445,82 @@
    "ask": {
     "q": "Is x̄ − μ a pivotal quantity for a normal sample with σ unknown?",
     "nudge": "Write down its distribution. Does anything unknown appear in that distribution?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "trap-anatomy",
+     "kind": "anatomy",
+     "title": "From the trap on the pivot to the interval for μ",
+     "alt": "The pivot x bar minus mu over s over root n sits between minus t and plus t. Multiplying through and rearranging puts mu in the middle, between x bar minus t s over root n and x bar plus t s over root n.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "x̄ − t·s/√n",
+       "label": "lower end: estimate minus margin",
+       "tone": "ac"
+      },
+      {
+       "text": "<"
+      },
+      {
+       "text": "μ",
+       "label": "the fixed unknown, now isolated",
+       "tone": "ok"
+      },
+      {
+       "text": "<"
+      },
+      {
+       "text": "x̄ + t·s/√n",
+       "label": "upper end: estimate plus margin",
+       "tone": "ac"
+      },
+      {
+       "text": "= 1 − α",
+       "label": "probability over samples, before the data are drawn",
+       "tone": "dim"
+      }
+     ],
+     "caption": "The probability statement is about the two ends, which move from sample to sample. μ does not move."
+    },
+    {
+     "id": "one-vs-two-sided",
+     "kind": "compare",
+     "title": "Two-sided interval, upper bound and lower bound",
+     "alt": "Three columns comparing a two-sided interval, which splits alpha between tails and uses the alpha over 2 point, with an upper bound, which is an interval minus infinity to U, and a lower bound, which is an interval L to infinity.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Two-sided",
+       "tone": "ac",
+       "items": [
+        "(L, U)",
+        "Uses t(α/2, n−1)",
+        "x̄ ± t(α/2) s/√n"
+       ]
+      },
+      {
+       "h": "Upper bound",
+       "tone": "ok",
+       "items": [
+        "(−∞, U): finite end on top",
+        "Uses t(α, n−1)",
+        "U = x̄ + t(α) s/√n"
+       ]
+      },
+      {
+       "h": "Lower bound",
+       "tone": "och",
+       "items": [
+        "(L, ∞): finite end below",
+        "Uses t(α, n−1)",
+        "L = x̄ − t(α) s/√n"
+       ]
+      }
+     ],
+     "caption": "The name says which end is finite. An upper bound runs up to x̄ + …, not down."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -626,7 +701,36 @@
    "ask": {
     "q": "A statistician computes a 95% interval and it comes out as (49.20, 55.60). Is the statement 'μ is in this interval' true or false?",
     "nudge": "It has a definite truth value — you simply do not know which. What does that tell you about attaching a probability to it?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "readings",
+     "kind": "compare",
+     "title": "Four readings of '95% confidence', one of them right",
+     "alt": "Two columns. The right reading is that about 95 percent of intervals built this way cover the parameter. The wrong readings are that 95 percent of the data lie in it, that 95 percent of sample means lie in it, and that there is a 95 percent chance this interval holds mu.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Right",
+       "tone": "ok",
+       "items": [
+        "The method covers μ in about 95% of repeated samples",
+        "A statement about the procedure, over samples"
+       ]
+      },
+      {
+       "h": "Wrong",
+       "tone": "bad",
+       "items": [
+        "95% of the data lie in the interval",
+        "95% of sample means lie in the interval",
+        "There is a 95% chance μ is in this interval (μ is fixed; this interval is fixed)"
+       ]
+      }
+     ],
+     "caption": "Whenever an option talks about this interval and a probability, it is wrong in this framework."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -795,7 +899,417 @@
    "ask": {
     "q": "In the uniform case the interval's lower end is the largest observation itself. Why can the interval not start any lower?",
     "nudge": "If one observation is 7.3, what does that tell you about θ with certainty, before any probability is involved?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "unif-pivot",
+     "kind": "chart",
+     "title": "The uniform pivot X₍ₙ₎/θ: its distribution function uⁿ, and the 5% cut",
+     "alt": "Line chart of the distribution function u to the power n on 0 to 1, for n from 2 to 20. A mark at 0.05 to the power 1 over n, which rises towards 1 as n grows, cuts off 5 percent below it.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5,
+      0.52,
+      0.54,
+      0.56,
+      0.58,
+      0.6,
+      0.62,
+      0.64,
+      0.66,
+      0.68,
+      0.7,
+      0.72,
+      0.74,
+      0.76,
+      0.78,
+      0.8,
+      0.82,
+      0.84,
+      0.86,
+      0.88,
+      0.9,
+      0.92,
+      0.94,
+      0.96,
+      0.98,
+      1.0
+     ],
+     "series": [
+      {
+       "label": "P(U ≤ u) = uⁿ",
+       "y": [
+        0.0,
+        0.0004,
+        0.0016,
+        0.0036,
+        0.0064,
+        0.01,
+        0.0144,
+        0.0196,
+        0.0256,
+        0.0324,
+        0.04,
+        0.0484,
+        0.0576,
+        0.0676,
+        0.0784,
+        0.09,
+        0.1024,
+        0.1156,
+        0.1296,
+        0.1444,
+        0.16,
+        0.1764,
+        0.1936,
+        0.2116,
+        0.2304,
+        0.25,
+        0.2704,
+        0.2916,
+        0.3136,
+        0.3364,
+        0.36,
+        0.3844,
+        0.4096,
+        0.4356,
+        0.4624,
+        0.49,
+        0.5184,
+        0.5476,
+        0.5776,
+        0.6084,
+        0.64,
+        0.6724,
+        0.7056,
+        0.7396,
+        0.7744,
+        0.81,
+        0.8464,
+        0.8836,
+        0.9216,
+        0.9604,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "u = X₍ₙ₎/θ",
+     "ylab": "P(U ≤ u)",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.2236,
+       "label": "cut point 0.224"
+      }
+     ],
+     "hline": [
+      {
+       "y": 0.05,
+       "label": "α = 0.05"
+      }
+     ],
+     "frames": [
+      {
+       "label": "n = 2",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0004,
+          0.0016,
+          0.0036,
+          0.0064,
+          0.01,
+          0.0144,
+          0.0196,
+          0.0256,
+          0.0324,
+          0.04,
+          0.0484,
+          0.0576,
+          0.0676,
+          0.0784,
+          0.09,
+          0.1024,
+          0.1156,
+          0.1296,
+          0.1444,
+          0.16,
+          0.1764,
+          0.1936,
+          0.2116,
+          0.2304,
+          0.25,
+          0.2704,
+          0.2916,
+          0.3136,
+          0.3364,
+          0.36,
+          0.3844,
+          0.4096,
+          0.4356,
+          0.4624,
+          0.49,
+          0.5184,
+          0.5476,
+          0.5776,
+          0.6084,
+          0.64,
+          0.6724,
+          0.7056,
+          0.7396,
+          0.7744,
+          0.81,
+          0.8464,
+          0.8836,
+          0.9216,
+          0.9604,
+          1.0
+         ]
+        }
+       ],
+       "note": "n = 2: the cut point α^(1/n) is 0.224. Above it lies probability 0.95.",
+       "marks": [
+        {
+         "x": 0.2236,
+         "label": "cut point 0.224"
+        }
+       ]
+      },
+      {
+       "label": "n = 5",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.0,
+          1e-06,
+          3e-06,
+          1e-05,
+          2.5e-05,
+          5.4e-05,
+          0.000105,
+          0.000189,
+          0.00032,
+          0.000515,
+          0.000796,
+          0.001188,
+          0.001721,
+          0.00243,
+          0.003355,
+          0.004544,
+          0.006047,
+          0.007924,
+          0.01024,
+          0.013069,
+          0.016492,
+          0.020596,
+          0.02548,
+          0.03125,
+          0.03802,
+          0.045917,
+          0.055073,
+          0.065636,
+          0.07776,
+          0.091613,
+          0.107374,
+          0.125233,
+          0.145393,
+          0.16807,
+          0.193492,
+          0.221901,
+          0.253553,
+          0.288717,
+          0.32768,
+          0.37074,
+          0.418212,
+          0.470427,
+          0.527732,
+          0.59049,
+          0.659082,
+          0.733904,
+          0.815373,
+          0.903921,
+          1.0
+         ]
+        }
+       ],
+       "note": "n = 5: the cut point α^(1/n) is 0.549. Above it lies probability 0.95.",
+       "marks": [
+        {
+         "x": 0.5493,
+         "label": "cut point 0.549"
+        }
+       ]
+      },
+      {
+       "label": "n = 10",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1e-06,
+          1e-06,
+          3e-06,
+          6e-06,
+          1.1e-05,
+          2.1e-05,
+          3.7e-05,
+          6.3e-05,
+          0.000105,
+          0.000171,
+          0.000272,
+          0.000424,
+          0.000649,
+          0.000977,
+          0.001446,
+          0.002108,
+          0.003033,
+          0.004308,
+          0.006047,
+          0.008393,
+          0.011529,
+          0.015683,
+          0.021139,
+          0.028248,
+          0.037439,
+          0.04924,
+          0.064289,
+          0.083358,
+          0.107374,
+          0.137448,
+          0.174901,
+          0.221302,
+          0.278501,
+          0.348678,
+          0.434388,
+          0.538615,
+          0.664833,
+          0.817073,
+          1.0
+         ]
+        }
+       ],
+       "note": "n = 10: the cut point α^(1/n) is 0.741. Above it lies probability 0.95.",
+       "marks": [
+        {
+         "x": 0.7411,
+         "label": "cut point 0.741"
+        }
+       ]
+      },
+      {
+       "label": "n = 20",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1e-06,
+          2e-06,
+          4e-06,
+          9e-06,
+          1.9e-05,
+          3.7e-05,
+          7e-05,
+          0.000133,
+          0.000246,
+          0.000447,
+          0.000798,
+          0.001402,
+          0.002425,
+          0.004133,
+          0.006949,
+          0.011529,
+          0.018892,
+          0.03059,
+          0.048974,
+          0.077563,
+          0.121577,
+          0.188693,
+          0.290106,
+          0.442002,
+          0.667608,
+          1.0
+         ]
+        }
+       ],
+       "note": "n = 20: the cut point α^(1/n) is 0.861. Above it lies probability 0.95.",
+       "marks": [
+        {
+         "x": 0.8609,
+         "label": "cut point 0.861"
+        }
+       ]
+      }
+     ],
+     "ms": 1400,
+     "caption": "Press play. The curve uⁿ hugs the axis longer as n grows, so the cut α^(1/n) moves towards 1: X₍ₙ₎ is closer and closer to θ, and the interval (X₍ₙ₎, X₍ₙ₎/α^(1/n)) gets narrower."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -848,7 +1362,79 @@
    "ask": {
     "q": "What is the expected length of [S/b, S/a] when S=Σ(Xᵢ−X̄)² for a normal sample of size n?",
     "nudge": "Use E(S)=(n−1)σ², so the expected length is (n−1)σ²(1/a−1/b)."
-   }
+   },
+   "visuals": [
+    {
+     "id": "shortest-var",
+     "kind": "chart",
+     "title": "Expected length of a 95% variance interval, by how the 5% is split between the tails",
+     "alt": "Line chart of expected length divided by sigma squared against the lower-tail probability from 0.0025 to 0.0475, for 9 degrees of freedom. The curve is lowest at about 0.0475, not at the equal-tail split 0.025.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0025,
+      0.005,
+      0.0075,
+      0.01,
+      0.0125,
+      0.015,
+      0.0175,
+      0.02,
+      0.0225,
+      0.025,
+      0.0275,
+      0.03,
+      0.0325,
+      0.035,
+      0.0375,
+      0.04,
+      0.0425,
+      0.045,
+      0.0475
+     ],
+     "series": [
+      {
+       "label": "(n−1)(1/a − 1/b), df = 9",
+       "y": [
+        5.679301,
+        4.665661,
+        4.142169,
+        3.799426,
+        3.549333,
+        3.355042,
+        3.197826,
+        3.066947,
+        2.95572,
+        2.859735,
+        2.775956,
+        2.702232,
+        2.637023,
+        2.57924,
+        2.528166,
+        2.483461,
+        2.445291,
+        2.414838,
+        2.396648
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "lower-tail probability (upper tail is 0.05 minus this)",
+     "ylab": "expected length / σ²",
+     "marks": [
+      {
+       "x": 0.025,
+       "label": "equal tails"
+      },
+      {
+       "x": 0.0475,
+       "label": "shortest here",
+       "style": "alt"
+      }
+     ],
+     "caption": "Every point on this curve has coverage exactly 0.95. Only the split changes, and with it the length. Equal tails (0.025) are not the minimum."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -938,7 +1524,46 @@
    "ask": {
     "q": "Why does the Wald interval's coverage fail at p = 0.05 but hold up at p = 0.5, for the same n = 30?",
     "nudge": "Compute np in each case. Which one satisfies the usual condition for a normal approximation to the binomial?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "zero-of-thirty",
+     "kind": "compare",
+     "title": "Zero successes in thirty trials: what each interval for p reports",
+     "alt": "Three columns. The Wald interval is the single point 0. The Wilson score interval runs from 0 to about 0.114. The Clopper-Pearson interval runs from 0 to about 0.116.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Wald",
+       "tone": "bad",
+       "items": [
+        "(0, 0): zero width",
+        "Claims certainty that p = 0",
+        "Standard error is 0 when p̂ = 0"
+       ]
+      },
+      {
+       "h": "Wilson score",
+       "tone": "ok",
+       "items": [
+        "(0, 0.114)",
+        "Uses p, not p̂, in the standard error",
+        "Behaves well at small counts"
+       ]
+      },
+      {
+       "h": "Clopper–Pearson",
+       "tone": "ac",
+       "items": [
+        "(0, 0.116)",
+        "Exact: inverts the binomial test",
+        "Conservative, never too short"
+       ]
+      }
+     ],
+     "caption": "Thirty failures cannot show that p is exactly zero. Only the first interval says they can."
+    }
+   ]
   },
   {
    "kind": "quiz",

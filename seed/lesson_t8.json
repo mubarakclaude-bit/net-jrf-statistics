@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — risk as a curve, and the two ways of collapsing it to a number",
  "estMin": 93,
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
- "provenance": "Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
+ "provenance": "v1.2, November 2026: visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
  "objectives": [
   "Define loss, decision rule, risk and Bayes risk, and say which are functions of θ and which are numbers.",
   "Decide whether one rule dominates another, and hence whether a rule is admissible.",
@@ -391,7 +391,101 @@
    "ask": {
     "q": "How do loss, risk, admissibility and minimaxity differ?",
     "nudge": "Loss is for a realised action and parameter; risk averages loss under sampling; admissibility rules out uniformly better procedures; minimaxity minimises worst-case risk."
-   }
+   },
+   "visuals": [
+    {
+     "id": "risk-anatomy",
+     "kind": "anatomy",
+     "title": "Risk and Bayes risk: the same loss, averaged twice",
+     "alt": "Risk R of theta and delta is the expected loss over the data X given theta. Bayes risk r of pi and delta is the risk averaged over the prior pi on theta. The first is a function of theta; the second is one number.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "R(θ, δ)",
+       "label": "a function of θ",
+       "tone": "ac"
+      },
+      {
+       "text": "= E_θ[ L(θ, δ(X)) ]",
+       "label": "average over the data",
+       "tone": "dim"
+      },
+      {
+       "text": "   r(π, δ)",
+       "label": "one number",
+       "tone": "ok"
+      },
+      {
+       "text": "= ∫ R(θ, δ) π(θ) dθ",
+       "label": "then average over the parameter",
+       "tone": "dim"
+      }
+     ],
+     "caption": "Risk integrates over the data only. Bayes risk goes on and integrates over θ as well."
+    },
+    {
+     "id": "loss-summary",
+     "kind": "compare",
+     "title": "Which posterior summary the loss asks for",
+     "alt": "Three columns: squared-error loss gives the posterior mean, absolute-error loss gives the posterior median, and 0-1 loss gives the posterior mode.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Squared error",
+       "tone": "ac",
+       "items": [
+        "L = (θ − a)²",
+        "Bayes rule: posterior mean"
+       ]
+      },
+      {
+       "h": "Absolute error",
+       "tone": "ok",
+       "items": [
+        "L = |θ − a|",
+        "Bayes rule: posterior median"
+       ]
+      },
+      {
+       "h": "0–1 loss",
+       "tone": "och",
+       "items": [
+        "L = 0 if right, 1 if wrong",
+        "Bayes rule: posterior mode"
+       ]
+      }
+     ],
+     "caption": "Find the posterior first. Then read the summary off the loss."
+    },
+    {
+     "id": "admissible-minimax",
+     "kind": "compare",
+     "title": "Admissible and minimax are different questions",
+     "alt": "Two columns, with examples. A rule can be admissible without being minimax, like the always-answer-7 rule, and minimax without being admissible. The sample mean of a normal is both.",
+     "at": 7,
+     "cols": [
+      {
+       "h": "Admissible",
+       "tone": "ac",
+       "items": [
+        "No rule beats it at every θ",
+        "Always answer 7: admissible (unbeatable at θ = 7), not minimax",
+        "Shrinkage rule: admissible, worst case above 1.0"
+       ]
+      },
+      {
+       "h": "Minimax",
+       "tone": "och",
+       "items": [
+        "Lowest worst-case risk",
+        "Sample mean of N(θ, 1), n = 1: worst case 1.0, minimax",
+        "A minimax rule that is not unique need not be admissible"
+       ]
+      }
+     ],
+     "caption": "Neither implies the other. The risk curves on the explore scene showed both failures in one picture."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -712,7 +806,174 @@
    "ask": {
     "q": "How does a hypothesis test fit into decision theory?",
     "nudge": "The action is reject or do not reject; the loss assigns costs to Type I and Type II errors, and risk is the resulting error probability weighted by loss."
-   }
+   },
+   "visuals": [
+    {
+     "id": "test-risk",
+     "kind": "chart",
+     "title": "A test's risk under 0–1 loss: type I error on the H₀ side, type II error on the alternative side",
+     "alt": "Line chart of risk against the standardised effect d for a one-sided z test at 5 percent. For d at most 0 the risk is the type I error probability, at most 0.05. For d above 0 it jumps to the type II error, 1 minus the power, which falls from near 0.95 to 0.",
+     "at": 0,
+     "type": "line",
+     "x": [
+      -3.0,
+      -2.875,
+      -2.75,
+      -2.625,
+      -2.5,
+      -2.375,
+      -2.25,
+      -2.125,
+      -2.0,
+      -1.875,
+      -1.75,
+      -1.625,
+      -1.5,
+      -1.375,
+      -1.25,
+      -1.125,
+      -1.0,
+      -0.875,
+      -0.75,
+      -0.625,
+      -0.5,
+      -0.375,
+      -0.25,
+      -0.125,
+      0.0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1.0,
+      1.125,
+      1.25,
+      1.375,
+      1.5,
+      1.625,
+      1.75,
+      1.875,
+      2.0,
+      2.125,
+      2.25,
+      2.375,
+      2.5,
+      2.625,
+      2.75,
+      2.875,
+      3.0,
+      3.125,
+      3.25,
+      3.375,
+      3.5,
+      3.625,
+      3.75,
+      3.875,
+      4.0,
+      4.125,
+      4.25,
+      4.375,
+      4.5,
+      4.625,
+      4.75,
+      4.875,
+      5.0
+     ],
+     "series": [
+      {
+       "label": "R(d, δ)",
+       "y": [
+        2e-06,
+        3e-06,
+        6e-06,
+        1e-05,
+        1.7e-05,
+        2.9e-05,
+        4.9e-05,
+        8.2e-05,
+        0.000134,
+        0.000216,
+        0.000343,
+        0.000538,
+        0.000831,
+        0.001264,
+        0.001897,
+        0.002804,
+        0.004086,
+        0.00587,
+        0.008314,
+        0.011608,
+        0.015982,
+        0.021699,
+        0.029056,
+        0.038376,
+        0.05,
+        0.935726,
+        0.91847,
+        0.897932,
+        0.873865,
+        0.846101,
+        0.814567,
+        0.779307,
+        0.740489,
+        0.698417,
+        0.653525,
+        0.606364,
+        0.557587,
+        0.50792,
+        0.45813,
+        0.408989,
+        0.36124,
+        0.315562,
+        0.272541,
+        0.23265,
+        0.196235,
+        0.163507,
+        0.134548,
+        0.109321,
+        0.087685,
+        0.069417,
+        0.054231,
+        0.041802,
+        0.031788,
+        0.023844,
+        0.017639,
+        0.012869,
+        0.009258,
+        0.006566,
+        0.004592,
+        0.003165,
+        0.002151,
+        0.001441,
+        0.000951,
+        0.000619,
+        0.000397
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "standardised effect d (H₀: d ≤ 0)",
+     "ylab": "risk = P(error)",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0,
+       "label": "boundary"
+      }
+     ],
+     "shade": {
+      "from": -3,
+      "to": 0,
+      "series": 0,
+      "label": "H₀: risk = type I"
+     },
+     "caption": "One risk function, cut in two by which hypothesis holds. Neyman–Pearson caps the left part at α and minimises the right part."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -737,7 +998,161 @@
    "ask": {
     "q": "'Always report x₁' has constant risk σ², which is flat. Why does that not make it minimax?",
     "nudge": "The relation has two conditions, and this rule satisfies only one of them. Which?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "binomial-flat",
+     "kind": "chart",
+     "title": "Binomial n = 9: the MLE's risk against the flat risk of the Beta(3/2, 3/2) rule",
+     "alt": "Two risk curves against p from 0 to 1. The MLE x over 9 has risk p times 1 minus p over 9, an arch peaking at 1/36, about 0.0278, at p = 1/2. The rule x plus 1.5 over 12 has constant risk 1/64, about 0.0156.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.125,
+      0.15,
+      0.175,
+      0.2,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6,
+      0.625,
+      0.65,
+      0.675,
+      0.7,
+      0.725,
+      0.75,
+      0.775,
+      0.8,
+      0.825,
+      0.85,
+      0.875,
+      0.9,
+      0.925,
+      0.95,
+      0.975,
+      1.0
+     ],
+     "series": [
+      {
+       "label": "MLE X/9: p(1−p)/9",
+       "y": [
+        0.0,
+        0.002708,
+        0.005278,
+        0.007708,
+        0.01,
+        0.012153,
+        0.014167,
+        0.016042,
+        0.017778,
+        0.019375,
+        0.020833,
+        0.022153,
+        0.023333,
+        0.024375,
+        0.025278,
+        0.026042,
+        0.026667,
+        0.027153,
+        0.0275,
+        0.027708,
+        0.027778,
+        0.027708,
+        0.0275,
+        0.027153,
+        0.026667,
+        0.026042,
+        0.025278,
+        0.024375,
+        0.023333,
+        0.022153,
+        0.020833,
+        0.019375,
+        0.017778,
+        0.016042,
+        0.014167,
+        0.012153,
+        0.01,
+        0.007708,
+        0.005278,
+        0.002708,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "(X + 3/2)/12: constant 1/64",
+       "y": [
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "p",
+     "ylab": "squared-error risk",
+     "ymin": 0,
+     "ymax": 0.035,
+     "caption": "The flat rule is worse than the MLE near 0 and 1 and better in the middle, so neither dominates. Its worst case, 1/64 = 0.0156, is well below the MLE's worst case, 1/36 = 0.0278. Flat risk plus Bayes gives minimax."
+    }
+   ]
   },
   {
    "kind": "guided",
