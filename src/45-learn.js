@@ -473,6 +473,7 @@ function scenePane(){
        'harder theory questions. Skipping it still completes the topic, and the lesson will not '+
        'count it against you.</div>':"")+
     body(sc,les)+
+    visualsAt(sc,null)+
     (sc.table?tableHTML(sc.table):"")+
     askPane(sc)+
     suggestAskHTML(sc)+
@@ -674,7 +675,7 @@ function scFoundation(sc,les){
   const items=sc.items||[];
   const marked=items.filter((x,k)=>st[k]).length;
   const shaky=items.filter((x,k)=>st[k]==="shaky");
-  return '<div class="prose">'+paras(sc.body||[sc.intro||""])+'</div>'+
+  return '<div class="prose">'+parasV(sc,sc.body||[sc.intro||""])+'</div>'+
     '<div class="foundgrid">'+items.map((it,k)=>{
       const v=st[k];
       return '<div class="found'+(v?" "+v:"")+'">'+
@@ -696,7 +697,7 @@ function scFoundation(sc,les){
       : '<p class="note" style="margin-top:12px">'+marked+' of '+items.length+' answered. Be honest — marking something shaky costs you one minute now and saves twenty later.</p>');
 }
 function scIntuition(sc){
-  return '<div class="prose">'+paras(sc.body)+'</div>'+
+  return '<div class="prose">'+parasV(sc,sc.body)+'</div>'+
     (sc.flow?flowBlock(sc.flow):"")+
     (sc.aside?'<div class="expl och"><h4>'+esc(sc.aside.h)+'</h4>'+richText(sc.aside.body)+'</div>':"");
 }
@@ -745,7 +746,7 @@ function scExplore(sc){
   const C=VIZ[sc.viz.type];
   if(!C)return '<div class="prose">'+paras(sc.body)+'</div><p class="note">This visualisation is not available in this build.</p>';
   const out=C.draw(st);
-  return '<div class="prose">'+paras(sc.body)+'</div>'+
+  return '<div class="prose">'+parasV(sc,sc.body)+'</div>'+
     '<div class="vizbox" id="vizbox"><div class="vizhead">'+richText(C.title)+'</div>'+
       '<div class="vizsvg">'+out.svg+'</div>'+
       '<div class="vizctl">'+C.controls(st).map(c=>
@@ -762,12 +763,13 @@ function vizState(sc){
 }
 const BT={def:["Definition","ac"],formula:["",""],step:["",""],assume:["Condition","mid"],note:["Note","dim"],trap:["Trap","bad"]};
 function scTheory(sc){
-  return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map(b=>{
+  return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
+    const after=sc.visuals?visualsAt(sc,i):"";
     if(b.t==="formula"||b.t==="step")
       return '<div class="fblock"><div class="fh">'+esc(b.h)+'</div>'+
-        '<div class="fbody">'+richText(b.body)+'</div></div>';
+        '<div class="fbody">'+richText(b.body)+'</div></div>'+after;
     return '<div class="expl '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+
-      '<h4>'+esc(b.h)+'</h4>'+richText(b.body)+'</div>'}).join("");
+      '<h4>'+esc(b.h)+'</h4>'+richText(b.body)+'</div>'+after}).join("");
 }
 function scWorked(sc){
   const L=S.learn,shown=(L.steps||{})[sc.id]||1;
