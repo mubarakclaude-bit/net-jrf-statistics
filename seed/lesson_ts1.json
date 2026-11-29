@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Admissible parameter regions",
  "engine": "B",
  "engineName": "Time series — which coefficients give a process that exists and can be used",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -200,7 +200,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the fifth lesson of the time-series module. This topic has no PYQ anchor of its own — June 2026's four time-series questions are covered by lessons 7.3, 7.5, 7.6 and 7.7 — but it is the foundation all four rest on and the catalog assigns it the same expected weight as every other time-series topic. Scope was set deliberately against the lessons already built so that nothing is repeated: 7.6 owns weak versus strict stationarity and the random walk, 7.5 owns unit roots and differencing, 7.3 owns Yule–Walker, and this lesson owns the admissible REGIONS — the root condition, the AR(2) triangle, the matching MA invertibility region, and the duality that explains why both take the same form. Every claim was verified: the triangle and the root condition |B| > 1 agreed on all eight parameter pairs tested, including (0.5,0.3), (0.4,0.3), (1.2,−0.4), (1.2,−0.2), (0.6,0.4), (−0.5,−0.6), (0,0.99) and (0,1.0); the complex-root modulus 1/√|φ₂| was confirmed as 1.5811 at (1.2,−0.4); the infinite-MA variance Σφ^(2j) matched 1/(1−φ²) to six decimals at φ = 0.5, 0.8 and 0.95; and the non-identifiability of θ against 1/θ was confirmed by simulating ρ₁ at θ = 0.5 and θ = 2, both giving −0.3996 against the exact −0.4. One methodological point is recorded in the lesson because it arose during verification: for the boundary case (1.2, −0.2) a numerical root-finder returned the roots as 1.0000000000000002 and 4.999999999999999, so a naive test of |B| > 1 PASSED an exact unit root. The polynomial factors algebraically as (1 − B)(1 − 0.2B), which settles it, and the inequality φ₁ + φ₂ < 1 is exact in binary — so boundary cases must be checked algebraically rather than numerically. Lesson 7.3 caught the same coefficient pair independently in a pool item. Uses the existing `ar-acf` visualisation, which names the failing stationarity condition and therefore traces the triangle's edges directly. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts1.py) — the lag-1 autocorrelation against θ (θ and 1/θ equal), an animated shock decay over φ, the triangle's edges against φ₁, a comparison of the AR and MA conditions, an animated partial-sum of the infinite-MA variance, and the two worked points compared. Asserts rho1(0.5) = rho1(2) = -0.4 and rho1(theta) = rho1(1/theta) on the grid, the minimum -1/2 at theta = 1, the triangle's vertices and the ceiling -0.2 at phi1 = 1.2, phi^10 for each frame, and the limits 1.3333, 2.7778, 10.2564. Authored November 2026, the fifth lesson of the time-series module. This topic has no PYQ anchor of its own — June 2026's four time-series questions are covered by lessons 7.3, 7.5, 7.6 and 7.7 — but it is the foundation all four rest on and the catalog assigns it the same expected weight as every other time-series topic. Scope was set deliberately against the lessons already built so that nothing is repeated: 7.6 owns weak versus strict stationarity and the random walk, 7.5 owns unit roots and differencing, 7.3 owns Yule–Walker, and this lesson owns the admissible REGIONS — the root condition, the AR(2) triangle, the matching MA invertibility region, and the duality that explains why both take the same form. Every claim was verified: the triangle and the root condition |B| > 1 agreed on all eight parameter pairs tested, including (0.5,0.3), (0.4,0.3), (1.2,−0.4), (1.2,−0.2), (0.6,0.4), (−0.5,−0.6), (0,0.99) and (0,1.0); the complex-root modulus 1/√|φ₂| was confirmed as 1.5811 at (1.2,−0.4); the infinite-MA variance Σφ^(2j) matched 1/(1−φ²) to six decimals at φ = 0.5, 0.8 and 0.95; and the non-identifiability of θ against 1/θ was confirmed by simulating ρ₁ at θ = 0.5 and θ = 2, both giving −0.3996 against the exact −0.4. One methodological point is recorded in the lesson because it arose during verification: for the boundary case (1.2, −0.2) a numerical root-finder returned the roots as 1.0000000000000002 and 4.999999999999999, so a naive test of |B| > 1 PASSED an exact unit root. The polynomial factors algebraically as (1 − B)(1 − 0.2B), which settles it, and the inequality φ₁ + φ₂ < 1 is exact in binary — so boundary cases must be checked algebraically rather than numerically. Lesson 7.3 caught the same coefficient pair independently in a pool item. Uses the existing `ar-acf` visualisation, which names the failing stationarity condition and therefore traces the triangle's edges directly. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -286,7 +286,254 @@
    "ask": {
     "q": "An MA(1) with θ = 2 has the same autocorrelations as one with θ = 0.5. Which would you report, and why does the convention matter for estimation?",
     "nudge": "If two values fit identically, what can the data say about which is right?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "rho1-vs-theta",
+     "kind": "chart",
+     "title": "An MA(1)'s lag-1 autocorrelation, for θ from 0.1 to 4",
+     "alt": "Line chart of rho one equal to minus theta over one plus theta squared, for theta from 0.1 to 4. It dips to minus 0.5 at theta equal to 1 and rises on both sides. The values at theta 0.5 and theta 2 are both minus 0.4.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "ρ₁ = −θ/(1 + θ²)",
+       "y": [
+        -0.09901,
+        -0.192308,
+        -0.275229,
+        -0.344828,
+        -0.4,
+        -0.441176,
+        -0.469799,
+        -0.487805,
+        -0.497238,
+        -0.5,
+        -0.497738,
+        -0.491803,
+        -0.483271,
+        -0.472973,
+        -0.461538,
+        -0.449438,
+        -0.437018,
+        -0.424528,
+        -0.412148,
+        -0.4,
+        -0.38817,
+        -0.376712,
+        -0.36566,
+        -0.35503,
+        -0.344828,
+        -0.335052,
+        -0.325694,
+        -0.316742,
+        -0.308183,
+        -0.3,
+        -0.292177,
+        -0.284698,
+        -0.277544,
+        -0.270701,
+        -0.264151,
+        -0.25788,
+        -0.251872,
+        -0.246114,
+        -0.240592,
+        -0.235294
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "θ",
+     "ylab": "ρ₁",
+     "ymin": -0.6,
+     "ymax": 0,
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "θ = 0.5"
+      },
+      {
+       "x": 2,
+       "label": "θ = 2"
+      }
+     ],
+     "caption": "θ = 0.5 and θ = 2 sit at the same height, −0.4. Every θ has a partner 1/θ on the other side of the dip at θ = 1, so the data cannot tell the pair apart. Only one of each pair has |θ| < 1."
+    },
+    {
+     "id": "shock-carried",
+     "kind": "chart",
+     "title": "A unit shock carried forward k steps in an AR(1)",
+     "alt": "Line chart of phi to the power k against k from 0 to 10. For phi 0.5 it falls to nearly zero, for 0.9 it falls slowly, for 1 it stays at 1, and for 1.2 it climbs to about 6.2 after ten steps.",
+     "at": 0,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "series": [
+      {
+       "label": "effect of the shock after k steps, φᵏ",
+       "y": [
+        1.0,
+        0.5,
+        0.25,
+        0.125,
+        0.0625,
+        0.03125,
+        0.015625,
+        0.007812,
+        0.003906,
+        0.001953,
+        0.000977
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "k, steps after the shock",
+     "ylab": "effect of the shock",
+     "ymin": 0,
+     "ymax": 7,
+     "frames": [
+      {
+       "label": "φ = 0.5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.5,
+          0.25,
+          0.125,
+          0.0625,
+          0.03125,
+          0.015625,
+          0.007812,
+          0.003906,
+          0.001953,
+          0.000977
+         ]
+        }
+       ],
+       "note": "φ = 0.5: after ten steps a unit shock is worth 0.001 (damped quickly)."
+      },
+      {
+       "label": "φ = 0.9",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.9,
+          0.81,
+          0.729,
+          0.6561,
+          0.59049,
+          0.531441,
+          0.478297,
+          0.430467,
+          0.38742,
+          0.348678
+         ]
+        }
+       ],
+       "note": "φ = 0.9: after ten steps a unit shock is worth 0.349 (damped slowly)."
+      },
+      {
+       "label": "φ = 1.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "φ = 1.0: after ten steps a unit shock is worth 1.0 (never damped: a unit root)."
+      },
+      {
+       "label": "φ = 1.2",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.2,
+          1.44,
+          1.728,
+          2.0736,
+          2.48832,
+          2.985984,
+          3.583181,
+          4.299817,
+          5.15978,
+          6.191736
+         ]
+        }
+       ],
+       "note": "φ = 1.2: after ten steps a unit shock is worth 6.192 (amplified: explosive)."
+      }
+     ],
+     "ms": 1300,
+     "caption": "Press play and watch the curve as φ crosses 1. Below 1 the shock fades and the variance is finite. At 1 it stays forever. Above 1 it grows, so there is no stable distribution."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -489,7 +736,206 @@
    "ask": {
     "q": "The stationarity and invertibility conditions are the same inequalities applied to different polynomials. Does checking one ever tell you anything about the other?",
     "nudge": "Can you choose the AR coefficients and the MA coefficients independently?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "triangle-edges",
+     "kind": "chart",
+     "title": "The stationarity triangle: how high φ₂ may go at each φ₁",
+     "alt": "Line chart of the triangle's two edges. The upper edge, one minus the absolute value of phi one, peaks at 1 when phi one is 0 and falls to minus 1 at phi one equal to 2 and to minus 2. The lower edge is the flat line at minus 1. At phi one equal to 1.2 the upper edge is minus 0.2.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "upper edge: φ₂ must stay below 1 − |φ₁|",
+       "y": [
+        -1.0,
+        -0.9,
+        -0.8,
+        -0.7,
+        -0.6,
+        -0.5,
+        -0.4,
+        -0.3,
+        -0.2,
+        -0.1,
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        0.0,
+        -0.1,
+        -0.2,
+        -0.3,
+        -0.4,
+        -0.5,
+        -0.6,
+        -0.7,
+        -0.8,
+        -0.9,
+        -1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "lower edge: φ₂ must stay above −1",
+       "y": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "φ₁",
+     "ylab": "φ₂",
+     "ymin": -1.2,
+     "ymax": 1.2,
+     "marks": [
+      {
+       "x": 1.2,
+       "label": "φ₁ = 1.2: φ₂ must be below −0.2"
+      }
+     ],
+     "caption": "A pair (φ₁, φ₂) is stationary when it lies between the two lines. At φ₁ = 1.2 the ceiling is −0.2: φ₂ = −0.4 is under it, φ₂ = −0.2 is exactly on it, and that is the unit root."
+    },
+    {
+     "id": "two-parts",
+     "kind": "compare",
+     "title": "An ARMA process has two parts, each with its own condition",
+     "alt": "Three columns: the AR part and stationarity, the MA part and invertibility, and what the two together give.",
+     "at": 5,
+     "cols": [
+      {
+       "h": "AR part: stationarity",
+       "tone": "ac",
+       "items": [
+        "Polynomial φ(B) = 1 − φ₁B − ⋯ − φₚBᵖ",
+        "All roots of φ(B) = 0 outside the unit circle",
+        "AR(1): |φ| < 1",
+        "Fails: no finite variance, no ACF"
+       ]
+      },
+      {
+       "h": "MA part: invertibility",
+       "tone": "ok",
+       "items": [
+        "Polynomial θ(B) = 1 − θ₁B − ⋯ − θ_qB^q",
+        "All roots of θ(B) = 0 outside the unit circle",
+        "MA(1): |θ| < 1",
+        "Fails: shocks not recoverable, parameters not identified"
+       ]
+      },
+      {
+       "h": "Together",
+       "tone": "och",
+       "items": [
+        "Same inequalities, different polynomial",
+        "The two checks are independent",
+        "Four outcomes: both, one, the other, neither"
+       ]
+      }
+     ],
+     "caption": "Check each part on its own. Passing one says nothing about the other."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -676,7 +1122,362 @@
    "ask": {
     "q": "θ and 1/θ give the same autocorrelations. What would happen to a maximum-likelihood estimate if the invertibility restriction were dropped?",
     "nudge": "Two parameter values with identical likelihood means the maximum is where?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "variance-sum",
+     "kind": "chart",
+     "title": "Adding up σ²φ²ʲ: the variance of the infinite MA converges when |φ| < 1",
+     "alt": "Line chart of the partial sum of phi to the power 2j, for j up to 30, rising towards a dashed flat line at one over one minus phi squared. For phi 0.5 the limit is 1.3333, for 0.8 it is 2.7778 and for 0.95 it is 10.2564.",
+     "at": 0,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0
+     ],
+     "series": [
+      {
+       "label": "partial sum of φ²ʲ",
+       "y": [
+        1.0,
+        1.25,
+        1.3125,
+        1.328125,
+        1.332031,
+        1.333008,
+        1.333252,
+        1.333313,
+        1.333328,
+        1.333332,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333
+       ],
+       "style": "main"
+      },
+      {
+       "label": "limit 1/(1 − φ²)",
+       "y": [
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333,
+        1.333333
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "number of terms added, j",
+     "ylab": "partial sum",
+     "ymin": 0,
+     "ymax": 11,
+     "frames": [
+      {
+       "label": "φ = 0.5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.25,
+          1.3125,
+          1.328125,
+          1.332031,
+          1.333008,
+          1.333252,
+          1.333313,
+          1.333328,
+          1.333332,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333
+         ]
+        },
+        {
+         "y": [
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333
+         ]
+        }
+       ],
+       "note": "φ = 0.5: the sum settles at 1/(1 − φ²) = 1.3333. After 31 terms it has reached 1.3333."
+      },
+      {
+       "label": "φ = 0.8",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.64,
+          2.0496,
+          2.311744,
+          2.479516,
+          2.58689,
+          2.65561,
+          2.69959,
+          2.727738,
+          2.745752,
+          2.757281,
+          2.76466,
+          2.769382,
+          2.772405,
+          2.774339,
+          2.775577,
+          2.776369,
+          2.776876,
+          2.777201,
+          2.777409,
+          2.777541,
+          2.777627,
+          2.777681,
+          2.777716,
+          2.777738,
+          2.777752,
+          2.777762,
+          2.777767,
+          2.777771,
+          2.777774,
+          2.777775
+         ]
+        },
+        {
+         "y": [
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778,
+          2.777778
+         ]
+        }
+       ],
+       "note": "φ = 0.8: the sum settles at 1/(1 − φ²) = 2.7778. After 31 terms it has reached 2.7778."
+      },
+      {
+       "label": "φ = 0.95",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.9025,
+          2.717006,
+          3.452098,
+          4.115519,
+          4.714256,
+          5.254616,
+          5.742291,
+          6.182417,
+          6.579632,
+          6.938117,
+          7.261651,
+          7.55364,
+          7.81716,
+          8.054987,
+          8.269626,
+          8.463337,
+          8.638162,
+          8.795941,
+          8.938337,
+          9.066849,
+          9.182831,
+          9.287505,
+          9.381973,
+          9.467231,
+          9.544176,
+          9.613619,
+          9.676291,
+          9.732853,
+          9.783899,
+          9.829969
+         ]
+        },
+        {
+         "y": [
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641,
+          10.25641
+         ]
+        }
+       ],
+       "note": "φ = 0.95: the sum settles at 1/(1 − φ²) = 10.2564. After 31 terms it has reached 9.83."
+      }
+     ],
+     "ms": 1500,
+     "caption": "The solid line is the running sum, the dashed line what it converges to. The closer φ is to 1, the more terms it needs and the higher the limit. At φ = 1 the sum never stops growing."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -931,7 +1732,39 @@
    "ask": {
     "q": "The first two conditions say φ(1) > 0 and φ(−1) > 0. Why is the positivity of the polynomial at ±1 the right thing to check?",
     "nudge": "What would φ(1) = 0 mean about B = 1?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "real-vs-complex",
+     "kind": "compare",
+     "title": "The two worked points, by the sign of the discriminant φ₁² + 4φ₂",
+     "alt": "Two columns comparing the point (1.2, -0.4) with complex roots of modulus 1.5811 and the point (1.2, -0.2) with real roots 1 and 5.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "(1.2, −0.4)",
+       "tone": "ok",
+       "items": [
+        "Discriminant 1.44 − 1.6 = −0.16, negative",
+        "Roots are a complex pair",
+        "Modulus 1/√0.4 = 1.5811 for both",
+        "|φ₂| = 0.4 < 1, so stationary"
+       ]
+      },
+      {
+       "h": "(1.2, −0.2)",
+       "tone": "bad",
+       "items": [
+        "Discriminant 1.44 − 0.8 = 0.64, positive",
+        "Real roots: 1 and 5",
+        "φ(B) = (1 − B)(1 − 0.2B)",
+        "One root on the unit circle, so not stationary"
+       ]
+      }
+     ],
+     "caption": "The same φ₁ and a φ₂ that differs by 0.2 land on opposite sides. In the complex case the product of the roots decides, in the real case the edges do."
+    }
+   ]
   },
   {
    "kind": "quiz",

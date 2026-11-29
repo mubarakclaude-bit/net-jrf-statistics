@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Reading the order off two plots",
  "engine": "B",
  "engineName": "Time series — which function cuts off tells you which order",
- "version": "1.0",
+ "version": "1.2",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -70,7 +70,7 @@
    "So 1–2 excursions in 20 lags are expected. Ignore an isolated spike at an uninterpretable lag.",
    "A spike at the seasonal period (12 monthly, 4 quarterly) IS structure — model it seasonally.",
    "An ACF decaying almost linearly (0.90, 0.85, 0.82, …) means non-stationarity — test before fitting.",
-   "MA(1) PACF in closed form: φₖₖ = −(−θ)ᵏ(1−θ²)/(1−θ^(2(k+1))) — alternating, decaying, never zero.",
+   "MA(1) PACF in closed form: φₖₖ = −θᵏ(1−θ²)/(1−θ^(2(k+1))) — one sign for θ > 0, alternating for θ < 0, decaying, never zero.",
    "The cycle: identify → estimate → check the residual ACF → return if it fails."
   ],
   "cards": [
@@ -202,7 +202,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.2, November 2026: corrected the MA(1) PACF. The closed form is φₖₖ = −θᵏ(1 − θ²)/(1 − θ^(2(k+1))) under the minus convention (the printed −(−θ)ᵏ form gave +0.4 at k = 1, contradicting ρ₁ = −0.4); at θ = 0.5 the values are −0.4, −0.1905, −0.0941, −0.0469 (computed exactly with fractions; the lesson had −0.0952 and −0.0488), and for θ > 0 they keep one sign rather than alternating. Fixed in s4, s7, s14 and the revision sheet. Found by the visual pass. v1.1, November 2026: visuals added (visuals_ts2.py) — MA(1) shock windows, an animated ACF and PACF of four models, the |rho1| <= 0.5 curve, the 1.96/sqrt(n) band and a Durbin–Levinson worked step list. Exact asserts: gamma1 = -theta, gamma2 = 0 for the windows; PACF cut-offs and the MA(1) closed form -0.4, -0.1905, -0.0941, -0.0469 (all negative); rho = 0.7143, 0.6571, 0.5429 and PACF 0.7143, 0.3 for (0.5, 0.3); max |rho1| = 1/2 at theta = +-1; bands 0.196 and 0.098. Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -289,7 +289,66 @@
    "ask": {
     "q": "Why does yₜ of an MA(1) have exactly zero correlation with yₜ₋₂, rather than merely a small one?",
     "nudge": "Write both in terms of the ε's and look at which indices appear."
-   }
+   },
+   "visuals": [
+    {
+     "id": "ma-windows",
+     "kind": "chart",
+     "title": "Which shocks each value is built from, for an MA(1) with θ = 0.5",
+     "alt": "Bar chart with the four shocks from epsilon t minus 3 to epsilon t on the horizontal axis. Y t uses the last two, y t minus 1 the middle two, y t minus 2 the first two. Y t and y t minus 1 share one shock, y t and y t minus 2 share none.",
+     "at": 0,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "weights in yₜ",
+       "y": [
+        0.0,
+        0.0,
+        -0.5,
+        1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "weights in yₜ₋₁",
+       "y": [
+        0.0,
+        -0.5,
+        1.0,
+        0.0
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "weights in yₜ₋₂",
+       "y": [
+        -0.5,
+        1.0,
+        0.0,
+        0.0
+       ],
+       "style": "aux"
+      }
+     ],
+     "xlabels": [
+      "εₜ₋₃",
+      "εₜ₋₂",
+      "εₜ₋₁",
+      "εₜ"
+     ],
+     "xlab": "shock",
+     "ylab": "weight in the value",
+     "ymin": -1,
+     "ymax": 1.2,
+     "caption": "yₜ and yₜ₋₁ both use εₜ₋₁, so they are correlated: γ₁ = −θσ². yₜ and yₜ₋₂ have no shock in common, so γ₂ is exactly 0. That is why an MA(q) ACF stops at lag q."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -479,7 +538,460 @@
    "ask": {
     "q": "Both an AR(1) with φ = 0.4 and an MA(1) with θ = −0.5 can give ρ₁ ≈ 0.4. Which plot separates them?",
     "nudge": "Look at lag 2 in each function."
-   }
+   },
+   "visuals": [
+    {
+     "id": "acf-pacf-four",
+     "kind": "chart",
+     "title": "ACF and PACF of four models: which one stops",
+     "alt": "Bar chart of the autocorrelation and partial autocorrelation at lags 1 to 8, animated over four models. For AR(1) and AR(2) the PACF stops at lag 1 and 2. For MA(1) the ACF stops at lag 1. For ARMA(1,1) neither stops.",
+     "at": 0,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0
+     ],
+     "series": [
+      {
+       "label": "ACF",
+       "y": [
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648
+       ],
+       "style": "main"
+      },
+      {
+       "label": "PACF",
+       "y": [
+        0.7,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "lag",
+     "ylab": "correlation",
+     "ymin": -0.6,
+     "ymax": 1,
+     "frames": [
+      {
+       "label": "AR(1), φ = 0.7",
+       "series": [
+        {
+         "y": [
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648
+         ]
+        },
+        {
+         "y": [
+          0.7,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "The ACF decays as 0.7ᵏ and never reaches zero. The PACF has one stem, then nothing: AR(1)."
+      },
+      {
+       "label": "AR(2), φ = (0.5, 0.3)",
+       "series": [
+        {
+         "y": [
+          0.714286,
+          0.657143,
+          0.542857,
+          0.468571,
+          0.397143,
+          0.339143,
+          0.288714,
+          0.2461
+         ]
+        },
+        {
+         "y": [
+          0.714286,
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "The ACF decays. The PACF has two stems (0.7143, then 0.3) and stops: AR(2)."
+      },
+      {
+       "label": "MA(1), θ = 0.5",
+       "series": [
+        {
+         "y": [
+          -0.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        {
+         "y": [
+          -0.4,
+          -0.190476,
+          -0.094118,
+          -0.046921,
+          -0.023443,
+          -0.011719,
+          -0.005859,
+          -0.00293
+         ]
+        }
+       ],
+       "note": "The ACF has one stem, −0.4, then nothing. The PACF stays negative and decays: MA(1)."
+      },
+      {
+       "label": "ARMA(1,1), φ = 0.6, θ = 0.3",
+       "series": [
+        {
+         "y": [
+          0.336986,
+          0.202192,
+          0.121315,
+          0.072789,
+          0.043673,
+          0.026204,
+          0.015722,
+          0.009433
+         ]
+        },
+        {
+         "y": [
+          0.336986,
+          0.099986,
+          0.029966,
+          0.008989,
+          0.002697,
+          0.000809,
+          0.000243,
+          7.3e-05
+         ]
+        }
+       ],
+       "note": "Both decay. Neither cuts off, which is the sign of a mixed model."
+      }
+     ],
+     "ms": 2200,
+     "caption": "Step through the four frames. Find the plot that stops: the ACF stopping gives the MA order, the PACF stopping gives the AR order, and neither stopping means ARMA."
+    },
+    {
+     "id": "ma1-bound",
+     "kind": "chart",
+     "title": "An MA(1) cannot have |ρ₁| above 0.5",
+     "alt": "Line chart of rho one equal to minus theta over one plus theta squared for theta from minus 3 to 3. It is bounded between minus 0.5 and 0.5, touching them at theta equal to 1 and minus 1.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      -3.0,
+      -2.9,
+      -2.8,
+      -2.7,
+      -2.6,
+      -2.5,
+      -2.4,
+      -2.3,
+      -2.2,
+      -2.1,
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0
+     ],
+     "series": [
+      {
+       "label": "ρ₁ = −θ/(1 + θ²)",
+       "y": [
+        0.3,
+        0.308183,
+        0.316742,
+        0.325694,
+        0.335052,
+        0.344828,
+        0.35503,
+        0.36566,
+        0.376712,
+        0.38817,
+        0.4,
+        0.412148,
+        0.424528,
+        0.437018,
+        0.449438,
+        0.461538,
+        0.472973,
+        0.483271,
+        0.491803,
+        0.497738,
+        0.5,
+        0.497238,
+        0.487805,
+        0.469799,
+        0.441176,
+        0.4,
+        0.344828,
+        0.275229,
+        0.192308,
+        0.09901,
+        0.0,
+        -0.09901,
+        -0.192308,
+        -0.275229,
+        -0.344828,
+        -0.4,
+        -0.441176,
+        -0.469799,
+        -0.487805,
+        -0.497238,
+        -0.5,
+        -0.497738,
+        -0.491803,
+        -0.483271,
+        -0.472973,
+        -0.461538,
+        -0.449438,
+        -0.437018,
+        -0.424528,
+        -0.412148,
+        -0.4,
+        -0.38817,
+        -0.376712,
+        -0.36566,
+        -0.35503,
+        -0.344828,
+        -0.335052,
+        -0.325694,
+        -0.316742,
+        -0.308183,
+        -0.3
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "θ",
+     "ylab": "ρ₁",
+     "ymin": -0.6,
+     "ymax": 0.6,
+     "hline": [
+      {
+       "y": 0.5,
+       "label": "0.5"
+      },
+      {
+       "y": -0.5,
+       "label": "−0.5"
+      }
+     ],
+     "marks": [
+      {
+       "x": -1,
+       "label": "θ = −1"
+      },
+      {
+       "x": 1,
+       "label": "θ = 1"
+      }
+     ],
+     "caption": "The curve never leaves the band between −0.5 and 0.5. A sample ρ₁ of 0.7 cannot come from any MA(1)."
+    },
+    {
+     "id": "bands",
+     "kind": "chart",
+     "title": "The ±1.96/√n band narrows with the sample size",
+     "alt": "Line chart of 1.96 over the square root of n against n from 20 to 400. It falls from about 0.44 at n equal 20 to 0.196 at n equal 100 and 0.098 at n equal 400.",
+     "at": 5,
+     "type": "line",
+     "x": [
+      20.0,
+      30.0,
+      40.0,
+      50.0,
+      60.0,
+      70.0,
+      80.0,
+      90.0,
+      100.0,
+      110.0,
+      120.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      170.0,
+      180.0,
+      190.0,
+      200.0,
+      210.0,
+      220.0,
+      230.0,
+      240.0,
+      250.0,
+      260.0,
+      270.0,
+      280.0,
+      290.0,
+      300.0,
+      310.0,
+      320.0,
+      330.0,
+      340.0,
+      350.0,
+      360.0,
+      370.0,
+      380.0,
+      390.0,
+      400.0
+     ],
+     "series": [
+      {
+       "label": "1.96/√n",
+       "y": [
+        0.438269,
+        0.357845,
+        0.309903,
+        0.277186,
+        0.253035,
+        0.234265,
+        0.219135,
+        0.206602,
+        0.196,
+        0.186879,
+        0.178923,
+        0.171903,
+        0.16565,
+        0.160033,
+        0.154952,
+        0.150325,
+        0.14609,
+        0.142193,
+        0.138593,
+        0.135253,
+        0.132143,
+        0.129239,
+        0.126517,
+        0.123961,
+        0.121554,
+        0.119282,
+        0.117132,
+        0.115095,
+        0.113161,
+        0.111321,
+        0.109567,
+        0.107894,
+        0.106296,
+        0.104766,
+        0.103301,
+        0.101896,
+        0.100546,
+        0.099248,
+        0.098
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "n, the number of observations",
+     "ylab": "band half-width",
+     "ymin": 0,
+     "marks": [
+      {
+       "x": 100,
+       "label": "n = 100: ±0.196"
+      },
+      {
+       "x": 400,
+       "label": "n = 400: ±0.098"
+      }
+     ],
+     "caption": "Four times the data halves the band. A sample autocorrelation is worth reading only if it leaves the band, and one in twenty lags will do so by chance."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -506,7 +1018,7 @@
     {
      "say": "(b) Read the ACF.",
      "math": "ACF: −0.40, then 0.01, −0.03, 0.02 — all within ±0.10\n⟹ cuts off after lag 1\nPACF: −0.40, −0.19, −0.10, −0.05, decaying\n⟹ MA(1)",
-     "why": "The ACF cuts off at lag 1 and the PACF tapers, which is the MA(1) signature. The PACF values are roughly the powers of ρ₁ with alternating structure, as the infinite-AR representation predicts."
+     "why": "The ACF cuts off at lag 1 and the PACF tapers, which is the MA(1) signature. The PACF values keep one sign and shrink by roughly a factor of θ each lag, as the infinite-AR representation predicts for θ > 0."
     },
     {
      "say": "(b continued) Recover the coefficient.",
@@ -654,7 +1166,7 @@
     {
      "t": "step",
      "h": "The PACF of an MA(1), explicitly",
-     "body": "From the infinite-AR representation the PACF of an MA(1) is φₖₖ = −(−θ)ᵏ(1 − θ²)/(1 − θ^(2(k+1))). It alternates in sign and decays, never reaching zero — which is the formal statement of 'the PACF decays'. The point of writing it down is to confirm that 'decays' means a genuinely non-zero value at every lag, not merely something small."
+     "body": "From the infinite-AR representation the PACF of an MA(1) is φₖₖ = −θᵏ(1 − θ²)/(1 − θ^(2(k+1))). For θ > 0 every value is negative (for θ < 0 they alternate in sign), and it decays, never reaching zero — which is the formal statement of 'the PACF decays'. The point of writing it down is to confirm that 'decays' means a genuinely non-zero value at every lag, not merely something small."
     },
     {
      "t": "step",
@@ -910,12 +1422,12 @@
     {
      "t": "step",
      "h": "The MA(1) PACF in closed form",
-     "body": "Running the recursion on ρ₁ = −θ/(1+θ²), ρₖ = 0 gives\n    φₖₖ = −(−θ)ᵏ(1 − θ²)/(1 − θ^(2(k+1))).\nAt θ = 0.5 this is −0.4000, −0.1905, −0.0952, −0.0488 — alternating in sign and decaying by roughly a factor of θ each lag, never reaching zero. That is what 'the PACF decays' means concretely."
+     "body": "Running the recursion on ρ₁ = −θ/(1+θ²), ρₖ = 0 gives\n    φₖₖ = −θᵏ(1 − θ²)/(1 − θ^(2(k+1))).\nAt θ = 0.5 this is −0.4000, −0.1905, −0.0941, −0.0469 — all negative and decaying by roughly a factor of θ each lag, never reaching zero. That is what 'the PACF decays' means concretely."
     },
     {
      "t": "step",
      "h": "Why the formula confirms the rule",
-     "body": "The numerator (1 − θ²) vanishes only at |θ| = 1, the invertibility boundary, and (−θ)ᵏ is non-zero for any θ ≠ 0. So every partial autocorrelation of a non-degenerate MA(1) is strictly non-zero at every lag — the decay is genuine rather than a truncation, and no finite AR can represent an MA exactly."
+     "body": "The numerator (1 − θ²) vanishes only at |θ| = 1, the invertibility boundary, and θᵏ is non-zero for any θ ≠ 0. So every partial autocorrelation of a non-degenerate MA(1) is strictly non-zero at every lag — the decay is genuine rather than a truncation, and no finite AR can represent an MA exactly."
     },
     {
      "t": "def",
@@ -926,7 +1438,44 @@
    "ask": {
     "q": "The Durbin–Levinson recursion needs only the ACF. Does that mean the PACF carries no information the ACF does not?",
     "nudge": "A function of the data and a readable function of the data are different things."
-   }
+   },
+   "visuals": [
+    {
+     "id": "durbin-levinson",
+     "kind": "steps",
+     "title": "Durbin–Levinson on an AR(2) with φ = (0.5, 0.3)",
+     "alt": "Three steps: the first partial autocorrelation equals rho one, 0.7143; the second is 0.3 from the recursion; the first coefficient is then updated to 0.5. The two final coefficients are the true AR(2) coefficients.",
+     "at": 1,
+     "items": [
+      {
+       "h": "Start from the autocorrelations",
+       "body": "These come from the AR(2) formulas ρ₁ = φ₁/(1 − φ₂) and ρ₂ = φ₁ρ₁ + φ₂.",
+       "math": "ρ₁ = 0.5/0.7 = 0.7143,   ρ₂ = 0.5(0.7143) + 0.3 = 0.6571"
+      },
+      {
+       "h": "Order 1",
+       "body": "With one lag the regression coefficient is the correlation.",
+       "math": "φ₁₁ = ρ₁ = 0.7143"
+      },
+      {
+       "h": "Order 2: the new last coefficient",
+       "body": "Subtract what lag 1 already explains, divide by what it leaves.",
+       "math": "φ₂₂ = (ρ₂ − φ₁₁ρ₁)/(1 − φ₁₁ρ₁) = (0.6571 − 0.5102)/(1 − 0.5102) = 0.3000"
+      },
+      {
+       "h": "Order 2: update the old coefficient",
+       "body": "Use the recursion for φ₂₁.",
+       "math": "φ₂₁ = φ₁₁ − φ₂₂φ₁₁ = 0.7143 − 0.3(0.7143) = 0.5000"
+      },
+      {
+       "h": "Read the result",
+       "body": "At the cut-off lag the last PACF value is the last coefficient.",
+       "math": "(φ₂₁, φ₂₂) = (0.5, 0.3) = (φ₁, φ₂)"
+      }
+     ],
+     "caption": "Each order reuses the one before, so the whole PACF comes from one pass. For an AR(2) the second step returns φ₂ exactly."
+    }
+   ]
   },
   {
    "kind": "quiz",

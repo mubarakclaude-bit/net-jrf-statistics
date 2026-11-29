@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Forecasting → The optimal forecast and its uncertainty",
  "engine": "B",
  "engineName": "Time series — split the weight sequence at the horizon",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -206,7 +206,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the eleventh and final lesson of the time-series module. No PYQ anchor of its own; it is where every earlier topic is used — the admissible regions of 7.1, the identification of 7.2, the autocovariances of 7.4, the weight representation of 7.10. Scope was set so that nothing is re-derived: 7.1 owns the invertibility condition and this lesson shows why forecasting needs it, 7.10 owns the ψ weights and this lesson splits them at the horizon, 7.8 owns exponential smoothing as a method, and 7.6 owns the random walk whose forecast variance grows without bound. Every figure was verified by simulation over 400,000 observations. For an AR(1) with φ = 0.7 and σ² = 1, the k-step forecast φᵏyₜ had error variance (1 − φ^(2k))/(1 − φ²) exactly 1.00000, 1.49000, 1.73010, 1.90540, 1.95922 and 1.96078 at k = 1, 2, 3, 5, 10 and 30, against simulated 0.99897, 1.48388, 1.71927, 1.88749, 1.93759 and 1.93893 — the limit being γ₀ = 1.96078, which topic 7.4 computed independently. For an MA(1) with θ = 0.6 under the minus convention, the one-step forecast −θεₜ had error variance exactly σ² = 1 against simulated 0.99801, and the two-step forecast of zero had error variance γ₀ = 1 + θ² = 1.36 against simulated 1.35464 — confirming that an MA(q) is forecastable for exactly q steps and that its limiting variance is attained rather than approached. Two practical points are given scenarios rather than footnotes, because both are examinable and both are commonly got wrong in applied work. The first is that a long-horizon forecast MATCHING the unconditional mean confirms a stationary model rather than refuting it, since the model's own optimal forecast converges to the mean — so an evaluation that compares them at a long horizon tests nothing, and a forecast that beats the mean is a warning of a mishandled trend or leaked information. The second is that a prediction interval must widen with the horizon, by a factor of up to 1/√(1 − φ²) — 1.40 at φ = 0.7 and 2.29 at φ = 0.9 — so a constant-width band is a reporting error for any process but white noise. The lesson also records the decomposition of that widening: 51% of the limiting variance at one step, 76% at two, 97% at five, which both explains why the band flattens and gives a principled basis for choosing an evaluation horizon from the partial sums of ψⱼ². Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts11.py) — an animated forecast decay and error-variance rise over four phi, an AR(1) band, MA(1) against AR(1) error variance, a stationary against random-walk fan, a six-step module summary, an AR(2) oscillating forecast and the AR(2) weights with error variances. Asserts 0.7, 0.168, 0.028 and 3% and 77% shares, variances 1, 1.49, 1.905, 1.959 to 1.9608, the band limit 2.74, MA(1) 1.36, AR(2) weights 1, 0.5, 0.55, 0.425, 0.3775 with variances 1, 1.25, 1.5525, 1.7331, 1.8756 and gamma0 2.2436, and sign changes of the oscillating forecast. Authored November 2026, the eleventh and final lesson of the time-series module. No PYQ anchor of its own; it is where every earlier topic is used — the admissible regions of 7.1, the identification of 7.2, the autocovariances of 7.4, the weight representation of 7.10. Scope was set so that nothing is re-derived: 7.1 owns the invertibility condition and this lesson shows why forecasting needs it, 7.10 owns the ψ weights and this lesson splits them at the horizon, 7.8 owns exponential smoothing as a method, and 7.6 owns the random walk whose forecast variance grows without bound. Every figure was verified by simulation over 400,000 observations. For an AR(1) with φ = 0.7 and σ² = 1, the k-step forecast φᵏyₜ had error variance (1 − φ^(2k))/(1 − φ²) exactly 1.00000, 1.49000, 1.73010, 1.90540, 1.95922 and 1.96078 at k = 1, 2, 3, 5, 10 and 30, against simulated 0.99897, 1.48388, 1.71927, 1.88749, 1.93759 and 1.93893 — the limit being γ₀ = 1.96078, which topic 7.4 computed independently. For an MA(1) with θ = 0.6 under the minus convention, the one-step forecast −θεₜ had error variance exactly σ² = 1 against simulated 0.99801, and the two-step forecast of zero had error variance γ₀ = 1 + θ² = 1.36 against simulated 1.35464 — confirming that an MA(q) is forecastable for exactly q steps and that its limiting variance is attained rather than approached. Two practical points are given scenarios rather than footnotes, because both are examinable and both are commonly got wrong in applied work. The first is that a long-horizon forecast MATCHING the unconditional mean confirms a stationary model rather than refuting it, since the model's own optimal forecast converges to the mean — so an evaluation that compares them at a long horizon tests nothing, and a forecast that beats the mean is a warning of a mishandled trend or leaked information. The second is that a prediction interval must widen with the horizon, by a factor of up to 1/√(1 − φ²) — 1.40 at φ = 0.7 and 2.29 at φ = 0.9 — so a constant-width band is a reporting error for any process but white noise. The lesson also records the decomposition of that widening: 51% of the limiting variance at one step, 76% at two, 97% at five, which both explains why the band flattens and gives a principled basis for choosing an evaluation horizon from the partial sums of ψⱼ². Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -293,7 +293,328 @@
    "ask": {
     "q": "At φ = 0.95 the ten-step forecast is still 60% of the current deviation. What does that say about how far ahead this series is predictable?",
     "nudge": "Compare with φ = 0.5, where it is 0.1%."
-   }
+   },
+   "visuals": [
+    {
+     "id": "decay-and-rise",
+     "kind": "chart",
+     "title": "Forecast fades to the mean while the error variance rises to γ₀",
+     "alt": "Line chart over horizons 0 to 20, animated over four values of phi. The solid curve is the share of today's deviation still in the forecast, phi to the power k. The dashed curve is the forecast error variance as a share of the process variance, rising from near zero to 1. The more persistent the process, the slower both move.",
+     "at": 4,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "series": [
+      {
+       "label": "share of today's deviation in the forecast, φᵏ",
+       "y": [
+        1.0,
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648,
+        0.040354,
+        0.028248,
+        0.019773,
+        0.013841,
+        0.009689,
+        0.006782,
+        0.004748,
+        0.003323,
+        0.002326,
+        0.001628,
+        0.00114,
+        0.000798
+       ],
+       "style": "main"
+      },
+      {
+       "label": "error variance ÷ γ₀",
+       "y": [
+        0.0,
+        0.51,
+        0.7599,
+        0.882351,
+        0.942352,
+        0.971752,
+        0.986159,
+        0.993218,
+        0.996677,
+        0.998372,
+        0.999202,
+        0.999609,
+        0.999808,
+        0.999906,
+        0.999954,
+        0.999977,
+        0.999989,
+        0.999995,
+        0.999997,
+        0.999999,
+        0.999999
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "share",
+     "ymin": 0,
+     "ymax": 1.05,
+     "frames": [
+      {
+       "label": "φ = 0.3",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.3,
+          0.09,
+          0.027,
+          0.0081,
+          0.00243,
+          0.000729,
+          0.000219,
+          6.6e-05,
+          2e-05,
+          6e-06,
+          2e-06,
+          1e-06,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.91,
+          0.9919,
+          0.999271,
+          0.999934,
+          0.999994,
+          0.999999,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "φ = 0.3: after 5 steps 0% of today's deviation is left in the forecast and the error variance is 100% of γ₀."
+      },
+      {
+       "label": "φ = 0.5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.5,
+          0.25,
+          0.125,
+          0.0625,
+          0.03125,
+          0.015625,
+          0.007812,
+          0.003906,
+          0.001953,
+          0.000977,
+          0.000488,
+          0.000244,
+          0.000122,
+          6.1e-05,
+          3.1e-05,
+          1.5e-05,
+          8e-06,
+          4e-06,
+          2e-06,
+          1e-06
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.75,
+          0.9375,
+          0.984375,
+          0.996094,
+          0.999023,
+          0.999756,
+          0.999939,
+          0.999985,
+          0.999996,
+          0.999999,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "φ = 0.5: after 5 steps 3% of today's deviation is left in the forecast and the error variance is 100% of γ₀."
+      },
+      {
+       "label": "φ = 0.7",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773,
+          0.013841,
+          0.009689,
+          0.006782,
+          0.004748,
+          0.003323,
+          0.002326,
+          0.001628,
+          0.00114,
+          0.000798
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.51,
+          0.7599,
+          0.882351,
+          0.942352,
+          0.971752,
+          0.986159,
+          0.993218,
+          0.996677,
+          0.998372,
+          0.999202,
+          0.999609,
+          0.999808,
+          0.999906,
+          0.999954,
+          0.999977,
+          0.999989,
+          0.999995,
+          0.999997,
+          0.999999,
+          0.999999
+         ]
+        }
+       ],
+       "note": "φ = 0.7: after 5 steps 17% of today's deviation is left in the forecast and the error variance is 97% of γ₀."
+      },
+      {
+       "label": "φ = 0.95",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.95,
+          0.9025,
+          0.857375,
+          0.814506,
+          0.773781,
+          0.735092,
+          0.698337,
+          0.66342,
+          0.630249,
+          0.598737,
+          0.5688,
+          0.54036,
+          0.513342,
+          0.487675,
+          0.463291,
+          0.440127,
+          0.41812,
+          0.397214,
+          0.377354,
+          0.358486
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0975,
+          0.185494,
+          0.264908,
+          0.33658,
+          0.401263,
+          0.45964,
+          0.512325,
+          0.559873,
+          0.602786,
+          0.641514,
+          0.676466,
+          0.708011,
+          0.73648,
+          0.762173,
+          0.785361,
+          0.806289,
+          0.825175,
+          0.842221,
+          0.857604,
+          0.871488
+         ]
+        }
+       ],
+       "note": "φ = 0.95: after 5 steps 77% of today's deviation is left in the forecast and the error variance is 40% of γ₀."
+      }
+     ],
+     "ms": 2400,
+     "caption": "The two curves are mirror images: what the forecast loses, the error gains. At φ = 0.95 the forecast still holds 77% of the deviation at five steps. At φ = 0.3 it is gone by lag three."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -489,7 +810,159 @@
    "ask": {
     "q": "The forecast uses the weights from j ≥ k and the error variance those from j < k. Why does that split exhaust the sequence?",
     "nudge": "Which shocks are known at time t, and which are not?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "ar1-band",
+     "kind": "chart",
+     "title": "An AR(1) forecast with its 95% band, from yₜ = 2",
+     "alt": "Line chart of the forecast for horizons 0 to 15 starting at 2 and decaying towards the mean 0, with an upper and lower 95 percent bound that widen and level off near plus and minus 2.7.",
+     "at": 5,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0
+     ],
+     "series": [
+      {
+       "label": "forecast 0.7ᵏ · 2",
+       "y": [
+        2.0,
+        1.4,
+        0.98,
+        0.686,
+        0.4802,
+        0.33614,
+        0.235298,
+        0.164709,
+        0.115296,
+        0.080707,
+        0.056495,
+        0.039547,
+        0.027683,
+        0.019378,
+        0.013564,
+        0.009495
+       ],
+       "style": "main"
+      },
+      {
+       "label": "upper 95% bound",
+       "y": [
+        2.0,
+        3.36,
+        3.372485,
+        3.264052,
+        3.144466,
+        3.041648,
+        2.960787,
+        2.899935,
+        2.855281,
+        2.823021,
+        2.799949,
+        2.783559,
+        2.771969,
+        2.763798,
+        2.75805,
+        2.754013
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "lower 95% bound",
+       "y": [
+        2.0,
+        -0.56,
+        -1.412485,
+        -1.892052,
+        -2.184066,
+        -2.369368,
+        -2.490191,
+        -2.570517,
+        -2.624689,
+        -2.661606,
+        -2.686959,
+        -2.704466,
+        -2.716603,
+        -2.725042,
+        -2.730921,
+        -2.735023
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "value",
+     "hline": [
+      {
+       "y": 0,
+       "label": "mean 0"
+      }
+     ],
+     "caption": "The band is zero width at k = 0, widens quickly, and flattens. In the limit it is ±1.96√γ₀ = ±2.74 about the mean, which is all anyone would say with no data at all."
+    },
+    {
+     "id": "ma-vs-ar-error",
+     "kind": "chart",
+     "title": "Forecast error variance: an MA(1) is done after two steps, an AR(1) keeps climbing",
+     "alt": "Bar chart of the forecast error variance for horizons 1 to 6. The MA(1) with theta 0.6 has variance 1 at one step and 1.36 at every later step. The AR(1) with phi 0.7 rises 1, 1.49, 1.73, 1.85, 1.91, 1.93.",
+     "at": 4,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "MA(1), θ = 0.6",
+       "y": [
+        1.0,
+        1.36,
+        1.36,
+        1.36,
+        1.36,
+        1.36
+       ],
+       "style": "main"
+      },
+      {
+       "label": "AR(1), φ = 0.7",
+       "y": [
+        1.0,
+        1.49,
+        1.7301,
+        1.847749,
+        1.905397,
+        1.933645
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "error variance",
+     "ymin": 0,
+     "ymax": 2.2,
+     "caption": "After q steps an MA(q) has used up everything it knew: the forecast is the mean and the variance is γ₀ = 1.36. The AR(1) approaches its γ₀ = 1.96 gradually."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -678,7 +1151,393 @@
    "ask": {
     "q": "The update formula revises forecasts in proportion to ψₖ₋₁. What does that say about revising a very long-horizon forecast?",
     "nudge": "How large is ψₖ₋₁ for large k in a stationary process?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "fan-compare",
+     "kind": "chart",
+     "title": "Forecast bands: stationary against a random walk",
+     "alt": "Line chart of a forecast with 95 percent bounds over 30 steps from a last value of 2, animated between a stationary AR(1) with phi 0.95 and a random walk. The AR(1) forecast decays to 0 and its band levels off near plus and minus 6.3. The random walk's forecast stays at 2 and its band keeps widening to about plus and minus 10.7.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0
+     ],
+     "series": [
+      {
+       "label": "forecast",
+       "y": [
+        2.0,
+        1.9,
+        1.805,
+        1.71475,
+        1.629012,
+        1.547562,
+        1.470184,
+        1.396675,
+        1.326841,
+        1.260499,
+        1.197474,
+        1.1376,
+        1.08072,
+        1.026684,
+        0.97535,
+        0.926582,
+        0.880253,
+        0.836241,
+        0.794429,
+        0.754707,
+        0.716972,
+        0.681123,
+        0.647067,
+        0.614714,
+        0.583978,
+        0.554779,
+        0.52704,
+        0.500688,
+        0.475654,
+        0.451871,
+        0.429278
+       ],
+       "style": "main"
+      },
+      {
+       "label": "upper 95% bound",
+       "y": [
+        2.0,
+        3.86,
+        4.50845,
+        4.945485,
+        5.270658,
+        5.523763,
+        5.725802,
+        5.889572,
+        6.023604,
+        6.133934,
+        6.225029,
+        6.3003,
+        6.362421,
+        6.413526,
+        6.45535,
+        6.489319,
+        6.516617,
+        6.538237,
+        6.555016,
+        6.567666,
+        6.576794,
+        6.58292,
+        6.586492,
+        6.587894,
+        6.587459,
+        6.585477,
+        6.582196,
+        6.577832,
+        6.572574,
+        6.566585,
+        6.560006
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "lower 95% bound",
+       "y": [
+        2.0,
+        -0.06,
+        -0.89845,
+        -1.515985,
+        -2.012633,
+        -2.428639,
+        -2.785434,
+        -3.096223,
+        -3.369922,
+        -3.612937,
+        -3.830081,
+        -4.0251,
+        -4.20098,
+        -4.360158,
+        -4.50465,
+        -4.636154,
+        -4.75611,
+        -4.865755,
+        -4.966158,
+        -5.058251,
+        -5.14285,
+        -5.220674,
+        -5.292358,
+        -5.358466,
+        -5.419503,
+        -5.475919,
+        -5.528115,
+        -5.576456,
+        -5.621267,
+        -5.662843,
+        -5.701451
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "value",
+     "ymin": -12,
+     "ymax": 14,
+     "frames": [
+      {
+       "label": "stationary AR(1), φ = 0.95",
+       "series": [
+        {
+         "y": [
+          2.0,
+          1.9,
+          1.805,
+          1.71475,
+          1.629012,
+          1.547562,
+          1.470184,
+          1.396675,
+          1.326841,
+          1.260499,
+          1.197474,
+          1.1376,
+          1.08072,
+          1.026684,
+          0.97535,
+          0.926582,
+          0.880253,
+          0.836241,
+          0.794429,
+          0.754707,
+          0.716972,
+          0.681123,
+          0.647067,
+          0.614714,
+          0.583978,
+          0.554779,
+          0.52704,
+          0.500688,
+          0.475654,
+          0.451871,
+          0.429278
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.86,
+          4.50845,
+          4.945485,
+          5.270658,
+          5.523763,
+          5.725802,
+          5.889572,
+          6.023604,
+          6.133934,
+          6.225029,
+          6.3003,
+          6.362421,
+          6.413526,
+          6.45535,
+          6.489319,
+          6.516617,
+          6.538237,
+          6.555016,
+          6.567666,
+          6.576794,
+          6.58292,
+          6.586492,
+          6.587894,
+          6.587459,
+          6.585477,
+          6.582196,
+          6.577832,
+          6.572574,
+          6.566585,
+          6.560006
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          -0.06,
+          -0.89845,
+          -1.515985,
+          -2.012633,
+          -2.428639,
+          -2.785434,
+          -3.096223,
+          -3.369922,
+          -3.612937,
+          -3.830081,
+          -4.0251,
+          -4.20098,
+          -4.360158,
+          -4.50465,
+          -4.636154,
+          -4.75611,
+          -4.865755,
+          -4.966158,
+          -5.058251,
+          -5.14285,
+          -5.220674,
+          -5.292358,
+          -5.358466,
+          -5.419503,
+          -5.475919,
+          -5.528115,
+          -5.576456,
+          -5.621267,
+          -5.662843,
+          -5.701451
+         ]
+        }
+       ],
+       "note": "The forecast decays to the mean 0 and the band levels off at ±1.96√γ₀ = ±6.3."
+      },
+      {
+       "label": "random walk",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.96,
+          4.771859,
+          5.39482,
+          5.92,
+          6.382693,
+          6.801,
+          7.185673,
+          7.543717,
+          7.88,
+          8.198064,
+          8.500585,
+          8.789639,
+          9.06688,
+          9.333648,
+          9.591047,
+          9.84,
+          10.081287,
+          10.315576,
+          10.543442,
+          10.765386,
+          10.981848,
+          11.193215,
+          11.39983,
+          11.602,
+          11.8,
+          11.994078,
+          12.184459,
+          12.371345,
+          12.554923,
+          12.735362
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          0.04,
+          -0.771859,
+          -1.39482,
+          -1.92,
+          -2.382693,
+          -2.801,
+          -3.185673,
+          -3.543717,
+          -3.88,
+          -4.198064,
+          -4.500585,
+          -4.789639,
+          -5.06688,
+          -5.333648,
+          -5.591047,
+          -5.84,
+          -6.081287,
+          -6.315576,
+          -6.543442,
+          -6.765386,
+          -6.981848,
+          -7.193215,
+          -7.39983,
+          -7.602,
+          -7.8,
+          -7.994078,
+          -8.184459,
+          -8.371345,
+          -8.554923,
+          -8.735362
+         ]
+        }
+       ],
+       "note": "The forecast stays at the last value and the band widens like ±1.96√k, with no limit."
+      }
+     ],
+     "ms": 2800,
+     "caption": "Both bands start at zero width. One has a ceiling, set by the process variance, and the forecast heads for the mean. The other has neither: no mean to return to and no limit to the uncertainty."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -839,7 +1698,49 @@
    "ask": {
     "q": "Which single object would you keep if you could carry only one piece of machinery from this module?",
     "nudge": "What did the previous blocks keep returning to?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "module-order",
+     "kind": "steps",
+     "title": "A complete analysis, in order",
+     "alt": "Six steps: check stationarity and difference, identify orders from the ACF and PACF, estimate the coefficients, check the implied autocovariances, confirm ergodicity, then forecast with the weight representation.",
+     "at": 0,
+     "items": [
+      {
+       "h": "Stationary? Difference if not",
+       "body": "Topics 7.1, 7.5, 7.6.",
+       "math": "unit root test, d = 0, 1 or 2"
+      },
+      {
+       "h": "Identify p and q",
+       "body": "Topic 7.2: the ACF stops for an MA, the PACF stops for an AR.",
+       "math": "ACF and PACF of the differenced series"
+      },
+      {
+       "h": "Estimate the coefficients",
+       "body": "Topic 7.3: Yule–Walker first, then maximum likelihood.",
+       "math": "R φ = r"
+      },
+      {
+       "h": "Compare implied and sample autocovariances",
+       "body": "Topic 7.4.",
+       "math": "γₖ(φ̂) against the sample γₖ"
+      },
+      {
+       "h": "Check that one realisation can carry all this",
+       "body": "Topic 7.9: ergodicity.",
+       "math": "γₖ → 0"
+      },
+      {
+       "h": "Forecast with its uncertainty",
+       "body": "This topic, using the weights of topic 7.10.",
+       "math": "ŷₜ(k) = μ + Σ(j≥k)ψⱼεₜ₊ₖ₋ⱼ,   variance σ²Σ(j<k)ψⱼ²"
+      }
+     ],
+     "caption": "Each earlier topic is a gate. The forecast is only as good as the identification, estimation and stationarity behind it."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -929,7 +1830,118 @@
    "ask": {
     "q": "The AR(2) forecast function satisfies the same recursion as its ACF. Does that mean the two sequences are equal?",
     "nudge": "Compare their starting values."
-   }
+   },
+   "visuals": [
+    {
+     "id": "ar2-oscillation",
+     "kind": "chart",
+     "title": "AR(2) with complex roots: the forecast oscillates about the mean as it damps out",
+     "alt": "Line chart of the forecast function of an AR(2) with phi 0.3 and minus 0.4, starting from y t equal 2 and y t minus 1 equal 0, over horizons 0 to 15. It alternates above and below zero, 6 sign changes, and shrinks to under 0.01 by horizon 15.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0
+     ],
+     "series": [
+      {
+       "label": "ŷₜ(k)",
+       "y": [
+        2.0,
+        0.6,
+        -0.62,
+        -0.426,
+        0.1202,
+        0.20646,
+        0.013858,
+        -0.078427,
+        -0.029071,
+        0.022649,
+        0.018423,
+        -0.003533,
+        -0.008429,
+        -0.001116,
+        0.003037,
+        0.001357
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "forecast",
+     "hline": [
+      {
+       "y": 0,
+       "label": "mean 0"
+      }
+     ],
+     "caption": "The forecast crosses the mean 6 times in 15 steps, shrinking each time. This is the model's answer, not an error. The damping factor is √0.4 = 0.63 per step."
+    },
+    {
+     "id": "ar2-weights-variance",
+     "kind": "chart",
+     "title": "AR(2) with φ = (0.5, 0.3): the weights and the error variances they build",
+     "alt": "Bar chart for horizons 1 to 5 of the weights psi k minus 1, 1, 0.5, 0.55, 0.425, 0.3775, and the forecast error variance, 1, 1.25, 1.5525, 1.7331, 1.8756, rising towards gamma zero 2.2436.",
+     "at": 4,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "series": [
+      {
+       "label": "weight ψₖ₋₁",
+       "y": [
+        1.0,
+        0.5,
+        0.55,
+        0.425,
+        0.3775
+       ],
+       "style": "main"
+      },
+      {
+       "label": "error variance σ²Σψⱼ²",
+       "y": [
+        1.0,
+        1.25,
+        1.5525,
+        1.733125,
+        1.875631
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, steps ahead",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 2.6,
+     "hline": [
+      {
+       "y": 2.2436,
+       "label": "γ₀ = 2.2436"
+      }
+     ],
+     "caption": "Each new variance is the last one plus the square of one more weight. The sum climbs towards γ₀ = 2.2436, the value topic 7.4 gave by another route."
+    }
+   ]
   },
   {
    "kind": "quiz",
