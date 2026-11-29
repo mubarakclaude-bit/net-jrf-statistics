@@ -165,6 +165,14 @@ function checkLesson(l, R) {
     const scan = h => { const m = h.replace(/aria-label="[^"]*"/g, "").match(BAD); if (m) problems.push(where + " emits '" + m[0] + "'"); };
     if (html) scan(html);
     (v.frames || []).forEach((f, k) => { try { scan(R.visChartSVG(v, k).svg); } catch (e) { problems.push(where + " frame " + k + " throws: " + e.message); } });
+    if (v.kind === "chart") {   // a fixed axis that cuts off data, in any frame
+      const ys = [];
+      (v.series || []).forEach(s => ys.push(...(s.y || [])));
+      (v.frames || []).forEach(f => (f.series || []).forEach(s => ys.push(...(s.y || []))));
+      const lo = Math.min(...ys), hi = Math.max(...ys);
+      if (v.ymin !== undefined && lo < v.ymin - 1e-9) problems.push(where + " ymin " + v.ymin + " cuts off data down to " + lo);
+      if (v.ymax !== undefined && hi > v.ymax + 1e-9) problems.push(where + " ymax " + v.ymax + " cuts off data up to " + hi);
+    }
   }));
   return { n, problems };
 }
