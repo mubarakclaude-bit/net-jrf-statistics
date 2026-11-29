@@ -6,9 +6,9 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → The likelihood ratio test",
  "engine": "C",
  "engineName": "Testing — comparing the best the null can do with the best anything can do",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
- "estMin": 99,
+ "estMin": 108,
  "objectives": [
   "Write the likelihood ratio statistic with the correct sets in the numerator and denominator, and justify its range 0 < λ ≤ 1.",
   "Carry out both maximisations, including the case where a nuisance parameter must be re-estimated under the null.",
@@ -47,7 +47,8 @@
   "A multinomial with k categories has k − 1 free parameters, not k.",
   "'k means are all equal' is k − 1 independent restrictions, not k.",
   "Nuisance parameters unknown under both hypotheses add nothing to the degrees of freedom.",
-  "The MLE of a normal variance divides by n, not n − 1."
+  "The MLE of a normal variance divides by n, not n − 1.",
+  "The score statistic is evaluated under H₀ and the Wald statistic at the unrestricted MLE; only the likelihood ratio test needs both fits."
  ],
  "revision": {
   "sheet": [
@@ -65,7 +66,10 @@
    "Degrees of freedom: multinomial with k categories fully specified → k − 1. k means all equal → k − 1. Nuisance parameters → 0.",
    "Chi-square upper 5% points: 3.841 (1 df), 5.991 (2), 7.815 (3), 9.488 (4). Note 3.841 = 1.96².",
    "Wilks needs: support not depending on θ, true θ interior not on the boundary, twice-differentiable likelihood with non-singular information, and r fixed as n grows.",
-   "Uniform on (0, θ), H₀: θ = θ₀: λ = (X₍ₙ₎/θ₀)ⁿ and −2 log λ is EXACTLY chi-square with 2 df — the naive answer of 1 df is wrong."
+   "Uniform on (0, θ), H₀: θ = θ₀: λ = (X₍ₙ₎/θ₀)ⁿ and −2 log λ is EXACTLY chi-square with 2 df — the naive answer of 1 df is wrong.",
+   "Score (Rao, Lagrange multiplier): R = U(θ₀)² / (n I(θ₀)); needs only the fit under H₀. Chi-square limit.",
+   "Wald: W = n(θ̂ − θ₀)² I(θ̂); needs only the unrestricted fit. Not invariant under reparameterisation.",
+   "Subset ψ = ψ₀ with m components: A = I₁₁ − I₁₂ I₂₂⁻¹ I₂₁; score uses A⁻¹ at the restricted estimate, Wald uses A at the unrestricted one; m degrees of freedom."
   ],
   "cards": [
    [
@@ -115,6 +119,14 @@
    [
     "Where Wilks fails",
     "Uniform on (0, θ): support depends on θ and the MLE is on the boundary; −2 log λ is exactly chi-square with 2 df"
+   ],
+   [
+    "Score test",
+    "R = U(θ₀)²/(n I(θ₀)) for one parameter: slope at the null, no unrestricted MLE needed"
+   ],
+   [
+    "Wald test",
+    "W = n(θ̂ − θ₀)² I(θ̂) for one parameter: distance from the null, no restricted fit needed"
    ]
   ],
   "tricks": [
@@ -205,7 +217,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q30 asked which statements about the likelihood ratio statistic are true (official answer: the definition with Θ underneath, and the sufficiency property; the false pair being the range 0 < λ < ∞ and a normal asymptotic law). The nine genuine practice variants on that question — the range, the direction of rejection, λ = 1, sufficiency, invariance, degrees of freedom from restrictions, the σ² unknown case, the σ² = σ₀² case, and the simple-versus-simple case — are each taught in a named section and each appear in the pool. While authoring, ten further items tagged to Q30 in the variant bank were found to be Jensen, Markov and Chebyshev inequality questions belonging to Q31, and were retagged. Every numerical value here was recomputed rather than recalled, including the exact chi-square-with-2-degrees-of-freedom result for the uniform family. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q30 asked which statements about the likelihood ratio statistic are true (official answer: the definition with Θ underneath, and the sufficiency property; the false pair being the range 0 < λ < ∞ and a normal asymptotic law). The nine genuine practice variants on that question — the range, the direction of rejection, λ = 1, sufficiency, invariance, degrees of freedom from restrictions, the σ² unknown case, the σ² = σ₀² case, and the simple-versus-simple case — are each taught in a named section and each appear in the pool. While authoring, ten further items tagged to Q30 in the variant bank were found to be Jensen, Markov and Chebyshev inequality questions belonging to Q31, and were retagged. Every numerical value here was recomputed rather than recalled, including the exact chi-square-with-2-degrees-of-freedom result for the uniform family. Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.1, November 2026: added a theory scene and a worked example on the score and Wald tests, including tests for a subset of the parameters; the topics were identified as gaps against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 29–39, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -802,6 +814,105 @@
     "q": "If the LR test is not most powerful in general, why is it the one used most in practice?",
     "nudge": "Count how many real null hypotheses are simple against simple. What else is available for the rest of them?"
    }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 9,
+   "title": "Two companions: the score test and the Wald test",
+   "objective": "State the score and Wald statistics, say where each one is evaluated, and compare them with −2 log λ.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Three ways to measure the same disagreement",
+     "body": "Picture the log-likelihood as a curve in θ, with its peak at the MLE θ̂ and the null value at θ₀. The likelihood ratio test measures the drop in HEIGHT from the peak to θ₀. The Wald test measures the HORIZONTAL distance from θ̂ to θ₀, scaled by how sharply the curve bends. The score test, also called Rao's test or the Lagrange multiplier test, measures the SLOPE at θ₀: at the peak the slope is zero, so a steep slope at θ₀ says the peak is far away."
+    },
+    {
+     "t": "formula",
+     "h": "The score statistic",
+     "body": "Take n iid observations. Let U(θ) be the derivative of the log-likelihood of the whole sample, and I(θ) the Fisher information in ONE observation. For H₀: θ = θ₀ against H₁: θ ≠ θ₀,\n    R = U(θ₀)² / (n I(θ₀)).\nUnder H₀ and regularity conditions the score has mean 0 and variance n I(θ₀), so U(θ₀)/√(n I(θ₀)) is approximately N(0, 1) and R is approximately chi-square with 1 degree of freedom. Reject for large R. No MLE is needed."
+    },
+    {
+     "t": "formula",
+     "h": "The Wald statistic",
+     "body": "The MLE is approximately N(θ, 1/(n I(θ))). Standardising its distance from the null value and squaring gives\n    W = n (θ̂ − θ₀)² I(θ̂).\nUnder H₀ this too is approximately chi-square with 1 degree of freedom, and we reject for large W. The information is usually estimated at θ̂, as here. The observed information, minus the second derivative of the log-likelihood divided by n, may be used as the estimate instead."
+    },
+    {
+     "t": "def",
+     "h": "A vector parameter",
+     "body": "If θ has p components and H₀ fixes all of them, U becomes the score vector and I(θ) the p × p information matrix of one observation. Then R is U' times the inverse of n I(θ₀) times U, and W is the quadratic form of θ̂ − θ₀ with matrix n I(θ̂). Both are approximately chi-square with p degrees of freedom."
+    },
+    {
+     "t": "formula",
+     "h": "Testing only some of the parameters",
+     "body": "Split θ into ψ, with m components under test, and a nuisance part η, and test H₀: ψ = ψ₀. Partition I(θ) into blocks and define the information for ψ after allowing for η,\n    A = I₁₁ − I₁₂ I₂₂⁻¹ I₂₁.\nThe inverse of A is the top-left block of the inverse of I(θ).\nScore: R = U₁' A⁻¹ U₁ / n, where U₁ is the ψ part of the score, and both U₁ and A are evaluated at the RESTRICTED estimate (ψ₀, with η re-estimated under H₀).\nWald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the UNRESTRICTED MLE.\nBoth are approximately chi-square with m degrees of freedom."
+    },
+    {
+     "t": "step",
+     "h": "Which fits you need",
+     "body": "The score test needs only the model fitted under H₀. The Wald test needs only the model fitted without the restriction. The likelihood ratio test needs both. That is the practical reason to choose one: use the score test when the unrestricted fit is hard to compute, and the Wald test when it is already in hand and many restrictions are to be checked against it."
+    },
+    {
+     "t": "trap",
+     "h": "Same limit, different numbers",
+     "body": "Under H₀ and the regularity conditions the three statistics are asymptotically equivalent, but in a finite sample they differ and can fall on opposite sides of a critical value. The Wald statistic also depends on the parameterisation: testing p = ½ and testing log(p/(1 − p)) = 0 give different values of W. The likelihood ratio statistic does not change, and neither does the score statistic built with the expected information."
+    },
+    {
+     "t": "def",
+     "h": "An exact case and a nuisance-parameter case",
+     "body": "For a normal mean with σ² known, R, W and −2 log λ all equal n(x̄ − μ₀)²/σ². With σ² unknown, write v₀ for the mean of the (xᵢ − μ₀)² and v for the mean of the (xᵢ − x̄)². Then R = n(x̄ − μ₀)²/v₀ uses the restricted variance, W = n(x̄ − μ₀)²/v uses the unrestricted one, and −2 log λ = n log(v₀/v). With u = (x̄ − μ₀)²/v these are nu/(1 + u), n log(1 + u) and nu, so R ≤ −2 log λ ≤ W in this problem. Do not assume that ordering for every model."
+    }
+   ],
+   "ask": {
+    "q": "Which of the three tests can be run without ever computing the unrestricted MLE, and why?",
+    "nudge": "Look at where each statistic is evaluated. Which one only ever uses the value of θ allowed by H₀?"
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s17",
+   "mins": 7,
+   "ext": true,
+   "title": "Worked in full — three tests for one proportion",
+   "objective": "Compute the score, Wald and likelihood ratio statistics on one sample and compare them.",
+   "ask": {
+    "q": "Both the score and the Wald statistic divide (p̂ − ½)² by a variance. Which variance does each use?",
+    "nudge": "One evaluates p(1 − p) at the null value and the other at the estimate."
+   },
+   "problem": "In 100 Bernoulli trials there are 60 successes. Test H₀: p = ½ against H₁: p ≠ ½ at the 5% level using the score, Wald and likelihood ratio statistics.",
+   "steps": [
+    {
+     "say": "Find the score and the information at the null value.",
+     "math": "U(p) = x/p − (n − x)/(1 − p)\nU(½) = 120 − 80 = 40\nI(p) = 1/(p(1 − p)),   so I(½) = 4",
+     "why": "Everything the score test needs is evaluated at p = ½. The estimate p̂ is not used."
+    },
+    {
+     "say": "Form the score statistic.",
+     "math": "R = U(½)² / (n I(½)) = 1600/400 = 4",
+     "why": "This is n(p̂ − ½)²/(½ × ½), the square of the usual one-proportion z statistic with the null variance."
+    },
+    {
+     "say": "Form the Wald statistic, using p̂ = 0.6.",
+     "math": "I(0.6) = 1/0.24\nW = 100 × (0.6 − 0.5)² / 0.24 = 4.167",
+     "why": "The only change from R is that the variance is now estimated at p̂ and not fixed by H₀."
+    },
+    {
+     "say": "Form the likelihood ratio statistic.",
+     "math": "−2 log λ = 2[60 log(0.6/0.5) + 40 log(0.4/0.5)] = 4.027",
+     "why": "This one compares the log-likelihood at the two points, so it uses both fits."
+    },
+    {
+     "say": "Compare all three with the chi-square critical value.",
+     "math": "χ²(0.05, 1) = 3.841\nR = 4,   −2 log λ = 4.027,   W = 4.167",
+     "why": "All three exceed 3.841, so H₀ is rejected. They agree on the decision here but not on the value."
+    },
+    {
+     "say": "See what reparameterising does to the Wald statistic.",
+     "math": "log-odds estimate: log(0.6/0.4) = 0.4055\ninformation for the log-odds: p(1 − p) = 0.24\nW = 100 × 0.4055² × 0.24 = 3.946",
+     "why": "The hypothesis is the same, yet W moved from 4.167 to 3.946. The score and likelihood ratio values would not move."
+    }
+   ],
+   "after": "With 14 successes in 20 trials the same formulas give R = 3.2, −2 log λ = 3.291 and W = 3.810. The ordering matches this sample, but it is not a rule for all models. The three are close in large samples near H₀ and can separate noticeably in small ones."
   },
   {
    "kind": "recall",
