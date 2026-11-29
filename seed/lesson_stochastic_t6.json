@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Random walks → Gambler’s ruin",
  "engine": "B",
  "engineName": "Model movement as a random walk, then use boundary conditions and first-step equations to find ruin probabilities and expected duration.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 96,
+ "estMin": 104,
  "objectives": [
   "Define a simple random walk and identify its drift from step probabilities.",
   "Calculate the position distribution after n steps using the number of upward steps.",
@@ -40,7 +40,9 @@
   "For a fair walk, the ruin probability from i is 1−i/N; the probability of reaching N first is i/N.",
   "For a biased walk, the ratio q/p determines the powers in the solution.",
   "The expected absorption time for a fair walk is i(N−i), in step units.",
-  "Do not confuse eventual ruin probability with expected time to ruin or absorption."
+  "Do not confuse eventual ruin probability with expected time to ruin or absorption.",
+  "With no upper barrier, a fair game ends in ruin with probability 1 but has an infinite mean duration.",
+  "Recurrence of a symmetric walk does not extend to every dimension: in three dimensions it is transient."
  ],
  "howto": "Draw the integer states and absorbing barriers. Define the event being asked, write the first-step recurrence at an interior state, apply both boundary values, and check the answer at the endpoints and at p=q=1/2.",
  "refs": [
@@ -75,7 +77,7 @@
    "why": "A standard reference for random walks, recurrence and hitting probabilities."
   }
  ],
- "provenance": "Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure.",
+ "provenance": "Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure. Version 4.2 adds ruin with no upper barrier and the recurrence results in one, two and three dimensions in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 12, 16 and 21 to 23. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "A simple random walk moves +1 with probability p and −1 with probability q=1−p.",
@@ -87,7 +89,11 @@
    "If p=q=1/2, u_i=i/N and ruin probability is 1−i/N.",
    "If p≠q, u_i=[1−(q/p)^i]/[1−(q/p)^N].",
    "For a fair walk, expected absorption time is i(N−i).",
-   "For p≠q, expected absorption time is [i−Nu_i]/(q−p)."
+   "For p≠q, expected absorption time is [i−Nu_i]/(q−p).",
+   "No upper barrier: ruin probability 1 for p≤q and (q/p)^i for p>q.",
+   "No upper barrier and p<q: mean time to ruin i/(q−p).",
+   "Walk on the integers: recurrent exactly when p=q=1/2.",
+   "Simple symmetric lattice walk: recurrent in 1 and 2 dimensions, transient in 3."
   ],
   "cards": [
    [
@@ -121,6 +127,10 @@
    [
     "Fair expected duration",
     "i(N−i) steps."
+   ],
+   [
+    "Pólya",
+    "Recurrent in one and two dimensions; transient in three."
    ]
   ],
   "tricks": [
@@ -622,6 +632,84 @@
      "say": "Thus m₁=(−5/7)/(−1/3)=15/7≈2.143 steps. The result is an expectation and need not be an integer."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 8,
+   "title": "Worked example: an infinitely rich opponent",
+   "objective": "Find ruin probabilities and mean ruin time when there is no upper barrier.",
+   "problem": "A gambler starts with 3 units, bets 1 unit each time and has no target. Find the probability of eventual ruin when p=0.6. Then, for p=0.4, find the probability of ruin and the mean time to ruin.",
+   "steps": [
+    {
+     "say": "Let the upper barrier N grow in the finite-barrier answer, or take the minimal non-negative solution on 0, 1, 2, ….",
+     "math": "P_i(ruin)=1 if p≤q; P_i(ruin)=(q/p)^i if p>q",
+     "why": "The fair case p=q is included in certain ruin."
+    },
+    {
+     "say": "Use p=0.6.",
+     "math": "P_3(ruin)=(0.4/0.6)^3=8/27",
+     "why": "Even a favourable game carries a positive chance of ruin."
+    },
+    {
+     "say": "Use p=0.4.",
+     "math": "P_3(ruin)=1",
+     "why": "The drift is towards zero."
+    },
+    {
+     "say": "For p<q the mean time to ruin is linear in the starting fortune.",
+     "math": "m_i=i/(q−p); m_3=3/(0.6−0.4)=15 steps",
+     "why": "Each level takes the same mean time 1/(q−p) to descend, by restarting the walk at each new level."
+    },
+    {
+     "say": "Treat the fair case separately.",
+     "math": "p=q: ruin is certain but m_i is infinite",
+     "why": "With barriers 0 and N, the mean duration i(N−i) grows without bound as N grows."
+    }
+   ],
+   "ask": {
+    "q": "For p=0.75 and starting fortune 2, what is the probability of ruin with no upper barrier?",
+    "nudge": "The ratio q/p is one third."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "title": "Does the walk come back? One, two and three dimensions",
+   "objective": "State Pólya’s recurrence results and the decay rates behind them.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Walk on the integers",
+     "body": "P(back at 0 after 2n steps)=C(2n,n)pⁿqⁿ; odd times give 0"
+    },
+    {
+     "t": "step",
+     "h": "One dimension",
+     "body": "By Stirling’s formula this behaves like (4pq)ⁿ/√(πn). When p=q=1/2 the sum over n diverges, so the walk is recurrent. When p≠q, 4pq<1, the sum converges and the walk is transient. The recurrent symmetric walk has infinite mean return time."
+    },
+    {
+     "t": "step",
+     "h": "Two dimensions, symmetric",
+     "body": "Each of four neighbours has probability 1/4. The return probability after 2n steps is the square of the symmetric one-dimensional value: 1/4 at two steps. It is of order 1/n, whose sum diverges: recurrent."
+    },
+    {
+     "t": "step",
+     "h": "Three dimensions, symmetric",
+     "body": "Each of six neighbours has probability 1/6, and the two-step return probability is 1/6. The 2n-step value is of order n^(−3/2), whose sum converges: transient. The probability of ever returning is about 0.34."
+    },
+    {
+     "t": "def",
+     "h": "Summary",
+     "body": "The simple symmetric walk on the integer lattice is recurrent in dimensions 1 and 2 and transient in dimension 3."
+    }
+   ],
+   "ask": {
+    "q": "Which of 1/√n, 1/n and n^(−3/2) has a convergent sum?",
+    "nudge": "Compare the exponent with 1."
+   },
+   "ext": true
   },
   {
    "kind": "summary",

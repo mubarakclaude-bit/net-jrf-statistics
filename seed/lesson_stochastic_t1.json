@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Markov chains → Transition probabilities",
  "engine": "B",
  "engineName": "A Markov chain updates state probabilities by multiplying the transition matrix.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
- "estMin": 100,
+ "estMin": 108,
  "objectives": [
   "Define a discrete-time Markov chain and state the Markov property in words and symbols.",
   "Construct and check a transition matrix using the row-stochastic convention used here.",
@@ -37,7 +37,8 @@
   "P² is not obtained by squaring each entry; it is ordinary matrix multiplication.",
   "For a two-step transition, multiply along each possible intermediate state and add the path probabilities.",
   "The Markov property says the present state screens off the past; it does not say successive states are independent.",
-  "A stationary distribution is not automatically the limiting distribution; periodicity and reducibility matter."
+  "A stationary distribution is not automatically the limiting distribution; periodicity and reducibility matter.",
+  "In the closed form A+B(1−a−b)ⁿ, a negative value of 1−a−b makes the n-step probability alternate around its limit."
  ],
  "revision": {
   "sheet": [
@@ -50,7 +51,9 @@
    "Example P=[[1/2,1/2],[1/4,3/4]]. P²=[[3/8,5/8],[5/16,11/16]].",
    "For that example P³=[[11/32,21/32],[21/64,43/64]].",
    "If initial row distribution is α, distribution after n steps is αP⁽ⁿ⁾.",
-   "A stationary row vector π satisfies πP=π, πᵢ≥0 and Σπᵢ=1."
+   "A stationary row vector π satisfies πP=π, πᵢ≥0 and Σπᵢ=1.",
+   "Two states with p₁₂=a, p₂₁=b and a+b>0: p₁₁⁽ⁿ⁾=b/(a+b)+(a/(a+b))(1−a−b)ⁿ.",
+   "Distinct eigenvalues zₖ of a finite P: each pᵢⱼ⁽ⁿ⁾ is a combination of the powers zₖⁿ; fix the constants from small n."
   ],
   "cards": [
    [
@@ -151,7 +154,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. The 3/5/2 draw is a platform practice mix, not an official NTA difficulty split."
  },
- "provenance": "This is an original teaching lesson aligned to catalog topic stochastic-t1 (Unit 9): Markov chains, n-step probabilities and Chapman–Kolmogorov. No June 2026 stochastic-process PYQ variant was located in the checked repository bank, so none of the questions is represented as an official PYQ. Exact rational arithmetic was independently checked in verify_stochastic_t1.py: each transition row is nonnegative and sums to one; P²=[[3/8,5/8],[5/16,11/16]]; P³=[[11/32,21/32],[21/64,43/64]]; P·P²=P²·P=P³; π=(1/3,2/3) satisfies πP=π; and an absorbing-state example has a valid stochastic matrix. The script uses fractions.Fraction, avoiding floating-point rounding. Scope stops before detailed state classification, first-passage analysis and convergence theorems.",
+ "provenance": "This is an original teaching lesson aligned to catalog topic stochastic-t1 (Unit 9): Markov chains, n-step probabilities and Chapman–Kolmogorov. No June 2026 stochastic-process PYQ variant was located in the checked repository bank, so none of the questions is represented as an official PYQ. Exact rational arithmetic was independently checked in verify_stochastic_t1.py: each transition row is nonnegative and sums to one; P²=[[3/8,5/8],[5/16,11/16]]; P³=[[11/32,21/32],[21/64,43/64]]; P·P²=P²·P=P³; π=(1/3,2/3) satisfies πP=π; and an absorbing-state example has a valid stochastic matrix. The script uses fractions.Fraction, avoiding floating-point rounding. Scope stops before detailed state classification, first-passage analysis and convergence theorems. Version 1.1 adds the two-state closed form and the eigenvalue and symmetry methods for n-step probabilities in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 4 to 6. Numerical examples are checked by verify_markov_chains_2.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -601,6 +604,90 @@
      "a": "πP=π, with nonnegative entries summing to one."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 8,
+   "title": "A closed form for n steps: two states",
+   "objective": "Derive the n-step probabilities of a two-state chain without repeated multiplication.",
+   "problem": "A chain on states 1 and 2 has P=[[0.7,0.3],[0.2,0.8]]. Find p₁₁⁽ⁿ⁾ for every n, then p₁₁⁽⁴⁾.",
+   "steps": [
+    {
+     "say": "Write one step of recursion by conditioning on the state at time n−1.",
+     "math": "p₁₁⁽ⁿ⁾=0.7p₁₁⁽ⁿ⁻¹⁾+0.2(1−p₁₁⁽ⁿ⁻¹⁾)",
+     "why": "From state 1 the chain stays with probability 0.7; from state 2 it moves to 1 with probability 0.2."
+    },
+    {
+     "say": "Collect terms.",
+     "math": "p₁₁⁽ⁿ⁾=0.2+0.5p₁₁⁽ⁿ⁻¹⁾",
+     "why": "This is a first-order linear recurrence. The ratio 0.5 is the second eigenvalue of P; the first is 1."
+    },
+    {
+     "say": "Use the general solution with the two eigenvalues.",
+     "math": "p₁₁⁽ⁿ⁾=A+B(0.5)ⁿ; A+B=1; A+0.5B=0.7",
+     "why": "The values at n=0 and n=1 fix the constants."
+    },
+    {
+     "say": "Solve for the constants.",
+     "math": "p₁₁⁽ⁿ⁾=0.4+0.6(0.5)ⁿ; p₂₁⁽ⁿ⁾=0.4−0.4(0.5)ⁿ",
+     "why": "In general, with p₁₂=a and p₂₁=b, p₁₁⁽ⁿ⁾=b/(a+b)+(a/(a+b))(1−a−b)ⁿ, for a+b>0."
+    },
+    {
+     "say": "Evaluate at n=4.",
+     "math": "p₁₁⁽⁴⁾=0.4+0.6/16=7/16",
+     "why": "When |1−a−b|<1 the second term dies out geometrically and the limit is b/(a+b)."
+    }
+   ],
+   "ask": {
+    "q": "What happens to p₁₁⁽ⁿ⁾ when a=b=1?",
+    "nudge": "The second eigenvalue is then 1−a−b=−1."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s16",
+   "mins": 9,
+   "title": "Eigenvalue method: complex roots and symmetry",
+   "objective": "Find p₁₁⁽ⁿ⁾ from the eigenvalues, including a complex pair, and use symmetry to shorten the work.",
+   "problem": "A chain on three states has P=[[0,1,0],[0,0,1],[1/2,1/2,0]]. Find p₁₁⁽ⁿ⁾.",
+   "steps": [
+    {
+     "say": "Find the eigenvalues from det(zI−P)=0.",
+     "math": "z³−z/2−1/2=(z−1)(z²+z+1/2)=0; z=1, −1/2±i/2",
+     "why": "Every transition matrix has eigenvalue 1. With distinct eigenvalues, each entry of Pⁿ is a combination of their nth powers. A root repeated k times brings a polynomial in n of degree up to k−1."
+    },
+    {
+     "say": "Put the complex pair in polar form.",
+     "math": "Modulus 1/√2; argument ±3π/4",
+     "why": "A conjugate pair combines into real cosine and sine terms."
+    },
+    {
+     "say": "Write the real general solution.",
+     "math": "p₁₁⁽ⁿ⁾=A+(1/√2)ⁿ[B cos(3πn/4)+C sin(3πn/4)]",
+     "why": "There are three unknown constants for three states."
+    },
+    {
+     "say": "Use the first three powers.",
+     "math": "p₁₁⁽⁰⁾=1, p₁₁⁽¹⁾=0, p₁₁⁽²⁾=0",
+     "why": "State 1 cannot be revisited in one or two steps."
+    },
+    {
+     "say": "Solve.",
+     "math": "p₁₁⁽ⁿ⁾=1/5+(1/√2)ⁿ[(4/5)cos(3πn/4)+(2/5)sin(3πn/4)]",
+     "why": "It oscillates with a shrinking amplitude and tends to 1/5. Check: the formula gives p₁₁⁽³⁾=1/2, the one three-step route 1→2→3→1."
+    },
+    {
+     "say": "Use symmetry when many states look alike: a walk that jumps to one of the other four of five states, each with probability 1/4.",
+     "math": "xₙ=(1−xₙ₋₁)/4, so xₙ=1/5+(4/5)(−1/4)ⁿ",
+     "why": "Here xₙ is the return probability in n steps. Symmetry replaces a five-state matrix power by one recurrence."
+    }
+   ],
+   "ask": {
+    "q": "Why does the term with complex eigenvalues vanish as n grows?",
+    "nudge": "Compare their modulus with 1."
+   },
+   "ext": true
   },
   {
    "kind": "summary",
