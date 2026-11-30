@@ -98,7 +98,7 @@ change anything; a startup task does not need to change:
 
 ```json
 { "folder": "C:/Muhavin/NET JRF", "agent": "codex", "model": null, "sandbox": "workspace-write",
-  "reasoningEffort": "high", "merge": null, "doneFolder": "Done", "interval": 300, "settle": 30,
+  "reasoningEffort": "high", "merge": false, "allowClaudeSourceWrite": false, "doneFolder": "Done", "interval": 300, "settle": 30,
   "maxPublishesPerDay": 6, "maxAgentRunsPerDay": 30, "maxBatchesInARow": 8 }
 ```
 
@@ -108,15 +108,20 @@ ignored.
 - `agent`: `codex` (GPT, the default), `claude`, or `none` (report only).
 - `model`: a model name the engine accepts, or `null` for the engine's own default. `codex debug models` lists what
   your OpenAI account can use (for example `gpt-5.6-terra` or `gpt-6-luna`).
-- `sandbox` (Codex only): `workspace-write` (the default) lets a run write only inside the repository and the source
-  folder, with network on. `danger-full-access` runs Codex with no sandbox, with the owner's full user permissions.
-  Only the owner sets that.
-- `merge`: `null` uses the engine's default (off for Codex, on for Claude); `true` or `false` sets it.
+- `sandbox` (Codex only): `workspace-write` (the default) lets a run write only inside its worktree and the shared intake
+  state, with network on. The source folder is not added as a writable directory; Codex can read it without `--add-dir`.
+  `danger-full-access` removes the sandbox and grants the owner's full user permissions. Only the owner sets that.
+- `merge`: off by default for every engine. Set `true` or pass `--merge` only when the owner explicitly wants automatic
+  merging after exact-commit CI succeeds; `false` or `--no-merge` keeps PRs open.
+- `allowClaudeSourceWrite`: false by default. Claude Code currently needs the source folder as `--add-dir` while `Write`
+  and `Edit` are enabled, so that folder is writable. The watcher refuses unattended Claude runs unless this is explicitly
+  set to `true` (or `--allow-claude-source-write` is passed). This is an unsafe owner opt-in, **not** a read-only guarantee;
+  use Codex with `workspace-write` until a genuinely read-only Claude staging/sandbox is implemented and tested.
 - `doneFolder`: once a document's branch is on GitHub (PR left open or merged, or PR or CI failed), the watcher moves its PDF into this
   subfolder of `folder` (default `Done`), so the folder shows only what is left and finished files are not hashed
   again. A name clash gets a ` (2)` suffix. `null` leaves files where they are. A run that stops before pushing
   leaves its file in place.
-- A command-line flag (`--agent`, `--model`, `--merge`, `--folder` …) overrides the file for that start only.
+- A command-line flag (`--agent`, `--model`, `--merge`, `--no-merge`, `--allow-claude-source-write`, `--no-allow-claude-source-write`, `--folder` …) overrides the file for that start only.
 
 **Changing the OpenAI account or key** is Codex's job, not the watcher's, and is done in your own terminal (`codex.cmd`
 if PowerShell blocks `codex.ps1`). Never paste a key into a chat or a file in the repository.
