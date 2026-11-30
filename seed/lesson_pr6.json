@@ -6,9 +6,9 @@
   "breadcrumb": "Probability → Standard continuous distributions",
   "engine": "B",
   "engineName": "Probability — continuous laws and parameterisations",
-  "version": "1.1",
+  "version": "1.2",
   "status": "approved",
-  "estMin": 116,
+  "estMin": 124,
   "objectives": [
     "Identify support and parameterisation of the main continuous distribution families.",
     "Compute probabilities from PDFs, CDFs and survival functions.",
@@ -42,7 +42,8 @@
     "For continuous X, P(X=x)=0 even if f(x)>0.",
     "F degrees of freedom are ordered: numerator first, denominator second.",
     "For a lognormal X, μ and σ² describe ln X, not X.",
-    "Pareto Type I has support x≥xₘ, not x>0."
+    "Pareto Type I has support x≥xₘ, not x>0.",
+    "For a discrete X, F(b) − F(a) leaves out the point a."
   ],
   "revision": {
     "sheet": [
@@ -55,7 +56,9 @@
       "t_ν=Z/√(U/ν).",
       "F=(U₁/ν₁)/(U₂/ν₂).",
       "Lognormal: ln X~N(μ,σ²); F(x)=Φ((ln x−μ)/σ), x>0; median e^μ.",
-      "Pareto Type I: P(X>x)=(xₘ/x)^α for x≥xₘ."
+      "Pareto Type I: P(X>x)=(xₘ/x)^α for x≥xₘ.",
+      "Any CDF F(x) = P(X ≤ x) tends to 0 and 1, is non-decreasing and right-continuous, and P(a < X ≤ b) = F(b) − F(a).",
+      "Discrete X: F is a step function with jump P(X = x) at x; on the integers P(a ≤ X ≤ b) = F(b) − F(a − 1)."
     ],
     "cards": [
       [
@@ -148,7 +151,7 @@
     "retestDays": 7,
     "note": "Proposed platform settings, not an NTA rule."
   },
-  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py.",
+  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -370,6 +373,50 @@
       "ask": {
         "q": "What is the quickest first discriminator between Beta and Gamma?",
         "nudge": "Compare their supports."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "ext": true,
+      "title": "The distribution function of any random variable",
+      "objective": "State the properties every CDF has and handle interval endpoints in the continuous and discrete cases.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Definition",
+          "body": "F(x) = P(X ≤ x) is defined for every real x and for every random variable, discrete, continuous or neither."
+        },
+        {
+          "t": "formula",
+          "h": "Properties every CDF has",
+          "body": "F(x) → 0 as x → −∞ and F(x) → 1 as x → ∞\nx₁ < x₂ ⟹ F(x₁) ≤ F(x₂)\nF(x + h) → F(x) as h ↓ 0   (right-continuity)\nP(a < X ≤ b) = F(b) − F(a) for a < b"
+        },
+        {
+          "t": "step",
+          "h": "Continuous case",
+          "body": "With a density f, F(x) = ∫ f(u) du from −∞ to x, and f = F′ where F is differentiable. Every single point has probability 0, so <, and ≤ give the same interval probability. For f(x) = 3/x⁴ on x > 1, F(x) = 1 − x⁻³ for x > 1 and 0 otherwise, so P(1.5 < X ≤ 2) = F(2) − F(1.5) = 37/216."
+        },
+        {
+          "t": "step",
+          "h": "Discrete case",
+          "body": "F is a step function. It jumps at each possible value x by f(x) = P(X = x), where f is the probability function, and takes the upper value at the jump."
+        },
+        {
+          "t": "step",
+          "h": "Endpoints matter when X is discrete",
+          "body": "Let X take 0, 1, 2 with probabilities 0.2, 0.5, 0.3. Then P(0 < X ≤ 2) = 0.8, P(0 ≤ X ≤ 2) = 1, P(0 < X < 2) = 0.5 and P(0 ≤ X < 2) = 0.7. Only the first is F(2) − F(0) directly."
+        },
+        {
+          "t": "def",
+          "h": "Checking a proposed CDF",
+          "body": "Test the two limits, then that it never decreases, then right-continuity at every jump or join. A function that fails any one of these is not a distribution function."
+        }
+      ],
+      "ask": {
+        "q": "For a discrete X on the integers, how do you write P(a ≤ X ≤ b) using F, with a and b integers?",
+        "nudge": "The point a must be kept, so subtract F at the integer just below it."
       }
     },
     {

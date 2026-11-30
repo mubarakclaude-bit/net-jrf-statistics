@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Random walks → Gambler’s ruin",
  "engine": "B",
  "engineName": "Model movement as a random walk, then use boundary conditions and first-step equations to find ruin probabilities and expected duration.",
- "version": "4.2",
+ "version": "4.3",
  "status": "approved",
- "estMin": 104,
+ "estMin": 114,
  "objectives": [
   "Define a simple random walk and identify its drift from step probabilities.",
   "Calculate the position distribution after n steps using the number of upward steps.",
@@ -42,7 +42,8 @@
   "The expected absorption time for a fair walk is i(N−i), in step units.",
   "Do not confuse eventual ruin probability with expected time to ruin or absorption.",
   "With no upper barrier, a fair game ends in ruin with probability 1 but has an infinite mean duration.",
-  "Recurrence of a symmetric walk does not extend to every dimension: in three dimensions it is transient."
+  "Recurrence of a symmetric walk does not extend to every dimension: in three dimensions it is transient.",
+  "Choose the root of the first-passage quadratic with H(0)=0, not the one that grows without bound as s→0."
  ],
  "howto": "Draw the integer states and absorbing barriers. Define the event being asked, write the first-step recurrence at an interior state, apply both boundary values, and check the answer at the endpoints and at p=q=1/2.",
  "refs": [
@@ -77,7 +78,7 @@
    "why": "A standard reference for random walks, recurrence and hitting probabilities."
   }
  ],
- "provenance": "Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure. Version 4.2 adds ruin with no upper barrier and the recurrence results in one, two and three dimensions in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 12, 16 and 21 to 23. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure. Version 4.2 adds ruin with no upper barrier and the recurrence results in one, two and three dimensions in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 12, 16 and 21 to 23. Numerical examples are checked by verify_markov_chains_2.py. Version 4.3 (30 November 2026) adds the PGF of the first reaching time derived by first-step analysis in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
  "revision": {
   "sheet": [
    "A simple random walk moves +1 with probability p and −1 with probability q=1−p.",
@@ -93,7 +94,9 @@
    "No upper barrier: ruin probability 1 for p≤q and (q/p)^i for p>q.",
    "No upper barrier and p<q: mean time to ruin i/(q−p).",
    "Walk on the integers: recurrent exactly when p=q=1/2.",
-   "Simple symmetric lattice walk: recurrent in 1 and 2 dimensions, transient in 3."
+   "Simple symmetric lattice walk: recurrent in 1 and 2 dimensions, transient in 3.",
+   "First reaching time of 1 from 0, symmetric walk: H=s/2+(s/2)H², so H(s)=[1−√(1−s²)]/s (the root with H(0)=0).",
+   "That time is finite with probability 1 but has infinite mean; the time from 0 to 2 has PGF H(s)²."
   ],
   "cards": [
    [
@@ -710,6 +713,57 @@
     "nudge": "Compare the exponent with 1."
    },
    "ext": true
+  },
+  {
+   "kind": "worked",
+   "id": "s17",
+   "mins": 10,
+   "ext": true,
+   "title": "Worked example: the PGF of the first time one step up is reached",
+   "objective": "Derive the PGF of a first reaching time by first-step analysis and choose the correct root.",
+   "problem": "A symmetric simple random walk starts at 0. Let T be the number of steps until it first reaches 1, and H(s) = E(s^T), summing over finite values of T, for 0 < s < 1. Find H, the first probabilities of T, and E(T).",
+   "steps": [
+    {
+     "say": "Split on the first step.",
+     "math": "up: T = 1\ndown: T = 1 + T′ + T″",
+     "why": "From −1 the walk must first return to 0 (taking T′ steps) and then go from 0 to 1 (T″ steps). By the Markov property and the fact that every level looks the same, T′ and T″ are independent copies of T."
+    },
+    {
+     "say": "Turn this into an equation.",
+     "math": "H(s) = s/2 + (s/2)H(s)²",
+     "why": "One half for each first step; independence turns the PGF of T′ + T″ into H(s)²."
+    },
+    {
+     "say": "Solve the quadratic.",
+     "math": "sH² − 2H + s = 0\nH = [1 ± √(1 − s²)]/s",
+     "why": "Algebra gives two candidates, but only one is a PGF."
+    },
+    {
+     "say": "Choose the root with H(0) = 0.",
+     "math": "H(s) = [1 − √(1 − s²)]/s",
+     "why": "T is at least 1, so H(s) → 0 as s → 0. The plus root grows without bound there; the minus root tends to 0."
+    },
+    {
+     "say": "Read off probabilities.",
+     "math": "H(s) = s/2 + s³/8 + s⁵/16 + 5s⁷/128 + ⋯\nP(T = 1) = 1/2, P(T = 3) = 1/8, P(T = 5) = 1/16",
+     "why": "Only odd powers appear, because the walk can be at 1 only after an odd number of steps."
+    },
+    {
+     "say": "Examine s → 1.",
+     "math": "H(1) = 1\nH′(s) → ∞ as s ↑ 1, so E(T) = ∞",
+     "why": "Level 1 is reached with certainty, but the mean waiting time is infinite."
+    },
+    {
+     "say": "Extend to two levels and to a biased walk.",
+     "math": "0 to 2: PGF H(s)²\nbiased: H(s) = [1 − √(1 − 4pqs²)]/(2qs), H(1) = min(1, p/q)",
+     "why": "The two climbs are independent copies, so P(reach 2 at step 2) = 1/4 and at step 4 = 1/8. In the biased case the first-step equation is H = ps + qsH², and for p = 0.3 level 1 is reached with probability only 3/7."
+    }
+   ],
+   "after": "The method is: split on the first step, restart the clock at each new level, solve for H and keep the root with H(0) = 0.",
+   "ask": {
+    "q": "Why is P(T = 2) zero?",
+    "nudge": "Think about where the walk can be after an even number of steps."
+   }
   },
   {
    "kind": "summary",
