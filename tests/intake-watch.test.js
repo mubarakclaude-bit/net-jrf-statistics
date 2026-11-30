@@ -34,10 +34,12 @@ expect("daily limit reached: wait for tomorrow", /daily limit of 6/.test(W.decid
 const noShim = { APPDATA: path.join(tmp, "no-appdata") };
 const c = W.engineCommand("claude", "BRIEF", undefined, undefined, noShim);
 expect("claude runs headless (-p) with the brief on stdin, not in its arguments", c.cmd === "claude" && c.args[0] === "-p" && c.stdin === "BRIEF" && !c.args.includes("BRIEF"));
-const x = W.engineCommand("codex", "BRIEF", undefined, "C:/src", noShim);
+const x = W.engineCommand("codex", "BRIEF", undefined, "C:/src", noShim, null, null, null, ["C:/intake"]);
 expect("codex runs exec reading the brief from stdin ('-')", x.cmd === "codex" && x.args[0] === "exec" && x.args[x.args.length - 1] === "-" && x.stdin === "BRIEF");
-expect("codex runs sandboxed to the workspace, with network, and can read the source folder",
-  x.args.join(" ").includes("-s workspace-write") && x.args.includes("sandbox_workspace_write.network_access=true") && x.args.join(" ").includes("--add-dir C:/src"));
+expect("codex keeps the source folder read-only while allowing writes to shared intake state",
+  x.args.join(" ").includes("-s workspace-write") && x.args.includes("sandbox_workspace_write.network_access=true") &&
+  x.args.includes("--add-dir") && x.args[x.args.indexOf("--add-dir") + 1] === "C:/intake" &&
+  !x.args.some((v, i) => v === "--add-dir" && x.args[i + 1] === "C:/src"));
 expect("codex runs with approvals off and never with the rejected --approve-for-me / --full-auto flags",
   x.args.includes('approval_policy="never"') && !x.args.includes("--approve-for-me") && !x.args.includes("--full-auto") && !x.args.includes("--sandbox"));
 const xf = W.engineCommand("codex", "BRIEF", undefined, "C:/src", noShim, null, "danger-full-access");
@@ -52,18 +54,22 @@ const viaJs = W.engineCommand("codex", "BRIEF", undefined, "C:/src", { INTAKE_CO
 expect("when the package launcher is found, it runs with this Node (no .cmd shim, no shell)", viaJs.cmd === process.execPath && viaJs.args[0] === fakeJs && viaJs.args[1] === "exec");
 expect("a custom command runs through the shell", W.engineCommand("none", "B", "my-agent --go").shell === true);
 expect("no engine means nothing is started", W.engineCommand("none", "B") === null);
-expect("merging is off by default for codex and on for claude", !W.mergeOn({ agent: "codex" }) && W.mergeOn({ agent: "claude" }));
-expect("--merge and --no-merge override the default", W.mergeOn(W.parse(["--agent", "codex", "--merge"])) && !W.mergeOn(W.parse(["--agent", "claude", "--no-merge"])));
+expect("merging is off by default for both engines", !W.mergeOn({ agent: "codex" }) && !W.mergeOn({ agent: "claude" }));
+expect("--merge is the only opt-in for either engine", W.mergeOn(W.parse(["--agent", "codex", "--merge"])) && W.mergeOn(W.parse(["--agent", "claude", "--merge"])) && !W.mergeOn(W.parse(["--agent", "claude", "--no-merge"])));
+expect("Claude is blocked by default while its source folder would be writable", !W.claudeSourceWriteAllowed({ agent: "claude", folder: "C:/src" }));
+expect("Claude source-folder write access requires explicit owner opt-in", W.claudeSourceWriteAllowed({ agent: "claude", folder: "C:/src", allowClaudeSourceWrite: true }));
+expect("Codex and custom commands are not blocked by the Claude guard", W.claudeSourceWriteAllowed({ agent: "codex", folder: "C:/src" }) && W.claudeSourceWriteAllowed({ agent: "claude", command: "owner-command", folder: "C:/src" }));
 const p = W.parse(["--folder", "F", "--agent", "claude", "--once", "--max-runs-per-day", "3"], {});
 expect("options are parsed", p.folder === "F" && p.agent === "claude" && p.once && p.max === 3 && p.settle === 30);
 expect("GPT (codex) is the default engine", W.parse([], {}).agent === "codex");
-const fileSet = { folder: "C:/src", agent: "codex", model: "gpt-5.6-terra", maxRunsPerDay: 2 };
+const fileSet = { folder: "C:/src", agent: "codex", model: "gpt-5.6-terra", maxRunsPerDay: 2, allowClaudeSourceWrite: true };
 const ps = W.parse([], fileSet);
-expect("the settings file supplies folder, engine, model and limit", ps.folder === "C:/src" && ps.model === "gpt-5.6-terra" && ps.max === 2);
+expect("the settings file supplies folder, engine, model, limit and explicit Claude source-write opt-in", ps.folder === "C:/src" && ps.model === "gpt-5.6-terra" && ps.max === 2 && ps.allowClaudeSourceWrite === true);
+expect("CLI can disable a file-level Claude source-write opt-in", W.parse(["--no-allow-claude-source-write"], fileSet).allowClaudeSourceWrite === false);
 expect("a flag overrides the settings file", W.parse(["--model", "gpt-6-luna", "--agent", "claude"], fileSet).model === "gpt-6-luna" && W.parse(["--agent", "claude"], fileSet).agent === "claude");
 fs.mkdirSync(process.env.INTAKE_DIR, { recursive: true });
-fs.writeFileSync(path.join(process.env.INTAKE_DIR, "watch.json"), JSON.stringify({ model: "gpt-5.6-luna", merge: false }));
-expect("watch.json is read from .cache/intake", W.loadSettings().model === "gpt-5.6-luna" && W.loadSettings().merge === false);
+fs.writeFileSync(path.join(process.env.INTAKE_DIR, "watch.json"), JSON.stringify({ model: "gpt-5.6-luna", merge: false, allowClaudeSourceWrite: true }));
+expect("watch.json is read from .cache/intake", W.loadSettings().model === "gpt-5.6-luna" && W.loadSettings().merge === false && W.loadSettings().allowClaudeSourceWrite === true);
 fs.writeFileSync(path.join(process.env.INTAKE_DIR, "watch.json"), '{ "folder": "C:\Muhavin" ');
 expect("a broken watch.json is reported, not silently ignored", /not valid JSON/.test(W.loadSettings().error || "") && /not valid JSON/.test(W.parse([]).error || ""));
 fs.unlinkSync(path.join(process.env.INTAKE_DIR, "watch.json"));
