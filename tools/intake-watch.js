@@ -3,6 +3,7 @@
  *
  *   node tools/intake-watch.js [--folder "<dir>"] [--agent codex|claude|none] [--model <name>] [--command "<cmd>"]
  *                              [--interval 300] [--settle 30] [--max-runs-per-day 6] [--once] [--merge | --no-merge]
+ *                              [--allow-claude-source-write]
  *
  * The whole flow, node by node, with who does each step (code or the model): docs/INTAKE_ARCHITECTURE.md. In short,
  * after every step code reads the worksheet and decides who acts next (tools/intake-flow.js); the model is started only
@@ -22,7 +23,7 @@
  *
  * Settings: .cache/intake/watch.json (local, never committed) holds the defaults, so the engine, the model or the folder
  * can be changed by editing one file, with no change to how the watcher is started:
- *   { "folder": "C:/Muhavin/NET JRF", "agent": "codex", "model": null, "reasoningEffort": "high", "sandbox": "workspace-write", "merge": null,
+ *   { "folder": "C:/Muhavin/NET JRF", "agent": "codex", "model": null, "reasoningEffort": "high", "sandbox": "workspace-write", "merge": false, "allowClaudeSourceWrite": false,
  *     "interval": 300, "settle": 30, "maxRunsPerDay": 6 }
  * A command-line flag overrides the file for that start; --show-settings prints what is in force and exits.
  * "model": null lets the engine use its own default (Codex: the model in ~/.codex/config.toml, else its built-in one).
@@ -37,8 +38,8 @@
  *   --command "<cmd>" runs any other command through the shell, with the brief's path in INTAKE_PROMPT_FILE.
  * The engine must be installed and logged in by the owner; this script never handles a key.
  *
- * Merging: the watcher merges a run's green PR only when merging is on. It is on by default for claude and off by
- * default for codex, until a few Codex runs have been checked: --merge / --no-merge / "merge" in watch.json override.
+ * Merging is off by default for every engine. A green PR stays open for owner review unless the owner explicitly opts in
+ * with --merge or "merge": true in watch.json. --no-merge or "merge": false keeps it open.
  * With merging off each PR is left open and listed in .cache/intake/watch-notes.md.
  *
  * --once checks one time and exits (for Windows Task Scheduler or any other scheduler). Without it, it keeps watching.
@@ -236,13 +237,14 @@ function engineCommand(agent, briefText, custom, folder, env, model, sandbox, wo
   }
   // Codex CLI 0.171. --approve-for-me cannot be combined with --sandbox and in practice left runs read-only, so the
   // sandbox is named explicitly and approvals are off (an unattended run has nobody to ask). workspace-write: writes only
-  // inside the run's worktree, the source folder and the shared intake folder. The agent never needs GitHub: the watcher
-  // publishes (tools/intake-publish.js). danger-full-access: no sandbox at all, an owner-only choice in watch.json.
+  // inside the run's worktree and shared intake state. The source folder remains read-only; do not pass it to --add-dir.
+  // The agent never needs GitHub: the watcher publishes (tools/intake-publish.js). danger-full-access removes the sandbox.
   // "-" reads the brief from stdin.
   if (agent === "codex") {
     const l = launcher("codex", [path.join("@openai", "codex", "bin", "codex.js")], env);
     const sb = sandbox || "workspace-write";
-    const dirs = [folder].concat(extraDirs || []).filter(Boolean);
+    // --add-dir grants write access. Keep the source folder out; only the shared intake state is added.
+    const dirs = (extraDirs || []).filter(Boolean);
     const confine = sb === "workspace-write" ? ["-c", "sandbox_workspace_write.network_access=true"].concat(...dirs.map(d => ["--add-dir", d])) : [];
     // `codex exec` otherwise runs with reasoning effort "none", which ends a long intake task after a few commands.
     const think = ["-c", "model_reasoning_effort=\"" + (effort || "high") + "\""];
@@ -351,9 +353,16 @@ function start(opts, onExit, pick, action) {
   if (!pf.ok) {
     log("not starting: " + pf.why + ". See .cache/intake/watch-notes.md");
     noteOnce("## Codex cannot write on this computer yet\n\n" + pf.why + ". Choose one, then the watcher starts runs by itself:\n\n" +
-      "- A (recommended): set up Codex's Windows sandbox once, as administrator, in your own terminal. It creates local accounts and firewall rules; then runs can write only inside the repository and the source folder.\n" +
+      "- A (recommended): set up Codex's Windows sandbox once, as administrator, in your own terminal. It creates local accounts and firewall rules; runs can write inside the worktree and shared intake state, while the source folder remains read-only.\n" +
       "- B: set \"sandbox\": \"danger-full-access\" in .cache/intake/watch.json. Codex then runs with your full user permissions and no sandbox. Your decision only.\n" +
       "- C: set \"agent\": \"claude\" after installing Claude Code's CLI.");
+    onExit && onExit(null);
+    return null;
+  }
+  if (!opts.command && !claudeSourceWriteAllowed(opts)) {
+    const why = "Claude is paused: its current --add-dir setup makes the source PDF folder writable while Write/Edit are enabled. Use Codex with workspace-write, or explicitly set allowClaudeSourceWrite: true / --allow-claude-source-write only if you accept that risk; a read-only Claude sandbox is not implemented.";
+    log("not starting: " + why);
+    noteOnce("## Claude intake paused: source folder is writable\\n\\n" + why);
     onExit && onExit(null);
     return null;
   }
@@ -568,19 +577,24 @@ function makeChecker(opts, planner, startFn, schedule, flushFn, codeFn) {
   return check;
 }
 
-/* Merge only where the owner has seen enough: on for Claude, off for Codex until --merge. */
+/* Keep every generated PR open for owner review unless merging is explicitly enabled. */
 function mergeOn(opts) {
-  if (opts.merge === true || opts.merge === false) return opts.merge;
-  return opts.agent !== "codex";
+  return opts.merge === true;
+}
+
+/* Claude currently needs the source folder as --add-dir, which grants Write/Edit access. Fail closed unless the owner
+   explicitly accepts that boundary; this is not a read-only sandbox. */
+function claudeSourceWriteAllowed(opts) {
+  return !opts || opts.command || opts.agent !== "claude" || !opts.folder || opts.allowClaudeSourceWrite === true;
 }
 
 /* ------------------------------------------------------------------ command line */
 const SETTINGS = () => path.join(DIR, "watch.json");
-const DEFAULTS = { agent: "codex", model: null, effort: "high", merge: null, done: "Done", interval: 300, settle: 30, max: 6, maxRuns: 30, maxBatches: 8, once: false };
+const DEFAULTS = { agent: "codex", model: null, effort: "high", merge: false, allowClaudeSourceWrite: false, done: "Done", interval: 300, settle: 30, max: 6, maxRuns: 30, maxBatches: 8, once: false };
 
 function normalise(f) {
   const o = {};
-  for (const k of ["folder", "agent", "model", "sandbox", "command", "merge", "interval", "settle"]) if (f && f[k] !== undefined) o[k] = f[k];
+  for (const k of ["folder", "agent", "model", "sandbox", "command", "merge", "interval", "settle", "allowClaudeSourceWrite"]) if (f && f[k] !== undefined) o[k] = f[k];
   if (f && f.doneFolder !== undefined) o.done = f.doneFolder;
   if (f && f.reasoningEffort !== undefined) o.effort = f.reasoningEffort;
   if (f && f.maxRunsPerDay !== undefined) o.max = f.maxRunsPerDay;            // the old name for the publication limit
@@ -625,6 +639,8 @@ function parse(argv, fileSettings) {
     else if (k === "--max-batches") o.maxBatches = +argv[++i];
     else if (k === "--merge") o.merge = true;
     else if (k === "--no-merge") o.merge = false;
+    else if (k === "--allow-claude-source-write") o.allowClaudeSourceWrite = true;
+    else if (k === "--no-allow-claude-source-write") o.allowClaudeSourceWrite = false;
   }
   return o;
 }
@@ -635,7 +651,7 @@ function main(argv) {
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
     console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
-      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
+      merging: mergeOn(opts) ? "on" : "off", allowClaudeSourceWrite: opts.allowClaudeSourceWrite === true, doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
     return 0;
   }
   if (!opts.folder || !fs.existsSync(opts.folder)) {
@@ -707,4 +723,4 @@ function supervise(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, claudeSourceWriteAllowed, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
