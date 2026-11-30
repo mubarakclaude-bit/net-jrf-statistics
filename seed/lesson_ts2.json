@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Reading the order off two plots",
  "engine": "B",
  "engineName": "Time series — which function cuts off tells you which order",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -71,7 +71,10 @@
    "A spike at the seasonal period (12 monthly, 4 quarterly) IS structure — model it seasonally.",
    "An ACF decaying almost linearly (0.90, 0.85, 0.82, …) means non-stationarity — test before fitting.",
    "MA(1) PACF in closed form: φₖₖ = −(−θ)ᵏ(1−θ²)/(1−θ^(2(k+1))) — alternating, decaying, never zero.",
-   "The cycle: identify → estimate → check the residual ACF → return if it fails."
+   "The cycle: identify → estimate → check the residual ACF → return if it fails.",
+   "Sample autocovariance: cₖ = (1/T) Σ(t>k)(yₜ − ȳ)(yₜ₋ₖ − ȳ). Divisor T, not T − k, keeps the sequence non-negative definite.",
+   "A symmetric sequence is an autocovariance function IFF it is non-negative definite; with a continuous density, iff f(ω) ≥ 0.",
+   "Box–Pierce Q = T Σrₖ²; Ljung–Box Q* = T(T+2) Σrₖ²/(T−k). χ² with m − p − q df on ARMA(p,q) residuals, m df on a raw series."
   ],
   "cards": [
    [
@@ -202,7 +205,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 6-8 and 27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -926,6 +929,84 @@
    "ask": {
     "q": "The Durbin–Levinson recursion needs only the ACF. Does that mean the PACF carries no information the ACF does not?",
     "nudge": "A function of the data and a readable function of the data are different things."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "ext": true,
+   "title": "Estimating the autocovariances, and what makes a sequence valid",
+   "objective": "Know which divisor the sample autocovariance uses, why, and which sequences can be autocovariances at all.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The estimator",
+     "body": "For observations y₁, …, y_T with mean ȳ,\n    cₖ = (1/T) Σ(t = k+1 to T) (yₜ − ȳ)(yₜ₋ₖ − ȳ),    rₖ = cₖ/c₀.\nThe sum has T − k terms but is divided by T. If the mean is known, use it in place of ȳ. The plot of rₖ against k is the correlogram."
+    },
+    {
+     "t": "def",
+     "h": "Non-negative definiteness",
+     "body": "A symmetric sequence γ₋ₖ = γₖ is non-negative definite if Σₜ Σₛ aₜ aₛ γ|t−s| ≥ 0 for every length n and all real a₁, …, aₙ. Every autocovariance function has this property, because the double sum is Var(Σ aₜyₜ) and a variance cannot be negative. The converse also holds: any such sequence is the autocovariance function of some stationary process."
+    },
+    {
+     "t": "step",
+     "h": "The spectral form of the same test",
+     "body": "When the density f(ω) = (1/2π) Σₖ γₖ e^(−iωk) exists as a continuous function, for instance when Σ|γₖ| is finite, the sequence is valid exactly when f(ω) ≥ 0 at every ω. Zero is allowed.\nTake γ₀ = 1, γ±₁ = ρ and all other terms 0. Then f(ω) = (1 + 2ρ cos ω)/(2π), which stays non-negative exactly when |ρ| ≤ 0.5. At ρ = 0.6 the bracket reaches −0.2 at ω = π, so no stationary process has that ACF. This is the MA(1) bound again, now ruling out every process and not only an MA(1)."
+    },
+    {
+     "t": "step",
+     "h": "Why the divisor is T",
+     "body": "With divisor T the estimated sequence (taking it as 0 from lag T on) is always non-negative definite, so it could be the autocovariance function of a real process, and the Yule–Walker equations built from it behave. With divisor T − k that guarantee is lost. Dividing by T shrinks the high-lag estimates towards zero, which adds some bias but usually helps the mean squared error where few pairs are available. For k small against T the two divisors hardly differ."
+    },
+    {
+     "t": "formula",
+     "h": "A six-point failure",
+     "body": "Take the series 1, 1, 1, −1, −1, −1, whose mean is 0. The lag products sum to 6, 3, 0, −3 at lags 0 to 3.\nDivisor T: 1, 0.5, 0, −0.5.\nDivisor T − k: 1, 0.6, 0, −1.\nWith the second set and a = (1, −1, 0, 1), the quadratic form is −0.2: a 'variance' below zero. With the first set the same weights give 1."
+    }
+   ],
+   "ask": {
+    "q": "Someone reports an estimated ACF with r₀ = 1, r₁ = 0.6 and every later value exactly 0. Could it be the true ACF of a stationary process?",
+    "nudge": "Check the sign of 1 + 2ρ₁ cos ω at ω = π."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 8,
+   "ext": true,
+   "title": "Portmanteau tests: Box–Pierce and Ljung–Box",
+   "objective": "Test many residual autocorrelations at once, with the correct degrees of freedom.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Why one joint test",
+     "body": "The ±2/√n bands judge one lag at a time, so some of many lags will stray outside by chance, and several moderate values that are all inside the bands can still add up to real structure. A portmanteau test pools the first m squared autocorrelations into one statistic. The sample autocorrelations are only approximately independent, so the reference distribution is a large-sample one."
+    },
+    {
+     "t": "formula",
+     "h": "The two statistics",
+     "body": "With rₖ the lag-k autocorrelation of the series or residuals being tested and T its length:\n    Box–Pierce:  Q = T Σ(k = 1..m) rₖ²\n    Ljung–Box:   Q* = T(T + 2) Σ(k = 1..m) rₖ²/(T − k).\nUnder white noise Var(rₖ) is close to (T − k)/(T(T + 2)), smaller than 1/T. Ljung–Box standardises each term by that variance, so it follows the chi-square more closely in moderate samples. Q* is larger than Q whenever some rₖ is non-zero."
+    },
+    {
+     "t": "def",
+     "h": "Degrees of freedom",
+     "body": "For a raw series tested for white noise: χ² with m degrees of freedom.\nFor residuals of a fitted ARMA(p, q): χ² with m − p − q degrees of freedom, so m must exceed p + q. Large values reject: the test is upper-tailed. The null is that the residuals are uncorrelated, so failing to reject does not prove the model correct."
+    },
+    {
+     "t": "step",
+     "h": "Worked: the two can disagree",
+     "body": "T = 100. An AR(1) is fitted, and the residual autocorrelations at lags 1 to 6 are 0.05, −0.18, 0.12, 0.20, −0.10, 0.08.\nQ = 10.57 and Q* = 11.16. The degrees of freedom are 6 − 1 = 5, with 5% point 11.070. Box–Pierce does not reject, while Ljung–Box does. Using 6 degrees of freedom (point 12.592) would wrongly let Ljung–Box pass too.\nNone of the six lies outside the ±0.20 band (lag 4 only touches it), so the bands alone would not have flagged anything."
+    },
+    {
+     "t": "step",
+     "h": "Choosing m",
+     "body": "m is large compared with p + q but small compared with T. A very large m spreads the test over many lags that carry only noise and loses power. A small m has more power against departures at short lags but misses structure further out, such as a seasonal lag. For seasonal data take m past the seasonal period. Report the m used, and be cautious if the conclusion changes with it."
+    }
+   ],
+   "ask": {
+    "q": "Residuals from an ARMA(2,1) are tested with m = 12. How many degrees of freedom does the chi-square have?",
+    "nudge": "Subtract the number of fitted ARMA coefficients from the number of lags."
    }
   },
   {

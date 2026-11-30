@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Frequency domain → Spectral density and its estimation",
  "engine": "B",
  "engineName": "Time series — the variance of a process, decomposed by frequency",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -69,7 +69,10 @@
    "Consistency requires m → ∞ and m/n → 0.",
    "Spectral (lag) windows: BARTLETT, TUKEY–HANNING, PARZEN. Equivalently tapers of the sample autocovariances.",
    "Window width is a bias–variance trade-off: wide smooths and smears peaks, narrow preserves peaks and stays noisy.",
-   "The CUMULATIVE PERIODOGRAM tests whether a series is white noise, the null being a flat spectrum."
+   "The CUMULATIVE PERIODOGRAM tests whether a series is white noise, the null being a flat spectrum.",
+   "Wiener–Khintchine: γₖ = ∫cos(ωk) dF(ω), F non-decreasing with total rise γ₀. Jumps in F are deterministic periodic components.",
+   "cos(ω₀t + U), U uniform: γₖ = ½cos(ω₀k); jumps of ¼ at ±ω₀ (one jump of ½ if folded onto [0, π], where densities double).",
+   "Filter theorem: f_Y = |a(ω)|² f_X. ARMA: f = (σ²/2π)|θ(e^(−iω))|²/|φ(e^(−iω))|²."
   ],
   "cards": [
    [
@@ -200,7 +203,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the fourth lesson of the time-series module. PYQ anchor: June 2026 Q7, answered CORRECTLY (marked D) — the periodogram is what estimates a spectral density. The lesson was built because the question's ten variants cover the whole of spectral analysis, from the Fourier-transform definition to smoothing windows and the cumulative periodogram test, and because the question itself tests knowing what four real tools are for rather than recognising a name. The central claim is verified rather than asserted: over 4,000 replications of white noise with σ² = 1, the periodogram at a fixed frequency had mean 0.1557, 0.1596, 0.1615, 0.1613 and 0.1624 for n = 64, 256, 1024, 4096 and 16384 against the true f(ω) = 1/(2π) = 0.159155, while its standard deviation stayed at 0.1558, 0.1562, 0.1567, 0.1603 and 0.1618 — a 256-fold increase in sample size with no reduction in variability, which is what inconsistency looks like. Smoothing over m ordinates reduced the standard deviation as 1/√m to close agreement: 0.1518, 0.0702, 0.0347 and 0.0177 at m = 1, 5, 21 and 81 against the predictions 0.1592, 0.0712, 0.0347 and 0.0177. All spectral densities were computed and their areas checked against γ₀ by Simpson integration, agreeing to four decimals in every case: 1.0000 for white noise, 2.7778 for an AR(1) at φ = ±0.8 against 1/(1 − 0.64), 1.3333 at φ = 0.5, and 1.4900 for an MA(1) at θ = ±0.7 against 1 + θ². The AR(1) ordinates f(0) = 3.9789 and f(π) = 0.0491 at φ = 0.8 were confirmed independently. SIGN CONVENTION: the bank's key for the MA(1) variant is 1.49 − 1.4cos ω, which is 1 + θ² − 2θcos ω and therefore the MINUS convention yₜ = εₜ − θεₜ₋₁; the plus convention would give 1.49 + 1.4cos ω, which is one of the offered distractors, so the key settles it — and lesson 7.5 reached the same conclusion independently from its invertibility variant. The lesson states the convention explicitly and notes that a question from elsewhere must be read for its own. Introduces the `spectral` visualisation, written for this lesson; one bug was caught and fixed during testing, in that `axes()` requires numeric tick positions rather than formatted strings, and the area readout was moved from a midpoint sum to Simpson integration because the former reported 0.9997 where the exact answer is 1. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the fourth lesson of the time-series module. PYQ anchor: June 2026 Q7, answered CORRECTLY (marked D) — the periodogram is what estimates a spectral density. The lesson was built because the question's ten variants cover the whole of spectral analysis, from the Fourier-transform definition to smoothing windows and the cumulative periodogram test, and because the question itself tests knowing what four real tools are for rather than recognising a name. The central claim is verified rather than asserted: over 4,000 replications of white noise with σ² = 1, the periodogram at a fixed frequency had mean 0.1557, 0.1596, 0.1615, 0.1613 and 0.1624 for n = 64, 256, 1024, 4096 and 16384 against the true f(ω) = 1/(2π) = 0.159155, while its standard deviation stayed at 0.1558, 0.1562, 0.1567, 0.1603 and 0.1618 — a 256-fold increase in sample size with no reduction in variability, which is what inconsistency looks like. Smoothing over m ordinates reduced the standard deviation as 1/√m to close agreement: 0.1518, 0.0702, 0.0347 and 0.0177 at m = 1, 5, 21 and 81 against the predictions 0.1592, 0.0712, 0.0347 and 0.0177. All spectral densities were computed and their areas checked against γ₀ by Simpson integration, agreeing to four decimals in every case: 1.0000 for white noise, 2.7778 for an AR(1) at φ = ±0.8 against 1/(1 − 0.64), 1.3333 at φ = 0.5, and 1.4900 for an MA(1) at θ = ±0.7 against 1 + θ². The AR(1) ordinates f(0) = 3.9789 and f(π) = 0.0491 at φ = 0.8 were confirmed independently. SIGN CONVENTION: the bank's key for the MA(1) variant is 1.49 − 1.4cos ω, which is 1 + θ² − 2θcos ω and therefore the MINUS convention yₜ = εₜ − θεₜ₋₁; the plus convention would give 1.49 + 1.4cos ω, which is one of the offered distractors, so the key settles it — and lesson 7.5 reached the same conclusion independently from its invertibility variant. The lesson states the convention explicitly and notes that a question from elsewhere must be read for its own. Introduces the `spectral` visualisation, written for this lesson; one bug was caught and fixed during testing, in that `axes()` requires numeric tick positions rather than formatted strings, and the area readout was moved from a midpoint sum to Simpson integration because the former reported 0.9997 where the exact answer is 1. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 9-10, 12 and 17-20) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -933,6 +936,79 @@
    "ask": {
     "q": "Bias from smoothing depends on the curvature of the true spectral density. What does that say about estimating a flat spectrum versus a sharply peaked one?",
     "nudge": "What is the second derivative of a constant function?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "ext": true,
+   "title": "The spectral distribution function",
+   "objective": "Describe the spectrum of any stationary process, including one that has no density.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The representation",
+     "body": "For every real stationary process there is a non-decreasing, bounded function F, the spectral distribution function, with\n    γₖ = ∫(−π to π) e^(iωk) dF(ω) = ∫(−π to π) cos(ωk) dF(ω).\nThis is the Wiener–Khintchine (Herglotz) representation. Putting k = 0 shows that the total rise of F is γ₀. So F/γ₀ behaves like a distribution function, and the rise of F over a band is the share of the variance carried by those frequencies."
+    },
+    {
+     "t": "step",
+     "h": "Density and jumps",
+     "body": "F can have a smooth part, whose derivative is a spectral density f, and a step part, whose jumps put a finite amount of variance on single frequencies. (Mathematically a third, singular continuous part is possible; it does not arise in the usual models.) The step part corresponds to the deterministic periodic component of the series. If Σ|γₖ| is finite, F has the continuous density given by the Fourier series of section 4. That condition is sufficient, not necessary, for a density to exist."
+    },
+    {
+     "t": "formula",
+     "h": "A process with only a jump spectrum",
+     "body": "Let Xₜ = cos(ω₀t + U), with 0 < ω₀ < π fixed and U uniform on (−π, π). The mean is 0, and the product-to-sum formula gives\n    γₖ = ½ cos(ω₀k),\nfree of t, so the process is stationary. γₖ never dies out, so Σ|γₖ| diverges. F is flat except for jumps of ¼ at −ω₀ and at +ω₀, total ½ = γ₀. Each path is a perfect sinusoid: once its phase is known from the data, the future is known exactly."
+    },
+    {
+     "t": "def",
+     "h": "Two conventions",
+     "body": "Some books fold the spectrum onto [0, π]:\n    γₖ = ∫(0 to π) cos(ωk) dF(ω),   f(ω) = (1/π)[γ₀ + 2 Σ(k≥1) γₖ cos(ωk)].\nThat density is TWICE the one used in this lesson. In the folded form the example has a single jump of ½ at ω₀, and white noise has f = σ²/π instead of σ²/(2π). Before comparing constants, check the range of integration and confirm that the density integrates to γ₀."
+    }
+   ],
+   "ask": {
+    "q": "Why can the process cos(ω₀t + U) have no spectral density in the ordinary sense?",
+    "nudge": "How much variance would a density place on one single point?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 9,
+   "ext": true,
+   "title": "The filter theorem and the spectrum of any ARMA process",
+   "objective": "Get the spectrum of a filtered or ARMA series by one multiplication, and read autocovariances back from it.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The filter theorem",
+     "body": "Let X be stationary with density f_X and let Yₜ = Σₛ aₛXₜ₋ₛ with Σ|aₛ| finite. Then Y is stationary and\n    f_Y(ω) = |a(ω)|² f_X(ω),   a(ω) = Σₛ aₛ e^(−iωs).\na(ω) is the transfer function and |a(ω)|² the squared gain. The proof writes Cov(Yₜ, Yₜ₊ₖ) = Σ Σ aᵣaₛ γₖ₊ᵣ₋ₛ, puts the integral form in for γ, and separates the two sums into a(ω) and its conjugate."
+    },
+    {
+     "t": "step",
+     "h": "What a three-point average does",
+     "body": "Yₜ = (Xₜ₋₁ + Xₜ + Xₜ₊₁)/3 has |a(ω)|² = (1 + 2cos ω)²/9. The gain is 1 at ω = 0 and 0 at ω = 2π/3, so a cycle of period 3 is removed completely. It rises again to 1/9 at ω = π, so the filter is not a clean low-pass.\nApplied to an AR(1) with φ = −0.5 and σ² = 1, whose variance sits mostly at high frequencies, the variance falls from 4/3 to 2/9, one sixth of the original."
+    },
+    {
+     "t": "formula",
+     "h": "Any ARMA(p, q)",
+     "body": "Write φ(B)yₜ = θ(B)εₜ, with φ(z) = 1 − φ₁z − … and, in the minus convention, θ(z) = 1 − θ₁z − …. Apply the theorem to both sides:\n    f(ω) = (σ²/2π) · |θ(e^(−iω))|² / |φ(e^(−iω))|².\nStationarity needs the zeros of φ outside the unit circle; invertibility needs the same for θ. φ and θ should share no factor, since a common factor cancels and leaves a smaller model with the same spectrum. The MA part sits in the numerator and the AR part in the denominator."
+    },
+    {
+     "t": "formula",
+     "h": "Back to autocovariances",
+     "body": "The autocovariance generating function is g(z) = Σₖ γₖzᵏ, and f(ω) = g(e^(−iω))/(2π). For a linear process yₜ = C(B)εₜ with C(z) = Σ(j≥0) cⱼzʲ,\n    g(z) = σ² C(z) C(1/z),   so γₖ = σ² Σⱼ cⱼcⱼ₊ₖ.\nFor an ARMA, C(z) = θ(z)/φ(z): expand in powers of z and read off the coefficient of zᵏ. Replacing a real root of θ by its reciprocal, with σ² rescaled, leaves g unchanged, which is why invertibility is needed to identify an MA."
+    },
+    {
+     "t": "step",
+     "h": "Worked: ARMA(1,1)",
+     "body": "yₜ = 0.5yₜ₋₁ + εₜ + 0.4εₜ₋₁ with σ² = 1 (so θ₁ = −0.4 in the minus convention).\nf(ω) = |1 + 0.4e^(−iω)|² / (2π|1 − 0.5e^(−iω)|²). The ratio of squared moduli is 7.84 at ω = 0 and 0.16 at ω = π: low frequencies dominate.\nThe weights are c₀ = 1 and cⱼ = 0.9 × 0.5ʲ⁻¹ for j ≥ 1, giving γ₀ = 2.08 and γ₁ = 1.44. Integrating f(ω)cos(ωk) over (−π, π) returns the same two numbers."
+    }
+   ],
+   "ask": {
+    "q": "A series is passed through the first difference 1 − B. What happens to its spectrum at ω = 0 and at ω = π?",
+    "nudge": "Evaluate |1 − e^(−iω)|² at the two ends."
    }
   },
   {

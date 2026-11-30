@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Classical methods → Decomposition and smoothing",
  "engine": "B",
  "engineName": "Time series — the classical half, and what filters do to data",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -72,7 +72,10 @@
    "The output is an equal-weight MA(k−1) with a TRIANGULAR ACF cutting off at lag k−1.",
    "A smoothed series therefore LOOKS cyclical when the raw one was not. Test by filtering simulated noise.",
    "Also check the RAW ACF: a real cycle of period p shows near lag p and filtering cannot create it.",
-   "A k-term filter's transfer function sin(kω/2)/(k sin(ω/2)) has zeros at ω = 2πj/k."
+   "A k-term filter's transfer function sin(kω/2)/(k sin(ω/2)) has zeros at ω = 2πj/k.",
+   "Turning points in a random series: E = 2(n−2)/3, Var = (16n−29)/90, ≈ N(2n/3, 8n/45). Two-sided normal test.",
+   "Local cubic trend weights: (1/35)[−3,12,17,12,−3], (1/21)[−2,3,6,7,6,3,−2]. Var(∇^q ε) = C(2q,q)σ² picks the degree.",
+   "Double smoothing: level 2S¹ − S², slope α(S¹ − S²)/(1 − α), forecast level + s × slope."
   ],
   "cards": [
    [
@@ -203,7 +206,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the eighth lesson of the time-series module. No PYQ anchor of its own, but this is the classical pre-Box-Jenkins half of the syllabus topic and NET sets it regularly as seasonal-index and smoothing-weight computations. Scope was set against the lessons already built: topic 7.5 owns differencing and ARIMA orders, 7.6 owns trend- versus difference-stationarity, 7.2 owns identification, and this lesson owns the classical decomposition — the four components, the additive/multiplicative choice, moving-average trend estimation with the centring problem, seasonal indices, and exponential smoothing. Every figure was verified. The exponential weights α(1−α)ʲ sum to 1 to eight decimal places at α = 0.1, 0.3 and 0.5; the half-life ln(0.5)/ln(1−α) is 6.579, 1.943 and 1.000 at those values, and the average age (1−α)/α is 9.000, 2.333 and 1.000. The 2×4 centred moving average has weights (1/8, 1/4, 1/4, 1/4, 1/8) summing to 1, and the 2×12 filter has end weights 1/24 = 0.041667 and inner weights 1/12 = 0.083333 across thirteen terms. The Slutsky–Yule result was computed directly: a simple k-term moving average applied to white noise reduces the variance to σ²/k but induces ρ₁ = (k−1)/k, giving 0.6667 at k = 3, 0.8000 at k = 5 and 0.9167 at k = 12, with the output being an equal-weight MA(k−1) whose ACF is triangular, ρⱼ = (k−j)/k. That effect is placed first in the lesson rather than as a footnote, because it is the one idea here that changes how a reader interprets any smoothed series — and the lesson gives two concrete tests for an apparent cycle, filtering simulated noise and inspecting the raw ACF. The ARIMA equivalences are stated with the correct parameterisation, θ = 1 − α for simple exponential smoothing and ARIMA(0,2,2) for Holt's method; the sign of that relation is a deliberate trap in the pool, since θ = α is the natural wrong answer. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the eighth lesson of the time-series module. No PYQ anchor of its own, but this is the classical pre-Box-Jenkins half of the syllabus topic and NET sets it regularly as seasonal-index and smoothing-weight computations. Scope was set against the lessons already built: topic 7.5 owns differencing and ARIMA orders, 7.6 owns trend- versus difference-stationarity, 7.2 owns identification, and this lesson owns the classical decomposition — the four components, the additive/multiplicative choice, moving-average trend estimation with the centring problem, seasonal indices, and exponential smoothing. Every figure was verified. The exponential weights α(1−α)ʲ sum to 1 to eight decimal places at α = 0.1, 0.3 and 0.5; the half-life ln(0.5)/ln(1−α) is 6.579, 1.943 and 1.000 at those values, and the average age (1−α)/α is 9.000, 2.333 and 1.000. The 2×4 centred moving average has weights (1/8, 1/4, 1/4, 1/4, 1/8) summing to 1, and the 2×12 filter has end weights 1/24 = 0.041667 and inner weights 1/12 = 0.083333 across thirteen terms. The Slutsky–Yule result was computed directly: a simple k-term moving average applied to white noise reduces the variance to σ²/k but induces ρ₁ = (k−1)/k, giving 0.6667 at k = 3, 0.8000 at k = 5 and 0.9167 at k = 12, with the output being an equal-weight MA(k−1) whose ACF is triangular, ρⱼ = (k−j)/k. That effect is placed first in the lesson rather than as a footnote, because it is the one idea here that changes how a reader interprets any smoothed series — and the lesson gives two concrete tests for an apparent cycle, filtering simulated noise and inspecting the raw ACF. The ARIMA equivalences are stated with the correct parameterisation, θ = 1 − α for simple exponential smoothing and ARIMA(0,2,2) for Holt's method; the sign of that relation is a deliberate trap in the pool, since θ = α is the natural wrong answer. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 4, 21-24 and 27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -943,6 +946,79 @@
    "ask": {
     "q": "The filter removes a season that sums to zero over k consecutive periods. What does that tell you about the order of operations in a classical decomposition?",
     "nudge": "Can you normalise the seasonal figures before you have detrended?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 7,
+   "ext": true,
+   "title": "Is there anything to model? The turning point test",
+   "objective": "Test a series for pure randomness by counting its peaks and troughs.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "What counts as a turning point",
+     "body": "An interior observation yₜ is a turning point if it is larger than both neighbours (a peak) or smaller than both (a trough). In a series of n values only the n − 2 interior ones can qualify. If the series is independent and identically distributed with a continuous distribution, the 3! = 6 orderings of three successive values are equally likely, and in 4 of them the middle value is the largest or smallest. So each interior point is a turning point with probability 2/3."
+    },
+    {
+     "t": "formula",
+     "h": "Mean, variance and the normal approximation",
+     "body": "With P the number of turning points,\n    E(P) = 2(n − 2)/3,    Var(P) = (16n − 29)/90   (n ≥ 4).\nNeighbouring indicators share observations, so they are dependent and the variance is not the binomial one. For large n, P is approximately normal. Use z = (P − E(P))/√Var(P), two-sided, and reject randomness at 5% if |z| > 1.96. A rougher textbook form takes P ≈ N(2n/3, 8n/45); 8n/45 is the leading term of the exact variance."
+    },
+    {
+     "t": "step",
+     "h": "Worked",
+     "body": "n = 102. E(P) = 66.667 and Var(P) = 17.811, so the standard deviation is 4.220. The 5% acceptance range is about 58.39 to 74.94. A count of 52 gives z = −3.48: reject."
+    },
+    {
+     "t": "step",
+     "h": "Reading the direction",
+     "body": "TOO FEW turning points means the series moves in runs, as with positive autocorrelation. TOO MANY means it zig-zags, as with negative autocorrelation. The test uses only the order of neighbouring values, so it needs no particular distribution. It has little power against a gentle trend buried in much noise, because that hardly changes which points are local peaks. A pass is therefore weak evidence of randomness; look also at the ACF or a portmanteau test."
+    }
+   ],
+   "ask": {
+    "q": "Why is the number of turning points not binomial with n − 2 trials and p = 2/3?",
+    "nudge": "Which observations do the indicators for times t and t + 1 both use?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 10,
+   "ext": true,
+   "title": "Better trend filters, and smoothing a series with a trend",
+   "objective": "Choose moving-average weights that do not bias a curved trend, and correct exponential smoothing for a linear one.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "A simple average bends a curved trend",
+     "body": "Let yₜ = Tₜ + εₜ with Tₜ = a + bt + ct². The mean of yₜ₋₁, yₜ, yₜ₊₁ has expectation Tₜ + 2c/3. A straight line passes through a symmetric simple average unchanged, but curvature does not: the estimate is biased by an amount that does not shrink as the series gets longer."
+    },
+    {
+     "t": "formula",
+     "h": "Local polynomial weights",
+     "body": "Instead, fit a polynomial of degree q by least squares to the 2m + 1 points centred at t, and take its value at the centre as the trend. That value is a fixed symmetric linear combination of the observations, so it is a moving average:\n    quadratic or cubic, 5 points:  (1/35)[−3, 12, 17, 12, −3]\n    quadratic or cubic, 7 points:  (1/21)[−2, 3, 6, 7, 6, 3, −2]\nThe weights sum to 1, some are negative, and they reproduce any cubic exactly. A symmetric filter that is exact for quadratics is exact for cubics, which is why the two degrees share weights."
+    },
+    {
+     "t": "formula",
+     "h": "Choosing the degree: the variate difference method",
+     "body": "If yₜ is a polynomial of degree q plus white noise of variance σ², then ∇^q leaves a constant plus ∇^q εₜ. The squared binomial coefficients sum to C(2q, q), so\n    Var(∇^q εₜ) = C(2q, q) σ²   (factors 2, 6, 20, 70 for q = 1 to 4).\nFor r = 1, 2, …, compute the sample variance of ∇ʳyₜ and set Vᵣ = that variance / C(2r, r). While trend remains, Vᵣ is inflated; from r = q on it levels off near σ². Take the degree where Vᵣ first flattens. In a simulation with a quadratic trend and σ² = 4, V₁ was 14.4 and V₂ to V₅ were all about 3.7."
+    },
+    {
+     "t": "step",
+     "h": "Simple smoothing lags a linear trend",
+     "body": "Let S¹ₜ = αyₜ + (1 − α)S¹ₜ₋₁ and suppose yₜ = b₀ + b₁t + εₜ. After the start-up effect has faded,\n    E(S¹ₜ) = b₀ + b₁t − b₁(1 − α)/α.\nUsed as a forecast of yₜ₊₁, it is on average too low by b₁/α when b₁ > 0."
+    },
+    {
+     "t": "formula",
+     "h": "Double exponential smoothing",
+     "body": "Smooth the smoothed series: S²ₜ = αS¹ₜ + (1 − α)S²ₜ₋₁. S² lags S¹ by the same amount again, so the gap between them measures the slope:\n    level  ℓₜ = 2S¹ₜ − S²ₜ\n    slope  bₜ = α(S¹ₜ − S²ₜ)/(1 − α)\n    s-step forecast  ŷₜ(s) = ℓₜ + s·bₜ.\nExample: α = 0.2, S¹ = 50, S² = 46 gives level 54, slope 1 and a 3-step forecast of 57. Starting values can be taken from a straight line β₀ + β₁t fitted to the early data, with time 0 at the start: S¹₀ = β₀ − (1 − α)β₁/α and S²₀ = β₀ − 2(1 − α)β₁/α. This is Brown's method with one constant; Holt's method gives level and slope separate constants."
+    }
+   ],
+   "ask": {
+    "q": "In double exponential smoothing, what is the estimated slope when S¹ and S² are equal, and what does the forecast then look like?",
+    "nudge": "Put S¹ = S² into the level and the slope."
    }
   },
   {
