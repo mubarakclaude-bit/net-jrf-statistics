@@ -6,16 +6,17 @@
  "breadcrumb": "Statistical Inference → Interval Estimation → Confidence intervals and pivots",
  "engine": "C",
  "engineName": "Interval estimation — a range, and how often the method gets it right",
- "version": "1.3",
+ "version": "1.4",
  "status": "approved",
- "estMin": 98,
+ "estMin": 110,
  "objectives": [
   "Define a pivotal quantity and decide whether a proposed quantity is one.",
   "Construct a confidence interval by the pivot method, rearranging the inequalities correctly.",
   "Write the two-sided interval and both one-sided bounds for a normal mean, with σ known and unknown.",
   "Build an interval for a normal variance using the chi-square pivot, and explain its asymmetry.",
   "Answer the width questions: the dependence on n, the sample size to halve it, and the effect of the confidence level.",
-  "State correctly what a confidence level means, and reject the standard misreadings."
+  "State correctly what a confidence level means, and reject the standard misreadings.",
+  "Choose and compute the interval for a difference of two means: paired, known variances, pooled, or unequal variances."
  ],
  "prereq": [
   {
@@ -47,7 +48,9 @@
   "The variance interval is asymmetric about s²; a symmetric one has been built wrongly.",
   "Width is proportional to 1/√n, so halving it needs four times the data.",
   "The confidence level is a property of the procedure, not a probability about the interval you have.",
-  "A confidence interval for μ says nothing about where 95% of the observations lie."
+  "A confidence interval for μ says nothing about where 95% of the observations lie.",
+  "Paired data are ONE sample of differences: use the standard deviation of the differences and n − 1 df, where n is the number of pairs.",
+  "The pooled variance goes with nx + ny − 2 df and assumes equal variances; without that assumption, keep sx²/nx + sy²/ny and use approximate (Welch) degrees of freedom."
  ],
  "revision": {
   "sheet": [
@@ -66,7 +69,11 @@
    "A one-sided bound at the same level is tighter than the corresponding end of the two-sided interval, because all of α is in one tail.",
    "Interpretation: the procedure covers the parameter in (1 − α) of repetitions. NOT a probability about this interval, not about where the data lie, and not about sample means.",
    "Exponential with mean θ: 2Σxᵢ/θ ~ chi-square with 2n df. Uniform on (0, θ): X₍ₙ₎/θ has cdf uⁿ.",
-   "Approximate pivots give approximate levels. The Wald interval for a proportion has coverage 0.78 at n = 30, p = 0.05 against a nominal 0.95."
+   "Approximate pivots give approximate levels. The Wald interval for a proportion has coverage 0.78 at n = 30, p = 0.05 against a nominal 0.95.",
+   "Difference of means, paired: D̄ ± t(α/2, n−1) s_D/√n, with n pairs.",
+   "Independent, variances known: (X̄ − Ȳ) ± z(α/2) √(σx²/nx + σy²/ny).",
+   "Independent, unknown but equal: (X̄ − Ȳ) ± t(α/2, nx+ny−2) sp √(1/nx + 1/ny), with sp² weighted by nx − 1 and ny − 1.",
+   "Independent, unknown and not assumed equal: (X̄ − Ȳ) ± t(α/2, ν) √(sx²/nx + sy²/ny); approximate, with Welch–Satterthwaite ν."
   ],
   "cards": [
    [
@@ -206,7 +213,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q10 asked for the (1 − α) upper confidence bound for μ with σ unknown; the official answer is (−∞, x̄ + t(n−1, α) s/√n) and the stored response sheet shows the minus-sign option was marked, so the sign error is treated here as the lesson's central trap and is the subject of its fill-in section. The ten practice variants on that question — the two-sided interval, the lower bound, the σ² pivot, the one-sided versus two-sided multiplier, the degrees of freedom, the sample size to halve the width, the definition of a pivot, the σ known bound, the meaning of 95%, and the effect of raising the level — are each taught in a named section and each appear in the pool. Every numerical value was computed rather than recalled: the t points 2.131, 1.753 and 2.947 at 15 df, the chi-square points 19.023 and 2.700 at 9 df, the resulting intervals (49.20, 55.60), (−∞, 55.03) and (1.892, 13.331), and the exact Wald coverage figures in the optional section (0.957, 0.946, 0.809, 0.782 at n = 30 and 0.878 at n = 100). Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q10 asked for the (1 − α) upper confidence bound for μ with σ unknown; the official answer is (−∞, x̄ + t(n−1, α) s/√n) and the stored response sheet shows the minus-sign option was marked, so the sign error is treated here as the lesson's central trap and is the subject of its fill-in section. The ten practice variants on that question — the two-sided interval, the lower bound, the σ² pivot, the one-sided versus two-sided multiplier, the degrees of freedom, the sample size to halve the width, the definition of a pivot, the σ known bound, the meaning of 95%, and the effect of raising the level — are each taught in a named section and each appear in the pool. Every numerical value was computed rather than recalled: the t points 2.131, 1.753 and 2.947 at 15 df, the chi-square points 19.023 and 2.700 at 9 df, the resulting intervals (49.20, 55.60), (−∞, 55.03) and (1.892, 13.331), and the exact Wald coverage figures in the optional section (0.957, 0.946, 0.809, 0.782 at n = 30 and 0.878 at n = 100). Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.4: the two-mean interval scene was added after the learning source Statistics Course Notes.pdf, p. 26, showed that the lesson lacked these intervals. The prose and examples are new. The last two rows of that page's table have the pooled and unequal-variance formulas interchanged, so the standard results are taught instead; the numbers are checked by verify_inference_t13_twomeans.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -851,6 +858,85 @@
    }
   },
   {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 12,
+   "title": "Two means — which interval does the design call for?",
+   "objective": "Choose the pivot for a difference of two means from how the data were collected and what is known about the variances.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Ask about the design first",
+     "body": "For a difference of two means the recipe does not change: find a pivot, trap it, rearrange. What changes is the standard error and the reference distribution. The first question is whether the two samples are linked. Measurements before and after on the same subject, or on matched pairs, are dependent. Two separately drawn groups are independent. Settle this before looking at any variance. Throughout, z and t mean the upper α/2 points."
+    },
+    {
+     "t": "formula",
+     "h": "Dependent (paired) samples",
+     "body": "Form the differences Dᵢ = Xᵢ − Yᵢ, taken as iid N(μ_D, σ_D²) with μ_D = μx − μy. The problem is now a one-sample problem:\n    (D̄ − μ_D)/(s_D/√n)  ~  t with n − 1 df\n    interval:  D̄ ± t(n−1) s_D/√n\nHere n is the number of PAIRS, and s_D is the standard deviation of the differences. Since Var(D) = σx² + σy² − 2σxy, positive correlation within pairs reduces the variance, and the separate sample variances cannot supply it."
+    },
+    {
+     "t": "formula",
+     "h": "Independent samples, variances known",
+     "body": "With independent normal samples, X̄ − Ȳ is normal with mean μx − μy and variance σx²/nx + σy²/ny. Variances add even though the means are subtracted.\n    interval:  (X̄ − Ȳ) ± z √(σx²/nx + σy²/ny)"
+    },
+    {
+     "t": "formula",
+     "h": "Independent samples, variances unknown but equal",
+     "body": "Pool the two sums of squares to estimate the common σ²:\n    sp² = ((nx − 1)sx² + (ny − 1)sy²)/(nx + ny − 2)\n    interval:  (X̄ − Ȳ) ± t(nx+ny−2) sp √(1/nx + 1/ny)"
+    },
+    {
+     "t": "step",
+     "h": "Why the pooled pivot is exact",
+     "body": "(nx + ny − 2)sp²/σ² is the sum of two independent chi-squares, on nx − 1 and ny − 1 df, so it is chi-square on nx + ny − 2 df. It is independent of X̄ − Ȳ. A standard normal divided by the square root of an independent chi-square over its df is exactly t. The common σ cancels, which is what makes the quantity a pivot."
+    },
+    {
+     "t": "formula",
+     "h": "Independent samples, variances unknown and not assumed equal",
+     "body": "Keep the two variance estimates separate:\n    interval:  (X̄ − Ȳ) ± t(ν) √(sx²/nx + sy²/ny)\nThe ratio is only APPROXIMATELY t. The Welch–Satterthwaite degrees of freedom are, with a = sx²/nx and b = sy²/ny,\n    ν = (a + b)² / ( a²/(nx − 1) + b²/(ny − 1) )\nν is usually not a whole number. With printed tables, rounding it down gives a slightly wider interval. A simpler cautious choice is min(nx, ny) − 1. This setting, with normal populations and unrelated unknown variances, is the Behrens–Fisher problem."
+    },
+    {
+     "t": "step",
+     "h": "The mismatches to watch for",
+     "body": "sp² goes with nx + ny − 2 degrees of freedom and with equal variances. Separate sx²/nx + sy²/ny goes with Welch's ν. A formula sheet or option that swaps these is wrong. When nx = ny the pooled and separate standard errors are algebraically identical, although the degrees of freedom can still differ."
+    },
+    {
+     "t": "step",
+     "h": "The data for four worked intervals",
+     "body": "(a) Eight subjects give after-minus-before differences 5, 2, 4, 0, 6, 3, 1, 3. (b)–(d) A separate study has two independent normal samples: nx = 10, x̄ = 54, sx² = 20; ny = 6, ȳ = 49, sy² = 48. Find 95% intervals for the mean difference: (a) paired; (b) taking σx² = 25 and σy² = 36 as known; (c) variances unknown but equal; (d) variances unknown, not assumed equal. Use z = 1.96, t(0.025, 7) = 2.365 and t(0.025, 14) = 2.145."
+    },
+    {
+     "t": "formula",
+     "h": "Worked (a) Reduce the pairs to one sample of differences",
+     "body": "    d̄ = 24/8 = 3,   s_D² = 28/7 = 4,   se = 2/√8 = 0.7071\n    3 ± 2.365 × 0.7071 = 3 ± 1.672\n    interval (1.328, 4.672)\nThere are eight pairs, so there are 7 degrees of freedom, even though sixteen measurements were taken."
+    },
+    {
+     "t": "formula",
+     "h": "Worked (b) With known variances, add the variances of the two means and use z",
+     "body": "    se = √(25/10 + 36/6) = √8.5 = 2.9155\n    5 ± 1.96 × 2.9155 = 5 ± 5.714\n    interval (−0.714, 10.714)\nNothing is estimated in the standard error, so the reference distribution is normal."
+    },
+    {
+     "t": "formula",
+     "h": "Worked (c) Assume a common variance and pool",
+     "body": "    sp² = (9 × 20 + 5 × 48)/14 = 420/14 = 30\n    se = √(30 × (1/10 + 1/6)) = √8 = 2.8284\n    5 ± 2.145 × 2.8284 = 5 ± 6.067\n    interval (−1.067, 11.067)\nEach sample variance is weighted by its own degrees of freedom, so the larger sample counts for more."
+    },
+    {
+     "t": "formula",
+     "h": "Worked (d) Drop the equal-variance assumption",
+     "body": "    a = 20/10 = 2,   b = 48/6 = 8,   se = √10 = 3.1623\n    ν = 10² / (2²/9 + 8²/5) = 7.55, rounded down to 7\n    5 ± 2.365 × 3.1623 = 5 ± 7.479\n    interval (−2.479, 12.479)\nThe standard error is larger and the degrees of freedom fewer. Both widen the interval."
+    },
+    {
+     "t": "step",
+     "h": "What the four answers show",
+     "body": "Compare (c) with (d). Here the smaller sample has the larger variance. Pooling weights that variance lightly, then divides it by the small sample size, so its standard error comes out smaller than the separate one. If the variances really differ, this pooled interval can be too narrow and cover less often than 95%. Choose pooling only when equal variances is a stated or defensible assumption. In (b), (c) and (d) the interval contains 0, so these data do not rule out equal means at this level."
+    }
+   ],
+   "ask": {
+    "q": "Ten patients are measured before and after a treatment. A student treats this as two independent samples of ten and uses 18 degrees of freedom. What has gone wrong?",
+    "nudge": "How many independent units are there, and what happened to the covariance term in the variance of a difference?"
+   },
+   "ext": true
+  },
+  {
    "kind": "recall",
    "id": "s12",
    "mins": 2,
@@ -898,7 +984,8 @@
     "Build an interval for a variance, and expect it to be asymmetric; take square roots to get one for σ.",
     "Answer the width questions: proportional to 1/√n, four times the data to halve it, wider at a higher level, and tighter one-sided than two-sided at the same level.",
     "For a variance interval [S/b,S/a], use the chi-square coverage constraint and compare candidate endpoints through expected length (n−1)σ²(1/a−1/b); equal tails need not imply shortest length.",
-    "State correctly what a confidence level means, and reject the three wrong readings — about the data, about sample means, and as a probability for the particular interval."
+    "State correctly what a confidence level means, and reject the three wrong readings — about the data, about sample means, and as a probability for the particular interval.",
+    "Build the interval for a difference of means, choosing between the paired, known-variance, pooled and unequal-variance forms from the design and the assumptions."
    ]
   },
   {
