@@ -1,8 +1,8 @@
 /* Static-hosting stand-in for the Claude artifact runtime.
  * The app asks `claude.use("db")`, "user", "sample", "downloads", "permissions".
  * Here: db = the bundled data.json (read-only content) plus this browser's own writes in
- * localStorage; user = a stable anonymous learner id; AI ("sample") and downloads are off,
- * so the app hides or disables those features exactly as it does in a view without them. */
+ * localStorage; user = a stable anonymous learner id; AI ("sample") goes through api/ask.js when the site
+ * has a key, and downloads are off, so the app disables them exactly as it does in a view without them. */
 (function () {
   var LS = "njdb:";
   var bundle = null;
@@ -110,7 +110,38 @@
         me: async function () { return { id: learnerId(), name: "" }; },
         isOwner: function () { return false; }, canEdit: function () { return false; }, can: function () { return false; }
       };
-      return null;     // sample (AI), downloads, permissions: off in the hosted copy
+      if (n === "sample") return askEndpoint();
+      return null;     // downloads, permissions: off in the hosted copy
     }
   };
+
+  /* Ask Claude: api/ask.js holds the key on the server. The app gets a sample function only when that function
+   * reports it is switched on (ANTHROPIC_API_KEY set in Vercel); otherwise, and for a file:// or plain static copy,
+   * `sample` stays null and the app says Claude is not available, as before. */
+  function askEndpoint() {
+    return fetch("/api/ask", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.enabled ? sample : null; })
+      .catch(function () { return null; });
+  }
+  async function sample(prompt, opts) {
+    opts = opts || {};
+    var r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: String(prompt || ""), tier: opts.modelTier || "default" }) });
+    if (!r.ok) {
+      var j = {}; try { j = await r.json(); } catch (x) {}
+      var err = new Error(j.message || ("HTTP " + r.status)); err.code = j.code || ("http_" + r.status); throw err;
+    }
+    var text = "";
+    if (r.body && r.body.getReader) {
+      var reader = r.body.getReader(), dec = new TextDecoder();
+      for (;;) {
+        var c = await reader.read(); if (c.done) break;
+        text += dec.decode(c.value, { stream: true });
+        if (opts.onText) { try { opts.onText({ text: text }); } catch (x) {} }
+      }
+      text += dec.decode();
+    } else { text = await r.text(); }
+    return { text: text };
+  }
 })();
