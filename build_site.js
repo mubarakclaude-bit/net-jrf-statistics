@@ -85,7 +85,10 @@ const i = html.indexOf("<script>");
 if (i < 0) { console.error("FAILED: no <script> in app.html"); process.exit(1); }
 // The storage-path checker is injected ahead of the shim so the hosted adapter enforces the same contract as the tests.
 const pathChecker = require("./tools/storage-paths").browserSource();
-html = html.slice(0, i) + "<script>\n" + pathChecker + "\n" + shim + "\n</script>\n" + html.slice(i);
+// Ask Claude needs the api/ask.js server function, which exists only on Vercel (VERCEL=1 during its builds).
+// NJ_ASK=1 forces it on for a local server that routes /api/ask itself.
+const askOn = process.env.VERCEL === "1" || process.env.NJ_ASK === "1";
+html = html.slice(0, i) + "<script>\n" + (askOn ? "window.__NJ_ASK=1;\n" : "") + pathChecker + "\n" + shim + "\n</script>\n" + html.slice(i);
 // app.html is a fragment (the artifact host supplies the document shell); a standalone page needs its own.
 html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   (/name=["']viewport["']/.test(html) ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">\n') +

@@ -119,6 +119,9 @@
    * reports it is switched on (ANTHROPIC_API_KEY set in Vercel); otherwise, and for a file:// or plain static copy,
    * `sample` stays null and the app says Claude is not available, as before. */
   function askEndpoint() {
+    // build_site.js sets this only for a Vercel build, where api/ask.js exists. Elsewhere (tests, a local static
+    // copy) there is no endpoint, and asking for one would only log a 404 into the console.
+    if (!window.__NJ_ASK) return Promise.resolve(null);
     return fetch("/api/ask", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { return j && j.enabled ? sample : null; })

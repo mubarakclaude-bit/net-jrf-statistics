@@ -90,6 +90,15 @@ async function post(base, body, headers) {
     const { chromium } = require("playwright");
     const browser = await chromium.launch();
     const page = await browser.newPage();
+    // a Vercel build sets this flag (build_site.js); without it the shim never asks for the endpoint
+    const flagless = await browser.newPage(); const flaglessErrs = [];
+    flagless.on("console", m => { if (m.type() === "error") flaglessErrs.push(m.text()); });
+    await flagless.goto(base); await flagless.waitForFunction(() => typeof claude !== "undefined", null, { timeout: 20000 });
+    const noFlag = await flagless.evaluate(async () => typeof (await claude.use("sample")));
+    check("a non-Vercel build never asks for the endpoint (no sample function, no 404 in the console)",
+      noFlag === "object" && !flaglessErrs.some(t => /404/.test(t)), noFlag + " " + flaglessErrs.join(" | "));
+    await flagless.close();
+    await page.addInitScript(() => { window.__NJ_ASK = 1; });
     await page.goto(base); await page.waitForFunction(() => typeof claude !== "undefined", null, { timeout: 20000 });
     const got = await page.evaluate(async () => {
       const fn = await claude.use("sample"); if (typeof fn !== "function") return { fn: typeof fn };
