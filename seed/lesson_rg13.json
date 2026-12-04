@@ -1,695 +1,1227 @@
 {
-  "id": "regressiont13",
-  "topicId": "regression-t13",
-  "moduleId": "regression",
-  "title": "6.13 — Restricted Regression and Linear Hypothesis Testing",
-  "breadcrumb": "Unit VI → Regression and linear models → 6.13 Restricted regression",
-  "engine": "B",
-  "engineName": "Impose linear restrictions on regression coefficients and test them using nested-model F statistics.",
-  "version": "1.0",
-  "status": "approved",
-  "estMin": 92,
-  "objectives": [
-    "Express restrictions on regression coefficients in the matrix form Rβ=r.",
-    "Distinguish unrestricted OLS from restricted least squares.",
-    "Calculate a restricted least-squares estimate for a simple linear restriction.",
-    "Use the extra sum-of-squares F statistic to test q linear restrictions.",
-    "Recognise the equivalence F=t² for a single linear restriction.",
-    "Distinguish exact restrictions from stochastic restrictions and explain mixed estimation."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "OLS estimation and residual sums of squares",
-      "why": "Restricted regression compares the fit of nested unrestricted and restricted models."
-    },
-    {
-      "id": "p2",
-      "name": "Matrix algebra and linear restrictions",
-      "why": "The restrictions are represented by Rβ=r and the restricted estimator uses matrix projections."
-    },
-    {
-      "id": "p3",
-      "name": "F tests and degrees of freedom",
-      "why": "The joint test uses the number of restrictions and the unrestricted residual degrees of freedom."
-    }
-  ],
-  "traps": [
-    "A linear restriction has the form Rβ=r, where R has q independent rows.",
-    "Restricted least squares minimises RSS subject to the restrictions; its RSS cannot be smaller than unrestricted OLS RSS.",
-    "The extra sum-of-squares F statistic is [(RSS_R−RSS_U)/q]/[RSS_U/(n−k)] for q restrictions.",
-    "The unrestricted model is nested within the restricted model in the sense that the restriction defines a subset of the parameter space.",
-    "For one restriction, the classical F statistic equals the square of the corresponding t statistic.",
-    "Exact restrictions impose a fixed equality; stochastic restrictions allow deviations with a specified variance.",
-    "Mixed estimation combines sample information with external or prior linear information.",
-    "A restriction matrix with redundant rows does not represent q independent restrictions; use its rank."
-  ],
-  "howto": "Write the null restriction as Rβ=r and count independent restrictions q=rank(R). Estimate the unrestricted model, then estimate or calculate the restricted fit. Compare RSS values with the extra sum-of-squares F statistic. For one restriction, check that F=t². If the restriction is stochastic rather than exact, describe the variance of the restriction error and use mixed estimation rather than imposing it as a hard equality.",
-  "refs": [
-    {
-      "title": "Introductory Econometrics: A Modern Approach",
-      "where": "Linear restrictions and F tests",
-      "site": "Jeffrey M. Wooldridge",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Applied treatment of joint linear restrictions and nested regression tests."
-    },
-    {
-      "title": "Econometric Analysis",
-      "where": "Restricted least squares and mixed estimation",
-      "site": "William H. Greene",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Matrix derivations for exact and stochastic restrictions."
-    },
-    {
-      "title": "Econometric Methods",
-      "where": "Linear restrictions in regression",
-      "site": "Jack Johnston and John DiNardo",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical restricted regression and hypothesis testing."
-    }
-  ],
-  "provenance": "Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
-  "revision": {
-    "sheet": [
-      "A set of q linear restrictions is written Rβ=r, with rank(R)=q.",
-      "Unrestricted OLS minimises RSS over all coefficient vectors.",
-      "Restricted least squares minimises RSS subject to Rβ=r.",
-      "The restricted RSS cannot be smaller than the unrestricted RSS.",
-      "Extra sum-of-squares F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)].",
-      "The numerator degrees of freedom equal the number of independent restrictions q.",
-      "The denominator degrees of freedom equal n−k for k unrestricted parameters.",
-      "For one restriction, F=t² under the corresponding classical assumptions.",
-      "Exact restrictions are hard equalities; stochastic restrictions allow deviations with known or specified covariance.",
-      "Mixed estimation combines sample information with external linear information."
-    ],
-    "cards": [
-      [
-        "Linear restriction",
-        "Rβ=r"
-      ],
-      [
-        "Independent restrictions",
-        "q=rank(R)"
-      ],
-      [
-        "Restricted LS",
-        "Minimise RSS subject to Rβ=r"
-      ],
-      [
-        "RSS ordering",
-        "RSS_R≥RSS_U"
-      ],
-      [
-        "Extra-sum F",
-        "[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)]"
-      ],
-      [
-        "Single restriction",
-        "F=t²"
-      ],
-      [
-        "Exact restriction",
-        "Fixed equality"
-      ],
-      [
-        "Stochastic restriction",
-        "Restriction with random deviation"
-      ]
-    ],
-    "tricks": [
-      "Count independent restrictions using rank(R), not simply the number of written equations.",
-      "The restricted model cannot fit better in-sample than unrestricted OLS.",
-      "Use q in the numerator degrees of freedom and n−k in the denominator.",
-      "For one restriction, compare the F statistic with t² as an arithmetic check."
-    ],
-    "shortcuts": [
-      "Rβ=r defines the null restriction.",
-      "RSS_R−RSS_U is the cost of imposing the restrictions.",
-      "F=t² when q=1."
-    ],
-    "remember": [
-      "A restriction is a hypothesis about coefficients, not a change to the observed data.",
-      "Stochastic restrictions are not imposed as exact equalities; they are weighted according to their uncertainty."
-    ]
+ "id": "regressiont13",
+ "topicId": "regression-t13",
+ "moduleId": "regression",
+ "title": "6.13 — Restricted Regression and Linear Hypothesis Testing",
+ "breadcrumb": "Unit VI → Regression and linear models → 6.13 Restricted regression",
+ "engine": "B",
+ "engineName": "Impose linear restrictions on regression coefficients and test them using nested-model F statistics.",
+ "version": "1.1",
+ "status": "approved",
+ "estMin": 92,
+ "objectives": [
+  "Express restrictions on regression coefficients in the matrix form Rβ=r.",
+  "Distinguish unrestricted OLS from restricted least squares.",
+  "Calculate a restricted least-squares estimate for a simple linear restriction.",
+  "Use the extra sum-of-squares F statistic to test q linear restrictions.",
+  "Recognise the equivalence F=t² for a single linear restriction.",
+  "Distinguish exact restrictions from stochastic restrictions and explain mixed estimation."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "OLS estimation and residual sums of squares",
+   "why": "Restricted regression compares the fit of nested unrestricted and restricted models."
   },
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 8,
-      "title": "Refresh OLS fit, hypotheses and degrees of freedom",
-      "objective": "Recover the regression tools needed for restricted estimation.",
-      "body": [
-        "Restricted regression asks what happens when the coefficient vector is required to satisfy one or more linear equalities. It compares the constrained fit with unrestricted OLS.",
-        "The core quantities are the residual sum of squares, the number of independent restrictions and the residual degrees of freedom."
-      ],
-      "items": [
-        {
-          "ask": "What does unrestricted OLS minimise?",
-          "recall": "The residual sum of squares over all coefficient vectors.",
-          "refresh": [
-            "OLS chooses coefficients that minimise the sum of squared residuals.",
-            "Without restrictions, the parameter vector can take any value allowed by the model design.",
-            "A restricted model searches over a smaller set of coefficient vectors, so its minimum RSS cannot be lower."
-          ]
-        },
-        {
-          "ask": "What is a linear hypothesis on β?",
-          "recall": "A linear equation or set of equations involving regression coefficients.",
-          "refresh": [
-            "A single restriction can be β₁=β₂ or β₁+2β₂=3.",
-            "Several restrictions can be collected in matrix form Rβ=r.",
-            "The number of independent restrictions is the rank of R, not necessarily the number of displayed rows."
-          ]
-        },
-        {
-          "ask": "What are the residual degrees of freedom in a model with n observations and k parameters?",
-          "recall": "n−k.",
-          "refresh": [
-            "The unrestricted model estimates k coefficients, including the intercept if present.",
-            "The residual degrees of freedom are n−k under the usual full-rank setup.",
-            "This quantity appears in the denominator of the classical regression F statistic."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "Why must restricted RSS be at least as large as unrestricted RSS?",
-        "nudge": "The restricted coefficient set is a subset of the unrestricted parameter space."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "What does a restriction cost?",
-      "objective": "Build an intuitive picture of constrained regression.",
-      "body": [
-        "Suppose an unrestricted model estimates two slopes as 2 and 3, but theory suggests their sum should equal 4. The restriction removes coefficient combinations that do not satisfy that equality.",
-        "The constrained estimator adjusts the coefficients to satisfy the restriction while minimising the increase in residual error. It is not simply a matter of changing one coefficient and leaving the other fixed.",
-        "The F test asks whether the loss of fit from imposing the restriction is large relative to the unexplained variation remaining in the unrestricted model."
-      ],
-      "scenario": {
-        "teaser": "Theory says two slopes should sum to four",
-        "title": "Constrain the coefficient vector",
-        "body": [
-          "A researcher estimates two coefficients with unrestricted OLS and obtains β̂₁=2 and β̂₂=3. A theory proposes that β₁+β₂=4.",
-          "The unrestricted estimate does not satisfy the restriction because its sum is five. Restricted least squares chooses the closest coefficient vector in the OLS metric that satisfies the equality.",
-          "If the regressors are orthonormal so that X′X=I, the adjustment is shared equally: the restricted estimate becomes (1.5,2.5), which sums to four.",
-          "The restriction may improve scientific interpretability, but the F test evaluates whether the increase in RSS is statistically large."
-        ],
-        "q": "What is the restricted coefficient vector in the orthonormal example?",
-        "answer": "(1.5, 2.5), which satisfies the sum restriction."
-      },
-      "ask": {
-        "q": "Does imposing a restriction guarantee a smaller RSS?",
-        "nudge": "Compare the feasible coefficient sets for restricted and unrestricted OLS."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 8,
-      "title": "Write restrictions in matrix form",
-      "objective": "Represent multiple coefficient restrictions as Rβ=r.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "General restriction",
-          "body": "Rβ=r, where β is the k×1 coefficient vector, R is a q×k restriction matrix and r is a q×1 vector. The independent restriction count is q=rank(R)."
-        },
-        {
-          "t": "step",
-          "h": "Example: equality of two slopes",
-          "body": "For β₁+β₂=4 with β=(β₁,β₂)′, R=[1,1] and r=[4]. For β₁=β₂, R=[1,−1] and r=[0]."
-        },
-        {
-          "t": "note",
-          "h": "Redundant restrictions",
-          "body": "If one row of R is a linear combination of other rows, it adds no independent restriction. Use rank(R) to determine the numerator degrees of freedom."
-        },
-        {
-          "t": "def",
-          "h": "Restricted least squares",
-          "body": "The estimator minimises (Y−Xβ)′(Y−Xβ) subject to Rβ=r. It adjusts the unrestricted OLS vector to the nearest feasible vector under the X′X metric."
-        }
-      ],
-      "flow": {
-        "caption": "From a theory statement to a restricted regression test",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "State coefficient hypothesis",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Write Rβ = r",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Find q = rank(R)",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Fit restricted and unrestricted models",
-            "kind": "step"
-          },
-          {
-            "id": "e",
-            "r": 4,
-            "c": 1,
-            "label": "Compare RSS with F test",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          },
-          {
-            "from": "d",
-            "to": "e"
-          }
-        ]
-      },
-      "ask": {
-        "q": "How many independent restrictions are in Rβ=r?",
-        "nudge": "Use the rank of R."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s3",
-      "mins": 8,
-      "title": "Worked example: restricted least-squares estimate",
-      "objective": "Calculate a constrained coefficient vector in an orthonormal design.",
-      "problem": "The unrestricted estimate is β̂=(2,3)′, X′X=I and the restriction is β₁+β₂=4. Find the restricted least-squares estimate.",
-      "steps": [
-        {
-          "say": "Write the restricted estimator adjustment for identity X′X.",
-          "math": "β̂_R=β̂−R′(RR′)⁻¹(Rβ̂−r)",
-          "why": "The restriction is projected back onto the feasible coefficient set."
-        },
-        {
-          "say": "Use R=[1,1] and r=4.",
-          "math": "Rβ̂−r=2+3−4=1",
-          "why": "The unrestricted estimate exceeds the required sum by one."
-        },
-        {
-          "say": "Compute the adjustment.",
-          "math": "R′(RR′)⁻¹(1)=(1,1)′/2=(0.5,0.5)′",
-          "why": "The identity metric shares the adjustment equally across the two coefficients."
-        },
-        {
-          "say": "Subtract the adjustment.",
-          "math": "β̂_R=(2,3)′−(0.5,0.5)′=(1.5,2.5)′",
-          "why": "The restricted vector satisfies 1.5+2.5=4."
-        }
-      ],
-      "ask": {
-        "q": "What must be true of the restricted estimates?",
-        "nudge": "Substitute them into the restriction equation."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s4",
-      "mins": 5,
-      "title": "Recall the extra sum-of-squares F test",
-      "objective": "Retrieve the test statistic and degrees of freedom.",
-      "intro": "Answer before reading the explanation.",
-      "items": [
-        {
-          "q": "What is the numerator of the extra sum-of-squares statistic?",
-          "a": "The increase in RSS, RSS_R−RSS_U, divided by the number q of independent restrictions."
-        },
-        {
-          "q": "What are the F degrees of freedom?",
-          "a": "q and n−k."
-        },
-        {
-          "q": "Can restricted RSS be smaller than unrestricted RSS?",
-          "a": "No; the restricted parameter set is smaller."
-        },
-        {
-          "q": "What is the single-restriction relationship?",
-          "a": "F=t² under the corresponding classical regression assumptions."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s5",
-      "mins": 6,
-      "title": "Complete the nested-model F statistic",
-      "objective": "Reconstruct the test for q linear restrictions.",
-      "problem": "Complete the extra sum-of-squares formula.",
-      "steps": [
-        {
-          "say": "The restriction increases residual sum of squares.",
-          "blank": {
-            "prompt": "The numerator uses RSS_R minus RSS_ _____.",
-            "answer": "U",
-            "accept": [
-              "unrestricted"
-            ],
-            "hint": "It is the unrestricted model's residual sum of squares."
-          }
-        },
-        {
-          "say": "Divide the RSS increase by the independent restriction count.",
-          "blank": {
-            "prompt": "The numerator degrees of freedom are _____.",
-            "answer": "q",
-            "accept": [
-              "number of restrictions"
-            ],
-            "hint": "Use rank(R)."
-          }
-        },
-        {
-          "say": "The unrestricted residual variance estimate uses residual degrees of freedom.",
-          "blank": {
-            "prompt": "The denominator degrees of freedom are n−_____.",
-            "answer": "k",
-            "accept": [
-              "number of unrestricted parameters"
-            ],
-            "hint": "k is the number of unrestricted coefficients."
-          }
-        },
-        {
-          "say": "For one restriction, the classical t and F statistics are related.",
-          "blank": {
-            "prompt": "F equals t squared when q=_____.",
-            "answer": "1",
-            "accept": [
-              "one"
-            ],
-            "hint": "The F test has one numerator degree of freedom."
-          }
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s6",
-      "mins": 8,
-      "title": "Test restrictions using the RSS increase",
-      "objective": "Apply the extra sum-of-squares F statistic.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Extra sum-of-squares F",
-          "body": "F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)], where q is the number of independent restrictions and k is the number of unrestricted parameters."
-        },
-        {
-          "t": "step",
-          "h": "Interpret the numerator",
-          "body": "RSS_R−RSS_U measures the additional unexplained variation caused by imposing the restrictions. Divide by q to obtain the average cost per restriction."
-        },
-        {
-          "t": "step",
-          "h": "Interpret the denominator",
-          "body": "RSS_U/(n−k) is the unrestricted residual mean square, the estimated error variance under the unrestricted model."
-        },
-        {
-          "t": "note",
-          "h": "Decision",
-          "body": "A large F statistic means the fit deteriorates substantially when the restrictions are imposed. Compare with the F(q,n−k) reference distribution under the classical assumptions."
-        }
-      ],
-      "ask": {
-        "q": "What does a large F statistic say about the restrictions?",
-        "nudge": "The restricted model loses too much fit relative to the unrestricted residual variation."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s7",
-      "mins": 7,
-      "title": "Exact restrictions versus uncertain prior information",
-      "objective": "Distinguish hard constraints from stochastic restrictions.",
-      "body": [
-        "An exact restriction says the coefficient combination must equal a fixed value, such as β₁+β₂=4. Restricted least squares imposes that equality exactly.",
-        "Sometimes the restriction comes from an external study or prior information that is informative but uncertain. Then it is more realistic to model the restriction error as random with a known or specified covariance.",
-        "Mixed estimation weights the sample regression and the external information according to their relative precision. A highly precise restriction receives more weight; a noisy restriction receives less."
-      ],
-      "scenario": {
-        "teaser": "External evidence with uncertainty",
-        "title": "Do not force uncertain information to be exact",
-        "body": [
-          "A transport study estimates an elasticity near 0.8 but reports a standard error. A new sample regression estimates the same elasticity from a different population.",
-          "Treating the external estimate as an exact equality would ignore its uncertainty. A stochastic restriction instead represents the external information as Rβ=r+v, where v has a specified covariance.",
-          "Mixed estimation combines the new sample information and the external restriction, weighting each according to its precision. If the external variance is very small, it has more influence; if it is large, the sample data dominate.",
-          "The distinction is substantive: exact restrictions are hard constraints, while stochastic restrictions are noisy pieces of information."
-        ],
-        "q": "Why is a stochastic restriction not imposed as an exact equality?",
-        "answer": "Because the external information has uncertainty represented by a random restriction error."
-      },
-      "ask": {
-        "q": "What determines the weight given to a stochastic restriction?",
-        "nudge": "Think about the variance or precision of the external information."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s8",
-      "mins": 8,
-      "title": "Worked example: compute the restricted-model F statistic",
-      "objective": "Calculate an F statistic from restricted and unrestricted RSS.",
-      "problem": "The unrestricted model has RSS_U=20 with n−k=10. Imposing one restriction gives RSS_R=24. Compute the extra sum-of-squares F statistic.",
-      "steps": [
-        {
-          "say": "Find the increase in RSS.",
-          "math": "RSS_R−RSS_U=24−20=4",
-          "why": "The restriction adds four units of residual variation."
-        },
-        {
-          "say": "Divide by q=1.",
-          "math": "Numerator mean square=4/1=4",
-          "why": "There is one independent restriction."
-        },
-        {
-          "say": "Compute the unrestricted residual mean square.",
-          "math": "20/10=2",
-          "why": "The denominator estimates the unrestricted error variance."
-        },
-        {
-          "say": "Form the F ratio.",
-          "math": "F=4/2=2",
-          "why": "The observed fit loss is twice the unrestricted residual mean square."
-        }
-      ],
-      "ask": {
-        "q": "If q were two and the same RSS increase occurred, what would the numerator mean square be?",
-        "nudge": "Divide the increase by the number of independent restrictions."
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s9",
-      "mins": 8,
-      "title": "Guided problem: count independent restrictions",
-      "objective": "Use rank(R) rather than the number of displayed equations.",
-      "problem": "The restrictions are β₁+β₂=2 and 2β₁+2β₂=4. How many independent restrictions are imposed?",
-      "hints": [
-        "Write the two rows of R.",
-        "Check whether one row is a multiple of the other.",
-        "Use rank(R), not the number of written lines."
-      ],
-      "answer": "There is only one independent restriction because the second equation is twice the first; rank(R)=1.",
-      "solution": [
-        {
-          "say": "Write the restriction matrix.",
-          "math": "R=[[1,1],[2,2]]"
-        },
-        {
-          "say": "The second row is twice the first.",
-          "math": "(2,2)=2(1,1)"
-        },
-        {
-          "say": "The rows are linearly dependent.",
-          "math": "rank(R)=1"
-        },
-        {
-          "say": "Use one restriction in the F numerator degrees of freedom.",
-          "math": "q=1"
-        }
-      ],
-      "ask": {
-        "q": "What is q for this pair of equations?",
-        "nudge": "Count independent rows, not displayed restrictions."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s10",
-      "mins": 6,
-      "title": "Exam traps: restricted regression",
-      "objective": "Avoid common errors in restrictions and F testing.",
-      "intro": "Mark each statement true or false.",
-      "items": [
-        {
-          "claim": "Restricted RSS cannot be smaller than unrestricted RSS.",
-          "tf": true,
-          "why": "Unrestricted OLS minimises RSS over a larger parameter space."
-        },
-        {
-          "claim": "The number of restrictions is always the number of displayed equations.",
-          "tf": false,
-          "why": "Redundant restrictions do not add independent information; use rank(R)."
-        },
-        {
-          "claim": "For one restriction, the classical F statistic equals t squared.",
-          "tf": true,
-          "why": "Both test the same one-dimensional linear hypothesis."
-        },
-        {
-          "claim": "The numerator degrees of freedom equal n−k.",
-          "tf": false,
-          "why": "The numerator degrees of freedom equal q; n−k is the denominator degrees of freedom."
-        },
-        {
-          "claim": "Stochastic restrictions are imposed as exact equalities.",
-          "tf": false,
-          "why": "They allow a random deviation with specified uncertainty."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s11",
-      "mins": 8,
-      "title": "Transfer problem: interpret a restriction test",
-      "objective": "Explain a joint F test in context.",
-      "problem": "A model tests H₀:β₂=β₃=0. The unrestricted model has RSS=100; the restricted model has RSS=112; q=2 and n−k=20. Compute F and state what it measures.",
-      "hints": [
-        "There are two independent zero restrictions.",
-        "Use the increase in RSS divided by q.",
-        "Divide by the unrestricted residual mean square."
-      ],
-      "answer": "F=[(112−100)/2]/(100/20)=6/5=1.2. It measures the average fit loss per restriction relative to the unrestricted residual mean square.",
-      "solution": [
-        {
-          "say": "Compute the restricted RSS increase.",
-          "math": "112−100=12"
-        },
-        {
-          "say": "Divide by q=2.",
-          "math": "12/2=6"
-        },
-        {
-          "say": "Compute the unrestricted residual mean square.",
-          "math": "100/20=5"
-        },
-        {
-          "say": "Divide numerator mean square by denominator mean square.",
-          "math": "F=6/5=1.2"
-        }
-      ],
-      "ask": {
-        "q": "What does the numerator degree of freedom equal?",
-        "nudge": "It is the number of independent coefficient restrictions."
-      }
-    },
-    {
-      "kind": "summary",
-      "id": "s12",
-      "mins": 5,
-      "title": "Summary: restrict, compare and test",
-      "objective": "Compress restricted regression into an exam-ready checklist.",
-      "body": [
-        "Write the hypothesis as Rβ=r and use q=rank(R) independent restrictions. Restricted least squares minimises RSS subject to the equality; its RSS cannot be lower than unrestricted OLS RSS.",
-        "The extra sum-of-squares statistic is F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)]. The numerator degrees of freedom are q and the denominator degrees of freedom are n−k. For one restriction, F=t² under the classical assumptions.",
-        "Exact restrictions are hard equalities. Stochastic restrictions allow deviations with specified uncertainty, and mixed estimation combines the external information with the sample regression according to precision."
-      ],
-      "ask": {
-        "q": "What are the three steps in a restricted-regression test?",
-        "nudge": "Write Rβ=r, count q, then compare restricted and unrestricted RSS."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s13",
-      "mins": 8,
-      "ext": true,
-      "title": "Extension — stochastic restrictions and mixed estimation",
-      "objective": "Connect external linear information to a weighted regression problem.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Stochastic restriction",
-          "body": "External information can be written Rβ=r+v, where v has mean zero and covariance Ω. Unlike an exact restriction, it allows the coefficient combination to deviate from r."
-        },
-        {
-          "t": "formula",
-          "h": "Mixed-estimation objective",
-          "body": "A common formulation minimises the sample residual sum of squares together with a weighted penalty (Rβ−r)′Ω⁻¹(Rβ−r). The weight is larger when the restriction variance is smaller."
-        },
-        {
-          "t": "note",
-          "h": "Limiting cases",
-          "body": "As Ω becomes very small, the stochastic restriction approaches an exact restriction. As Ω becomes very large, the external information receives little weight and the sample regression dominates."
-        }
-      ],
-      "ask": {
-        "q": "What happens when the restriction variance is very small?",
-        "nudge": "The external information is treated as highly precise."
-      }
-    },
-    {
-      "kind": "quiz",
-      "id": "s14",
-      "mins": 0,
-      "title": "6.13 mastery test",
-      "setId": "regression_t13_mastery",
-      "objective": "Demonstrate restricted-regression reasoning independently."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform mastery settings, not an NTA rule. Ten unseen questions are drawn as 3 easy, 5 moderate and 2 hard; the pass threshold is 80% overall with 70% floors for numerical and multi-statement items."
+  {
+   "id": "p2",
+   "name": "Matrix algebra and linear restrictions",
+   "why": "The restrictions are represented by Rβ=r and the restricted estimator uses matrix projections."
+  },
+  {
+   "id": "p3",
+   "name": "F tests and degrees of freedom",
+   "why": "The joint test uses the number of restrictions and the unrestricted residual degrees of freedom."
   }
+ ],
+ "traps": [
+  "A linear restriction has the form Rβ=r, where R has q independent rows.",
+  "Restricted least squares minimises RSS subject to the restrictions; its RSS cannot be smaller than unrestricted OLS RSS.",
+  "The extra sum-of-squares F statistic is [(RSS_R−RSS_U)/q]/[RSS_U/(n−k)] for q restrictions.",
+  "The unrestricted model is nested within the restricted model in the sense that the restriction defines a subset of the parameter space.",
+  "For one restriction, the classical F statistic equals the square of the corresponding t statistic.",
+  "Exact restrictions impose a fixed equality; stochastic restrictions allow deviations with a specified variance.",
+  "Mixed estimation combines sample information with external or prior linear information.",
+  "A restriction matrix with redundant rows does not represent q independent restrictions; use its rank."
+ ],
+ "howto": "Write the null restriction as Rβ=r and count independent restrictions q=rank(R). Estimate the unrestricted model, then estimate or calculate the restricted fit. Compare RSS values with the extra sum-of-squares F statistic. For one restriction, check that F=t². If the restriction is stochastic rather than exact, describe the variance of the restriction error and use mixed estimation rather than imposing it as a hard equality.",
+ "refs": [
+  {
+   "title": "Introductory Econometrics: A Modern Approach",
+   "where": "Linear restrictions and F tests",
+   "site": "Jeffrey M. Wooldridge",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Applied treatment of joint linear restrictions and nested regression tests."
+  },
+  {
+   "title": "Econometric Analysis",
+   "where": "Restricted least squares and mixed estimation",
+   "site": "William H. Greene",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Matrix derivations for exact and stochastic restrictions."
+  },
+  {
+   "title": "Econometric Methods",
+   "where": "Linear restrictions in regression",
+   "site": "Jack Johnston and John DiNardo",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical restricted regression and hypothesis testing."
+  }
+ ],
+ "provenance": "v1.1, November 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
+ "revision": {
+  "sheet": [
+   "A set of q linear restrictions is written Rβ=r, with rank(R)=q.",
+   "Unrestricted OLS minimises RSS over all coefficient vectors.",
+   "Restricted least squares minimises RSS subject to Rβ=r.",
+   "The restricted RSS cannot be smaller than the unrestricted RSS.",
+   "Extra sum-of-squares F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)].",
+   "The numerator degrees of freedom equal the number of independent restrictions q.",
+   "The denominator degrees of freedom equal n−k for k unrestricted parameters.",
+   "For one restriction, F=t² under the corresponding classical assumptions.",
+   "Exact restrictions are hard equalities; stochastic restrictions allow deviations with known or specified covariance.",
+   "Mixed estimation combines sample information with external linear information."
+  ],
+  "cards": [
+   [
+    "Linear restriction",
+    "Rβ=r"
+   ],
+   [
+    "Independent restrictions",
+    "q=rank(R)"
+   ],
+   [
+    "Restricted LS",
+    "Minimise RSS subject to Rβ=r"
+   ],
+   [
+    "RSS ordering",
+    "RSS_R≥RSS_U"
+   ],
+   [
+    "Extra-sum F",
+    "[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)]"
+   ],
+   [
+    "Single restriction",
+    "F=t²"
+   ],
+   [
+    "Exact restriction",
+    "Fixed equality"
+   ],
+   [
+    "Stochastic restriction",
+    "Restriction with random deviation"
+   ]
+  ],
+  "tricks": [
+   "Count independent restrictions using rank(R), not simply the number of written equations.",
+   "The restricted model cannot fit better in-sample than unrestricted OLS.",
+   "Use q in the numerator degrees of freedom and n−k in the denominator.",
+   "For one restriction, compare the F statistic with t² as an arithmetic check."
+  ],
+  "shortcuts": [
+   "Rβ=r defines the null restriction.",
+   "RSS_R−RSS_U is the cost of imposing the restrictions.",
+   "F=t² when q=1."
+  ],
+  "remember": [
+   "A restriction is a hypothesis about coefficients, not a change to the observed data.",
+   "Stochastic restrictions are not imposed as exact equalities; they are weighted according to their uncertainty."
+  ]
+ },
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 8,
+   "title": "Refresh OLS fit, hypotheses and degrees of freedom",
+   "objective": "Recover the regression tools needed for restricted estimation.",
+   "body": [
+    "Restricted regression asks what happens when the coefficient vector is required to satisfy one or more linear equalities. It compares the constrained fit with unrestricted OLS.",
+    "The core quantities are the residual sum of squares, the number of independent restrictions and the residual degrees of freedom."
+   ],
+   "items": [
+    {
+     "ask": "What does unrestricted OLS minimise?",
+     "recall": "The residual sum of squares over all coefficient vectors.",
+     "refresh": [
+      "OLS chooses coefficients that minimise the sum of squared residuals.",
+      "Without restrictions, the parameter vector can take any value allowed by the model design.",
+      "A restricted model searches over a smaller set of coefficient vectors, so its minimum RSS cannot be lower."
+     ]
+    },
+    {
+     "ask": "What is a linear hypothesis on β?",
+     "recall": "A linear equation or set of equations involving regression coefficients.",
+     "refresh": [
+      "A single restriction can be β₁=β₂ or β₁+2β₂=3.",
+      "Several restrictions can be collected in matrix form Rβ=r.",
+      "The number of independent restrictions is the rank of R, not necessarily the number of displayed rows."
+     ]
+    },
+    {
+     "ask": "What are the residual degrees of freedom in a model with n observations and k parameters?",
+     "recall": "n−k.",
+     "refresh": [
+      "The unrestricted model estimates k coefficients, including the intercept if present.",
+      "The residual degrees of freedom are n−k under the usual full-rank setup.",
+      "This quantity appears in the denominator of the classical regression F statistic."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "Why must restricted RSS be at least as large as unrestricted RSS?",
+    "nudge": "The restricted coefficient set is a subset of the unrestricted parameter space."
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "What does a restriction cost?",
+   "objective": "Build an intuitive picture of constrained regression.",
+   "body": [
+    "Suppose an unrestricted model estimates two slopes as 2 and 3, but theory suggests their sum should equal 4. The restriction removes coefficient combinations that do not satisfy that equality.",
+    "The constrained estimator adjusts the coefficients to satisfy the restriction while minimising the increase in residual error. It is not simply a matter of changing one coefficient and leaving the other fixed.",
+    "The F test asks whether the loss of fit from imposing the restriction is large relative to the unexplained variation remaining in the unrestricted model."
+   ],
+   "scenario": {
+    "teaser": "Theory says two slopes should sum to four",
+    "title": "Constrain the coefficient vector",
+    "body": [
+     "A researcher estimates two coefficients with unrestricted OLS and obtains β̂₁=2 and β̂₂=3. A theory proposes that β₁+β₂=4.",
+     "The unrestricted estimate does not satisfy the restriction because its sum is five. Restricted least squares chooses the closest coefficient vector in the OLS metric that satisfies the equality.",
+     "If the regressors are orthonormal so that X′X=I, the adjustment is shared equally: the restricted estimate becomes (1.5,2.5), which sums to four.",
+     "The restriction may improve scientific interpretability, but the F test evaluates whether the increase in RSS is statistically large."
+    ],
+    "q": "What is the restricted coefficient vector in the orthonormal example?",
+    "answer": "(1.5, 2.5), which satisfies the sum restriction."
+   },
+   "ask": {
+    "q": "Does imposing a restriction guarantee a smaller RSS?",
+    "nudge": "Compare the feasible coefficient sets for restricted and unrestricted OLS."
+   },
+   "visuals": [
+    {
+     "id": "restriction-cost",
+     "kind": "chart",
+     "title": "The price of a restriction: extra RSS along the constraint line",
+     "alt": "Parabola of the extra residual sum of squares against b1 when the two coefficients are forced to satisfy b1 + b2 = 2 and the unrestricted fit is (3, 1). The minimum extra cost is 2, at b1 = 2, so the restricted estimate is (2, 0), not (3, 1) with one coefficient nudged.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "RSS_R − RSS_U at (b₁, 2 − b₁)",
+       "y": [
+        10.0,
+        9.22,
+        8.48,
+        7.78,
+        7.12,
+        6.5,
+        5.92,
+        5.38,
+        4.88,
+        4.42,
+        4.0,
+        3.62,
+        3.28,
+        2.98,
+        2.72,
+        2.5,
+        2.32,
+        2.18,
+        2.08,
+        2.02,
+        2.0,
+        2.02,
+        2.08,
+        2.18,
+        2.32,
+        2.5,
+        2.72,
+        2.98,
+        3.28,
+        3.62,
+        4.0,
+        4.42,
+        4.88,
+        5.38,
+        5.92,
+        6.5,
+        7.12,
+        7.78,
+        8.48,
+        9.22,
+        10.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "b₁, with b₂ = 2 − b₁",
+     "ylab": "extra RSS",
+     "ymin": 0,
+     "ymax": 14,
+     "marks": [
+      {
+       "x": 2,
+       "label": "best feasible: (2, 0)"
+      }
+     ],
+     "hline": [
+      {
+       "y": 2,
+       "label": "minimum cost 2"
+      }
+     ],
+     "caption": "Every point on the curve satisfies the restriction. The bottom is the restricted least-squares estimate; its height, 2, is the loss of fit the restriction forces. The F test asks whether that loss is large against the noise."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 8,
+   "title": "Write restrictions in matrix form",
+   "objective": "Represent multiple coefficient restrictions as Rβ=r.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "General restriction",
+     "body": "Rβ=r, where β is the k×1 coefficient vector, R is a q×k restriction matrix and r is a q×1 vector. The independent restriction count is q=rank(R)."
+    },
+    {
+     "t": "step",
+     "h": "Example: equality of two slopes",
+     "body": "For β₁+β₂=4 with β=(β₁,β₂)′, R=[1,1] and r=[4]. For β₁=β₂, R=[1,−1] and r=[0]."
+    },
+    {
+     "t": "note",
+     "h": "Redundant restrictions",
+     "body": "If one row of R is a linear combination of other rows, it adds no independent restriction. Use rank(R) to determine the numerator degrees of freedom."
+    },
+    {
+     "t": "def",
+     "h": "Restricted least squares",
+     "body": "The estimator minimises (Y−Xβ)′(Y−Xβ) subject to Rβ=r. It adjusts the unrestricted OLS vector to the nearest feasible vector under the X′X metric."
+    }
+   ],
+   "flow": {
+    "caption": "From a theory statement to a restricted regression test",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "State coefficient hypothesis",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Write Rβ = r",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Find q = rank(R)",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Fit restricted and unrestricted models",
+      "kind": "step"
+     },
+     {
+      "id": "e",
+      "r": 4,
+      "c": 1,
+      "label": "Compare RSS with F test",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e"
+     }
+    ]
+   },
+   "ask": {
+    "q": "How many independent restrictions are in Rβ=r?",
+    "nudge": "Use the rank of R."
+   },
+   "visuals": [
+    {
+     "id": "redundant-vs-independent",
+     "kind": "compare",
+     "title": "Two rows in R, but not always two restrictions",
+     "alt": "Two columns. The restrictions b1 + b2 = 4 and 3b1 + 3b2 = 12 have a matrix with rank 1: they say the same thing, so q = 1. The restrictions b1 + b2 = 4 and b1 − b2 = 0 have rank 2: they fix b = (2, 2), so q = 2.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Redundant: rank 1",
+       "tone": "och",
+       "items": [
+        "b₁ + b₂ = 4 and 3b₁ + 3b₂ = 12",
+        "Second row is 3 × the first",
+        "q = rank(R) = 1: one numerator degree of freedom"
+       ]
+      },
+      {
+       "h": "Independent: rank 2",
+       "tone": "ok",
+       "items": [
+        "b₁ + b₂ = 4 and b₁ − b₂ = 0",
+        "Neither row is a multiple of the other",
+        "q = rank(R) = 2, and together they fix b = (2, 2)"
+       ]
+      }
+     ],
+     "caption": "Count rank, not rows: q is the number of independent restrictions."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s3",
+   "mins": 8,
+   "title": "Worked example: restricted least-squares estimate",
+   "objective": "Calculate a constrained coefficient vector in an orthonormal design.",
+   "problem": "The unrestricted estimate is β̂=(2,3)′, X′X=I and the restriction is β₁+β₂=4. Find the restricted least-squares estimate.",
+   "steps": [
+    {
+     "say": "Write the restricted estimator adjustment for identity X′X.",
+     "math": "β̂_R=β̂−R′(RR′)⁻¹(Rβ̂−r)",
+     "why": "The restriction is projected back onto the feasible coefficient set."
+    },
+    {
+     "say": "Use R=[1,1] and r=4.",
+     "math": "Rβ̂−r=2+3−4=1",
+     "why": "The unrestricted estimate exceeds the required sum by one."
+    },
+    {
+     "say": "Compute the adjustment.",
+     "math": "R′(RR′)⁻¹(1)=(1,1)′/2=(0.5,0.5)′",
+     "why": "The identity metric shares the adjustment equally across the two coefficients."
+    },
+    {
+     "say": "Subtract the adjustment.",
+     "math": "β̂_R=(2,3)′−(0.5,0.5)′=(1.5,2.5)′",
+     "why": "The restricted vector satisfies 1.5+2.5=4."
+    }
+   ],
+   "ask": {
+    "q": "What must be true of the restricted estimates?",
+    "nudge": "Substitute them into the restriction equation."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s4",
+   "mins": 5,
+   "title": "Recall the extra sum-of-squares F test",
+   "objective": "Retrieve the test statistic and degrees of freedom.",
+   "intro": "Answer before reading the explanation.",
+   "items": [
+    {
+     "q": "What is the numerator of the extra sum-of-squares statistic?",
+     "a": "The increase in RSS, RSS_R−RSS_U, divided by the number q of independent restrictions."
+    },
+    {
+     "q": "What are the F degrees of freedom?",
+     "a": "q and n−k."
+    },
+    {
+     "q": "Can restricted RSS be smaller than unrestricted RSS?",
+     "a": "No; the restricted parameter set is smaller."
+    },
+    {
+     "q": "What is the single-restriction relationship?",
+     "a": "F=t² under the corresponding classical regression assumptions."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s5",
+   "mins": 6,
+   "title": "Complete the nested-model F statistic",
+   "objective": "Reconstruct the test for q linear restrictions.",
+   "problem": "Complete the extra sum-of-squares formula.",
+   "steps": [
+    {
+     "say": "The restriction increases residual sum of squares.",
+     "blank": {
+      "prompt": "The numerator uses RSS_R minus RSS_ _____.",
+      "answer": "U",
+      "accept": [
+       "unrestricted"
+      ],
+      "hint": "It is the unrestricted model's residual sum of squares."
+     }
+    },
+    {
+     "say": "Divide the RSS increase by the independent restriction count.",
+     "blank": {
+      "prompt": "The numerator degrees of freedom are _____.",
+      "answer": "q",
+      "accept": [
+       "number of restrictions"
+      ],
+      "hint": "Use rank(R)."
+     }
+    },
+    {
+     "say": "The unrestricted residual variance estimate uses residual degrees of freedom.",
+     "blank": {
+      "prompt": "The denominator degrees of freedom are n−_____.",
+      "answer": "k",
+      "accept": [
+       "number of unrestricted parameters"
+      ],
+      "hint": "k is the number of unrestricted coefficients."
+     }
+    },
+    {
+     "say": "For one restriction, the classical t and F statistics are related.",
+     "blank": {
+      "prompt": "F equals t squared when q=_____.",
+      "answer": "1",
+      "accept": [
+       "one"
+      ],
+      "hint": "The F test has one numerator degree of freedom."
+     }
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s6",
+   "mins": 8,
+   "title": "Test restrictions using the RSS increase",
+   "objective": "Apply the extra sum-of-squares F statistic.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Extra sum-of-squares F",
+     "body": "F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)], where q is the number of independent restrictions and k is the number of unrestricted parameters."
+    },
+    {
+     "t": "step",
+     "h": "Interpret the numerator",
+     "body": "RSS_R−RSS_U measures the additional unexplained variation caused by imposing the restrictions. Divide by q to obtain the average cost per restriction."
+    },
+    {
+     "t": "step",
+     "h": "Interpret the denominator",
+     "body": "RSS_U/(n−k) is the unrestricted residual mean square, the estimated error variance under the unrestricted model."
+    },
+    {
+     "t": "note",
+     "h": "Decision",
+     "body": "A large F statistic means the fit deteriorates substantially when the restrictions are imposed. Compare with the F(q,n−k) reference distribution under the classical assumptions."
+    }
+   ],
+   "ask": {
+    "q": "What does a large F statistic say about the restrictions?",
+    "nudge": "The restricted model loses too much fit relative to the unrestricted residual variation."
+   },
+   "visuals": [
+    {
+     "id": "F-restrict-anatomy",
+     "kind": "anatomy",
+     "title": "The restriction F in words, with numbers",
+     "alt": "The statistic F equals the extra residual sum of squares per restriction divided by the unrestricted residual mean square. With RSS_R 60, RSS_U 40, q 2 and 20 residual degrees of freedom, the numerator is 10, the denominator 2 and F is 5.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "F",
+       "label": "= 5",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "(RSS_R − RSS_U)/q",
+       "label": "cost per restriction: (60 − 40)/2 = 10",
+       "tone": "bad"
+      },
+      {
+       "text": "÷"
+      },
+      {
+       "text": "RSS_U/(n − k)",
+       "label": "noise level: 40/20 = 2",
+       "tone": "ok"
+      }
+     ],
+     "caption": "The numerator is what the restrictions cost; the denominator is what an ordinary observation's noise looks like. A ratio of 5 means each restriction cost five times the noise."
+    },
+    {
+     "id": "F-reference",
+     "kind": "chart",
+     "title": "Is 5 far enough out? The F(2, 20) reference curve",
+     "alt": "Area chart of the F density with 2 and 20 degrees of freedom, falling from the left. The 5 percent rejection region starts at 3.49 and is shaded; the observed F = 5 lies inside it.",
+     "at": 3,
+     "type": "area",
+     "x": [
+      0.02,
+      0.11975,
+      0.2195,
+      0.31925,
+      0.419,
+      0.51875,
+      0.6185,
+      0.71825,
+      0.818,
+      0.91775,
+      1.0175,
+      1.11725,
+      1.217,
+      1.31675,
+      1.4165,
+      1.51625,
+      1.616,
+      1.71575,
+      1.8155,
+      1.91525,
+      2.015,
+      2.11475,
+      2.2145,
+      2.31425,
+      2.414,
+      2.51375,
+      2.6135,
+      2.71325,
+      2.813,
+      2.91275,
+      3.0125,
+      3.11225,
+      3.212,
+      3.31175,
+      3.4115,
+      3.51125,
+      3.611,
+      3.71075,
+      3.8105,
+      3.91025,
+      4.01,
+      4.10975,
+      4.2095,
+      4.30925,
+      4.409,
+      4.50875,
+      4.6085,
+      4.70825,
+      4.808,
+      4.90775,
+      5.0075,
+      5.10725,
+      5.207,
+      5.30675,
+      5.4065,
+      5.50625,
+      5.606,
+      5.70575,
+      5.8055,
+      5.90525,
+      6.005,
+      6.10475,
+      6.2045,
+      6.30425,
+      6.404,
+      6.50375,
+      6.6035,
+      6.70325,
+      6.803,
+      6.90275,
+      7.0025,
+      7.10225,
+      7.202,
+      7.30175,
+      7.4015,
+      7.50125,
+      7.601,
+      7.70075,
+      7.8005,
+      7.90025,
+      8.0
+     ],
+     "series": [
+      {
+       "label": "F(2, 20) density",
+       "y": [
+        0.978262,
+        0.877268,
+        0.787542,
+        0.707735,
+        0.636669,
+        0.573317,
+        0.516779,
+        0.46627,
+        0.421098,
+        0.380658,
+        0.344418,
+        0.31191,
+        0.28272,
+        0.256484,
+        0.232883,
+        0.21163,
+        0.192476,
+        0.175198,
+        0.159598,
+        0.145501,
+        0.132751,
+        0.121211,
+        0.110756,
+        0.101277,
+        0.092677,
+        0.084867,
+        0.077769,
+        0.071314,
+        0.06544,
+        0.060089,
+        0.055212,
+        0.050763,
+        0.046703,
+        0.042995,
+        0.039605,
+        0.036505,
+        0.033667,
+        0.031069,
+        0.028688,
+        0.026504,
+        0.024501,
+        0.022661,
+        0.020972,
+        0.019418,
+        0.01799,
+        0.016675,
+        0.015465,
+        0.014349,
+        0.013321,
+        0.012373,
+        0.011498,
+        0.01069,
+        0.009943,
+        0.009253,
+        0.008615,
+        0.008025,
+        0.007478,
+        0.006972,
+        0.006503,
+        0.006068,
+        0.005665,
+        0.005291,
+        0.004943,
+        0.004621,
+        0.004321,
+        0.004042,
+        0.003783,
+        0.003542,
+        0.003317,
+        0.003108,
+        0.002913,
+        0.002732,
+        0.002562,
+        0.002404,
+        0.002257,
+        0.00212,
+        0.001991,
+        0.001871,
+        0.001759,
+        0.001654,
+        0.001556
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "F",
+     "ylab": "density",
+     "ymin": 0,
+     "ymax": 1.0,
+     "shade": {
+      "from": 3.493,
+      "to": 8,
+      "label": "5% rejection region"
+     },
+     "marks": [
+      {
+       "x": 5,
+       "label": "observed F = 5",
+       "style": "alt"
+      }
+     ],
+     "caption": "Under the restrictions, F values of 5 or more happen less than 5% of the time (the exact tail is 0.017), so the restrictions are rejected."
+    }
+   ]
+  },
+  {
+   "kind": "intuition",
+   "id": "s7",
+   "mins": 7,
+   "title": "Exact restrictions versus uncertain prior information",
+   "objective": "Distinguish hard constraints from stochastic restrictions.",
+   "body": [
+    "An exact restriction says the coefficient combination must equal a fixed value, such as β₁+β₂=4. Restricted least squares imposes that equality exactly.",
+    "Sometimes the restriction comes from an external study or prior information that is informative but uncertain. Then it is more realistic to model the restriction error as random with a known or specified covariance.",
+    "Mixed estimation weights the sample regression and the external information according to their relative precision. A highly precise restriction receives more weight; a noisy restriction receives less."
+   ],
+   "scenario": {
+    "teaser": "External evidence with uncertainty",
+    "title": "Do not force uncertain information to be exact",
+    "body": [
+     "A transport study estimates an elasticity near 0.8 but reports a standard error. A new sample regression estimates the same elasticity from a different population.",
+     "Treating the external estimate as an exact equality would ignore its uncertainty. A stochastic restriction instead represents the external information as Rβ=r+v, where v has a specified covariance.",
+     "Mixed estimation combines the new sample information and the external restriction, weighting each according to its precision. If the external variance is very small, it has more influence; if it is large, the sample data dominate.",
+     "The distinction is substantive: exact restrictions are hard constraints, while stochastic restrictions are noisy pieces of information."
+    ],
+    "q": "Why is a stochastic restriction not imposed as an exact equality?",
+    "answer": "Because the external information has uncertainty represented by a random restriction error."
+   },
+   "ask": {
+    "q": "What determines the weight given to a stochastic restriction?",
+    "nudge": "Think about the variance or precision of the external information."
+   },
+   "visuals": [
+    {
+     "id": "exact-vs-stochastic",
+     "kind": "compare",
+     "title": "An exact restriction against an uncertain one",
+     "alt": "Two columns. An exact restriction R b = r holds with certainty and is imposed by restricted least squares. A stochastic restriction R b = r + v allows an error with covariance omega and is combined with the sample by mixed estimation.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Exact restriction",
+       "tone": "ac",
+       "items": [
+        "R β = r holds exactly",
+        "Imposed by restricted least squares",
+        "Tested with the RSS-increase F test"
+       ]
+      },
+      {
+       "h": "Stochastic restriction",
+       "tone": "och",
+       "items": [
+        "R β = r + v, with v ~ (0, Ω)",
+        "Weighted against the sample by precision",
+        "Tight Ω → exact; loose Ω → ignored"
+       ]
+      }
+     ],
+     "caption": "Mixed estimation sits between the sample and the outside information; Ω says how much to trust the outside information."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s8",
+   "mins": 8,
+   "title": "Worked example: compute the restricted-model F statistic",
+   "objective": "Calculate an F statistic from restricted and unrestricted RSS.",
+   "problem": "The unrestricted model has RSS_U=20 with n−k=10. Imposing one restriction gives RSS_R=24. Compute the extra sum-of-squares F statistic.",
+   "steps": [
+    {
+     "say": "Find the increase in RSS.",
+     "math": "RSS_R−RSS_U=24−20=4",
+     "why": "The restriction adds four units of residual variation."
+    },
+    {
+     "say": "Divide by q=1.",
+     "math": "Numerator mean square=4/1=4",
+     "why": "There is one independent restriction."
+    },
+    {
+     "say": "Compute the unrestricted residual mean square.",
+     "math": "20/10=2",
+     "why": "The denominator estimates the unrestricted error variance."
+    },
+    {
+     "say": "Form the F ratio.",
+     "math": "F=4/2=2",
+     "why": "The observed fit loss is twice the unrestricted residual mean square."
+    }
+   ],
+   "ask": {
+    "q": "If q were two and the same RSS increase occurred, what would the numerator mean square be?",
+    "nudge": "Divide the increase by the number of independent restrictions."
+   }
+  },
+  {
+   "kind": "guided",
+   "id": "s9",
+   "mins": 8,
+   "title": "Guided problem: count independent restrictions",
+   "objective": "Use rank(R) rather than the number of displayed equations.",
+   "problem": "The restrictions are β₁+β₂=2 and 2β₁+2β₂=4. How many independent restrictions are imposed?",
+   "hints": [
+    "Write the two rows of R.",
+    "Check whether one row is a multiple of the other.",
+    "Use rank(R), not the number of written lines."
+   ],
+   "answer": "There is only one independent restriction because the second equation is twice the first; rank(R)=1.",
+   "solution": [
+    {
+     "say": "Write the restriction matrix.",
+     "math": "R=[[1,1],[2,2]]"
+    },
+    {
+     "say": "The second row is twice the first.",
+     "math": "(2,2)=2(1,1)"
+    },
+    {
+     "say": "The rows are linearly dependent.",
+     "math": "rank(R)=1"
+    },
+    {
+     "say": "Use one restriction in the F numerator degrees of freedom.",
+     "math": "q=1"
+    }
+   ],
+   "ask": {
+    "q": "What is q for this pair of equations?",
+    "nudge": "Count independent rows, not displayed restrictions."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s10",
+   "mins": 6,
+   "title": "Exam traps: restricted regression",
+   "objective": "Avoid common errors in restrictions and F testing.",
+   "intro": "Mark each statement true or false.",
+   "items": [
+    {
+     "claim": "Restricted RSS cannot be smaller than unrestricted RSS.",
+     "tf": true,
+     "why": "Unrestricted OLS minimises RSS over a larger parameter space."
+    },
+    {
+     "claim": "The number of restrictions is always the number of displayed equations.",
+     "tf": false,
+     "why": "Redundant restrictions do not add independent information; use rank(R)."
+    },
+    {
+     "claim": "For one restriction, the classical F statistic equals t squared.",
+     "tf": true,
+     "why": "Both test the same one-dimensional linear hypothesis."
+    },
+    {
+     "claim": "The numerator degrees of freedom equal n−k.",
+     "tf": false,
+     "why": "The numerator degrees of freedom equal q; n−k is the denominator degrees of freedom."
+    },
+    {
+     "claim": "Stochastic restrictions are imposed as exact equalities.",
+     "tf": false,
+     "why": "They allow a random deviation with specified uncertainty."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s11",
+   "mins": 8,
+   "title": "Transfer problem: interpret a restriction test",
+   "objective": "Explain a joint F test in context.",
+   "problem": "A model tests H₀:β₂=β₃=0. The unrestricted model has RSS=100; the restricted model has RSS=112; q=2 and n−k=20. Compute F and state what it measures.",
+   "hints": [
+    "There are two independent zero restrictions.",
+    "Use the increase in RSS divided by q.",
+    "Divide by the unrestricted residual mean square."
+   ],
+   "answer": "F=[(112−100)/2]/(100/20)=6/5=1.2. It measures the average fit loss per restriction relative to the unrestricted residual mean square.",
+   "solution": [
+    {
+     "say": "Compute the restricted RSS increase.",
+     "math": "112−100=12"
+    },
+    {
+     "say": "Divide by q=2.",
+     "math": "12/2=6"
+    },
+    {
+     "say": "Compute the unrestricted residual mean square.",
+     "math": "100/20=5"
+    },
+    {
+     "say": "Divide numerator mean square by denominator mean square.",
+     "math": "F=6/5=1.2"
+    }
+   ],
+   "ask": {
+    "q": "What does the numerator degree of freedom equal?",
+    "nudge": "It is the number of independent coefficient restrictions."
+   }
+  },
+  {
+   "kind": "summary",
+   "id": "s12",
+   "mins": 5,
+   "title": "Summary: restrict, compare and test",
+   "objective": "Compress restricted regression into an exam-ready checklist.",
+   "body": [
+    "Write the hypothesis as Rβ=r and use q=rank(R) independent restrictions. Restricted least squares minimises RSS subject to the equality; its RSS cannot be lower than unrestricted OLS RSS.",
+    "The extra sum-of-squares statistic is F=[(RSS_R−RSS_U)/q]/[RSS_U/(n−k)]. The numerator degrees of freedom are q and the denominator degrees of freedom are n−k. For one restriction, F=t² under the classical assumptions.",
+    "Exact restrictions are hard equalities. Stochastic restrictions allow deviations with specified uncertainty, and mixed estimation combines the external information with the sample regression according to precision."
+   ],
+   "ask": {
+    "q": "What are the three steps in a restricted-regression test?",
+    "nudge": "Write Rβ=r, count q, then compare restricted and unrestricted RSS."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 8,
+   "ext": true,
+   "title": "Extension — stochastic restrictions and mixed estimation",
+   "objective": "Connect external linear information to a weighted regression problem.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Stochastic restriction",
+     "body": "External information can be written Rβ=r+v, where v has mean zero and covariance Ω. Unlike an exact restriction, it allows the coefficient combination to deviate from r."
+    },
+    {
+     "t": "formula",
+     "h": "Mixed-estimation objective",
+     "body": "A common formulation minimises the sample residual sum of squares together with a weighted penalty (Rβ−r)′Ω⁻¹(Rβ−r). The weight is larger when the restriction variance is smaller."
+    },
+    {
+     "t": "note",
+     "h": "Limiting cases",
+     "body": "As Ω becomes very small, the stochastic restriction approaches an exact restriction. As Ω becomes very large, the external information receives little weight and the sample regression dominates."
+    }
+   ],
+   "ask": {
+    "q": "What happens when the restriction variance is very small?",
+    "nudge": "The external information is treated as highly precise."
+   },
+   "visuals": [
+    {
+     "id": "mixed-limits",
+     "kind": "chart",
+     "title": "The mixed estimate slides from the restriction to the sample as Ω grows",
+     "alt": "Line chart of the mixed estimate, between the external value 2 and the sample estimate 3, against the base-10 logarithm of the restriction variance Omega. It starts near 2 for tiny Omega, is 2.5 at Omega 1, where the two sources are equally precise, and approaches 3 for large Omega.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "mixed estimate",
+       "y": [
+        2.009901,
+        2.012433,
+        2.015602,
+        2.019562,
+        2.024503,
+        2.030653,
+        2.038287,
+        2.047727,
+        2.059351,
+        2.073588,
+        2.090909,
+        2.111816,
+        2.136807,
+        2.166338,
+        2.20076,
+        2.240253,
+        2.284747,
+        2.333861,
+        2.386863,
+        2.442688,
+        2.5,
+        2.557312,
+        2.613137,
+        2.666139,
+        2.715253,
+        2.759747,
+        2.79924,
+        2.833662,
+        2.863193,
+        2.888184,
+        2.909091,
+        2.926412,
+        2.940649,
+        2.952273,
+        2.961713,
+        2.969347,
+        2.975497,
+        2.980438,
+        2.984398,
+        2.987567,
+        2.990099
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "log10 of Ω, the variance of the outside information (sample variance = 1)",
+     "ylab": "estimate",
+     "ymin": 1.8,
+     "ymax": 3.2,
+     "hline": [
+      {
+       "y": 2,
+       "label": "exact restriction: 2"
+      },
+      {
+       "y": 3,
+       "label": "sample alone: 3"
+      }
+     ],
+     "marks": [
+      {
+       "x": 0,
+       "label": "Ω = 1: 2.5"
+      }
+     ],
+     "caption": "A very precise restriction (small Ω) pulls the estimate to 2, the restricted value; a very imprecise one (large Ω) leaves the sample's 3. In between is a precision-weighted average."
+    }
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s14",
+   "mins": 0,
+   "title": "6.13 mastery test",
+   "setId": "regression_t13_mastery",
+   "objective": "Demonstrate restricted-regression reasoning independently."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform mastery settings, not an NTA rule. Ten unseen questions are drawn as 3 easy, 5 moderate and 2 hard; the pass threshold is 80% overall with 70% floors for numerical and multi-statement items."
+ }
 }
