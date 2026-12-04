@@ -6,7 +6,7 @@
  "breadcrumb": "Time Series → Non-stationary models → Unit roots and differencing",
  "engine": "B",
  "engineName": "Time series — what to do when the series has no mean to return to",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -71,7 +71,10 @@
    "Dickey–Fuller: from yₜ = φyₜ₋₁ + εₜ write Δyₜ = δyₜ₋₁ + εₜ with δ = φ − 1; test H₀: δ = 0 (unit root) against H₁: δ < 0 (stationary).",
    "Its critical values are tabulated separately and are more negative than t values — about −2.9 at 5% with a constant, against −1.65 from the t distribution.",
    "The test has low power against φ near 1 (say 0.95), so combine it with the sample ACF and with judgement. The augmented version adds lagged differences; KPSS reverses the hypotheses.",
-   "Box–Jenkins cycle: identify (d first, then p and q), estimate, check residuals, repeat. Determine d before reading any ACF for order."
+   "Box–Jenkins cycle: identify (d first, then p and q), estimate, check residuals, repeat. Determine d before reading any ACF for order.",
+   "Seasonal difference (1 − Bˢ)y = yₜ − yₜ₋ₛ, not (1 − B)ˢ. SARIMA(p,d,q)×(P,D,Q)ₛ: φ(B)Φ(Bˢ)∇ᵈ∇ₛᴰy = θ(B)Θ(Bˢ)ε.",
+   "(0,1,1)×(0,1,1)₁₂ after differencing: ACF non-zero only at lags 1, 11, 12, 13, with ρ₁₁ = ρ₁₃ = ρ₁ρ₁₂.",
+   "Seasonal AR(1): ρ(12k) = Φᵏ, other lags 0; PACF one spike at lag 12. Seasonal MA(1): ACF one spike at lag 12."
   ],
   "cards": [
    [
@@ -201,7 +204,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 125-136): added seasonal differencing, seasonal ARMA and seasonal ARIMA models and their autocorrelations. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -235,7 +238,7 @@
      "refresh": [
       "From topic 7.3. For an AR(1) the polynomial is 1 − φz with root 1/φ, and |1/φ| > 1 is the same as |φ| < 1.",
       "A root exactly ON the unit circle — at z = 1, say — is the boundary case, and it is what gives this lesson its name.",
-      "A root INSIDE the unit circle makes the process explosive, with values growing without limit. That case is mathematically possible and almost never relevant to data, so questions concentrate on the boundary."
+      "With a root INSIDE the unit circle, the recursion run forwards from a starting value explodes (the only stationary solution depends on future shocks, so it is not causal; lesson 7.1). That case is mathematically possible and almost never relevant to data, so questions concentrate on the boundary."
      ]
     },
     {
@@ -900,6 +903,55 @@
    "ask": {
     "q": "KPSS takes stationarity as its null while Dickey–Fuller takes the unit root. What does it mean if both fail to reject?",
     "nudge": "Each test fails to find evidence against its own null. What does that say about how much the data can distinguish?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s15",
+   "mins": 10,
+   "ext": true,
+   "title": "Seasonal ARMA and seasonal ARIMA",
+   "objective": "Read, expand and identify multiplicative seasonal models.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Why a seasonal model",
+     "body": "In monthly data, January is related to earlier Januaries as well as to last December. A seasonal AR or MA works at lags that are multiples of the period s (s = 12 for monthly, 4 for quarterly data). A fixed seasonal pattern can be a deterministic term; these models let the seasonal pattern itself be random."
+    },
+    {
+     "t": "formula",
+     "h": "Seasonal difference",
+     "body": "∇ₛyₜ = (1 − Bˢ)yₜ = yₜ − yₜ₋ₛ\nThis is NOT (1 − B)ˢ, which would be s ordinary differences. (1 − Bˢ) removes a constant pattern of period s and turns a linear trend a + bt into the constant bs. Applying (1 − B) as well removes that constant too."
+    },
+    {
+     "t": "formula",
+     "h": "The multiplicative SARIMA(p, d, q) × (P, D, Q)ₛ model",
+     "body": "φ(B) Φ(Bˢ) (1 − B)ᵈ (1 − Bˢ)ᴰ yₜ = θ(B) Θ(Bˢ) εₜ\nφ, θ have orders p, q in B; Φ, Θ have orders P, Q in Bˢ. The differenced series (1 − B)ᵈ(1 − Bˢ)ᴰ yₜ must be a causal ARMA. It is an ordinary ARMA of orders p + sP and q + sQ in which many coefficients are zero and others are products."
+    },
+    {
+     "t": "step",
+     "h": "Expanding the standard example",
+     "body": "SARIMA(0,1,1) × (0,1,1)₁₂, minus convention: (1 − B)(1 − B¹²)yₜ = (1 − θB)(1 − ΘB¹²)εₜ, that is\n    yₜ − yₜ₋₁ − yₜ₋₁₂ + yₜ₋₁₃ = εₜ − θεₜ₋₁ − Θεₜ₋₁₂ + θΘεₜ₋₁₃.\nThe lag-13 terms come from the products. Forgetting them is the usual error."
+    },
+    {
+     "t": "formula",
+     "h": "Its ACF after differencing",
+     "body": "wₜ = (1 − B)(1 − B¹²)yₜ has γ₀ = σ²(1 + θ²)(1 + Θ²) and\n    ρ₁ = −θ/(1 + θ²)\n    ρ₁₂ = −Θ/(1 + Θ²)\n    ρ₁₁ = ρ₁₃ = ρ₁ ρ₁₂\nEvery other positive lag is 0. At θ = 0.4 and Θ = 0.6: ρ₁ = −0.3448, ρ₁₂ = −0.4412 and ρ₁₁ = ρ₁₃ = 0.1521."
+    },
+    {
+     "t": "formula",
+     "h": "Pure seasonal models",
+     "body": "Seasonal MA(1):  yₜ = εₜ − Θεₜ₋₁₂;  the ACF has one non-zero lag, 12, equal to −Θ/(1 + Θ²).\nSeasonal AR(1):  yₜ = Φyₜ₋₁₂ + εₜ, |Φ| < 1;  ρ(12k) = Φᵏ and all other lags are 0; the PACF has a single spike, at lag 12.\nAt Φ = 0.6: ρ(12) = 0.6, ρ(24) = 0.36, ρ(6) = 0."
+    },
+    {
+     "t": "step",
+     "h": "Identification",
+     "body": "First difference: slow decay at lags 1, 2, 3, … suggests (1 − B); slow decay at lags s, 2s, 3s, … suggests (1 − Bˢ). Then read P and Q from lags s, 2s, … and p and q from the low lags, using the same cuts-off and decays rule. In practice D is rarely above 1."
+    }
+   ],
+   "ask": {
+    "q": "In SARIMA(0,0,1) × (0,0,1)₁₂, why is there autocorrelation at lag 11 when the model has no εₜ₋₁₁ term?",
+    "nudge": "Compare the shocks in yₜ with those in yₜ₋₁₁: yₜ includes εₜ₋₁₂."
    }
   },
   {
