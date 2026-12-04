@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Branching processes → Galton–Watson model",
  "engine": "B",
  "engineName": "Model each generation from offspring counts, use a probability-generating function, and identify the extinction probability.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 96,
+ "estMin": 134,
  "objectives": [
   "Define a Galton–Watson branching process and state its independence assumptions.",
   "Construct the offspring probability-generating function and obtain its mean.",
@@ -40,7 +40,9 @@
   "If m>1, extinction is not automatically impossible; it can still have positive probability.",
   "The statement m≤1 implies certain extinction needs the non-degenerate qualification; if every individual has exactly one child, extinction never occurs.",
   "Extinction by generation n and eventual extinction are different events.",
-  "The mean population E[Z_n]=m^n does not determine the probability of extinction by itself."
+  "The mean population E[Z_n]=m^n does not determine the probability of extinction by itself.",
+  "In G_T(s)=G_N(G_X(s)) the PGF of the number of terms is the outer function.",
+  "Certain extinction does not give a finite expected extinction time."
  ],
  "howto": "Write the offspring probabilities, form f(s), calculate m=f′(1), and solve f(s)=s on [0,1]. Select the smallest admissible root and check degenerate cases before interpreting it.",
  "refs": [
@@ -75,7 +77,7 @@
    "why": "Probability-generating functions and extinction criteria."
   }
  ],
- "provenance": "Original teaching material for the stochastic-t8 branching-process topic in the repository backlog. The Galton–Watson model is used as the standard introductory branching-process model. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision strengthens all three foundation rebuilds so a learner can recover the PGF, offspring mean and derivative-at-one calculation independently. Guided solutions use the repository's typed step structure. The mastery scene now carries an explicit learning objective, as required by the shared lesson contract.",
+ "provenance": "Original teaching material for the stochastic-t8 branching-process topic in the repository backlog. The Galton–Watson model is used as the standard introductory branching-process model. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision strengthens all three foundation rebuilds so a learner can recover the PGF, offspring mean and derivative-at-one calculation independently. Guided solutions use the repository's typed step structure. The mastery scene now carries an explicit learning objective, as required by the shared lesson contract. Version 4.2 (30 November 2026) adds the PGF toolkit, the PGF of a randomly stopped sum, the iterate form of the generation-size PGF, the variance of the generation size and the extinction-time distribution with geometric offspring in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
  "revision": {
   "sheet": [
    "Z_n is the population size in generation n; Z_0 is the initial population.",
@@ -87,7 +89,15 @@
    "The eventual extinction probability q is lim q_n and is the smallest root of f(s)=s in [0,1].",
    "If m<1, extinction is certain in the non-degenerate model; if m>1 and p_0>0, q<1.",
    "If m=1, extinction is certain except the degenerate K=1 almost surely case.",
-   "For K~Binomial(2,p), f(s)=(1−p+ps)^2 and m=2p."
+   "For K~Binomial(2,p), f(s)=(1−p+ps)^2 and m=2p.",
+   "P(K=k)=G^(k)(0)/k!; equal PGFs near 0 mean equal distributions.",
+   "Var(X)=G″(1)+G′(1)−[G′(1)]²; the PGF of an independent sum is the product of the PGFs.",
+   "PGFs: Binomial (1−p+ps)^n; Poisson e^(λ(s−1)); geometric on 0,1,… p/(1−qs).",
+   "Random sum with N independent of iid X_i: G_T(s)=G_N(G_X(s)).",
+   "Z_0=1: G_n(s)=G_{n−1}(f(s)), the n-fold iterate of f, and q_n=G_n(0).",
+   "Z_0=1, offspring variance σ²: Var(Z_n)=nσ² if m=1, else σ²m^(n−1)(1−m^n)/(1−m).",
+   "Extinction time: P(T=n)=G_n(0)−G_{n−1}(0).",
+   "Geometric offspring with p=1/2: G_n(s)=(n−(n−1)s)/(n+1−ns), P(T=n)=1/[n(n+1)], E(T)=∞."
   ],
   "cards": [
    [
@@ -353,6 +363,96 @@
    ]
   },
   {
+   "kind": "theory",
+   "id": "s14",
+   "mins": 9,
+   "ext": true,
+   "title": "The PGF toolkit: probabilities, moments, uniqueness and sums",
+   "objective": "Use a probability generating function to recover a distribution, find its moments and add independent counts.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Three standard PGFs, G(s) = E(s^X)",
+     "body": "Binomial(n, p):  (1 − p + ps)ⁿ\nPoisson(λ):  e^(λ(s−1))\nGeometric, P(X = x) = pqˣ, x = 0, 1, …:  p/(1 − qs), |s| < 1/q"
+    },
+    {
+     "t": "step",
+     "h": "Recovering the probabilities",
+     "body": "P(X = k) = G⁽ᵏ⁾(0)/k!. For G(s) = 0.1 + 0.6s² + 0.3s³ the coefficients give P(0) = 0.1, P(1) = 0, P(2) = 0.6 and P(3) = 0.3."
+    },
+    {
+     "t": "def",
+     "h": "Uniqueness",
+     "body": "Two power series that agree on any interval around 0 have the same coefficients. So two counts with the same PGF near 0 have the same distribution: recognising a PGF identifies the law."
+    },
+    {
+     "t": "formula",
+     "h": "Moments at s = 1",
+     "body": "G′(1) = E(X)\nG″(1) = E[X(X − 1)]\nVar(X) = G″(1) + G′(1) − [G′(1)]²\n(derivatives taken as limits s ↑ 1; they may be infinite)"
+    },
+    {
+     "t": "step",
+     "h": "A numerical check",
+     "body": "For G(s) = 0.1 + 0.6s² + 0.3s³: G′(1) = 2.1 and G″(1) = 3, so Var(X) = 3 + 2.1 − 4.41 = 0.69."
+    },
+    {
+     "t": "formula",
+     "h": "Sums of independent counts",
+     "body": "X₁, …, Xₙ independent and Y = ΣXᵢ:  G_Y(s) = ∏ G_Xᵢ(s)"
+    },
+    {
+     "t": "step",
+     "h": "Using the product rule",
+     "body": "Independent Poisson(2) and Poisson(3) counts have PGF product e^(2(s−1))e^(3(s−1)) = e^(5(s−1)). By uniqueness their sum is Poisson(5)."
+    }
+   ],
+   "ask": {
+    "q": "Is G″(1) equal to E(X²)?",
+    "nudge": "Differentiate s^X twice and look at the factor that comes down."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 9,
+   "ext": true,
+   "title": "Worked example: the PGF of a randomly stopped sum",
+   "objective": "Compose two PGFs and identify the distribution of a sum with a random number of terms.",
+   "problem": "N has P(N = n) = (1 − θ)θⁿ, n = 0, 1, …, with θ = 0.75. Each of the N items is a success independently with probability 0.4, independently of N. Find the distribution of the number of successes T.",
+   "steps": [
+    {
+     "say": "Prove the general identity first.",
+     "math": "T = X₁ + ⋯ + X_N, Xᵢ iid and independent of N\nE(s^T | N = n) = [G_X(s)]ⁿ\nG_T(s) = E([G_X(s)]^N) = G_N(G_X(s))",
+     "why": "Condition on N, use independence to turn the expectation of a product into a product, then average over N. The outer function belongs to the number of terms."
+    },
+    {
+     "say": "Write the two PGFs.",
+     "math": "G_X(s) = 0.6 + 0.4s\nG_N(r) = 0.25/(1 − 0.75r)",
+     "why": "Each Xᵢ is Bernoulli(0.4) and N is geometric starting at 0."
+    },
+    {
+     "say": "Substitute r = G_X(s).",
+     "math": "G_T(s) = 0.25/(1 − 0.75(0.6 + 0.4s)) = 0.25/(0.55 − 0.3s)",
+     "why": "No sum over the values of N is needed."
+    },
+    {
+     "say": "Put it in a recognisable form.",
+     "math": "G_T(s) = (5/11)/(1 − (6/11)s)",
+     "why": "Dividing top and bottom by 0.55 gives the geometric form p/(1 − qs), with p + q = 1."
+    },
+    {
+     "say": "Name the law.",
+     "math": "P(T = t) = (5/11)(6/11)ᵗ, t = 0, 1, …\nE(T) = (6/11)/(5/11) = 1.2 = E(N) × 0.4",
+     "why": "By uniqueness T is geometric. The mean agrees with E(N)E(X), where E(N) = 3."
+    }
+   ],
+   "after": "Thinning a geometric count that starts at 0 leaves it geometric, with a different parameter.",
+   "ask": {
+    "q": "If N is Poisson(λ) and each Xᵢ is Bernoulli(p), what law has T?",
+    "nudge": "Compose e^(λ(r−1)) with r = 1 − p + ps."
+   }
+  },
+  {
    "kind": "worked",
    "id": "s6",
    "mins": 9,
@@ -428,6 +528,55 @@
    "ask": {
     "q": "What is q₀ when there is one founder at generation zero?",
     "nudge": "The founder is present, so extinction has not yet occurred."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 10,
+   "ext": true,
+   "title": "The distribution and spread of the generation size",
+   "objective": "Derive the PGF of Zₙ as an n-fold iterate and use the formula for Var(Zₙ).",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Zₙ is a randomly stopped sum",
+     "body": "With Z₀ = 1, Zₙ is a sum of Zₙ₋₁ independent family sizes, each with PGF f, independent of Zₙ₋₁. So Gₙ(s) = E(s^Zₙ) = Gₙ₋₁(f(s))."
+    },
+    {
+     "t": "formula",
+     "h": "The n-fold iterate",
+     "body": "G₁(s) = f(s)\nGₙ(s) = Gₙ₋₁(f(s)) = f(f(⋯f(s)⋯))   (f applied n times)\nso also Gₙ(s) = f(Gₙ₋₁(s))"
+    },
+    {
+     "t": "step",
+     "h": "Link with extinction, and two generations in full",
+     "body": "qₙ = P(Zₙ = 0) = Gₙ(0). Putting s = 0 in Gₙ(s) = f(Gₙ₋₁(s)) gives the recursion qₙ = f(qₙ₋₁) used earlier. For f(s) = (1 + s)²/4, G₂(s) = f(f(s)) = (25 + 20s + 14s² + 4s³ + s⁴)/64. So P(Z₂ = 0) = 25/64, P(Z₂ = 1) = 20/64 and P(Z₂ = 4) = 1/64."
+    },
+    {
+     "t": "step",
+     "h": "A variance recursion",
+     "body": "Let the family size have mean m and variance σ², and let Z₀ = 1. Zₙ is a sum of Zₙ₋₁ family sizes, so the law of total variance gives Vₙ = σ²E(Zₙ₋₁) + m²Var(Zₙ₋₁) = σ²mⁿ⁻¹ + m²Vₙ₋₁, with V₁ = σ². Repeated substitution gives Vₙ = σ²mⁿ⁻¹(1 + m + ⋯ + mⁿ⁻¹)."
+    },
+    {
+     "t": "formula",
+     "h": "Var(Zₙ) with Z₀ = 1",
+     "body": "m = 1:  nσ²\nm ≠ 1:  σ²mⁿ⁻¹(1 − mⁿ)/(1 − m)"
+    },
+    {
+     "t": "step",
+     "h": "Two numerical cases",
+     "body": "Supercritical: for Binomial(2, 0.6) offspring, m = 1.2 and σ² = 0.48, so Var(Z₃) = 0.48 × 1.44 × (1 + 1.2 + 1.44) = 2.515968. Critical: for probabilities 1/4, 1/2, 1/4 on 0, 1, 2, m = 1 and σ² = 1/2, so Var(Z₁₀) = 5 while E(Z₁₀) = 1. The mean stays fixed while the spread grows linearly."
+    },
+    {
+     "t": "def",
+     "h": "Several founders",
+     "body": "With z founders the z family lines are independent, so both the mean and the variance are z times the one-founder values."
+    }
+   ],
+   "ask": {
+    "q": "In G₂(s) = f(f(s)), which f describes the founder's children?",
+    "nudge": "Condition on the first generation and see which function ends up outside."
    }
   },
   {
@@ -603,6 +752,52 @@
    "ask": {
     "q": "What additional check should you make after solving the quadratic?",
     "nudge": "Both roots must be checked against the interval [0,1], and the smallest one is selected."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s17",
+   "mins": 10,
+   "ext": true,
+   "title": "Worked example: the time of extinction with geometric offspring",
+   "objective": "Find the exact distribution of the extinction generation, using a closed form for Gₙ.",
+   "problem": "One founder; each family size K has P(K = k) = pqᵏ, k = 0, 1, …, with q = 1 − p. Let T be the first generation with no individuals. Find P(T = n) when p = 1/2, and P(T = 2) when p = 0.6.",
+   "steps": [
+    {
+     "say": "Express T through Gₙ(0).",
+     "math": "{Zₙ = 0} = {T ≤ n}\nP(T = n) = P(Zₙ = 0) − P(Zₙ₋₁ = 0) = Gₙ(0) − Gₙ₋₁(0)",
+     "why": "An empty generation stays empty, so extinction by n − 1 is contained in extinction by n. This holds for any offspring law."
+    },
+    {
+     "say": "Iterate the PGF for p = 1/2.",
+     "math": "f(s) = 1/(2 − s)\nf(f(s)) = (2 − s)/(3 − 2s)\nGₙ(s) = [n − (n − 1)s]/[n + 1 − ns]",
+     "why": "The pattern holds at n = 1 and 2; substituting f(s) into the formula for Gₙ gives the formula for n + 1, which proves it for every n."
+    },
+    {
+     "say": "Read off the extinction time.",
+     "math": "qₙ = Gₙ(0) = n/(n + 1)\nP(T = n) = n/(n + 1) − (n − 1)/n = 1/[n(n + 1)]",
+     "why": "The first three values are 1/2, 1/6 and 1/12. Since qₙ → 1, extinction is certain."
+    },
+    {
+     "say": "Find the expected extinction time.",
+     "math": "P(T ≥ n) = 1 − qₙ₋₁ = 1/n\nE(T) = Σ P(T ≥ n) = Σ 1/n = ∞",
+     "why": "The harmonic series diverges: the family certainly dies out, yet the mean time to do so is infinite."
+    },
+    {
+     "say": "Use the closed form for p ≠ 1/2.",
+     "math": "m = q/p\nGₙ(s) = [(mⁿ − 1) − m(mⁿ⁻¹ − 1)s] / [(mⁿ⁺¹ − 1) − m(mⁿ − 1)s]",
+     "why": "It follows by the same induction. Here m is the offspring mean."
+    },
+    {
+     "say": "Evaluate at p = 0.6.",
+     "math": "m = 2/3\nq₁ = 0.6,  q₂ = 15/19\nP(T = 2) = 15/19 − 3/5 = 18/95",
+     "why": "Check q₂ directly: f(0.6) = 0.6/(1 − 0.4 × 0.6) = 15/19."
+    }
+   ],
+   "after": "For 0-or-1 offspring with P(K = 1) = p < 1, Gₙ(0) = 1 − pⁿ, so P(T = n) = (1 − p)pⁿ⁻¹: a geometric time on 1, 2, …. When m > 1 the probabilities P(T = n) add to the extinction probability, which is below 1.",
+   "ask": {
+    "q": "With p = 1/2, what is P(T > 4)?",
+    "nudge": "It is the chance of not being extinct by generation 4."
    }
   },
   {
