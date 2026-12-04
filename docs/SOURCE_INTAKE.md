@@ -90,7 +90,13 @@ when the watcher's own code changed (exit code 75). Between runs, every ten minu
 `origin/main` (only on a clean `main`; `"selfUpdate": false` turns that off) and reads the checks of the open intake
 PRs (`.cache/intake/open-prs.json`), noting any that fail. A document that two runs in a row did not move, or that 40
 runs did not finish, is set aside in `.cache/intake/docs.json` with a note, and the rest of the queue goes on; delete
-its entry to try it again. `"mergeRegisterOnly": true` lets the watcher merge a green PR that only adds "assessed"
+its entry to try it again. `"mergeKeyAgreed": true` lets the watcher merge a green PR that only adds one new question
+bank (its seed files, its build and verification scripts and one new register entry, nothing that exists on main) when
+the register entry, read at the PR's exact commit, says `keyAgreed`: every kept answer agrees with the source's printed
+key, as a letter, a set of letters, a value inside a printed range or a value rounded as printed (an integer key must
+match exactly). Any disagreement, lesson or code leaves the PR for review. A lesson edit waits while an open intake PR
+changes a lesson it would edit, and runs from the newer main once that PR is merged (`--status` shows "waits for #N").
+`"mergeRegisterOnly": true` lets the watcher merge a green PR that only adds "assessed"
 register entries (no lesson, question or code), on its exact commit; it is off by default because merging publishes.
 
 **Settings** live in `.cache/intake/watch.json`, on the owner's machine only and never committed. Edit that one file to

@@ -34,6 +34,7 @@ flowchart TD
   R --> H{merge}
   H -->|lessons, questions| O[owner or lead reviews and merges]
   H -->|register entries only, if mergeRegisterOnly| AM[merged by code on its exact commit]
+  H -->|a new bank whose answers all agree with the printed key, if mergeKeyAgreed| AM
   O --> DEP[Vercel deploys main]
   AM --> DEP
 ```
@@ -59,7 +60,7 @@ flowchart TD
 | 14 | Re-check | code | the watcher re-runs the verify script and `check.sh` on the exact commit before pushing | — |
 | 15 | Publish | code | push, open the PR; with merging off it does not wait for CI | about 6 min of waiting saved per PR |
 | 16 | Reconcile | code | every 10 min between runs: reads the open intake PRs' checks (newest run per check, so a cancelled push run is not a failure) and notes a red one | — |
-| 17 | Merge | owner or lead; code only for register-only PRs when `mergeRegisterOnly` is on | lessons and questions are reviewed; a PR that only adds assessed register entries changes no content | off by default: merging publishes |
+| 17 | Merge | owner or lead; code only for register-only PRs when `mergeRegisterOnly` is on, and for a new question bank whose every kept answer agrees with the printed key when `mergeKeyAgreed` is on | lessons and questions are reviewed; a PR that only adds assessed register entries changes no content | off by default: merging publishes |
 | 18 | Deploy | Vercel | main only (`vercel.json`); 100 deploys a day | bundling keeps merges few |
 | 19 | Care | code | parks a document that two runs did not move (or 40 runs did not finish); pauses after failures (1 h doubling to 12 h); usage limits pause until their reset; fast-forwards its own copy and restarts on its own changes; restarts after a crash | a stuck document no longer blocks the queue |
 
