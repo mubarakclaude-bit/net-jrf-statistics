@@ -87,6 +87,8 @@ ok(R.visualHTML(c2, "k").includes("data-visplay"), "an animated chart has a play
 ok(R.visChartSVG(c2, 1).svg !== R.visChartSVG(c2, 0).svg, "frames draw differently");
 const tree = R.visualHTML(GOOD[5], "k");
 ok(tree.includes("= 0.0095") && tree.includes("= 0.891"), "tree prints the leaf products 0.01 x 0.95 and 0.99 x 0.9");
+ok(R.visualHTML({ id: "t2", kind: "tree", title: "T", alt: ALT, leaf: "product", branches: [{ label: "a", p: 0.01, children: [{ label: "x", p: 0.95 }, { label: "y", p: 0.05 }] }, { label: "b", p: 0.99 }] }, "k").includes("= 0.0005"),
+  "a leaf of 0.0005 prints as a decimal, not 5.00e-4");
 ok(GOOD[5].branches[0]._leaf === undefined, "drawing a tree does not write into the lesson data");
 ok(R.visualHTML(GOOD[4], "k").match(/hidden/g).length === 1, "the stepper starts with only the first step showing");
 

@@ -28,7 +28,7 @@ const VIS_TONES=["ac","ok","och","bad","dim"];
 function visFmt(v){
   if(!isFinite(v))return"";
   const a=Math.abs(v);
-  if(a!==0&&(a<0.001||a>=1e6))return v.toExponential(2);
+  if(a!==0&&(a<0.0001||a>=1e6))return v.toExponential(2);
   return String(+v.toFixed(a<1?4:a<100?3:1));
 }
 function visTicks(a,b,k){
