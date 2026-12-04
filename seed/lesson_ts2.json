@@ -72,9 +72,9 @@
    "An ACF decaying almost linearly (0.90, 0.85, 0.82, …) means non-stationarity — test before fitting.",
    "MA(1) PACF in closed form: φₖₖ = −(−θ)ᵏ(1−θ²)/(1−θ^(2(k+1))) — alternating, decaying, never zero.",
    "The cycle: identify → estimate → check the residual ACF → return if it fails.",
-   "Sample autocovariance: cₖ = (1/T) Σ(t>k)(yₜ − ȳ)(yₜ₋ₖ − ȳ). Divisor T, not T − k, keeps the sequence non-negative definite.",
-   "A symmetric sequence is an autocovariance function IFF it is non-negative definite; with a continuous density, iff f(ω) ≥ 0.",
-   "Box–Pierce Q = T Σrₖ²; Ljung–Box Q* = T(T+2) Σrₖ²/(T−k). χ² with m − p − q df on ARMA(p,q) residuals, m df on a raw series."
+   "Sample ACVF divides by n, not n − h: keeps the sample autocovariance matrix non-negative definite (the estimator is biased).",
+   "Box–Pierce Q = nΣrⱼ²; Ljung–Box Q* = n(n+2)Σrⱼ²/(n−j). χ²(h) on a raw series, χ²(h−p−q) on ARMA residuals. Reject when large.",
+   "Bartlett, MA(q), lags beyond q: Var(rᵢ) ≈ (1 + 2Σ_{j≤q}ρⱼ²)/n. AR(1) at lag 1: (1 − φ²)/n."
   ],
   "cards": [
    [
@@ -205,7 +205,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 6-8 and 27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
+ "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 25 and 45-50): added the divisor of the sample autocovariance, the portmanteau statistics and Bartlett's formula. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -934,40 +934,45 @@
   {
    "kind": "theory",
    "id": "s16",
-   "mins": 8,
+   "mins": 9,
    "ext": true,
-   "title": "Estimating the autocovariances, and what makes a sequence valid",
-   "objective": "Know which divisor the sample autocovariance uses, why, and which sequences can be autocovariances at all.",
+   "title": "The sample ACF, and testing for no autocorrelation",
+   "objective": "Know which divisor is used and why, and carry out the portmanteau tests.",
    "blocks": [
     {
      "t": "formula",
-     "h": "The estimator",
-     "body": "For observations y₁, …, y_T with mean ȳ,\n    cₖ = (1/T) Σ(t = k+1 to T) (yₜ − ȳ)(yₜ₋ₖ − ȳ),    rₖ = cₖ/c₀.\nThe sum has T − k terms but is divided by T. If the mean is known, use it in place of ȳ. The plot of rₖ against k is the correlogram."
-    },
-    {
-     "t": "def",
-     "h": "Non-negative definiteness",
-     "body": "A symmetric sequence γ₋ₖ = γₖ is non-negative definite if Σₜ Σₛ aₜ aₛ γ|t−s| ≥ 0 for every length n and all real a₁, …, aₙ. Every autocovariance function has this property, because the double sum is Var(Σ aₜyₜ) and a variance cannot be negative. The converse also holds: any such sequence is the autocovariance function of some stationary process."
+     "h": "The usual estimator",
+     "body": "γ̂ₕ = (1/n) Σ(t=1..n−h) (yₜ₊ₕ − ȳ)(yₜ − ȳ),   rₕ = γ̂ₕ / γ̂₀,   0 ≤ h < n.\nThere are only n − h products, but the divisor is n, and the full-sample mean ȳ is used."
     },
     {
      "t": "step",
-     "h": "The spectral form of the same test",
-     "body": "When the density f(ω) = (1/2π) Σₖ γₖ e^(−iωk) exists as a continuous function, for instance when Σ|γₖ| is finite, the sequence is valid exactly when f(ω) ≥ 0 at every ω. Zero is allowed.\nTake γ₀ = 1, γ±₁ = ρ and all other terms 0. Then f(ω) = (1 + 2ρ cos ω)/(2π), which stays non-negative exactly when |ρ| ≤ 0.5. At ρ = 0.6 the bracket reaches −0.2 at ω = π, so no stationary process has that ACF. This is the MA(1) bound again, now ruling out every process and not only an MA(1)."
+     "h": "Why divide by n",
+     "body": "With divisor n, every sample autocovariance matrix is non-negative definite, so the estimates always form a valid autocovariance function: |rₕ| ≤ 1 and the Yule–Walker matrix cannot be indefinite. The price is bias towards zero. Dividing by n − h loses this guarantee and, with ȳ estimated, is still not unbiased in general. For the data 1, 2, 3, 4, 5, divisor n gives γ̂ = 2, 0.8, −0.2, −0.8, −0.8 at lags 0 to 4; divisor n − h gives 2, 1, −0.33, −2, −4, so that |r₄| = 2, which no correlation can be."
     },
     {
      "t": "step",
-     "h": "Why the divisor is T",
-     "body": "With divisor T the estimated sequence (taking it as 0 from lag T on) is always non-negative definite, so it could be the autocovariance function of a real process, and the Yule–Walker equations built from it behave. With divisor T − k that guarantee is lost. Dividing by T shrinks the high-lag estimates towards zero, which adds some bias but usually helps the mean squared error where few pairs are available. For k small against T the two divisors hardly differ."
+     "h": "A curiosity and a rule of thumb",
+     "body": "With divisor n, the sum of γ̂ₕ over h = −(n−1), …, n−1 is exactly zero for every data set. At lags close to n very few products remain; the Box–Jenkins guide is to trust rₕ only when n is about 50 or more and h ≤ n/4."
     },
     {
      "t": "formula",
-     "h": "A six-point failure",
-     "body": "Take the series 1, 1, 1, −1, −1, −1, whose mean is 0. The lag products sum to 6, 3, 0, −3 at lags 0 to 3.\nDivisor T: 1, 0.5, 0, −0.5.\nDivisor T − k: 1, 0.6, 0, −1.\nWith the second set and a = (1, −1, 0, 1), the quadratic form is −0.2: a 'variance' below zero. With the first set the same weights give 1."
+     "h": "Portmanteau statistics over the first h lags",
+     "body": "Box–Pierce:  Q = n Σ(j=1..h) rⱼ²\nLjung–Box:   Q* = n(n+2) Σ(j=1..h) rⱼ² / (n − j)\nUnder an iid series each is approximately χ² with h degrees of freedom. REJECT when the statistic exceeds the upper α point. Ljung–Box follows χ² more closely in finite samples."
+    },
+    {
+     "t": "step",
+     "h": "On residuals the degrees of freedom drop",
+     "body": "For residuals of a fitted ARMA(p, q), refer the statistic to χ² with h − p − q degrees of freedom: subtract the number of estimated ARMA coefficients."
+    },
+    {
+     "t": "step",
+     "h": "Why one joint test can disagree with the bands",
+     "body": "n = 100 and r₁, …, r₅ = 0.18, −0.15, 0.14, 0.12, −0.11. Every value is inside ±0.196. Q = 10.10 and Q* = 10.57. As a raw series, 10.57 < 11.07 (χ², 5 d.f., 5%), so randomness is not rejected. Had these been residuals after estimating two coefficients, 10.57 > 7.815 (3 d.f.) and the model would be rejected."
     }
    ],
    "ask": {
-    "q": "Someone reports an estimated ACF with r₀ = 1, r₁ = 0.6 and every later value exactly 0. Could it be the true ACF of a stationary process?",
-    "nudge": "Check the sign of 1 + 2ρ₁ cos ω at ω = π."
+    "q": "Why are the same five residual autocorrelations judged against 3 degrees of freedom and not 5?",
+    "nudge": "Count the coefficients that were chosen to make the residuals small."
    }
   },
   {
@@ -975,38 +980,38 @@
    "id": "s17",
    "mins": 8,
    "ext": true,
-   "title": "Portmanteau tests: Box–Pierce and Ljung–Box",
-   "objective": "Test many residual autocorrelations at once, with the correct degrees of freedom.",
+   "title": "Bartlett's formula: bands when the series is not white noise",
+   "objective": "Widen the band correctly beyond the cut-off of an MA(q).",
    "blocks": [
     {
+     "t": "formula",
+     "h": "Bartlett's large-sample variance",
+     "body": "For a linear process with iid shocks and suitable moment and summability conditions, √n (rᵢ − ρᵢ) is asymptotically normal with variance\n    wᵢᵢ = Σ(k≥1) (ρₖ₊ᵢ + ρₖ₋ᵢ − 2ρᵢρₖ)²\nso Var(rᵢ) ≈ wᵢᵢ/n. The rᵢ at different lags are in general correlated with one another."
+    },
+    {
      "t": "step",
-     "h": "Why one joint test",
-     "body": "The ±2/√n bands judge one lag at a time, so some of many lags will stray outside by chance, and several moderate values that are all inside the bands can still add up to real structure. A portmanteau test pools the first m squared autocorrelations into one statistic. The sample autocorrelations are only approximately independent, so the reference distribution is a large-sample one."
+     "h": "White noise",
+     "body": "All ρₖ = 0 for k ≠ 0, so one term survives and wᵢᵢ = 1. This is where ±1.96/√n comes from."
     },
     {
      "t": "formula",
-     "h": "The two statistics",
-     "body": "With rₖ the lag-k autocorrelation of the series or residuals being tested and T its length:\n    Box–Pierce:  Q = T Σ(k = 1..m) rₖ²\n    Ljung–Box:   Q* = T(T + 2) Σ(k = 1..m) rₖ²/(T − k).\nUnder white noise Var(rₖ) is close to (T − k)/(T(T + 2)), smaller than 1/T. Ljung–Box standardises each term by that variance, so it follows the chi-square more closely in moderate samples. Q* is larger than Q whenever some rₖ is non-zero."
-    },
-    {
-     "t": "def",
-     "h": "Degrees of freedom",
-     "body": "For a raw series tested for white noise: χ² with m degrees of freedom.\nFor residuals of a fitted ARMA(p, q): χ² with m − p − q degrees of freedom, so m must exceed p + q. Large values reject: the test is upper-tailed. The null is that the residuals are uncorrelated, so failing to reject does not prove the model correct."
+     "h": "MA(q), at lags i > q",
+     "body": "wᵢᵢ = 1 + 2(ρ₁² + ρ₂² + ⋯ + ρ_q²),   i > q.\nSo Var(rᵢ) ≈ (1 + 2 Σ ρ²)/n, never smaller than the white-noise 1/n. To ask whether the ACF has cut off after lag q, use this wider band."
     },
     {
      "t": "step",
-     "h": "Worked: the two can disagree",
-     "body": "T = 100. An AR(1) is fitted, and the residual autocorrelations at lags 1 to 6 are 0.05, −0.18, 0.12, 0.20, −0.10, 0.08.\nQ = 10.57 and Q* = 11.16. The degrees of freedom are 6 − 1 = 5, with 5% point 11.070. Box–Pierce does not reject, while Ljung–Box does. Using 6 degrees of freedom (point 12.592) would wrongly let Ljung–Box pass too.\nNone of the six lies outside the ±0.20 band (lag 4 only touches it), so the bands alone would not have flagged anything."
+     "h": "MA(1) with ρ₁ = −0.4878 (θ = 0.8 under the minus convention)",
+     "body": "At lag 1: w₁₁ = 1 − 3ρ₁² + 4ρ₁⁴. At lags i ≥ 2: wᵢᵢ = 1 + 2ρ₁² = 1.4759. For n = 200 the 95% half-width beyond lag 1 is 0.1684, against the white-noise 0.1386. A value r₃ = 0.15 is outside the narrow band but inside the correct one."
     },
     {
-     "t": "step",
-     "h": "Choosing m",
-     "body": "m is large compared with p + q but small compared with T. A very large m spreads the test over many lags that carry only noise and loses power. A small m has more power against departures at short lags but misses structure further out, such as a seasonal lag. For seasonal data take m past the seasonal period. Report the m used, and be cautious if the conclusion changes with it."
+     "t": "formula",
+     "h": "AR(1)",
+     "body": "wᵢᵢ = (1 − φ^(2i))(1 + φ²)/(1 − φ²) − 2i φ^(2i).\nAt i = 1 this is 1 − φ², which is 0.51 at φ = 0.7. At large lags it tends to (1 + φ²)/(1 − φ²) = 2.92, so distant sample autocorrelations of a persistent series are much noisier than 1/n suggests."
     }
    ],
    "ask": {
-    "q": "Residuals from an ARMA(2,1) are tested with m = 12. How many degrees of freedom does the chi-square have?",
-    "nudge": "Subtract the number of fitted ARMA coefficients from the number of lags."
+    "q": "You are checking whether an MA(2) is adequate and r₄ is just outside ±1.96/√n. What should you do first?",
+    "nudge": "That band assumes every population autocorrelation is zero."
    }
   },
   {
