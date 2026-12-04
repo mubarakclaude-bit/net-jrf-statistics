@@ -46,7 +46,8 @@ function nextAction(items, canModel) {
   if (code) return { kind: "code", task: code.actor.task, pick: code.pick };
   const fresh = items.find(x => !x.actor), ready = items.filter(x => x.actor && x.actor.who === "model");
   if (fresh && (ready.length < LOOKAHEAD || !canModel)) return { kind: "code", task: "register", pick: fresh.pick };
-  if (!ready.length) return null;
+  const held = items.find(x => x.actor && x.actor.who === "wait");
+  if (!ready.length) return held ? { kind: "wait", task: held.actor.task, pick: held.pick, waitFor: held.actor.waitFor } : null;
   return Object.assign({ kind: "model" }, pack(ready));
 }
 /* One run for several small learning documents. A run's fixed cost (the engine's own prompt, the brief, finding its
@@ -76,6 +77,41 @@ function actors(I, dir, todo, head) {
   });
   if (head && fresh) { try { fs.writeFileSync(cf, JSON.stringify(next)); } catch (e) { /* a cache */ } }
   return out;
+}
+/* ------------------------------------------------------------------ lesson edits wait for an open PR on the same lessons
+   On 30 Nov 2026 two sources' lesson edits ran one after the other from the same main, and both added the sample-ACF
+   divisor and the portmanteau tests to the same time-series lesson (#182, #183): the second run could not see the first,
+   unmerged, PR. A lesson edit now waits while an open intake PR changes a lesson it would edit, and runs from the newer
+   main once that PR is merged. */
+const LESSON_FILE = /^seed\/lesson_[^/]+\.json$/;
+function lessonIndex(root) {
+  const byTopic = {}, byId = {};
+  let files = []; try { files = fs.readdirSync(path.join(root, "seed")).filter(f => /^lesson_.*\.json$/.test(f)); } catch (e) { return { byTopic, byId }; }
+  for (const f of files) {
+    let head = "";
+    try { const fd = fs.openSync(path.join(root, "seed", f), "r"), b = Buffer.alloc(800), n = fs.readSync(fd, b, 0, 800, 0); fs.closeSync(fd); head = b.slice(0, n).toString("utf8"); } catch (e) { continue; }
+    const id = (head.match(/"id"\s*:\s*"([^"]+)"/) || [])[1], topic = (head.match(/"topicId"\s*:\s*"([^"]+)"/) || [])[1];
+    if (id) byId[id] = "seed/" + f;
+    if (topic) byTopic[topic] = "seed/" + f;
+  }
+  return { byTopic, byId };
+}
+function holdOverlaps(items, prs, index) {
+  if (!prs || !prs.length) return items;
+  return items.map(x => {
+    const a = x.actor;
+    if (!a || a.who !== "model" || a.task !== "edit-lessons") return x;
+    const want = new Set([].concat((a.topics || []).map(t => index.byTopic[t]), (a.lessons || []).map(l => index.byId[l])).filter(Boolean));
+    const by = prs.filter(p => (p.lessons || []).some(f => want.has(f)));
+    return by.length ? { pick: x.pick, actor: Object.assign({}, a, { who: "wait", waitFor: by.map(p => p.number) }) } : x;
+  });
+}
+/* The open PRs are asked for only when some document is ready for a lesson edit, and then live: a PR the watcher opened a
+   minute ago must count. If gh cannot be asked, the last list read stands. */
+function withHolds(items, root, dir, sh) {
+  if (!items.some(x => x.actor && x.actor.who === "model" && x.actor.task === "edit-lessons")) return items;
+  const prs = openPrs(root, sh) || readJSON(path.join(dir, "open-prs.json"), []);
+  return holdOverlaps(items, prs, lessonIndex(root));
 }
 function headOf(root, sh) { const r = (sh || realSh)("git", ["rev-parse", "HEAD"], { cwd: root }); return r.code === 0 ? r.out.slice(0, 12) : null; }
 
@@ -109,8 +145,19 @@ function openPrs(root, sh) {
   const r = (sh || realSh)("gh", ["pr", "list", "--state", "open", "--limit", "50", "--json", "number,url,title,headRefName,headRefOid,isDraft,isCrossRepository,files,statusCheckRollup"], { cwd: root });
   if (r.code !== 0) return null;
   let list; try { list = JSON.parse(r.out); } catch (e) { return null; }
-  return list.filter(p => /^content\/intake-/.test(p.headRefName) && !p.isCrossRepository).map(p => ({ number: p.number, url: p.url, title: p.title, sha: p.headRefOid, draft: !!p.isDraft,
-    checks: checksState(p.statusCheckRollup), registerOnly: (p.files || []).length > 0 && p.files.every(f => REGISTER_ENTRY.test(f.path) && !f.deletions) }));
+  return list.filter(p => /^content\/intake-/.test(p.headRefName) && !p.isCrossRepository).map(p => {
+    const files = (p.files || []).map(f => f.path), addOnly = (p.files || []).every(f => !f.deletions);
+    return { number: p.number, url: p.url, title: p.title, sha: p.headRefOid, draft: !!p.isDraft, checks: checksState(p.statusCheckRollup),
+      registerOnly: files.length > 0 && addOnly && files.every(f => REGISTER_ENTRY.test(f)), files, addOnly, lessons: files.filter(f => LESSON_FILE.test(f)) };
+  });
+}
+/* A PR that only adds one new question bank: its seed files, its build and verification scripts and one register entry,
+   every file new on main, no lesson, no code. */
+const BANK_FILES = [/^seed\/(?!lesson_)[a-z0-9_]+\.json$/, /^[a-z0-9_]+_bank\.py$/, /^verify_[a-z0-9_]+\.py$/];
+function bankOnly(p, root) {
+  const f = p.files || [];
+  return !!p.addOnly && f.filter(x => REGISTER_ENTRY.test(x)).length === 1 && f.some(x => /^seed\//.test(x)) &&
+    f.every(x => REGISTER_ENTRY.test(x) || BANK_FILES.some(re => re.test(x))) && !f.some(x => fs.existsSync(path.join(root, x)));
 }
 /* Merging a PR that only adds "assessed" register entries needs no reader: it changes no lesson, question or code. It
    still publishes, so it happens only when the owner sets "mergeRegisterOnly": true. Returns what happened, for the log. */
@@ -124,6 +171,17 @@ function reconcile(root, dir, opts, sh) {
     if (opts.mergeRegisterOnly === true && p.checks === "green" && p.registerOnly && !p.draft) {
       const m = (sh || realSh)("gh", ["pr", "merge", String(p.number), "--merge", "--match-head-commit", p.sha], { cwd: root });
       events.push({ kind: m.code === 0 ? "merged" : "merge-failed", pr: p, note: m.out.slice(-200) });
+    }
+    /* A new bank whose every kept answer agrees with the source's printed key, and was recomputed by its own q<n>(), needs
+       a reader only where the two disagree, and here they never do. The register entry is read at the PR's exact commit. */
+    if (opts.mergeKeyAgreed === true && p.checks === "green" && !p.draft && bankOnly(p, root)) {
+      const reg = p.files.find(x => REGISTER_ENTRY.test(x)), seeds = p.files.filter(x => /^seed\//.test(x)).sort();
+      const r = (sh || realSh)("gh", ["api", "-H", "Accept: application/vnd.github.raw+json", "repos/{owner}/{repo}/contents/" + reg + "?ref=" + p.sha], { cwd: root });
+      let e = null; try { e = JSON.parse(r.out); } catch (x) { /* not merged */ }
+      if (r.code === 0 && e && e.kind === "questions" && e.status === "banked" && e.keyAgreed === true && JSON.stringify((e.outputs || []).slice().sort()) === JSON.stringify(seeds)) {
+        const m = (sh || realSh)("gh", ["pr", "merge", String(p.number), "--merge", "--match-head-commit", p.sha], { cwd: root });
+        events.push({ kind: m.code === 0 ? "merged" : "merge-failed", pr: p, note: m.code === 0 ? "every answer agrees with the printed key" : m.out.slice(-200) });
+      }
     }
   }
   try { fs.writeFileSync(path.join(dir, "open-prs.json"), JSON.stringify(prs, null, 1) + "\n"); } catch (e) { /* a cache */ }
@@ -150,12 +208,13 @@ function selfUpdate(root, sh) {
 function status(items, dir, extra) {
   const docs = readJSON(DOCS(dir), {}), n = {};
   items.forEach(x => { const k = x.actor ? x.actor.who + ": " + x.actor.task : "code: register"; n[k] = (n[k] || 0) + 1; });
+  const why = x => x.actor && x.actor.waitFor ? " (waits for #" + x.actor.waitFor.join(", #") + ")" : "";
   const parked = Object.values(docs).filter(d => d.parked);
   return ["Queue: " + items.length + " document(s)" + (items.length ? " (" + Object.entries(n).map(([k, v]) => v + " " + k).join(", ") + ")" : ""),
-    ...items.map(x => "  " + (x.actor ? (x.actor.who + " " + x.actor.task).padEnd(20) + String(x.actor.done).padStart(4) + "/" + String(x.actor.total).padEnd(4) : "code register".padEnd(29)) + " " + x.pick.name),
+    ...items.map(x => "  " + (x.actor ? (x.actor.who + " " + x.actor.task).padEnd(20) + String(x.actor.done).padStart(4) + "/" + String(x.actor.total).padEnd(4) : "code register".padEnd(29)) + " " + x.pick.name + why(x)),
     "Set aside: " + (parked.length ? parked.map(d => d.name + " (" + d.last + ")").join("; ") : "none"),
     "Open content PRs: " + (readJSON(path.join(dir, "open-prs.json"), []).map(p => "#" + p.number + " " + p.checks + (p.registerOnly ? " (register only)" : "")).join(", ") || "none"),
     ...(extra || [])].join("\n");
 }
 
-module.exports = { headOf, idOf, fingerprint, recordRun, unparked, nextAction, pack, actors, briefFor, checksState, openPrs, reconcile, selfUpdate, status, MAX_STALLS, MAX_RUNS, LOOKAHEAD, PACK_BUDGET };
+module.exports = { lessonIndex, holdOverlaps, withHolds, bankOnly, headOf, idOf, fingerprint, recordRun, unparked, nextAction, pack, actors, briefFor, checksState, openPrs, reconcile, selfUpdate, status, MAX_STALLS, MAX_RUNS, LOOKAHEAD, PACK_BUDGET };

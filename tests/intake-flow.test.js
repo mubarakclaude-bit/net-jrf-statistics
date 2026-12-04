@@ -102,6 +102,47 @@ rec = F.reconcile(tmp, ws, { mergeRegisterOnly: true }, sh);
 expect("with mergeRegisterOnly, a green PR of register entries alone is merged on its exact commit, and nothing else",
   sh.log.filter(l => /^gh pr merge/.test(l)).join("|") === "gh pr merge 7 --merge --match-head-commit s7" && rec.events.some(e => e.kind === "merged" && e.pr.number === 7), sh.log.join(" | "));
 expect("when gh cannot be asked, nothing is decided", F.reconcile(tmp, ws, {}, fakeSh([[/^gh pr list/, { code: 1, out: "auth" }]])).prs === null);
+// a new question bank whose answers all agree with the printed key is merged by code; any other PR is left for review
+const bank = (n, sha, extra) => ({ number: n, url: "u" + n, title: "Add 50 questions", headRefName: "content/intake-b" + n, headRefOid: sha, statusCheckRollup: green,
+  files: [{ path: "seed/probability_gate_" + n + ".json", deletions: 0 }, { path: "gate_" + n + "_bank.py", deletions: 0 }, { path: "verify_gate_" + n + ".py", deletions: 0 }, { path: "tools/intake-sources/" + String(n).repeat(12).slice(0, 12) + ".json", deletions: 0 }].concat(extra || []) });
+const bankList = [bank(1, "k1"), bank(2, "k2"), bank(3, "k3", [{ path: "seed/lesson_pr6.json", deletions: 0 }]), bank(4, "k4")];
+const regAt = { k1: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/probability_gate_1.json"] },
+  k2: { kind: "questions", status: "banked", keyAgreed: false, outputs: ["seed/probability_gate_2.json"] },
+  k3: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/probability_gate_3.json"] },
+  k4: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/other.json"] } };
+sh = fakeSh([[/^gh pr list/, { out: JSON.stringify(bankList) }], [/^gh api/, line => ({ out: JSON.stringify(regAt[line.match(/ref=(\w+)/)[1]]) })]]);
+const bprs = F.openPrs(tmp, sh);
+expect("a PR that only adds a new bank is told apart from one that also edits a lesson", F.bankOnly(bprs[0], tmp) && !F.bankOnly(bprs[2], tmp), JSON.stringify(bprs[2]));
+fs.writeFileSync(path.join(tmp, "verify_gate_4.py"), "");
+expect("a bank file that already exists on main is not a new bank", !F.bankOnly(bprs[3], tmp));
+fs.unlinkSync(path.join(tmp, "verify_gate_4.py"));
+try { fs.unlinkSync(path.join(ws, "open-prs.json")); } catch (e) { /* none */ }
+F.reconcile(tmp, ws, {}, sh);
+expect("without mergeKeyAgreed no bank is merged", !sh.log.some(l => /^gh pr merge/.test(l)));
+rec = F.reconcile(tmp, ws, { mergeKeyAgreed: true }, sh);
+expect("with mergeKeyAgreed, only the bank whose register entry says keyAgreed, at that exact commit, and lists exactly its seed files, is merged",
+  sh.log.filter(l => /^gh pr merge/.test(l)).join("|") === "gh pr merge 1 --merge --match-head-commit k1" && sh.log.some(l => /^gh api .*contents\/tools\/intake-sources\/111111111111\.json\?ref=k1/.test(l)) &&
+  rec.events.some(e => e.kind === "merged" && e.pr.number === 1), sh.log.filter(l => /^gh (api|pr merge)/.test(l)).join(" | "));
+// a lesson edit waits while an open intake PR changes the same lesson
+fs.mkdirSync(path.join(tmp, "seed"), { recursive: true });
+fs.writeFileSync(path.join(tmp, "seed", "lesson_ts2.json"), '{\n "id": "timeseriest2",\n "topicId": "timeseries-t2",\n "scenes": []\n}\n');
+fs.writeFileSync(path.join(tmp, "seed", "lesson_ts7.json"), '{\n "id": "timeseriest7",\n "topicId": "timeseries-t7",\n "scenes": []\n}\n');
+const idx = F.lessonIndex(tmp);
+expect("lessons are indexed by topic and by id from their first lines", idx.byTopic["timeseries-t2"] === "seed/lesson_ts2.json" && idx.byId.timeseriest7 === "seed/lesson_ts7.json", JSON.stringify(idx));
+const edits = [{ pick: { name: "a.pdf" }, actor: { who: "model", task: "edit-lessons", topics: ["timeseries-t2"], lessons: [] } },
+  { pick: { name: "b.pdf" }, actor: { who: "model", task: "edit-lessons", topics: ["timeseries-t9"], lessons: ["timeseriest7"] } },
+  { pick: { name: "c.pdf" }, actor: { who: "model", task: "skim" } }];
+const held = F.holdOverlaps(edits, [{ number: 182, lessons: ["seed/lesson_ts2.json", "seed/lesson_ts5.json"] }], idx);
+expect("an edit of a lesson an open PR changes waits for that PR; other documents go on", held[0].actor.who === "wait" && held[0].actor.waitFor[0] === 182 && held[1].actor.who === "model" && held[2].actor.who === "model", JSON.stringify(held));
+expect("a lesson named by id is held as well as one found through its topic", F.holdOverlaps(edits, [{ number: 5, lessons: ["seed/lesson_ts7.json"] }], idx)[1].actor.who === "wait");
+expect("with only waiting work, the next action says what it waits for",
+  JSON.stringify(F.nextAction([held[0]], true)) === JSON.stringify({ kind: "wait", task: "edit-lessons", pick: { name: "a.pdf" }, waitFor: [182] }) && F.nextAction(held, true).kind === "model");
+expect("the queue shows what a lesson edit waits for", /waits for #182/.test(F.status([held[0]], ws)));
+let asked = 0;
+F.withHolds([edits[2]], tmp, ws, fakeSh([[/^gh pr list/, () => { asked++; return { out: "[]" }; }]]));
+expect("open PRs are not asked for when no document is ready for a lesson edit", asked === 0);
+const live = F.withHolds(edits, tmp, ws, fakeSh([[/^gh pr list/, { out: JSON.stringify([{ number: 190, headRefName: "content/intake-x", headRefOid: "z", files: [{ path: "seed/lesson_ts2.json", deletions: 0 }], statusCheckRollup: [] }]) }]]));
+expect("a PR opened a minute ago counts, because the list is read live", live[0].actor.who === "wait" && live[0].actor.waitFor[0] === 190, JSON.stringify(live[0]));
 
 // selfUpdate
 const git = (over) => fakeSh([[/rev-parse --abbrev-ref HEAD/, { out: "main" }], [/rev-parse HEAD$/, { out: "aaa" }], [/rev-parse origin\/main/, { out: "bbb" }],
