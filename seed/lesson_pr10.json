@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Transformations → Functions of random variables",
  "engine": "B",
  "engineName": "Probability — the distribution of something built from other variables",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -199,7 +199,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 on June 2026 Q25 (answered wrongly, marked D against C): X and Y independent exponential(λ), find the conditional distribution of X given X + Y = 2. The conditional density is f(x, s−x)/f_{X+Y}(s) = λ²e^(−λs)/(λ²s e^(−λs)) = 1/s on (0, s), so X | X+Y = s is Uniform(0, s) and the answer is Uniform(0, 2); the marked Gamma(2, λ) is the distribution of the SUM. The striking feature, taught as the lesson's organising idea, is that λ cancels completely — the joint density of independent exponentials depends on x and y only through their sum, so it is constant along any line of fixed sum. Verified by simulation: 600,000 pairs at λ = 1.5, of which 5,397 were kept near X+Y = 2, gave mean 1.0051 against 1, sd 0.5772 against 2/√12 = 0.5774, deciles matching Uniform(0,2) throughout, and a Kolmogorov–Smirnov p-value of 0.230. All nine variants are taught in named sections and pooled, including the Poisson interarrival item retagged into Q25 from the maths variant file earlier in this project, which belongs here because memorylessness is what makes the conditional uniform. Every other figure was computed and simulated: X/(X+Y) ~ Uniform(0,1) (mean 0.49992, variance 0.08341 against 1/12, KS p = 0.890); sums as Gamma(n, λ) at n = 1, 2, 5, 10; minima as exponential(nλ) at n = 3 and 7; 2λX ~ χ²₂ (mean 1.9984, variance 4.0045, KS p = 0.101); the Poisson split P(N₁ = 1 | total = 4) = 32/81 = 0.39506 against a simulated 0.39459 over 101,098 qualifying draws; and the binomial-given-total hypergeometric at m = 6, n = 4, k = 3 (empirical 0.0327, 0.3003, 0.4991, 0.1680 against the exact 0.0333, 0.3000, 0.5000, 0.1667). The memorylessness figure needed a second attempt: conditioning 600,000 draws on T > 4 retained only 205, so the estimate 0.0253 against the exact e^(−4) = 0.018316 was pure sampling error; simulating the shifted variable over four million draws gave 0.018388, confirming the formula. Introduces the `gamma-sum` visualisation, written for this lesson and reusable for 1.6 and 1.9; its means, variances and the skewness 2/√n were checked against the simulated values and its densities integrate to 1.00000000. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_pr10.py): the flat conditional density over the rate, the minimum of n exponentials, the Poisson split, the binomial pair given a total and the two branches of Y = X squared. Asserts the conditional height 0.5 at every rate, the minimum's means 0.6667, 0.2222, 0.0952, 32/81, the exact cancellation of p, and the chi-square match. Authored November 2026 on June 2026 Q25 (answered wrongly, marked D against C): X and Y independent exponential(λ), find the conditional distribution of X given X + Y = 2. The conditional density is f(x, s−x)/f_{X+Y}(s) = λ²e^(−λs)/(λ²s e^(−λs)) = 1/s on (0, s), so X | X+Y = s is Uniform(0, s) and the answer is Uniform(0, 2); the marked Gamma(2, λ) is the distribution of the SUM. The striking feature, taught as the lesson's organising idea, is that λ cancels completely — the joint density of independent exponentials depends on x and y only through their sum, so it is constant along any line of fixed sum. Verified by simulation: 600,000 pairs at λ = 1.5, of which 5,397 were kept near X+Y = 2, gave mean 1.0051 against 1, sd 0.5772 against 2/√12 = 0.5774, deciles matching Uniform(0,2) throughout, and a Kolmogorov–Smirnov p-value of 0.230. All nine variants are taught in named sections and pooled, including the Poisson interarrival item retagged into Q25 from the maths variant file earlier in this project, which belongs here because memorylessness is what makes the conditional uniform. Every other figure was computed and simulated: X/(X+Y) ~ Uniform(0,1) (mean 0.49992, variance 0.08341 against 1/12, KS p = 0.890); sums as Gamma(n, λ) at n = 1, 2, 5, 10; minima as exponential(nλ) at n = 3 and 7; 2λX ~ χ²₂ (mean 1.9984, variance 4.0045, KS p = 0.101); the Poisson split P(N₁ = 1 | total = 4) = 32/81 = 0.39506 against a simulated 0.39459 over 101,098 qualifying draws; and the binomial-given-total hypergeometric at m = 6, n = 4, k = 3 (empirical 0.0327, 0.3003, 0.4991, 0.1680 against the exact 0.0333, 0.3000, 0.5000, 0.1667). The memorylessness figure needed a second attempt: conditioning 600,000 draws on T > 4 retained only 205, so the estimate 0.0253 against the exact e^(−4) = 0.018316 was pure sampling error; simulating the shifted variable over four million draws gave 0.018388, confirming the formula. Introduces the `gamma-sum` visualisation, written for this lesson and reusable for 1.6 and 1.9; its means, variances and the skewness 2/√n were checked against the simulated values and its densities integrate to 1.00000000. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -285,7 +285,452 @@
    "ask": {
     "q": "The rate λ cancelled out of the answer entirely. What does that tell you about how much the conditional distribution depends on how fast the process runs?",
     "nudge": "If you were told the total was 2 minutes, would knowing whether the process is fast or slow change where the split fell?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "flat-line",
+     "kind": "chart",
+     "title": "Along x + y = 2 the density is flat, and the rate drops out",
+     "alt": "Line chart over x from 0 to 2 of two flat lines, animated over the rate 0.5, 1 and 2. The joint density on the line x + y = 2 changes with the rate. The conditional density of X given X + Y = 2 stays at 0.5, the Uniform(0, 2) height.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15,
+      1.2,
+      1.25,
+      1.3,
+      1.35,
+      1.4,
+      1.45,
+      1.5,
+      1.55,
+      1.6,
+      1.65,
+      1.7,
+      1.75,
+      1.8,
+      1.85,
+      1.9,
+      1.95,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "joint density along x + y = 2",
+       "y": [
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197,
+        0.09197
+       ],
+       "style": "main"
+      },
+      {
+       "label": "density of X given X + Y = 2",
+       "y": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "x, the first waiting time",
+     "ylab": "density",
+     "ymin": 0,
+     "ymax": 0.6,
+     "frames": [
+      {
+       "label": "λ = 0.5",
+       "series": [
+        {
+         "y": [
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197,
+          0.09197
+         ]
+        },
+        {
+         "y": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ]
+        }
+       ],
+       "note": "λ = 0.5: the joint density on the line is 0.092 everywhere, and divided by the density of the sum, 0.1839, it is 0.5, the Uniform(0, 2) height."
+      },
+      {
+       "label": "λ = 1",
+       "series": [
+        {
+         "y": [
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335,
+          0.135335
+         ]
+        },
+        {
+         "y": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ]
+        }
+       ],
+       "note": "λ = 1: the joint density on the line is 0.1353 everywhere, and divided by the density of the sum, 0.2707, it is 0.5, the Uniform(0, 2) height."
+      },
+      {
+       "label": "λ = 2",
+       "series": [
+        {
+         "y": [
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263,
+          0.073263
+         ]
+        },
+        {
+         "y": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ]
+        }
+       ],
+       "note": "λ = 2: the joint density on the line is 0.0733 everywhere, and divided by the density of the sum, 0.1465, it is 0.5, the Uniform(0, 2) height."
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. The lower line moves with λ; the upper one does not. Both are flat in x, because the joint density depends only on x + y."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -474,7 +919,288 @@
    "ask": {
     "q": "The transformed joint density λ²e^(−λv) does not involve u at all. Which of this lesson's results follow from that one observation?",
     "nudge": "A density that is constant in u, on the region 0 < u < v, is what kind of distribution for u given v?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "min-survival",
+     "kind": "chart",
+     "title": "The minimum of n exponentials: the rate multiplies by n",
+     "alt": "Line chart of the survival function of the minimum of n exponential variables with rate 1.5, animated over n = 1, 3 and 7. The curve drops faster as n grows; the mean falls from 0.6667 to 0.2222 to 0.0952.",
+     "at": 0,
+     "type": "line",
+     "x": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15,
+      1.2,
+      1.25,
+      1.3,
+      1.35,
+      1.4,
+      1.45,
+      1.5,
+      1.55,
+      1.6,
+      1.65,
+      1.7,
+      1.75,
+      1.8,
+      1.85,
+      1.9,
+      1.95,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "P(min > t)",
+       "y": [
+        1.0,
+        0.927743,
+        0.860708,
+        0.798516,
+        0.740818,
+        0.687289,
+        0.637628,
+        0.591555,
+        0.548812,
+        0.509156,
+        0.472367,
+        0.438235,
+        0.40657,
+        0.377192,
+        0.349938,
+        0.324652,
+        0.301194,
+        0.279431,
+        0.25924,
+        0.240508,
+        0.22313,
+        0.207008,
+        0.19205,
+        0.178173,
+        0.165299,
+        0.153355,
+        0.142274,
+        0.131994,
+        0.122456,
+        0.113608,
+        0.105399,
+        0.097783,
+        0.090718,
+        0.084163,
+        0.078082,
+        0.07244,
+        0.067206,
+        0.062349,
+        0.057844,
+        0.053665,
+        0.049787
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 1,
+     "frames": [
+      {
+       "label": "n = 1",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.927743,
+          0.860708,
+          0.798516,
+          0.740818,
+          0.687289,
+          0.637628,
+          0.591555,
+          0.548812,
+          0.509156,
+          0.472367,
+          0.438235,
+          0.40657,
+          0.377192,
+          0.349938,
+          0.324652,
+          0.301194,
+          0.279431,
+          0.25924,
+          0.240508,
+          0.22313,
+          0.207008,
+          0.19205,
+          0.178173,
+          0.165299,
+          0.153355,
+          0.142274,
+          0.131994,
+          0.122456,
+          0.113608,
+          0.105399,
+          0.097783,
+          0.090718,
+          0.084163,
+          0.078082,
+          0.07244,
+          0.067206,
+          0.062349,
+          0.057844,
+          0.053665,
+          0.049787
+         ]
+        }
+       ],
+       "note": "n = 1: P(min > t) = e^(−1.5t), so the minimum is exponential with rate 1.5 and mean 0.6667.",
+       "marks": [
+        {
+         "x": 0.6667,
+         "label": "mean 0.6667"
+        }
+       ]
+      },
+      {
+       "label": "n = 3",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.798516,
+          0.637628,
+          0.509156,
+          0.40657,
+          0.324652,
+          0.25924,
+          0.207008,
+          0.165299,
+          0.131994,
+          0.105399,
+          0.084163,
+          0.067206,
+          0.053665,
+          0.042852,
+          0.034218,
+          0.027324,
+          0.021818,
+          0.017422,
+          0.013912,
+          0.011109,
+          0.008871,
+          0.007083,
+          0.005656,
+          0.004517,
+          0.003607,
+          0.00288,
+          0.0023,
+          0.001836,
+          0.001466,
+          0.001171,
+          0.000935,
+          0.000747,
+          0.000596,
+          0.000476,
+          0.00038,
+          0.000304,
+          0.000242,
+          0.000194,
+          0.000155,
+          0.000123
+         ]
+        }
+       ],
+       "note": "n = 3: P(min > t) = e^(−4.5t), so the minimum is exponential with rate 4.5 and mean 0.2222.",
+       "marks": [
+        {
+         "x": 0.2222,
+         "label": "mean 0.2222"
+        }
+       ]
+      },
+      {
+       "label": "n = 7",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.591555,
+          0.349938,
+          0.207008,
+          0.122456,
+          0.07244,
+          0.042852,
+          0.025349,
+          0.014996,
+          0.008871,
+          0.005248,
+          0.003104,
+          0.001836,
+          0.001086,
+          0.000643,
+          0.00038,
+          0.000225,
+          0.000133,
+          7.9e-05,
+          4.7e-05,
+          2.8e-05,
+          1.6e-05,
+          1e-05,
+          6e-06,
+          3e-06,
+          2e-06,
+          1e-06,
+          1e-06,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "n = 7: P(min > t) = e^(−10.5t), so the minimum is exponential with rate 10.5 and mean 0.0952.",
+       "marks": [
+        {
+         "x": 0.0952,
+         "label": "mean 0.0952"
+        }
+       ]
+      }
+     ],
+     "ms": 1500,
+     "caption": "Rate nλ, not λ/n. More components in the race means an earlier first finish, so the curve falls faster."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -649,7 +1375,163 @@
    "ask": {
     "q": "Fisher's exact test uses the hypergeometric conditional distribution. Why is it an advantage that p cancels?",
     "nudge": "What would you otherwise have to do about an unknown nuisance parameter before computing a p-value?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "poisson-split",
+     "kind": "chart",
+     "title": "Four events from two streams: how many came from the first?",
+     "alt": "Bar chart of Binomial(4, 1/3) for counts 0 to 4: 0.1975, 0.3951, 0.2963, 0.0988 and 0.0123. The probability of exactly 1 from the first stream is 32/81 = 0.3951.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "P(N₁ = j | total = 4)",
+       "y": [
+        0.197531,
+        0.395062,
+        0.296296,
+        0.098765,
+        0.012346
+       ],
+       "style": "main"
+      }
+     ],
+     "xlabels": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "xlab": "j, events from the first stream",
+     "ylab": "probability",
+     "caption": "The first stream has a third of the total rate, so each event comes from it with probability 1/3. The tallest bar is j = 1, at 32/81 = 0.3951."
+    },
+    {
+     "id": "binom-to-hyper",
+     "kind": "chart",
+     "title": "Two binomials given a total of 3: the common p cancels",
+     "alt": "Bar chart of six and four trial binomials given a total of three, animated over p = 0.2, 0.5 and 0.8. The raw joint bars change with p; the conditional bars stay 0.0333, 0.3, 0.5, 0.1667.",
+     "at": 2,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0
+     ],
+     "series": [
+      {
+       "label": "P(X = j and X + Y = 3)",
+       "y": [
+        0.006711,
+        0.060398,
+        0.100663,
+        0.033554
+       ],
+       "style": "main"
+      },
+      {
+       "label": "P(X = j | X + Y = 3)",
+       "y": [
+        0.033333,
+        0.3,
+        0.5,
+        0.166667
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlabels": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "xlab": "j, the count in X",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.6,
+     "frames": [
+      {
+       "label": "p = 0.2",
+       "series": [
+        {
+         "y": [
+          0.006711,
+          0.060398,
+          0.100663,
+          0.033554
+         ]
+        },
+        {
+         "y": [
+          0.033333,
+          0.3,
+          0.5,
+          0.166667
+         ]
+        }
+       ],
+       "note": "p = 0.2: the joint probabilities that X = j and X + Y = 3 add to 0.2013, but divided by that total they are the same hypergeometric bars."
+      },
+      {
+       "label": "p = 0.5",
+       "series": [
+        {
+         "y": [
+          0.003906,
+          0.035156,
+          0.058594,
+          0.019531
+         ]
+        },
+        {
+         "y": [
+          0.033333,
+          0.3,
+          0.5,
+          0.166667
+         ]
+        }
+       ],
+       "note": "p = 0.5: the joint probabilities that X = j and X + Y = 3 add to 0.1172, but divided by that total they are the same hypergeometric bars."
+      },
+      {
+       "label": "p = 0.8",
+       "series": [
+        {
+         "y": [
+          2.6e-05,
+          0.000236,
+          0.000393,
+          0.000131
+         ]
+        },
+        {
+         "y": [
+          0.033333,
+          0.3,
+          0.5,
+          0.166667
+         ]
+        }
+       ],
+       "note": "p = 0.8: the joint probabilities that X = j and X + Y = 3 add to 0.0008, but divided by that total they are the same hypergeometric bars."
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. The first bars move with p. The second set, the conditional probabilities, are the hypergeometric and never change."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -914,7 +1796,158 @@
    "ask": {
     "q": "In the Beta–Gamma derivation the joint density factorised into a function of r times a function of s. What does that factorisation prove?",
     "nudge": "A joint density that factors into a function of each variable separately says what about those variables?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-branch",
+     "kind": "chart",
+     "title": "Y = X²: both branches count",
+     "alt": "Line chart over y from 0.1 to 4 of two curves. The full density of the square of a standard normal, the chi-square with one degree of freedom, and a curve for one branch only, exactly half as high.",
+     "at": 4,
+     "type": "line",
+     "x": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "both branches (χ² with 1 df)",
+       "y": [
+        1.200039,
+        0.807171,
+        0.62691,
+        0.516442,
+        0.439391,
+        0.381545,
+        0.336014,
+        0.298984,
+        0.268137,
+        0.241971,
+        0.219458,
+        0.199868,
+        0.182661,
+        0.167433,
+        0.153866,
+        0.141715,
+        0.130778,
+        0.120895,
+        0.111932,
+        0.103777,
+        0.096337,
+        0.089531,
+        0.083293,
+        0.077562,
+        0.072289,
+        0.067428,
+        0.062941,
+        0.058792,
+        0.054952,
+        0.051393,
+        0.048092,
+        0.045026,
+        0.042176,
+        0.039525,
+        0.037056,
+        0.034756,
+        0.032611,
+        0.03061,
+        0.028741,
+        0.026995
+       ],
+       "style": "main"
+      },
+      {
+       "label": "positive branch only",
+       "y": [
+        0.600019,
+        0.403586,
+        0.313455,
+        0.258221,
+        0.219696,
+        0.190773,
+        0.168007,
+        0.149492,
+        0.134068,
+        0.120985,
+        0.109729,
+        0.099934,
+        0.091331,
+        0.083716,
+        0.076933,
+        0.070857,
+        0.065389,
+        0.060448,
+        0.055966,
+        0.051888,
+        0.048168,
+        0.044766,
+        0.041646,
+        0.038781,
+        0.036144,
+        0.033714,
+        0.03147,
+        0.029396,
+        0.027476,
+        0.025697,
+        0.024046,
+        0.022513,
+        0.021088,
+        0.019762,
+        0.018528,
+        0.017378,
+        0.016306,
+        0.015305,
+        0.014371,
+        0.013498
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "y",
+     "ylab": "density",
+     "ymin": 0,
+     "ymax": 1.4,
+     "caption": "Keeping only x > 0 gives a curve exactly half as high everywhere. It would integrate to 1/2, not 1."
+    }
+   ]
   },
   {
    "kind": "quiz",
