@@ -1158,3 +1158,88 @@ VIZ["support2d"]={
    return {svg:svg,read:[["support is a product set",rect?"yes":"no"]],
      note:rect?"A rectangular support allows independence; it still needs the density to factorise.":"A support that is not a rectangle rules out independence at once."};
  }};
+
+/* ---- charts for the worked inference and regression questions (drawn at each question's own numbers) ---- */
+// "1/(4n)", "4/n", "θ + 1/3": a rate written with the symbol n or θ
+function vfracN(r){const f=vfrac(r),m=f.match(/^(\d+)\/(\d+)$/);return m?m[1]+"/("+m[2]+"n)":f+"/n"}
+VIZ["shift-exp"]={
+ title:"A shifted exponential and its sample minimum",
+ init:c=>({lam:c.lam||1,n:c.n||5}),
+ controls:()=>[],
+ draw(st){
+   const l=st.lam,n=st.n,x1=4/l,top=l*1.7,fX=x=>l*Math.exp(-l*x),fM=x=>Math.min(n*l*Math.exp(-n*l*x),top);
+   const p=plot(fX,0,x1,{ymin:0,ymax:top}),q=plot(fM,0,x1,{ymin:0,ymax:top});
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of one observation and of the sample minimum, both starting at theta">'+
+     axes(p,"x − θ","density",ticks(0,x1,4))+'<path d="'+q.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
+     vline(p,1/l,"vmark","E(X)")+vline(p,1/(n*l),"vmark3","E(min)")+'</svg>';
+   return {svg:svg,read:[["E(X)","θ + "+vfrac(1/l)],["Var(X)",vfrac(1/(l*l))],["Var(X̄ₙ)",vfracN(1/(l*l))],["E(min)","θ + "+vfracN(1/l)]],
+     note:"Solid: one observation, θ plus an exponential with rate λ. Dotted: the minimum of n = "+n+", θ plus an exponential with rate nλ, squeezed against θ."};
+ }};
+VIZ["sprt-bounds"]={
+ title:"Wald's SPRT boundaries on the likelihood-ratio scale",
+ init:c=>({alpha:c.alpha||0.05,beta:c.beta||0.1}),
+ controls:()=>[],
+ draw(st){
+   const a=st.alpha,b=st.beta,A=(1-b)/a,B=b/(1-a),lo=Math.log(B/3),hi=Math.log(A*3),TW=620,TH=170,L=30,R=TW-30;
+   const X=v=>L+(R-L)*(Math.log(v)-lo)/(hi-lo),y=95;
+   const mark=(v,lab,cls)=>'<line x1="'+X(v).toFixed(1)+'" y1="'+(y-26)+'" x2="'+X(v).toFixed(1)+'" y2="'+(y+26)+'" class="'+cls+'"/><text x="'+X(v).toFixed(1)+'" y="'+(y+52)+'" text-anchor="middle" class="vt vl">'+esc(lab)+'</text>';
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Likelihood ratio axis with the two SPRT boundaries">'+
+     '<rect x="'+X(B).toFixed(1)+'" y="'+(y-18)+'" width="'+(X(A)-X(B)).toFixed(1)+'" height="36" fill="var(--accent)" fill-opacity=".12"/>'+
+     '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line2)" stroke-width="2"/>'+
+     mark(B,"B","vhline alt")+mark(1,"1","vmark3")+mark(A,"A","vhline")+
+     '<text x="'+((X(B)+X(A))/2).toFixed(1)+'" y="'+(y-34)+'" text-anchor="middle" class="vt">continue</text>'+
+     '<text x="'+L+'" y="'+(y-34)+'" class="vt">accept H₀</text><text x="'+R+'" y="'+(y-34)+'" text-anchor="end" class="vt">accept H₁</text></svg>';
+   return {svg:svg,read:[["A ≈ (1 − β)/α",vfrac(A)],["B ≈ β/(1 − α)",vfrac(B)]],
+     note:"The likelihood ratio L₁/L₀ is recomputed after every observation; sampling stops the first time it leaves the shaded band. The scale is logarithmic."};
+ }};
+VIZ["dw"]={
+ title:"The Durbin–Watson statistic and the residual autocorrelation",
+ init:c=>({rho:c.rho===undefined?0.25:c.rho}),
+ controls:()=>[],
+ draw(st){
+   const r=st.rho,d=2*(1-r),TW=620,TH=170,L=40,R=TW-40,X=v=>L+(R-L)*v/4,y=90;
+   let s='<rect x="'+L+'" y="'+(y-14)+'" width="'+(X(1.5)-L).toFixed(1)+'" height="28" fill="var(--accent)" fill-opacity=".14"/>'+
+     '<rect x="'+X(2.5).toFixed(1)+'" y="'+(y-14)+'" width="'+(R-X(2.5)).toFixed(1)+'" height="28" fill="var(--ochre)" fill-opacity=".18"/>'+
+     '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line2)" stroke-width="2"/>';
+   [0,1,2,3,4].forEach(t=>{s+='<line x1="'+X(t)+'" y1="'+(y+14)+'" x2="'+X(t)+'" y2="'+(y+22)+'" stroke="var(--line2)"/><text x="'+X(t)+'" y="'+(y+46)+'" text-anchor="middle" class="vt">'+t+'</text>'});
+   s+='<line x1="'+X(d).toFixed(1)+'" y1="'+(y-30)+'" x2="'+X(d).toFixed(1)+'" y2="'+(y+14)+'" class="vmark"/><circle cx="'+X(d).toFixed(1)+'" cy="'+y+'" r="7" class="vdot"/>'+
+     '<text x="'+X(d).toFixed(1)+'" y="'+(y-38)+'" text-anchor="middle" class="vt vl">d</text>'+
+     '<text x="'+L+'" y="'+(y-38)+'" class="vt">ρ &gt; 0</text><text x="'+R+'" y="'+(y-38)+'" text-anchor="end" class="vt">ρ &lt; 0</text>';
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Number line from 0 to 4 with the Durbin-Watson statistic marked">'+s+'</svg>',
+     read:[["ρ̂",(r<0?"−":"")+Math.abs(r).toFixed(2)],["d ≈ 2(1 − ρ̂)",d.toFixed(2)]],
+     note:"d runs from 0 to 4: near 2 means no first-order autocorrelation, towards 0 positive, towards 4 negative."};
+ }};
+VIZ["projection"]={
+ title:"Least squares as a projection: fitted values and residuals",
+ init:c=>({n:c.n||20,k:c.k||3}),
+ controls:()=>[],
+ draw(st){
+   const TW=620,TH=300,O=[150,235],Y=[400,40],H=[430,205];
+   const pl='<polygon points="40,270 330,270 590,160 300,160" fill="var(--accent)" fill-opacity=".10" stroke="var(--accent)" stroke-opacity=".5"/>';
+   const arr=(a,b,cls,col)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="3" '+cls+' marker-end="url(#prarr)"/>';
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The data vector, its projection onto the column space of X, and the perpendicular residual">'+
+     '<defs><marker id="prarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg3)"/></marker></defs>'+pl+
+     arr(O,Y,"","var(--fg2)")+arr(O,H,"","var(--accent)")+arr(H,Y,'stroke-dasharray="7 4"',"var(--ochre)")+
+     '<path d="M'+(H[0]-2)+' '+(H[1]-22)+' L'+(H[0]-22)+' '+(H[1]-24)+' L'+(H[0]-20)+' '+(H[1]-2)+'" fill="none" stroke="var(--fg3)" stroke-width="2"/>'+
+     '<text x="'+(Y[0]-14)+'" y="'+(Y[1]+8)+'" text-anchor="end" class="vt vl">y</text>'+
+     '<text x="'+(H[0]+12)+'" y="'+(H[1]+30)+'" class="vt vl">ŷ = Py</text>'+
+     '<text x="'+(Y[0]+40)+'" y="'+((Y[1]+H[1])/2)+'" class="vt vl">e = (Iₙ − P)y</text>'+
+     '<text x="60" y="292" class="vt">column space of X</text></svg>';
+   return {svg:svg,read:[["tr(P) = rank(P) = k",String(st.k)],["tr(Iₙ − P) = n − k",String(st.n-st.k)]],
+     note:"P drops y onto the column space of X; Iₙ − P keeps the perpendicular part. The two pieces are orthogonal, and Iₙ − P removes Xβ entirely, so e = (Iₙ − P)u."};
+ }};
+VIZ["adj-r2"]={
+ title:"Adjusted R² falls as more columns are fitted",
+ init:c=>({r2:c.r2===undefined?0.55:c.r2,n:c.n||50,k:c.k||5}),
+ controls:()=>[],
+ draw(st){
+   const r=st.r2,n=st.n,k=st.k,km=Math.min(n-2,Math.max(2*k,10)),f=x=>1-(1-r)*(n-1)/(n-x);
+   const p=plot(f,1,km,{ymax:1,ymin:Math.max(-0.2,Math.min(f(km),r)-0.1)});
+   const py=p.Y(r).toFixed(1);
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Adjusted R squared against the number of columns of X">'+
+     axes(p,"columns of X (k)","adjusted R²",ticks(1,km,Math.min(km-1,6)).map(Math.round))+
+     '<line x1="'+VP.l+'" y1="'+py+'" x2="'+(VW-VP.r)+'" y2="'+py+'" class="vhline"/><path d="'+p.d+'" class="vcurve"/>'+
+     '<circle cx="'+p.X(k).toFixed(1)+'" cy="'+p.Y(f(k)).toFixed(1)+'" r="4" class="vdot"/>'+vline(p,k,"vmark","k = "+k)+'</svg>';
+   return {svg:svg,read:[["R²",r.toFixed(2)],["(n − 1)/(n − k)",vfrac((n-1)/(n-k))],["1 − R²",(1-r).toFixed(2)],["adjusted R²",f(k).toFixed(3)]],
+     note:"The dashed line is R² itself. With R² held fixed, every extra column of X lowers the adjusted value, by more as k approaches n."};
+ }};
