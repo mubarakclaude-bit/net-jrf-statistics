@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Generalized inverses and linear models",
  "engine": "B",
  "engineName": "Mathematics — inverse identities beyond full rank",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
+ "provenance": "v1.1, November 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -241,6 +241,48 @@
      "t": "step",
      "h": "Non-uniqueness",
      "body": "A generalized inverse need not be unique. The Moore–Penrose inverse adds two symmetry conditions and is unique."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "g-inverse-ladder",
+     "kind": "compare",
+     "title": "Three inverses of A = [[1,0],[0,0]], and how many conditions each meets",
+     "alt": "Three columns for candidate matrices G. [[1,0],[0,0]] meets all four Penrose conditions and is the Moore-Penrose inverse. [[1,5],[0,0]] meets the first two but AG is not symmetric: reflexive only. [[1,0],[0,7]] meets only AGA = A: a plain generalised inverse.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "G = [[1, 0], [0, 0]] (Moore–Penrose)",
+       "tone": "ok",
+       "items": [
+        "AGA = A: yes",
+        "GAG = G: yes",
+        "AG symmetric: yes",
+        "GA symmetric: yes"
+       ]
+      },
+      {
+       "h": "G = [[1, 5], [0, 0]] (reflexive)",
+       "tone": "ac",
+       "items": [
+        "AGA = A: yes",
+        "GAG = G: yes",
+        "AG symmetric: no",
+        "GA symmetric: yes"
+       ]
+      },
+      {
+       "h": "G = [[1, 0], [0, 7]] (g-inverse)",
+       "tone": "och",
+       "items": [
+        "AGA = A: yes",
+        "GAG = G: no",
+        "AG symmetric: yes",
+        "GA symmetric: yes"
+       ]
+      }
+     ],
+     "caption": "All three satisfy AGA = A, so all are generalised inverses. Each extra condition removes freedom, and with all four, one matrix is left."
     }
    ]
   },
@@ -394,7 +436,48 @@
       "label": "rank deficient"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "penrose",
+     "kind": "anatomy",
+     "title": "The four Penrose equations, grouped by what they say",
+     "alt": "Four conditions: AGA = A and GAG = G say G behaves like an inverse; AG and GA symmetric say the two products are orthogonal projections.",
+     "at": 0,
+     "parts": [
+      {
+       "text": "AGA = A",
+       "label": "(1) G undoes A on A's own outputs",
+       "tone": "ac"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "GAG = G",
+       "label": "(2) A undoes G on G's outputs",
+       "tone": "ac"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "(AG)ᵀ = AG",
+       "label": "(3) AG projects orthogonally onto Col(A)",
+       "tone": "ok"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "(GA)ᵀ = GA",
+       "label": "(4) GA projects orthogonally onto Row(A)",
+       "tone": "ok"
+      }
+     ],
+     "caption": "The first pair gives inverse-like behaviour. The second pair is what makes G unique: it forces the projections to be orthogonal."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -444,6 +527,80 @@
      "t": "step",
      "h": "Rank-deficient case",
      "body": "Use the four Penrose equations or an SVD to obtain A⁺. Do not use (AᵀA)⁻¹Aᵀ unless A has full column rank."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "projector-eigs",
+     "kind": "chart",
+     "title": "Eigenvalues of XX⁺ for a 6 × 2 matrix X",
+     "alt": "Bar chart of the six eigenvalues of the projection XX⁺: four equal 0 and two equal 1, so it is idempotent with rank 2.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "eigenvalue",
+       "y": [
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "eigenvalue number",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 1.2,
+     "caption": "A symmetric idempotent matrix has only 0 and 1 as eigenvalues. The number of 1s is the rank, here 2 (the trace 2)."
+    },
+    {
+     "id": "which-formula",
+     "kind": "compare",
+     "title": "Which formula for A⁺, by rank",
+     "alt": "Three columns: full column rank uses the inverse of A transpose A times A transpose; full row rank uses A transpose times the inverse of A A transpose; rank deficient needs the Penrose equations or SVD, because for [[1,2],[2,4]] the determinant of A transpose A is 0.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Full column rank",
+       "tone": "ac",
+       "items": [
+        "A⁺ = (AᵀA)⁻¹Aᵀ",
+        "A⁺A = I",
+        "Example: 3 × 2 [[1,0],[1,1],[0,1]]"
+       ]
+      },
+      {
+       "h": "Full row rank",
+       "tone": "ok",
+       "items": [
+        "A⁺ = Aᵀ(AAᵀ)⁻¹",
+        "AA⁺ = I",
+        "Example: its 2 × 3 transpose"
+       ]
+      },
+      {
+       "h": "Rank deficient",
+       "tone": "bad",
+       "items": [
+        "Neither formula works",
+        "[[1,2],[2,4]]: det(AᵀA) = 0",
+        "Use the four equations or the SVD"
+       ]
+      }
+     ],
+     "caption": "Check the rank before you pick the formula. (AᵀA)⁻¹Aᵀ on a rank-deficient matrix asks for an inverse that does not exist."
     }
    ]
   },
@@ -579,7 +736,54 @@
      "The Moore–Penrose inverse chooses the minimum-norm coefficient solution β̂=X⁺y. The fitted vector XX⁺y is the orthogonal projection of y onto Col(X).",
      "Thus prediction can be unique even when individual regression coefficients are not identifiable. Estimability asks which linear combinations of those coefficients are determined by the model."
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "ls-fit",
+     "kind": "chart",
+     "title": "Least squares as a projection",
+     "alt": "Six points with the fitted line y = 0.273 + 0.931 x from the Moore-Penrose solution. The residuals are orthogonal to the columns of X: their sum is 7.5e-15 and their sum weighted by x is 2.9e-14.",
+     "at": 1,
+     "type": "scatter",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "data y",
+       "y": [
+        1.2,
+        1.9,
+        3.4,
+        3.8,
+        5.3,
+        5.6
+       ],
+       "style": "main"
+      },
+      {
+       "label": "fit XX⁺y",
+       "y": [
+        1.204762,
+        2.13619,
+        3.067619,
+        3.999048,
+        4.930476,
+        5.861905
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "y",
+     "caption": "XX⁺y is the point of the column space closest to y. The leftover y − XX⁺y is orthogonal to both columns of X: sum of residuals = 0e+00, sum of x·residual = 0e+00."
+    }
+   ]
   },
   {
    "kind": "worked",

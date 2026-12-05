@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Multivariable optimisation",
  "engine": "B",
  "engineName": "Mathematics — Hessian classification and constraints",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -156,7 +156,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact examples include saddle and minimum Hessians, a line-constrained minimum and circle-constrained extrema. Not production-approved.",
+ "provenance": "v1.1, November 2026: visuals added: saddle slices, Hessian cases, circle values, Lagrange run; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include saddle and minimum Hessians, a line-constrained minimum and circle-constrained extrema. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -212,6 +212,164 @@
    "body": [
     "A two-variable surface can rise in one direction and fall in another. Such a point is a saddle, not a local maximum or minimum.",
     "The Hessian determinant test detects this mixed curvature: D<0 at a stationary point indicates a saddle."
+   ],
+   "visuals": [
+    {
+     "id": "saddle-slices",
+     "kind": "chart",
+     "title": "Two slices through the saddle of f(x, y) = x² − y²",
+     "alt": "Two curves for t from -1 to 1. Along the x-axis the surface is t², a valley with minimum 0 at the origin. Along the y-axis it is -t², a hill with maximum 0 at the origin. Same point, opposite curvature.",
+     "at": 0,
+     "type": "line",
+     "x": [
+      -1.0,
+      -0.95,
+      -0.9,
+      -0.85,
+      -0.8,
+      -0.75,
+      -0.7,
+      -0.65,
+      -0.6,
+      -0.55,
+      -0.5,
+      -0.45,
+      -0.4,
+      -0.35,
+      -0.3,
+      -0.25,
+      -0.2,
+      -0.15,
+      -0.1,
+      -0.05,
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+     ],
+     "series": [
+      {
+       "label": "along the x-axis: f(t, 0) = t²",
+       "y": [
+        1.0,
+        0.9025,
+        0.81,
+        0.7225,
+        0.64,
+        0.5625,
+        0.49,
+        0.4225,
+        0.36,
+        0.3025,
+        0.25,
+        0.2025,
+        0.16,
+        0.1225,
+        0.09,
+        0.0625,
+        0.04,
+        0.0225,
+        0.01,
+        0.0025,
+        0.0,
+        0.0025,
+        0.01,
+        0.0225,
+        0.04,
+        0.0625,
+        0.09,
+        0.1225,
+        0.16,
+        0.2025,
+        0.25,
+        0.3025,
+        0.36,
+        0.4225,
+        0.49,
+        0.5625,
+        0.64,
+        0.7225,
+        0.81,
+        0.9025,
+        1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "along the y-axis: f(0, t) = −t²",
+       "y": [
+        -1.0,
+        -0.9025,
+        -0.81,
+        -0.7225,
+        -0.64,
+        -0.5625,
+        -0.49,
+        -0.4225,
+        -0.36,
+        -0.3025,
+        -0.25,
+        -0.2025,
+        -0.16,
+        -0.1225,
+        -0.09,
+        -0.0625,
+        -0.04,
+        -0.0225,
+        -0.01,
+        -0.0025,
+        -0.0,
+        -0.0025,
+        -0.01,
+        -0.0225,
+        -0.04,
+        -0.0625,
+        -0.09,
+        -0.1225,
+        -0.16,
+        -0.2025,
+        -0.25,
+        -0.3025,
+        -0.36,
+        -0.4225,
+        -0.49,
+        -0.5625,
+        -0.64,
+        -0.7225,
+        -0.81,
+        -0.9025,
+        -1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "f",
+     "marks": [
+      {
+       "x": 0,
+       "label": "origin"
+      }
+     ],
+     "caption": "A minimum along one line and a maximum along another is a saddle. Here fₓₓ = 2 and fᵧᵧ = −2, so D = -4 < 0."
+    }
    ]
   },
   {
@@ -239,6 +397,45 @@
      "t": "step",
      "h": "The test is conditional",
      "body": "First solve fₓ=0 and fᵧ=0. The Hessian test applies at those stationary candidates. When D=0, use another method; do not invent a classification."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "hessian-cases",
+     "kind": "compare",
+     "title": "The three outcomes of D at a stationary point (0, 0)",
+     "alt": "Three columns: x² + 2y² has fxx = 2 and D = 8, a local minimum; x² − y² has D = -4, a saddle; x⁴ + y⁴ has fxx = 0 and D = 0, inconclusive although it is in fact a minimum.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "x² + 2y²: D = 8",
+       "tone": "ok",
+       "items": [
+        "fₓₓ = 2, fᵧᵧ = 4, fₓᵧ = 0",
+        "D > 0 and fₓₓ > 0",
+        "Local minimum"
+       ]
+      },
+      {
+       "h": "x² − y²: D = -4",
+       "tone": "bad",
+       "items": [
+        "fₓₓ = 2, fᵧᵧ = −2, fₓᵧ = 0",
+        "D < 0",
+        "Saddle point"
+       ]
+      },
+      {
+       "h": "x⁴ + y⁴: D = 0",
+       "tone": "och",
+       "items": [
+        "fₓₓ = fᵧᵧ = fₓᵧ = 0 at the origin",
+        "D = 0: the test is silent",
+        "Values are ≥ 0 nearby: in fact a minimum, found by inspection"
+       ]
+      }
+     ],
+     "caption": "D = fₓₓfᵧᵧ − fₓᵧ² only decides when it is not zero. When it is zero, compare values nearby."
     }
    ]
   },
@@ -444,7 +641,219 @@
       "to": "g"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "circle-values",
+     "kind": "chart",
+     "title": "f = x + y along the circle x² + y² = 1",
+     "alt": "Curve of x + y against the angle around the unit circle from 0 to 360 degrees. It peaks at about 1.414, root 2, at 45 degrees and bottoms at -1.414 at 225 degrees, where the gradients of f and g are parallel.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0,
+      90.0,
+      95.0,
+      100.0,
+      105.0,
+      110.0,
+      115.0,
+      120.0,
+      125.0,
+      130.0,
+      135.0,
+      140.0,
+      145.0,
+      150.0,
+      155.0,
+      160.0,
+      165.0,
+      170.0,
+      175.0,
+      180.0,
+      185.0,
+      190.0,
+      195.0,
+      200.0,
+      205.0,
+      210.0,
+      215.0,
+      220.0,
+      225.0,
+      230.0,
+      235.0,
+      240.0,
+      245.0,
+      250.0,
+      255.0,
+      260.0,
+      265.0,
+      270.0,
+      275.0,
+      280.0,
+      285.0,
+      290.0,
+      295.0,
+      300.0,
+      305.0,
+      310.0,
+      315.0,
+      320.0,
+      325.0,
+      330.0,
+      335.0,
+      340.0,
+      345.0,
+      350.0,
+      355.0,
+      360.0
+     ],
+     "series": [
+      {
+       "label": "f(cos θ, sin θ) = cos θ + sin θ",
+       "y": [
+        1.0,
+        1.08335,
+        1.158456,
+        1.224745,
+        1.281713,
+        1.328926,
+        1.366025,
+        1.392728,
+        1.408832,
+        1.414214,
+        1.408832,
+        1.392728,
+        1.366025,
+        1.328926,
+        1.281713,
+        1.224745,
+        1.158456,
+        1.08335,
+        1.0,
+        0.909039,
+        0.81116,
+        0.707107,
+        0.597672,
+        0.48369,
+        0.366025,
+        0.245576,
+        0.123257,
+        0.0,
+        -0.123257,
+        -0.245576,
+        -0.366025,
+        -0.48369,
+        -0.597672,
+        -0.707107,
+        -0.81116,
+        -0.909039,
+        -1.0,
+        -1.08335,
+        -1.158456,
+        -1.224745,
+        -1.281713,
+        -1.328926,
+        -1.366025,
+        -1.392728,
+        -1.408832,
+        -1.414214,
+        -1.408832,
+        -1.392728,
+        -1.366025,
+        -1.328926,
+        -1.281713,
+        -1.224745,
+        -1.158456,
+        -1.08335,
+        -1.0,
+        -0.909039,
+        -0.81116,
+        -0.707107,
+        -0.597672,
+        -0.48369,
+        -0.366025,
+        -0.245576,
+        -0.123257,
+        -0.0,
+        0.123257,
+        0.245576,
+        0.366025,
+        0.48369,
+        0.597672,
+        0.707107,
+        0.81116,
+        0.909039,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "position on the circle, θ (degrees)",
+     "ylab": "f on the constraint",
+     "marks": [
+      {
+       "x": 45,
+       "label": "max √2 = 1.4142"
+      },
+      {
+       "x": 225,
+       "label": "min −√2"
+      }
+     ],
+     "hline": [
+      {
+       "y": 0
+      }
+     ],
+     "caption": "Walk round the constraint and f rises, peaks, falls and bottoms out. At each turning point f cannot change to first order, so ∇f is perpendicular to the curve, parallel to ∇g."
+    },
+    {
+     "id": "lagrange-run",
+     "kind": "steps",
+     "title": "Lagrange's method: maximise x + y subject to x² + y² = 1",
+     "alt": "Four steps: write the gradient equations 1 = 2λx and 1 = 2λy, deduce x = y, substitute into the constraint to get x = ±1/√2, and compare the values √2 and −√2.",
+     "at": 0,
+     "items": [
+      {
+       "h": "Gradient equations",
+       "body": "∇f = λ∇g, with ∇f = (1, 1) and ∇g = (2x, 2y).",
+       "math": "1 = 2λx,  1 = 2λy"
+      },
+      {
+       "h": "Eliminate λ",
+       "body": "Both equal 1/(2λ), so x = y."
+      },
+      {
+       "h": "Use the constraint",
+       "body": "2x² = 1.",
+       "math": "x = y = ±1/√2 = ±0.7071"
+      },
+      {
+       "h": "Compare values",
+       "body": "f is 1.4142 at the plus point and -1.4142 at the minus point.",
+       "math": "max = √2, min = −√2, with λ = ±0.7071"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "guided",
