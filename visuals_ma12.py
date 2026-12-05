@@ -35,4 +35,19 @@ VIS["s6"].append(steps("jacobian-run", "Finding a Jacobian: x = (u + v)/2, y = (
     "Four steps: write the four partial derivatives, form the determinant, take its absolute value 1/2, and use dx dy = (1/2) du dv.",
     [("The four partials", None, "∂x/∂u = 1/2, ∂x/∂v = 1/2, ∂y/∂u = 1/2, ∂y/∂v = −1/2"), ("Determinant", None, "(1/2)(−1/2) − (1/2)(1/2) = %s" % np.linalg.det(Js)),
      ("Absolute value", "Area is never negative.", "|J| = %s" % abs(np.linalg.det(Js))), ("Area element", "A small square in (u, v) maps to a parallelogram half the size.", "dx dy = (1/2) du dv")], at=0))
-write("seed/lesson_ma12.json", VIS, "1.1", "visuals added: polar rings, order reversal, polar anatomy, Jacobian run; computed with numpy.")
+# the same triangle, sliced two ways: a vertical strip (y first) morphs into a horizontal one (x first)
+tri_x, tri_y = [0, 1, 1], [0, 0, 1]; h = 0.03
+def vstrip(x): return [x - h, x + h, x + h, x - h], [0, 0, x + h, x - h]
+def hstrip(y): return [y - h, 1, 1, y + h], [y - h, y - h, y + h, y + h]
+def nI(x): return "inner ∫₀ˣ xy dy = x³/2 = %.4f" % (x**3 / 2)
+def nII(y): return "inner ∫ᵧ¹ xy dx = y(1 − y²)/2 = %.4f" % (y * (1 - y * y) / 2)
+fr = [frame("y first: strip at x = %g, y from 0 to %g" % (x, x), [tri_y, vstrip(x)[1]], xs=[None, vstrip(x)[0]], note=nI(x)) for x in (0.3, 0.6, 0.9)] + \
+     [frame("x first: strip at y = %g, x from %g to 1" % (y, y), [tri_y, hstrip(y)[1]], xs=[None, hstrip(y)[0]], note=nII(y)) for y in (0.2, 0.5, 0.8)]
+assert abs(0.6**3 / 2 - 0.108) < 1e-12
+sx0, sy0 = vstrip(0.3)
+VIS["s4"].append(chart("region-strips", "line", "One triangle, sliced two ways",
+    "Animated plane picture of the shaded triangle with corners (0,0), (1,0) and (1,1). First a thin vertical strip moves across it, running from y = 0 up to the line y = x; then the strip turns horizontal and runs from the line x = y across to x = 1.",
+    None, [series("region 0 ≤ y ≤ x ≤ 1", tri_y, x=tri_x, fill=True), series("the strip the inner integral adds up", sy0, "alt", x=sx0, fill=True)],
+    at=2, equal=True, xmin=-0.05, xmax=1.05, ymin=-0.05, ymax=1.05, xlab="x", ylab="y", frames=fr, ms=1500,
+    caption="Press play. A vertical strip runs from the bottom edge y = 0 to the slanted edge y = x, so the inner limits depend on x. A horizontal strip runs from the slanted edge x = y to the right edge x = 1. Same triangle, same total 1/8."))
+write("seed/lesson_ma12.json", VIS, "1.2", "visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy.")

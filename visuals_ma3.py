@@ -39,4 +39,15 @@ VIS["s7"] = [compare("minor-trap", "Leading minors alone mislead for semidefinit
     [("[[0,1],[1,0]]", "bad", ["Δ₁ = 0, Δ₂ = %d" % round(np.linalg.det(Am)), "Eigenvalues %s" % np.round(np.linalg.eigvalsh(Am)).astype(int).tolist(), "Indefinite"]),
      ("[[0,0],[0,−1]]", "och", ["Δ₁ = 0, Δ₂ = %d" % round(np.linalg.det(Bm)), "Leading minors are all ≥ 0", "Eigenvalues %s: negative semidefinite, not positive" % np.round(np.linalg.eigvalsh(Bm)).astype(int).tolist()])],
     at=2, caption="Non-negative leading minors do not prove positive semidefinite. Test every principal minor, or use the eigenvalues.")]
-write("seed/lesson_ma3.json", VIS, "1.1", "visuals added: sign slices, inertia bars, Sylvester run, spectral anatomy, minor trap; computed with numpy.")
+# Q = 1 drawn as a curve: closed for the definite form, open for the indefinite one
+A = np.array([[2., 1.], [1., 2.]]); ev, V = np.linalg.eigh(A); assert np.allclose(ev, [1, 3])
+tt = np.radians(np.arange(0, 361, 5)); E = V @ np.diag(1 / np.sqrt(ev)) @ np.vstack([np.cos(tt), np.sin(tt)])
+assert np.allclose(np.einsum("ij,ik,kj->j", E, A, E), 1)
+hb = np.linspace(-1.4, 1.4, 29); hx, hy = np.cosh(hb), np.sinh(hb) / 2; assert np.allclose(hx**2 - 4 * hy**2, 1)
+VIS["s1"].append(chart("level-sets", "line", "The curve Q = 1: an ellipse for a definite form, a hyperbola for an indefinite one",
+    "Plane picture with equal axes. The ellipse 2x² + 2xy + 2y² = 1 is shaded; its long half-axis is 1 along the direction (1, -1) and its short half-axis 0.577 along (1, 1). The hyperbola x² - 4y² = 1 has two branches opening left and right through (1, 0) and (-1, 0), never crossing the y-axis.",
+    None, [series("2x² + 2xy + 2y² = 1 (positive definite)", E[1], x=E[0], fill=True),
+           series("x² − 4y² = 1 (indefinite)", hy, "alt", x=hx), series("its other branch", hy, "alt", x=-hx)],
+    at=1, equal=True, xlab="x", ylab="y", xmin=-2.2, xmax=2.2, ymin=-1.1, ymax=1.1,
+    caption="A positive definite Q reaches 1 in every direction, so Q = 1 closes round the origin. Its half-axes are 1/√λ: %.3f and %.3f for λ = %g and %g. The indefinite form is negative along the y-axis and never reaches 1 there, so its curve stays open." % (1 / np.sqrt(ev[1]), 1 / np.sqrt(ev[0]), ev[1], ev[0])))
+write("seed/lesson_ma3.json", VIS, "1.2", "visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy.")
