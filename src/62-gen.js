@@ -148,18 +148,28 @@ function vVisuals(s,at){
       e.push(w+" is placed at "+v.at+", but the scene has "+span+" paragraphs or blocks");
     if(v.kind==="chart"){
       if(["line","bar","area","scatter"].indexOf(v.type)<0)e.push(w+" chart type must be line, bar, area or scatter");
-      if(!fin(v.x))e.push(w+" x is not a list of finite numbers");
-      const n=(v.x||[]).length,ser=v.series||[];
+      const ser=v.series||[],own=ser.length>0&&ser.every(sr=>sr&&sr.x!==undefined);
+      // a curve or region gives each series its own x; then the chart-level x may be left out
+      if(!(own&&v.x===undefined)&&!fin(v.x))e.push(w+" x is not a list of finite numbers");
+      const n=(v.x||[]).length,nOf=sr=>sr&&sr.x!==undefined?sr.x.length:n;
+      ser.forEach((sr,j)=>{if(sr&&sr.x!==undefined){
+        if(v.type!=="line"&&v.type!=="scatter")e.push(w+" series "+(j+1)+" has its own x, which only a line or scatter chart can use");
+        if(!fin(sr.x))e.push(w+" series "+(j+1)+" x is not a list of finite numbers")}
+        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart")});
+      ["xmin","xmax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
+      if(v.equal!==undefined&&!(v.equal===true&&v.type!=="bar"))e.push(w+" equal must be true, on a line or scatter chart");
       if(v.xlabels!==undefined&&!(v.type==="bar"&&Array.isArray(v.xlabels)&&v.xlabels.length===n&&v.xlabels.every(t=>typeof t==="string")))
         e.push(w+" xlabels must be one string per x, on a bar chart");
       if(!ser.length||ser.length>3)e.push(w+" needs 1 to 3 series");
-      ser.forEach((sr,j)=>{if(!fin(sr.y)||sr.y.length!==n)e.push(w+" series "+(j+1)+" y must be "+n+" finite numbers, one per x");
+      ser.forEach((sr,j)=>{if(!fin(sr.y)||sr.y.length!==nOf(sr))e.push(w+" series "+(j+1)+" y must be "+nOf(sr)+" finite numbers, one per x");
         if(sr.style&&["main","alt","aux"].indexOf(sr.style)<0)e.push(w+" series "+(j+1)+" style must be main, alt or aux")});
       if(ser.length>1&&ser.some(sr=>!sr.label))e.push(w+" has several series, so each needs a label for the legend");
       (v.frames||[]).forEach((f,j)=>{
         if(!f.label)e.push(w+" frame "+(j+1)+" has no label");
         if(!Array.isArray(f.series)||f.series.length!==ser.length)e.push(w+" frame "+(j+1)+" must give one series per chart series");
-        else f.series.forEach((sr,m)=>{if(!fin(sr.y)||sr.y.length!==n)e.push(w+" frame "+(j+1)+" series "+(m+1)+" y must be "+n+" finite numbers")});
+        else f.series.forEach((sr,m)=>{const nx=sr.x!==undefined?sr.x.length:nOf(ser[m]);
+          if(sr.x!==undefined&&!fin(sr.x))e.push(w+" frame "+(j+1)+" series "+(m+1)+" x is not a list of finite numbers");
+          if(!fin(sr.y)||sr.y.length!==nx)e.push(w+" frame "+(j+1)+" series "+(m+1)+" y must be "+nx+" finite numbers")});
         (f.marks||[]).forEach(m=>{if(!(typeof m.x==="number"&&isFinite(m.x)))e.push(w+" frame "+(j+1)+" has a mark without a numeric x")})});
       if(v.frames&&v.frames.length<2)e.push(w+" an animation needs at least 2 frames");
       (v.marks||[]).forEach(m=>{if(!(typeof m.x==="number"&&isFinite(m.x)))e.push(w+" has a mark without a numeric x")});
@@ -204,7 +214,10 @@ function vVisuals(s,at){
     if(v.kind==="flow"){
       const ids={};(v.nodes||[]).forEach(n=>{ids[n.id]=1;if(!(isFinite(n.r)&&isFinite(n.c)&&n.label))e.push(w+" node "+n.id+" needs r, c and label")});
       if(!(v.nodes||[]).length)e.push(w+" has no nodes");
-      (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to)});
+      const rowOf={};(v.nodes||[]).forEach(n=>{rowOf[n.id]=n.r});
+      (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
+        // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
+        else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
     }
   });
   return e;

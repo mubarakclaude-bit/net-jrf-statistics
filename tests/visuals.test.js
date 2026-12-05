@@ -63,7 +63,8 @@ const BAD = [
   [{ id: "x", kind: "anatomy", title: "t", alt: ALT, parts: [{ text: "a" }, { text: "b" }] }, /labels none/],
   [{ id: "x", kind: "compare", title: "t", alt: ALT, cols: [{ h: "a", items: ["x"] }] }, /2 or 3 columns/],
   [{ id: "x", kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a" }], edges: [{ from: "a", to: "z" }] }, /does not exist/],
-  [{ kind: "steps", title: "t", alt: ALT, items: [{ h: "a" }, { h: "b" }] }, /no id/]
+  [{ kind: "steps", title: "t", alt: ALT, items: [{ h: "a" }, { h: "b" }] }, /no id/],
+  [{ id: "x", kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a" }, { id: "b", r: 1, c: 0, label: "b" }], edges: [{ from: "b", to: "a" }] }, /does not go down a row/]
 ];
 BAD.forEach(([v, re], i) => { const e = errs([v]); ok(e.some(m => re.test(m)), "bad visual " + (i + 1) + " rejected with " + re + ": got " + JSON.stringify(e)); });
 ok(errs([GOOD[4], GOOD[4]]).some(m => /repeats the id/.test(m)), "duplicate ids rejected");
@@ -86,10 +87,35 @@ ok(R.visualHTML(c2, "k").includes("data-visplay"), "an animated chart has a play
 ok(R.visChartSVG(c2, 1).svg !== R.visChartSVG(c2, 0).svg, "frames draw differently");
 const tree = R.visualHTML(GOOD[5], "k");
 ok(tree.includes("= 0.0095") && tree.includes("= 0.891"), "tree prints the leaf products 0.01 x 0.95 and 0.99 x 0.9");
+ok(R.visualHTML({ id: "t2", kind: "tree", title: "T", alt: ALT, leaf: "product", branches: [{ label: "a", p: 0.01, children: [{ label: "x", p: 0.95 }, { label: "y", p: 0.05 }] }, { label: "b", p: 0.99 }] }, "k").includes("= 0.0005"),
+  "a leaf of 0.0005 prints as a decimal, not 5.00e-4");
 ok(GOOD[5].branches[0]._leaf === undefined, "drawing a tree does not write into the lesson data");
 ok(R.visualHTML(GOOD[4], "k").match(/hidden/g).length === 1, "the stepper starts with only the first step showing");
 
 // every lesson that carries visuals passes the same check the agent runs
+// curves: a series with its own x (a circle, a level set), a filled region, equal axes
+const th = Array.from({ length: 41 }, (_, i) => 2 * Math.PI * i / 40);
+const CURVE = { id: "cv", kind: "chart", type: "line", title: "Circle and line", alt: ALT, equal: true,
+  series: [{ label: "x² + y² = 1", x: th.map(Math.cos), y: th.map(Math.sin) },
+           { label: "x + y = 1.41", x: [-0.5, 2], y: [1.91, -0.59], style: "alt" },
+           { label: "region", x: [0, 1, 0], y: [0, 0, 1], fill: true, style: "aux" }] };
+ok(!errs([CURVE]).length, "a curve chart with per-series x and no chart-level x is valid: " + errs([CURVE]).join("; "));
+ok(errs([Object.assign({}, CURVE, { type: "bar" })]).some(m => /only a line or scatter/.test(m)), "per-series x on a bar chart rejected");
+ok(errs([Object.assign({}, CURVE, { series: [{ label: "a", x: [0, 1, 2], y: [0, 1] }] })]).some(m => /y must be 3 finite/.test(m)), "a series' y must match its own x");
+ok(errs([Object.assign({}, CURVE, { series: [{ label: "a", y: [0, 1] }] })]).some(m => /x is not a list/.test(m)), "without own x, the chart still needs x");
+ok(errs([Object.assign({}, CURVE, { type: "scatter", series: [{ label: "a", x: [0, 1], y: [0, 1], fill: true }] })]).some(m => /fill must be true, on a line/.test(m)), "fill on a scatter rejected");
+ok(errs([Object.assign({}, CURVE, { xmin: "0" })]).some(m => /xmin is not a number/.test(m)), "non-numeric xmin rejected");
+const cv = R.visChartSVG(CURVE, -1).svg;
+ok(!BADOUT.test(cv), "the curve chart draws without NaN/undefined");
+ok(/class="vcurve visregion aux" d="M[^"]*Z"/.test(cv), "a filled series is drawn as a closed region");
+const pts = (cv.match(/<path class="vcurve viscurve" d="([^"]*)"/) || [])[1].trim().split(/\s*[ML]/).filter(Boolean).map(p => p.trim().split(" ").map(Number));
+const wx = Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])), wy = Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1]));
+ok(Math.abs(wx - wy) < 1.5, "equal axes draw the unit circle round (" + wx.toFixed(1) + " by " + wy.toFixed(1) + " px)");
+const anim = Object.assign({}, CURVE, { frames: [{ label: "r = 1", series: [{}, {}, {}] }, { label: "r = 2", series: [{ x: th.map(t => 2 * Math.cos(t)), y: th.map(t => 2 * Math.sin(t)) }, {}, {}] }] });
+anim.frames[0].series = CURVE.series.map(s => ({ y: s.y })); anim.frames[1].series[1] = { y: CURVE.series[1].y }; anim.frames[1].series[2] = { y: CURVE.series[2].y };
+ok(!errs([anim]).length, "frames may move a curve's x as well as its y: " + errs([anim]).join("; "));
+ok(R.visChartSVG(anim, 0).svg !== R.visChartSVG(anim, 1).svg && !BADOUT.test(R.visChartSVG(anim, 1).svg), "a frame that moves x redraws the curve");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {

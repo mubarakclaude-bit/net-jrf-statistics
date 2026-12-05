@@ -61,6 +61,7 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 | a formula whose pieces each mean something | the formula with each piece labelled | `anatomy` |
 | two or three things that are easily confused (one-sided vs two-sided, MVUE vs UMVUE, sufficient vs complete) | them side by side, same rows in each column | `compare` |
 | a decision: which test, which estimator, which case applies | the decision diagram | `flow` |
+| a shape in the plane: a level curve, a constraint, a confidence ellipse, a region of integration, a feasible set | the curve itself, with `equal` axes so a circle looks round; `fill` for a region | `chart` line, series with own `x` |
 
 **What makes a visual worth adding**
 
@@ -83,7 +84,9 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 9. **Labels inside a chart are plain text.** `xlab`, `ylab` and mark, line and shade labels are printed as typed, so
    write `exp(−λ)` or `x²`, never `e^(−λ)`. Titles, captions, notes, series labels and steps go through the formula
    renderer and may use `^` and `/`.
-10. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
+10. **Flow diagrams read top to bottom.** Every edge goes to a lower row. A loop ("difference again", "back to
+   identification") is a `note` node saying where to return, not an edge going back up.
+11. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
    including the key numbers, for a screen reader.
 
 ## Non-negotiables (the same as for a lesson)
@@ -114,6 +117,13 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
  "shade":{"from":1.64, "to":4, "series":0, "label":"rejection region"},
  "frames":[{"label":"n = 5", "series":[{"y":[...]}], "marks":[...], "note":"what this frame shows"}],
  "ms":1100}                                           // milliseconds per frame when playing
+
+// a curve or region: each series carries its own x (line or scatter only), and the chart-level x may go
+{"kind":"chart", "type":"line", "equal":true,          // equal: one unit is the same length on both axes
+ "xmin":-2, "xmax":2,                                  // optional, like ymin/ymax
+ "series":[{"label":"x² + y² = 1", "x":[...], "y":[...one per own x]},
+           {"label":"feasible set", "x":[...], "y":[...], "fill":true, "style":"aux"}],  // fill: closed, shaded
+ "frames":[{"label":"c = 1", "series":[{"x":[...], "y":[...]}, {"y":[...]}]}]}         // frames may move x too
 
 {"kind":"steps", "items":[{"h":"what this move is", "body":"why", "math":"the algebra"}]}   // 2-10 items
 

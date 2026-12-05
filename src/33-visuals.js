@@ -28,7 +28,7 @@ const VIS_TONES=["ac","ok","och","bad","dim"];
 function visFmt(v){
   if(!isFinite(v))return"";
   const a=Math.abs(v);
-  if(a!==0&&(a<0.001||a>=1e6))return v.toExponential(2);
+  if(a!==0&&(a<0.0001||a>=1e6))return v.toExponential(2);
   return String(+v.toFixed(a<1?4:a<100?3:1));
 }
 function visTicks(a,b,k){
@@ -50,25 +50,38 @@ function visChartSVG(v,frame){
   const x=v.x||[],f=frame>=0&&v.frames?v.frames[frame]:null;
   const series=(v.series||[]).map((s,i)=>f&&f.series&&f.series[i]?Object.assign({},s,f.series[i]):s);
   const marks=(f&&f.marks)||v.marks||[];
-  // one y-range for every frame, so an animation moves the curve and not the axis
-  const allY=[];
-  (v.frames||[]).forEach(fr=>(fr.series||[]).forEach(s=>(s.y||[]).forEach(t=>allY.push(t))));
-  series.forEach(s=>(s.y||[]).forEach(t=>allY.push(t)));
-  const [y0,y1]=visRange(v,allY.filter(isFinite));
-  const x0=v.type==="bar"?x[0]-0.5*(x[1]-x[0]||1):Math.min(...x),x1=v.type==="bar"?x[x.length-1]+0.5*(x[1]-x[0]||1):Math.max(...x);
-  const W=VIS_W-VIS_P.l-VIS_P.r,H=VIS_H-VIS_P.t-VIS_P.b;
+  // a series may carry its own x (a curve, a closed region); otherwise it uses the chart's x
+  const sx=sr=>sr.x||x;
+  // one range for every frame, so an animation moves the curve and not the axis
+  const allY=[],allX=x.slice();
+  const take=sr=>{(sr.y||[]).forEach(t=>allY.push(t));if(sr.x)sr.x.forEach(t=>allX.push(t))};
+  (v.frames||[]).forEach(fr=>(fr.series||[]).forEach(take));
+  series.forEach(take);
+  let [y0,y1]=visRange(v,allY.filter(isFinite));
+  const fx=allX.filter(isFinite);
+  let x0=v.type==="bar"?x[0]-0.5*(x[1]-x[0]||1):(v.xmin!==undefined?v.xmin:Math.min(...fx)),
+      x1=v.type==="bar"?x[x.length-1]+0.5*(x[1]-x[0]||1):(v.xmax!==undefined?v.xmax:Math.max(...fx));
+  let W=VIS_W-VIS_P.l-VIS_P.r,VW=VIS_W,H=VIS_H-VIS_P.t-VIS_P.b;
+  if(v.equal&&v.type!=="bar"){
+    // one unit is the same length on both axes, so a circle is drawn round. The plot may grow to
+    // 300 tall; taller data narrows it, flatter data stretches the y-range.
+    const r=(y1-y0)/((x1-x0)||1),HMAX=300;
+    if(W*r<=HMAX){H=Math.max(W*r,H);if(H>W*r){const c=(y0+y1)/2,h=H/W*(x1-x0)/2;y0=c-h;y1=c+h}}
+    else{H=HMAX;W=Math.max(H/r,60);VW=VIS_P.l+VIS_P.r+W}
+  }
+  const VH=VIS_P.t+VIS_P.b+H;
   const X=t=>VIS_P.l+W*(t-x0)/((x1-x0)||1),Y=t=>VIS_P.t+H*(1-(t-y0)/(y1-y0));
-  const base=VIS_H-VIS_P.b;
-  let s='<line x1="'+VIS_P.l+'" y1="'+base+'" x2="'+(VIS_W-VIS_P.r)+'" y2="'+base+'" stroke="var(--line2)"/>'+
+  const base=VH-VIS_P.b;
+  let s='<line x1="'+VIS_P.l+'" y1="'+base+'" x2="'+(VW-VIS_P.r)+'" y2="'+base+'" stroke="var(--line2)"/>'+
         '<line x1="'+VIS_P.l+'" y1="'+VIS_P.t+'" x2="'+VIS_P.l+'" y2="'+base+'" stroke="var(--line2)"/>';
-  const xt=v.type==="bar"&&x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6);
+  const xt=v.type==="bar"?(x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6)):visTicks(x0,x1,6);
   xt.forEach(t=>{const px=X(t).toFixed(1);
     s+='<line x1="'+px+'" y1="'+base+'" x2="'+px+'" y2="'+(base+4)+'" stroke="var(--line2)"/>'+
        '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?esc(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>'});
   visTicks(y0,y1,4).forEach(t=>{const py=Y(t).toFixed(1);
     s+='<line x1="'+(VIS_P.l-4)+'" y1="'+py+'" x2="'+VIS_P.l+'" y2="'+py+'" stroke="var(--line2)"/>'+
        '<text x="'+(VIS_P.l-7)+'" y="'+py+'" text-anchor="end" dominant-baseline="middle" class="vt">'+visFmt(t)+'</text>'});
-  if(v.xlab)s+='<text x="'+((VIS_P.l+VIS_W-VIS_P.r)/2)+'" y="'+(VIS_H-3)+'" text-anchor="middle" class="vt">'+esc(v.xlab)+'</text>';
+  if(v.xlab)s+='<text x="'+((VIS_P.l+VW-VIS_P.r)/2)+'" y="'+(VH-3)+'" text-anchor="middle" class="vt">'+esc(v.xlab)+'</text>';
   if(v.ylab)s+='<text x="11" y="'+((VIS_P.t+base)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 11 '+((VIS_P.t+base)/2)+')">'+esc(v.ylab)+'</text>';
   if(v.shade){
     const sh=v.shade,sy=(series[sh.series||0]||{}).y||[];
@@ -78,8 +91,8 @@ function visChartSVG(v,frame){
       (sh.label?'<text class="vt visl" x="'+X((pts[0][0]+pts[pts.length-1][0])/2).toFixed(1)+'" y="'+(base-8)+'" text-anchor="middle">'+esc(sh.label)+'</text>':"");
   }
   (v.hline||[]).forEach(h=>{const py=Y(h.y).toFixed(1);
-    s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VIS_W-VIS_P.r)+'" y2="'+py+'"/>'+
-       (h.label?'<text class="vt visl" x="'+(VIS_W-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+esc(h.label)+'</text>':"")});
+    s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'+
+       (h.label?'<text class="vt visl" x="'+(VW-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+esc(h.label)+'</text>':"")});
   const nb=series.length,bw=v.type==="bar"?Math.max(2,(W/(x.length||1))*0.72/nb):0;
   series.forEach((sr,si)=>{
     const cls=sr.style==="alt"?" alt":sr.style==="aux"?" aux":"",y=sr.y||[];
@@ -87,19 +100,21 @@ function visChartSVG(v,frame){
       x.forEach((t,i)=>{if(!isFinite(y[i]))return;const px=X(t)-bw*nb/2+bw*si,py=Y(Math.max(y[i],y0));
         s+='<rect class="visbar'+cls+'" x="'+px.toFixed(1)+'" y="'+Math.min(py,base).toFixed(1)+'" width="'+(bw-1).toFixed(1)+'" height="'+Math.abs(base-py).toFixed(1)+'"/>'});
     }else if(v.type==="scatter"){
-      x.forEach((t,i)=>{if(isFinite(y[i]))s+='<circle class="visdot'+cls+'" cx="'+X(t).toFixed(1)+'" cy="'+Y(y[i]).toFixed(1)+'" r="3.2"/>'});
+      sx(sr).forEach((t,i)=>{if(isFinite(y[i]))s+='<circle class="visdot'+cls+'" cx="'+X(t).toFixed(1)+'" cy="'+Y(y[i]).toFixed(1)+'" r="3.2"/>'});
     }else{
-      let d="",open=false;
-      x.forEach((t,i)=>{if(!isFinite(y[i])){open=false;return}d+=(open?"L":"M")+X(t).toFixed(1)+" "+Y(y[i]).toFixed(1)+" ";open=true});
+      let d="",open=false;const xs=sx(sr);
+      xs.forEach((t,i)=>{if(!isFinite(y[i])){open=false;return}d+=(open?"L":"M")+X(t).toFixed(1)+" "+Y(y[i]).toFixed(1)+" ";open=true});
+      if(sr.fill&&d){s+='<path class="vcurve visregion'+cls+'" d="'+d+'Z"/>';return}
       if(v.type==="area"&&d)s+='<path class="visarea'+cls+'" d="'+d+'L'+X(x[x.length-1]).toFixed(1)+' '+base+' L'+X(x[0]).toFixed(1)+' '+base+' Z"/>';
       s+='<path class="vcurve viscurve'+cls+'" d="'+d.trim()+'"/>';
     }
   });
-  marks.forEach(m=>{const px=X(m.x);if(px<VIS_P.l-1||px>VIS_W-VIS_P.r+1)return;
+  marks.forEach(m=>{const px=X(m.x);if(px<VIS_P.l-1||px>VW-VIS_P.r+1)return;
     s+='<line class="vmark'+(m.style==="alt"?" alt":m.style==="aux"?" aux":"")+'" x1="'+px.toFixed(1)+'" y1="'+VIS_P.t+'" x2="'+px.toFixed(1)+'" y2="'+base+'"/>'+
       (m.label?'<text class="vt vl" x="'+px.toFixed(1)+'" y="'+(VIS_P.t+10)+'" text-anchor="middle">'+esc(m.label)+'</text>':"")});
   const legend=series.length>1?series.map((sr,i)=>'<span class="vislg'+(sr.style?" "+sr.style:"")+'"><i></i>'+richText(sr.label||"")+'</span>').join(""):"";
-  return{svg:'<svg viewBox="0 0 '+VIS_W+' '+VIS_H+'" role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+'</svg>',legend:legend};
+  const sz=VW<VIS_W?' style="width:'+(100*VW/VIS_W).toFixed(1)+'%;min-width:'+Math.round(480*VW/VIS_W)+'px;margin:0 auto"':"";
+  return{svg:'<svg viewBox="0 0 '+VW+' '+VH+'"'+sz+' role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+'</svg>',legend:legend};
 }
 function visChart(v,key){
   const fr=v.frames&&v.frames.length?0:-1,out=visChartSVG(v,fr);
