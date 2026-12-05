@@ -1,690 +1,2452 @@
 {
-  "id": "regressiont14",
-  "topicId": "regression-t14",
-  "moduleId": "regression",
-  "title": "6.14 — Errors in Variables and Measurement Error",
-  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
-  "engine": "B",
-  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
-  "version": "1.0",
-  "status": "approved",
-  "estMin": 92,
-  "objectives": [
-    "Distinguish classical measurement error in a regressor from measurement error in the response.",
-    "Derive the attenuation factor in a simple regression with classical regressor measurement error.",
-    "Interpret the reliability ratio and calculate the attenuated probability limit.",
-    "Distinguish classical measurement error from Berkson measurement error.",
-    "Explain how a valid instrument can address measurement error in an endogenous regressor.",
-    "Recognise why multivariate measurement error can affect several coefficients and not merely attenuate one slope."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Simple linear regression and OLS probability limits",
-      "why": "The attenuation result follows from the covariance-form population regression slope."
-    },
-    {
-      "id": "p2",
-      "name": "Variance, covariance and independence",
-      "why": "Classical measurement error assumptions specify zero covariance with the true regressor and structural disturbance."
-    },
-    {
-      "id": "p3",
-      "name": "Instrumental variables",
-      "why": "A valid instrument can isolate variation in the true regressor that is not contaminated by measurement error."
-    }
-  ],
-  "traps": [
-    "Classical regressor measurement error is W=X+v, where v is mean-zero and independent of X and u.",
-    "In a simple regression, classical measurement error in X attenuates the slope toward zero under the standard assumptions.",
-    "The reliability ratio is λ=Var(X)/[Var(X)+Var(v)], between zero and one.",
-    "The probability limit of the naive slope is λβ, not β, under the classical single-regressor setup.",
-    "Independent mean-zero measurement error in Y increases residual variance but does not bias the slope under standard assumptions.",
-    "Berkson error is often represented as X=W+v, the reverse conditioning structure from classical error W=X+v.",
-    "An IV correction requires an instrument correlated with the true regressor but uncorrelated with the measurement error and structural disturbance.",
-    "With multiple regressors, measurement error can bias several coefficients in directions that are not all simple attenuation."
-  ],
-  "howto": "Write the measurement equation before calculating anything. For classical error in a single regressor, use λ=σ_X²/(σ_X²+σ_v²) and plim(b)=λβ. For error in the response, distinguish coefficient bias from increased variance. For Berkson error, state the alternative conditioning structure. If using IV, state relevance with the true regressor and exclusion from both structural and measurement disturbances.",
-  "refs": [
-    {
-      "title": "Introductory Econometrics: A Modern Approach",
-      "where": "Measurement error and instrumental variables",
-      "site": "Jeffrey M. Wooldridge",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical measurement error assumptions and attenuation bias."
-    },
-    {
-      "title": "Econometric Analysis",
-      "where": "Errors-in-variables models",
-      "site": "William H. Greene",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Formal treatment of measurement-error models and IV identification."
-    },
-    {
-      "title": "Econometric Methods",
-      "where": "Errors in variables",
-      "site": "Jack Johnston and John DiNardo",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical and alternative measurement-error formulations."
-    }
-  ],
-  "provenance": "Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
-  "revision": {
-    "sheet": [
-      "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
-      "Reliability ratio: λ=Var(X)/[Var(X)+Var(v)].",
-      "For a simple regression, plim(b_W)=λβ under classical measurement-error assumptions.",
-      "Since 0<λ<1 when measurement-error variance is positive, the slope is attenuated toward zero.",
-      "More measurement-error variance lowers λ and increases attenuation.",
-      "Independent mean-zero measurement error in Y increases residual variance but does not bias the slope under standard assumptions.",
-      "Berkson error is often written X=W+v; it reverses the conditioning direction from classical W=X+v.",
-      "A valid instrument must predict the true regressor and be uncorrelated with measurement error and the structural disturbance.",
-      "In multivariate regressions, measurement error can affect several coefficients and need not create simple attenuation in every coefficient.",
-      "Reliability is higher when true signal variance is large relative to measurement-error variance."
-    ],
-    "cards": [
-      [
-        "Classical error",
-        "W=X+v"
-      ],
-      [
-        "Reliability ratio",
-        "λ=σ_X²/(σ_X²+σ_v²)"
-      ],
-      [
-        "Attenuated slope",
-        "plim(b)=λβ"
-      ],
-      [
-        "Error in Y",
-        "Raises variance; no slope bias under classical independence"
-      ],
-      [
-        "Berkson error",
-        "X=W+v"
-      ],
-      [
-        "IV relevance",
-        "Instrument predicts true X"
-      ],
-      [
-        "IV exclusion",
-        "Instrument uncorrelated with u and v"
-      ],
-      [
-        "Multivariate error",
-        "Can bias several coefficients"
-      ]
-    ],
-    "tricks": [
-      "Classical error in X attenuates; independent classical error in Y mainly inflates variance.",
-      "Compute the reliability ratio before the attenuated slope.",
-      "If measurement-error variance doubles, reliability falls; it does not rise.",
-      "Do not apply the simple scalar attenuation formula blindly to multiple-regressor models."
-    ],
-    "shortcuts": [
-      "W=X+v → classical error in regressor.",
-      "λ=signal variance / observed variance.",
-      "β_naive=λβ_true."
-    ],
-    "remember": [
-      "Berkson error and classical error use different conditioning structures.",
-      "An instrument that predicts the noisy observed regressor only through measurement error may not identify the true structural effect."
-    ]
+ "id": "regressiont14",
+ "topicId": "regression-t14",
+ "moduleId": "regression",
+ "title": "6.14 — Errors in Variables and Measurement Error",
+ "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
+ "engine": "B",
+ "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
+ "version": "1.1",
+ "status": "approved",
+ "estMin": 92,
+ "objectives": [
+  "Distinguish classical measurement error in a regressor from measurement error in the response.",
+  "Derive the attenuation factor in a simple regression with classical regressor measurement error.",
+  "Interpret the reliability ratio and calculate the attenuated probability limit.",
+  "Distinguish classical measurement error from Berkson measurement error.",
+  "Explain how a valid instrument can address measurement error in an endogenous regressor.",
+  "Recognise why multivariate measurement error can affect several coefficients and not merely attenuate one slope."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Simple linear regression and OLS probability limits",
+   "why": "The attenuation result follows from the covariance-form population regression slope."
   },
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 8,
-      "title": "Refresh covariance and regression slopes",
-      "objective": "Recover the covariance tools needed for attenuation bias.",
-      "body": [
-        "Measurement error changes what is observed, not necessarily the true economic or scientific regressor. The direction of the measurement equation determines the statistical consequences.",
-        "The classical attenuation result follows from the population slope Cov(W,Y)/Var(W), so recall covariance and independence first."
-      ],
-      "items": [
-        {
-          "ask": "What is the population simple-regression slope?",
-          "recall": "Cov(X,Y)/Var(X).",
-          "refresh": [
-            "The population least-squares slope is the covariance between regressor and response divided by regressor variance.",
-            "Substituting a noisy regressor changes both the covariance numerator and the variance denominator.",
-            "The reliability ratio appears because independent measurement noise increases the denominator but not the covariance with the true signal."
-          ]
-        },
-        {
-          "ask": "What does independence imply for covariance?",
-          "recall": "If variables have finite second moments and are independent, their covariance is zero.",
-          "refresh": [
-            "Classical measurement error assumes the noise is independent of the true regressor and the structural disturbance.",
-            "That assumption makes Cov(v,X)=0 and Cov(v,u)=0.",
-            "If measurement error is systematic or correlated with the true value, the simple attenuation formula may not apply."
-          ]
-        },
-        {
-          "ask": "What is the difference between signal and noise?",
-          "recall": "Signal is the true regressor; noise is the measurement-error component.",
-          "refresh": [
-            "The observed variable combines the true quantity and an error component under classical measurement error.",
-            "The signal variance is Var(X); the noise variance is Var(v).",
-            "The reliability ratio measures the fraction of observed regressor variance attributable to the true signal."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "Why does independent measurement noise weaken the observed regression slope?",
-        "nudge": "It increases the variance of the observed regressor without adding covariance with the outcome."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "A noisy regressor dilutes the relationship",
-      "objective": "Build an intuitive picture of attenuation bias.",
-      "body": [
-        "Suppose a survey records hours of study with random reporting error. The observed hours contain the true study time plus noise. The noise makes people with similar true study time look more different, and it weakens the observed covariance with exam performance relative to the observed variance.",
-        "The fitted slope therefore moves toward zero under the classical assumptions. This is attenuation bias, not merely a larger standard error."
-      ],
-      "scenario": {
-        "teaser": "Self-reported study hours",
-        "title": "Signal diluted by noise",
-        "body": [
-          "A researcher wants the effect of true weekly study hours X on exam score Y. The survey records W=X+v, where v is random reporting error independent of true study time and the outcome disturbance.",
-          "The observed regressor has more variance than the true study time because it includes the noise variance. But the covariance of W with Y is unchanged under the classical assumptions because the noise is independent.",
-          "The ratio Cov(W,Y)/Var(W) is therefore smaller in magnitude than the true slope. More reporting noise lowers the reliability ratio and pushes the naive OLS coefficient closer to zero.",
-          "The result is systematic attenuation in the coefficient, not simply wider confidence intervals around an unbiased estimate."
-        ],
-        "q": "What does random reporting error do to the naive slope?",
-        "answer": "It attenuates the slope toward zero under the classical measurement-error assumptions."
-      },
-      "ask": {
-        "q": "Which part of the observed regressor variance is extra noise?",
-        "nudge": "It is the variance of v in W=X+v."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 8,
-      "title": "Derive the reliability ratio",
-      "objective": "Derive the attenuation factor from the population slope.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Classical measurement equation",
-          "body": "W=X+v, with E(v)=0, Cov(X,v)=0 and Cov(v,u)=0. The true outcome equation is Y=α+βX+u."
-        },
-        {
-          "t": "step",
-          "h": "Covariance numerator",
-          "body": "Cov(W,Y)=Cov(X+v,βX+u)=βVar(X) under the classical independence and exogeneity assumptions."
-        },
-        {
-          "t": "step",
-          "h": "Observed-regressor variance",
-          "body": "Var(W)=Var(X+v)=Var(X)+Var(v), because Cov(X,v)=0."
-        },
-        {
-          "t": "formula",
-          "h": "Attenuation",
-          "body": "The population slope using W is βVar(X)/[Var(X)+Var(v)]=λβ, where λ=Var(X)/[Var(X)+Var(v)] lies between zero and one."
-        }
-      ],
-      "flow": {
-        "caption": "How classical measurement error attenuates the slope",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Observed W = X + v",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Noise raises Var(W)",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Cov(W,Y) retains βVar(X)",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Slope multiplied by λ<1",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "a",
-            "to": "c"
-          },
-          {
-            "from": "b",
-            "to": "d"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          }
-        ]
-      },
-      "ask": {
-        "q": "What is the reliability ratio λ?",
-        "nudge": "Divide true signal variance by total observed regressor variance."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s3",
-      "mins": 8,
-      "title": "Worked example: calculate attenuation",
-      "objective": "Compute the reliability ratio and naive OLS probability limit.",
-      "problem": "The true regressor variance is 9 and classical measurement-error variance is 3. If the true slope is β=2, find the reliability ratio and the probability limit of the naive slope.",
-      "steps": [
-        {
-          "say": "Write the reliability ratio.",
-          "math": "λ=Var(X)/[Var(X)+Var(v)]",
-          "why": "The denominator is the observed regressor variance."
-        },
-        {
-          "say": "Substitute the variances.",
-          "math": "λ=9/(9+3)=9/12=0.75",
-          "why": "Three quarters of the observed variance is true signal."
-        },
-        {
-          "say": "Multiply the true slope by λ.",
-          "math": "plim(b_W)=0.75×2=1.5",
-          "why": "The naive slope is attenuated toward zero."
-        },
-        {
-          "say": "Compare with the true value.",
-          "math": "1.5<2",
-          "why": "The measurement error reduces the magnitude of the positive slope."
-        }
-      ],
-      "ask": {
-        "q": "What happens to λ if measurement-error variance increases while Var(X) stays fixed?",
-        "nudge": "The denominator grows while the numerator stays fixed."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s4",
-      "mins": 5,
-      "title": "Recall classical and Berkson error",
-      "objective": "Retrieve the different measurement structures.",
-      "intro": "Answer before reading the explanation.",
-      "items": [
-        {
-          "q": "What is classical measurement error in X?",
-          "a": "The observed regressor W equals the true X plus error v: W=X+v."
-        },
-        {
-          "q": "What is the reliability ratio?",
-          "a": "Var(X)/[Var(X)+Var(v)]."
-        },
-        {
-          "q": "What is Berkson error commonly written as?",
-          "a": "The true value X equals the assigned or observed value W plus error v: X=W+v."
-        },
-        {
-          "q": "What does independent error in Y do under classical assumptions?",
-          "a": "It increases residual variance but does not bias the slope."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s5",
-      "mins": 6,
-      "title": "Complete the attenuation result",
-      "objective": "Reconstruct the reliability ratio and slope limit.",
-      "problem": "Complete the classical measurement-error result.",
-      "steps": [
-        {
-          "say": "The observed regressor is true X plus noise.",
-          "blank": {
-            "prompt": "W = X + _____.",
-            "answer": "v",
-            "accept": [
-              "measurement error"
-            ],
-            "hint": "Use v for the error component."
-          }
-        },
-        {
-          "say": "The reliability ratio is the true variance divided by observed variance.",
-          "blank": {
-            "prompt": "λ=Var(X)/[Var(X)+Var(_____)].",
-            "answer": "v",
-            "accept": [
-              "measurement error"
-            ],
-            "hint": "The denominator includes the noise variance."
-          }
-        },
-        {
-          "say": "The naive slope is attenuated.",
-          "blank": {
-            "prompt": "plim(b_W)=λ times _____.",
-            "answer": "β",
-            "accept": [
-              "beta"
-            ],
-            "hint": "Multiply the reliability ratio by the true slope."
-          }
-        },
-        {
-          "say": "The reliability ratio lies below one when error variance is positive.",
-          "blank": {
-            "prompt": "The naive coefficient is biased toward _____.",
-            "answer": "zero",
-            "accept": [
-              "0"
-            ],
-            "hint": "Its magnitude is reduced."
-          }
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s6",
-      "mins": 8,
-      "title": "Error in the outcome versus error in the regressor",
-      "objective": "Separate coefficient bias from increased residual variance.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Measurement error in X",
-          "body": "Classical noise in an explanatory variable changes the covariance-to-variance ratio and attenuates the simple-regression slope toward zero."
-        },
-        {
-          "t": "def",
-          "h": "Measurement error in Y",
-          "body": "If the observed response is Y*=Y+e, with e independent, mean zero and uncorrelated with X, then Cov(X,Y*)=Cov(X,Y). The slope remains unbiased, while the residual variance increases."
-        },
-        {
-          "t": "note",
-          "h": "The distinction",
-          "body": "Regressor error changes the explanatory variable used in the slope denominator. Independent outcome error adds noise to the response but does not change the expected covariance with X."
-        },
-        {
-          "t": "step",
-          "h": "Multiple regressors",
-          "body": "With several correlated regressors, measurement error in one variable can affect multiple coefficient estimates. The scalar reliability-ratio attenuation result is not a general multivariate formula."
-        }
-      ],
-      "ask": {
-        "q": "Which type of classical measurement error directly attenuates the simple-regression slope?",
-        "nudge": "It is error in the explanatory variable."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s7",
-      "mins": 7,
-      "title": "Classical error and Berkson error are not the same",
-      "objective": "Understand the difference between two measurement structures.",
-      "body": [
-        "Classical error treats the observed measure as true value plus noise: W=X+v. Berkson error often treats the true value as an assigned or observed value plus deviation: X=W+v.",
-        "In a simple linear model with independent mean-zero Berkson error, regression on W need not have the same attenuation bias as classical error. The conditional structure differs, so the formulas must not be interchanged."
-      ],
-      "scenario": {
-        "teaser": "Assigned exposure level versus noisy self-report",
-        "title": "Two directions of measurement error",
-        "body": [
-          "A laboratory assigns participants a target exposure W, but each participant's actual exposure is X=W+v because of random deviations from the target. This is a Berkson-type structure.",
-          "That differs from a self-report where the observed W is the true exposure X plus reporting noise v. The latter is classical measurement error.",
-          "For a simple linear regression with independent mean-zero Berkson deviation, the slope on assigned W can remain unbiased, although the residual variance increases. Classical error in the observed regressor instead produces attenuation under its assumptions.",
-          "Always write the measurement equation first. The symbols alone do not determine the model; the direction of conditioning does."
-        ],
-        "q": "Which equation represents Berkson-type error here?",
-        "answer": "X=W+v, where W is the assigned exposure."
-      },
-      "ask": {
-        "q": "Why should the classical attenuation formula not be applied automatically to Berkson error?",
-        "nudge": "The observed and true variables enter the measurement equation in the opposite order."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s8",
-      "mins": 8,
-      "title": "Worked example: error in Y does not attenuate the slope",
-      "objective": "Show why independent outcome noise changes variance but not the population slope.",
-      "problem": "The true model is Y=1+2X+u. The observed outcome is Y*=Y+e, where e is independent of X and u with mean zero. What is the population slope of Y* on X?",
-      "steps": [
-        {
-          "say": "Write the observed outcome.",
-          "math": "Y*=1+2X+u+e",
-          "why": "The new error is added to the response."
-        },
-        {
-          "say": "Compute the covariance with X.",
-          "math": "Cov(X,Y*)=2Var(X)",
-          "why": "The independent mean-zero errors have zero covariance with X."
-        },
-        {
-          "say": "Divide by Var(X).",
-          "math": "b*=2Var(X)/Var(X)=2",
-          "why": "The population slope remains the true value."
-        },
-        {
-          "say": "State the remaining consequence.",
-          "math": "Var(u+e)>Var(u) when Var(e)>0",
-          "why": "The residual noise increases, which can reduce precision."
-        }
-      ],
-      "ask": {
-        "q": "What changes when e is added to Y?",
-        "nudge": "The slope remains two, but the unexplained variance increases."
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s9",
-      "mins": 8,
-      "title": "Guided problem: compute a reliability ratio",
-      "objective": "Calculate attenuation from signal and noise variances.",
-      "problem": "A true regressor has variance 4 and its classical measurement error has variance 1. The true slope is 3. Find λ and the probability limit of the naive slope.",
-      "hints": [
-        "Add the signal and noise variances for the observed variance.",
-        "Divide signal variance by total variance.",
-        "Multiply the true slope by the reliability ratio."
-      ],
-      "answer": "λ=4/(4+1)=0.8 and plim(b_W)=0.8×3=2.4.",
-      "solution": [
-        {
-          "say": "Observed regressor variance.",
-          "math": "Var(W)=4+1=5",
-          "why": "Independent classical noise adds its variance."
-        },
-        {
-          "say": "Reliability ratio.",
-          "math": "λ=4/5=0.8",
-          "why": "Eighty per cent of the observed variance is signal."
-        },
-        {
-          "say": "Attenuated slope.",
-          "math": "0.8×3=2.4",
-          "why": "The naive slope is smaller in magnitude than the true slope."
-        },
-        {
-          "say": "Interpret the result.",
-          "math": "2.4<3",
-          "why": "The coefficient is attenuated toward zero."
-        }
-      ],
-      "ask": {
-        "q": "What would λ be if the measurement-error variance were zero?",
-        "nudge": "The observed measure would equal the true regressor."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s10",
-      "mins": 6,
-      "title": "Exam traps: classical error, Berkson error and IV",
-      "objective": "Avoid confusing measurement-error models.",
-      "intro": "Mark each statement true or false.",
-      "items": [
-        {
-          "claim": "Classical regressor error is often written W=X+v.",
-          "tf": true,
-          "why": "The observed regressor equals the true value plus measurement noise."
-        },
-        {
-          "claim": "Classical regressor error attenuates the simple OLS slope under the standard assumptions.",
-          "tf": true,
-          "why": "The reliability ratio multiplies the true slope."
-        },
-        {
-          "claim": "Independent measurement error in Y necessarily biases the slope.",
-          "tf": false,
-          "why": "It raises residual variance but leaves Cov(X,Y*) unchanged under the stated assumptions."
-        },
-        {
-          "claim": "Berkson error is often written X=W+v.",
-          "tf": true,
-          "why": "The true value varies around an assigned or observed value."
-        },
-        {
-          "claim": "A valid IV correction can ignore correlation with measurement error.",
-          "tf": false,
-          "why": "The instrument must be uncorrelated with both the structural disturbance and measurement error."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s11",
-      "mins": 8,
-      "title": "Transfer problem: use an instrument to correct measurement error",
-      "objective": "State the IV requirements for a noisy regressor.",
-      "problem": "Observed schooling W=X+v is measured with classical error. A proposed instrument Z predicts true schooling X. What additional conditions are needed for IV to identify the structural slope?",
-      "hints": [
-        "Relevance must concern the true regressor, not only the noise.",
-        "Exclusion requires no correlation with the structural disturbance.",
-        "The instrument must also be uncorrelated with measurement error v."
-      ],
-      "answer": "Z must be relevant for true X and uncorrelated with both the structural disturbance u and measurement error v, conditional on included controls.",
-      "solution": [
-        {
-          "say": "Relevance must provide variation in the true regressor.",
-          "math": "Cov(Z,X)≠0"
-        },
-        {
-          "say": "The instrument must be orthogonal to the structural disturbance.",
-          "math": "Cov(Z,u)=0"
-        },
-        {
-          "say": "The instrument must not predict measurement noise.",
-          "math": "Cov(Z,v)=0"
-        },
-        {
-          "say": "Then Z can isolate variation in X not contaminated by v.",
-          "math": "IV moment condition E[Z(Y−βX)]=0"
-        }
-      ],
-      "ask": {
-        "q": "Why is Cov(Z,v)=0 needed?",
-        "nudge": "If Z predicts the measurement error, it may not isolate true X variation."
-      }
-    },
-    {
-      "kind": "summary",
-      "id": "s12",
-      "mins": 5,
-      "title": "Summary: write the measurement equation first",
-      "objective": "Compress measurement-error logic into an exam-ready checklist.",
-      "body": [
-        "Classical error in a regressor is W=X+v. Under independence, Var(W)=Var(X)+Var(v) while Cov(W,Y)=βVar(X). The naive slope is therefore λβ, where λ=Var(X)/[Var(X)+Var(v)] is the reliability ratio.",
-        "Independent mean-zero error in the response raises residual variance but does not bias the slope under the standard assumptions. Berkson error is often X=W+v and has a different conditional structure; do not apply the classical attenuation formula automatically.",
-        "A valid IV correction must predict the true regressor and be uncorrelated with both the structural disturbance and measurement error. In multivariate models, measurement error can affect several coefficients."
-      ],
-      "ask": {
-        "q": "What is the first step in any measurement-error question?",
-        "nudge": "Write whether the observed variable equals true value plus error or vice versa."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s13",
-      "mins": 8,
-      "ext": true,
-      "title": "Extension — reliability and multivariate measurement error",
-      "objective": "Understand the limits of the scalar attenuation formula.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Reliability ratio",
-          "body": "λ=σ_X²/(σ_X²+σ_v²). It is the signal share of the observed regressor variance under classical additive error."
-        },
-        {
-          "t": "step",
-          "h": "More noise",
-          "body": "Holding σ_X² fixed, increasing σ_v² lowers λ. If the true slope is positive, the naive slope moves downward toward zero; if the true slope is negative, it moves upward toward zero."
-        },
-        {
-          "t": "note",
-          "h": "Several regressors",
-          "body": "When regressors are correlated, measurement error in one column changes the matrix of covariances and can bias several coefficients. There is generally no single scalar λ that multiplies every coefficient."
-        }
-      ],
-      "ask": {
-        "q": "Why is the scalar reliability ratio not a universal multivariate correction?",
-        "nudge": "The regressors can be correlated, so errors change a matrix of cross-products."
-      }
-    },
-    {
-      "kind": "quiz",
-      "id": "s14",
-      "mins": 0,
-      "title": "6.14 mastery test",
-      "setId": "regression_t14_mastery",
-      "objective": "Demonstrate measurement-error reasoning independently."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform mastery settings, not an NTA rule. Ten unseen questions are drawn as 3 easy, 5 moderate and 2 hard; the pass threshold is 80% overall with 70% floors for numerical and multi-statement items."
+  {
+   "id": "p2",
+   "name": "Variance, covariance and independence",
+   "why": "Classical measurement error assumptions specify zero covariance with the true regressor and structural disturbance."
+  },
+  {
+   "id": "p3",
+   "name": "Instrumental variables",
+   "why": "A valid instrument can isolate variation in the true regressor that is not contaminated by measurement error."
   }
+ ],
+ "traps": [
+  "Classical regressor measurement error is W=X+v, where v is mean-zero and independent of X and u.",
+  "In a simple regression, classical measurement error in X attenuates the slope toward zero under the standard assumptions.",
+  "The reliability ratio is λ=Var(X)/[Var(X)+Var(v)], between zero and one.",
+  "The probability limit of the naive slope is λβ, not β, under the classical single-regressor setup.",
+  "Independent mean-zero measurement error in Y increases residual variance but does not bias the slope under standard assumptions.",
+  "Berkson error is often represented as X=W+v, the reverse conditioning structure from classical error W=X+v.",
+  "An IV correction requires an instrument correlated with the true regressor but uncorrelated with the measurement error and structural disturbance.",
+  "With multiple regressors, measurement error can bias several coefficients in directions that are not all simple attenuation."
+ ],
+ "howto": "Write the measurement equation before calculating anything. For classical error in a single regressor, use λ=σ_X²/(σ_X²+σ_v²) and plim(b)=λβ. For error in the response, distinguish coefficient bias from increased variance. For Berkson error, state the alternative conditioning structure. If using IV, state relevance with the true regressor and exclusion from both structural and measurement disturbances.",
+ "refs": [
+  {
+   "title": "Introductory Econometrics: A Modern Approach",
+   "where": "Measurement error and instrumental variables",
+   "site": "Jeffrey M. Wooldridge",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical measurement error assumptions and attenuation bias."
+  },
+  {
+   "title": "Econometric Analysis",
+   "where": "Errors-in-variables models",
+   "site": "William H. Greene",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Formal treatment of measurement-error models and IV identification."
+  },
+  {
+   "title": "Econometric Methods",
+   "where": "Errors in variables",
+   "site": "Jack Johnston and John DiNardo",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical and alternative measurement-error formulations."
+  }
+ ],
+ "provenance": "v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "revision": {
+  "sheet": [
+   "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
+   "Reliability ratio: λ=Var(X)/[Var(X)+Var(v)].",
+   "For a simple regression, plim(b_W)=λβ under classical measurement-error assumptions.",
+   "Since 0<λ<1 when measurement-error variance is positive, the slope is attenuated toward zero.",
+   "More measurement-error variance lowers λ and increases attenuation.",
+   "Independent mean-zero measurement error in Y increases residual variance but does not bias the slope under standard assumptions.",
+   "Berkson error is often written X=W+v; it reverses the conditioning direction from classical W=X+v.",
+   "A valid instrument must predict the true regressor and be uncorrelated with measurement error and the structural disturbance.",
+   "In multivariate regressions, measurement error can affect several coefficients and need not create simple attenuation in every coefficient.",
+   "Reliability is higher when true signal variance is large relative to measurement-error variance."
+  ],
+  "cards": [
+   [
+    "Classical error",
+    "W=X+v"
+   ],
+   [
+    "Reliability ratio",
+    "λ=σ_X²/(σ_X²+σ_v²)"
+   ],
+   [
+    "Attenuated slope",
+    "plim(b)=λβ"
+   ],
+   [
+    "Error in Y",
+    "Raises variance; no slope bias under classical independence"
+   ],
+   [
+    "Berkson error",
+    "X=W+v"
+   ],
+   [
+    "IV relevance",
+    "Instrument predicts true X"
+   ],
+   [
+    "IV exclusion",
+    "Instrument uncorrelated with u and v"
+   ],
+   [
+    "Multivariate error",
+    "Can bias several coefficients"
+   ]
+  ],
+  "tricks": [
+   "Classical error in X attenuates; independent classical error in Y mainly inflates variance.",
+   "Compute the reliability ratio before the attenuated slope.",
+   "If measurement-error variance doubles, reliability falls; it does not rise.",
+   "Do not apply the simple scalar attenuation formula blindly to multiple-regressor models."
+  ],
+  "shortcuts": [
+   "W=X+v → classical error in regressor.",
+   "λ=signal variance / observed variance.",
+   "β_naive=λβ_true."
+  ],
+  "remember": [
+   "Berkson error and classical error use different conditioning structures.",
+   "An instrument that predicts the noisy observed regressor only through measurement error may not identify the true structural effect."
+  ]
+ },
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 8,
+   "title": "Refresh covariance and regression slopes",
+   "objective": "Recover the covariance tools needed for attenuation bias.",
+   "body": [
+    "Measurement error changes what is observed, not necessarily the true economic or scientific regressor. The direction of the measurement equation determines the statistical consequences.",
+    "The classical attenuation result follows from the population slope Cov(W,Y)/Var(W), so recall covariance and independence first."
+   ],
+   "items": [
+    {
+     "ask": "What is the population simple-regression slope?",
+     "recall": "Cov(X,Y)/Var(X).",
+     "refresh": [
+      "The population least-squares slope is the covariance between regressor and response divided by regressor variance.",
+      "Substituting a noisy regressor changes both the covariance numerator and the variance denominator.",
+      "The reliability ratio appears because independent measurement noise increases the denominator but not the covariance with the true signal."
+     ]
+    },
+    {
+     "ask": "What does independence imply for covariance?",
+     "recall": "If variables have finite second moments and are independent, their covariance is zero.",
+     "refresh": [
+      "Classical measurement error assumes the noise is independent of the true regressor and the structural disturbance.",
+      "That assumption makes Cov(v,X)=0 and Cov(v,u)=0.",
+      "If measurement error is systematic or correlated with the true value, the simple attenuation formula may not apply."
+     ]
+    },
+    {
+     "ask": "What is the difference between signal and noise?",
+     "recall": "Signal is the true regressor; noise is the measurement-error component.",
+     "refresh": [
+      "The observed variable combines the true quantity and an error component under classical measurement error.",
+      "The signal variance is Var(X); the noise variance is Var(v).",
+      "The reliability ratio measures the fraction of observed regressor variance attributable to the true signal."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "Why does independent measurement noise weaken the observed regression slope?",
+    "nudge": "It increases the variance of the observed regressor without adding covariance with the outcome."
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "A noisy regressor dilutes the relationship",
+   "objective": "Build an intuitive picture of attenuation bias.",
+   "body": [
+    "Suppose a survey records hours of study with random reporting error. The observed hours contain the true study time plus noise. The noise makes people with similar true study time look more different, and it weakens the observed covariance with exam performance relative to the observed variance.",
+    "The fitted slope therefore moves toward zero under the classical assumptions. This is attenuation bias, not merely a larger standard error."
+   ],
+   "scenario": {
+    "teaser": "Self-reported study hours",
+    "title": "Signal diluted by noise",
+    "body": [
+     "A researcher wants the effect of true weekly study hours X on exam score Y. The survey records W=X+v, where v is random reporting error independent of true study time and the outcome disturbance.",
+     "The observed regressor has more variance than the true study time because it includes the noise variance. But the covariance of W with Y is unchanged under the classical assumptions because the noise is independent.",
+     "The ratio Cov(W,Y)/Var(W) is therefore smaller in magnitude than the true slope. More reporting noise lowers the reliability ratio and pushes the naive OLS coefficient closer to zero.",
+     "The result is systematic attenuation in the coefficient, not simply wider confidence intervals around an unbiased estimate."
+    ],
+    "q": "What does random reporting error do to the naive slope?",
+    "answer": "It attenuates the slope toward zero under the classical measurement-error assumptions."
+   },
+   "ask": {
+    "q": "Which part of the observed regressor variance is extra noise?",
+    "nudge": "It is the variance of v in W=X+v."
+   },
+   "visuals": [
+    {
+     "id": "flattening-line",
+     "kind": "chart",
+     "title": "More noise in the regressor, a flatter fitted line",
+     "alt": "Scatter chart of 120 outcomes against the true regressor X, with the line fitted to the noisy measurement W = X + noise drawn through the same axes. With no noise the fitted points follow a slope of 1.99; as the noise sd grows to 1.5, 3 and 6 they flatten to fitted slopes of 1.65, 1.03 and 0.39.",
+     "at": 1,
+     "type": "scatter",
+     "x": [
+      2.086559,
+      -2.938423,
+      -4.720471,
+      -8.774912,
+      -1.059696,
+      3.742819,
+      0.099218,
+      1.535532,
+      3.069715,
+      -2.646438,
+      7.95686,
+      -2.630725,
+      1.120659,
+      8.218742,
+      -0.342757,
+      0.342884,
+      -1.535639,
+      1.003579,
+      -6.380051,
+      -1.940426,
+      5.08228,
+      0.633978,
+      -0.721196,
+      1.118785,
+      1.24382,
+      0.45631,
+      1.735764,
+      -4.97879,
+      1.773766,
+      -2.02058,
+      2.357408,
+      -0.06374,
+      -2.994549,
+      -0.216393,
+      -3.02124,
+      3.038195,
+      -0.085795,
+      2.559275,
+      -3.345168,
+      4.858252,
+      -0.903184,
+      4.095798,
+      2.562154,
+      -3.302835,
+      0.969463,
+      -1.627351,
+      1.228093,
+      4.297436,
+      2.066013,
+      3.203808,
+      -3.514709,
+      0.611836,
+      1.077215,
+      3.266693,
+      -1.85827,
+      1.706358,
+      1.288414,
+      -4.572955,
+      -3.11917,
+      1.334012,
+      -3.529704,
+      -3.680749,
+      2.68572,
+      0.856699,
+      -0.705469,
+      0.316481,
+      -1.213577,
+      -1.610788,
+      -1.381765,
+      1.158186,
+      3.963911,
+      -1.412271,
+      -0.205972,
+      -0.654834,
+      -3.780083,
+      0.755824,
+      2.600296,
+      -2.531055,
+      2.499292,
+      -1.715003,
+      3.453902,
+      3.647597,
+      -1.149219,
+      -6.002821,
+      -1.043965,
+      -4.173623,
+      -3.944162,
+      -0.758481,
+      4.08135,
+      -0.27632,
+      -0.65874,
+      -5.551498,
+      -1.818373,
+      -4.18525,
+      1.560983,
+      -1.584737,
+      -0.131728,
+      -0.050125,
+      -0.563324,
+      2.857703,
+      1.460377,
+      -0.958882,
+      0.461277,
+      1.658326,
+      4.114036,
+      0.389484,
+      4.342857,
+      -1.782527,
+      -0.701495,
+      -4.461615,
+      2.465688,
+      -3.097826,
+      -3.097391,
+      2.526282,
+      -1.597976,
+      -2.259344,
+      2.859137,
+      -0.552901,
+      2.761015,
+      -1.208048
+     ],
+     "series": [
+      {
+       "label": "observed Y",
+       "y": [
+        5.62645,
+        -3.719763,
+        -9.276358,
+        -13.951825,
+        -2.911674,
+        7.062178,
+        0.357178,
+        5.082105,
+        5.564242,
+        -6.166058,
+        16.421195,
+        -2.761755,
+        1.408188,
+        13.88218,
+        -0.947217,
+        1.933293,
+        -4.156861,
+        2.255653,
+        -16.498076,
+        -3.838297,
+        10.370035,
+        2.512954,
+        -0.823843,
+        3.781126,
+        0.49889,
+        2.233197,
+        0.169013,
+        -11.151289,
+        5.759247,
+        -2.338794,
+        1.008788,
+        1.049355,
+        -6.850702,
+        -1.988628,
+        -5.633574,
+        6.334207,
+        2.617055,
+        2.234599,
+        -7.547089,
+        9.431414,
+        -5.487631,
+        10.537783,
+        8.63648,
+        -7.855911,
+        2.702033,
+        -3.792915,
+        2.996989,
+        7.243823,
+        5.795133,
+        4.076396,
+        -4.302639,
+        1.936394,
+        7.003907,
+        3.230766,
+        -3.907577,
+        0.841616,
+        2.29698,
+        -8.275682,
+        -8.077369,
+        -0.20213,
+        -10.526944,
+        -6.919792,
+        7.924822,
+        4.057162,
+        -1.34343,
+        -1.290369,
+        -3.153749,
+        -6.237358,
+        -5.916223,
+        4.44826,
+        7.371525,
+        -2.195658,
+        -0.958955,
+        1.340172,
+        -4.685115,
+        -0.040667,
+        4.468405,
+        -6.412548,
+        7.634106,
+        -0.936802,
+        6.327227,
+        11.893979,
+        -2.245623,
+        -14.43751,
+        -6.154583,
+        -8.634746,
+        -7.245684,
+        -2.690169,
+        8.888891,
+        1.83753,
+        -1.437128,
+        -9.417208,
+        -0.307597,
+        -7.375067,
+        1.960828,
+        -2.305865,
+        0.809926,
+        4.174655,
+        -1.995787,
+        2.614641,
+        3.518359,
+        -1.266175,
+        0.091197,
+        4.446107,
+        8.864519,
+        3.200987,
+        7.015494,
+        -4.969951,
+        -1.44812,
+        -9.938803,
+        7.473547,
+        -5.037409,
+        -6.23922,
+        8.108009,
+        -2.192774,
+        -2.519708,
+        7.328303,
+        -1.400625,
+        5.241394,
+        -2.401383
+       ],
+       "style": "main"
+      },
+      {
+       "label": "line fitted on the noisy W",
+       "y": [
+        4.303342,
+        -5.711252,
+        -9.262806,
+        -17.343149,
+        -1.967024,
+        7.604204,
+        0.342648,
+        3.205166,
+        6.262733,
+        -5.129337,
+        16.002624,
+        -5.098022,
+        2.378341,
+        16.524546,
+        -0.538192,
+        0.828264,
+        -2.915558,
+        2.145005,
+        -12.570284,
+        -3.722284,
+        10.273697,
+        1.408405,
+        -1.292404,
+        2.374606,
+        2.623796,
+        1.054318,
+        3.60422,
+        -9.777626,
+        3.679957,
+        -3.882028,
+        4.843133,
+        0.017879,
+        -5.823109,
+        -0.286353,
+        -5.876305,
+        6.199916,
+        -0.026075,
+        5.245447,
+        -6.52188,
+        9.827218,
+        -1.6551,
+        8.307676,
+        5.251184,
+        -6.437513,
+        2.077013,
+        -3.098337,
+        2.592453,
+        8.709533,
+        4.262393,
+        6.529975,
+        -6.859768,
+        1.364275,
+        2.291759,
+        6.655303,
+        -3.55855,
+        3.545616,
+        2.712669,
+        -8.968812,
+        -6.071475,
+        2.803545,
+        -6.889653,
+        -7.19068,
+        5.497446,
+        1.852278,
+        -1.261062,
+        0.775644,
+        -2.273703,
+        -3.065328,
+        -2.608894,
+        2.45313,
+        8.044831,
+        -2.66969,
+        -0.265584,
+        -1.160149,
+        -7.388649,
+        1.651239,
+        5.3272,
+        -4.899384,
+        5.125903,
+        -3.273024,
+        7.028402,
+        7.414429,
+        -2.145439,
+        -11.818479,
+        -1.935672,
+        -8.172959,
+        -7.715652,
+        -1.366713,
+        8.278882,
+        -0.405784,
+        -1.167934,
+        -10.91901,
+        -3.479037,
+        -8.19613,
+        3.255889,
+        -3.013409,
+        -0.117619,
+        0.045013,
+        -0.977774,
+        5.840203,
+        3.055386,
+        -1.766104,
+        1.064218,
+        3.449889,
+        8.344024,
+        0.921137,
+        8.800056,
+        -3.407596,
+        -1.253142,
+        -8.746915,
+        5.05893,
+        -6.028936,
+        -6.028071,
+        5.179693,
+        -3.039794,
+        -4.357875,
+        5.84306,
+        -0.957,
+        5.647507,
+        -2.262682
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "true X",
+     "ylab": "Y",
+     "ymin": -19.0,
+     "ymax": 18.0,
+     "frames": [
+      {
+       "label": "noise sd = 0",
+       "series": [
+        {
+         "y": [
+          5.62645,
+          -3.719763,
+          -9.276358,
+          -13.951825,
+          -2.911674,
+          7.062178,
+          0.357178,
+          5.082105,
+          5.564242,
+          -6.166058,
+          16.421195,
+          -2.761755,
+          1.408188,
+          13.88218,
+          -0.947217,
+          1.933293,
+          -4.156861,
+          2.255653,
+          -16.498076,
+          -3.838297,
+          10.370035,
+          2.512954,
+          -0.823843,
+          3.781126,
+          0.49889,
+          2.233197,
+          0.169013,
+          -11.151289,
+          5.759247,
+          -2.338794,
+          1.008788,
+          1.049355,
+          -6.850702,
+          -1.988628,
+          -5.633574,
+          6.334207,
+          2.617055,
+          2.234599,
+          -7.547089,
+          9.431414,
+          -5.487631,
+          10.537783,
+          8.63648,
+          -7.855911,
+          2.702033,
+          -3.792915,
+          2.996989,
+          7.243823,
+          5.795133,
+          4.076396,
+          -4.302639,
+          1.936394,
+          7.003907,
+          3.230766,
+          -3.907577,
+          0.841616,
+          2.29698,
+          -8.275682,
+          -8.077369,
+          -0.20213,
+          -10.526944,
+          -6.919792,
+          7.924822,
+          4.057162,
+          -1.34343,
+          -1.290369,
+          -3.153749,
+          -6.237358,
+          -5.916223,
+          4.44826,
+          7.371525,
+          -2.195658,
+          -0.958955,
+          1.340172,
+          -4.685115,
+          -0.040667,
+          4.468405,
+          -6.412548,
+          7.634106,
+          -0.936802,
+          6.327227,
+          11.893979,
+          -2.245623,
+          -14.43751,
+          -6.154583,
+          -8.634746,
+          -7.245684,
+          -2.690169,
+          8.888891,
+          1.83753,
+          -1.437128,
+          -9.417208,
+          -0.307597,
+          -7.375067,
+          1.960828,
+          -2.305865,
+          0.809926,
+          4.174655,
+          -1.995787,
+          2.614641,
+          3.518359,
+          -1.266175,
+          0.091197,
+          4.446107,
+          8.864519,
+          3.200987,
+          7.015494,
+          -4.969951,
+          -1.44812,
+          -9.938803,
+          7.473547,
+          -5.037409,
+          -6.23922,
+          8.108009,
+          -2.192774,
+          -2.519708,
+          7.328303,
+          -1.400625,
+          5.241394,
+          -2.401383
+         ]
+        },
+        {
+         "y": [
+          4.303342,
+          -5.711252,
+          -9.262806,
+          -17.343149,
+          -1.967024,
+          7.604204,
+          0.342648,
+          3.205166,
+          6.262733,
+          -5.129337,
+          16.002624,
+          -5.098022,
+          2.378341,
+          16.524546,
+          -0.538192,
+          0.828264,
+          -2.915558,
+          2.145005,
+          -12.570284,
+          -3.722284,
+          10.273697,
+          1.408405,
+          -1.292404,
+          2.374606,
+          2.623796,
+          1.054318,
+          3.60422,
+          -9.777626,
+          3.679957,
+          -3.882028,
+          4.843133,
+          0.017879,
+          -5.823109,
+          -0.286353,
+          -5.876305,
+          6.199916,
+          -0.026075,
+          5.245447,
+          -6.52188,
+          9.827218,
+          -1.6551,
+          8.307676,
+          5.251184,
+          -6.437513,
+          2.077013,
+          -3.098337,
+          2.592453,
+          8.709533,
+          4.262393,
+          6.529975,
+          -6.859768,
+          1.364275,
+          2.291759,
+          6.655303,
+          -3.55855,
+          3.545616,
+          2.712669,
+          -8.968812,
+          -6.071475,
+          2.803545,
+          -6.889653,
+          -7.19068,
+          5.497446,
+          1.852278,
+          -1.261062,
+          0.775644,
+          -2.273703,
+          -3.065328,
+          -2.608894,
+          2.45313,
+          8.044831,
+          -2.66969,
+          -0.265584,
+          -1.160149,
+          -7.388649,
+          1.651239,
+          5.3272,
+          -4.899384,
+          5.125903,
+          -3.273024,
+          7.028402,
+          7.414429,
+          -2.145439,
+          -11.818479,
+          -1.935672,
+          -8.172959,
+          -7.715652,
+          -1.366713,
+          8.278882,
+          -0.405784,
+          -1.167934,
+          -10.91901,
+          -3.479037,
+          -8.19613,
+          3.255889,
+          -3.013409,
+          -0.117619,
+          0.045013,
+          -0.977774,
+          5.840203,
+          3.055386,
+          -1.766104,
+          1.064218,
+          3.449889,
+          8.344024,
+          0.921137,
+          8.800056,
+          -3.407596,
+          -1.253142,
+          -8.746915,
+          5.05893,
+          -6.028936,
+          -6.028071,
+          5.179693,
+          -3.039794,
+          -4.357875,
+          5.84306,
+          -0.957,
+          5.647507,
+          -2.262682
+         ]
+        }
+       ],
+       "note": "Noise sd 0: reliability λ = 9/(9 + 0) = 1.00, so the naive slope should be about 2λ = 2.00; in this sample it is 1.99."
+      },
+      {
+       "label": "noise sd = 1.5",
+       "series": [
+        {
+         "y": [
+          5.62645,
+          -3.719763,
+          -9.276358,
+          -13.951825,
+          -2.911674,
+          7.062178,
+          0.357178,
+          5.082105,
+          5.564242,
+          -6.166058,
+          16.421195,
+          -2.761755,
+          1.408188,
+          13.88218,
+          -0.947217,
+          1.933293,
+          -4.156861,
+          2.255653,
+          -16.498076,
+          -3.838297,
+          10.370035,
+          2.512954,
+          -0.823843,
+          3.781126,
+          0.49889,
+          2.233197,
+          0.169013,
+          -11.151289,
+          5.759247,
+          -2.338794,
+          1.008788,
+          1.049355,
+          -6.850702,
+          -1.988628,
+          -5.633574,
+          6.334207,
+          2.617055,
+          2.234599,
+          -7.547089,
+          9.431414,
+          -5.487631,
+          10.537783,
+          8.63648,
+          -7.855911,
+          2.702033,
+          -3.792915,
+          2.996989,
+          7.243823,
+          5.795133,
+          4.076396,
+          -4.302639,
+          1.936394,
+          7.003907,
+          3.230766,
+          -3.907577,
+          0.841616,
+          2.29698,
+          -8.275682,
+          -8.077369,
+          -0.20213,
+          -10.526944,
+          -6.919792,
+          7.924822,
+          4.057162,
+          -1.34343,
+          -1.290369,
+          -3.153749,
+          -6.237358,
+          -5.916223,
+          4.44826,
+          7.371525,
+          -2.195658,
+          -0.958955,
+          1.340172,
+          -4.685115,
+          -0.040667,
+          4.468405,
+          -6.412548,
+          7.634106,
+          -0.936802,
+          6.327227,
+          11.893979,
+          -2.245623,
+          -14.43751,
+          -6.154583,
+          -8.634746,
+          -7.245684,
+          -2.690169,
+          8.888891,
+          1.83753,
+          -1.437128,
+          -9.417208,
+          -0.307597,
+          -7.375067,
+          1.960828,
+          -2.305865,
+          0.809926,
+          4.174655,
+          -1.995787,
+          2.614641,
+          3.518359,
+          -1.266175,
+          0.091197,
+          4.446107,
+          8.864519,
+          3.200987,
+          7.015494,
+          -4.969951,
+          -1.44812,
+          -9.938803,
+          7.473547,
+          -5.037409,
+          -6.23922,
+          8.108009,
+          -2.192774,
+          -2.519708,
+          7.328303,
+          -1.400625,
+          5.241394,
+          -2.401383
+         ]
+        },
+        {
+         "y": [
+          3.564182,
+          -4.726296,
+          -7.666412,
+          -14.355641,
+          -1.626675,
+          6.296766,
+          0.285362,
+          2.655069,
+          5.186243,
+          -4.244563,
+          13.249311,
+          -4.21864,
+          1.97059,
+          13.681379,
+          -0.443831,
+          0.687375,
+          -2.411909,
+          1.777425,
+          -10.404474,
+          -3.079749,
+          8.506678,
+          1.167638,
+          -1.068199,
+          1.967498,
+          2.173788,
+          0.874511,
+          2.985421,
+          -8.092601,
+          3.048119,
+          -3.211991,
+          4.011042,
+          0.016506,
+          -4.818895,
+          -0.235349,
+          -4.862933,
+          5.134241,
+          -0.019881,
+          4.344094,
+          -5.397366,
+          8.137066,
+          -1.368452,
+          6.879129,
+          4.348843,
+          -5.327523,
+          1.721139,
+          -2.563221,
+          2.14784,
+          7.211802,
+          3.530283,
+          5.407477,
+          -5.677082,
+          1.131106,
+          1.898914,
+          5.511229,
+          -2.944203,
+          2.936907,
+          2.24736,
+          -7.423033,
+          -5.024502,
+          2.322591,
+          -5.701823,
+          -5.951025,
+          4.552709,
+          1.535094,
+          -1.042252,
+          0.643814,
+          -1.880556,
+          -2.535895,
+          -2.158041,
+          2.032503,
+          6.661535,
+          -2.20837,
+          -0.218156,
+          -0.958712,
+          -6.114912,
+          1.368666,
+          4.411772,
+          -4.054199,
+          4.24513,
+          -2.707834,
+          5.820095,
+          6.139663,
+          -1.774374,
+          -9.7821,
+          -1.600721,
+          -6.764194,
+          -6.385617,
+          -1.129714,
+          6.855292,
+          -0.334219,
+          -0.965157,
+          -9.037484,
+          -2.87838,
+          -6.783376,
+          2.697059,
+          -2.492914,
+          -0.095664,
+          0.038968,
+          -0.807735,
+          4.836456,
+          2.531075,
+          -1.460346,
+          0.882707,
+          2.85766,
+          6.909219,
+          0.764259,
+          7.28674,
+          -2.819238,
+          -1.035696,
+          -7.239338,
+          4.189688,
+          -4.989287,
+          -4.988571,
+          4.28966,
+          -2.514757,
+          -3.605917,
+          4.838821,
+          -0.790537,
+          4.676935,
+          -1.871433
+         ]
+        }
+       ],
+       "note": "Noise sd 1.5: reliability λ = 9/(9 + 2.25) = 0.80, so the naive slope should be about 2λ = 1.60; in this sample it is 1.65."
+      },
+      {
+       "label": "noise sd = 3",
+       "series": [
+        {
+         "y": [
+          5.62645,
+          -3.719763,
+          -9.276358,
+          -13.951825,
+          -2.911674,
+          7.062178,
+          0.357178,
+          5.082105,
+          5.564242,
+          -6.166058,
+          16.421195,
+          -2.761755,
+          1.408188,
+          13.88218,
+          -0.947217,
+          1.933293,
+          -4.156861,
+          2.255653,
+          -16.498076,
+          -3.838297,
+          10.370035,
+          2.512954,
+          -0.823843,
+          3.781126,
+          0.49889,
+          2.233197,
+          0.169013,
+          -11.151289,
+          5.759247,
+          -2.338794,
+          1.008788,
+          1.049355,
+          -6.850702,
+          -1.988628,
+          -5.633574,
+          6.334207,
+          2.617055,
+          2.234599,
+          -7.547089,
+          9.431414,
+          -5.487631,
+          10.537783,
+          8.63648,
+          -7.855911,
+          2.702033,
+          -3.792915,
+          2.996989,
+          7.243823,
+          5.795133,
+          4.076396,
+          -4.302639,
+          1.936394,
+          7.003907,
+          3.230766,
+          -3.907577,
+          0.841616,
+          2.29698,
+          -8.275682,
+          -8.077369,
+          -0.20213,
+          -10.526944,
+          -6.919792,
+          7.924822,
+          4.057162,
+          -1.34343,
+          -1.290369,
+          -3.153749,
+          -6.237358,
+          -5.916223,
+          4.44826,
+          7.371525,
+          -2.195658,
+          -0.958955,
+          1.340172,
+          -4.685115,
+          -0.040667,
+          4.468405,
+          -6.412548,
+          7.634106,
+          -0.936802,
+          6.327227,
+          11.893979,
+          -2.245623,
+          -14.43751,
+          -6.154583,
+          -8.634746,
+          -7.245684,
+          -2.690169,
+          8.888891,
+          1.83753,
+          -1.437128,
+          -9.417208,
+          -0.307597,
+          -7.375067,
+          1.960828,
+          -2.305865,
+          0.809926,
+          4.174655,
+          -1.995787,
+          2.614641,
+          3.518359,
+          -1.266175,
+          0.091197,
+          4.446107,
+          8.864519,
+          3.200987,
+          7.015494,
+          -4.969951,
+          -1.44812,
+          -9.938803,
+          7.473547,
+          -5.037409,
+          -6.23922,
+          8.108009,
+          -2.192774,
+          -2.519708,
+          7.328303,
+          -1.400625,
+          5.241394,
+          -2.401383
+         ]
+        },
+        {
+         "y": [
+          2.230166,
+          -2.948672,
+          -4.785284,
+          -8.963865,
+          -1.012423,
+          3.937138,
+          0.181975,
+          1.662267,
+          3.243424,
+          -2.647747,
+          8.280205,
+          -2.631553,
+          1.234692,
+          8.550106,
+          -0.273532,
+          0.433102,
+          -1.502938,
+          1.114027,
+          -6.495678,
+          -1.920119,
+          5.31761,
+          0.733109,
+          -0.663558,
+          1.23276,
+          1.361624,
+          0.550001,
+          1.868629,
+          -5.051513,
+          1.907795,
+          -2.002727,
+          2.509307,
+          0.014028,
+          -3.006517,
+          -0.143299,
+          -3.034026,
+          3.210939,
+          -0.008702,
+          2.717355,
+          -3.367872,
+          5.086723,
+          -0.851118,
+          4.300924,
+          2.720323,
+          -3.324243,
+          1.078866,
+          -1.597458,
+          1.345415,
+          4.508735,
+          2.20899,
+          3.381622,
+          -3.542603,
+          0.710289,
+          1.189918,
+          3.446433,
+          -1.835447,
+          1.838324,
+          1.407583,
+          -4.633251,
+          -3.134954,
+          1.454577,
+          -3.558058,
+          -3.713728,
+          2.847672,
+          0.962649,
+          -0.647349,
+          0.405891,
+          -1.171015,
+          -1.580388,
+          -1.344353,
+          1.273367,
+          4.164999,
+          -1.375792,
+          -0.132559,
+          -0.595165,
+          -3.816103,
+          0.858686,
+          2.759632,
+          -2.528832,
+          2.655536,
+          -1.687794,
+          3.639374,
+          3.839,
+          -1.104686,
+          -6.106897,
+          -0.99621,
+          -4.221693,
+          -3.985206,
+          -0.701985,
+          4.286033,
+          -0.20506,
+          -0.59919,
+          -5.641756,
+          -1.794329,
+          -4.233675,
+          1.688498,
+          -1.553539,
+          -0.056042,
+          0.02806,
+          -0.500853,
+          3.024921,
+          1.584811,
+          -0.908521,
+          0.555121,
+          1.78882,
+          4.31972,
+          0.481129,
+          4.555547,
+          -1.757385,
+          -0.643254,
+          -4.518502,
+          2.620903,
+          -3.112956,
+          -3.112509,
+          2.683352,
+          -1.567184,
+          -2.248802,
+          3.026399,
+          -0.49011,
+          2.925273,
+          -1.165316
+         ]
+        }
+       ],
+       "note": "Noise sd 3: reliability λ = 9/(9 + 9) = 0.50, so the naive slope should be about 2λ = 1.00; in this sample it is 1.03."
+      },
+      {
+       "label": "noise sd = 6",
+       "series": [
+        {
+         "y": [
+          5.62645,
+          -3.719763,
+          -9.276358,
+          -13.951825,
+          -2.911674,
+          7.062178,
+          0.357178,
+          5.082105,
+          5.564242,
+          -6.166058,
+          16.421195,
+          -2.761755,
+          1.408188,
+          13.88218,
+          -0.947217,
+          1.933293,
+          -4.156861,
+          2.255653,
+          -16.498076,
+          -3.838297,
+          10.370035,
+          2.512954,
+          -0.823843,
+          3.781126,
+          0.49889,
+          2.233197,
+          0.169013,
+          -11.151289,
+          5.759247,
+          -2.338794,
+          1.008788,
+          1.049355,
+          -6.850702,
+          -1.988628,
+          -5.633574,
+          6.334207,
+          2.617055,
+          2.234599,
+          -7.547089,
+          9.431414,
+          -5.487631,
+          10.537783,
+          8.63648,
+          -7.855911,
+          2.702033,
+          -3.792915,
+          2.996989,
+          7.243823,
+          5.795133,
+          4.076396,
+          -4.302639,
+          1.936394,
+          7.003907,
+          3.230766,
+          -3.907577,
+          0.841616,
+          2.29698,
+          -8.275682,
+          -8.077369,
+          -0.20213,
+          -10.526944,
+          -6.919792,
+          7.924822,
+          4.057162,
+          -1.34343,
+          -1.290369,
+          -3.153749,
+          -6.237358,
+          -5.916223,
+          4.44826,
+          7.371525,
+          -2.195658,
+          -0.958955,
+          1.340172,
+          -4.685115,
+          -0.040667,
+          4.468405,
+          -6.412548,
+          7.634106,
+          -0.936802,
+          6.327227,
+          11.893979,
+          -2.245623,
+          -14.43751,
+          -6.154583,
+          -8.634746,
+          -7.245684,
+          -2.690169,
+          8.888891,
+          1.83753,
+          -1.437128,
+          -9.417208,
+          -0.307597,
+          -7.375067,
+          1.960828,
+          -2.305865,
+          0.809926,
+          4.174655,
+          -1.995787,
+          2.614641,
+          3.518359,
+          -1.266175,
+          0.091197,
+          4.446107,
+          8.864519,
+          3.200987,
+          7.015494,
+          -4.969951,
+          -1.44812,
+          -9.938803,
+          7.473547,
+          -5.037409,
+          -6.23922,
+          8.108009,
+          -2.192774,
+          -2.519708,
+          7.328303,
+          -1.400625,
+          5.241394,
+          -2.401383
+         ]
+        },
+        {
+         "y": [
+          0.855574,
+          -1.11698,
+          -1.816523,
+          -3.408091,
+          -0.379487,
+          1.505738,
+          0.075444,
+          0.639268,
+          1.241511,
+          -1.002362,
+          3.159957,
+          -0.996194,
+          0.47641,
+          3.262759,
+          -0.098053,
+          0.171095,
+          -0.566318,
+          0.430451,
+          -2.46799,
+          -0.725217,
+          2.031542,
+          0.285364,
+          -0.246609,
+          0.475675,
+          0.524757,
+          0.21562,
+          0.717869,
+          -1.917926,
+          0.732787,
+          -0.756682,
+          0.961895,
+          0.011475,
+          -1.139013,
+          -0.048449,
+          -1.14949,
+          1.229138,
+          0.002817,
+          1.041138,
+          -1.276648,
+          1.9436,
+          -0.318048,
+          1.644299,
+          1.042268,
+          -1.26003,
+          0.417058,
+          -0.60232,
+          0.518583,
+          1.723452,
+          0.847508,
+          1.294149,
+          -1.343201,
+          0.276672,
+          0.459356,
+          1.318835,
+          -0.692967,
+          0.706326,
+          0.542262,
+          -1.758615,
+          -1.187933,
+          0.560162,
+          -1.349088,
+          -1.40838,
+          1.090774,
+          0.372793,
+          -0.240435,
+          0.16073,
+          -0.439893,
+          -0.595818,
+          -0.505915,
+          0.491141,
+          1.592527,
+          -0.51789,
+          -0.044358,
+          -0.220559,
+          -1.447374,
+          0.333194,
+          1.057241,
+          -0.957068,
+          1.017592,
+          -0.636728,
+          1.392323,
+          1.468358,
+          -0.414629,
+          -2.319908,
+          -0.373312,
+          -1.601858,
+          -1.511783,
+          -0.261245,
+          1.638628,
+          -0.071973,
+          -0.222092,
+          -2.142742,
+          -0.677306,
+          -1.606422,
+          0.649259,
+          -0.585592,
+          -0.015214,
+          0.016819,
+          -0.184637,
+          1.158286,
+          0.609766,
+          -0.339913,
+          0.21757,
+          0.687471,
+          1.651459,
+          0.189388,
+          1.741282,
+          -0.663234,
+          -0.238876,
+          -1.714909,
+          1.0044,
+          -1.179554,
+          -1.179384,
+          1.028187,
+          -0.590789,
+          -0.850409,
+          1.158849,
+          -0.180545,
+          1.120331,
+          -0.437723
+         ]
+        }
+       ],
+       "note": "Noise sd 6: reliability λ = 9/(9 + 36) = 0.20, so the naive slope should be about 2λ = 0.40; in this sample it is 0.39."
+      }
+     ],
+     "ms": 1400,
+     "caption": "Press play. The cloud of Y against the true X never moves. The dashed line, fitted on the noisy measure, tilts toward the horizontal: that is attenuation, not extra uncertainty."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 8,
+   "title": "Derive the reliability ratio",
+   "objective": "Derive the attenuation factor from the population slope.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Classical measurement equation",
+     "body": "W=X+v, with E(v)=0, Cov(X,v)=0 and Cov(v,u)=0. The true outcome equation is Y=α+βX+u."
+    },
+    {
+     "t": "step",
+     "h": "Covariance numerator",
+     "body": "Cov(W,Y)=Cov(X+v,βX+u)=βVar(X) under the classical independence and exogeneity assumptions."
+    },
+    {
+     "t": "step",
+     "h": "Observed-regressor variance",
+     "body": "Var(W)=Var(X+v)=Var(X)+Var(v), because Cov(X,v)=0."
+    },
+    {
+     "t": "formula",
+     "h": "Attenuation",
+     "body": "The population slope using W is βVar(X)/[Var(X)+Var(v)]=λβ, where λ=Var(X)/[Var(X)+Var(v)] lies between zero and one."
+    }
+   ],
+   "flow": {
+    "caption": "How classical measurement error attenuates the slope",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Observed W = X + v",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Noise raises Var(W)",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Cov(W,Y) retains βVar(X)",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Slope multiplied by λ<1",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "a",
+      "to": "c"
+     },
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     }
+    ]
+   },
+   "ask": {
+    "q": "What is the reliability ratio λ?",
+    "nudge": "Divide true signal variance by total observed regressor variance."
+   },
+   "visuals": [
+    {
+     "id": "attenuation-curve",
+     "kind": "chart",
+     "title": "The naive slope shrinks as the error variance grows",
+     "alt": "Line chart of the probability limit of the naive slope against the measurement-error variance, for a true slope of 3 and Var(X) = 16. It starts at 3, passes 1.5 when the error variance equals 16, and keeps falling toward zero but never reaches it.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      43.0,
+      44.0,
+      45.0,
+      46.0,
+      47.0,
+      48.0
+     ],
+     "series": [
+      {
+       "label": "naive slope = β·λ",
+       "y": [
+        3.0,
+        2.823529,
+        2.666667,
+        2.526316,
+        2.4,
+        2.285714,
+        2.181818,
+        2.086957,
+        2.0,
+        1.92,
+        1.846154,
+        1.777778,
+        1.714286,
+        1.655172,
+        1.6,
+        1.548387,
+        1.5,
+        1.454545,
+        1.411765,
+        1.371429,
+        1.333333,
+        1.297297,
+        1.263158,
+        1.230769,
+        1.2,
+        1.170732,
+        1.142857,
+        1.116279,
+        1.090909,
+        1.066667,
+        1.043478,
+        1.021277,
+        1.0,
+        0.979592,
+        0.96,
+        0.941176,
+        0.923077,
+        0.90566,
+        0.888889,
+        0.872727,
+        0.857143,
+        0.842105,
+        0.827586,
+        0.813559,
+        0.8,
+        0.786885,
+        0.774194,
+        0.761905,
+        0.75
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "Var(v), the measurement-error variance",
+     "ylab": "plim of the naive slope",
+     "ymin": 0,
+     "ymax": 3.2,
+     "hline": [
+      {
+       "y": 3,
+       "label": "true β = 3"
+      }
+     ],
+     "marks": [
+      {
+       "x": 16,
+       "label": "Var(v) = Var(X): λ = 1/2"
+      }
+     ],
+     "caption": "λ = Var(X)/(Var(X) + Var(v)) is the share of the observed variance that is signal. When noise matches signal, half the slope is lost."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s3",
+   "mins": 8,
+   "title": "Worked example: calculate attenuation",
+   "objective": "Compute the reliability ratio and naive OLS probability limit.",
+   "problem": "The true regressor variance is 9 and classical measurement-error variance is 3. If the true slope is β=2, find the reliability ratio and the probability limit of the naive slope.",
+   "steps": [
+    {
+     "say": "Write the reliability ratio.",
+     "math": "λ=Var(X)/[Var(X)+Var(v)]",
+     "why": "The denominator is the observed regressor variance."
+    },
+    {
+     "say": "Substitute the variances.",
+     "math": "λ=9/(9+3)=9/12=0.75",
+     "why": "Three quarters of the observed variance is true signal."
+    },
+    {
+     "say": "Multiply the true slope by λ.",
+     "math": "plim(b_W)=0.75×2=1.5",
+     "why": "The naive slope is attenuated toward zero."
+    },
+    {
+     "say": "Compare with the true value.",
+     "math": "1.5<2",
+     "why": "The measurement error reduces the magnitude of the positive slope."
+    }
+   ],
+   "ask": {
+    "q": "What happens to λ if measurement-error variance increases while Var(X) stays fixed?",
+    "nudge": "The denominator grows while the numerator stays fixed."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s4",
+   "mins": 5,
+   "title": "Recall classical and Berkson error",
+   "objective": "Retrieve the different measurement structures.",
+   "intro": "Answer before reading the explanation.",
+   "items": [
+    {
+     "q": "What is classical measurement error in X?",
+     "a": "The observed regressor W equals the true X plus error v: W=X+v."
+    },
+    {
+     "q": "What is the reliability ratio?",
+     "a": "Var(X)/[Var(X)+Var(v)]."
+    },
+    {
+     "q": "What is Berkson error commonly written as?",
+     "a": "The true value X equals the assigned or observed value W plus error v: X=W+v."
+    },
+    {
+     "q": "What does independent error in Y do under classical assumptions?",
+     "a": "It increases residual variance but does not bias the slope."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s5",
+   "mins": 6,
+   "title": "Complete the attenuation result",
+   "objective": "Reconstruct the reliability ratio and slope limit.",
+   "problem": "Complete the classical measurement-error result.",
+   "steps": [
+    {
+     "say": "The observed regressor is true X plus noise.",
+     "blank": {
+      "prompt": "W = X + _____.",
+      "answer": "v",
+      "accept": [
+       "measurement error"
+      ],
+      "hint": "Use v for the error component."
+     }
+    },
+    {
+     "say": "The reliability ratio is the true variance divided by observed variance.",
+     "blank": {
+      "prompt": "λ=Var(X)/[Var(X)+Var(_____)].",
+      "answer": "v",
+      "accept": [
+       "measurement error"
+      ],
+      "hint": "The denominator includes the noise variance."
+     }
+    },
+    {
+     "say": "The naive slope is attenuated.",
+     "blank": {
+      "prompt": "plim(b_W)=λ times _____.",
+      "answer": "β",
+      "accept": [
+       "beta"
+      ],
+      "hint": "Multiply the reliability ratio by the true slope."
+     }
+    },
+    {
+     "say": "The reliability ratio lies below one when error variance is positive.",
+     "blank": {
+      "prompt": "The naive coefficient is biased toward _____.",
+      "answer": "zero",
+      "accept": [
+       "0"
+      ],
+      "hint": "Its magnitude is reduced."
+     }
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s6",
+   "mins": 8,
+   "title": "Error in the outcome versus error in the regressor",
+   "objective": "Separate coefficient bias from increased residual variance.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Measurement error in X",
+     "body": "Classical noise in an explanatory variable changes the covariance-to-variance ratio and attenuates the simple-regression slope toward zero."
+    },
+    {
+     "t": "def",
+     "h": "Measurement error in Y",
+     "body": "If the observed response is Y*=Y+e, with e independent, mean zero and uncorrelated with X, then Cov(X,Y*)=Cov(X,Y). The slope remains unbiased, while the residual variance increases."
+    },
+    {
+     "t": "note",
+     "h": "The distinction",
+     "body": "Regressor error changes the explanatory variable used in the slope denominator. Independent outcome error adds noise to the response but does not change the expected covariance with X."
+    },
+    {
+     "t": "step",
+     "h": "Multiple regressors",
+     "body": "With several correlated regressors, measurement error in one variable can affect multiple coefficient estimates. The scalar reliability-ratio attenuation result is not a general multivariate formula."
+    }
+   ],
+   "ask": {
+    "q": "Which type of classical measurement error directly attenuates the simple-regression slope?",
+    "nudge": "It is error in the explanatory variable."
+   },
+   "visuals": [
+    {
+     "id": "where-the-error-sits",
+     "kind": "chart",
+     "title": "Noise in X attenuates the slope; noise in Y only blurs it",
+     "alt": "Bar chart of the average slope over 600 simulated samples of 100 observations with a true slope of 2: 2.00 with no measurement error, 2.00 with noise in the outcome Y and 0.99 with equally large noise in the regressor X, where the theory gives 1.0.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "average slope",
+       "y": [
+        2.0,
+        1.995879,
+        2.001242,
+        0.993912
+       ],
+       "style": "main"
+      }
+     ],
+     "xlabels": [
+      "true β",
+      "no error",
+      "error in Y",
+      "error in X"
+     ],
+     "ylab": "average estimated slope",
+     "ymin": 0,
+     "ymax": 2.5,
+     "caption": "Noise in Y is absorbed by the residual: the slope stays on 2, with a larger spread (sd 0.12 against 0.06). Noise in X of the same size halves the slope."
+    },
+    {
+     "id": "error-in-X-vs-Y",
+     "kind": "compare",
+     "title": "Where the measurement error sits changes the answer",
+     "alt": "Two columns comparing classical error in the regressor and classical error in the outcome on what happens to the slope, the residual variance and the fix.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Error in X (W = X + v)",
+       "tone": "bad",
+       "items": [
+        "Slope shrinks to λβ, toward zero",
+        "Bias does not fade as n grows",
+        "Fix: an instrument for X, or a known reliability"
+       ]
+      },
+      {
+       "h": "Error in Y (Y* = Y + e)",
+       "tone": "ok",
+       "items": [
+        "Slope stays unbiased: Cov(X, Y*) = Cov(X, Y)",
+        "Residual variance rises: wider intervals",
+        "Fix: usually none needed for the slope"
+       ]
+      }
+     ],
+     "caption": "Ask first which variable is measured with error. The rest follows."
+    }
+   ]
+  },
+  {
+   "kind": "intuition",
+   "id": "s7",
+   "mins": 7,
+   "title": "Classical error and Berkson error are not the same",
+   "objective": "Understand the difference between two measurement structures.",
+   "body": [
+    "Classical error treats the observed measure as true value plus noise: W=X+v. Berkson error often treats the true value as an assigned or observed value plus deviation: X=W+v.",
+    "In a simple linear model with independent mean-zero Berkson error, regression on W need not have the same attenuation bias as classical error. The conditional structure differs, so the formulas must not be interchanged."
+   ],
+   "scenario": {
+    "teaser": "Assigned exposure level versus noisy self-report",
+    "title": "Two directions of measurement error",
+    "body": [
+     "A laboratory assigns participants a target exposure W, but each participant's actual exposure is X=W+v because of random deviations from the target. This is a Berkson-type structure.",
+     "That differs from a self-report where the observed W is the true exposure X plus reporting noise v. The latter is classical measurement error.",
+     "For a simple linear regression with independent mean-zero Berkson deviation, the slope on assigned W can remain unbiased, although the residual variance increases. Classical error in the observed regressor instead produces attenuation under its assumptions.",
+     "Always write the measurement equation first. The symbols alone do not determine the model; the direction of conditioning does."
+    ],
+    "q": "Which equation represents Berkson-type error here?",
+    "answer": "X=W+v, where W is the assigned exposure."
+   },
+   "ask": {
+    "q": "Why should the classical attenuation formula not be applied automatically to Berkson error?",
+    "nudge": "The observed and true variables enter the measurement equation in the opposite order."
+   },
+   "visuals": [
+    {
+     "id": "classical-vs-berkson",
+     "kind": "compare",
+     "title": "Classical and Berkson error are different structures",
+     "alt": "Two columns. Classical error: the observed measure is the truth plus noise, W = X + v, and the naive slope averages 1.00 in a simulation with true slope 2. Berkson error: the truth is the assigned value plus noise, X = W + v, and the naive slope averages 2.01.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "Classical: W = X + v",
+       "tone": "bad",
+       "items": [
+        "Noise sits in the regressor you observe",
+        "W and v are correlated, so W is correlated with the error",
+        "Simulated slope: 1.00 (theory 1.00)"
+       ]
+      },
+      {
+       "h": "Berkson: X = W + v",
+       "tone": "ok",
+       "items": [
+        "The observed W is the assigned value; noise sits in the truth",
+        "W is unrelated to v and so to the error",
+        "Simulated slope: 2.01 (theory 2.00)"
+       ]
+      }
+     ],
+     "caption": "Same size of noise, opposite effect on the slope. Do not move a formula from one setting to the other."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s8",
+   "mins": 8,
+   "title": "Worked example: error in Y does not attenuate the slope",
+   "objective": "Show why independent outcome noise changes variance but not the population slope.",
+   "problem": "The true model is Y=1+2X+u. The observed outcome is Y*=Y+e, where e is independent of X and u with mean zero. What is the population slope of Y* on X?",
+   "steps": [
+    {
+     "say": "Write the observed outcome.",
+     "math": "Y*=1+2X+u+e",
+     "why": "The new error is added to the response."
+    },
+    {
+     "say": "Compute the covariance with X.",
+     "math": "Cov(X,Y*)=2Var(X)",
+     "why": "The independent mean-zero errors have zero covariance with X."
+    },
+    {
+     "say": "Divide by Var(X).",
+     "math": "b*=2Var(X)/Var(X)=2",
+     "why": "The population slope remains the true value."
+    },
+    {
+     "say": "State the remaining consequence.",
+     "math": "Var(u+e)>Var(u) when Var(e)>0",
+     "why": "The residual noise increases, which can reduce precision."
+    }
+   ],
+   "ask": {
+    "q": "What changes when e is added to Y?",
+    "nudge": "The slope remains two, but the unexplained variance increases."
+   }
+  },
+  {
+   "kind": "guided",
+   "id": "s9",
+   "mins": 8,
+   "title": "Guided problem: compute a reliability ratio",
+   "objective": "Calculate attenuation from signal and noise variances.",
+   "problem": "A true regressor has variance 4 and its classical measurement error has variance 1. The true slope is 3. Find λ and the probability limit of the naive slope.",
+   "hints": [
+    "Add the signal and noise variances for the observed variance.",
+    "Divide signal variance by total variance.",
+    "Multiply the true slope by the reliability ratio."
+   ],
+   "answer": "λ=4/(4+1)=0.8 and plim(b_W)=0.8×3=2.4.",
+   "solution": [
+    {
+     "say": "Observed regressor variance.",
+     "math": "Var(W)=4+1=5",
+     "why": "Independent classical noise adds its variance."
+    },
+    {
+     "say": "Reliability ratio.",
+     "math": "λ=4/5=0.8",
+     "why": "Eighty per cent of the observed variance is signal."
+    },
+    {
+     "say": "Attenuated slope.",
+     "math": "0.8×3=2.4",
+     "why": "The naive slope is smaller in magnitude than the true slope."
+    },
+    {
+     "say": "Interpret the result.",
+     "math": "2.4<3",
+     "why": "The coefficient is attenuated toward zero."
+    }
+   ],
+   "ask": {
+    "q": "What would λ be if the measurement-error variance were zero?",
+    "nudge": "The observed measure would equal the true regressor."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s10",
+   "mins": 6,
+   "title": "Exam traps: classical error, Berkson error and IV",
+   "objective": "Avoid confusing measurement-error models.",
+   "intro": "Mark each statement true or false.",
+   "items": [
+    {
+     "claim": "Classical regressor error is often written W=X+v.",
+     "tf": true,
+     "why": "The observed regressor equals the true value plus measurement noise."
+    },
+    {
+     "claim": "Classical regressor error attenuates the simple OLS slope under the standard assumptions.",
+     "tf": true,
+     "why": "The reliability ratio multiplies the true slope."
+    },
+    {
+     "claim": "Independent measurement error in Y necessarily biases the slope.",
+     "tf": false,
+     "why": "It raises residual variance but leaves Cov(X,Y*) unchanged under the stated assumptions."
+    },
+    {
+     "claim": "Berkson error is often written X=W+v.",
+     "tf": true,
+     "why": "The true value varies around an assigned or observed value."
+    },
+    {
+     "claim": "A valid IV correction can ignore correlation with measurement error.",
+     "tf": false,
+     "why": "The instrument must be uncorrelated with both the structural disturbance and measurement error."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s11",
+   "mins": 8,
+   "title": "Transfer problem: use an instrument to correct measurement error",
+   "objective": "State the IV requirements for a noisy regressor.",
+   "problem": "Observed schooling W=X+v is measured with classical error. A proposed instrument Z predicts true schooling X. What additional conditions are needed for IV to identify the structural slope?",
+   "hints": [
+    "Relevance must concern the true regressor, not only the noise.",
+    "Exclusion requires no correlation with the structural disturbance.",
+    "The instrument must also be uncorrelated with measurement error v."
+   ],
+   "answer": "Z must be relevant for true X and uncorrelated with both the structural disturbance u and measurement error v, conditional on included controls.",
+   "solution": [
+    {
+     "say": "Relevance must provide variation in the true regressor.",
+     "math": "Cov(Z,X)≠0"
+    },
+    {
+     "say": "The instrument must be orthogonal to the structural disturbance.",
+     "math": "Cov(Z,u)=0"
+    },
+    {
+     "say": "The instrument must not predict measurement noise.",
+     "math": "Cov(Z,v)=0"
+    },
+    {
+     "say": "Then Z can isolate variation in X not contaminated by v.",
+     "math": "IV moment condition E[Z(Y−βX)]=0"
+    }
+   ],
+   "ask": {
+    "q": "Why is Cov(Z,v)=0 needed?",
+    "nudge": "If Z predicts the measurement error, it may not isolate true X variation."
+   }
+  },
+  {
+   "kind": "summary",
+   "id": "s12",
+   "mins": 5,
+   "title": "Summary: write the measurement equation first",
+   "objective": "Compress measurement-error logic into an exam-ready checklist.",
+   "body": [
+    "Classical error in a regressor is W=X+v. Under independence, Var(W)=Var(X)+Var(v) while Cov(W,Y)=βVar(X). The naive slope is therefore λβ, where λ=Var(X)/[Var(X)+Var(v)] is the reliability ratio.",
+    "Independent mean-zero error in the response raises residual variance but does not bias the slope under the standard assumptions. Berkson error is often X=W+v and has a different conditional structure; do not apply the classical attenuation formula automatically.",
+    "A valid IV correction must predict the true regressor and be uncorrelated with both the structural disturbance and measurement error. In multivariate models, measurement error can affect several coefficients."
+   ],
+   "ask": {
+    "q": "What is the first step in any measurement-error question?",
+    "nudge": "Write whether the observed variable equals true value plus error or vice versa."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 8,
+   "ext": true,
+   "title": "Extension — reliability and multivariate measurement error",
+   "objective": "Understand the limits of the scalar attenuation formula.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Reliability ratio",
+     "body": "λ=σ_X²/(σ_X²+σ_v²). It is the signal share of the observed regressor variance under classical additive error."
+    },
+    {
+     "t": "step",
+     "h": "More noise",
+     "body": "Holding σ_X² fixed, increasing σ_v² lowers λ. If the true slope is positive, the naive slope moves downward toward zero; if the true slope is negative, it moves upward toward zero."
+    },
+    {
+     "t": "note",
+     "h": "Several regressors",
+     "body": "When regressors are correlated, measurement error in one column changes the matrix of covariances and can bias several coefficients. There is generally no single scalar λ that multiplies every coefficient."
+    }
+   ],
+   "ask": {
+    "q": "Why is the scalar reliability ratio not a universal multivariate correction?",
+    "nudge": "The regressors can be correlated, so errors change a matrix of cross-products."
+   },
+   "visuals": [
+    {
+     "id": "toward-zero",
+     "kind": "chart",
+     "title": "Attenuation is toward zero, from either side",
+     "alt": "Line chart of the naive slope against the measurement-error variance for a true slope of 2 and one of minus 2, with Var(X) = 9. The positive slope falls from 2 toward 0; the negative slope rises from minus 2 toward 0.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0
+     ],
+     "series": [
+      {
+       "label": "true β = 2",
+       "y": [
+        2.0,
+        1.8,
+        1.636364,
+        1.5,
+        1.384615,
+        1.285714,
+        1.2,
+        1.125,
+        1.058824,
+        1.0,
+        0.947368,
+        0.9,
+        0.857143,
+        0.818182,
+        0.782609,
+        0.75,
+        0.72,
+        0.692308,
+        0.666667,
+        0.642857,
+        0.62069,
+        0.6,
+        0.580645,
+        0.5625,
+        0.545455,
+        0.529412,
+        0.514286,
+        0.5
+       ],
+       "style": "main"
+      },
+      {
+       "label": "true β = −2",
+       "y": [
+        -2.0,
+        -1.8,
+        -1.636364,
+        -1.5,
+        -1.384615,
+        -1.285714,
+        -1.2,
+        -1.125,
+        -1.058824,
+        -1.0,
+        -0.947368,
+        -0.9,
+        -0.857143,
+        -0.818182,
+        -0.782609,
+        -0.75,
+        -0.72,
+        -0.692308,
+        -0.666667,
+        -0.642857,
+        -0.62069,
+        -0.6,
+        -0.580645,
+        -0.5625,
+        -0.545455,
+        -0.529412,
+        -0.514286,
+        -0.5
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "Var(v)",
+     "ylab": "plim of the naive slope",
+     "ymin": -2.2,
+     "ymax": 2.2,
+     "hline": [
+      {
+       "y": 0,
+       "label": "0"
+      }
+     ],
+     "caption": "The naive slope keeps the sign of the true slope and loses size. A slope near zero in the data may be a larger one, shrunk."
+    }
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s14",
+   "mins": 0,
+   "title": "6.14 mastery test",
+   "setId": "regression_t14_mastery",
+   "objective": "Demonstrate measurement-error reasoning independently."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform mastery settings, not an NTA rule. Ten unseen questions are drawn as 3 easy, 5 moderate and 2 hard; the pass threshold is 80% overall with 70% floors for numerical and multi-statement items."
+ }
 }
