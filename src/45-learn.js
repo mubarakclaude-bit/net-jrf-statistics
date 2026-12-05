@@ -984,10 +984,10 @@ function quizResult(Q,les){
         '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+esc(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
         '<div><div class="stem" style="font-size:.92rem">'+esc(r.q.stem)+'</div>'+
         ((r.q.statements||[]).length?r.q.statements.map((s,j)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+j)+'</span><span class="sb">'+esc(s)+'</span></div>').join(""):"")+
-        (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+esc(r.q.answer)+'</b><br>'+esc(r.q.explanation)+'</div>'
+        (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+esc(r.q.answer)+'</b><br>'+explHTML(r.q.explanation)+'</div>'
           :(r.q.options||[]).map((o,j)=>{const Lt=String.fromCharCode(65+j);
              return '<div class="opt'+(Lt===r.q.answer?" right":Lt===r.picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+Lt+'</span><span>'+richText(o)+'</span></div>'}).join("")+
-            '<div class="expl"><h4>Why '+esc(r.q.answer)+'</h4>'+esc(r.q.explanation)+'</div>')+
+            '<div class="expl"><h4>Why '+esc(r.q.answer)+'</h4>'+explHTML(r.q.explanation)+'</div>')+
         (r.q.check?'<div class="expl och"><h4>Terminal check</h4>'+esc(r.q.check)+'</div>':"")+
         (r.q.verdicts?'<div class="vlist">'+Object.keys(r.q.verdicts).sort().map(Lt=>{const v=r.q.verdicts[Lt];
           const tf=(v.tf===true||v.tf==="T")?"T":"F";

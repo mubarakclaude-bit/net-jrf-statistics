@@ -53,3 +53,44 @@ function qrow(q){
   '</button>';
 }
 
+
+/* ---------- explanations ----------
+   One renderer for every place an answer is explained (drill, mock review, lesson quiz review).
+   The text stays the single source: formulas are laid out by richText, and any sentence that opens
+   with "Shortcut:", "Trap:" or "Check:" is lifted into its own callout, so the exam habit stands out
+   from the working. Nothing is reworded; a sentence that does not open with a tag stays in place. */
+const XTAGS={Shortcut:"och",Trap:"bad",Check:"ok"};
+function explSplit(text){
+  const s=String(text==null?"":text).trim();
+  // a sentence ends at . ! or ? followed by space and a capital, a bracket or a digit-free start
+  const sents=s?s.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/):[];
+  const body=[],tags=[];
+  for(const t of sents){const m=/^(Shortcut|Trap|Check):\s*([^]*)$/.exec(t);
+    if(m&&m[2])tags.push([m[1],m[2]]);else body.push(t)}
+  return {body:body.join(" "),tags:tags};
+}
+function explHTML(text){
+  const x=explSplit(text);
+  return richText(x.body)+x.tags.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("");
+}
+/* The lesson that teaches a question. A past-paper item is "<paper>-qNN"; a variant names its source by
+   srcQ (and srcPaper, j26 when absent). Lessons list the questions they are built on in "anchors"
+   (contracts/lesson.schema.json), which tools/seed-docs.js copies into meta/lessons as "paper:q" keys. */
+function srcKeyOf(q){
+  if(!q)return "";
+  const m=/^([a-z0-9]+)-q0*(\d+)$/.exec(String(q.id||""));
+  if(m&&q.source==="pyq")return m[1]+":"+(+m[2]);
+  if(q.srcQ)return (q.srcPaper||"j26")+":"+(+q.srcQ);
+  return "";
+}
+function lessonsFor(q){
+  const k=srcKeyOf(q),T=(S.lessonIdx&&S.lessonIdx.topics)||{};
+  if(!k)return [];
+  return Object.keys(T).filter(tid=>(T[tid].anchors||[]).indexOf(k)>=0).map(tid=>[tid,T[tid]]);
+}
+function learnRow(q){
+  const L=lessonsFor(q);if(!L.length)return "";
+  return '<div class="row tight xlearn"><span class="lbl">Learn this</span>'+
+    L.slice(0,2).map(e=>'<button class="btn sm" data-topic="'+esc(e[0])+'" title="Open the lesson this question is built on">'+
+      esc((topNo(e[0])?topNo(e[0])+" · ":"")+e[1].title)+' ›</button>').join("")+'</div>';
+}
