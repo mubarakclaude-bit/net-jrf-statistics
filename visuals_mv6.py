@@ -15,7 +15,7 @@ frames = []
 for k, rho in enumerate(sv):
     v = rho * u + np.sqrt(1 - rho ** 2) * w
     assert abs(np.corrcoef(u, v)[0, 1] - rho) < 1e-9
-    lx = np.linspace(-4, 4, 150)           # scatter charts draw dots, so a line is a dense row of them
+    lx = np.array([-4., 4.])               # the line V = rho U: two ends
     frames.append(frame("pair %d: ρ = %.3f" % (k + 1, rho), [v, rho * lx], xs=[u, lx],
         note="Canonical pair %d has correlation %.3f; its fitted line has slope %.3f." % (k + 1, rho, rho)))
 assert max(np.abs(u).max(), np.abs(frames[0]["series"][0]["y"]).max(), np.abs(frames[1]["series"][0]["y"]).max()) < 4
@@ -23,10 +23,9 @@ f0 = frames[0]["series"]
 VIS["s1"] = [chart("mv-canon-pairs", "line", "The first pair is the most correlated; later pairs are weaker",
     "Animated scatter of canonical scores V against U for two pairs. The first pair has correlation 0.632 and its points hug the line. "
     "The second pair has correlation 0.316 and is visibly looser.",
-    None, [series("pairs of scores (U, V)", f0[0]["y"], x=f0[0]["x"]), series("line V = ρU", f0[1]["y"], "alt", x=f0[1]["x"])],
-    at=0, xmin=-4, xmax=4, ymin=-4, ymax=4, xlab="U = a′X", ylab="V = b′Y", frames=frames, ms=1500,
+    None, [series("pairs of scores (U, V)", f0[0]["y"], x=f0[0]["x"], dots=True), series("line V = ρU", f0[1]["y"], "alt", x=f0[1]["x"])],
+    at=0, equal=True, xmin=-4, xmax=4, ymin=-4, ymax=4, xlab="U = a′X", ylab="V = b′Y", frames=frames, ms=1500,
     caption="Press play. Both pairs have unit-variance scores. The first pair is chosen to be as correlated as possible, so no later pair beats it.")]
-VIS["s1"][0]["type"] = "scatter"
 
 # s6 blocks[3]: with identity blocks C = B; canonical correlations = singular values = semi-axes of the image of the unit circle
 t = np.linspace(0, 2 * np.pi, 121); circ = np.vstack([np.cos(t), np.sin(t)]); img = B @ circ

@@ -18,7 +18,7 @@ frames = []
 for t in (0, .25, .5, .75, 1):
     px, py = (1 - t) * x1 + t * e1, (1 - t) * x2 + t * e2
     k, c0 = np.polyfit(px, py, 1); cr = np.corrcoef(px, py)[0, 1]
-    lx = np.linspace(-3.5, 3.5, 150)     # scatter charts draw dots, so a line is a dense row of them
+    lx = np.array([-3.5, 3.5])            # the fitted line: two ends are enough
     lab = "raw data" if t == 0 else ("X₃ removed" if t == 1 else "removing X₃: %d%%" % round(100 * t))
     frames.append(frame(lab, [py, k * lx + c0], xs=[px, lx],
         note="%s: the correlation of the plotted points is %.2f." % (lab, cr)))
@@ -27,10 +27,9 @@ f0 = frames[0]["series"]
 VIS["s3"] = [chart("mv-residuals", "line", "Controlling X₃ means plotting residuals",
     "Animated plane picture of 70 points. At the start the plot is X₁ against X₂ with correlation 0.70. "
     "As the linear effect of X₃ is removed from both, the points move to the residual plot, where the correlation is 0.63.",
-    None, [series("X₁ against X₂", f0[0]["y"], x=f0[0]["x"]), series("least-squares line", f0[1]["y"], "alt", x=f0[1]["x"])],
-    at=2, xmin=-3.5, xmax=3.5, ymin=-3.5, ymax=3.5, xlab="X₁ (or its residual)", ylab="X₂ (or its residual)", frames=frames, ms=1100,
+    None, [series("X₁ against X₂", f0[0]["y"], x=f0[0]["x"], dots=True), series("least-squares line", f0[1]["y"], "alt", x=f0[1]["x"])],
+    at=2, equal=True, xmin=-3.5, xmax=3.5, ymin=-3.5, ymax=3.5, xlab="X₁ (or its residual)", ylab="X₂ (or its residual)", frames=frames, ms=1100,
     caption="Press play. The raw correlation is 0.70 and falls to the partial correlation 0.63 once X₃ is regressed out of both variables.")]
-VIS["s3"][0]["type"] = "scatter"
 
 # s5 blocks[4]: equicorrelated predictors, R(p) -> sqrt(rho)
 def Rp(rho, p): return rho * np.sqrt(p / (1 + (p - 1) * rho))

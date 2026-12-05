@@ -9,13 +9,14 @@ X = np.array([[1, 2], [4, 4], [4, 3.]]); n = 3
 xb = X.mean(0); M = (X - xb).T @ (X - xb); Sh = M / n; Su = M / (n - 1)
 assert np.allclose(xb, [3, 3]) and np.allclose(M, [[6, 3], [3, 2]]) and np.allclose(Sh, Su * 2 / 3)
 e1, e2 = ellipse(xb, Sh, 1), ellipse(xb, Su, 1)
+k = (e2[0].max() - xb[0]) / (e1[0].max() - xb[0]); assert abs(k - np.sqrt(n / (n - 1))) < 1e-9   # axes grow by sqrt(1.5), not 1.5
 assert e2[0].min() > 0 and e2[0].max() < 7 and e2[1].min() > 0 and e2[1].max() < 7 and e1[0].min() > 0
 VIS["s1"] = [chart("mv-mle-ellipse", "line", "The mean locates the cloud, Σ̂ shapes the ellipse",
-    "Plane picture of the triangle through the three points (1, 2), (4, 4) and (4, 3), and two ellipses centred on their mean (3, 3). "
-    "The solid ellipse uses the MLE covariance, dividing by n = 3. The dashed one uses the unbiased covariance, dividing by 2, and is larger by the factor 1.5.",
-    None, [lines("the three observations (triangle)", (list(X[[0, 1, 2, 0], 0]), list(X[[0, 1, 2, 0], 1]))), lines("contour of Σ̂ (divide by n)", e1, "alt"), lines("contour of S (divide by n − 1)", e2, "aux")],
+    "Plane picture of the three points (1, 2), (4, 4) and (4, 3), and two ellipses centred on their mean (3, 3). "
+    "The dashed ellipse uses the MLE covariance, dividing by n = 3. The dotted one uses the unbiased covariance, dividing by 2; it is 1.22 times as wide in every direction.",
+    None, [series("the three observations", X[:, 1], x=X[:, 0], dots=True), lines("contour of Σ̂ (divide by n)", e1, "alt"), lines("contour of S (divide by n − 1)", e2, "aux")],
     at=1, equal=True, xmin=0, xmax=7, ymin=0, ymax=7, xlab="x₁", ylab="x₂",
-    caption="Both ellipses are centred on x̄ = (3, 3) and have the same shape and tilt. The unbiased S is larger by n/(n − 1) = 1.5 in every direction.")]
+    caption="Both ellipses are centred on x̄ = (3, 3) and have the same shape and tilt. S is n/(n − 1) = 1.5 times Σ̂, so its ellipse is √1.5 = %.3f times as wide in every direction." % np.sqrt(1.5))]
 VIS["s1"][0]["type"] = "line"
 VIS["s1"][0]["series"][0]["style"] = "main"
 

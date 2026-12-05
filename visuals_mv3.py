@@ -13,14 +13,13 @@ Z = X @ V
 assert np.allclose(Z.var(0, ddof=1), w) and abs(np.corrcoef(Z.T)[0, 1]) < 1e-9     # scores: variances = eigenvalues, uncorrelated
 a1, a2 = V[:, 0] * 2 * np.sqrt(w[0]), V[:, 1] * 2 * np.sqrt(w[1])
 assert np.abs(X).max() < 6.5 and np.abs(np.r_[a1, a2]).max() < 6.5
-s_ = np.linspace(-1, 1, 160)                                          # scatter charts draw dots: a line is a dense row of them
+s_ = np.array([-1., 1.])                                              # each axis: two ends
 VIS["s1"] = [chart("mv-pca-axes", "line", "PCA turns the cloud's axes into new coordinates",
     "Plane picture of 80 points forming a tilted ellipse around the origin, with two perpendicular lines through it. The longer "
     "line runs along the 45 degree diagonal and is the first principal axis, with variance 6. The shorter one is perpendicular, with variance 2.",
-    None, [series("observations", X[:, 1], "main", x=X[:, 0]), series("PC1: variance 6", s_ * a1[1], "alt", x=s_ * a1[0]),
+    None, [series("observations", X[:, 1], "main", x=X[:, 0], dots=True), series("PC1: variance 6", s_ * a1[1], "alt", x=s_ * a1[0]),
            series("PC2: variance 2", s_ * a2[1], "aux", x=s_ * a2[0])],
     at=1, equal=True, xmin=-6.5, xmax=6.5, ymin=-6.5, ymax=6.5, xlab="x₁", ylab="x₂"),]
-VIS["s1"][0]["type"] = "scatter"
 VIS["s1"][0]["caption"] = ("The first axis points where the cloud is longest. The second is perpendicular and takes what is left. "
     "Projecting each point on to the two axes gives scores with variances 6 and 2 and zero correlation.")
 

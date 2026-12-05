@@ -5,7 +5,7 @@ import numpy as np
 sys.path.insert(0, "tools")
 from visuals_lib import *
 
-def ellipse(mean, cov, c=1.0, n=120):
+def ellipse(mean, cov, c=1.0, n=60):
     """Closed contour {x: (x-mean)' cov^-1 (x-mean) = c^2}, as (xs, ys)."""
     L = np.linalg.cholesky(np.asarray(cov, float))
     t = np.linspace(0, 2 * np.pi, n + 1)
