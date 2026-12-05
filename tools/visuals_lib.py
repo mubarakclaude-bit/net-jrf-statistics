@@ -8,7 +8,7 @@ visuals. docs/VISUALS.md is the method.
     VIS["s1"] = [chart("id", "line", "Title", "alt text ...", x, [series("label", y)], at=3, caption="...")]
     write("seed/lesson_x.json", VIS, "1.1", "visuals added: ...; verified ...")
 """
-import io, json
+import datetime, io, json, re
 from fractions import Fraction
 
 def r(x, k=6):
@@ -22,8 +22,13 @@ def grid(a, b, n):
     """n+1 evenly spaced points from a to b, rounded for the JSON."""
     return [r(a + (b - a) * i / n, 6) for i in range(n + 1)]
 
-def series(label, y, style="main"):
-    return {"label": label, "y": rs(y), "style": style}
+def series(label, y, style="main", x=None, fill=False):
+    """x: this series' own x values (a curve such as a circle or level set; line or scatter only).
+    fill: close the curve and shade the region inside it (line only)."""
+    s = {"label": label, "y": rs(y), "style": style}
+    if x is not None: s = {"label": label, "x": rs(x), "y": rs(y), "style": style}
+    if fill: s["fill"] = True
+    return s
 
 def _base(vid, kind, title, alt, at, caption, extra):
     v = {"id": vid, "kind": kind, "title": title, "alt": alt}
@@ -33,11 +38,18 @@ def _base(vid, kind, title, alt, at, caption, extra):
     return v
 
 def chart(vid, type_, title, alt, x, ser, at=None, caption=None, **kw):
-    """kw: xlab, ylab, xlabels, ymin, ymax, marks, hline, shade, frames, ms."""
-    return _base(vid, "chart", title, alt, at, caption, dict({"type": type_, "x": rs(x), "series": ser}, **kw))
+    """kw: xlab, ylab, xlabels, ymin, ymax, xmin, xmax, equal, marks, hline, shade, frames, ms.
+    x may be None when every series carries its own x. equal=True draws one unit the same length on both axes."""
+    base = {"type": type_, "series": ser}
+    if x is not None: base["x"] = rs(x)
+    return _base(vid, "chart", title, alt, at, caption, dict(base, **kw))
 
-def frame(label, ys, note=None, marks=None):
+def frame(label, ys, note=None, marks=None, xs=None):
+    """xs: per-series x lists, for series that carry their own x (None keeps a series' x)."""
     f = {"label": label, "series": [{"y": rs(y)} for y in ys]}
+    if xs:
+        for d, xv in zip(f["series"], xs):
+            if xv is not None: d["x"] = rs(xv)
     if note: f["note"] = note
     if marks: f["marks"] = marks
     return f
@@ -90,8 +102,12 @@ def write(seed, vis, version, note):
             assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
         ids[sid]["visuals"] = vs
     head = "v%s, " % version
-    if not L.get("provenance", "").startswith(head):
-        L["provenance"] = head + "November 2026: " + note + " " + L.get("provenance", "")
+    line = head + datetime.date.today().strftime("%B %Y") + ": " + note + " "
+    prov = L.get("provenance", "")
+    # re-running replaces this script's own line (same version and note, any date); otherwise prepend
+    mine = re.match(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(note) + " ", prov)
+    if mine: L["provenance"] = line + prov[mine.end():]
+    elif not prov.startswith(head): L["provenance"] = line + prov
     L["version"] = version
     with io.open(seed, "w", encoding="utf-8") as f:
         json.dump(L, f, ensure_ascii=False, indent=1)
