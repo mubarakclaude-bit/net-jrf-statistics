@@ -8,7 +8,7 @@ visuals. docs/VISUALS.md is the method.
     VIS["s1"] = [chart("id", "line", "Title", "alt text ...", x, [series("label", y)], at=3, caption="...")]
     write("seed/lesson_x.json", VIS, "1.1", "visuals added: ...; verified ...")
 """
-import io, json
+import datetime, io, json, re
 from fractions import Fraction
 
 def r(x, k=6):
@@ -102,8 +102,12 @@ def write(seed, vis, version, note):
             assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
         ids[sid]["visuals"] = vs
     head = "v%s, " % version
-    if not L.get("provenance", "").startswith(head):
-        L["provenance"] = head + "November 2026: " + note + " " + L.get("provenance", "")
+    line = head + datetime.date.today().strftime("%B %Y") + ": " + note + " "
+    prov = L.get("provenance", "")
+    # re-running replaces this script's own line (same version and note, any date); otherwise prepend
+    mine = re.match(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(note) + " ", prov)
+    if mine: L["provenance"] = line + prov[mine.end():]
+    elif not prov.startswith(head): L["provenance"] = line + prov
     L["version"] = version
     with io.open(seed, "w", encoding="utf-8") as f:
         json.dump(L, f, ensure_ascii=False, indent=1)
