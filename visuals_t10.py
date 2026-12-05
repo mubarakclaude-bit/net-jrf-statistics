@@ -11,7 +11,7 @@ VIS = {}
 
 # s1 body[2]: what a restriction costs. N(mu, 1), n = 9, xbar = 0.9, H0: mu = 0
 n, xb, mu0 = 9, 0.9, 0.0
-mus = grid(-1, 2, 30)
+mus = grid(-0.4, 2, 24)                                     # the part of the parabola above the axis floor of -8
 ll = [-n * (m - xb) ** 2 / 2 for m in mus]                 # log-likelihood relative to its peak
 gap = ll[mus.index(xb)] - ll[mus.index(mu0)]
 assert abs(gap - 3.645) < 1e-9 and abs(-2 * log(exp(-gap)) - n * (xb - mu0) ** 2) < 1e-9 and 2 * gap > chi2.ppf(0.95, 1)

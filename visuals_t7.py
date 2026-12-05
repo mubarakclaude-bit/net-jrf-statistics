@@ -45,7 +45,7 @@ for n in (1, 4, 16, 64):
 VIS["s3"].append(chart("precision-weighted", "line", "Normal–Normal: prior N(0, 4), data mean x̄ = 2 with σ² = 4, played over n",
     "Three bell curves against mu: the fixed prior centred at 0, the likelihood centred at 2, and the posterior between them. As n goes from 1 to 64 the likelihood and posterior narrow and the posterior moves from 1 to almost 2.",
     grid_x, [series("prior", frs[0]["series"][0]["y"]), series("likelihood of x̄", frs[0]["series"][1]["y"], "alt"), series("posterior", frs[0]["series"][2]["y"], "aux")],
-    at=4, xlab="μ", ylab="density", ymin=0, ymax=1.3, frames=frs, ms=1500,
+    at=4, xlab="μ", ylab="density", ymin=0, ymax=1.7, frames=frs, ms=1500,
     caption="Press play. At n = 1 prior and data weigh equally and the posterior mean is 1, halfway. By n = 64 it is 1.97, nearly at x̄ = 2: precision (1/τ² + n/σ²) is growing, and the data's share of it with it."))
 assert abs(2 * 64 / 65 - 1.969) < 1e-3
 

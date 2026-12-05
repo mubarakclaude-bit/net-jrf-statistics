@@ -45,7 +45,7 @@ assert abs(chi2.cdf(a, df) + chi2.sf(b, df) - 0.05) < 1e-12 and round(unb, 4) ==
 sol = fsolve(lambda v: [chi2.cdf(v[0], df) + chi2.sf(v[1], df) - 0.05, chi2.cdf(v[0], df + 2) + chi2.sf(v[1], df + 2) - 0.05], [a, b], xtol=1e-12)
 ua, ub = sol
 assert abs(chi2.cdf(ua, df + 2) + chi2.sf(ub, df + 2) - 0.05) < 1e-9 and ua != a
-th2 = grid(0.5, 1.8, 52)
+th2 = grid(0.675, 1.75, 43)                                 # where both curves stay under the 0.2 axis top
 pw = lambda c1, c2: [chi2.cdf(c1 * t, df) + chi2.sf(c2 * t, df) for t in th2]
 eq = pw(a, b); um = pw(ua, ub)
 i1 = th2.index(1.0)
