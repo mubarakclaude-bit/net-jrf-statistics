@@ -172,6 +172,14 @@ function checkLesson(l, R) {
       const lo = Math.min(...ys), hi = Math.max(...ys);
       if (v.ymin !== undefined && lo < v.ymin - 1e-9) problems.push(where + " ymin " + v.ymin + " cuts off data down to " + lo);
       if (v.ymax !== undefined && hi > v.ymax + 1e-9) problems.push(where + " ymax " + v.ymax + " cuts off data up to " + hi);
+      const xs = (v.x || []).slice();
+      (v.series || []).forEach(s => xs.push(...(s.x || [])));
+      (v.frames || []).forEach(f => (f.series || []).forEach(s => xs.push(...(s.x || []))));
+      if (xs.length) {
+        const xl = Math.min(...xs), xh = Math.max(...xs);
+        if (v.xmin !== undefined && xl < v.xmin - 1e-9) problems.push(where + " xmin " + v.xmin + " cuts off data down to " + xl);
+        if (v.xmax !== undefined && xh > v.xmax + 1e-9) problems.push(where + " xmax " + v.xmax + " cuts off data up to " + xh);
+      }
     }
   }));
   return { n, problems };
