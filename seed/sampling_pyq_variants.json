@@ -16,7 +16,7 @@
     "NΣᵢ∈s yᵢ"
    ],
    "answer": "A",
-   "explanation": "Each sampled unit contributes its observed value divided by its probability of inclusion.",
+   "explanation": "Weight each sampled unit by the inverse of its inclusion probability: Ŷ = Σ over the sample of yᵢ/πᵢ. A unit with πᵢ = 0.25 stands for 4 population units.",
    "srcQ": 8
   },
   {
@@ -31,7 +31,7 @@
     "Every pair of units is selected together"
    ],
    "answer": "B",
-   "explanation": "The inclusion indicator has expectation πᵢ, so Eₚ(Iᵢyᵢ/πᵢ)=yᵢ; summing gives the population total.",
+   "explanation": "Write Ŷ = Σ over all units of yᵢIᵢ/πᵢ, where Iᵢ indicates selection. E(Iᵢ) = πᵢ, so E(Iᵢ/πᵢ) = 1 and E(Ŷ) = Σyᵢ = Y. This needs every πᵢ > 0.",
    "srcQ": 8
   },
   {
@@ -46,7 +46,7 @@
     "The product of the two population values"
    ],
    "answer": "C",
-   "explanation": "It is the joint probability that the two distinct population units appear together in the sample.",
+   "explanation": "πᵢⱼ = P(units i and j are both in the sample). It enters the HT variance through the covariances of the selection indicators: Cov(Iᵢ, Iⱼ) = πᵢⱼ − πᵢπⱼ.",
    "srcQ": 8
   },
   {
@@ -61,7 +61,7 @@
     "yᵢ"
    ],
    "answer": "D",
-   "explanation": "A certainty unit is always selected, so its weight 1/πᵢ equals one.",
+   "explanation": "With πᵢ = 1, its contribution is yᵢ/1 = yᵢ. The unit is always in the sample and represents only itself.",
    "srcQ": 8
   },
   {
@@ -76,7 +76,7 @@
     "It is independent of the sampling design"
    ],
    "answer": "A",
-   "explanation": "Unbiasedness is an expectation property; it does not require every realised estimate to be nonnegative.",
+   "explanation": "The HT and Yates–Grundy variance estimators have terms with signs set by πᵢπⱼ − πᵢⱼ, which can be negative. So for some samples the estimate can come out below zero, even though it is unbiased.",
    "srcQ": 8
   },
   {
@@ -91,7 +91,7 @@
     "Only under equal probabilities"
    ],
    "answer": "B",
-   "explanation": "The estimator is a sum of unit contributions, so permuting their listing does not change its value.",
+   "explanation": "Ŷ is a sum over the set of sampled units, and addition does not depend on order. So HT is an unordered estimator, unlike Des Raj's.",
    "srcQ": 8
   },
   {
@@ -106,7 +106,7 @@
     "Is not defined because πᵢ=0"
    ],
    "answer": "C",
-   "explanation": "The realised variance expression depends on the design and joint inclusion probabilities, not only on equality of y-values.",
+   "explanation": "The Horvitz–Thompson form of the variance estimator does not vanish just because all yᵢ are equal, since yᵢ/πᵢ still varies when the πᵢ differ. Only special cases, such as the Yates–Grundy form with y proportional to π, give exactly zero.",
    "srcQ": 8
   },
   {
@@ -121,7 +121,7 @@
     "πᵢ>0 for each population unit"
    ],
    "answer": "D",
-   "explanation": "Positive first-order inclusion probabilities ensure that every target unit can be represented in the design.",
+   "explanation": "A unit with πᵢ = 0 never appears in any sample, so nothing can estimate its contribution. Unbiasedness for the total needs πᵢ > 0 for every unit.",
    "srcQ": 8
   },
   {
@@ -136,7 +136,7 @@
     "Can be replaced by 1/N"
    ],
    "answer": "A",
-   "explanation": "A zero joint inclusion probability makes that standard term undefined; first-order positivity alone does not solve it.",
+   "explanation": "The unbiased variance estimator divides by πᵢⱼ. If a pair can never appear together, πᵢⱼ = 0 and that term is undefined. Systematic sampling is the common case, and it needs special methods to estimate variance.",
    "srcQ": 8
   },
   {
@@ -151,7 +151,7 @@
     "The population values are positive"
    ],
    "answer": "B",
-   "explanation": "Design unbiasedness follows from the inclusion-indicator expectation and requires πᵢ>0 for every unit.",
+   "explanation": "E(Ŷ) = Σ(yᵢ/πᵢ)πᵢ = Y requires only πᵢ > 0 for every unit. No normality, equal πᵢⱼ or positive y-values are needed.",
    "srcQ": 8
   },
   {
@@ -166,7 +166,7 @@
     "Stratified multi-stage sampling"
    ],
    "answer": "D",
-   "explanation": "Large surveys commonly combine stratification with successive selection of sampling units at several stages.",
+   "explanation": "A national household survey stratifies first, by state and rural or urban, then selects villages or blocks, then households within them. That is a stratified multi-stage design, as the NSSO uses. One-stage SRS would need a complete household list.",
    "srcQ": 36
   },
   {
@@ -181,7 +181,7 @@
     "Measurement unit"
    ],
    "answer": "A",
-   "explanation": "Villages are often selected at the first stage and act as primary sampling units.",
+   "explanation": "The village is the first-stage unit, the primary sampling unit (PSU), drawn from the census list. Households inside it are second-stage units.",
    "srcQ": 36
   },
   {
@@ -196,7 +196,7 @@
     "Divided only after data collection"
    ],
    "answer": "B",
-   "explanation": "Strata are defined before selection; samples are then drawn within the separate subgroups.",
+   "explanation": "Stratification splits the population into non-overlapping groups before sampling, then samples within each group independently. It is done at the design stage, not after data collection.",
    "srcQ": 36
   },
   {
@@ -211,7 +211,7 @@
     "Every household in the country"
    ],
    "answer": "C",
-   "explanation": "The secondary sampling units are selected from within the chosen primary units.",
+   "explanation": "In two-stage sampling, the selected villages are listed and a sample of households is drawn within each. That is what makes it two-stage rather than cluster sampling.",
    "srcQ": 36
   },
   {
@@ -226,7 +226,7 @@
     "It samples every unit in the population"
    ],
    "answer": "A",
-   "explanation": "Multi-stage designs select units within previously selected units, such as villages followed by households.",
+   "explanation": "Multi-stage means nested selection: first-stage units, then units inside them, and so on. Probabilities may differ between stages, for example PPS for villages and SRS for households.",
    "srcQ": 36
   },
   {
@@ -241,7 +241,7 @@
     "Make all clusters the same size"
    ],
    "answer": "B",
-   "explanation": "Strata ensure planned coverage of important groups and can reduce variance when units are homogeneous within strata.",
+   "explanation": "Stratifying guarantees every important group, such as states and rural and urban areas, is in the sample, and it removes the between-strata variation from the error. It also allows estimates for each stratum.",
    "srcQ": 36
   },
   {
@@ -256,7 +256,7 @@
     "Always equal to one"
    ],
    "answer": "C",
-   "explanation": "The chain rule multiplies the first-stage probability by the conditional probability at the next stage.",
+   "explanation": "P(household selected) = P(village selected) × P(household selected | village selected). Stage probabilities multiply. Adding them could even exceed 1.",
    "srcQ": 36
   },
   {
@@ -271,7 +271,7 @@
     "Separate strata, followed by nested selection of units within each stratum"
    ],
    "answer": "D",
-   "explanation": "Stratification partitions the population; multistage sampling then selects nested units within those groups.",
+   "explanation": "First form separate strata, then within each stratum select first-stage units and sample units inside them. That combination is what 'stratified multi-stage' means.",
    "srcQ": 36
   },
   {
@@ -286,7 +286,7 @@
     "Only households outside the village"
    ],
    "answer": "A",
-   "explanation": "One-stage cluster sampling enumerates all elements in each selected cluster.",
+   "explanation": "In one-stage cluster sampling, every element in each selected cluster is observed. Subsampling within the cluster would make it two-stage.",
    "srcQ": 36
   },
   {
@@ -301,7 +301,7 @@
     "Choose a single systematic start and stop"
    ],
    "answer": "B",
-   "explanation": "This captures the combined structure: planned strata and successive selection of primary and secondary units.",
+   "explanation": "Stratify, select primary units such as villages or blocks within each stratum, then sample households within those units. That is the stratified multi-stage design of national household surveys.",
    "srcQ": 36
   }
  ]

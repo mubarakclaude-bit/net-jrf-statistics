@@ -16,7 +16,7 @@
     "Binomial"
    ],
    "answer": "A",
-   "explanation": "2. For a Poisson distribution, mean and variance are:",
+   "explanation": "Memoryless means P(X > m + n | X > m) = P(X > n): past failures do not change the future. For the geometric, P(X > n) = qⁿ, so the ratio is qᵐ⁺ⁿ/qᵐ = qⁿ, and it is the only discrete distribution with this property. Its continuous counterpart is the exponential.",
    "srcQ": 6
   },
   {
@@ -31,7 +31,7 @@
     "unrelated"
    ],
    "answer": "B",
-   "explanation": "Both equal λ",
+   "explanation": "For Poisson(λ), E(X) = λ and Var(X) = λ, so the mean equals the variance. This equidispersion is the quick test for whether count data could be Poisson.",
    "srcQ": 6
   },
   {
@@ -46,7 +46,7 @@
     "greater than the mean"
    ],
    "answer": "C",
-   "explanation": "npq < np since q <",
+   "explanation": "Var = npq = mean × q, and q < 1, so the binomial variance is always less than its mean (underdispersion). Compare the Poisson (equal) and the negative binomial (greater).",
    "srcQ": 6
   },
   {
@@ -61,7 +61,7 @@
     "Geometric"
    ],
    "answer": "D",
-   "explanation": "5. If X ~ B(n, p) with n → ∞, p → 0 and np = λ, the limiting distribution is:",
+   "explanation": "The negative binomial counts trials or failures until the r-th success. With r = 1 that is the wait until the first success, which is the geometric distribution.",
    "srcQ": 6
   },
   {
@@ -76,7 +76,7 @@
     "Exponential"
    ],
    "answer": "A",
-   "explanation": "6. The mean of a geometric distribution with parameter p (counting trials) is:",
+   "explanation": "C(n, x)pˣqⁿ⁻ˣ with p = λ/n tends to e^(−λ)λˣ/x! as n → ∞. This is the law of rare events: many trials, each with a small chance, and np held fixed.",
    "srcQ": 6
   },
   {
@@ -91,7 +91,7 @@
     "q/p²"
    ],
    "answer": "B",
-   "explanation": "7. X₁ ~ Poisson(2), X₂ ~ Poisson(3), independent. Then X₁ + X₂ follows:",
+   "explanation": "Counting trials up to and including the first success, E(X) = Σ x qˣ⁻¹p = 1/p. Example: a fair die needs on average 6 rolls to show a six. q/p is the mean number of failures before the first success.",
    "srcQ": 6
   },
   {
@@ -106,7 +106,7 @@
     "Poisson(2.5)"
    ],
    "answer": "C",
-   "explanation": "Poisson is closed under independent addition",
+   "explanation": "Independent Poissons add: the mgf of the sum is e^(2(eᵗ − 1))·e^(3(eᵗ − 1)) = e^(5(eᵗ − 1)), so X₁ + X₂ ~ Poisson(2 + 3) = Poisson(5). Trap: the rates add; they do not multiply (6) or average (2.5).",
    "srcQ": 6
   },
   {
@@ -121,7 +121,7 @@
     "Hypergeometric"
    ],
    "answer": "D",
-   "explanation": "9. The mgf of a binomial B(n, p) is:",
+   "explanation": "Without replacement the draws are dependent, and P(X = x) = C(K, x)C(N − K, n − x)/C(N, n). That is the hypergeometric. With replacement it would be binomial.",
    "srcQ": 6
   },
   {
@@ -133,10 +133,10 @@
     "(q + pe^t)ⁿ",
     "pe^t/(1 − qe^t)",
     "(1 − p)^t",
-    "e(λ(et − 1))"
+    "e^(λ(e^t − 1))"
    ],
    "answer": "A",
-   "explanation": "10. For the negative binomial, the variance relative to the mean is:",
+   "explanation": "Each Bernoulli trial has mgf q + peᵗ, and the mgf of a sum of n independent trials is the product: (q + peᵗ)ⁿ. B is the geometric mgf and D is the Poisson mgf.",
    "srcQ": 6
   },
   {
@@ -151,7 +151,7 @@
     "zero"
    ],
    "answer": "B",
-   "explanation": "rq/p² > rq/p since p < 1 — this is why it is used for overdispersed count data",
+   "explanation": "For the number of failures before the r-th success, the mean is rq/p and the variance is rq/p², which equals the mean divided by p. Since p < 1, the variance exceeds the mean (overdispersion).",
    "srcQ": 6
   },
   {
@@ -166,7 +166,7 @@
     "1/5"
    ],
    "answer": "C",
-   "explanation": "r/(n + 1) = 2/5",
+   "explanation": "From U(0, 1), X₍ᵣ₎ ~ Beta(r, n − r + 1), with mean r/(n + 1). Here that is 2/5. The order statistics split [0, 1] into n + 1 equal expected gaps.",
    "srcQ": 13
   },
   {
@@ -181,7 +181,7 @@
     "Beta(r, n − r + 1)"
    ],
    "answer": "D",
-   "explanation": "3. For a sample of size 5 from U(0, 1), E(X₍₅₎) is:",
+   "explanation": "The density of X₍ᵣ₎ is n!/[(r − 1)!(n − r)!]·x^(r−1)(1 − x)^(n−r): r − 1 values below x, one at x, and n − r above. That is Beta(r, n − r + 1).",
    "srcQ": 13
   },
   {
@@ -196,7 +196,7 @@
     "1/6"
    ],
    "answer": "A",
-   "explanation": "4. The cdf of the largest order statistic X₍ₙ₎ is:",
+   "explanation": "E(X₍ₙ₎) = n/(n + 1) = 5/6 for U(0, 1). The maximum of 5 sits on average one gap below 1.",
    "srcQ": 13
   },
   {
@@ -211,7 +211,7 @@
     "nF(x)"
    ],
    "answer": "B",
-   "explanation": "5. For an exponential population with pdf e^(−x), the cdf of X₍₇₎ in a sample of size 7 is:",
+   "explanation": "X₍ₙ₎ ≤ x exactly when all n observations are ≤ x. By independence that has probability [F(x)]ⁿ. C is the CDF of the minimum.",
    "srcQ": 13
   },
   {
@@ -226,7 +226,7 @@
     "7e^(−7x)"
    ],
    "answer": "C",
-   "explanation": "It is [F(x)]ⁿ. (This is Q32 of your paper.)",
+   "explanation": "The maximum is ≤ x when all seven are ≤ x, so its CDF is F(x)⁷ = (1 − e^(−x))⁷. B, 1 − e^(−7x), is the CDF of the minimum.",
    "srcQ": 13
   },
   {
@@ -241,7 +241,7 @@
     "θ/n"
    ],
    "answer": "D",
-   "explanation": "7. For a sample from any distribution symmetric about μ, the sample median has expectation:",
+   "explanation": "P(X₍₁₎ > x) = [e^(−x/θ)]ⁿ = e^(−nx/θ), so the minimum is exponential with mean θ/n. With n machines running, the first failure comes n times sooner.",
    "srcQ": 13
   },
   {
@@ -256,7 +256,7 @@
     "μ/2"
    ],
    "answer": "A",
-   "explanation": "8. The expected value of the sample range from U(0, 1) with n observations is:",
+   "explanation": "By symmetry the median has the same distribution as its mirror image 2μ − median, so its expectation is μ, provided the expectation exists. The same holds for the mean and the midrange.",
    "srcQ": 13
   },
   {
@@ -271,7 +271,7 @@
     "1/(n + 1)"
    ],
    "answer": "B",
-   "explanation": "n/(n+1) − 1/(n+1). powerful simultaneously against every θ in H₁. • Against θ > θ₀, the most powerful test rejects for small values of ΣXᵢ (large θ means small observations, since the mean is 1/θ). • Against θ < θ₀, the most powerful test rejects for large values of ΣXᵢ",
+   "explanation": "E(X₍ₙ₎ − X₍₁₎) = n/(n + 1) − 1/(n + 1) = (n − 1)/(n + 1). Check: with n = 1 the range is 0, and the expectation tends to 1 as n grows.",
    "srcQ": 13
   },
   {
@@ -286,7 +286,7 @@
     "nⁿ∏f(xᵢ)"
    ],
    "answer": "C",
-   "explanation": "(1/2θ₀)χ²₁₋α/₂,₂ₙ ≤ ΣXᵢ ≤ (1/2θ₀)χ²α/₂,₂ₙ",
+   "explanation": "Each ordered set of values arises from n! orderings of the original sample, each with density ∏f(xᵢ). So the joint density is n!∏f(xᵢ) for x₁ < … < xₙ.",
    "srcQ": 13
   },
   {
@@ -301,7 +301,7 @@
     "1/20"
    ],
    "answer": "D",
-   "explanation": "r(n − r + 1)/[(n+1)²(n+2)] = 2×2/ (16×5) = 1/20. Option",
+   "explanation": "With n = 3 the median is X₍₂₎ ~ Beta(2, 2), whose variance is ab/[(a + b)²(a + b + 1)] = 4/(16·5) = 1/20. Trap: 1/12 is the variance of a single uniform; the median of 3 is more concentrated.",
    "srcQ": 13
   },
   {
@@ -316,7 +316,7 @@
     "two-sided"
    ],
    "answer": "A",
-   "explanation": "Correct:",
+   "explanation": "Karlin–Rubin: if the family has a monotone likelihood ratio in T, then 'reject when T > c' is UMP for a one-sided alternative such as θ > θ₀. It gives no UMP test for two-sided alternatives.",
    "srcQ": 15
   },
   {
@@ -331,7 +331,7 @@
     "χ²₁"
    ],
    "answer": "B",
-   "explanation": "A and B are the residual sums of squares from the two fits. Model (I) is nested inside Model (II): setting γ = 0 in Model (II) reproduces Model (I) exactly",
+   "explanation": "With rate θ, θX ~ Exp(1), so 2θX is exponential with mean 2, which is the χ² distribution with 2 degrees of freedom. Its density, ½e^(−x/2), is χ²₂.",
    "srcQ": 15
   },
   {
@@ -346,7 +346,7 @@
     "X₍₁₎"
    ],
    "answer": "C",
-   "explanation": "Least squares chooses the parameter values that minimise the residual sum of squares over the available parameter space. Model (II) searches over a strictly larger space (all α, β, γ) which contains the space searched by Model (I) (all α, β with γ = 0). A minimum taken over a larger set",
+   "explanation": "The likelihood θⁿe^(−θΣxᵢ) is a one-parameter exponential family in T = ΣXᵢ, so T is complete and sufficient. X₍₁₎ is not sufficient here; it is for a location-shift exponential.",
    "srcQ": 15
   },
   {
@@ -361,7 +361,7 @@
     "increase or stay the same"
    ],
    "answer": "D",
-   "explanation": "2. Adjusted R² differs from R² in that it:",
+   "explanation": "The larger model contains the smaller one (set the new coefficient to 0), so least squares can only lower or keep the RSS. Hence R² = 1 − RSS/TSS rises or stays the same. That is why R² alone cannot choose a model.",
    "srcQ": 15
   },
   {
@@ -376,7 +376,7 @@
     "is always larger"
    ],
    "answer": "A",
-   "explanation": "3. The residual sum of squares of a model with more parameters, compared with a nested submodel, is:",
+   "explanation": "Adjusted R² = 1 − [RSS/(n − k)]/[TSS/(n − 1)]. Dividing by the degrees of freedom charges a cost for every parameter, so adding a useless regressor can lower it. It is never larger than R².",
    "srcQ": 15
   },
   {
@@ -391,7 +391,7 @@
     "equal"
    ],
    "answer": "B",
-   "explanation": "4. Adjusted R² can decrease when a regressor is added because:",
+   "explanation": "The bigger model can reproduce the smaller one exactly, so its minimum RSS is at most the smaller model's RSS. More parameters never give a larger RSS.",
    "srcQ": 15
   },
   {
@@ -406,7 +406,7 @@
     "RSS rises"
    ],
    "answer": "C",
-   "explanation": "This is exactly why R² is useless for choosing between models with different numbers of regressors, and why adjusted R², AIC, BIC or Mallows’ Cₚ are used instead",
+   "explanation": "Adjusted R² falls when RSS/(n − k) rises. Adding a regressor lowers RSS but also lowers n − k by 1. If the RSS drop is small, the degrees-of-freedom penalty wins. In fact adjusted R² rises only when the new variable's |t| > 1.",
    "srcQ": 15
   },
   {
@@ -421,7 +421,7 @@
     "t²"
    ],
    "answer": "D",
-   "explanation": "where q is the number of restrictions being tested, compared with F(q, n − k). For this question, testing H₀: γ = 0 uses q = 1, and F = (A − B)/[B/(n − 3)], which is equivalent to the t-test on γ̂",
+   "explanation": "Testing one added coefficient (q = 1), the partial F with (1, n − k) degrees of freedom equals the square of its t statistic, t². This is the general fact that F(1, ν) = t²_ν.",
    "srcQ": 15
   },
   {
@@ -436,7 +436,7 @@
     "1"
    ],
    "answer": "A",
-   "explanation": "and the model is worthless for prediction — the classic overfitting illustration",
+   "explanation": "A polynomial of degree n − 1 has n coefficients, enough to pass exactly through n points with distinct x-values. Every residual is 0, so RSS = 0. That is overfitting, not a good model.",
    "srcQ": 15
   },
   {
@@ -451,14 +451,14 @@
     "AIC"
    ],
    "answer": "B",
-   "explanation": "The penalty k log n exceeds 2k once n >",
+   "explanation": "AIC = −2 ln L + 2k and BIC = −2 ln L + k ln n. Once n ≥ 8, ln n > 2, so BIC charges more for each parameter and tends to choose smaller models.",
    "srcQ": 15
   },
   {
    "id": "j26v-q15-11",
    "format": "single",
    "topic": "June 2026 paper · Q15",
-   "stem": "If the estimated coefficient of the added term is exactly zero, then A and B satisfy:",
+   "stem": "Let A and B be the residual sums of squares from fitting y = α + βx and y = α + βx + γx² by least squares. If the estimated γ is exactly zero, then A and B satisfy:",
    "options": [
     "A > B",
     "B = 0",
@@ -466,7 +466,7 @@
     "A < B"
    ],
    "answer": "C",
-   "explanation": "10. Mallows’ Cₚ is used for:",
+   "explanation": "A and B are the residual sums of squares of the straight-line fit and the quadratic fit. If the fitted x² coefficient is exactly 0, the quadratic fit is the same line, so the residuals and the sums of squares agree: A = B.",
    "srcQ": 15
   },
   {
@@ -481,7 +481,7 @@
     "variable selection"
    ],
    "answer": "D",
-   "explanation": "Q16. R output: x, sort, rank, order A. > x <- c(12, 4, -8, 54, 23, -51); x B. > sort(c(12, 4, -8, 54, 23, -51)) C. > rank(c(...)) D. > order(c(...)) I. [1] 4 3 2 6 5 1 II. [1] 6 3 2 1 5 4 III. [1] 12 4 -8 54 23 -51 IV. [1] -51 -8 4 12 23 54 Correct:",
+   "explanation": "Cₚ = RSSₚ/σ̂² − n + 2p compares subset models. A good subset has a small Cₚ close to p. It is a variable-selection criterion.",
    "srcQ": 15
   },
   {
@@ -496,7 +496,7 @@
     "W_m(p, Σ)"
    ],
    "answer": "A",
-   "explanation": "Dimension first, df second",
+   "explanation": "This is the definition of the Wishart: the sum of m outer products of iid N_p(0, Σ) vectors is W_p(m, Σ), with dimension p and m degrees of freedom. With p = 1 and Σ = 1 it is χ²_m.",
    "srcQ": 17
   },
   {
@@ -511,7 +511,7 @@
     "W_p(n, Σ)"
    ],
    "answer": "B",
-   "explanation": "3. The Wishart distribution with p = 1 reduces to:",
+   "explanation": "(n − 1)S = Σ(xᵢ − x̄)(xᵢ − x̄)′ can be rewritten as a sum of n − 1 independent N_p(0, Σ) outer products, because estimating μ costs one. So (n − 1)S ~ W_p(n − 1, Σ).",
    "srcQ": 17
   },
   {
@@ -526,7 +526,7 @@
     "beta"
    ],
    "answer": "C",
-   "explanation": "σ²χ²_m",
+   "explanation": "With p = 1, W = ΣZᵢ² where Zᵢ ~ N(0, σ²), so W/σ² ~ χ²_m and W is σ² times a χ²_m. The Wishart is the matrix version of the chi-square.",
    "srcQ": 17
   },
   {
@@ -541,7 +541,7 @@
     "W₃(10, Σ)"
    ],
    "answer": "D",
-   "explanation": "5. E(W) for W ~ W_p(m, Σ) is:",
+   "explanation": "Independent Wisharts with the same Σ and dimension add their degrees of freedom: W₃(4 + 6, Σ) = W₃(10, Σ). The dimension stays 3.",
    "srcQ": 17
   },
   {
@@ -556,7 +556,7 @@
     "mΣ²"
    ],
    "answer": "A",
-   "explanation": "6. If W ~ W_p(m, Σ) and C is q × p of rank q, then CWC′ follows:",
+   "explanation": "E(ZZ′) = Σ for each of the m terms, so E(W) = mΣ. That is why S = W/(n − 1) is unbiased for Σ.",
    "srcQ": 17
   },
   {
@@ -571,7 +571,7 @@
     "W_p(m, Σ)"
    ],
    "answer": "B",
-   "explanation": "7. W ~ W_p(m, Σ) is non-singular with probability 1 provided:",
+   "explanation": "CW C′ = Σ(CZᵢ)(CZᵢ)′ with CZᵢ ~ N_q(0, CΣC′), so it is W_q(m, CΣC′). The rank condition keeps CΣC′ positive definite.",
    "srcQ": 17
   },
   {
@@ -586,14 +586,14 @@
     "always"
    ],
    "answer": "C",
-   "explanation": "8. For W ~ W_p(m, Σ), the distribution of Σ(−1/2)WΣ(−1/2) is:",
+   "explanation": "W is a sum of m rank-one matrices, so its rank is at most m. It is invertible with probability 1 once m ≥ p and Σ is positive definite.",
    "srcQ": 17
   },
   {
    "id": "j26v-q17-08",
    "format": "single",
    "topic": "June 2026 paper · Q17",
-   "stem": "For W ~ W_p(m, Σ), the distribution of Σ(−1/2)WΣ(−1/2) is:",
+   "stem": "For W ~ W_p(m, Σ), the distribution of Σ^(−1/2)WΣ^(−1/2) is:",
    "options": [
     "χ²_p",
     "W_p(m, Σ)",
@@ -601,7 +601,7 @@
     "W_p(m, I_p)"
    ],
    "answer": "D",
-   "explanation": "9. In a random sample from N_p(μ, Σ), x̄ and S are:",
+   "explanation": "Σ^(−1/2) whitens each vector: Σ^(−1/2)Zᵢ ~ N_p(0, I). So Σ^(−1/2)WΣ^(−1/2) ~ W_p(m, I_p). This is the matrix version of standardising.",
    "srcQ": 17
   },
   {
@@ -616,7 +616,7 @@
     "dependent"
    ],
    "answer": "A",
-   "explanation": "The multivariate version of the classical independence result",
+   "explanation": "In N_p sampling, x̄ and S are independent. That is the multivariate version of x̄ being independent of s², and it is what gives T² its exact F distribution.",
    "srcQ": 17
   },
   {
@@ -626,12 +626,12 @@
    "stem": "Wilks’ Λ, used in MANOVA, is formed from:",
    "options": [
     "a normal vector",
-    "a ratio of de26 / 83 terminants of two independent Wisharts",
+    "a ratio of determinants of two independent Wisharts",
     "one Wishart matrix",
     "a chi-square"
    ],
    "answer": "B",
-   "explanation": "Q18. ACF of the differenced series yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, with E(εₜ) = 0 and E(εₜ²) = σ²ε. The ACF of {Δyₜ}, say r_k, is:",
+   "explanation": "Wilks' Λ = |E|/|E + H|, where E (within groups) and H (between groups) are independent Wisharts under H₀. Small Λ means large between-group variation, so H₀ is rejected.",
    "srcQ": 17
   },
   {
@@ -646,7 +646,7 @@
     "equality"
    ],
    "answer": "C",
-   "explanation": "Habit to build: before evaluating any statement, write out the three covariances from Σ in a line — Cov₁₂ = −1, Cov₁₃ = 0, Cov₂₃ = 0 — and then every statement is a two-term arithmetic check. The constants in the mean vector μ are irrelevant throughout: independence depends only on Σ, never on μ",
+   "explanation": "The joint normal density factorises into the two marginals exactly when the covariance is 0, so for jointly normal variables 'uncorrelated' means 'independent'. This fails without joint normality.",
    "srcQ": 19
   },
   {
@@ -661,7 +661,7 @@
     "N_q(Aμ, AΣA′)"
    ],
    "answer": "D",
-   "explanation": "3. a′X and b′X are independent if and only if:",
+   "explanation": "Linear maps keep normality: AX is normal with E(AX) = Aμ and Cov(AX) = AΣA′, of dimension q. The mean and covariance must both be transformed.",
    "srcQ": 19
   },
   {
@@ -676,7 +676,7 @@
     "a = b"
    ],
    "answer": "A",
-   "explanation": "4. With Σ = [[2, 1], [1, 3]], X₁ and X₁ + cX₂ are independent when c equals:",
+   "explanation": "a′X and b′X are jointly normal, with Cov(a′X, b′X) = a′Σb. For jointly normal variables zero covariance means independence, so the condition is a′Σb = 0. a′b = 0, orthogonality, is enough only when Σ = I.",
    "srcQ": 19
   },
   {
@@ -691,7 +691,7 @@
     "2"
    ],
    "answer": "B",
-   "explanation": "Cov = Var(X₁) + cCov(X₁, X₂) = 2 + c = 0 ⇒ c = −2",
+   "explanation": "Cov(X₁, X₁ + cX₂) = Var(X₁) + c·Cov(X₁, X₂) = 2 + c = 0, so c = −2. They are jointly normal, so zero covariance gives independence.",
    "srcQ": 19
   },
   {
@@ -706,7 +706,7 @@
     "σ₂²ρ²"
    ],
    "answer": "C",
-   "explanation": "and note it is free of x₁",
+   "explanation": "Var(X₂ | X₁) = σ₂²(1 − ρ²): knowing X₁ removes the fraction ρ² of the variance. It does not depend on the value x₁, which is a special property of the normal.",
    "srcQ": 19
   },
   {
@@ -721,7 +721,7 @@
     "χ²_p"
    ],
    "answer": "D",
-   "explanation": "7. Every marginal of a multivariate normal is:",
+   "explanation": "Write X − μ = Σ^(1/2)Z with Z ~ N_p(0, I). Then (X − μ)′Σ⁻¹(X − μ) = Z′Z, a sum of p squared independent standard normals, which is χ²_p. This underlies normal confidence ellipsoids.",
    "srcQ": 19
   },
   {
@@ -736,7 +736,7 @@
     "chi-square"
    ],
    "answer": "A",
-   "explanation": "8. If two variables are each marginally normal and uncorrelated, they are:",
+   "explanation": "A marginal is AX for a selection matrix A, and linear functions of a multivariate normal are normal. So every marginal is normal. The converse fails: normal marginals do not make the vector jointly normal.",
    "srcQ": 19
   },
   {
@@ -751,7 +751,7 @@
     "never independent"
    ],
    "answer": "B",
-   "explanation": "9. For X ~ N₃(μ, Σ) with Σ diagonal, the components are:",
+   "explanation": "Marginal normality alone is not enough. Example: X ~ N(0, 1) and Y = SX with S = ±1 a random sign. Y is N(0, 1) and uncorrelated with X, but |Y| = |X|. Independence follows only when (X, Y) is jointly normal.",
    "srcQ": 19
   },
   {
@@ -766,7 +766,7 @@
     "uncorrelated but dependent"
    ],
    "answer": "C",
-   "explanation": "10. The conditional mean of X⁽²⁾ given X⁽¹⁾ = x₁ is:",
+   "explanation": "A diagonal Σ means all covariances are 0, and for a multivariate normal that gives mutual independence: the density factorises into three univariate normals. They need not be identically distributed.",
    "srcQ": 19
   },
   {
@@ -781,7 +781,7 @@
     "μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁)"
    ],
    "answer": "D",
-   "explanation": "It is linear in x₁ — this is the population regression function. (Check: sum = 0.5 = trace ✓, product = 0.04 = determinant ✓)",
+   "explanation": "E(X⁽²⁾ | x₁) = μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁): start at the mean and adjust by the regression coefficient times how far x₁ is from its mean. A forgets to centre at μ₁ and to add μ₂.",
    "srcQ": 19
   },
   {
@@ -796,7 +796,7 @@
     "Beta(2, 2)"
    ],
    "answer": "A",
-   "explanation": "The same cancellation as in the main question",
+   "explanation": "Given X + Y = s, X is uniform on (0, s), so X/(X + Y) ~ Uniform(0, 1), whatever λ is. Equivalently Beta(1, 1). Beta(2, 2) would need gamma shapes of 2.",
    "srcQ": 25
   },
   {
@@ -811,7 +811,7 @@
     "χ²ₙ"
    ],
    "answer": "B",
-   "explanation": "3. The minimum of n iid exponential(λ) variables follows:",
+   "explanation": "The mgf of each is λ/(λ − t), and the product of n of them is [λ/(λ − t)]ⁿ, the Gamma(n, λ) mgf. The sum of exponentials is not exponential.",
    "srcQ": 25
   },
   {
@@ -826,7 +826,7 @@
     "Uniform"
    ],
    "answer": "C",
-   "explanation": "lows:",
+   "explanation": "P(min > x) = ∏P(Xᵢ > x) = (e^(−λx))ⁿ = e^(−nλx), so the minimum is exponential with rate nλ. Competing alarms: the rates add.",
    "srcQ": 25
   },
   {
@@ -841,7 +841,7 @@
     "32/81"
    ],
    "answer": "D",
-   "explanation": "Conditionally N₁ ~ Binomial(4, λ/(λ + 2λ)) = Binomial(4, 1/3), so P = ⁴C₁(1/3) (2/3)³ = 4 × 8/81 = 32/81. (This is Q60 of your paper, where the same value is printed as 2⁵/3⁴ — recognise that 32/81 and 2⁵/3⁴ are the same number.)",
+   "explanation": "Given N₁ + N₂ = 4, each event comes from process 1 with probability λ/(λ + 2λ) = 1/3, independently. So N₁ ~ Binomial(4, 1/3), and P(N₁ = 1) = 4·(1/3)(2/3)³ = 32/81.",
    "srcQ": 25
   },
   {
@@ -856,7 +856,7 @@
     "gamma"
    ],
    "answer": "A",
-   "explanation": "8. If X ~ exponential(λ), then 2λX follows:",
+   "explanation": "P(X > s + t | X > s) = P(X > t) forces the survival function to satisfy G(s + t) = G(s)G(t). The only continuous solution is G(t) = e^(−λt), the exponential.",
    "srcQ": 25
   },
   {
@@ -871,7 +871,7 @@
     "χ²₁"
    ],
    "answer": "B",
-   "explanation": "9. Given X + Y = s for iid exponentials, E(X | X + Y = s) equals:",
+   "explanation": "λX ~ Exp(1), so 2λX is exponential with mean 2, which is χ²₂. It lets you use χ² tables for exponential confidence intervals.",
    "srcQ": 25
   },
   {
@@ -886,7 +886,7 @@
     "s/λ"
    ],
    "answer": "C",
-   "explanation": "The mean of Uniform(0, s)",
+   "explanation": "Given X + Y = s, X is uniform on (0, s), so E(X | X + Y = s) = s/2. By symmetry X and Y share s equally on average.",
    "srcQ": 25
   },
   {
@@ -901,7 +901,7 @@
     "Hypergeometric"
    ],
    "answer": "D",
-   "explanation": "Q26. Rank of a 4 × 4 matrix The rank of [[2, 6, 4, 2], [3, 7, 4, 2], [4, 8, 4, 2], [5, 9, 4, 2]] is:",
+   "explanation": "Given X + Y = k, the k successes are spread over m + n trials with equal chance. So P(X = x | k) = C(m, x)C(n, k − x)/C(m + n, k), which is hypergeometric, and p cancels.",
    "srcQ": 25
   },
   {
@@ -916,7 +916,7 @@
     "nF(x)"
    ],
    "answer": "A",
-   "explanation": "2. The cdf of the minimum of n iid observations is:",
+   "explanation": "max ≤ x means every observation is ≤ x. By independence that is [F(x)]ⁿ.",
    "srcQ": 32
   },
   {
@@ -931,7 +931,7 @@
     "[1 − F(x)]ⁿ"
    ],
    "answer": "B",
-   "explanation": "3. For n iid exponential(λ) variables, the minimum follows:",
+   "explanation": "min > x means every observation is > x, which has probability [1 − F(x)]ⁿ, so P(min ≤ x) = 1 − [1 − F(x)]ⁿ. D is the survival function of the minimum, not its CDF.",
    "srcQ": 32
   },
   {
@@ -946,7 +946,7 @@
     "exponential(λ)"
    ],
    "answer": "C",
-   "explanation": "4. The pdf of the maximum is:",
+   "explanation": "P(min > x) = e^(−nλx), so the minimum is exponential with rate nλ and mean 1/(nλ). A gets the direction wrong.",
    "srcQ": 32
   },
   {
@@ -961,7 +961,7 @@
     "n[F(x)]^(n−1)f(x)"
    ],
    "answer": "D",
-   "explanation": "Differentiate [F(x)]ⁿ",
+   "explanation": "Differentiate [F(x)]ⁿ: f₍ₙ₎(x) = n[F(x)]ⁿ⁻¹f(x). One observation sits at x and the other n − 1 lie below it. C is the density of the minimum.",
    "srcQ": 32
   },
   {
@@ -976,14 +976,14 @@
     "2X̄"
    ],
    "answer": "A",
-   "explanation": "6. In question 5, the UMVUE of θ is:",
+   "explanation": "L(θ) = θ⁻ⁿ for θ ≥ x₍ₙ₎ and 0 otherwise. It decreases in θ, so it is largest at the smallest allowed value, θ̂ = X₍ₙ₎. Calculus does not apply: L has no stationary point.",
    "srcQ": 32
   },
   {
    "id": "j26v-q32-06",
    "format": "single",
    "topic": "June 2026 paper · Q32",
-   "stem": "In question 5, the UMVUE of θ is:",
+   "stem": "For a sample of size n from U(0, θ), the UMVUE of θ is:",
    "options": [
     "nX₍ₙ₎",
     "((n+1)/n)X₍ₙ₎",
@@ -991,7 +991,7 @@
     "X₍ₙ₎"
    ],
    "answer": "B",
-   "explanation": "The MLE is biased downward by a factor n/(n+1)",
+   "explanation": "E(X₍ₙ₎) = nθ/(n + 1), so ((n + 1)/n)X₍ₙ₎ is unbiased. It is a function of the complete sufficient statistic X₍ₙ₎, so by Lehmann–Scheffé it is the UMVUE. 2X̄ is unbiased but has a larger variance.",
    "srcQ": 32
   },
   {
@@ -1006,7 +1006,7 @@
     "θ"
    ],
    "answer": "C",
-   "explanation": "8. A function proposed as a cdf must satisfy, at the lower end of the support:",
+   "explanation": "By the memoryless property, the gaps between successive exponential order statistics are independent, with means θ/n, θ/(n − 1), …, θ. Adding them gives E(X₍ₙ₎) = θ(1 + 1/2 + … + 1/n).",
    "srcQ": 32
   },
   {
@@ -1021,7 +1021,7 @@
     "F = 0"
    ],
    "answer": "D",
-   "explanation": "Use this to discard impossible options quickly",
+   "explanation": "A CDF must rise from 0 to 1. At the lower end of the support no probability has built up yet, so F = 0 there; F → 1 at the upper end.",
    "srcQ": 32
   },
   {
@@ -1036,7 +1036,7 @@
     "0.25"
    ],
    "answer": "A",
-   "explanation": "(0.5)⁵",
+   "explanation": "P(max ≤ 0.5) = 0.5⁵ = 1/32: all five must fall below one half.",
    "srcQ": 32
   },
   {
@@ -1051,7 +1051,7 @@
     "2"
    ],
    "answer": "B",
-   "explanation": "n(n−1)[F(y) − F(x)]^(n−2)f(x)f(y) for x < y",
+   "explanation": "The joint density of (X₍₁₎, X₍ₙ₎) is n(n − 1)f(x)f(y)[F(y) − F(x)]ⁿ⁻²: n choices for the minimum, n − 1 for the maximum, and the rest in between.",
    "srcQ": 32
   },
   {
@@ -1066,7 +1066,7 @@
     "0.12"
    ],
    "answer": "C",
-   "explanation": "1 − (0.7)(0.6) = 1 − 0.42",
+   "explanation": "P(A ∪ B) = P(A) + P(B) − P(A)P(B) = 0.3 + 0.4 − 0.12 = 0.58. Trap: 0.7 forgets to subtract the overlap, and 0.12 is P(A ∩ B).",
    "srcQ": 34
   },
   {
@@ -1081,7 +1081,7 @@
     "1 − (1 − p)ⁿ"
    ],
    "answer": "D",
-   "explanation": "3. 1 + 2 + … + n equals:",
+   "explanation": "P(at least one) = 1 − P(none) = 1 − (1 − p)ⁿ. Using the complement avoids counting overlaps. np is only an approximation for small p.",
    "srcQ": 34
   },
   {
@@ -1096,7 +1096,7 @@
     "2ⁿ"
    ],
    "answer": "B",
-   "explanation": "(A) ΣP(Aᵢ)",
+   "explanation": "Pair the first and last terms: n/2 pairs, each adding to n + 1, give n(n + 1)/2. Check with n = 4: 1 + 2 + 3 + 4 = 10 = 4·5/2.",
    "srcQ": 34
   },
   {
@@ -1111,7 +1111,7 @@
     "dependent"
    ],
    "answer": "B",
-   "explanation": "9. For 3 independent events with probabilities 1/2, 3/4, 7/8, P(at least one) equals:",
+   "explanation": "P(A ∩ Bᶜ) = P(A) − P(A ∩ B) = P(A) − P(A)P(B) = P(A)P(Bᶜ). So independence carries over to complements.",
    "srcQ": 34
   },
   {
@@ -1126,7 +1126,7 @@
     "21/64"
    ],
    "answer": "C",
-   "explanation": "1 − (1/2)(1/4)(1/8) = 1 − 1/64",
+   "explanation": "P(none) = (1/2)(1/4)(1/8) = 1/64, so P(at least one) = 1 − 1/64 = 63/64. A is P(none).",
    "srcQ": 34
   },
   {
@@ -1141,7 +1141,7 @@
     "ΣP(Aᵢ)"
    ],
    "answer": "D",
-   "explanation": "Q35. Spearman’s rank correlation Crude oil and gasoline prices over 10 years are tabulated. Spearman’s rank correlation coefficient is:",
+   "explanation": "Boole's (Bonferroni) inequality: P(∪Aᵢ) ≤ ΣP(Aᵢ), because adding up counts overlaps more than once. It underlies the α/k correction for multiple tests.",
    "srcQ": 34
   },
   {
@@ -1156,7 +1156,7 @@
     "σ_Y/ σ_X"
    ],
    "answer": "A",
-   "explanation": "1. The conditional distribution is again normal",
+   "explanation": "E(Y | X = x) = μ_Y + ρ(σ_Y/σ_X)(x − μ_X), so the slope is ρσ_Y/σ_X. C is the slope of X on Y.",
    "srcQ": 44
   },
   {
@@ -1171,7 +1171,7 @@
     "chi-square"
    ],
    "answer": "B",
-   "explanation": "2. The conditional covariance matrix Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂:",
+   "explanation": "Conditionals of a multivariate normal are normal, with mean μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) and covariance Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.",
    "srcQ": 44
   },
   {
@@ -1186,7 +1186,7 @@
     "is always diagonal"
    ],
    "answer": "C",
-   "explanation": "3. In a bivariate normal, Var(Y | X = x) equals:",
+   "explanation": "Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ contains no x₁: in a normal, the spread around the regression line is the same everywhere (homoscedastic). Only the conditional mean moves with x₁.",
    "srcQ": 44
   },
   {
@@ -1201,7 +1201,7 @@
     "linear in x₁"
    ],
    "answer": "D",
-   "explanation": "6. If Σ₂₁ = 0, the conditional distribution of X⁽²⁾ given X⁽¹⁾ equals:",
+   "explanation": "μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) is linear in x₁. Normal regressions are always straight lines or planes.",
    "srcQ": 44
   },
   {
@@ -1216,7 +1216,7 @@
     "N(0, I)"
    ],
    "answer": "A",
-   "explanation": "No information is transmitted",
+   "explanation": "With Σ₂₁ = 0 the conditional mean reduces to μ₂ and the covariance to Σ₂₂. Knowing X⁽¹⁾ changes nothing, so the conditional equals the marginal: the two blocks are independent.",
    "srcQ": 44
   },
   {
@@ -1231,7 +1231,7 @@
     "increasing it"
    ],
    "answer": "B",
-   "explanation": "8. For a bivariate normal with ρ = 0.6, σ_Y = 5, Var(Y | X) equals:",
+   "explanation": "Σ₂₁Σ₁₁⁻¹Σ₁₂ is positive semi-definite, so subtracting it can only shrink the variance or leave it unchanged. Information never makes a normal more spread out.",
    "srcQ": 44
   },
   {
@@ -1246,7 +1246,7 @@
     "25"
    ],
    "answer": "C",
-   "explanation": "25(1 − 0.36)",
+   "explanation": "Var(Y | X) = σ_Y²(1 − ρ²) = 25 × (1 − 0.36) = 25 × 0.64 = 16. Trap: 9 is 25 × 0.36, the explained part.",
    "srcQ": 44
   },
   {
@@ -1261,7 +1261,7 @@
     "the partial covariance matrix (Schur complement)"
    ],
    "answer": "D",
-   "explanation": "10. For X ~ N₂(μ, Σ) with μ = (1, 2)′ and Σ = [[4, 2], [2, 4]], E(X₂ | X₁ = 3) equals:",
+   "explanation": "Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ is the Schur complement of Σ₁₁. As the covariance of X⁽²⁾ after removing X⁽¹⁾, it is the partial covariance matrix.",
    "srcQ": 44
   },
   {
@@ -1276,7 +1276,7 @@
     "4"
    ],
    "answer": "A",
-   "explanation": "2 + (2/4)(3 − 1) = 2 +",
+   "explanation": "E(X₂ | X₁ = 3) = μ₂ + (σ₁₂/σ₁₁)(3 − μ₁) = 2 + (2/4)(3 − 1) = 2 + 1 = 3. Trap: 2 ignores the information in X₁.",
    "srcQ": 44
   },
   {
@@ -1291,7 +1291,7 @@
     "E[Var(Y|X)]"
    ],
    "answer": "B",
-   "explanation": "2. If Y | X ~ Poisson(X), then E(Y) equals:",
+   "explanation": "Var(Y) = E[Var(Y | X)] + Var[E(Y | X)]: the average spread within groups plus the spread of the group means. A has the wrong sign.",
    "srcQ": 45
   },
   {
@@ -1306,7 +1306,7 @@
     "E(X²)"
    ],
    "answer": "C",
-   "explanation": "3. A Poisson distribution mixed over a Gamma-distributed mean gives:",
+   "explanation": "By the tower property, E(Y) = E[E(Y | X)] = E(X), since a Poisson's mean is its parameter.",
    "srcQ": 45
   },
   {
@@ -1321,7 +1321,7 @@
     "negative binomial"
    ],
    "answer": "D",
-   "explanation": "r is the sample correlation coefficient based on n pairs of observations. A. The distribution of r is skewed for values closer to 1 B. The distribution of r is non-degenerate for −1 ≤ r ≤ 1 C. r has a U-shaped arcsine distribution when n = 3 D. r follows U(−1, 1) when n = 4 Correct:",
+   "explanation": "If Y | λ ~ Poisson(λ) and λ ~ Gamma, then integrating λ out gives the negative binomial. It is the standard model for overdispersed counts.",
    "srcQ": 45
   },
   {
@@ -1336,7 +1336,7 @@
     "1/λ"
    ],
    "answer": "A",
-   "explanation": "Solution",
+   "explanation": "Exponential with rate λ: mean 1/λ, variance 1/λ². The standard deviation equals the mean.",
    "srcQ": 45
   },
   {
@@ -1351,7 +1351,7 @@
     "less than the mean"
    ],
    "answer": "B",
-   "explanation": "Overdispersion. f(r) = [Γ((n − 1)/2) / (√π · Γ((n − 2)/ 2))] · (1 − r²)^((n − 4)/2), −1 < r < 1",
+   "explanation": "Var(Y) = E[Var(Y | λ)] + Var[E(Y | λ)] = E(λ) + Var(λ) = mean + Var(λ). So the variance exceeds the mean whenever λ actually varies.",
    "srcQ": 45
   },
   {
@@ -1366,7 +1366,7 @@
     "a constant"
    ],
    "answer": "C",
-   "explanation": "7. If X and Y are independent, E(Y | X) equals:",
+   "explanation": "E(Y | X) is computed for each value of X, so it is a function g(X) and hence a random variable. Its own expectation is E(Y).",
    "srcQ": 45
   },
   {
@@ -1381,7 +1381,7 @@
     "E(Y)"
    ],
    "answer": "D",
-   "explanation": "8. If Y | X ~ Binomial(n, X) with X ~ Beta(a, b), then Y follows:",
+   "explanation": "Independence means the conditional distribution of Y does not depend on X, so E(Y | X) = E(Y), a constant.",
    "srcQ": 45
   },
   {
@@ -1396,7 +1396,7 @@
     "Poisson"
    ],
    "answer": "A",
-   "explanation": "9. If Y | X ~ N(X, 1) and X ~ N(0, σ²), then Var(Y) equals:",
+   "explanation": "Integrating Binomial(n, x) against a Beta(a, b) density for x gives the beta-binomial distribution. It is overdispersed compared with the binomial.",
    "srcQ": 45
   },
   {
@@ -1411,7 +1411,7 @@
     "σ²"
    ],
    "answer": "B",
-   "explanation": "E[Var] + Var[E] = 1 + σ²",
+   "explanation": "Var(Y) = E[Var(Y | X)] + Var[E(Y | X)] = E(1) + Var(X) = 1 + σ².",
    "srcQ": 45
   },
   {
@@ -1426,7 +1426,7 @@
     "a chi-square"
    ],
    "answer": "C",
-   "explanation": "2. For n = 4 and ρ = 0, the distribution of r is:",
+   "explanation": "Under ρ = 0 with bivariate normal data, t = r√(n − 2)/√(1 − r²) ~ t with n − 2 degrees of freedom exactly. It is the same t as for testing the regression slope.",
    "srcQ": 46
   },
   {
@@ -1441,7 +1441,7 @@
     "uniform on (−1, 1)"
    ],
    "answer": "D",
-   "explanation": "3. For n = 3 and ρ = 0, the distribution of r is:",
+   "explanation": "When ρ = 0, f(r) ∝ (1 − r²)^((n − 4)/2). With n = 4 the exponent is 0, so r is uniform on (−1, 1).",
    "srcQ": 46
   },
   {
@@ -1456,7 +1456,7 @@
     "normal"
    ],
    "answer": "A",
-   "explanation": "4. Fisher’s z transformation of r is:",
+   "explanation": "With n = 3 the exponent (n − 4)/2 = −1/2, so f(r) ∝ (1 − r²)^(−1/2): the arcsine density, U-shaped and piling up near ±1.",
    "srcQ": 46
   },
   {
@@ -1471,7 +1471,7 @@
     "√r"
    ],
    "answer": "B",
-   "explanation": "5. The approximate variance of Fisher’s z is:",
+   "explanation": "z = ½ ln[(1 + r)/(1 − r)] = tanh⁻¹ r. It stretches the bounded, skewed r into an approximately normal variable.",
    "srcQ": 46
   },
   {
@@ -1486,7 +1486,7 @@
     "1/(n − 1)"
    ],
    "answer": "C",
-   "explanation": "and importantly it does not depend on ρ",
+   "explanation": "Var(z) ≈ 1/(n − 3), whatever ρ is. That stability is what makes z useful for intervals and tests about any ρ.",
    "srcQ": 46
   },
   {
@@ -1501,7 +1501,7 @@
     "more skewed"
    ],
    "answer": "D",
-   "explanation": "7. If ρ = 1 exactly, the distribution of r is:",
+   "explanation": "r cannot exceed 1. When ρ is near 1, values pile up against that ceiling, giving a long left tail. That skewness is why Fisher's z is used.",
    "srcQ": 46
   },
   {
@@ -1516,7 +1516,7 @@
     "uniform"
    ],
    "answer": "A",
-   "explanation": "8. r = 0 implies:",
+   "explanation": "If ρ = 1 the points lie exactly on a rising line, so every sample gives r = 1, a degenerate distribution.",
    "srcQ": 46
   },
   {
@@ -1531,7 +1531,7 @@
     "Y is constant"
    ],
    "answer": "B",
-   "explanation": "9. The sample correlation r relates to the two regression slopes by:",
+   "explanation": "r measures only linear association. r = 0 rules out a straight-line trend but not dependence: Y = X² with symmetric X gives r = 0.",
    "srcQ": 46
   },
   {
@@ -1546,7 +1546,7 @@
     "r = b_yx"
    ],
    "answer": "C",
-   "explanation": "10. Fisher’s z is preferred over the t test when testing:",
+   "explanation": "b_yx = r s_y/s_x and b_xy = r s_x/s_y. Multiplying gives r², so r is the geometric mean of the two slopes and has their common sign.",
    "srcQ": 46
   },
   {
@@ -1561,7 +1561,7 @@
     "H₀: ρ = 0.6"
    ],
    "answer": "D",
-   "explanation": "The t test handles only the null value zero",
+   "explanation": "For H₀: ρ = 0 the exact t test works. For a non-zero value such as ρ₀ = 0.6, r is not t-distributed, so you use z = tanh⁻¹ r, which is approximately N(tanh⁻¹ ρ₀, 1/(n − 3)).",
    "srcQ": 46
   },
   {
@@ -1576,7 +1576,7 @@
     "1 − e^(−1)"
    ],
    "answer": "B",
-   "explanation": "Memorylessness: P(T > 2) = e^(−2·2). (Q51 of your paper.)",
+   "explanation": "Interarrival times are exponential with rate 2. By the memoryless property, P(T > 6 | T > 4) = P(T > 2) = e^(−2·2) = e^(−4). Trap: e^(−6) is not conditioned on T > 4.",
    "srcQ": 25,
    "moduleId": "probability"
   },
@@ -1592,7 +1592,7 @@
     "1 − 1/2ⁿ"
    ],
    "answer": "A",
-   "explanation": "Careful — here the probabilities themselves are 1/2ⁱ, so the complements are 1 − 1/2ⁱ. Read which is which. 5 66.42 1 65.68 5 −4 16 6 80.10 6 69.55 8 −2 4 7 69.78 2 67.81 7 −5 25 8 72.09 3 67.39 6 −3 9 9 92.14 9 82.06 9 0 0 10 96.31 10 84.40 10 0 0",
+   "explanation": "Independence carries over to complements, so P(no Aᵢ occurs) = ∏P(Aᵢᶜ) = ∏(1 − 1/2ⁱ). B multiplies the P(Aᵢ) themselves, which is P(all occur).",
    "srcQ": 34,
    "moduleId": "probability"
   },
@@ -1608,7 +1608,7 @@
     "always"
    ],
    "answer": "B",
-   "explanation": "Check before proceeding: Σd must equal",
+   "explanation": "Counterexample: toss two fair coins, with A = first is H, B = second is H, C = the two match. Each pair is independent, but P(A ∩ B ∩ C) = 1/4 ≠ 1/8. So pairwise independence does not imply mutual independence.",
    "srcQ": 34,
    "moduleId": "probability"
   },
@@ -1624,7 +1624,7 @@
     "exhaustive"
    ],
    "answer": "B",
-   "explanation": "7. P(A ∪ B ∪ C) by inclusion–exclusion equals: Step 2 — sum the squared differences. Σd² = 4 + 25 + 16 + 9 + 16 + 4 + 25 + 9 + 0 + 0 = 108 Step 3 — apply the formula. ρ = 1 − 6Σd²/[n(n² − 1)] = 1 − 6(108)/ [10(100 − 1)] = 1 − 648/990 648/990 = 0.6545, so ρ = 1 − 0.6545 = 0.345 → option",
+   "explanation": "Mutually exclusive means P(A ∩ B) = 0. With positive probabilities P(A)P(B) > 0, so they cannot be independent: knowing A happened rules out B.",
    "srcQ": 34,
    "moduleId": "probability"
   }

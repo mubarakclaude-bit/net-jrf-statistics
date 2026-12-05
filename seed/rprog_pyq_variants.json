@@ -16,7 +16,7 @@
     "3 2 1"
    ],
    "answer": "A",
-   "explanation": "2. order(c(3, 1, 2)) returns:",
+   "explanation": "sort() returns the values in increasing order: 1 2 3. Add decreasing = TRUE for 3 2 1.",
    "srcQ": 16
   },
   {
@@ -31,7 +31,7 @@
     "3 1 2"
    ],
    "answer": "B",
-   "explanation": "Smallest (1) is at position 2, then 2 at position 3, then 3 at position",
+   "explanation": "order() returns the positions of the elements in sorted order. The smallest, 1, is at position 2, then 2 at position 3, then 3 at position 1, so 2 3 1. Then x[order(x)] equals sort(x).",
    "srcQ": 16
   },
   {
@@ -46,7 +46,7 @@
     "1 2 3"
    ],
    "answer": "C",
-   "explanation": "3 is the largest (rank 3), 1 the smallest (rank 1), 2 the middle",
+   "explanation": "rank() gives each element's place in the sorted order: 3 is largest (rank 3), 1 is smallest (rank 1), and 2 is in the middle (rank 2), so 3 1 2. Trap: order() answers 'which element comes next?', and rank() answers 'where does this element go?'.",
    "srcQ": 16
   },
   {
@@ -61,7 +61,7 @@
     "-154 6"
    ],
    "answer": "D",
-   "explanation": "range returns both endpoints, not the difference. (This is Q48 of your paper.)",
+   "explanation": "range() returns c(min, max) = -154 6, two numbers. The statistical range, 160, is diff(range(x)).",
    "srcQ": 16
   },
   {
@@ -76,7 +76,7 @@
     "2"
    ],
    "answer": "A",
-   "explanation": "which returns positions, not values",
+   "explanation": "x < 0 gives FALSE FALSE TRUE TRUE FALSE, and which() returns the positions of the TRUEs: 3 4. B is x[x < 0], the values rather than the positions.",
    "srcQ": 16
   },
   {
@@ -91,7 +91,7 @@
     "5"
    ],
    "answer": "B",
-   "explanation": "It computes 5! (Q22 of your paper.)",
+   "explanation": "The loop multiplies x by 1, 2, 3, 4, 5 in turn: 1·2·3·4·5 = 120 = 5!. The function returns its last expression, x.",
    "srcQ": 16
   },
   {
@@ -106,7 +106,7 @@
     "randomly"
    ],
    "answer": "C",
-   "explanation": "Use byrow = TRUE to change it",
+   "explanation": "R fills matrices column by column by default, so the columns are (1, 2), (3, 4), (5, 6). byrow = TRUE fills by rows.",
    "srcQ": 16
   },
   {
@@ -121,7 +121,7 @@
     "element-wise multiplication"
    ],
    "answer": "D",
-   "explanation": "Matrix multiplication is %*%",
+   "explanation": "* multiplies matching entries of equal-sized matrices, element by element (the Hadamard product). Matrix multiplication is %*%, and crossprod(A, B) is A′B.",
    "srcQ": 16
   },
   {
@@ -136,7 +136,7 @@
     "7"
    ],
    "answer": "A",
-   "explanation": "The local x <- 5 applies inside the function. (Q82 of your paper.)",
+   "explanation": "Inside f, x <- 5 creates a local x that hides the global x = 3. So f(4) = 5 + 4 = 9. This is R's lexical scoping: the local value wins inside the function.",
    "srcQ": 16
   },
   {
@@ -151,7 +151,7 @@
     "2 4 9"
    ],
    "answer": "B",
-   "explanation": "rev reverses the order as given; it does not sort",
+   "explanation": "rev() reverses the order of the elements: c(4, 2, 9) becomes 9 2 4. It does not sort; sort would give 2 4 9.",
    "srcQ": 16
   },
   {
@@ -166,7 +166,7 @@
     "2"
    ],
    "answer": "C",
-   "explanation": "Every column is a multiple of u. Check the idempotency, which explains the whole structure: P² = I − 2uv′/(u′v) + u(v′u)v′/(u′v)² = I − 2uv′/(u′v) + uv′/(u′v) = I − uv′/(u′v) = P ✓ So P is idempotent, and Q = uv′ has all its columns proportional to u — the very direction P kills. Hence PQ =",
+   "explanation": "Every column of uv′ is a multiple of u (column j is vⱼu), so the column space is spanned by u alone and the rank is 1.",
    "srcQ": 21
   },
   {
@@ -181,7 +181,7 @@
     "u′v"
    ],
    "answer": "D",
-   "explanation": "3. The non-zero eigenvalue of uv′ is:",
+   "explanation": "tr(uv′) = Σuᵢvᵢ = u′v, by tr(AB) = tr(BA). The trace of an outer product is the inner product.",
    "srcQ": 21
   },
   {
@@ -196,7 +196,7 @@
     "1"
    ],
    "answer": "A",
-   "explanation": "with the remaining n − 1 eigenvalues zero",
+   "explanation": "(uv′)u = u(v′u) = (u′v)u, so u is an eigenvector with eigenvalue u′v. All other eigenvalues are 0 because the rank is 1. Check: the trace is u′v too.",
    "srcQ": 21
   },
   {
@@ -211,7 +211,7 @@
     "(uv′)′"
    ],
    "answer": "B",
-   "explanation": "5. The centring matrix C = I − (1/n)11′ is:",
+   "explanation": "(uv′)(uv′) = u(v′u)v′ = (u′v)uv′, since v′u is a scalar that can be moved to the front.",
    "srcQ": 21
   },
   {
@@ -226,7 +226,7 @@
     "idempotent of rank n"
    ],
    "answer": "C",
-   "explanation": "6. C1 where C is the centring matrix equals:",
+   "explanation": "C² = I − 2J/n + J²/n² with J = 11′ and J² = nJ, so C² = I − J/n = C, which is idempotent. Its trace is n − 1, so its rank is n − 1.",
    "srcQ": 21
   },
   {
@@ -241,7 +241,7 @@
     "0"
    ],
    "answer": "D",
-   "explanation": "Deviations of a constant vector from its own mean are zero",
+   "explanation": "C1 = 1 − (1/n)1(1′1) = 1 − (1/n)·n·1 = 0. Centring a constant vector leaves nothing.",
    "srcQ": 21
   },
   {
@@ -256,7 +256,7 @@
     "all 1"
    ],
    "answer": "A",
-   "explanation": "8. In the expression a′Ab, where a and b are n × 1 and A is n × n, the result is:",
+   "explanation": "J = 11′ has rank 1. J1 = n1, so 1 has eigenvalue n, and every vector orthogonal to 1 has eigenvalue 0, repeated n − 1 times. Check: the trace is n.",
    "srcQ": 21
   },
   {
@@ -271,7 +271,7 @@
     "n × n"
    ],
    "answer": "B",
-   "explanation": "and being a scalar it equals its own transpose b′A′a",
+   "explanation": "The dimensions are (1 × n)(n × n)(n × 1) = 1 × 1, so a′Ab is a scalar. A quadratic form a′Aa is the special case b = a.",
    "srcQ": 21
   },
   {
@@ -286,7 +286,7 @@
     "P² = I"
    ],
    "answer": "C",
-   "explanation": "Idempotent",
+   "explanation": "With c = v′u, P² = I − 2uv′/c + u(v′u)v′/c² = I − 2uv′/c + uv′/c = P. So P is idempotent: an oblique projection.",
    "srcQ": 21
   },
   {
@@ -301,7 +301,7 @@
     "A + uv′"
    ],
    "answer": "D",
-   "explanation": "Q22. R: a factorial written as a for-loop trapolating, f(5) = 5! = 120. Testing a loop with n = 1 or 2 takes five seconds and settles almost every R loop question",
+   "explanation": "Sherman–Morrison gives (A + uv′)⁻¹ = A⁻¹ − A⁻¹uv′A⁻¹/(1 + v′A⁻¹u). It updates an inverse after a rank-one change without inverting again.",
    "srcQ": 21
   },
   {
@@ -316,7 +316,7 @@
     "6"
    ],
    "answer": "A",
-   "explanation": "6! = 720",
+   "explanation": "prod(1:6) = 1·2·3·4·5·6 = 720 = 6!. B is 5! and C is sum(1:6).",
    "srcQ": 21
   },
   {
@@ -331,7 +331,7 @@
     "100"
    ],
    "answer": "B",
-   "explanation": "10 × 11/2 =",
+   "explanation": "The loop adds 1 to 10: s = n(n + 1)/2 = 10·11/2 = 55. A is 10!, which a product loop would give.",
    "srcQ": 21
   },
   {
@@ -346,7 +346,7 @@
     "always a list"
    ],
    "answer": "C",
-   "explanation": "and in general",
+   "explanation": "An R function returns the value of its last evaluated expression; return() is only needed to leave early. So function(n) { …; x } returns x.",
    "srcQ": 21
   },
   {
@@ -361,7 +361,7 @@
     "1 3 6 10"
    ],
    "answer": "D",
-   "explanation": "Step 3 — variance. The εᵢ are uncorrelated, so variances add:",
+   "explanation": "cumsum() gives running totals: 1, 1 + 2, 1 + 2 + 3, 1 + 2 + 3 + 4 = 1 3 6 10. C is sum(1:4).",
    "srcQ": 21
   },
   {
@@ -376,7 +376,7 @@
     "2"
    ],
    "answer": "B",
-   "explanation": "2⁴. Both grow without bound as t increases → option (D)",
+   "explanation": "The loop doubles x four times: 1 → 2 → 4 → 8 → 16 = 2⁴.",
    "srcQ": 21
   },
   {
@@ -391,14 +391,14 @@
     "4"
    ],
    "answer": "B",
-   "explanation": "The local x is 5, so 5 +",
+   "explanation": "The local assignment x <- 5 inside f hides the global x = 3, so f(4) = 5 + 4 = 9. Trap: 7 uses the global x.",
    "srcQ": 21
   },
   {
    "id": "j26v-q21-17",
    "format": "single",
    "topic": "June 2026 paper · Q21",
-   "stem": "After running the function in question 6, the global value of x is:",
+   "stem": "After running x <- 3; f = function(y) { x <- 5; x + y }; f(4), the global value of x is:",
    "options": [
     "5",
     "undefined",
@@ -406,7 +406,7 @@
     "9"
    ],
    "answer": "C",
-   "explanation": "Local assignment does not leak out",
+   "explanation": "x <- 5 inside a function creates a local variable, and the global x is untouched, so it is still 3. Only <<- would change the global value.",
    "srcQ": 21
   },
   {
@@ -421,7 +421,7 @@
     "2 4 6 8 10"
    ],
    "answer": "D",
-   "explanation": "9. rep(c(1, 2), times = 3) returns:",
+   "explanation": "seq(from, to, by) includes the end point when it is reached: 2 4 6 8 10.",
    "srcQ": 21
   },
   {
@@ -436,7 +436,7 @@
     "1 2 3"
    ],
    "answer": "A",
-   "explanation": "Use each = 3 for the first pattern",
+   "explanation": "times = 3 repeats the whole vector: 1 2 1 2 1 2. each = 3 would give 1 1 1 2 2 2.",
    "srcQ": 21
   },
   {
@@ -451,7 +451,7 @@
     "an error"
    ],
    "answer": "B",
-   "explanation": "By convention 0! =",
+   "explanation": "0! = 1 by definition: the empty product, consistent with n! = n·(n − 1)!. R's factorial(0) returns 1.",
    "srcQ": 21
   },
   {
@@ -466,7 +466,7 @@
     "8"
    ],
    "answer": "C",
-   "explanation": "Two values, min first",
+   "explanation": "range() returns c(min, max) = 1 9, sorted, not in the input order. diff() of that, 8, is the statistical range.",
    "srcQ": 48
   },
   {
@@ -481,7 +481,7 @@
     "diff(range(x))"
    ],
    "answer": "D",
-   "explanation": "3. which.max(c(3, 8, 5)) returns:",
+   "explanation": "range(x) gives both ends, so take their difference: diff(range(x)) = max − min. There is no span() in base R.",
    "srcQ": 48
   },
   {
@@ -496,7 +496,7 @@
     "8"
    ],
    "answer": "A",
-   "explanation": "The position, not the value",
+   "explanation": "which.max() returns the position of the largest element. 8 is at position 2. max() would return 8 itself.",
    "srcQ": 48
   },
   {
@@ -511,7 +511,7 @@
     "TRUE FALSE TRUE FALSE"
    ],
    "answer": "B",
-   "explanation": "Positions 1 and",
+   "explanation": "x > 0 gives TRUE FALSE TRUE FALSE, and which() gives the TRUE positions: 1 3. D is the logical vector before which().",
    "srcQ": 48
   },
   {
@@ -526,7 +526,7 @@
     "TRUE FALSE"
    ],
    "answer": "C",
-   "explanation": "The values",
+   "explanation": "Logical indexing keeps the elements where the condition is TRUE: x[x > 0] = 2 4, the values. which(x > 0) = 1 3 gives the positions.",
    "srcQ": 48
   },
   {
@@ -541,7 +541,7 @@
     "n − 1"
    ],
    "answer": "D",
-   "explanation": "7. summary(x) returns:",
+   "explanation": "var() and sd() use the unbiased divisor n − 1. For the n-divisor (MLE) version, multiply by (n − 1)/n.",
    "srcQ": 48
   },
   {
@@ -556,14 +556,14 @@
     "the variance"
    ],
    "answer": "A",
-   "explanation": "Q49. Size and power of a binomial test H₀: p = 1/2 against H₁: p = 3/4. A coin is tossed 5 times and H₀ is rejected if more than 3 heads are obtained. The size and power are respectively:",
+   "explanation": "For a numeric vector, summary() gives six numbers: Min, 1st Qu., Median, Mean, 3rd Qu., Max.",
    "srcQ": 48
   },
   {
    "id": "j26v-q50-01",
    "format": "single",
    "topic": "June 2026 paper · Q50",
-   "stem": "For the same x, sum(x^2) returns:",
+   "stem": "For x <- c(2, -3, 4), sum(x^2) returns:",
    "options": [
     "9",
     "29",
@@ -571,7 +571,7 @@
     "4 9 16"
    ],
    "answer": "B",
-   "explanation": "Mann– Whitney U U = R₁ − n₁(n₁+1)/2; check U₁ + U₂ = n₁n₂ 43 Testing steps A D",
+   "explanation": "x^2 squares each element: 4 9 16. sum() adds them: 29. D is x^2 before summing.",
    "srcQ": 50
   },
   {
@@ -586,7 +586,7 @@
     "an error"
    ],
    "answer": "C",
-   "explanation": "Hypothesis first — assumptions depend on which test 44 MVN conditional B B✓ μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁); variance shrinks 45 Compound distribution A D Var = E[X] + Var[X] = 1/λ + 1/λ² = (λ+1)/λ² 46 Distribution of r B C Density ∝ (1 − r²)^((n−4)/ 2): n=3 arcsine, n=4 uniform 47 NSC origin B C Rangarajan",
+   "explanation": "Two plain vectors in %*% are treated as a row times a column, giving a 1 × 1 matrix that holds Σxᵢ². Element-wise squares come from x^2.",
    "srcQ": 50
   },
   {
@@ -601,7 +601,7 @@
     "4 9 16"
    ],
    "answer": "D",
-   "explanation": "Element-wise, and the negative squares to positive",
+   "explanation": "^ works element by element: 2² = 4, (−3)² = 9, 4² = 16. Squaring removes the sign.",
    "srcQ": 50
   },
   {
@@ -616,7 +616,7 @@
     "first"
    ],
    "answer": "A",
-   "explanation": "5. y <- x followed by modifying x will:",
+   "explanation": "A program's output can only appear after the statements that create and print it. So in an ordering question the printed [1] … line goes last.",
    "srcQ": 50
   },
   {
@@ -631,7 +631,7 @@
     "also change y"
    ],
    "answer": "B",
-   "explanation": "R copies on assignment",
+   "explanation": "R copies on modify: y <- x gives y the current values. Later changing x makes a new copy for x, and y keeps the old values.",
    "srcQ": 50
   },
   {
@@ -646,7 +646,7 @@
     "1"
    ],
    "answer": "C",
-   "explanation": "7. For z <- c(1, 4, 9) , sqrt(z) returns:",
+   "explanation": "^ is element-wise and keeps the length: four inputs give four outputs, 1 1 12.25 4.",
    "srcQ": 50
   },
   {
@@ -661,7 +661,7 @@
     "1 2 3"
    ],
    "answer": "D",
-   "explanation": "8. x %o% x for a length-3 vector returns:",
+   "explanation": "sqrt() works element-wise: √1, √4, √9 = 1 2 3.",
    "srcQ": 50
   },
   {
@@ -676,7 +676,7 @@
     "a scalar"
    ],
    "answer": "A",
-   "explanation": "9. In R, <- and = for assignment are:",
+   "explanation": "%o% is the outer product: entry (i, j) is xᵢxⱼ, so a length-3 vector gives a 3 × 3 matrix. Compare x %*% x, the 1 × 1 inner product.",
    "srcQ": 50
   },
   {
@@ -691,7 +691,7 @@
     "completely different"
    ],
    "answer": "B",
-   "explanation": "10. For x <- 1:4 , x^2 returns:",
+   "explanation": "At the top level, x <- 5 and x = 5 both assign. Inside a function call, = names an argument instead, which is why <- is the usual style.",
    "srcQ": 50
   },
   {
@@ -706,7 +706,7 @@
     "2 4 6 8"
    ],
    "answer": "C",
-   "explanation": "range gives two numbers; which gives positions 49 Size and power A B You reported β = 47/128 instead of power = 81/128 50 R ordering D D✓ Define, use, output Halfway assessment — Paper 2, questions 1 to 50 Running score: 16 / 50 (32%). Block by block: 2, 4, 4, 3",
+   "explanation": "1:4 is 1 2 3 4, and ^2 squares each: 1 4 9 16. A, 30, would be sum(x^2).",
    "srcQ": 50
   }
  ]

@@ -16,7 +16,7 @@
     "0.49"
    ],
    "answer": "A",
-   "explanation": "Adjusted R² = 1 − (1−0.55)(50−1)/(50−5) = 1 − 0.45×49/45 = 0.51.",
+   "explanation": "Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k) = 1 − 0.45 × 49/45 = 1 − 0.49 = 0.51, where k = 5 counts the intercept. Trap: 0.53 uses n − k − 1 = 44 as if k excluded the intercept, giving the wrong denominator.",
    "srcQ": 9
   },
   {
@@ -31,7 +31,7 @@
     "(k − 1, n − 1)"
    ],
    "answer": "B",
-   "explanation": "The regression mean square has k−1 degrees of freedom and the residual mean square has n−k degrees of freedom. Under the null and the classical normal-error assumptions, the overall statistic has an F(k−1,n−k) distribution.",
+   "explanation": "The numerator is the regression mean square, with k − 1 degrees of freedom (slopes only), and the denominator is the residual mean square, with n − k. So F has (k − 1, n − k) degrees of freedom. A reverses them.",
    "srcQ": 9
   },
   {
@@ -46,7 +46,7 @@
     "unrelated"
    ],
    "answer": "C",
-   "explanation": "In simple linear regression there is one slope restriction, so the overall F test is equivalent to the two-sided t test for the slope: F=t².",
+   "explanation": "With one slope, the overall F tests the same hypothesis as the slope's t test, and F(1, n − 2) = t²ₙ₋₂. So F = t².",
    "srcQ": 9
   },
   {
@@ -61,7 +61,7 @@
     "tends to infinity"
    ],
    "answer": "D",
-   "explanation": "For fixed n and k, F=[R²/(k−1)]/[(1−R²)/(n−k)]. As R² approaches 1 from below, the denominator approaches zero while the numerator stays positive, so F tends to infinity.",
+   "explanation": "F = [R²/(k − 1)] / [(1 − R²)/(n − k)]. As R² → 1 the denominator tends to 0, so F → ∞.",
    "srcQ": 9
   },
   {
@@ -76,7 +76,7 @@
     "always increase adjusted R²"
    ],
    "answer": "A",
-   "explanation": "Adding a regressor cannot increase RSS because the larger model can reproduce the smaller fit by setting its new coefficient to zero. With TSS fixed, R² therefore cannot fall.",
+   "explanation": "Least squares can always set the new coefficient to 0, so RSS cannot rise and R² cannot fall. Adjusted R², by contrast, can fall. RSS reaches 0 only with n parameters.",
    "srcQ": 9
   },
   {
@@ -91,7 +91,7 @@
     "greater than 1"
    ],
    "answer": "B",
-   "explanation": "Adjusted R² = 1 − (1−R²)(n−1)/(n−k). It becomes negative when the fit is weak relative to the number of estimated parameters.",
+   "explanation": "Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k). With a small R² and many parameters it goes below 0. Example: R² = 0.05, n = 20, k = 5 gives 1 − 0.95 × 19/15 = −0.20. It can never exceed 1.",
    "srcQ": 9
   },
   {
@@ -106,7 +106,7 @@
     "0.015"
    ],
    "answer": "C",
-   "explanation": "MSR=66870/3=22290 and MSE=5344/16=334. Hence F=22290/334≈66.74.",
+   "explanation": "F = (RegSS/df)/(RSS/df) = (66870/3)/(5344/16) = 22290/334 = 66.74. Trap: 12.52 is the ratio of the sums of squares before dividing by their degrees of freedom.",
    "srcQ": 9
   },
   {
@@ -121,7 +121,7 @@
     "RegSS/TSS"
    ],
    "answer": "D",
-   "explanation": "With an intercept, R²=1−RSS/TSS=RegSS/TSS. It is the proportion of total variation explained by the fitted regression.",
+   "explanation": "R² is the share of total variation explained: RegSS/TSS = 1 − RSS/TSS. A compares two pieces with each other instead of with the total.",
    "srcQ": 9
   },
   {
@@ -136,7 +136,7 @@
     "heteroscedasticity"
    ],
    "answer": "A",
-   "explanation": "This is a classic multicollinearity pattern: correlated regressors can inflate individual coefficient standard errors even when the model has a high R² and a significant joint F test.",
+   "explanation": "Together the regressors explain y well (high R²), but they overlap so much that no single coefficient can be pinned down. That is the classic symptom of multicollinearity.",
    "srcQ": 9
   },
   {
@@ -151,7 +151,7 @@
     "RSS/(n − 1)"
    ],
    "answer": "B",
-   "explanation": "With k fitted parameters, E(RSS)=σ²(n−k). Dividing RSS by its residual degrees of freedom gives the unbiased estimator RSS/(n−k).",
+   "explanation": "E(RSS) = σ²(n − k), so RSS/(n − k) is unbiased. RSS/n is the MLE, which is biased downward.",
    "srcQ": 9
   },
   {
@@ -166,7 +166,7 @@
     "large n"
    ],
    "answer": "C",
-   "explanation": "The Gauss–Markov result uses the zero conditional mean and spherical error covariance assumptions (plus full column rank). Normality and large-sample assumptions are not required for BLUE.",
+   "explanation": "Gauss–Markov needs only E(u) = 0, V(u) = σ²I and a fixed X of full rank. It concerns the first two moments, with no normality. Normality is needed only for exact t and F tests.",
    "srcQ": 11
   },
   {
@@ -181,7 +181,7 @@
     "σ²(X′X)⁻¹"
    ],
    "answer": "D",
-   "explanation": "Conditional on X, Var(β̂_OLS)=Var((X′X)⁻¹X′u)=σ²(X′X)⁻¹ when Var(u|X)=σ²I.",
+   "explanation": "β̂ − β = (X′X)⁻¹X′u, so V(β̂) = (X′X)⁻¹X′(σ²I)X(X′X)⁻¹ = σ²(X′X)⁻¹. B forgets σ².",
    "srcQ": 11
   },
   {
@@ -196,14 +196,14 @@
     "(y₁ + y₂)/ 3"
    ],
    "answer": "A",
-   "explanation": "For X=(1,2)′, β̂=(X′X)⁻¹X′y=(1/5)(y₁+2y₂), which is the minimum-variance linear unbiased estimator under equal error variances.",
+   "explanation": "X = (1, 2)′, so β̂ = X′y/X′X = (y₁ + 2y₂)/(1 + 4) = (y₁ + 2y₂)/5. The more informative observation, y₂ = 2β + u₂, gets the larger weight. y₂/2 is unbiased but wastes y₁.",
    "srcQ": 11
   },
   {
    "id": "j26v-q11-04",
    "format": "single",
    "topic": "June 2026 paper · Q11",
-   "stem": "In question 3, the variance of the BLUE is:",
+   "stem": "If y₁ = β + u₁, y₂ = 2β + u₂ with equal variances σ², the variance of the BLUE of β is:",
    "options": [
     "σ²/2",
     "σ²/5",
@@ -211,7 +211,7 @@
     "2σ²"
    ],
    "answer": "B",
-   "explanation": "Var(β̂)=σ²(X′X)⁻¹ and X′X=1²+2²=5, so the variance is σ²/5.",
+   "explanation": "Var(β̂) = σ²/X′X = σ²/(1² + 2²) = σ²/5. Compare y₂/2, whose variance is σ²/4, which is larger, as Gauss–Markov predicts.",
    "srcQ": 11
   },
   {
@@ -226,7 +226,7 @@
     "identical"
    ],
    "answer": "C",
-   "explanation": "If X′X is diagonal, σ²(X′X)⁻¹ is also diagonal. The OLS coefficient estimators therefore have zero pairwise covariances (and are uncorrelated).",
+   "explanation": "V(β̂) = σ²(X′X)⁻¹. If X′X is diagonal, so is its inverse, and every covariance between the estimators is 0. Orthogonal regressors give uncorrelated estimates.",
    "srcQ": 11
   },
   {
@@ -241,7 +241,7 @@
     "ℓ′ lies in the row space of X"
    ],
    "answer": "D",
-   "explanation": "A linear function ℓ′β is estimable exactly when ℓ belongs to the row space of X; equivalently, ℓ′=a′X for some vector a.",
+   "explanation": "ℓ′β is estimable if some linear unbiased estimator a′y exists: E(a′y) = a′Xβ = ℓ′β for all β, so ℓ′ = a′X. That means ℓ′ lies in the row space of X. This matters when X is not of full rank.",
    "srcQ": 11
   },
   {
@@ -256,7 +256,7 @@
     "heteroscedasticity"
    ],
    "answer": "A",
-   "explanation": "Omitting a relevant variable that is correlated with an included regressor creates omitted-variable bias. Large samples, multicollinearity and heteroscedasticity do not by themselves imply coefficient bias under exogeneity.",
+   "explanation": "If a relevant x₂ is left out and is correlated with an included x₁, then E(b₁) = β₁ + β₂δ, where δ is the slope of x₂ on x₁. That is omitted-variable bias. Multicollinearity and heteroscedasticity leave OLS unbiased.",
    "srcQ": 38
   },
   {
@@ -271,7 +271,7 @@
     "inconsistent"
    ],
    "answer": "B",
-   "explanation": "With E(u|X)=0, heteroscedasticity alone does not bias OLS. It does violate the spherical covariance condition, so OLS is generally not BLUE and conventional homoscedastic standard errors are invalid.",
+   "explanation": "Unbiasedness needs only E(u | X) = 0, so it survives heteroscedasticity. But V(u) ≠ σ²I breaks Gauss–Markov, so weighted or generalised least squares is more efficient, and the usual standard errors are wrong.",
    "srcQ": 38
   },
   {
@@ -286,7 +286,7 @@
     "dropping observations"
    ],
    "answer": "C",
-   "explanation": "Principal component regression replaces correlated regressors with orthogonal principal-component directions, often retaining a subset to reduce multicollinearity.",
+   "explanation": "Principal component regression regresses y on a few principal components of X. These are orthogonal, so they are not collinear. The components with small eigenvalues, the source of the instability, are dropped.",
    "srcQ": 38
   },
   {
@@ -301,7 +301,7 @@
     "interpretation of individual coefficients"
    ],
    "answer": "D",
-   "explanation": "Multicollinearity inflates coefficient variances and makes individual effects difficult to distinguish. Overall fit and in-range prediction can remain strong.",
+   "explanation": "Collinearity inflates the variances of the individual coefficients, so their signs and sizes become unreliable. Fitted values, R², the overall F and predictions within the data range are largely unaffected.",
    "srcQ": 38
   }
  ]
