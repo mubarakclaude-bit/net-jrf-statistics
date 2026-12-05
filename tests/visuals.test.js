@@ -116,6 +116,16 @@ anim.frames[0].series = CURVE.series.map(s => ({ y: s.y })); anim.frames[1].seri
 ok(!errs([anim]).length, "frames may move a curve's x as well as its y: " + errs([anim]).join("; "));
 ok(R.visChartSVG(anim, 0).svg !== R.visChartSVG(anim, 1).svg && !BADOUT.test(R.visChartSVG(anim, 1).svg), "a frame that moves x redraws the curve");
 
+// points and a line in one chart: a line series drawn as dots
+const DOTS = { id: "dt", kind: "chart", type: "line", title: "Points and fit", alt: ALT, x: [0, 1, 2, 3],
+  series: [{ label: "data", y: [0.1, 1.2, 1.9, 3.1], dots: true }, { label: "fit", y: [0.1, 1.1, 2.1, 3.1], style: "alt" }] };
+ok(!errs([DOTS]).length, "a line chart may draw one series as dots: " + errs([DOTS]).join("; "));
+const dsvg = R.visChartSVG(DOTS, -1);
+ok((dsvg.svg.match(/<circle class="visdot"/g) || []).length === 4 && /viscurve alt/.test(dsvg.svg), "dots series draws 4 points, the other a curve");
+ok(/vislg dots/.test(dsvg.legend) && !/vislg alt dots/.test(dsvg.legend), "the legend shows a dot for the dots series only");
+ok(errs([Object.assign({}, DOTS, { type: "scatter" })]).some(m => /dots must be true, on a line chart/.test(m)), "dots on a scatter rejected (it is already dots)");
+ok(errs([Object.assign({}, DOTS, { series: [{ label: "a", y: [0, 1, 2, 3], dots: true, fill: true }] })]).some(m => /without fill/.test(m)), "dots with fill rejected");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {
