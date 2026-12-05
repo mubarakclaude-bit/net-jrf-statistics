@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — matching what you observe to what the model predicts",
  "estMin": 51,
- "version": "1.6",
+ "version": "1.7",
  "status": "approved",
- "provenance": "Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Content enhancement, November 2026: expanded minimum chi-square for grouped counts; clarified the exact normal-error condition under which OLS and MLE coefficient estimates coincide, distinguished BLUE from MLE, and added the residual orthogonality check with the intercept condition. Reference: uploaded CSIR NET Methods of Estimation collection, Sept 2022 Question 9 (page 4) and related regression-estimation items.",
+ "provenance": "v1.7, November 2026: visuals added (visuals_t5.py) — what the method of moments does and does not guarantee, the chi-square criterion anatomy and the modified version, a least-squares fit, an estimability comparison and the mean-versus-quantile variance chart. Asserts S_xx = 10, S_xy = 6, the fit 2.2 + 0.6x, residuals orthogonal to 1 and x, c′v = 0 for (1,1) and not for (1,0), and the 9/4 variance ratio. Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Content enhancement, November 2026: expanded minimum chi-square for grouped counts; clarified the exact normal-error condition under which OLS and MLE coefficient estimates coincide, distinguished BLUE from MLE, and added the residual orthogonality check with the intercept condition. Reference: uploaded CSIR NET Methods of Estimation collection, Sept 2022 Question 9 (page 4) and related regression-estimation items.",
  "objectives": [
   "Set up and solve the moment equations for a one- or two-parameter family, choosing raw or central moments to keep the algebra short.",
   "State what the method of moments guarantees (consistency, asymptotic normality) and what it does not (unbiasedness, efficiency, a legal estimate).",
@@ -456,7 +456,37 @@
    "ask": {
     "q": "When the number of unknown parameters exceeds the number of moment equations, what must you do before claiming a unique method-of-moments estimate?",
     "nudge": "Choose additional moments or another identification strategy; the original equations may not determine a unique solution."
-   }
+   },
+   "visuals": [
+    {
+     "id": "mme-promises",
+     "kind": "compare",
+     "title": "What the method of moments guarantees, and what it does not",
+     "alt": "Two columns: the method of moments guarantees consistency and asymptotic normality, but not unbiasedness, efficiency, uniqueness or an answer inside the parameter space.",
+     "at": 6,
+     "cols": [
+      {
+       "h": "Guaranteed",
+       "tone": "ok",
+       "items": [
+        "Consistent: sample moments converge, and θ̃ is a continuous function of them",
+        "Asymptotically normal: large-sample intervals exist"
+       ]
+      },
+      {
+       "h": "Not guaranteed",
+       "tone": "bad",
+       "items": [
+        "Unbiased (σ̃² and the exponential rate are both biased)",
+        "Efficient: only k moments are used",
+        "Unique: other moments give other estimators",
+        "Inside the parameter space (scene 8)"
+       ]
+      }
+     ],
+     "caption": "Use the method to get an estimator. Then ask the four questions in the right column before calling it good."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -671,7 +701,116 @@
    "ask": {
     "q": "What is being minimised in minimum chi-square and least squares, and how does that differ from matching moments directly?",
     "nudge": "Minimum chi-square weights discrepancies between observed and expected cell proportions; least squares minimises a sum of squared residuals."
-   }
+   },
+   "visuals": [
+    {
+     "id": "chisq-anatomy",
+     "kind": "anatomy",
+     "title": "The minimum chi-square criterion, piece by piece",
+     "alt": "The formula chi-square of theta equals the sum over cells of observed minus n times p of theta, squared, divided by n times p of theta, with each piece labelled.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "χ²(θ)",
+       "label": "the distance to minimise over θ",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "Σᵢ",
+       "label": "over the k cells",
+       "tone": "dim"
+      },
+      {
+       "text": "(Oᵢ − n pᵢ(θ))²",
+       "label": "gap between observed and fitted count",
+       "tone": "ac"
+      },
+      {
+       "text": "/"
+      },
+      {
+       "text": "n pᵢ(θ)",
+       "label": "fitted count; θ sits here too",
+       "tone": "och"
+      }
+     ],
+     "caption": "θ sits in both the numerator and the denominator. The modified criterion puts Oᵢ in the denominator, so θ stays only in the numerator."
+    },
+    {
+     "id": "ls-line",
+     "kind": "chart",
+     "title": "Least squares on five points: the line that makes the squared gaps smallest",
+     "alt": "Scatter of five points (1,2), (2,4), (3,5), (4,4), (5,5) with the fitted line y equals 2.2 plus 0.6 x. The residuals sum to zero.",
+     "at": 5,
+     "type": "scatter",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "series": [
+      {
+       "label": "data",
+       "y": [
+        2.0,
+        4.0,
+        5.0,
+        4.0,
+        5.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "fit: 2.2 + 0.6x",
+       "y": [
+        2.8,
+        3.4,
+        4.0,
+        4.6,
+        5.2
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "y",
+     "caption": "S_xy = 6 and S_xx = 10 give slope 0.6, and the line passes through (x̄, ȳ) = (3, 4). The five gaps from the line add to zero, as they must when there is an intercept."
+    },
+    {
+     "id": "pearson-vs-modified",
+     "kind": "compare",
+     "title": "Two chi-square criteria, one denominator apart",
+     "alt": "Two columns comparing the minimum chi-square, with the fitted count in the denominator, and the modified version, with the observed count in the denominator.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Minimum chi-square",
+       "tone": "ac",
+       "items": [
+        "Denominator n pᵢ(θ)",
+        "θ in numerator and denominator",
+        "Harder to minimise by hand"
+       ]
+      },
+      {
+       "h": "Modified",
+       "tone": "ok",
+       "items": [
+        "Denominator Oᵢ",
+        "θ only in the numerator",
+        "Solvable by hand",
+        "Same large-n behaviour: both BAN"
+       ]
+      }
+     ],
+     "caption": "Both are asymptotically equivalent to the MLE for multinomial data. They differ only at finite n."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -870,7 +1009,37 @@
    "ask": {
     "q": "If the model only identifies β₁+β₂, which of these can be estimated uniquely: β₁, β₂, or β₁+β₂?",
     "nudge": "Only the combination β₁+β₂ is estimable; the individual coefficients can trade off without changing the mean."
-   }
+   },
+   "visuals": [
+    {
+     "id": "estimable",
+     "kind": "compare",
+     "title": "Every row of X is (1, 1): what the data can and cannot pin down",
+     "alt": "Two columns. β₁ + β₂ is estimable, because (1,1) is orthogonal to the vector (1,−1) that X sends to zero. β₁ alone and β₂ alone are not, because their dot products with it are 1 and −1.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Estimable: β₁ + β₂",
+       "tone": "ok",
+       "items": [
+        "c′ = (1, 1) is a row of X",
+        "c′v = 1 − 1 = 0 for v = (1, −1), which X sends to zero",
+        "Every fitted mean equals this sum"
+       ]
+      },
+      {
+       "h": "Not estimable: β₁ or β₂ alone",
+       "tone": "bad",
+       "items": [
+        "c′ = (1, 0) gives c′v = 1, not 0",
+        "c′ = (0, 1) gives c′v = −1, not 0",
+        "Add 1 to β₁ and take 1 from β₂: same fit"
+       ]
+      }
+     ],
+     "caption": "Move along v = (1, −1) and no fitted mean changes. Only combinations that ignore that direction are identified."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -913,7 +1082,51 @@
    "ask": {
     "q": "For a sample 75th percentile, which value of p goes into the asymptotic variance formula?",
     "nudge": "Use p = 0.75, so p(1−p) = 0.75 × 0.25."
-   }
+   },
+   "visuals": [
+    {
+     "id": "mean-vs-quantile",
+     "kind": "chart",
+     "title": "Two consistent estimators of θ: asymptotic variance against n",
+     "alt": "Line chart of asymptotic variance against n. The sample 75th percentile, minus one half, sits above the sample mean at every n, by a constant factor of 9 over 4. Both fall as n grows.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      10.0,
+      20.0,
+      40.0,
+      80.0,
+      160.0
+     ],
+     "series": [
+      {
+       "label": "sample mean: 1/(3n)",
+       "y": [
+        0.033333,
+        0.016667,
+        0.008333,
+        0.004167,
+        0.002083
+       ],
+       "style": "main"
+      },
+      {
+       "label": "sample 75th percentile − ½: 3/(4n)",
+       "y": [
+        0.075,
+        0.0375,
+        0.01875,
+        0.009375,
+        0.004687
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "n",
+     "ylab": "asymptotic variance",
+     "caption": "Both curves go to zero, so both estimators are consistent. The quantile estimator's curve is 9/4 times higher everywhere, so it needs 2.25 times the data for the same precision."
+    }
+   ]
   },
   {
    "kind": "summary",
