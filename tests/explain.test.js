@@ -6,7 +6,8 @@
  *   2. every June 2026 question, and every variant built on one, resolves to at least one lesson
  *   3. explSplit never loses, adds or reorders text: body + tagged sentences rebuild the original
  *   4. explHTML keeps every visible character of every bank explanation (formula layout is display only)
- *   5. learnRow renders one button per lesson, at most two, each opening the lesson by topic id
+ *   5. every other bank question links through its topic (lesson ids) or, for a variant, its source question
+ *   6. learnRow renders one button per lesson, at most two, each opening the lesson by topic id
  * Run:  npm run build && node tests/explain.test.js   (exit 1 on any failure). No browser needed. */
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), SITE = path.join(ROOT, "site");
@@ -19,10 +20,13 @@ const docs = data.docs || data;
 const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
 // The helpers under test, with the real esc and the real formula renderer. topNo needs the catalog numbering, which is
 // not what is tested here, so it is stubbed.
-const S = { lessonIdx: docs["meta/lessons"] };
+const S = { lessonIdx: docs["meta/lessons"], bank: {} };
+// the bank as the app holds it once every module is loaded: S.bank[moduleId] = items, each carrying its set's source
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
+  (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
-  read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow};")(S, () => "");
+  read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
+  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, explainQ, VIZ};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -38,6 +42,19 @@ const variants = Object.keys(docs).filter(k => /^qsets\/[a-z]+_pyq_variants$/.te
 let vTotal = 0; const vMiss = [];
 for (const k of variants) for (const q of docs[k].items) { vTotal++; if (!api.lessonsFor(q).length) vMiss.push(q.id); }
 check("every June 2026 variant (" + vTotal + ") has a lesson", vTotal >= 500 && !vMiss.length, vMiss.slice(0, 5).join(" "));
+// Every bank question links to a lesson, except those on topics the syllabus has no lesson for.
+const NO_LESSON = /^(Descriptive statistics|Real analysis: countable)/;
+const bankMiss = [];
+let bankTotal = 0;
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/") && !k.endsWith("_mastery"))) for (const q of docs[k].items) {
+  bankTotal++;
+  if (!api.lessonsFor({ ...q, source: docs[k].source }).length && !NO_LESSON.test(q.topic || "")) bankMiss.push(q.id);
+}
+check("every Question bank question (" + bankTotal + ") links to a lesson, unless no lesson covers its topic", !bankMiss.length, bankMiss.slice(0, 8).join(" "));
+const viaSrc = docs["qsets/stochastic_j26rs_pyq_variants"].items[0];
+check("a variant known only by its source's official ID takes the source's lessons",
+  !viaSrc.topic.includes("-t") && api.lessonsFor(viaSrc).length > 0);
+check("a topic naming several lessons links to each", api.lessonsFor({ id: "x", topic: "inference-t2 · inference-t3 · UMVU" }).map(e => e[0]).join() === "inference-t2,inference-t3");
 check("a question with no source has no lesson link", api.lessonsFor({ id: "x1", source: "variant" }).length === 0 && api.learnRow({ id: "x1" }) === "");
 
 /* 3 and 4, over every explanation in every question set */
@@ -64,6 +81,32 @@ const sample = api.explSplit("ρ₂ = 0.25. Trap: the sign. Shortcut: factor (1 
 check("tags are lifted and the rest stays in order",
   sample.body === "ρ₂ = 0.25. Official answer C." && sample.tags.length === 2 && sample.tags[0][0] === "Trap" && sample.tags[1][0] === "Shortcut");
 check("a sentence that only mentions a trap is not a tag", api.explSplit("This is the usual trap: careful.").tags.length === 0);
+
+/* worked steps and charts (q.work, q.viz) */
+const worked = [];
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (const q of docs[k].items || []) if (q.work || q.viz) worked.push(q);
+const vizBad = [], showBad = [], workBad = [];
+for (const q of worked) {
+  if (q.viz) {
+    const C = api.VIZ[q.viz.type];
+    if (!C) { vizBad.push(q.id + " (no chart " + q.viz.type + ")"); continue; }
+    const o = C.draw(C.init(q.viz));
+    if (!o.svg || /NaN|undefined|Infinity/.test(o.svg)) vizBad.push(q.id);
+    const labels = (o.read || []).map(r => String(r[0]));
+    String(q.viz.show || "").split("|").filter(Boolean).forEach(l => { if (labels.indexOf(l) < 0) showBad.push(q.id + ": " + l); });
+    if (!api.vizHTML(q).includes("<svg")) vizBad.push(q.id + " (not rendered)");
+  }
+  if (q.work && (api.workHTML(q).match(/<li>/g) || []).length !== q.work.length) workBad.push(q.id);
+}
+check("every chart in the bank exists and draws without NaN (" + worked.filter(q => q.viz).length + " charts)", worked.length > 0 && !vizBad.length, vizBad.slice(0, 5).join(" "));
+check("every readout a chart asks to show exists", !showBad.length, showBad.slice(0, 5).join("; "));
+check("every worked solution renders one numbered step per entry (" + worked.filter(q => q.work).length + ")", !workBad.length, workBad.slice(0, 5).join(" "));
+const wq = worked.find(q => q.work && q.viz && /Trap:/.test(q.explanation));
+const wh = api.explainQ(wq), at = s => wh.indexOf(s);
+check("a worked explanation reads summary, steps, chart, then the notes",
+  at('<ol class="xwork">') > 0 && at('<ol class="xwork">') < at('class="vizbox xviz"') && at('class="vizbox xviz"') < at('class="xtag'));
+check("a step's label is shown in bold", /<li><b>Identify<\/b> /.test(api.workHTML(wq)));
+check("a question without work or viz renders exactly as before", api.explainQ({ explanation: "A. Trap: b." }) === api.explHTML("A. Trap: b."));
 
 /* 5 */
 const two = paper.items.find(q => api.lessonsFor({ ...q, source: "pyq" }).length >= 2);

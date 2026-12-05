@@ -71,7 +71,7 @@ function drillHTML(){
     (D.shown?
       (q.check?'<div class="expl och"><h4>Check your arithmetic</h4>'+richText(q.check)+'</div>':"")+
       '<div class="expl'+(ok?" ok":"")+'"><h4>'+(free?"Answer":"Why "+esc(q.answer))+'</h4>'+
-        (free?'<b>'+esc(q.answer)+'</b><br>':"")+(q.explanation?explHTML(q.explanation):"No explanation loaded for this question yet.")+'</div>'+verd+learnRow(q)+
+        (free?'<b>'+esc(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+verd+learnRow(q)+
       (wrong?'<div style="margin-top:10px"><div class="lbl" style="margin-bottom:5px">Log what went wrong — this builds your error profile</div><div class="row tight">'+
         ERRT.map(e=>'<button class="tog" data-err="'+e[0]+'" aria-pressed="'+(D.err===e[0])+'" title="'+esc(e[1])+'">'+esc(e[1])+'</button>').join("")+'</div></div>':"")+
       askBox("ask-q","Explain it another way",

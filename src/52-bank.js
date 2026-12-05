@@ -76,6 +76,30 @@ function explHTML(text){
 /* The lesson that teaches a question. A past-paper item is "<paper>-qNN"; a variant names its source by
    srcQ (and srcPaper, j26 when absent). Lessons list the questions they are built on in "anchors"
    (contracts/lesson.schema.json), which tools/seed-docs.js copies into meta/lessons as "paper:q" keys. */
+/* A worked explanation: the summary, then numbered steps (q.work), then a chart drawn by the lesson library at the
+   question's own numbers (q.viz = {type, cap, show?, ...that chart's parameters}), then the Shortcut/Trap/Check notes.
+   Each part is optional; a question with only an explanation renders exactly as explHTML does. */
+function workHTML(q){
+  if(!q||!Array.isArray(q.work)||!q.work.length)return "";
+  return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
+    return '<li>'+(m?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
+}
+function vizHTML(q){
+  const v=q&&q.viz,C=v&&typeof VIZ!=="undefined"&&VIZ[v.type];
+  if(!C)return "";
+  let out;try{out=C.draw(C.init(v))}catch(e){return ""}
+  if(!out||!out.svg)return "";
+  const want=String(v.show||"").split("|").map(x=>x.trim()).filter(Boolean);
+  const rows=(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0);
+  return '<div class="vizbox xviz"><div class="vizsvg">'+out.svg+'</div>'+
+    (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+esc(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+
+    (v.cap?'<p class="vnote">'+richText(v.cap)+'</p>':"")+'</div>';
+}
+function explainQ(q){
+  if(!q||!q.explanation)return "";
+  const x=explSplit(q.explanation);
+  return richText(x.body)+workHTML(q)+vizHTML(q)+x.tags.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("");
+}
 function srcKeyOf(q){
   if(!q)return "";
   const m=/^([a-z0-9]+)-q0*(\d+)$/.exec(String(q.id||""));
@@ -83,10 +107,20 @@ function srcKeyOf(q){
   if(q.srcQ)return (q.srcPaper||"j26")+":"+(+q.srcQ);
   return "";
 }
+/* The lessons that teach a question, most specific first: a lesson anchored to this past-paper question; else the lesson
+   ids its topic names ("inference-t2 · inference-t3 · ..."); else, for a variant of a past question known only by its
+   official ID (srcQid), the lessons of that source question. */
+function topicLessons(t,T){return String(t||"").split(/\s+·\s+/).filter(x=>/^[a-z]+-t\d+$/.test(x)&&T[x])}
 function lessonsFor(q){
-  const k=srcKeyOf(q),T=(S.lessonIdx&&S.lessonIdx.topics)||{};
-  if(!k)return [];
-  return Object.keys(T).filter(tid=>(T[tid].anchors||[]).indexOf(k)>=0).map(tid=>[tid,T[tid]]);
+  const T=(S.lessonIdx&&S.lessonIdx.topics)||{};
+  if(!q)return [];
+  const k=srcKeyOf(q);
+  let ids=k?Object.keys(T).filter(tid=>(T[tid].anchors||[]).indexOf(k)>=0):[];
+  if(!ids.length)ids=topicLessons(q.topic,T);
+  if(!ids.length&&q.srcQid){
+    for(const items of Object.values(S.bank||{})){const src=(items||[]).find(x=>x&&x.questionId===q.srcQid);if(src){ids=topicLessons(src.topic,T);break}}
+  }
+  return ids.map(tid=>[tid,T[tid]]);
 }
 function learnRow(q){
   const L=lessonsFor(q);if(!L.length)return "";
