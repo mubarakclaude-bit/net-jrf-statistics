@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Shared plumbing for visuals_<stem>.py, so each lesson's script holds only its own numbers and
+visuals. docs/VISUALS.md is the method.
+
+    import sys; sys.path.insert(0, "tools"); from visuals_lib import *
+    VIS = {}
+    VIS["s1"] = [chart("id", "line", "Title", "alt text ...", x, [series("label", y)], at=3, caption="...")]
+    write("seed/lesson_x.json", VIS, "1.1", "visuals added: ...; verified ...")
+"""
+import datetime, io, json, re
+from fractions import Fraction
+
+def r(x, k=6):
+    """Round for the JSON; compute with Fraction or float, round only here."""
+    return round(float(x), k)
+
+def rs(xs, k=6):
+    return [r(x, k) for x in xs]
+
+def grid(a, b, n):
+    """n+1 evenly spaced points from a to b, rounded for the JSON."""
+    return [r(a + (b - a) * i / n, 6) for i in range(n + 1)]
+
+def series(label, y, style="main", x=None, fill=False):
+    """x: this series' own x values (a curve such as a circle or level set; line or scatter only).
+    fill: close the curve and shade the region inside it (line only)."""
+    s = {"label": label, "y": rs(y), "style": style}
+    if x is not None: s = {"label": label, "x": rs(x), "y": rs(y), "style": style}
+    if fill: s["fill"] = True
+    return s
+
+def _base(vid, kind, title, alt, at, caption, extra):
+    v = {"id": vid, "kind": kind, "title": title, "alt": alt}
+    if at is not None: v["at"] = at
+    v.update(extra)
+    if caption: v["caption"] = caption
+    return v
+
+def chart(vid, type_, title, alt, x, ser, at=None, caption=None, **kw):
+    """kw: xlab, ylab, xlabels, ymin, ymax, xmin, xmax, equal, marks, hline, shade, frames, ms.
+    x may be None when every series carries its own x. equal=True draws one unit the same length on both axes."""
+    base = {"type": type_, "series": ser}
+    if x is not None: base["x"] = rs(x)
+    return _base(vid, "chart", title, alt, at, caption, dict(base, **kw))
+
+def frame(label, ys, note=None, marks=None, xs=None):
+    """xs: per-series x lists, for series that carry their own x (None keeps a series' x)."""
+    f = {"label": label, "series": [{"y": rs(y)} for y in ys]}
+    if xs:
+        for d, xv in zip(f["series"], xs):
+            if xv is not None: d["x"] = rs(xv)
+    if note: f["note"] = note
+    if marks: f["marks"] = marks
+    return f
+
+def steps(vid, title, alt, items, at=None, caption=None):
+    """items: [(heading, body or None, math or None)]"""
+    its = []
+    for h, b, m in items:
+        d = {"h": h}
+        if b: d["body"] = b
+        if m: d["math"] = m
+        its.append(d)
+    return _base(vid, "steps", title, alt, at, caption, {"items": its})
+
+def tree(vid, title, alt, branches, root="", at=None, caption=None, leaf="product"):
+    """branches: [node(label, p, [children])]; p may be a Fraction, siblings must sum to 1."""
+    return _base(vid, "tree", title, alt, at, caption, {"root": root, "branches": branches, "leaf": leaf})
+
+def node(label, p=None, children=None, pl=None):
+    d = {"label": label}
+    if p is not None: d["p"] = r(p, 8)
+    if pl: d["pl"] = pl
+    if children: d["children"] = children
+    return d
+
+def anatomy(vid, title, alt, parts, at=None, caption=None):
+    """parts: [(text, label or None, tone or None)]"""
+    ps = []
+    for t, l, tone in parts:
+        d = {"text": t}
+        if l: d["label"] = l
+        if tone: d["tone"] = tone
+        ps.append(d)
+    return _base(vid, "anatomy", title, alt, at, caption, {"parts": ps})
+
+def compare(vid, title, alt, cols, at=None, caption=None):
+    """cols: [(heading, tone, [items])]"""
+    return _base(vid, "compare", title, alt, at, caption,
+                 {"cols": [{"h": h, "tone": t, "items": its} for h, t, its in cols]})
+
+def write(seed, vis, version, note):
+    """Rebuild `visuals` on the named scenes only, bump version, prepend one provenance line. Idempotent."""
+    with io.open(seed, encoding="utf-8") as f:
+        L = json.load(f)
+    ids = {s["id"]: s for s in L["scenes"]}
+    for sid, vs in vis.items():
+        assert sid in ids, "no scene %s in %s" % (sid, seed)
+        span = len(ids[sid].get("body") or ids[sid].get("blocks") or [])
+        for v in vs:
+            assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
+        ids[sid]["visuals"] = vs
+    head = "v%s, " % version
+    line = head + datetime.date.today().strftime("%B %Y") + ": " + note + " "
+    prov = L.get("provenance", "")
+    # re-running replaces this script's own line (same version and note, any date); otherwise prepend
+    mine = re.match(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(note) + " ", prov)
+    if mine: L["provenance"] = line + prov[mine.end():]
+    elif not prov.startswith(head): L["provenance"] = line + prov
+    L["version"] = version
+    with io.open(seed, "w", encoding="utf-8") as f:
+        json.dump(L, f, ensure_ascii=False, indent=1)
+    print("wrote %s: %d visuals across %d scenes" % (seed, sum(len(v) for v in vis.values()), len(vis)))

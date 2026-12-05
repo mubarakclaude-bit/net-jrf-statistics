@@ -406,6 +406,7 @@ function wireAll(){
   on("[data-bshow]",e=>{const p=e.dataset.bshow.split("|");S.learn.blanks=S.learn.blanks||{};
     (S.learn.blanks[p[0]]=S.learn.blanks[p[0]]||{})[p[1]]={ok:false};
     S.learn.hints[p[0]]=(S.learn.hints[p[0]]||0)+3;render()});
+  if(typeof wireVisuals==="function")wireVisuals(V);
   V.querySelectorAll("[data-vz]").forEach(inp=>{inp.oninput=()=>{
     const les=S.lessons[S.learn.topicId],sc=les.scenes[S.learn.i];
     const st=vizState(sc);st[inp.dataset.vz]=+inp.value;redrawViz()}});
