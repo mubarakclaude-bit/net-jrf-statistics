@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Eigenvalues and diagonalisation",
  "engine": "B",
  "engineName": "Mathematics — invariant directions and matrix structure",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact anchors are checked in verify_mathst2.py. Not production-approved. Structural review: updated to meet repository vScene house gates (15 core scenes, required scene kinds, flow, two scenarios, and three references).",
+ "provenance": "GPT-authored draft, 12 November 2026. Exact anchors are checked in verify_mathst2.py. Not production-approved. Structural review: updated to meet repository vScene house gates (15 core scenes, required scene kinds, flow, two scenarios, and three references). v1.1 (December 2026): added s15 (rank-one matrices uv′: rank, trace, eigenvalues, powers, and the idempotent P = I − uv′/(u′v)) and the worked scene s16 for June 2026 Q21, which no lesson taught. Every figure is recomputed in verify_maths_t2_rank_one.py.",
  "anchors": [
   {
    "paper": "j26",
@@ -506,6 +506,79 @@
     "q": "If eigenvalues of A are 2 and −1, what are the eigenvalues of A⁴?",
     "nudge": "Raise each eigenvalue to the fourth power."
    }
+  },
+  {
+   "kind": "theory",
+   "id": "s15",
+   "mins": 6,
+   "title": "Rank-one matrices uv′",
+   "objective": "Read off the rank, trace, eigenvalues and powers of an outer product uv′ without multiplying it out.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The outer product",
+     "body": "Take two column vectors u and v of length n. The product uv′ is an n × n matrix whose (i, j) entry is uᵢvⱼ. Column j is vⱼ times u, so every column is a multiple of the single vector u. With u = (1, 2, 1)′ and v = (1, 1, 2)′, uv′ = [[1, 1, 2], [2, 2, 4], [1, 1, 2]]: each column is 1, 1 or 2 times u."
+    },
+    {
+     "t": "step",
+     "h": "Rank and trace",
+     "body": "All columns lie along u, so the rank is 1 (when u and v are non-zero). The trace adds the diagonal entries uᵢvᵢ, which is the inner product: tr(uv′) = v′u = u′v. In the example the diagonal is 1, 2, 2 and u′v = 1 + 2 + 2 = 5."
+    },
+    {
+     "t": "formula",
+     "tex": "(uv′)u = u(v′u) = (u′v)u",
+     "why": "The bracket v′u is a 1 × 1 number, so it can move to the front. So u is an eigenvector with eigenvalue u′v. Rank 1 leaves n − 1 eigenvalues equal to 0. In the example: 5, 0, 0, which add to the trace 5."
+    },
+    {
+     "t": "formula",
+     "tex": "(uv′)² = u(v′u)v′ = (u′v)·uv′",
+     "why": "The same move: the middle v′u is a scalar. So squaring a rank-one matrix only rescales it by u′v."
+    },
+    {
+     "t": "step",
+     "h": "The matrix that removes it",
+     "body": "When u′v ≠ 0, set P = I − uv′/(u′v). Squaring and using the line above gives P² = I − 2uv′/(u′v) + uv′/(u′v) = P, so P is idempotent and its rank equals its trace, n − 1. It is a projection, but not symmetric unless v is a multiple of u, so it projects obliquely."
+    }
+   ],
+   "ask": {
+    "q": "For u = (1, 2, 1)′ and v = (1, 1, 2)′, what is the non-zero eigenvalue of uv′?",
+    "nudge": "It equals the trace, which is u′v."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s16",
+   "mins": 5,
+   "title": "Worked: the product PQ (June 2026 Q21)",
+   "objective": "Show that P = I − uv′/(u′v) annihilates Q = uv′, using only the scalar move.",
+   "ask": {
+    "q": "In u(v′u)v′, which factor is a number?",
+    "nudge": "Count the dimensions: (1 × n)(n × 1)."
+   },
+   "problem": "Let u and v be n × 1 with u′v ≠ 0, P = I − uv′/(u′v) and Q = uv′. Find PQ.",
+   "steps": [
+    {
+     "say": "Multiply out.",
+     "math": "PQ = uv′ − uv′uv′/(u′v)",
+     "why": "Distribute P over Q; nothing is cancelled yet."
+    },
+    {
+     "say": "Group the middle pair.",
+     "math": "uv′uv′ = u(v′u)v′ = (u′v)·uv′",
+     "why": "v′u is 1 × 1, a scalar equal to u′v, so it moves to the front."
+    },
+    {
+     "say": "Cancel.",
+     "math": "PQ = uv′ − (u′v)uv′/(u′v) = uv′ − uv′ = 0",
+     "why": "The scalar cancels exactly, which is why the question insists u′v ≠ 0."
+    },
+    {
+     "say": "Check on numbers.",
+     "math": "u = (1, 2, 1)′, v = (1, 1, 2)′: u′v = 5, P = I − uv′/5, and P·uv′ = 0 entry by entry",
+     "why": "Pu = u − u(5)/5 = 0, so P sends every column of Q to 0. QP = 0 as well."
+    }
+   ],
+   "ext": true
   },
   {
    "kind": "intuition",
