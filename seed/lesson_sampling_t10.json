@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Equal-probability designs → SRSWR and SRSWOR",
   "engine": "B",
   "engineName": "Both designs give an unbiased sample mean; without replacement reduces variance through the finite-population correction.",
-  "version": "1.0",
+  "version": "1.1",
   "status": "review",
   "estMin": 75,
   "objectives": [
@@ -115,7 +115,104 @@
       "ask": {
         "q": "What is the key operational difference?",
         "nudge": "Return the selected unit or keep it out."
-      }
+      },
+      "visuals": [
+        {
+          "id": "mean-pmf",
+          "kind": "chart",
+          "title": "Same centre, different spread",
+          "alt": "Bar chart of the probability of each possible sample mean when 3 values are drawn from the population 1 to 6. Solid bars: with replacement, spread widely with variance 0.972. Dashed bars: without replacement, bunched closer to the centre 3.5 with variance 0.583. Both are centred at 3.5.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "with replacement",
+              "y": [
+                0.00463,
+                0.013889,
+                0.027778,
+                0.046296,
+                0.069444,
+                0.097222,
+                0.115741,
+                0.125,
+                0.125,
+                0.115741,
+                0.097222,
+                0.069444,
+                0.046296,
+                0.027778,
+                0.013889,
+                0.00463
+              ],
+              "style": "main"
+            },
+            {
+              "label": "without replacement",
+              "y": [
+                0.0,
+                0.0,
+                0.0,
+                0.05,
+                0.05,
+                0.1,
+                0.15,
+                0.15,
+                0.15,
+                0.15,
+                0.1,
+                0.05,
+                0.05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            1.333333,
+            1.666667,
+            2.0,
+            2.333333,
+            2.666667,
+            3.0,
+            3.333333,
+            3.666667,
+            4.0,
+            4.333333,
+            4.666667,
+            5.0,
+            5.333333,
+            5.666667,
+            6.0
+          ],
+          "xlabels": [
+            "1.0",
+            "1.33",
+            "1.67",
+            "2.0",
+            "2.33",
+            "2.67",
+            "3.0",
+            "3.33",
+            "3.67",
+            "4.0",
+            "4.33",
+            "4.67",
+            "5.0",
+            "5.33",
+            "5.67",
+            "6.0"
+          ],
+          "xlab": "sample mean",
+          "ylab": "probability",
+          "ymin": 0,
+          "ymax": 0.2,
+          "caption": "Both designs average to 3.5, so both are unbiased. Without replacement the extreme means (all small or all large values) are less likely, so the variance falls from 0.972 to 0.583: a variance ratio of 0.6, a standard-error ratio of 0.775."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -148,7 +245,38 @@
       "ask": {
         "q": "Can the ordered sequence 2,2,5 occur under SRSWOR?",
         "nudge": "No. A unit cannot be selected twice without replacement."
-      }
+      },
+      "visuals": [
+        {
+          "id": "wr-vs-wor",
+          "kind": "compare",
+          "title": "Counting samples: with and without replacement",
+          "alt": "Two columns comparing with replacement, which has N to the power n ordered sequences and allows repeats, with without replacement, which has N times N minus 1 and so on ordered sequences or C(N, n) unordered sets, and no repeats.",
+          "at": 2,
+          "cols": [
+            {
+              "h": "With replacement",
+              "tone": "ac",
+              "items": [
+                "N^n ordered sequences (for N = 6, n = 3: 216).",
+                "Each has probability (1/N)^n.",
+                "A unit can repeat.",
+                "Draws are independent."
+              ]
+            },
+            {
+              "h": "Without replacement",
+              "tone": "ok",
+              "items": [
+                "N(N−1)…(N−n+1) ordered sequences (120).",
+                "C(N, n) unordered sets (20).",
+                "No repeats.",
+                "Draws are dependent."
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -306,7 +434,345 @@
           }
         ],
         "note": "The replacement rule determines whether draws are independent and which variance formula applies."
-      }
+      },
+      "visuals": [
+        {
+          "id": "fpc-curve",
+          "kind": "chart",
+          "title": "Without replacement the variance reaches zero at n = N",
+          "alt": "Line chart of the variance of the sample mean against n from 1 to 30, with N = 30 and σ² = 16. The solid curve (with replacement) is 16/n, falling slowly. The dashed curve (without replacement) equals it at n = 1 and falls faster, reaching exactly 0 at n = 30.",
+          "at": 4,
+          "type": "line",
+          "series": [
+            {
+              "label": "with replacement, σ²/n",
+              "y": [
+                16.0,
+                8.0,
+                5.333333,
+                4.0,
+                3.2,
+                2.666667,
+                2.285714,
+                2.0,
+                1.777778,
+                1.6,
+                1.454545,
+                1.333333,
+                1.230769,
+                1.142857,
+                1.066667,
+                1.0,
+                0.941176,
+                0.888889,
+                0.842105,
+                0.8,
+                0.761905,
+                0.727273,
+                0.695652,
+                0.666667,
+                0.64,
+                0.615385,
+                0.592593,
+                0.571429,
+                0.551724,
+                0.533333
+              ],
+              "style": "main"
+            },
+            {
+              "label": "without replacement, (N − n)/(N − 1) · σ²/n",
+              "y": [
+                16.0,
+                7.724138,
+                4.965517,
+                3.586207,
+                2.758621,
+                2.206897,
+                1.812808,
+                1.517241,
+                1.287356,
+                1.103448,
+                0.952978,
+                0.827586,
+                0.721485,
+                0.630542,
+                0.551724,
+                0.482759,
+                0.421907,
+                0.367816,
+                0.319419,
+                0.275862,
+                0.236453,
+                0.200627,
+                0.167916,
+                0.137931,
+                0.110345,
+                0.084881,
+                0.061303,
+                0.039409,
+                0.019025,
+                0.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ],
+          "xlab": "sample size n",
+          "ylab": "variance of the sample mean",
+          "ymin": 0,
+          "ymax": 17,
+          "caption": "The gap is the factor (N − n)/(N − 1): 1 at n = 1 (no difference with a single draw), 0.5 when n is about half of N, and 0 at n = N, where the sample is the census. At n = 15 the variance without replacement is 0.52 of the variance with replacement."
+        },
+        {
+          "id": "pq-bias",
+          "kind": "chart",
+          "title": "The plain p(1 − p) falls short of P(1 − P)",
+          "alt": "Line chart for a population of 10 units with P = 0.3, against sample size n from 2 to 10. The solid curve is the exact average of p(1 − p) divided by P(1 − P): it starts at 0.556 for n = 2, rises, and reaches 1 only at n = 10, always below 1 before then. The dashed flat line at 1 is the corrected estimator's average divided by P(1 − P).",
+          "at": 5,
+          "type": "line",
+          "series": [
+            {
+              "label": "E[p(1−p)] / (P(1−P))",
+              "y": [
+                0.555556,
+                0.740741,
+                0.833333,
+                0.888889,
+                0.925926,
+                0.952381,
+                0.972222,
+                0.987654,
+                1.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "corrected estimator, same ratio",
+              "y": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0
+          ],
+          "xlab": "sample size n",
+          "ylab": "average divided by the target",
+          "ymin": 0,
+          "ymax": 1.1,
+          "caption": "Exact average over every possible sample. The ratio equals N(n − 1)/(n(N − 1)), e.g. 0.556 at n = 2 and 0.889 at n = 5, so p(1 − p) is biased downward. Multiplying by the inverse of that factor makes the average exactly 1 at every n."
+        },
+        {
+          "id": "hyper-lik",
+          "kind": "chart",
+          "title": "A likelihood with two equal peaks",
+          "alt": "Line chart of the hypergeometric likelihood of the population size N from 70 to 200, for 40 marked units, a sample of 30 and 10 marked in the sample. The curve rises steeply to a flat top near N = 119 and 120 and then declines slowly. A mark at 119.5 says L(119) = L(120).",
+          "at": 7,
+          "type": "line",
+          "series": [
+            {
+              "label": "likelihood L(N), scaled",
+              "y": [
+                0.002606,
+                0.006598,
+                0.014247,
+                0.027162,
+                0.046879,
+                0.074606,
+                0.11103,
+                0.156219,
+                0.209615,
+                0.27011,
+                0.33617,
+                0.405988,
+                0.477639,
+                0.549215,
+                0.618936,
+                0.68523,
+                0.746782,
+                0.80256,
+                0.851813,
+                0.89406,
+                0.929064,
+                0.956799,
+                0.977416,
+                0.991209,
+                0.998578,
+                1.0,
+                0.996005,
+                0.987148,
+                0.973995,
+                0.957104,
+                0.937015,
+                0.914242,
+                0.889266,
+                0.862529,
+                0.834438,
+                0.805358,
+                0.775613,
+                0.745492,
+                0.715246,
+                0.685094,
+                0.65522,
+                0.625783,
+                0.596913,
+                0.568717,
+                0.541282,
+                0.514674,
+                0.488945,
+                0.464132,
+                0.440258,
+                0.417338,
+                0.395375,
+                0.374365,
+                0.354301,
+                0.335165,
+                0.31694,
+                0.299601,
+                0.283124,
+                0.26748,
+                0.252641,
+                0.238575,
+                0.225254,
+                0.212644,
+                0.200716,
+                0.189438,
+                0.17878,
+                0.168712
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            70.0,
+            72.0,
+            74.0,
+            76.0,
+            78.0,
+            80.0,
+            82.0,
+            84.0,
+            86.0,
+            88.0,
+            90.0,
+            92.0,
+            94.0,
+            96.0,
+            98.0,
+            100.0,
+            102.0,
+            104.0,
+            106.0,
+            108.0,
+            110.0,
+            112.0,
+            114.0,
+            116.0,
+            118.0,
+            120.0,
+            122.0,
+            124.0,
+            126.0,
+            128.0,
+            130.0,
+            132.0,
+            134.0,
+            136.0,
+            138.0,
+            140.0,
+            142.0,
+            144.0,
+            146.0,
+            148.0,
+            150.0,
+            152.0,
+            154.0,
+            156.0,
+            158.0,
+            160.0,
+            162.0,
+            164.0,
+            166.0,
+            168.0,
+            170.0,
+            172.0,
+            174.0,
+            176.0,
+            178.0,
+            180.0,
+            182.0,
+            184.0,
+            186.0,
+            188.0,
+            190.0,
+            192.0,
+            194.0,
+            196.0,
+            198.0,
+            200.0
+          ],
+          "xlab": "population size N",
+          "ylab": "likelihood (peak = 1)",
+          "ymin": 0,
+          "ymax": 1.1,
+          "marks": [
+            {
+              "x": 119.5,
+              "label": "L(119) = L(120)"
+            }
+          ],
+          "caption": "The ratio L(N+1)/L(N) exceeds 1 up to N = 118 and falls below 1 from N = 120. At N = 119 it equals 1, so L(119) = L(120) exactly, and both integers maximise the likelihood. The curve is drawn at even N for light data; the tie itself was checked with exact fractions."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -616,5 +1082,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
+  "provenance": "v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
 }
