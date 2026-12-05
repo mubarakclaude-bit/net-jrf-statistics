@@ -77,19 +77,20 @@ function explHTML(text){
    srcQ (and srcPaper, j26 when absent). Lessons list the questions they are built on in "anchors"
    (contracts/lesson.schema.json), which tools/seed-docs.js copies into meta/lessons as "paper:q" keys. */
 /* A worked explanation: the summary, then numbered steps (q.work), then a chart drawn by the lesson library at the
-   question's own numbers (q.viz = {type, cap, show?, ...that chart's parameters}), then the Shortcut/Trap/Check notes.
+   question's own numbers (q.viz = {type, cap, show?, ...that chart's parameters}; show lists readout labels, as an array or a "|"-separated string), then the Shortcut/Trap/Check notes.
    Each part is optional; a question with only an explanation renders exactly as explHTML does. */
 function workHTML(q){
   if(!q||!Array.isArray(q.work)||!q.work.length)return "";
   return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
     return '<li>'+(m?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
 }
+function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
 function vizHTML(q){
   const v=q&&q.viz,C=v&&typeof VIZ!=="undefined"&&VIZ[v.type];
   if(!C)return "";
   let out;try{out=C.draw(C.init(v))}catch(e){return ""}
   if(!out||!out.svg)return "";
-  const want=String(v.show||"").split("|").map(x=>x.trim()).filter(Boolean);
+  const want=vizShow(v);
   const rows=(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0);
   return '<div class="vizbox xviz"><div class="vizsvg">'+out.svg+'</div>'+
     (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+esc(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+

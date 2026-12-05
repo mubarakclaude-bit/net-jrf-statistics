@@ -26,7 +26,7 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
   (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
   read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, explainQ, VIZ};")(S, () => "");
+  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -93,7 +93,7 @@ for (const q of worked) {
     const o = C.draw(C.init(q.viz));
     if (!o.svg || /NaN|undefined|Infinity/.test(o.svg)) vizBad.push(q.id);
     const labels = (o.read || []).map(r => String(r[0]));
-    String(q.viz.show || "").split("|").filter(Boolean).forEach(l => { if (labels.indexOf(l) < 0) showBad.push(q.id + ": " + l); });
+    api.vizShow(q.viz).forEach(l => { if (labels.indexOf(l) < 0) showBad.push(q.id + ": " + l); });
     if (!api.vizHTML(q).includes("<svg")) vizBad.push(q.id + " (not rendered)");
   }
   if (q.work && (api.workHTML(q).match(/<li>/g) || []).length !== q.work.length) workBad.push(q.id);
@@ -105,7 +105,7 @@ const wq = worked.find(q => q.work && q.viz && /Trap:/.test(q.explanation));
 const wh = api.explainQ(wq), at = s => wh.indexOf(s);
 check("a worked explanation reads summary, steps, chart, then the notes",
   at('<ol class="xwork">') > 0 && at('<ol class="xwork">') < at('class="vizbox xviz"') && at('class="vizbox xviz"') < at('class="xtag'));
-check("a step's label is shown in bold", /<li><b>Identify<\/b> /.test(api.workHTML(wq)));
+check("a step's label is shown in bold", /<li><b>[A-Z][^<]*<\/b> /.test(api.workHTML(wq)) && /^<ol class="xwork"><li><b>Identify<\/b> /.test(api.workHTML({ work: ["Identify: x.", "y"] })));
 check("a question without work or viz renders exactly as before", api.explainQ({ explanation: "A. Trap: b." }) === api.explHTML("A. Trap: b."));
 
 /* 5 */

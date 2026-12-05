@@ -1044,8 +1044,8 @@ VIZ["markov"]={
    return {P:P,n:n,qp:qp,sym:c.sym===1,p:p}},
  controls:()=>[],
  draw(st){
-   const P=st.P,n=st.n,TW=620,TH=n===4?330:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
-   const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,215],[310,70],[460,215]]:[[200,150],[420,150]];
+   const P=st.P,n=st.n,TW=620,TH=n===4?330:n===3?330:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
+   const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,235],[310,95],[460,235]]:[[200,150],[420,150]];
    const lab=(i,j)=>{const v=P[i][j];if(!st.sym)return vfrac(v);if(Math.abs(v-st.p)<1e-12&&Math.abs(v-(1-st.p))>1e-12)return "p";return Math.abs(v-(1-st.p))<1e-12?"q":vfrac(v)};
    let e="",sl="";const R=26;
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!(P[i][j]>0))continue;const col=C[info.of[i]%4];
@@ -1058,7 +1058,8 @@ VIZ["markov"]={
        '<text x="'+(mx+nx*14).toFixed(1)+'" y="'+(my+ny*14+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+esc(lab(i,j))+'</text>'}
    let nodes="";for(let i=0;i<n;i++){const [x,y]=pos[i],col=C[info.of[i]%4];
      nodes+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="var(--surface)" stroke="'+col+'" stroke-width="3"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" class="vt vl" style="font-size:24px;fill:'+col+'">'+(i+1)+'</text>'}
-   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="State diagram of the Markov chain with its transition probabilities">'+
+   const xs=pos.map(v=>v[0]),bx=Math.min(...xs)-100,bw=Math.max(...xs)-Math.min(...xs)+200;
+   const svg='<svg viewBox="'+bx+' 0 '+bw+' '+TH+'" class="viz" role="img" aria-label="State diagram of the Markov chain with its transition probabilities">'+
      '<defs><marker id="mkarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg3)"/></marker></defs>'+e+sl+nodes+'</svg>';
    const set=c=>"{"+c.map(k=>k+1).join(", ")+"}";
    const read=[["communicating classes",info.cls.map(set).join(", ")],["irreducible",info.cls.length===1?"yes":"no"],
@@ -1145,7 +1146,7 @@ VIZ["support2d"]={
  draw(st){
    // 0: −1<x,y<1  1: 0<x,y<1  2: 0<x<y<1  3: |x|+|y|<1  4: x,y>0 (drawn to 3)
    const k=Math.round(st.shape),sq=k===0||k===3,lo=sq?-1.25:-0.15,hi=k===4?3.2:(sq?1.25:1.2);
-   const TW=620,TH=330,cx=TW/2,S=(TH-60)/(hi-lo),X=x=>cx+(x-(lo+hi)/2)*S,Y=y=>TH-30-(y-lo)*S;
+   const TW=420,TH=330,cx=TW/2,S=(TH-60)/(hi-lo),X=x=>cx+(x-(lo+hi)/2)*S,Y=y=>TH-30-(y-lo)*S;
    const poly={0:[[-1,-1],[1,-1],[1,1],[-1,1]],1:[[0,0],[1,0],[1,1],[0,1]],2:[[0,0],[1,1],[0,1]],3:[[1,0],[0,1],[-1,0],[0,-1]],4:[[0,0],[3.1,0],[3.1,3.1],[0,3.1]]}[k];
    const rect=k===0||k===1||k===4;
    const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The region of the plane where the joint density is positive">'+
