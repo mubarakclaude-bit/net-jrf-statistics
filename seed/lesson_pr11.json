@@ -1,649 +1,2345 @@
 {
-  "id": "probabilityt11",
-  "topicId": "probability-t11",
-  "moduleId": "probability",
-  "title": "Characteristic Functions",
-  "breadcrumb": "Probability → Characteristic functions",
-  "engine": "B",
-  "engineName": "Probability — Fourier transforms of probability laws",
-  "version": "1.0",
-  "status": "approved",
-  "estMin": 100,
-  "objectives": [
+ "id": "probabilityt11",
+ "topicId": "probability-t11",
+ "moduleId": "probability",
+ "title": "Characteristic Functions",
+ "breadcrumb": "Probability → Characteristic functions",
+ "engine": "B",
+ "engineName": "Probability — Fourier transforms of probability laws",
+ "version": "1.1",
+ "status": "approved",
+ "estMin": 100,
+ "objectives": [
+  "Define the characteristic function and explain why it always exists.",
+  "Compute CFs for Bernoulli, Poisson, normal and uniform laws.",
+  "Use independence, scaling and translation identities.",
+  "Recover moments from derivatives when the moments exist.",
+  "Apply uniqueness and Lévy continuity to identify distributions and limits."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Expectation of complex-valued functions",
+   "why": "Interpret the complex exponential expectation."
+  },
+  {
+   "id": "p2",
+   "name": "Independence and sums of random variables",
+   "why": "Apply product identities for independent sums."
+  },
+  {
+   "id": "p3",
+   "name": "Taylor expansion and moments",
+   "why": "Recover moments by differentiating near zero."
+  }
+ ],
+ "traps": [
+  "A CF always exists; an MGF may fail to exist near zero.",
+  "φ(0)=1 and |φ(t)|≤1 are necessary properties.",
+  "Independent sums multiply CFs; dependence prevents automatic factorisation.",
+  "For aX+b, φ(t)=e^{itb}φ_X(at).",
+  "φ'(0)=iE(X), not E(X) directly.",
+  "Equal CFs imply equal distributions; equal moments alone need not."
+ ],
+ "revision": {
+  "sheet": [
+   "φ_X(t)=E(e^{itX}); it always exists.",
+   "φ(0)=1; |φ(t)|≤1.",
+   "φ(−t)=conjugate φ(t).",
+   "φ_{aX+b}(t)=e^{itb}φ_X(at).",
+   "Independent sums: φ_{X+Y}=φ_Xφ_Y.",
+   "Bernoulli(p): 1−p+pe^{it}.",
+   "Poisson(λ): exp{λ(e^{it}−1)}.",
+   "Normal: exp(iμt−σ²t²/2).",
+   "If moments exist, φ^(r)(0)=i^rE(X^r)."
+  ],
+  "cards": [
+   [
+    "Definition",
+    "E(e^{itX})"
+   ],
+   [
+    "Existence",
+    "Always exists"
+   ],
+   [
+    "Independence",
+    "CFs multiply"
+   ],
+   [
+    "Scaling",
+    "φ_{aX+b}=e^{itb}φ_X(at)"
+   ],
+   [
+    "Mean",
+    "φ'(0)/i"
+   ],
+   [
+    "Uniqueness",
+    "One CF, one distribution"
+   ]
+  ],
+  "tricks": [
+   "Check φ(0)=1 and modulus ≤1.",
+   "Use products only under independence.",
+   "Set the CF at zero by continuity when needed."
+  ],
+  "shortcuts": [
+   "Poisson rates add by CF multiplication.",
+   "A constant c has CF e^{itc}.",
+   "Normal CF is exponential quadratic."
+  ],
+  "remember": [
+   "CF always exists; MGF need not.",
+   "Uniqueness is for CFs, not arbitrary moment sequences."
+  ]
+ },
+ "howto": "Start with existence and the three basic properties. Practise Bernoulli, Poisson and uniform examples, then use independence and scaling. Finish with uniqueness and Lévy continuity; these are the main reasons CFs matter beyond computing moments.",
+ "refs": [
+  {
+   "title": "Probability: Theory and Examples",
+   "where": "Characteristic functions and convergence",
+   "site": "Rick Durrett",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "CF uniqueness and continuity theorem."
+  },
+  {
+   "title": "A First Course in Probability",
+   "where": "Characteristic functions",
+   "site": "Sheldon Ross",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Standard CF calculations."
+  },
+  {
+   "title": "Statistical Inference",
+   "where": "Convergence in distribution",
+   "site": "Casella and Berger",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Characteristic-function methods and limit laws."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Proposed platform settings, not an NTA rule."
+ },
+ "provenance": "v1.1, December 2026: visuals added (visuals_pr11.py): the normal and uniform CFs at equal variance, the uniform CF over its width, and the binomial CF converging to the Poisson CF. Asserts the common 1 - t^2/2 curvature at 0, |phi| at most 1, uniform variance 1 at a = sqrt 3, and the CF gap shrinking with n. Original syllabus-aligned lesson authored 12 November 2026. Bernoulli, Poisson and uniform CFs and their derivative identities were checked directly from expectations. Independent Poisson sum uses uniqueness of characteristic functions. No PYQ attribution is claimed.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 6,
+   "title": "Before the lesson — four foundations",
+   "objective": "Retrieve expectation, independence and complex exponentials.",
+   "body": [
+    "The characteristic function is the Fourier transform of a probability law.",
+    "Unlike an MGF, it exists for every probability distribution because the complex exponential is bounded."
+   ],
+   "ask": {
+    "q": "What is the modulus of e^{itX} for real t and X?",
+    "nudge": "The exponent is purely imaginary."
+   },
+   "items": [
+    {
+     "ask": "What is E(e^{tX})?",
+     "recall": "The MGF, when it exists.",
+     "refresh": [
+      "The characteristic function is φ_X(t)=E(e^{itX}) and exists for every real t because the integrand has modulus one. For a discrete variable use a probability-weighted sum; for a continuous variable integrate against the density. Keep i²=−1 when simplifying powers."
+     ]
+    },
+    {
+     "ask": "What is independence useful for in a sum?",
+     "recall": "It factors joint expectations.",
+     "refresh": [
+      "Differentiate φ at zero when the relevant moments exist: φ'_X(0)=iE(X) and φ''_X(0)=−E(X²). The alternating powers of i matter. Recover the variance from the first two raw moments rather than treating the second derivative as the variance directly."
+     ]
+    },
+    {
+     "ask": "What is e^{itX} in real and imaginary parts?",
+     "recall": "cos(tX)+i sin(tX).",
+     "refresh": [
+      "Independence gives φ_(X+Y)(t)=φ_X(t)φ_Y(t). This is the characteristic-function counterpart of MGF factorisation and is useful even when an MGF does not exist. Check independence before multiplying the functions."
+     ]
+    },
+    {
+     "ask": "What does a transform encode?",
+     "recall": "Information about the probability distribution.",
+     "refresh": [
+      "Characteristic functions uniquely determine probability distributions. Convergence of characteristic functions to a function continuous at zero supports the continuity theorem; pointwise convergence alone without the continuity condition is not enough to conclude weak convergence."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "Why this transform always exists",
+   "objective": "Understand the bounded complex exponential.",
+   "body": [
+    "An MGF can fail because E(e^{tX}) diverges. The CF uses e^{itX}, whose modulus is exactly one.",
+    "Therefore φ_X(t)=E(e^{itX}) is finite for every real t and every probability law.",
+    "For independent sums, CFs multiply. This turns convolution into algebra and supports limit theorems."
+   ],
+   "scenario": {
+    "teaser": "A heavy-tailed model has no useful MGF, but its characteristic function still exists.",
+    "title": "The transform that always exists",
+    "body": [
+     "An MGF can fail because E(e^{tX}) diverges for t>0. The characteristic function uses e^{itX}, whose modulus is exactly one.",
+     "Thus φ_X(t)=E(e^{itX}) is finite for every real t, for every probability law. This makes it the universal transform for distributional arguments.",
+     "For independent sums, CFs multiply. This turns convolution into algebra and often identifies the sum by matching a known CF.",
+     "The normal CF exp(−t²/2) is the target in the classical CLT proof. Lévy's continuity theorem converts pointwise CF convergence into convergence in distribution."
+    ],
+    "q": "Why does the CF exist even when the MGF fails?",
+    "answer": "Because |e^{itX}|=1 for real t, so the integrand is bounded."
+   },
+   "ask": {
+    "q": "Why is the CF more universal than the MGF?",
+    "nudge": "Compare the magnitudes of e^{tX} and e^{itX}."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 10,
+   "title": "Definition, properties and examples",
+   "objective": "Compute and manipulate characteristic functions.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Definition and existence",
+     "body": "φ_X(t)=E(e^{itX})=E(cos tX)+iE(sin tX). Since |e^{itX}|=1, the expectation exists for every real t, even when an MGF does not."
+    },
+    {
+     "t": "def",
+     "h": "Basic properties",
+     "body": "φ(0)=1; |φ(t)|≤1; φ(−t)=conjugate φ(t); φ is uniformly continuous and positive definite."
+    },
+    {
+     "t": "step",
+     "h": "Transformations and sums",
+     "body": "φ_{aX+b}(t)=e^{itb}φ_X(at). If X,Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t)."
+    },
+    {
+     "t": "step",
+     "h": "Standard examples",
+     "body": "Bernoulli(p): 1−p+pe^{it}. Poisson(λ): exp{λ(e^{it}−1)}. Normal(μ,σ²): exp(iμt−σ²t²/2). Uniform(−a,a): sin(at)/(at)."
+    },
+    {
+     "t": "step",
+     "h": "Moments from derivatives",
+     "body": "If the rth absolute moment exists, φ^(r)(0)=i^rE(X^r). Thus E(X)=φ'(0)/i and E(X²)=−φ''(0)."
+    },
+    {
+     "t": "step",
+     "h": "Uniqueness and convergence",
+     "body": "A distribution is uniquely determined by its CF. Lévy continuity theorem: pointwise convergence to a function continuous at zero that is a CF gives convergence in distribution to its law."
+    }
+   ],
+   "table": {
+    "caption": "Characteristic functions of standard laws",
+    "head": [
+     "Distribution",
+     "Characteristic function",
+     "Consequence"
+    ],
+    "rows": [
+     [
+      "Bernoulli(p)",
+      "1−p+pe^{it}",
+      "Two-point law"
+     ],
+     [
+      "Poisson(λ)",
+      "exp{λ(e^{it}−1)}",
+      "Independent rates add"
+     ],
+     [
+      "Normal(μ,σ²)",
+      "exp(iμt−σ²t²/2)",
+      "Normal sums remain normal"
+     ],
+     [
+      "Uniform(−a,a)",
+      "sin(at)/(at)",
+      "Value at zero is 1"
+     ],
+     [
+      "Constant c",
+      "e^{itc}",
+      "Deterministic law"
+     ]
+    ]
+   },
+   "flow": {
+    "title": "Use a characteristic function",
+    "alt": "CF application workflow",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Write φ_X(t)",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Apply shift / scale / product",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Simplify to known CF",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Use uniqueness or continuity",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     }
+    ],
+    "note": "The CF always exists; use it when the MGF may fail."
+   },
+   "ask": {
+    "q": "What condition allows CFs of a sum to factor?",
+    "nudge": "The two random variables must satisfy a relationship stronger than zero correlation."
+   },
+   "visuals": [
+    {
+     "id": "same-variance-cf",
+     "kind": "chart",
+     "title": "Same variance, different shapes: the CFs agree only at the start",
+     "alt": "Line chart of the characteristic functions of a standard normal, exp(−t²/2), and a uniform on (−√3, √3), sin(√3 t)/(√3 t), for t from 0 to 8. Both start at 1 and curve down identically near 0, then differ: the normal decays smoothly while the uniform oscillates.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0,
+      4.1,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6,
+      4.7,
+      4.8,
+      4.9,
+      5.0,
+      5.1,
+      5.2,
+      5.3,
+      5.4,
+      5.5,
+      5.6,
+      5.7,
+      5.8,
+      5.9,
+      6.0,
+      6.1,
+      6.2,
+      6.3,
+      6.4,
+      6.5,
+      6.6,
+      6.7,
+      6.8,
+      6.9,
+      7.0,
+      7.1,
+      7.2,
+      7.3,
+      7.4,
+      7.5,
+      7.6,
+      7.7,
+      7.8,
+      7.9,
+      8.0
+     ],
+     "series": [
+      {
+       "label": "Normal(0, 1)",
+       "y": [
+        1.0,
+        0.995012,
+        0.980199,
+        0.955997,
+        0.923116,
+        0.882497,
+        0.83527,
+        0.782705,
+        0.726149,
+        0.666977,
+        0.606531,
+        0.546074,
+        0.486752,
+        0.429557,
+        0.375311,
+        0.324652,
+        0.278037,
+        0.235746,
+        0.197899,
+        0.164474,
+        0.135335,
+        0.110251,
+        0.088922,
+        0.071005,
+        0.056135,
+        0.043937,
+        0.034047,
+        0.026121,
+        0.019841,
+        0.014921,
+        0.011109,
+        0.008189,
+        0.005976,
+        0.004318,
+        0.003089,
+        0.002187,
+        0.001534,
+        0.001065,
+        0.000732,
+        0.000498,
+        0.000335,
+        0.000224,
+        0.000148,
+        9.7e-05,
+        6.3e-05,
+        4e-05,
+        2.5e-05,
+        1.6e-05,
+        1e-05,
+        6e-06,
+        4e-06,
+        2e-06,
+        1e-06,
+        1e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "Uniform(−√3, √3), also variance 1",
+       "y": [
+        1.0,
+        0.995007,
+        0.98012,
+        0.955604,
+        0.921898,
+        0.879605,
+        0.829474,
+        0.77239,
+        0.709352,
+        0.641454,
+        0.56986,
+        0.49578,
+        0.420447,
+        0.345089,
+        0.270908,
+        0.199051,
+        0.130591,
+        0.066508,
+        0.007666,
+        -0.0452,
+        -0.091495,
+        -0.130773,
+        -0.162744,
+        -0.187277,
+        -0.204395,
+        -0.214272,
+        -0.217223,
+        -0.213696,
+        -0.204255,
+        -0.189563,
+        -0.170367,
+        -0.147475,
+        -0.121739,
+        -0.09403,
+        -0.06522,
+        -0.036161,
+        -0.007663,
+        0.019517,
+        0.044698,
+        0.067284,
+        0.086778,
+        0.102787,
+        0.115031,
+        0.123344,
+        0.127672,
+        0.128071,
+        0.124704,
+        0.117828,
+        0.107786,
+        0.094994,
+        0.079928,
+        0.063107,
+        0.045082,
+        0.026413,
+        0.00766,
+        -0.010637,
+        -0.027967,
+        -0.043867,
+        -0.057929,
+        -0.069809,
+        -0.07924,
+        -0.086029,
+        -0.090066,
+        -0.091322,
+        -0.08985,
+        -0.085775,
+        -0.079295,
+        -0.070672,
+        -0.060218,
+        -0.048291,
+        -0.035281,
+        -0.021596,
+        -0.007655,
+        0.006131,
+        0.019363,
+        0.031671,
+        0.04272,
+        0.052219,
+        0.059933,
+        0.06568,
+        0.069343
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "φ(t)",
+     "ymin": -0.4,
+     "ymax": 1.05,
+     "caption": "Both curve like 1 − t²/2 at the origin: the second derivative gives E(X²) = 1 for each. Beyond the origin the CF carries the rest of the shape, and it never exceeds 1 in size."
+    },
+    {
+     "id": "uniform-cf",
+     "kind": "chart",
+     "title": "A wider uniform gives a narrower characteristic function",
+     "alt": "Line chart of sin(at)/(at) for t from 0 to 6, animated over a = 1, 2 and 4. As a grows the curve drops to zero sooner: the first zero is at pi over a, which is 3.142, 1.571 and 0.785.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05,
+      1.1,
+      1.15,
+      1.2,
+      1.25,
+      1.3,
+      1.35,
+      1.4,
+      1.45,
+      1.5,
+      1.55,
+      1.6,
+      1.65,
+      1.7,
+      1.75,
+      1.8,
+      1.85,
+      1.9,
+      1.95,
+      2.0,
+      2.05,
+      2.1,
+      2.15,
+      2.2,
+      2.25,
+      2.3,
+      2.35,
+      2.4,
+      2.45,
+      2.5,
+      2.55,
+      2.6,
+      2.65,
+      2.7,
+      2.75,
+      2.8,
+      2.85,
+      2.9,
+      2.95,
+      3.0,
+      3.05,
+      3.1,
+      3.15,
+      3.2,
+      3.25,
+      3.3,
+      3.35,
+      3.4,
+      3.45,
+      3.5,
+      3.55,
+      3.6,
+      3.65,
+      3.7,
+      3.75,
+      3.8,
+      3.85,
+      3.9,
+      3.95,
+      4.0,
+      4.05,
+      4.1,
+      4.15,
+      4.2,
+      4.25,
+      4.3,
+      4.35,
+      4.4,
+      4.45,
+      4.5,
+      4.55,
+      4.6,
+      4.65,
+      4.7,
+      4.75,
+      4.8,
+      4.85,
+      4.9,
+      4.95,
+      5.0,
+      5.05,
+      5.1,
+      5.15,
+      5.2,
+      5.25,
+      5.3,
+      5.35,
+      5.4,
+      5.45,
+      5.5,
+      5.55,
+      5.6,
+      5.65,
+      5.7,
+      5.75,
+      5.8,
+      5.85,
+      5.9,
+      5.95,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "φ(t) for Uniform(−a, a)",
+       "y": [
+        1.0,
+        0.999583,
+        0.998334,
+        0.996254,
+        0.993347,
+        0.989616,
+        0.985067,
+        0.979708,
+        0.973546,
+        0.96659,
+        0.958851,
+        0.95034,
+        0.941071,
+        0.931056,
+        0.920311,
+        0.908852,
+        0.896695,
+        0.883859,
+        0.870363,
+        0.856227,
+        0.841471,
+        0.826117,
+        0.810189,
+        0.793708,
+        0.776699,
+        0.759188,
+        0.741199,
+        0.722758,
+        0.703893,
+        0.68463,
+        0.664997,
+        0.645022,
+        0.624734,
+        0.604161,
+        0.583332,
+        0.562278,
+        0.541026,
+        0.519608,
+        0.498053,
+        0.47639,
+        0.454649,
+        0.43286,
+        0.411052,
+        0.389255,
+        0.367498,
+        0.34581,
+        0.32422,
+        0.302755,
+        0.281443,
+        0.260312,
+        0.239389,
+        0.218699,
+        0.19827,
+        0.178125,
+        0.158289,
+        0.138786,
+        0.119639,
+        0.100869,
+        0.0825,
+        0.06455,
+        0.04704,
+        0.029988,
+        0.013413,
+        -0.002669,
+        -0.018242,
+        -0.033291,
+        -0.047802,
+        -0.061762,
+        -0.075159,
+        -0.087983,
+        -0.100224,
+        -0.111873,
+        -0.122922,
+        -0.133366,
+        -0.143199,
+        -0.152416,
+        -0.161015,
+        -0.168994,
+        -0.17635,
+        -0.183086,
+        -0.189201,
+        -0.194698,
+        -0.19958,
+        -0.203851,
+        -0.207518,
+        -0.210586,
+        -0.213062,
+        -0.214955,
+        -0.216273,
+        -0.217028,
+        -0.217229,
+        -0.216889,
+        -0.21602,
+        -0.214635,
+        -0.21275,
+        -0.210377,
+        -0.207534,
+        -0.204236,
+        -0.200501,
+        -0.196344,
+        -0.191785,
+        -0.186841,
+        -0.181532,
+        -0.175877,
+        -0.169895,
+        -0.163607,
+        -0.157032,
+        -0.150191,
+        -0.143105,
+        -0.135794,
+        -0.12828,
+        -0.120584,
+        -0.112726,
+        -0.104728,
+        -0.096611,
+        -0.088396,
+        -0.080104,
+        -0.071755,
+        -0.063369,
+        -0.054967,
+        -0.046569
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "φ(t)",
+     "ymin": -0.4,
+     "ymax": 1.05,
+     "frames": [
+      {
+       "label": "a = 1.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.999583,
+          0.998334,
+          0.996254,
+          0.993347,
+          0.989616,
+          0.985067,
+          0.979708,
+          0.973546,
+          0.96659,
+          0.958851,
+          0.95034,
+          0.941071,
+          0.931056,
+          0.920311,
+          0.908852,
+          0.896695,
+          0.883859,
+          0.870363,
+          0.856227,
+          0.841471,
+          0.826117,
+          0.810189,
+          0.793708,
+          0.776699,
+          0.759188,
+          0.741199,
+          0.722758,
+          0.703893,
+          0.68463,
+          0.664997,
+          0.645022,
+          0.624734,
+          0.604161,
+          0.583332,
+          0.562278,
+          0.541026,
+          0.519608,
+          0.498053,
+          0.47639,
+          0.454649,
+          0.43286,
+          0.411052,
+          0.389255,
+          0.367498,
+          0.34581,
+          0.32422,
+          0.302755,
+          0.281443,
+          0.260312,
+          0.239389,
+          0.218699,
+          0.19827,
+          0.178125,
+          0.158289,
+          0.138786,
+          0.119639,
+          0.100869,
+          0.0825,
+          0.06455,
+          0.04704,
+          0.029988,
+          0.013413,
+          -0.002669,
+          -0.018242,
+          -0.033291,
+          -0.047802,
+          -0.061762,
+          -0.075159,
+          -0.087983,
+          -0.100224,
+          -0.111873,
+          -0.122922,
+          -0.133366,
+          -0.143199,
+          -0.152416,
+          -0.161015,
+          -0.168994,
+          -0.17635,
+          -0.183086,
+          -0.189201,
+          -0.194698,
+          -0.19958,
+          -0.203851,
+          -0.207518,
+          -0.210586,
+          -0.213062,
+          -0.214955,
+          -0.216273,
+          -0.217028,
+          -0.217229,
+          -0.216889,
+          -0.21602,
+          -0.214635,
+          -0.21275,
+          -0.210377,
+          -0.207534,
+          -0.204236,
+          -0.200501,
+          -0.196344,
+          -0.191785,
+          -0.186841,
+          -0.181532,
+          -0.175877,
+          -0.169895,
+          -0.163607,
+          -0.157032,
+          -0.150191,
+          -0.143105,
+          -0.135794,
+          -0.12828,
+          -0.120584,
+          -0.112726,
+          -0.104728,
+          -0.096611,
+          -0.088396,
+          -0.080104,
+          -0.071755,
+          -0.063369,
+          -0.054967,
+          -0.046569
+         ]
+        }
+       ],
+       "note": "Uniform(−1.0, 1.0): the first zero is at t = π/1.0 = 3.142."
+      },
+      {
+       "label": "a = 2.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.998334,
+          0.993347,
+          0.985067,
+          0.973546,
+          0.958851,
+          0.941071,
+          0.920311,
+          0.896695,
+          0.870363,
+          0.841471,
+          0.810189,
+          0.776699,
+          0.741199,
+          0.703893,
+          0.664997,
+          0.624734,
+          0.583332,
+          0.541026,
+          0.498053,
+          0.454649,
+          0.411052,
+          0.367498,
+          0.32422,
+          0.281443,
+          0.239389,
+          0.19827,
+          0.158289,
+          0.119639,
+          0.0825,
+          0.04704,
+          0.013413,
+          -0.018242,
+          -0.047802,
+          -0.075159,
+          -0.100224,
+          -0.122922,
+          -0.143199,
+          -0.161015,
+          -0.17635,
+          -0.189201,
+          -0.19958,
+          -0.207518,
+          -0.213062,
+          -0.216273,
+          -0.217229,
+          -0.21602,
+          -0.21275,
+          -0.207534,
+          -0.200501,
+          -0.191785,
+          -0.181532,
+          -0.169895,
+          -0.157032,
+          -0.143105,
+          -0.12828,
+          -0.112726,
+          -0.096611,
+          -0.080104,
+          -0.063369,
+          -0.046569,
+          -0.029863,
+          -0.013402,
+          0.002669,
+          0.018211,
+          0.033095,
+          0.047203,
+          0.060425,
+          0.072664,
+          0.083832,
+          0.093855,
+          0.102672,
+          0.110232,
+          0.116498,
+          0.121447,
+          0.125067,
+          0.127358,
+          0.128334,
+          0.128018,
+          0.126448,
+          0.12367,
+          0.119739,
+          0.114723,
+          0.108695,
+          0.101738,
+          0.09394,
+          0.085395,
+          0.076203,
+          0.066468,
+          0.056294,
+          0.045791,
+          0.035066,
+          0.024227,
+          0.013382,
+          0.002636,
+          -0.007911,
+          -0.018159,
+          -0.028017,
+          -0.037396,
+          -0.046216,
+          -0.054402,
+          -0.061888,
+          -0.068615,
+          -0.074533,
+          -0.079599,
+          -0.083781,
+          -0.087054,
+          -0.089405,
+          -0.090827,
+          -0.091324,
+          -0.090908,
+          -0.089599,
+          -0.087427,
+          -0.084426,
+          -0.080643,
+          -0.076126,
+          -0.070933,
+          -0.065127,
+          -0.058773,
+          -0.051944,
+          -0.044714
+         ]
+        }
+       ],
+       "note": "Uniform(−2.0, 2.0): the first zero is at t = π/2.0 = 1.571."
+      },
+      {
+       "label": "a = 4.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.993347,
+          0.973546,
+          0.941071,
+          0.896695,
+          0.841471,
+          0.776699,
+          0.703893,
+          0.624734,
+          0.541026,
+          0.454649,
+          0.367498,
+          0.281443,
+          0.19827,
+          0.119639,
+          0.04704,
+          -0.018242,
+          -0.075159,
+          -0.122922,
+          -0.161015,
+          -0.189201,
+          -0.207518,
+          -0.216273,
+          -0.21602,
+          -0.207534,
+          -0.191785,
+          -0.169895,
+          -0.143105,
+          -0.112726,
+          -0.080104,
+          -0.046569,
+          -0.013402,
+          0.018211,
+          0.047203,
+          0.072664,
+          0.093855,
+          0.110232,
+          0.121447,
+          0.127358,
+          0.128018,
+          0.12367,
+          0.114723,
+          0.101738,
+          0.085395,
+          0.066468,
+          0.045791,
+          0.024227,
+          0.002636,
+          -0.018159,
+          -0.037396,
+          -0.054402,
+          -0.068615,
+          -0.079599,
+          -0.087054,
+          -0.090827,
+          -0.090908,
+          -0.087427,
+          -0.080643,
+          -0.070933,
+          -0.058773,
+          -0.044714,
+          -0.029363,
+          -0.013355,
+          0.002668,
+          0.018087,
+          0.032321,
+          0.044854,
+          0.055252,
+          0.063174,
+          0.068384,
+          0.070758,
+          0.070284,
+          0.06706,
+          0.061287,
+          0.05326,
+          0.043353,
+          0.032,
+          0.019683,
+          0.006907,
+          -0.005817,
+          -0.017994,
+          -0.029162,
+          -0.038909,
+          -0.046889,
+          -0.052831,
+          -0.056553,
+          -0.057959,
+          -0.057049,
+          -0.053912,
+          -0.048719,
+          -0.041722,
+          -0.033233,
+          -0.023618,
+          -0.013278,
+          -0.002635,
+          0.007888,
+          0.017881,
+          0.026962,
+          0.034794,
+          0.041095,
+          0.045647,
+          0.048308,
+          0.049009,
+          0.047762,
+          0.044654,
+          0.039841,
+          0.033545,
+          0.026043,
+          0.01765,
+          0.008715,
+          -0.000402,
+          -0.009339,
+          -0.017748,
+          -0.025306,
+          -0.031732,
+          -0.036792,
+          -0.040311,
+          -0.042176,
+          -0.042342,
+          -0.040832,
+          -0.037732
+         ]
+        }
+       ],
+       "note": "Uniform(−4.0, 4.0): the first zero is at t = π/4.0 = 0.785."
+      }
+     ],
+     "ms": 1400,
+     "caption": "Press play. A distribution spread over a wide interval has a CF concentrated near t = 0, and the reverse."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s3",
+   "mins": 8,
+   "title": "Worked example — add independent Poisson counts",
+   "objective": "Use the product rule and uniqueness.",
+   "problem": "Let X~Poisson(2), Y~Poisson(3), independent. Find the CF of X+Y and identify its law.",
+   "steps": [
+    {
+     "say": "Write each CF",
+     "math": "φ_X(t)=exp{2(e^{it}−1)}; φ_Y(t)=exp{3(e^{it}−1)}.",
+     "why": "Use the standard Poisson CF."
+    },
+    {
+     "say": "Multiply",
+     "math": "φ_{X+Y}(t)=exp{5(e^{it}−1)}.",
+     "why": "Independence permits factorisation."
+    },
+    {
+     "say": "Identify",
+     "math": "X+Y~Poisson(5).",
+     "why": "Uniqueness identifies the distribution."
+    }
+   ],
+   "after": "The product rule requires independence. Equal CFs identify the entire distribution.",
+   "ask": {
+    "q": "Would the product rule hold automatically if X and Y were dependent?",
+    "nudge": "The joint expectation would not necessarily factor."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s4",
+   "mins": 3,
+   "title": "Pause and retrieve",
+   "objective": "Recall basic properties.",
+   "intro": "Answer before revealing.",
+   "items": [
+    {
+     "q": "What is φ(0)?",
+     "a": "1."
+    },
+    {
+     "q": "What is |φ(t)| bounded by?",
+     "a": "1."
+    },
+    {
+     "q": "What is φ'(0)?",
+     "a": "iE(X), when the mean exists."
+    },
+    {
+     "q": "What does uniqueness say?",
+     "a": "A characteristic function determines one probability distribution."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s5",
+   "mins": 7,
+   "title": "Complete the Bernoulli CF",
+   "objective": "Recover mean and variance from the CF.",
+   "problem": "For Bernoulli(p), complete the characteristic-function calculation.",
+   "steps": [
+    {
+     "say": "Write the two-point expectation.",
+     "blank": {
+      "prompt": "φ(t)=?",
+      "answer": "1−p+pe^{it}",
+      "accept": [
+       "1-p+pe^(it)",
+       "1−p+pe^{it}"
+      ],
+      "hint": "P(X=0)=1−p; P(X=1)=p."
+     },
+     "why": "The two support points contribute separately."
+    },
+    {
+     "say": "Differentiate at zero.",
+     "blank": {
+      "prompt": "φ'(0)=?",
+      "answer": "ip",
+      "accept": [
+       "ip",
+       "i p"
+      ],
+      "hint": "Derivative of e^{it} is ie^{it}."
+     },
+     "why": "At t=0 the derivative is ip."
+    },
+    {
+     "say": "Recover the variance.",
+     "blank": {
+      "prompt": "Var(X)=?",
+      "answer": "p(1−p)",
+      "accept": [
+       "p(1-p)",
+       "pq"
+      ],
+      "hint": "E(X²)=p for Bernoulli."
+     },
+     "why": "p−p²=p(1−p)."
+    }
+   ],
+   "after": "The CF derivatives recover raw moments when the moments exist."
+  },
+  {
+   "kind": "theory",
+   "id": "s6",
+   "mins": 8,
+   "title": "Moments, uniqueness and continuity",
+   "objective": "Use CFs for moments and limit laws.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Moment derivatives",
+     "body": "φ^(r)(0)=i^rE(X^r), when the rth absolute moment exists. Thus E(X)=φ'(0)/i and E(X²)=−φ''(0)."
+    },
+    {
+     "t": "def",
+     "h": "Uniqueness",
+     "body": "If two probability distributions have the same characteristic function for every real t, they are the same distribution."
+    },
+    {
+     "t": "formula",
+     "h": "Lévy continuity theorem",
+     "body": "If φ_n(t) converges pointwise to φ(t), and φ is continuous at zero, then φ is a characteristic function and the corresponding distributions converge weakly to its law."
+    }
+   ],
+   "ask": {
+    "q": "Why is equality of the first two moments weaker than equality of CFs?",
+    "nudge": "Many distinct distributions can share a mean and variance."
+   },
+   "visuals": [
+    {
+     "id": "levy",
+     "kind": "chart",
+     "title": "Lévy continuity, seen: Binomial(n, 2/n) characteristic functions approach the Poisson(2) one",
+     "alt": "Line chart of the real part of the characteristic function of a binomial with n trials and success probability 2 over n, animated over n = 2, 5, 20 and 100, against the Poisson(2) characteristic function. The curves draw together as n grows.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0,
+      4.1,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6,
+      4.7,
+      4.8,
+      4.9,
+      5.0,
+      5.1,
+      5.2,
+      5.3,
+      5.4,
+      5.5,
+      5.6,
+      5.7,
+      5.8,
+      5.9,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "Binomial(n, 2/n)",
+       "y": [
+        1.0,
+        0.980067,
+        0.921061,
+        0.825336,
+        0.696707,
+        0.540302,
+        0.362358,
+        0.169967,
+        -0.0292,
+        -0.227202,
+        -0.416147,
+        -0.588501,
+        -0.737394,
+        -0.856889,
+        -0.942222,
+        -0.989992,
+        -0.998295,
+        -0.966798,
+        -0.896758,
+        -0.790968,
+        -0.653644,
+        -0.490261,
+        -0.307333,
+        -0.112153,
+        0.087499,
+        0.283662,
+        0.468517,
+        0.634693,
+        0.775566,
+        0.88552,
+        0.96017,
+        0.996542,
+        0.993185,
+        0.950233,
+        0.869397,
+        0.753902,
+        0.608351,
+        0.438547,
+        0.25126,
+        0.053955,
+        -0.1455,
+        -0.339155,
+        -0.519289,
+        -0.67872,
+        -0.811093,
+        -0.91113,
+        -0.974844,
+        -0.999693,
+        -0.984688,
+        -0.930426,
+        -0.839072,
+        -0.714266,
+        -0.560984,
+        -0.385338,
+        -0.19433,
+        0.004426,
+        0.203005,
+        0.393491,
+        0.56829,
+        0.720432,
+        0.843854
+       ],
+       "style": "main"
+      },
+      {
+       "label": "Poisson(2)",
+       "y": [
+        1.0,
+        0.970388,
+        0.886056,
+        0.759404,
+        0.607786,
+        0.449707,
+        0.30132,
+        0.174086,
+        0.073965,
+        0.001944,
+        -0.044626,
+        -0.070422,
+        -0.080759,
+        -0.080606,
+        -0.074057,
+        -0.064167,
+        -0.053026,
+        -0.041934,
+        -0.03162,
+        -0.022422,
+        -0.014441,
+        -0.007642,
+        -0.001926,
+        0.002831,
+        0.006754,
+        0.009956,
+        0.012533,
+        0.014565,
+        0.016115,
+        0.017231,
+        0.017947,
+        0.018284,
+        0.018253,
+        0.017853,
+        0.017072,
+        0.015886,
+        0.014259,
+        0.01214,
+        0.009464,
+        0.006148,
+        0.002093,
+        -0.002817,
+        -0.008707,
+        -0.015698,
+        -0.023884,
+        -0.033282,
+        -0.043759,
+        -0.054923,
+        -0.065964,
+        -0.075462,
+        -0.081178,
+        -0.079881,
+        -0.06731,
+        -0.03839,
+        0.012168,
+        0.088808,
+        0.193678,
+        0.325035,
+        0.476,
+        0.634223,
+        0.782954
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "real part of φ(t)",
+     "ymin": -1,
+     "ymax": 1.05,
+     "frames": [
+      {
+       "label": "n = 2",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.980067,
+          0.921061,
+          0.825336,
+          0.696707,
+          0.540302,
+          0.362358,
+          0.169967,
+          -0.0292,
+          -0.227202,
+          -0.416147,
+          -0.588501,
+          -0.737394,
+          -0.856889,
+          -0.942222,
+          -0.989992,
+          -0.998295,
+          -0.966798,
+          -0.896758,
+          -0.790968,
+          -0.653644,
+          -0.490261,
+          -0.307333,
+          -0.112153,
+          0.087499,
+          0.283662,
+          0.468517,
+          0.634693,
+          0.775566,
+          0.88552,
+          0.96017,
+          0.996542,
+          0.993185,
+          0.950233,
+          0.869397,
+          0.753902,
+          0.608351,
+          0.438547,
+          0.25126,
+          0.053955,
+          -0.1455,
+          -0.339155,
+          -0.519289,
+          -0.67872,
+          -0.811093,
+          -0.91113,
+          -0.974844,
+          -0.999693,
+          -0.984688,
+          -0.930426,
+          -0.839072,
+          -0.714266,
+          -0.560984,
+          -0.385338,
+          -0.19433,
+          0.004426,
+          0.203005,
+          0.393491,
+          0.56829,
+          0.720432,
+          0.843854
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.970388,
+          0.886056,
+          0.759404,
+          0.607786,
+          0.449707,
+          0.30132,
+          0.174086,
+          0.073965,
+          0.001944,
+          -0.044626,
+          -0.070422,
+          -0.080759,
+          -0.080606,
+          -0.074057,
+          -0.064167,
+          -0.053026,
+          -0.041934,
+          -0.03162,
+          -0.022422,
+          -0.014441,
+          -0.007642,
+          -0.001926,
+          0.002831,
+          0.006754,
+          0.009956,
+          0.012533,
+          0.014565,
+          0.016115,
+          0.017231,
+          0.017947,
+          0.018284,
+          0.018253,
+          0.017853,
+          0.017072,
+          0.015886,
+          0.014259,
+          0.01214,
+          0.009464,
+          0.006148,
+          0.002093,
+          -0.002817,
+          -0.008707,
+          -0.015698,
+          -0.023884,
+          -0.033282,
+          -0.043759,
+          -0.054923,
+          -0.065964,
+          -0.075462,
+          -0.081178,
+          -0.079881,
+          -0.06731,
+          -0.03839,
+          0.012168,
+          0.088808,
+          0.193678,
+          0.325035,
+          0.476,
+          0.634223,
+          0.782954
+         ]
+        }
+       ],
+       "note": "n = 2: the largest gap between the two characteristic functions over 0 ≤ t ≤ 6 is 1.039."
+      },
+      {
+       "label": "n = 5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.97421,
+          0.899309,
+          0.782392,
+          0.634264,
+          0.468092,
+          0.297801,
+          0.136479,
+          -0.005003,
+          -0.118968,
+          -0.201403,
+          -0.251916,
+          -0.273221,
+          -0.270318,
+          -0.249489,
+          -0.217323,
+          -0.179873,
+          -0.142071,
+          -0.107426,
+          -0.077992,
+          -0.054548,
+          -0.036914,
+          -0.024307,
+          -0.015675,
+          -0.009952,
+          -0.006221,
+          -0.003786,
+          -0.002171,
+          -0.001082,
+          -0.000355,
+          9.3e-05,
+          0.000301,
+          0.000282,
+          3.5e-05,
+          -0.000456,
+          -0.001236,
+          -0.0024,
+          -0.004128,
+          -0.006742,
+          -0.010752,
+          -0.016895,
+          -0.026119,
+          -0.039501,
+          -0.058069,
+          -0.082529,
+          -0.112925,
+          -0.148283,
+          -0.186312,
+          -0.223255,
+          -0.253961,
+          -0.272239,
+          -0.27149,
+          -0.245572,
+          -0.189806,
+          -0.101947,
+          0.017027,
+          0.162478,
+          0.326143,
+          0.496698,
+          0.66081,
+          0.804566
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.970388,
+          0.886056,
+          0.759404,
+          0.607786,
+          0.449707,
+          0.30132,
+          0.174086,
+          0.073965,
+          0.001944,
+          -0.044626,
+          -0.070422,
+          -0.080759,
+          -0.080606,
+          -0.074057,
+          -0.064167,
+          -0.053026,
+          -0.041934,
+          -0.03162,
+          -0.022422,
+          -0.014441,
+          -0.007642,
+          -0.001926,
+          0.002831,
+          0.006754,
+          0.009956,
+          0.012533,
+          0.014565,
+          0.016115,
+          0.017231,
+          0.017947,
+          0.018284,
+          0.018253,
+          0.017853,
+          0.017072,
+          0.015886,
+          0.014259,
+          0.01214,
+          0.009464,
+          0.006148,
+          0.002093,
+          -0.002817,
+          -0.008707,
+          -0.015698,
+          -0.023884,
+          -0.033282,
+          -0.043759,
+          -0.054923,
+          -0.065964,
+          -0.075462,
+          -0.081178,
+          -0.079881,
+          -0.06731,
+          -0.03839,
+          0.012168,
+          0.088808,
+          0.193678,
+          0.325035,
+          0.476,
+          0.634223,
+          0.782954
+         ]
+        }
+       ],
+       "note": "n = 5: the largest gap between the two characteristic functions over 0 ≤ t ≤ 6 is 0.194."
+      },
+      {
+       "label": "n = 20",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.971336,
+          0.889261,
+          0.764693,
+          0.613291,
+          0.452406,
+          0.298049,
+          0.162574,
+          0.053483,
+          -0.026602,
+          -0.079078,
+          -0.10802,
+          -0.118785,
+          -0.116847,
+          -0.107032,
+          -0.093136,
+          -0.077853,
+          -0.062899,
+          -0.049232,
+          -0.037274,
+          -0.027111,
+          -0.018643,
+          -0.011679,
+          -0.006007,
+          -0.001423,
+          0.00225,
+          0.00516,
+          0.007424,
+          0.009132,
+          0.010352,
+          0.011129,
+          0.011495,
+          0.011462,
+          0.011028,
+          0.010178,
+          0.00888,
+          0.007084,
+          0.004718,
+          0.001689,
+          -0.002126,
+          -0.006879,
+          -0.012753,
+          -0.019956,
+          -0.028698,
+          -0.039158,
+          -0.051417,
+          -0.065342,
+          -0.080436,
+          -0.09563,
+          -0.109057,
+          -0.117843,
+          -0.118007,
+          -0.104578,
+          -0.072034,
+          -0.015146,
+          0.069812,
+          0.183649,
+          0.322962,
+          0.479402,
+          0.639883,
+          0.787981
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.970388,
+          0.886056,
+          0.759404,
+          0.607786,
+          0.449707,
+          0.30132,
+          0.174086,
+          0.073965,
+          0.001944,
+          -0.044626,
+          -0.070422,
+          -0.080759,
+          -0.080606,
+          -0.074057,
+          -0.064167,
+          -0.053026,
+          -0.041934,
+          -0.03162,
+          -0.022422,
+          -0.014441,
+          -0.007642,
+          -0.001926,
+          0.002831,
+          0.006754,
+          0.009956,
+          0.012533,
+          0.014565,
+          0.016115,
+          0.017231,
+          0.017947,
+          0.018284,
+          0.018253,
+          0.017853,
+          0.017072,
+          0.015886,
+          0.014259,
+          0.01214,
+          0.009464,
+          0.006148,
+          0.002093,
+          -0.002817,
+          -0.008707,
+          -0.015698,
+          -0.023884,
+          -0.033282,
+          -0.043759,
+          -0.054923,
+          -0.065964,
+          -0.075462,
+          -0.081178,
+          -0.079881,
+          -0.06731,
+          -0.03839,
+          0.012168,
+          0.088808,
+          0.193678,
+          0.325035,
+          0.476,
+          0.634223,
+          0.782954
+         ]
+        }
+       ],
+       "note": "n = 20: the largest gap between the two characteristic functions over 0 ≤ t ≤ 6 is 0.039."
+      },
+      {
+       "label": "n = 100",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.970577,
+          0.886691,
+          0.760437,
+          0.60883,
+          0.450157,
+          0.300566,
+          0.171716,
+          0.069884,
+          -0.003635,
+          -0.051262,
+          -0.077588,
+          -0.087957,
+          -0.087445,
+          -0.080286,
+          -0.069669,
+          -0.057786,
+          -0.046008,
+          -0.035097,
+          -0.025406,
+          -0.01703,
+          -0.009924,
+          -0.003974,
+          0.000959,
+          0.005012,
+          0.00831,
+          0.010957,
+          0.013039,
+          0.014624,
+          0.015764,
+          0.016494,
+          0.016838,
+          0.016807,
+          0.016399,
+          0.015602,
+          0.01439,
+          0.012725,
+          0.010553,
+          0.007803,
+          0.004387,
+          0.000194,
+          -0.0049,
+          -0.011035,
+          -0.018347,
+          -0.026944,
+          -0.036852,
+          -0.047942,
+          -0.059806,
+          -0.071591,
+          -0.081806,
+          -0.088099,
+          -0.087104,
+          -0.074424,
+          -0.044885,
+          0.006815,
+          0.085007,
+          0.191596,
+          0.32452,
+          0.476595,
+          0.635304,
+          0.783939
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.970388,
+          0.886056,
+          0.759404,
+          0.607786,
+          0.449707,
+          0.30132,
+          0.174086,
+          0.073965,
+          0.001944,
+          -0.044626,
+          -0.070422,
+          -0.080759,
+          -0.080606,
+          -0.074057,
+          -0.064167,
+          -0.053026,
+          -0.041934,
+          -0.03162,
+          -0.022422,
+          -0.014441,
+          -0.007642,
+          -0.001926,
+          0.002831,
+          0.006754,
+          0.009956,
+          0.012533,
+          0.014565,
+          0.016115,
+          0.017231,
+          0.017947,
+          0.018284,
+          0.018253,
+          0.017853,
+          0.017072,
+          0.015886,
+          0.014259,
+          0.01214,
+          0.009464,
+          0.006148,
+          0.002093,
+          -0.002817,
+          -0.008707,
+          -0.015698,
+          -0.023884,
+          -0.033282,
+          -0.043759,
+          -0.054923,
+          -0.065964,
+          -0.075462,
+          -0.081178,
+          -0.079881,
+          -0.06731,
+          -0.03839,
+          0.012168,
+          0.088808,
+          0.193678,
+          0.325035,
+          0.476,
+          0.634223,
+          0.782954
+         ]
+        }
+       ],
+       "note": "n = 100: the largest gap between the two characteristic functions over 0 ≤ t ≤ 6 is 0.007."
+      }
+     ],
+     "ms": 1400,
+     "caption": "Press play. The pointwise convergence of the CFs is the picture; the theorem says distributions converge too."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s7",
+   "mins": 9,
+   "title": "On your own — Bernoulli moments",
+   "objective": "Differentiate a simple CF.",
+   "problem": "For X~Bernoulli(p=.3), write φ_X(t), then obtain E(X) and Var(X).",
+   "hints": [
+    "φ_X(t)=P(X=0)+P(X=1)e^{it}.",
+    "φ'(0)=iE(X).",
+    "E(X²)=E(X) for Bernoulli."
+   ],
+   "answer": "φ_X(t)=.7+.3e^{it}; E(X)=.3; E(X²)=.3; Var(X)=.3−.09=.21.",
+   "check": "Divide φ'(0) by i to obtain the mean; subtract the squared mean for variance.",
+   "scenario": {
+    "teaser": "Two independent Poisson sources feed a combined event counter.",
+    "title": "Add independent counts without convolution",
+    "body": [
+     "One server generates Poisson(2) events per minute and another independent server generates Poisson(3).",
+     "Their CFs multiply: exp{2(e^{it}−1)}exp{3(e^{it}−1)}=exp{5(e^{it}−1)}.",
+     "This is the characteristic function of Poisson(5). Uniqueness establishes the distribution, not merely matching moments.",
+     "The product rule works for any independent random variables, even if the sum's density or pmf is difficult to calculate directly."
+    ],
+    "q": "What assumption allows the CFs to multiply?",
+    "answer": "Independence."
+   },
+   "solution": [
+    {
+     "say": "Write the CF",
+     "math": "φ(t)=.7+.3e^{it}",
+     "why": "The variable takes values 0 and 1."
+    },
+    {
+     "say": "Differentiate",
+     "math": "φ'(0)=.3i, so E(X)=.3",
+     "why": "φ'(0)=iE(X)."
+    },
+    {
+     "say": "Compute variance",
+     "math": "E(X²)=.3; Var=.3−.3²=.21",
+     "why": "For Bernoulli, X²=X."
+    }
+   ]
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s8",
+   "mins": 6,
+   "title": "Six claims — decide before revealing",
+   "objective": "Avoid CF property errors.",
+   "intro": "Decide true or false.",
+   "items": [
+    {
+     "claim": "A characteristic function exists for every probability distribution.",
+     "tf": true,
+     "why": "True: |e^{itX}|=1."
+    },
+    {
+     "claim": "Every characteristic function has φ(0)=0.",
+     "tf": false,
+     "why": "False: φ(0)=E(1)=1."
+    },
+    {
+     "claim": "Every characteristic function satisfies |φ(t)|≤1.",
+     "tf": true,
+     "why": "True: apply the triangle inequality."
+    },
+    {
+     "claim": "Characteristic functions of independent summands multiply.",
+     "tf": true,
+     "why": "True: independence factors the joint expectation."
+    },
+    {
+     "claim": "For aX+b, φ(t)=e^{ita}φ_X(bt).",
+     "tf": false,
+     "why": "False: the correct identity is e^{itb}φ_X(at)."
+    },
+    {
+     "claim": "A characteristic function uniquely determines its distribution.",
+     "tf": true,
+     "why": "True: this is the uniqueness theorem."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s9",
+   "mins": 8,
+   "title": "Transfer problem — uniform CF",
+   "objective": "Integrate the uniform density against the complex exponential.",
+   "problem": "For X~Uniform(−π,π), derive φ_X(t) and state its value at t=0.",
+   "hints": [
+    "Integrate (1/2π)e^{itx} from −π to π.",
+    "Use e^{itx}/(it).",
+    "At zero, E(1)=1."
+   ],
+   "answer": "φ(t)=sin(πt)/(πt) for t≠0; φ(0)=1.",
+   "check": "Define the value at zero by continuity; it is 1, not an undefined ratio.",
+   "solution": [
+    {
+     "say": "Set up integral",
+     "math": "φ(t)=(1/2π)∫_{−π}^{π}e^{itx}dx",
+     "why": "Use the uniform density."
+    },
+    {
+     "say": "Integrate",
+     "math": "[e^{itx}/(2πit)]_{−π}^{π}=sin(πt)/(πt)",
+     "why": "Simplify the exponentials."
+    },
+    {
+     "say": "Handle zero",
+     "math": "φ(0)=1",
+     "why": "By definition or continuity."
+    }
+   ]
+  },
+  {
+   "kind": "recall",
+   "id": "s10",
+   "mins": 3,
+   "title": "Second recall — exam-critical distinctions",
+   "objective": "Retrieve the transform identities.",
+   "intro": "State each in one line.",
+   "items": [
+    {
+     "q": "CF of Poisson(λ)?",
+     "a": "exp{λ(e^{it}−1)}."
+    },
+    {
+     "q": "CF of N(μ,σ²)?",
+     "a": "exp(iμt−σ²t²/2)."
+    },
+    {
+     "q": "CF of aX+b?",
+     "a": "e^{itb}φ_X(at)."
+    },
+    {
+     "q": "When do CFs multiply for a sum?",
+     "a": "When the summands are independent."
+    }
+   ]
+  },
+  {
+   "kind": "summary",
+   "id": "s11",
+   "mins": 3,
+   "title": "What you should now do unaided",
+   "objective": "Summarise CF use.",
+   "body": [
     "Define the characteristic function and explain why it always exists.",
     "Compute CFs for Bernoulli, Poisson, normal and uniform laws.",
     "Use independence, scaling and translation identities.",
     "Recover moments from derivatives when the moments exist.",
-    "Apply uniqueness and Lévy continuity to identify distributions and limits."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Expectation of complex-valued functions",
-      "why": "Interpret the complex exponential expectation."
-    },
-    {
-      "id": "p2",
-      "name": "Independence and sums of random variables",
-      "why": "Apply product identities for independent sums."
-    },
-    {
-      "id": "p3",
-      "name": "Taylor expansion and moments",
-      "why": "Recover moments by differentiating near zero."
-    }
-  ],
-  "traps": [
-    "A CF always exists; an MGF may fail to exist near zero.",
-    "φ(0)=1 and |φ(t)|≤1 are necessary properties.",
-    "Independent sums multiply CFs; dependence prevents automatic factorisation.",
-    "For aX+b, φ(t)=e^{itb}φ_X(at).",
-    "φ'(0)=iE(X), not E(X) directly.",
-    "Equal CFs imply equal distributions; equal moments alone need not."
-  ],
-  "revision": {
-    "sheet": [
-      "φ_X(t)=E(e^{itX}); it always exists.",
-      "φ(0)=1; |φ(t)|≤1.",
-      "φ(−t)=conjugate φ(t).",
-      "φ_{aX+b}(t)=e^{itb}φ_X(at).",
-      "Independent sums: φ_{X+Y}=φ_Xφ_Y.",
-      "Bernoulli(p): 1−p+pe^{it}.",
-      "Poisson(λ): exp{λ(e^{it}−1)}.",
-      "Normal: exp(iμt−σ²t²/2).",
-      "If moments exist, φ^(r)(0)=i^rE(X^r)."
-    ],
-    "cards": [
-      [
-        "Definition",
-        "E(e^{itX})"
-      ],
-      [
-        "Existence",
-        "Always exists"
-      ],
-      [
-        "Independence",
-        "CFs multiply"
-      ],
-      [
-        "Scaling",
-        "φ_{aX+b}=e^{itb}φ_X(at)"
-      ],
-      [
-        "Mean",
-        "φ'(0)/i"
-      ],
-      [
-        "Uniqueness",
-        "One CF, one distribution"
-      ]
-    ],
-    "tricks": [
-      "Check φ(0)=1 and modulus ≤1.",
-      "Use products only under independence.",
-      "Set the CF at zero by continuity when needed."
-    ],
-    "shortcuts": [
-      "Poisson rates add by CF multiplication.",
-      "A constant c has CF e^{itc}.",
-      "Normal CF is exponential quadratic."
-    ],
-    "remember": [
-      "CF always exists; MGF need not.",
-      "Uniqueness is for CFs, not arbitrary moment sequences."
-    ]
+    "Apply uniqueness and Lévy continuity to identify distributions and limits.",
+    "Use CFs when MGFs do not exist and for distributional limit proofs."
+   ]
   },
-  "howto": "Start with existence and the three basic properties. Practise Bernoulli, Poisson and uniform examples, then use independence and scaling. Finish with uniqueness and Lévy continuity; these are the main reasons CFs matter beyond computing moments.",
-  "refs": [
-    {
-      "title": "Probability: Theory and Examples",
-      "where": "Characteristic functions and convergence",
-      "site": "Rick Durrett",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "CF uniqueness and continuity theorem."
-    },
-    {
-      "title": "A First Course in Probability",
-      "where": "Characteristic functions",
-      "site": "Sheldon Ross",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Standard CF calculations."
-    },
-    {
-      "title": "Statistical Inference",
-      "where": "Convergence in distribution",
-      "site": "Casella and Berger",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Characteristic-function methods and limit laws."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Proposed platform settings, not an NTA rule."
-  },
-  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. Bernoulli, Poisson and uniform CFs and their derivative identities were checked directly from expectations. Independent Poisson sum uses uniqueness of characteristic functions. No PYQ attribution is claimed.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 6,
-      "title": "Before the lesson — four foundations",
-      "objective": "Retrieve expectation, independence and complex exponentials.",
-      "body": [
-        "The characteristic function is the Fourier transform of a probability law.",
-        "Unlike an MGF, it exists for every probability distribution because the complex exponential is bounded."
-      ],
-      "ask": {
-        "q": "What is the modulus of e^{itX} for real t and X?",
-        "nudge": "The exponent is purely imaginary."
-      },
-      "items": [
-        {
-          "ask": "What is E(e^{tX})?",
-          "recall": "The MGF, when it exists.",
-          "refresh": [
-            "The characteristic function is φ_X(t)=E(e^{itX}) and exists for every real t because the integrand has modulus one. For a discrete variable use a probability-weighted sum; for a continuous variable integrate against the density. Keep i²=−1 when simplifying powers."
-          ]
-        },
-        {
-          "ask": "What is independence useful for in a sum?",
-          "recall": "It factors joint expectations.",
-          "refresh": [
-            "Differentiate φ at zero when the relevant moments exist: φ'_X(0)=iE(X) and φ''_X(0)=−E(X²). The alternating powers of i matter. Recover the variance from the first two raw moments rather than treating the second derivative as the variance directly."
-          ]
-        },
-        {
-          "ask": "What is e^{itX} in real and imaginary parts?",
-          "recall": "cos(tX)+i sin(tX).",
-          "refresh": [
-            "Independence gives φ_(X+Y)(t)=φ_X(t)φ_Y(t). This is the characteristic-function counterpart of MGF factorisation and is useful even when an MGF does not exist. Check independence before multiplying the functions."
-          ]
-        },
-        {
-          "ask": "What does a transform encode?",
-          "recall": "Information about the probability distribution.",
-          "refresh": [
-            "Characteristic functions uniquely determine probability distributions. Convergence of characteristic functions to a function continuous at zero supports the continuity theorem; pointwise convergence alone without the continuity condition is not enough to conclude weak convergence."
-          ]
-        }
-      ]
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "Why this transform always exists",
-      "objective": "Understand the bounded complex exponential.",
-      "body": [
-        "An MGF can fail because E(e^{tX}) diverges. The CF uses e^{itX}, whose modulus is exactly one.",
-        "Therefore φ_X(t)=E(e^{itX}) is finite for every real t and every probability law.",
-        "For independent sums, CFs multiply. This turns convolution into algebra and supports limit theorems."
-      ],
-      "scenario": {
-        "teaser": "A heavy-tailed model has no useful MGF, but its characteristic function still exists.",
-        "title": "The transform that always exists",
-        "body": [
-          "An MGF can fail because E(e^{tX}) diverges for t>0. The characteristic function uses e^{itX}, whose modulus is exactly one.",
-          "Thus φ_X(t)=E(e^{itX}) is finite for every real t, for every probability law. This makes it the universal transform for distributional arguments.",
-          "For independent sums, CFs multiply. This turns convolution into algebra and often identifies the sum by matching a known CF.",
-          "The normal CF exp(−t²/2) is the target in the classical CLT proof. Lévy's continuity theorem converts pointwise CF convergence into convergence in distribution."
-        ],
-        "q": "Why does the CF exist even when the MGF fails?",
-        "answer": "Because |e^{itX}|=1 for real t, so the integrand is bounded."
-      },
-      "ask": {
-        "q": "Why is the CF more universal than the MGF?",
-        "nudge": "Compare the magnitudes of e^{tX} and e^{itX}."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 10,
-      "title": "Definition, properties and examples",
-      "objective": "Compute and manipulate characteristic functions.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Definition and existence",
-          "body": "φ_X(t)=E(e^{itX})=E(cos tX)+iE(sin tX). Since |e^{itX}|=1, the expectation exists for every real t, even when an MGF does not."
-        },
-        {
-          "t": "def",
-          "h": "Basic properties",
-          "body": "φ(0)=1; |φ(t)|≤1; φ(−t)=conjugate φ(t); φ is uniformly continuous and positive definite."
-        },
-        {
-          "t": "step",
-          "h": "Transformations and sums",
-          "body": "φ_{aX+b}(t)=e^{itb}φ_X(at). If X,Y are independent, φ_{X+Y}(t)=φ_X(t)φ_Y(t)."
-        },
-        {
-          "t": "step",
-          "h": "Standard examples",
-          "body": "Bernoulli(p): 1−p+pe^{it}. Poisson(λ): exp{λ(e^{it}−1)}. Normal(μ,σ²): exp(iμt−σ²t²/2). Uniform(−a,a): sin(at)/(at)."
-        },
-        {
-          "t": "step",
-          "h": "Moments from derivatives",
-          "body": "If the rth absolute moment exists, φ^(r)(0)=i^rE(X^r). Thus E(X)=φ'(0)/i and E(X²)=−φ''(0)."
-        },
-        {
-          "t": "step",
-          "h": "Uniqueness and convergence",
-          "body": "A distribution is uniquely determined by its CF. Lévy continuity theorem: pointwise convergence to a function continuous at zero that is a CF gives convergence in distribution to its law."
-        }
-      ],
-      "table": {
-        "caption": "Characteristic functions of standard laws",
-        "head": [
-          "Distribution",
-          "Characteristic function",
-          "Consequence"
-        ],
-        "rows": [
-          [
-            "Bernoulli(p)",
-            "1−p+pe^{it}",
-            "Two-point law"
-          ],
-          [
-            "Poisson(λ)",
-            "exp{λ(e^{it}−1)}",
-            "Independent rates add"
-          ],
-          [
-            "Normal(μ,σ²)",
-            "exp(iμt−σ²t²/2)",
-            "Normal sums remain normal"
-          ],
-          [
-            "Uniform(−a,a)",
-            "sin(at)/(at)",
-            "Value at zero is 1"
-          ],
-          [
-            "Constant c",
-            "e^{itc}",
-            "Deterministic law"
-          ]
-        ]
-      },
-      "flow": {
-        "title": "Use a characteristic function",
-        "alt": "CF application workflow",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Write φ_X(t)",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Apply shift / scale / product",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Simplify to known CF",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Use uniqueness or continuity",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          }
-        ],
-        "note": "The CF always exists; use it when the MGF may fail."
-      },
-      "ask": {
-        "q": "What condition allows CFs of a sum to factor?",
-        "nudge": "The two random variables must satisfy a relationship stronger than zero correlation."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s3",
-      "mins": 8,
-      "title": "Worked example — add independent Poisson counts",
-      "objective": "Use the product rule and uniqueness.",
-      "problem": "Let X~Poisson(2), Y~Poisson(3), independent. Find the CF of X+Y and identify its law.",
-      "steps": [
-        {
-          "say": "Write each CF",
-          "math": "φ_X(t)=exp{2(e^{it}−1)}; φ_Y(t)=exp{3(e^{it}−1)}.",
-          "why": "Use the standard Poisson CF."
-        },
-        {
-          "say": "Multiply",
-          "math": "φ_{X+Y}(t)=exp{5(e^{it}−1)}.",
-          "why": "Independence permits factorisation."
-        },
-        {
-          "say": "Identify",
-          "math": "X+Y~Poisson(5).",
-          "why": "Uniqueness identifies the distribution."
-        }
-      ],
-      "after": "The product rule requires independence. Equal CFs identify the entire distribution.",
-      "ask": {
-        "q": "Would the product rule hold automatically if X and Y were dependent?",
-        "nudge": "The joint expectation would not necessarily factor."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s4",
-      "mins": 3,
-      "title": "Pause and retrieve",
-      "objective": "Recall basic properties.",
-      "intro": "Answer before revealing.",
-      "items": [
-        {
-          "q": "What is φ(0)?",
-          "a": "1."
-        },
-        {
-          "q": "What is |φ(t)| bounded by?",
-          "a": "1."
-        },
-        {
-          "q": "What is φ'(0)?",
-          "a": "iE(X), when the mean exists."
-        },
-        {
-          "q": "What does uniqueness say?",
-          "a": "A characteristic function determines one probability distribution."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s5",
-      "mins": 7,
-      "title": "Complete the Bernoulli CF",
-      "objective": "Recover mean and variance from the CF.",
-      "problem": "For Bernoulli(p), complete the characteristic-function calculation.",
-      "steps": [
-        {
-          "say": "Write the two-point expectation.",
-          "blank": {
-            "prompt": "φ(t)=?",
-            "answer": "1−p+pe^{it}",
-            "accept": [
-              "1-p+pe^(it)",
-              "1−p+pe^{it}"
-            ],
-            "hint": "P(X=0)=1−p; P(X=1)=p."
-          },
-          "why": "The two support points contribute separately."
-        },
-        {
-          "say": "Differentiate at zero.",
-          "blank": {
-            "prompt": "φ'(0)=?",
-            "answer": "ip",
-            "accept": [
-              "ip",
-              "i p"
-            ],
-            "hint": "Derivative of e^{it} is ie^{it}."
-          },
-          "why": "At t=0 the derivative is ip."
-        },
-        {
-          "say": "Recover the variance.",
-          "blank": {
-            "prompt": "Var(X)=?",
-            "answer": "p(1−p)",
-            "accept": [
-              "p(1-p)",
-              "pq"
-            ],
-            "hint": "E(X²)=p for Bernoulli."
-          },
-          "why": "p−p²=p(1−p)."
-        }
-      ],
-      "after": "The CF derivatives recover raw moments when the moments exist."
-    },
-    {
-      "kind": "theory",
-      "id": "s6",
-      "mins": 8,
-      "title": "Moments, uniqueness and continuity",
-      "objective": "Use CFs for moments and limit laws.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Moment derivatives",
-          "body": "φ^(r)(0)=i^rE(X^r), when the rth absolute moment exists. Thus E(X)=φ'(0)/i and E(X²)=−φ''(0)."
-        },
-        {
-          "t": "def",
-          "h": "Uniqueness",
-          "body": "If two probability distributions have the same characteristic function for every real t, they are the same distribution."
-        },
-        {
-          "t": "formula",
-          "h": "Lévy continuity theorem",
-          "body": "If φ_n(t) converges pointwise to φ(t), and φ is continuous at zero, then φ is a characteristic function and the corresponding distributions converge weakly to its law."
-        }
-      ],
-      "ask": {
-        "q": "Why is equality of the first two moments weaker than equality of CFs?",
-        "nudge": "Many distinct distributions can share a mean and variance."
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s7",
-      "mins": 9,
-      "title": "On your own — Bernoulli moments",
-      "objective": "Differentiate a simple CF.",
-      "problem": "For X~Bernoulli(p=.3), write φ_X(t), then obtain E(X) and Var(X).",
-      "hints": [
-        "φ_X(t)=P(X=0)+P(X=1)e^{it}.",
-        "φ'(0)=iE(X).",
-        "E(X²)=E(X) for Bernoulli."
-      ],
-      "answer": "φ_X(t)=.7+.3e^{it}; E(X)=.3; E(X²)=.3; Var(X)=.3−.09=.21.",
-      "check": "Divide φ'(0) by i to obtain the mean; subtract the squared mean for variance.",
-      "scenario": {
-        "teaser": "Two independent Poisson sources feed a combined event counter.",
-        "title": "Add independent counts without convolution",
-        "body": [
-          "One server generates Poisson(2) events per minute and another independent server generates Poisson(3).",
-          "Their CFs multiply: exp{2(e^{it}−1)}exp{3(e^{it}−1)}=exp{5(e^{it}−1)}.",
-          "This is the characteristic function of Poisson(5). Uniqueness establishes the distribution, not merely matching moments.",
-          "The product rule works for any independent random variables, even if the sum's density or pmf is difficult to calculate directly."
-        ],
-        "q": "What assumption allows the CFs to multiply?",
-        "answer": "Independence."
-      },
-      "solution": [
-        {
-          "say": "Write the CF",
-          "math": "φ(t)=.7+.3e^{it}",
-          "why": "The variable takes values 0 and 1."
-        },
-        {
-          "say": "Differentiate",
-          "math": "φ'(0)=.3i, so E(X)=.3",
-          "why": "φ'(0)=iE(X)."
-        },
-        {
-          "say": "Compute variance",
-          "math": "E(X²)=.3; Var=.3−.3²=.21",
-          "why": "For Bernoulli, X²=X."
-        }
-      ]
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s8",
-      "mins": 6,
-      "title": "Six claims — decide before revealing",
-      "objective": "Avoid CF property errors.",
-      "intro": "Decide true or false.",
-      "items": [
-        {
-          "claim": "A characteristic function exists for every probability distribution.",
-          "tf": true,
-          "why": "True: |e^{itX}|=1."
-        },
-        {
-          "claim": "Every characteristic function has φ(0)=0.",
-          "tf": false,
-          "why": "False: φ(0)=E(1)=1."
-        },
-        {
-          "claim": "Every characteristic function satisfies |φ(t)|≤1.",
-          "tf": true,
-          "why": "True: apply the triangle inequality."
-        },
-        {
-          "claim": "Characteristic functions of independent summands multiply.",
-          "tf": true,
-          "why": "True: independence factors the joint expectation."
-        },
-        {
-          "claim": "For aX+b, φ(t)=e^{ita}φ_X(bt).",
-          "tf": false,
-          "why": "False: the correct identity is e^{itb}φ_X(at)."
-        },
-        {
-          "claim": "A characteristic function uniquely determines its distribution.",
-          "tf": true,
-          "why": "True: this is the uniqueness theorem."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s9",
-      "mins": 8,
-      "title": "Transfer problem — uniform CF",
-      "objective": "Integrate the uniform density against the complex exponential.",
-      "problem": "For X~Uniform(−π,π), derive φ_X(t) and state its value at t=0.",
-      "hints": [
-        "Integrate (1/2π)e^{itx} from −π to π.",
-        "Use e^{itx}/(it).",
-        "At zero, E(1)=1."
-      ],
-      "answer": "φ(t)=sin(πt)/(πt) for t≠0; φ(0)=1.",
-      "check": "Define the value at zero by continuity; it is 1, not an undefined ratio.",
-      "solution": [
-        {
-          "say": "Set up integral",
-          "math": "φ(t)=(1/2π)∫_{−π}^{π}e^{itx}dx",
-          "why": "Use the uniform density."
-        },
-        {
-          "say": "Integrate",
-          "math": "[e^{itx}/(2πit)]_{−π}^{π}=sin(πt)/(πt)",
-          "why": "Simplify the exponentials."
-        },
-        {
-          "say": "Handle zero",
-          "math": "φ(0)=1",
-          "why": "By definition or continuity."
-        }
-      ]
-    },
-    {
-      "kind": "recall",
-      "id": "s10",
-      "mins": 3,
-      "title": "Second recall — exam-critical distinctions",
-      "objective": "Retrieve the transform identities.",
-      "intro": "State each in one line.",
-      "items": [
-        {
-          "q": "CF of Poisson(λ)?",
-          "a": "exp{λ(e^{it}−1)}."
-        },
-        {
-          "q": "CF of N(μ,σ²)?",
-          "a": "exp(iμt−σ²t²/2)."
-        },
-        {
-          "q": "CF of aX+b?",
-          "a": "e^{itb}φ_X(at)."
-        },
-        {
-          "q": "When do CFs multiply for a sum?",
-          "a": "When the summands are independent."
-        }
-      ]
-    },
-    {
-      "kind": "summary",
-      "id": "s11",
-      "mins": 3,
-      "title": "What you should now do unaided",
-      "objective": "Summarise CF use.",
-      "body": [
-        "Define the characteristic function and explain why it always exists.",
-        "Compute CFs for Bernoulli, Poisson, normal and uniform laws.",
-        "Use independence, scaling and translation identities.",
-        "Recover moments from derivatives when the moments exist.",
-        "Apply uniqueness and Lévy continuity to identify distributions and limits.",
-        "Use CFs when MGFs do not exist and for distributional limit proofs."
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s12",
-      "mins": 12,
-      "title": "Mastery test",
-      "objective": "Demonstrate independent understanding.",
-      "setId": "probability_t11_mastery"
-    }
-  ]
+  {
+   "kind": "quiz",
+   "id": "s12",
+   "mins": 12,
+   "title": "Mastery test",
+   "objective": "Demonstrate independent understanding.",
+   "setId": "probability_t11_mastery"
+  }
+ ]
 }
