@@ -102,6 +102,7 @@ function visChartSVG(v,frame){
     }else if(v.type==="scatter"){
       sx(sr).forEach((t,i)=>{if(isFinite(y[i]))s+='<circle class="visdot'+cls+'" cx="'+X(t).toFixed(1)+'" cy="'+Y(y[i]).toFixed(1)+'" r="3.2"/>'});
     }else{
+      if(sr.dots){sx(sr).forEach((t,i)=>{if(isFinite(y[i]))s+='<circle class="visdot'+cls+'" cx="'+X(t).toFixed(1)+'" cy="'+Y(y[i]).toFixed(1)+'" r="3.2"/>'});return}
       let d="",open=false;const xs=sx(sr);
       xs.forEach((t,i)=>{if(!isFinite(y[i])){open=false;return}d+=(open?"L":"M")+X(t).toFixed(1)+" "+Y(y[i]).toFixed(1)+" ";open=true});
       if(sr.fill&&d){s+='<path class="vcurve visregion'+cls+'" d="'+d+'Z"/>';return}
@@ -112,7 +113,7 @@ function visChartSVG(v,frame){
   marks.forEach(m=>{const px=X(m.x);if(px<VIS_P.l-1||px>VW-VIS_P.r+1)return;
     s+='<line class="vmark'+(m.style==="alt"?" alt":m.style==="aux"?" aux":"")+'" x1="'+px.toFixed(1)+'" y1="'+VIS_P.t+'" x2="'+px.toFixed(1)+'" y2="'+base+'"/>'+
       (m.label?'<text class="vt vl" x="'+px.toFixed(1)+'" y="'+(VIS_P.t+10)+'" text-anchor="middle">'+esc(m.label)+'</text>':"")});
-  const legend=series.length>1?series.map((sr,i)=>'<span class="vislg'+(sr.style?" "+sr.style:"")+'"><i></i>'+richText(sr.label||"")+'</span>').join(""):"";
+  const legend=series.length>1?series.map((sr,i)=>'<span class="vislg'+(sr.style?" "+sr.style:"")+(sr.dots||v.type==="scatter"?" dots":"")+'"><i></i>'+richText(sr.label||"")+'</span>').join(""):"";
   const sz=VW<VIS_W?' style="width:'+(100*VW/VIS_W).toFixed(1)+'%;min-width:'+Math.round(480*VW/VIS_W)+'px;margin:0 auto"':"";
   return{svg:'<svg viewBox="0 0 '+VW+' '+VH+'"'+sz+' role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+'</svg>',legend:legend};
 }

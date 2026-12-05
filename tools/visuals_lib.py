@@ -22,12 +22,14 @@ def grid(a, b, n):
     """n+1 evenly spaced points from a to b, rounded for the JSON."""
     return [r(a + (b - a) * i / n, 6) for i in range(n + 1)]
 
-def series(label, y, style="main", x=None, fill=False):
+def series(label, y, style="main", x=None, fill=False, dots=False):
     """x: this series' own x values (a curve such as a circle or level set; line or scatter only).
-    fill: close the curve and shade the region inside it (line only)."""
+    fill: close the curve and shade the region inside it (line only).
+    dots: draw this series as points on a line chart, so data and a fitted line share one chart."""
     s = {"label": label, "y": rs(y), "style": style}
     if x is not None: s = {"label": label, "x": rs(x), "y": rs(y), "style": style}
     if fill: s["fill"] = True
+    if dots: s["dots"] = True
     return s
 
 def _base(vid, kind, title, alt, at, caption, extra):
@@ -109,6 +111,11 @@ def write(seed, vis, version, note):
     if mine: L["provenance"] = line + prov[mine.end():]
     elif not prov.startswith(head): L["provenance"] = line + prov
     L["version"] = version
-    with io.open(seed, "w", encoding="utf-8") as f:
-        json.dump(L, f, ensure_ascii=False, indent=1)
+    # keep the file's own layout (indent width, final newline) so the diff shows only what changed
+    with io.open(seed, encoding="utf-8") as f:
+        raw = f.read()
+    m = re.search(r"\n( +)\S", raw)
+    out = json.dumps(L, ensure_ascii=False, indent=len(m.group(1)) if m else 1)
+    with io.open(seed, "w", encoding="utf-8", newline="\n") as f:
+        f.write(out + ("\n" if raw.endswith("\n") else ""))
     print("wrote %s: %d visuals across %d scenes" % (seed, sum(len(v) for v in vis.values()), len(vis)))

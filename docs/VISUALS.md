@@ -123,6 +123,7 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
  "xmin":-2, "xmax":2,                                  // optional, like ymin/ymax
  "series":[{"label":"x² + y² = 1", "x":[...], "y":[...one per own x]},
            {"label":"feasible set", "x":[...], "y":[...], "fill":true, "style":"aux"}],  // fill: closed, shaded
+ // "dots":true on a line series draws it as points: data and its fitted line or axes in one chart
  "frames":[{"label":"c = 1", "series":[{"x":[...], "y":[...]}, {"y":[...]}]}]}         // frames may move x too
 
 {"kind":"steps", "items":[{"h":"what this move is", "body":"why", "math":"the algebra"}]}   // 2-10 items

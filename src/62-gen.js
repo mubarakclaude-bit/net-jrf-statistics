@@ -155,7 +155,8 @@ function vVisuals(s,at){
       ser.forEach((sr,j)=>{if(sr&&sr.x!==undefined){
         if(v.type!=="line"&&v.type!=="scatter")e.push(w+" series "+(j+1)+" has its own x, which only a line or scatter chart can use");
         if(!fin(sr.x))e.push(w+" series "+(j+1)+" x is not a list of finite numbers")}
-        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart")});
+        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart");
+        if(sr&&sr.dots!==undefined&&!(sr.dots===true&&v.type==="line"&&!sr.fill))e.push(w+" series "+(j+1)+" dots must be true, on a line chart, without fill")});
       ["xmin","xmax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
       if(v.equal!==undefined&&!(v.equal===true&&v.type!=="bar"))e.push(w+" equal must be true, on a line or scatter chart");
       if(v.xlabels!==undefined&&!(v.type==="bar"&&Array.isArray(v.xlabels)&&v.xlabels.length===n&&v.xlabels.every(t=>typeof t==="string")))
