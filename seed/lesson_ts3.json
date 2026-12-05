@@ -6,7 +6,7 @@
  "breadcrumb": "Time Series → Autoregressive models → The Yule–Walker equations",
  "engine": "B",
  "engineName": "Time series — converting between a model's coefficients and its autocorrelations",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -198,7 +198,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the first lesson of the time-series module. Prioritised from the June 2026 paper, where of the four time-series questions two were answered wrongly and both concern AR processes. Q3 asked for the Yule–Walker estimate of φ₂ from r₁ = 0.8 and r₂ = 0.5; the answer is (0.5 − 0.64)/0.36 = −7/18 and the response sheet shows the positive-magnitude option was marked, so the sign rule is treated here as the central skill and the question is worked in section 4. Q18 gave yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, whose coefficients sum to 1, and asked for the ACF of the differenced series; the polynomial factors as (1 − B)(1 + 0.4B), making Δyₜ an AR(1) with coefficient −0.4 and ACF (−0.4)ᵏ, and the response sheet shows (0.6)ᵏ was marked. That question is worked in section 10. Q3 appeared to carry 15 practice variants; 5 were principal-component items belonging to Q2, the equicorrelation question, and were retagged on 2026-11-03, leaving 10 genuine variants — the AR(1) estimate, two further AR(2) cases, Var(yₜ) for an AR(1), the PACF of an AR(2), the stationarity of candidate parameter pairs, ρ₂ for a negative φ, the origin of ρ₂ = φ₁ρ₁ + φ₂, and the ACF of an MA(1) — each taught in a named section and each in the pool. Every numerical value was computed rather than recalled: φ̂₂ = −7/18 and φ̂₁ = 10/9 for Q3 with its stationarity check; φ̂₁ = 7/15 and φ̂₂ = 1/15 for r₁ = 0.5, r₂ = 0.3; φ̂₁ = 0.6 and φ̂₂ = 0 for r₁ = 0.6, r₂ = 0.36; φ̂₁ = 1.0294 and φ̂₂ = −0.4706 for r₁ = 0.7, r₂ = 0.25; Var(yₜ) = 6.25 for an AR(1) with φ = 0.6 and σ²ε = 4; the ACF table for φ = ±0.8 and ±0.4; and the factorisation of Q18's polynomial, expanded back out as a check. This lesson has no explore scene because src/30-viz.js contains no time-series visualisation; the ACF patterns are given as a reference table instead. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts3.py) — the direct and indirect routes of rho2, the AR(2) solve with exact checks, the sign of phi2 against rho2, the stationarity ceiling, an animated fit of AR orders 1 to 4 showing the PACF as the last coefficient, and the matrix form. Asserts rho2 = phi2 + phi1 rho1 (0.8143), phi = (14/17, -3/17) satisfying both equations, the sign of phi2 on a grid, the order-k solutions equal the Durbin-Levinson PACF, and det R = 0.51. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the first lesson of the time-series module. Prioritised from the June 2026 paper, where of the four time-series questions two were answered wrongly and both concern AR processes. Q3 asked for the Yule–Walker estimate of φ₂ from r₁ = 0.8 and r₂ = 0.5; the answer is (0.5 − 0.64)/0.36 = −7/18 and the response sheet shows the positive-magnitude option was marked, so the sign rule is treated here as the central skill and the question is worked in section 4. Q18 gave yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, whose coefficients sum to 1, and asked for the ACF of the differenced series; the polynomial factors as (1 − B)(1 + 0.4B), making Δyₜ an AR(1) with coefficient −0.4 and ACF (−0.4)ᵏ, and the response sheet shows (0.6)ᵏ was marked. That question is worked in section 10. Q3 appeared to carry 15 practice variants; 5 were principal-component items belonging to Q2, the equicorrelation question, and were retagged on 2026-11-03, leaving 10 genuine variants — the AR(1) estimate, two further AR(2) cases, Var(yₜ) for an AR(1), the PACF of an AR(2), the stationarity of candidate parameter pairs, ρ₂ for a negative φ, the origin of ρ₂ = φ₁ρ₁ + φ₂, and the ACF of an MA(1) — each taught in a named section and each in the pool. Every numerical value was computed rather than recalled: φ̂₂ = −7/18 and φ̂₁ = 10/9 for Q3 with its stationarity check; φ̂₁ = 7/15 and φ̂₂ = 1/15 for r₁ = 0.5, r₂ = 0.3; φ̂₁ = 0.6 and φ̂₂ = 0 for r₁ = 0.6, r₂ = 0.36; φ̂₁ = 1.0294 and φ̂₂ = −0.4706 for r₁ = 0.7, r₂ = 0.25; Var(yₜ) = 6.25 for an AR(1) with φ = 0.6 and σ²ε = 4; the ACF table for φ = ±0.8 and ±0.4; and the factorisation of Q18's polynomial, expanded back out as a check. This lesson has no explore scene because src/30-viz.js contains no time-series visualisation; the ACF patterns are given as a reference table instead. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -285,7 +285,40 @@
    "ask": {
     "q": "If the engineer had measured ρ₁ = 0.8 and ρ₂ = 0.64 exactly, what would φ₂ come to, and what would that say about the process?",
     "nudge": "0.64 is exactly ρ₁². What is left for the direct route to explain?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-routes",
+     "kind": "anatomy",
+     "title": "Why ρ₂ is not φ₂: a direct route and an indirect one",
+     "alt": "The identity rho two equals phi two plus phi one times rho one, labelled: phi two is the direct effect of two periods ago, 0.30, and phi one times rho one is the indirect effect through yesterday, 0.514, for phi equal 0.6 and 0.3.",
+     "at": 4,
+     "parts": [
+      {
+       "text": "ρ₂",
+       "label": "0.814 in all, for φ = (0.6, 0.3)",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "φ₂",
+       "label": "direct: two periods ago acts on today, 0.300",
+       "tone": "ac"
+      },
+      {
+       "text": "+"
+      },
+      {
+       "text": "φ₁ρ₁",
+       "label": "indirect: two periods ago acts on yesterday, which acts on today, 0.514",
+       "tone": "och"
+      }
+     ],
+     "caption": "The Yule–Walker equations are this bookkeeping. ρ₁ = 0.857 is bigger than φ₁ = 0.6 for the same reason: lag 1 also carries part of the lag-2 effect."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -480,7 +513,178 @@
    "ask": {
     "q": "Step 2 of the derivation needs k ≥ 1. What goes wrong at k = 0, and what would the equation become?",
     "nudge": "Is εₜ uncorrelated with yₜ itself? Look at the AR equation and ask what yₜ contains."
-   }
+   },
+   "visuals": [
+    {
+     "id": "solve-ar2",
+     "kind": "steps",
+     "title": "Solving the AR(2) Yule–Walker system for ρ₁ = 0.7 and ρ₂ = 0.4",
+     "alt": "Four steps: write the two equations, solve for the two coefficients with the common denominator one minus rho one squared, notice that the second coefficient is negative because rho two is below rho one squared, and check.",
+     "at": 3,
+     "items": [
+      {
+       "h": "Write the two equations",
+       "body": "k = 1 and k = 2, with ρ₀ = 1 and ρ₋₁ = ρ₁.",
+       "math": "0.7 = φ₁ + 0.7φ₂,   0.4 = 0.7φ₁ + φ₂"
+      },
+      {
+       "h": "Common denominator",
+       "body": "1 − ρ₁² = 1 − 0.49 = 0.51, which is positive.",
+       "math": "φ₁ = ρ₁(1 − ρ₂)/(1 − ρ₁²) = 0.7(0.6)/0.51 = 0.8235"
+      },
+      {
+       "h": "The second coefficient",
+       "body": "The sign is the sign of ρ₂ − ρ₁² = 0.4 − 0.49 = −0.09.",
+       "math": "φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²) = −0.09/0.51 = −0.1765"
+      },
+      {
+       "h": "Check against both equations",
+       "body": "Substitute back.",
+       "math": "0.8235 + 0.7(−0.1765) = 0.7000,   0.7(0.8235) − 0.1765 = 0.4000"
+      }
+     ],
+     "caption": "Both correlations are comfortably positive and φ₂ is still negative. The sign comes from ρ₂ against ρ₁², not from ρ₂ alone."
+    },
+    {
+     "id": "sign-rule",
+     "kind": "chart",
+     "title": "The sign of φ₂ is decided by ρ₂ against ρ₁²",
+     "alt": "Line chart of phi two against rho two for rho one equal to 0.7. It is a straight rising line that crosses zero at rho two equal to 0.49, which is rho one squared. At rho two 0.4 it is minus 0.1765.",
+     "at": 5,
+     "type": "line",
+     "x": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5,
+      0.52,
+      0.54,
+      0.56,
+      0.58,
+      0.6,
+      0.62,
+      0.64,
+      0.66,
+      0.68,
+      0.7,
+      0.72,
+      0.74,
+      0.76,
+      0.78,
+      0.8,
+      0.82,
+      0.84,
+      0.86,
+      0.88,
+      0.9,
+      0.92,
+      0.94,
+      0.96,
+      0.98,
+      1.0
+     ],
+     "series": [
+      {
+       "label": "φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²), with ρ₁ = 0.7",
+       "y": [
+        -0.960784,
+        -0.921569,
+        -0.882353,
+        -0.843137,
+        -0.803922,
+        -0.764706,
+        -0.72549,
+        -0.686275,
+        -0.647059,
+        -0.607843,
+        -0.568627,
+        -0.529412,
+        -0.490196,
+        -0.45098,
+        -0.411765,
+        -0.372549,
+        -0.333333,
+        -0.294118,
+        -0.254902,
+        -0.215686,
+        -0.176471,
+        -0.137255,
+        -0.098039,
+        -0.058824,
+        -0.019608,
+        0.019608,
+        0.058824,
+        0.098039,
+        0.137255,
+        0.176471,
+        0.215686,
+        0.254902,
+        0.294118,
+        0.333333,
+        0.372549,
+        0.411765,
+        0.45098,
+        0.490196,
+        0.529412,
+        0.568627,
+        0.607843,
+        0.647059,
+        0.686275,
+        0.72549,
+        0.764706,
+        0.803922,
+        0.843137,
+        0.882353,
+        0.921569,
+        0.960784,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "ρ₂",
+     "ylab": "φ₂",
+     "hline": [
+      {
+       "y": 0,
+       "label": "φ₂ = 0"
+      }
+     ],
+     "marks": [
+      {
+       "x": 0.49,
+       "label": "ρ₂ = ρ₁² = 0.49"
+      },
+      {
+       "x": 0.4,
+       "label": "ρ₂ = 0.4"
+      }
+     ],
+     "caption": "Left of 0.49 the line is below zero: ρ₂ is smaller than ρ₁², so φ₂ is negative even though ρ₂ itself is positive. At exactly 0.49 it is an AR(1)."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -665,7 +869,167 @@
    "ask": {
     "q": "Which of these AR(2) pairs is stationary: (1.2, −0.2), (0.6, 0.4), (0.5, 0.6)?",
     "nudge": "Test all three inequalities on each. The second pair sums to exactly 1 — what does that mean?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "ar2-ceiling",
+     "kind": "chart",
+     "title": "For each φ₁, how high may φ₂ go? The ceiling is 1 − |φ₁|",
+     "alt": "Line chart of the largest stationary phi two, one minus the absolute value of phi one, against phi one from minus 2 to 2, with the floor at minus 1. At phi one equal to 1 the ceiling is 0, so a pair like (1.0, 0.1) fails.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "ceiling: φ₂ < 1 − |φ₁|",
+       "y": [
+        -1.0,
+        -0.9,
+        -0.8,
+        -0.7,
+        -0.6,
+        -0.5,
+        -0.4,
+        -0.3,
+        -0.2,
+        -0.1,
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        0.0,
+        -0.1,
+        -0.2,
+        -0.3,
+        -0.4,
+        -0.5,
+        -0.6,
+        -0.7,
+        -0.8,
+        -0.9,
+        -1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "floor: φ₂ > −1",
+       "y": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "φ₁",
+     "ylab": "φ₂",
+     "ymin": -1.2,
+     "ymax": 1.2,
+     "marks": [
+      {
+       "x": 1,
+       "label": "φ₁ = 1: ceiling 0"
+      }
+     ],
+     "caption": "φ₁ can be as large as 2 if φ₂ is pushed to −1. Checking |φ₁| < 1 alone, as for an AR(1), would wrongly reject much of the triangle."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -865,7 +1229,99 @@
    "ask": {
     "q": "Yule–Walker estimates are always stationary by construction. Why is that useful rather than merely tidy?",
     "nudge": "What would you do with a fitted model whose coefficients implied infinite variance?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "pacf-last-coefficient",
+     "kind": "chart",
+     "title": "Fit AR(1), AR(2), AR(3), AR(4) to an AR(2): the newest coefficient is the PACF",
+     "alt": "Bar chart of the coefficients of AR fits of order 1 to 4 to a process with phi equal 0.6 and 0.3, animated over the order. The order 1 fit gives 0.857. The order 2 fit gives 0.6 and 0.3. The order 3 and 4 fits give zero for every new coefficient.",
+     "at": 2,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "fitted coefficients",
+       "y": [
+        0.857143,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "lag",
+     "ylab": "coefficient",
+     "ymin": -0.1,
+     "ymax": 1,
+     "frames": [
+      {
+       "label": "order 1",
+       "series": [
+        {
+         "y": [
+          0.857143,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Order 1 fit: coefficients 0.857. The last one, 0.857, is the PACF at lag 1."
+      },
+      {
+       "label": "order 2",
+       "series": [
+        {
+         "y": [
+          0.6,
+          0.3,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Order 2 fit: coefficients 0.6, 0.3. The last one, 0.3, is the PACF at lag 2."
+      },
+      {
+       "label": "order 3",
+       "series": [
+        {
+         "y": [
+          0.6,
+          0.3,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Order 3 fit: coefficients 0.6, 0.3, 0.0. The last one, 0.0, is the PACF at lag 3."
+      },
+      {
+       "label": "order 4",
+       "series": [
+        {
+         "y": [
+          0.6,
+          0.3,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Order 4 fit: coefficients 0.6, 0.3, 0.0, 0.0. The last one, 0.0, is the PACF at lag 4."
+      }
+     ],
+     "ms": 2000,
+     "caption": "At order 3 and 4 the new coefficient is zero while the first two do not move. That zero is the PACF cutting off at lag 2."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -954,7 +1410,45 @@
    "ask": {
     "q": "The Levinson–Durbin recursion yields the PACF as a by-product. Why does that make identifying the order cheap?",
     "nudge": "If fitting order p already tells you the PACF at every lag up to p, how many separate fits do you need to choose the order?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "matrix-form",
+     "kind": "anatomy",
+     "title": "The Yule–Walker system as one matrix equation, for an AR(2)",
+     "alt": "The equation R times phi equals r, with R the two by two matrix with ones on the diagonal and rho one off it, phi the coefficient vector and r the vector of rho one and rho two. The determinant is one minus rho one squared.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "[1  ρ₁ ; ρ₁  1]",
+       "label": "R: ones on the diagonal, constant along each diagonal (Toeplitz)",
+       "tone": "ac"
+      },
+      {
+       "text": "·"
+      },
+      {
+       "text": "(φ₁, φ₂)′",
+       "label": "the unknowns",
+       "tone": "ok"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "(ρ₁, ρ₂)′",
+       "label": "the first p autocorrelations",
+       "tone": "och"
+      },
+      {
+       "text": "det R = 1 − ρ₁²",
+       "label": "the shared denominator of both solutions, nonzero unless |ρ₁| = 1",
+       "tone": "dim"
+      }
+     ],
+     "caption": "Inverting the 2 × 2 matrix gives the two closed forms of section 3. With ρ₁ = 0.7 the determinant is 0.51."
+    }
+   ]
   },
   {
    "kind": "quiz",

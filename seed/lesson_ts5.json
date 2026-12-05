@@ -6,7 +6,7 @@
  "breadcrumb": "Time Series → Non-stationary models → Unit roots and differencing",
  "engine": "B",
  "engineName": "Time series — what to do when the series has no mean to return to",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -201,7 +201,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, rho1 = -1/2 at theta = 1, and for 4000 simulated samples a 5% point between -3.0 and -2.8 and a left-skewed mean. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -287,7 +287,430 @@
    "ask": {
     "q": "Differencing removes the unit root but also throws away the level. When might that loss matter to a forecaster?",
     "nudge": "Think about what a bank actually needs to know: next month's change, or next month's rate?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "level-vs-change",
+     "kind": "chart",
+     "title": "One random walk: the level wanders, the change does not",
+     "alt": "Line chart of one simulated random walk of 100 steps and its first differences on the same axis. The level drifts through a range of 13.3, while the differences stay in a band of width 4.2 around zero.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      43.0,
+      44.0,
+      45.0,
+      46.0,
+      47.0,
+      48.0,
+      49.0,
+      50.0,
+      51.0,
+      52.0,
+      53.0,
+      54.0,
+      55.0,
+      56.0,
+      57.0,
+      58.0,
+      59.0,
+      60.0,
+      61.0,
+      62.0,
+      63.0,
+      64.0,
+      65.0,
+      66.0,
+      67.0,
+      68.0,
+      69.0,
+      70.0,
+      71.0,
+      72.0,
+      73.0,
+      74.0,
+      75.0,
+      76.0,
+      77.0,
+      78.0,
+      79.0,
+      80.0,
+      81.0,
+      82.0,
+      83.0,
+      84.0,
+      85.0,
+      86.0,
+      87.0,
+      88.0,
+      89.0,
+      90.0,
+      91.0,
+      92.0,
+      93.0,
+      94.0,
+      95.0,
+      96.0,
+      97.0,
+      98.0,
+      99.0,
+      100.0
+     ],
+     "series": [
+      {
+       "label": "level yₜ",
+       "y": [
+        -0.25588,
+        0.255551,
+        0.029455,
+        -0.285613,
+        -1.215632,
+        -1.428934,
+        -0.317016,
+        0.107131,
+        1.14401,
+        1.392912,
+        1.787682,
+        1.973009,
+        0.306946,
+        1.162197,
+        1.668582,
+        2.1674,
+        0.476035,
+        -1.267853,
+        -2.157468,
+        -2.625657,
+        -2.320211,
+        -2.366123,
+        -1.845148,
+        -2.487383,
+        -2.17868,
+        -1.784525,
+        -2.445663,
+        -0.728132,
+        -0.171523,
+        1.025482,
+        0.405149,
+        -0.334367,
+        -0.678413,
+        -0.784835,
+        -0.152756,
+        0.095671,
+        -0.351683,
+        -1.308596,
+        -1.829186,
+        -0.608265,
+        -1.416211,
+        -1.171452,
+        -0.744933,
+        -2.234677,
+        -2.186202,
+        -0.879959,
+        -2.894322,
+        -3.215916,
+        -3.322055,
+        -4.139316,
+        -3.641926,
+        -3.704206,
+        -5.168862,
+        -4.341016,
+        -3.671681,
+        -2.725839,
+        -1.285242,
+        -0.922998,
+        -0.803724,
+        -2.102892,
+        -1.487449,
+        -2.099207,
+        -2.551909,
+        -3.816697,
+        -4.784311,
+        -5.315433,
+        -4.026595,
+        -6.058387,
+        -7.516093,
+        -7.276742,
+        -5.833392,
+        -5.254895,
+        -7.154838,
+        -9.673073,
+        -9.315676,
+        -10.051938,
+        -11.171724,
+        -10.194353,
+        -9.092567,
+        -8.935315,
+        -8.689538,
+        -8.255176,
+        -6.661172,
+        -6.042143,
+        -5.523493,
+        -4.975756,
+        -6.544066,
+        -5.262333,
+        -4.307231,
+        -3.777607,
+        -5.751482,
+        -6.385162,
+        -5.542859,
+        -7.354073,
+        -7.538095,
+        -6.518568,
+        -7.829756,
+        -6.21965,
+        -5.667686,
+        -5.817825
+       ],
+       "style": "main"
+      },
+      {
+       "label": "change Δyₜ",
+       "y": [
+        -0.25588,
+        0.511432,
+        -0.226096,
+        -0.315068,
+        -0.930018,
+        -0.213302,
+        1.111917,
+        0.424147,
+        1.036879,
+        0.248903,
+        0.39477,
+        0.185327,
+        -1.666063,
+        0.855251,
+        0.506385,
+        0.498818,
+        -1.691365,
+        -1.743888,
+        -0.889615,
+        -0.468189,
+        0.305446,
+        -0.045912,
+        0.520975,
+        -0.642235,
+        0.308703,
+        0.394154,
+        -0.661137,
+        1.71753,
+        0.556609,
+        1.197005,
+        -0.620333,
+        -0.739516,
+        -0.344047,
+        -0.106421,
+        0.632079,
+        0.248427,
+        -0.447355,
+        -0.956912,
+        -0.52059,
+        1.220921,
+        -0.807946,
+        0.244759,
+        0.426519,
+        -1.489743,
+        0.048474,
+        1.306244,
+        -2.014364,
+        -0.321594,
+        -0.106139,
+        -0.81726,
+        0.49739,
+        -0.06228,
+        -1.464657,
+        0.827846,
+        0.669336,
+        0.945842,
+        1.440597,
+        0.362244,
+        0.119274,
+        -1.299168,
+        0.615443,
+        -0.611759,
+        -0.452702,
+        -1.264788,
+        -0.967614,
+        -0.531121,
+        1.288838,
+        -2.031792,
+        -1.457706,
+        0.239351,
+        1.44335,
+        0.578497,
+        -1.899943,
+        -2.518235,
+        0.357397,
+        -0.736262,
+        -1.119787,
+        0.977371,
+        1.101786,
+        0.157252,
+        0.245777,
+        0.434363,
+        1.594004,
+        0.619029,
+        0.51865,
+        0.547738,
+        -1.568311,
+        1.281734,
+        0.955102,
+        0.529624,
+        -1.973875,
+        -0.63368,
+        0.842304,
+        -1.811214,
+        -0.184022,
+        1.019528,
+        -1.311189,
+        1.610106,
+        0.551964,
+        -0.150139
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "t",
+     "ylab": "value",
+     "hline": [
+      {
+       "y": 0,
+       "label": "0"
+      }
+     ],
+     "caption": "Same shocks, two views. The level range is 13.3 and has no centre to return to. The changes have range 4.2 and sit on zero. Model the changes."
+    },
+    {
+     "id": "sd-grows",
+     "kind": "chart",
+     "title": "Forecast standard deviation: random walk against a stationary AR(1)",
+     "alt": "Line chart of the standard deviation of the forecast error for horizons 1 to 20, in units of sigma. The random walk's curve is the square root of h and keeps rising to 4.47. The stationary AR(1) with phi 0.7 levels off near 1.4.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "series": [
+      {
+       "label": "random walk: σ√h",
+       "y": [
+        1.0,
+        1.414214,
+        1.732051,
+        2.0,
+        2.236068,
+        2.44949,
+        2.645751,
+        2.828427,
+        3.0,
+        3.162278,
+        3.316625,
+        3.464102,
+        3.605551,
+        3.741657,
+        3.872983,
+        4.0,
+        4.123106,
+        4.242641,
+        4.358899,
+        4.472136
+       ],
+       "style": "main"
+      },
+      {
+       "label": "AR(1), φ = 0.7: settles at σ/√(1 − φ²)",
+       "y": [
+        1.0,
+        1.220656,
+        1.315333,
+        1.359319,
+        1.380361,
+        1.390555,
+        1.395523,
+        1.397951,
+        1.39914,
+        1.399721,
+        1.400006,
+        1.400146,
+        1.400214,
+        1.400248,
+        1.400264,
+        1.400272,
+        1.400276,
+        1.400278,
+        1.400279,
+        1.40028
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "h, the forecast horizon",
+     "ylab": "standard deviation of the error (units of σ)",
+     "ymin": 0,
+     "caption": "Both start at σ. The stationary curve bends over and stops near 1.4σ. The random walk's never stops: that is the price of having no mean to return to."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -474,7 +897,113 @@
    "ask": {
     "q": "An AR(2) has φ₁ = 0.7 and φ₂ = 0.5. What does adding them tell you, and is differencing the right repair?",
     "nudge": "The sum is 1.2. Which of the three cases is that, and does differencing fix an explosive process?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "extract-factor",
+     "kind": "steps",
+     "title": "Extracting the unit root from φ = (1.2, −0.2)",
+     "alt": "Four steps: add the coefficients and find the sum is 1, factor out one minus B to leave one minus 0.2 B, divide through so the differenced series follows an AR(1) with phi 0.2, and check that this is stationary.",
+     "at": 3,
+     "items": [
+      {
+       "h": "Add the coefficients",
+       "body": "A sum of 1 means z = 1 is a root.",
+       "math": "1.2 + (−0.2) = 1"
+      },
+      {
+       "h": "Factor out (1 − B)",
+       "body": "The other factor is what is left.",
+       "math": "1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B)"
+      },
+      {
+       "h": "Move (1 − B) onto the series",
+       "body": "(1 − B)yₜ is the difference Δyₜ.",
+       "math": "(1 − 0.2B)Δyₜ = εₜ,   that is   Δyₜ = 0.2Δyₜ₋₁ + εₜ"
+      },
+      {
+       "h": "Check what remains",
+       "body": "An AR(1) with |φ| = 0.2 < 1 is stationary, so d = 1 and the model is ARIMA(1, 1, 0).",
+       "math": "ψ(B) = 1 − 0.2B has its root at B = 5"
+      }
+     ],
+     "caption": "The sum rule finds the unit root, the factorisation removes it, and what remains is an ordinary AR(1)."
+    },
+    {
+     "id": "arima-labels",
+     "kind": "compare",
+     "title": "Three ARIMA(p, 1, q) labels from this lesson",
+     "alt": "Three columns comparing ARIMA(0,1,0), ARIMA(1,1,0) and ARIMA(2,1,0): what the differenced series is, and which example gives it.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "ARIMA(0, 1, 0)",
+       "tone": "ac",
+       "items": [
+        "Δyₜ is white noise (plus a drift if there is one)",
+        "The random walk",
+        "No AR terms, one difference, no MA terms"
+       ]
+      },
+      {
+       "h": "ARIMA(1, 1, 0)",
+       "tone": "ok",
+       "items": [
+        "Δyₜ is an AR(1)",
+        "Both worked examples: Δyₜ = 0.2Δyₜ₋₁ + εₜ for φ = (1.2, −0.2)",
+        "One AR term, one difference"
+       ]
+      },
+      {
+       "h": "ARIMA(2, 1, 0)",
+       "tone": "och",
+       "items": [
+        "Δyₜ is an AR(2)",
+        "Needs one differencing, then a pure AR(2)",
+        "Two AR terms, one difference"
+       ]
+      }
+     ],
+     "caption": "The middle number is always the count of differences. The outer two describe what is left after them."
+    },
+    {
+     "id": "over-difference",
+     "kind": "chart",
+     "title": "What differencing does to white noise",
+     "alt": "Bar chart with two groups, variance and lag-1 autocorrelation. For white noise they are 1 and 0. After differencing they are 2 and minus 0.5.",
+     "at": 5,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "white noise εₜ",
+       "y": [
+        1.0,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "differenced, Δεₜ = εₜ − εₜ₋₁",
+       "y": [
+        2.0,
+        -0.5
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlabels": [
+      "variance (units of σ²)",
+      "lag-1 autocorrelation"
+     ],
+     "ymin": -1,
+     "ymax": 2.5,
+     "caption": "Differencing something already stationary doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -811,7 +1340,109 @@
    "ask": {
     "q": "Why is it useless to read p and q off the ACF and PACF of a series that has a unit root?",
     "nudge": "Look at the random walk's ACF from section 4 — 0.995, 0.976, 0.953, 0.913. What order would that pattern suggest?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "determine-d-first",
+     "kind": "flow",
+     "title": "Decide d before p and q",
+     "alt": "Flow diagram: a slowly decaying sample ACF or a unit-root test failing sends the series to differencing and back; only a stationary series goes on to reading p and q from the ACF and PACF, fitting, and checking the residuals, which can send you back.",
+     "at": 2,
+     "nodes": [
+      {
+       "id": "a",
+       "r": 0,
+       "c": 0,
+       "label": "Series",
+       "kind": "start"
+      },
+      {
+       "id": "b",
+       "r": 1,
+       "c": 0,
+       "label": "Slow ACF decay, or unit-root test does not reject?",
+       "kind": "decision"
+      },
+      {
+       "id": "c",
+       "r": 2,
+       "c": 1,
+       "label": "Difference once, then run this test again on the differenced series",
+       "kind": "note"
+      },
+      {
+       "id": "d",
+       "r": 2,
+       "c": 0,
+       "label": "Read p and q from the ACF and PACF",
+       "kind": "step"
+      },
+      {
+       "id": "e",
+       "r": 3,
+       "c": 0,
+       "label": "Fit ARIMA(p, d, q)",
+       "kind": "step"
+      },
+      {
+       "id": "f",
+       "r": 4,
+       "c": 0,
+       "label": "Residuals white noise?",
+       "kind": "decision"
+      },
+      {
+       "id": "g",
+       "r": 5,
+       "c": 0,
+       "label": "Forecast",
+       "kind": "end"
+      },
+      {
+       "id": "h",
+       "r": 5,
+       "c": 1,
+       "label": "Back to the ACF and PACF, with the residual ACF in view",
+       "kind": "note"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "yes"
+      },
+      {
+       "from": "b",
+       "to": "d",
+       "label": "no"
+      },
+      {
+       "from": "d",
+       "to": "e"
+      },
+      {
+       "from": "e",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "g",
+       "label": "yes"
+      },
+      {
+       "from": "f",
+       "to": "h",
+       "label": "no"
+      }
+     ],
+     "caption": "An ACF read before the unit root is dealt with is dominated by the slow decay and says nothing about p and q."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -900,7 +1531,166 @@
    "ask": {
     "q": "KPSS takes stationarity as its null while Dickey–Fuller takes the unit root. What does it mean if both fail to reject?",
     "nudge": "Each test fails to find evidence against its own null. What does that say about how much the data can distinguish?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "df-distribution",
+     "kind": "chart",
+     "title": "Dickey–Fuller statistic under a unit root, against the normal curve",
+     "alt": "Density of the simulated Dickey Fuller statistic for a random walk with a constant fitted, 4000 samples of 100 observations. It is centred near minus 1.5, skewed to the left, and its 5 percent point is -2.91. The standard normal curve is centred on 0.",
+     "at": 3,
+     "type": "area",
+     "x": [
+      -5.875,
+      -5.625,
+      -5.375,
+      -5.125,
+      -4.875,
+      -4.625,
+      -4.375,
+      -4.125,
+      -3.875,
+      -3.625,
+      -3.375,
+      -3.125,
+      -2.875,
+      -2.625,
+      -2.375,
+      -2.125,
+      -1.875,
+      -1.625,
+      -1.375,
+      -1.125,
+      -0.875,
+      -0.625,
+      -0.375,
+      -0.125,
+      0.125,
+      0.375,
+      0.625,
+      0.875,
+      1.125,
+      1.375,
+      1.625,
+      1.875,
+      2.125,
+      2.375,
+      2.625,
+      2.875,
+      3.125,
+      3.375,
+      3.625,
+      3.875
+     ],
+     "series": [
+      {
+       "label": "simulated t statistic when a unit root is present",
+       "y": [
+        0.0,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.001,
+        0.005,
+        0.014,
+        0.022,
+        0.048,
+        0.073,
+        0.123,
+        0.205,
+        0.305,
+        0.367,
+        0.456,
+        0.508,
+        0.463,
+        0.404,
+        0.314,
+        0.219,
+        0.158,
+        0.114,
+        0.083,
+        0.053,
+        0.03,
+        0.017,
+        0.008,
+        0.006,
+        0.002,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "standard normal",
+       "y": [
+        0.0,
+        0.0,
+        0.0,
+        1e-06,
+        3e-06,
+        9e-06,
+        2.8e-05,
+        8.1e-05,
+        0.000219,
+        0.000559,
+        0.001341,
+        0.003022,
+        0.006398,
+        0.012724,
+        0.023772,
+        0.041721,
+        0.068786,
+        0.106538,
+        0.155012,
+        0.211877,
+        0.272055,
+        0.328161,
+        0.371855,
+        0.395838,
+        0.395838,
+        0.371855,
+        0.328161,
+        0.272055,
+        0.211877,
+        0.155012,
+        0.106538,
+        0.068786,
+        0.041721,
+        0.023772,
+        0.012724,
+        0.006398,
+        0.003022,
+        0.001341,
+        0.000559,
+        0.000219
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "t statistic",
+     "ylab": "density",
+     "marks": [
+      {
+       "x": -2.91,
+       "label": "5% point: -2.91"
+      },
+      {
+       "x": -1.65,
+       "label": "t table: −1.65"
+      }
+     ],
+     "caption": "The simulated curve sits well to the left of the normal. The true 5% point is -2.91, not −1.65, and a t table would reject a true unit root in about 46% of samples."
+    }
+   ]
   },
   {
    "kind": "quiz",
