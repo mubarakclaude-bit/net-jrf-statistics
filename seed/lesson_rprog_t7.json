@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Lists, factors and formatting",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.1",
+  "version": "1.2",
   "status": "review",
   "estMin": 65,
   "objectives": [
@@ -164,7 +164,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "Catalog rprog-t7: Lists, factors, display and formatting. Content aligned to official base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated list-extraction solution attached to the formatting guided question.",
+  "provenance": "v1.2, December 2026: added 4 visuals (extraction types, nested extraction chain, levels and codes, display versus number); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t7: Lists, factors, display and formatting. Content aligned to official base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated list-extraction solution attached to the formatting guided question.",
   "scenes": [
     {
       "kind": "foundation",
@@ -232,7 +232,59 @@
       "ask": {
         "q": "What is the difference between x[1] and x[[1]]?",
         "nudge": "One returns a sublist; the other returns its element."
-      }
+      },
+      "visuals": [
+        {
+          "id": "bracket-types",
+          "kind": "grid",
+          "title": "What each extraction hands back",
+          "alt": "A table for x = list(score = c(72, 81), name = \"Asha\"). x[1] is a list of length 1. x[[1]] is a numeric vector of length 2, the values 72 and 81. x$name is a character vector of length 1, Asha.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "list",
+                "tone": "och"
+              },
+              "1"
+            ],
+            [
+              {
+                "t": "numeric",
+                "tone": "ok"
+              },
+              "2"
+            ],
+            [
+              {
+                "t": "character",
+                "tone": "ok"
+              },
+              "1"
+            ]
+          ],
+          "rowh": [
+            "x[1]",
+            "x[[1]]",
+            "x$name"
+          ],
+          "colh": [
+            "class",
+            "length"
+          ],
+          "key": [
+            {
+              "tone": "och",
+              "label": "still a list"
+            },
+            {
+              "tone": "ok",
+              "label": "the element itself"
+            }
+          ],
+          "caption": "Single brackets keep the list wrapper: x[1] is a list holding the score vector. Double brackets and $ open it and give the element itself. This is the difference to read first in any output question."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -307,7 +359,72 @@
       "ask": {
         "q": "Which operator extracts a single element?",
         "nudge": "Use double square brackets."
-      }
+      },
+      "visuals": [
+        {
+          "id": "extraction-chain",
+          "kind": "grid",
+          "title": "Peeling a nested list one layer at a time",
+          "alt": "A table for x = list(p = list(q = c(10, 20, 30)), r = \"z\"). x[[\"p\"]] is a list of length 1. x[[\"p\"]][[\"q\"]] is the numeric vector 10, 20, 30. Adding [2] gives the number 20. x$p$q gives the same vector 10, 20, 30 as the double-bracket chain.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "list",
+                "tone": "och"
+              },
+              "1",
+              "a list"
+            ],
+            [
+              {
+                "t": "numeric",
+                "tone": "ok"
+              },
+              "3",
+              "10 20 30"
+            ],
+            [
+              {
+                "t": "numeric",
+                "tone": "ok"
+              },
+              "1",
+              "20"
+            ],
+            [
+              {
+                "t": "numeric",
+                "tone": "ok"
+              },
+              "3",
+              "10 20 30"
+            ]
+          ],
+          "rowh": [
+            "x[[\"p\"]]",
+            "x[[\"p\"]][[\"q\"]]",
+            "x[[\"p\"]][[\"q\"]][2]",
+            "x$p$q"
+          ],
+          "colh": [
+            "class",
+            "length",
+            "result"
+          ],
+          "key": [
+            {
+              "tone": "och",
+              "label": "still a list"
+            },
+            {
+              "tone": "ok",
+              "label": "a plain vector"
+            }
+          ],
+          "caption": "Each [[ ]] or $ removes one layer. Only after the list layers are gone can [2] pick a number. x$p$q and x[[\"p\"]][[\"q\"]] are two ways of writing the same walk."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -393,7 +510,82 @@
       "ask": {
         "q": "What does levels(f) return?",
         "nudge": "It returns the category labels."
-      }
+      },
+      "visuals": [
+        {
+          "id": "levels-and-codes",
+          "kind": "grid",
+          "title": "The same four values, two different sets of integer codes",
+          "alt": "A table for the values M, S, L, S. With levels set to S, M, L the codes are 2, 1, 3, 1. With the default levels, which are alphabetical, L, M, S, the codes are 2, 3, 1, 3.",
+          "at": 1,
+          "rows": [
+            [
+              "M",
+              "S",
+              "L",
+              "S"
+            ],
+            [
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "2",
+                "tone": "och"
+              },
+              {
+                "t": "3",
+                "tone": "och"
+              },
+              {
+                "t": "1",
+                "tone": "och"
+              },
+              {
+                "t": "3",
+                "tone": "och"
+              }
+            ]
+          ],
+          "rowh": [
+            "value",
+            "code, levels S M L",
+            "code, default levels"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "codes with levels = c(\"S\",\"M\",\"L\")"
+            },
+            {
+              "tone": "och",
+              "label": "codes with default levels L M S"
+            }
+          ],
+          "caption": "A factor stores the position of each value in its levels. Change the levels and the codes change, even though the labels read the same. With ordered = TRUE and levels S, M, L, M < L is TRUE."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -457,7 +649,57 @@
       "ask": {
         "q": "Does format(12.345) change the original numeric value?",
         "nudge": "It returns a formatted representation."
-      }
+      },
+      "visuals": [
+        {
+          "id": "display-vs-number",
+          "kind": "grid",
+          "title": "Rounded to look the same, but not the same kind of object",
+          "alt": "A table for x = 2.71828. round(x, 2) shows 2.72 and is numeric, and adding 1 to it gives 3.72. sprintf(\"%.2f\", x) shows 2.72 and is character, and adding 1 to it is an error: non-numeric argument to binary operator.",
+          "at": 2,
+          "rows": [
+            [
+              "2.72",
+              {
+                "t": "numeric",
+                "tone": "ok"
+              },
+              "3.72"
+            ],
+            [
+              "2.72",
+              {
+                "t": "character",
+                "tone": "bad"
+              },
+              {
+                "t": "error",
+                "tone": "bad"
+              }
+            ]
+          ],
+          "rowh": [
+            "round(x, 2)",
+            "sprintf(\"%.2f\", x)"
+          ],
+          "colh": [
+            "shows",
+            "class",
+            "+ 1"
+          ],
+          "key": [
+            {
+              "tone": "ok",
+              "label": "a number you can compute with"
+            },
+            {
+              "tone": "bad",
+              "label": "text only"
+            }
+          ],
+          "caption": "Both print as 2.72. The difference is the class: a formatted string is text for display, so arithmetic on it fails. The stored x is 2.71828 throughout."
+        }
+      ]
     },
     {
       "kind": "guided",

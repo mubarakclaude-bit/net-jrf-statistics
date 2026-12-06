@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · LaTeX and word processing",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.1",
+  "version": "1.2",
   "status": "review",
   "estMin": 55,
   "objectives": [
@@ -166,7 +166,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "Catalog rprog-t9: LaTeX and word-processing software. Content covers common document preparation and reproducible reporting concepts; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced two guided solutions that described unrelated source/PDF and math-mode tasks instead of their stated document-preparation questions.",
+  "provenance": "v1.2, December 2026: added 5 visuals (document skeleton, command and environment anatomies, inline versus displayed math, LaTeX versus word processor); every LaTeX snippet shown was compiled with pdflatex before it was drawn. Catalog rprog-t9: LaTeX and word-processing software. Content covers common document preparation and reproducible reporting concepts; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced two guided solutions that described unrelated source/PDF and math-mode tasks instead of their stated document-preparation questions.",
   "scenes": [
     {
       "kind": "foundation",
@@ -234,7 +234,44 @@
       "ask": {
         "q": "Where do package declarations usually appear?",
         "nudge": "They are in the preamble before begin{document}."
-      }
+      },
+      "visuals": [
+        {
+          "id": "skeleton",
+          "kind": "anatomy",
+          "title": "The skeleton of a minimal LaTeX file",
+          "alt": "A minimal LaTeX file in five parts. The first line, documentclass article, declares the class. The second, usepackage amsmath, loads a package. Together these two lines are the preamble. Then begin document opens the body, a line of content follows, and end document closes it.",
+          "at": 1,
+          "parts": [
+            {
+              "text": "\\documentclass{article}",
+              "label": "declares the class: the overall layout",
+              "tone": "ac"
+            },
+            {
+              "text": "\\usepackage{amsmath}",
+              "label": "preamble: packages and settings",
+              "tone": "ac"
+            },
+            {
+              "text": "\\begin{document}",
+              "label": "the body opens here",
+              "tone": "ok"
+            },
+            {
+              "text": "The sample mean $\\bar{x}$ is 5.",
+              "label": "content: what the reader sees",
+              "tone": "och"
+            },
+            {
+              "text": "\\end{document}",
+              "label": "the body closes here",
+              "tone": "ok"
+            }
+          ],
+          "caption": "Everything above begin{document} is the preamble and prints nothing. Only the part between begin and end appears in the PDF."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -314,6 +351,64 @@
         "Commands begin with a backslash, for example \\section{Introduction} and \\textbf{important}.",
         "An environment is opened with \\begin{name} and closed with \\end{name}.",
         "A minimal document declares \\documentclass{article}, begins \\begin{document}, contains content, and closes with \\end{document}."
+      ],
+      "visuals": [
+        {
+          "id": "command-anatomy",
+          "kind": "anatomy",
+          "title": "A command: a backslash, a name, and its argument",
+          "alt": "The command textbf with its argument. The backslash and name mark a command, and the braces hold the text it acts on, here the word results.",
+          "at": 0,
+          "parts": [
+            {
+              "text": "The "
+            },
+            {
+              "text": "\\textbf",
+              "label": "command: a backslash, then the name",
+              "tone": "ac"
+            },
+            {
+              "text": "{results}",
+              "label": "argument: the text it acts on",
+              "tone": "ok"
+            },
+            {
+              "text": " are shown."
+            }
+          ],
+          "caption": "The backslash tells LaTeX that what follows is an instruction, not text. The braces mark exactly what the instruction applies to."
+        },
+        {
+          "id": "environment-anatomy",
+          "kind": "anatomy",
+          "title": "An environment: opened and closed under the same name",
+          "alt": "An itemize environment. It opens with begin itemize, holds two item lines, and closes with end itemize, using the same name both times.",
+          "at": 1,
+          "parts": [
+            {
+              "text": "\\begin{itemize}",
+              "label": "opens the environment, named itemize",
+              "tone": "ac"
+            },
+            {
+              "text": "\\item first",
+              "label": "content inside",
+              "tone": "och"
+            },
+            {
+              "text": "\\item second",
+              "label": "content inside",
+              "tone": "och"
+            },
+            {
+              "text": "\\end{itemize}",
+              "label": "closes it, with the same name",
+              "tone": "ac"
+            }
+          ],
+          "caption": "Every begin needs a matching end with the same name. The document itself is an environment, which is why the skeleton ends with end{document}."
+        }
       ]
     },
     {
@@ -410,6 +505,36 @@
         "Use \\( ... \\) for a mathematical expression within a sentence.",
         "Use \\[ ... \\] or a suitable equation environment for a standalone equation.",
         "\\frac{a}{b} creates a fraction; \\sum creates a summation symbol; \\int creates an integral symbol."
+      ],
+      "visuals": [
+        {
+          "id": "inline-vs-display",
+          "kind": "compare",
+          "title": "Inline and displayed mathematics",
+          "alt": "Two columns. Inline mathematics sits between dollar signs inside a sentence. Displayed mathematics sits between backslash-bracket delimiters and appears on its own centred line.",
+          "at": 1,
+          "cols": [
+            {
+              "h": "Inline",
+              "tone": "ac",
+              "items": [
+                "Between dollar signs: $...$",
+                "Stays on the line of the sentence",
+                "The mean $\\bar{x}$ is 5."
+              ]
+            },
+            {
+              "h": "Displayed",
+              "tone": "och",
+              "items": [
+                "Between \\[ and \\]",
+                "Gets a line of its own, centred",
+                "\\[ \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i \\]"
+              ]
+            }
+          ],
+          "caption": "Use inline for a symbol inside a sentence, displayed for a standalone equation."
+        }
       ]
     },
     {
@@ -479,6 +604,36 @@
         "Heading styles apply consistent formatting and semantic structure to headings.",
         "A table of contents can be generated from heading styles and updated when headings or page numbers change.",
         "Headers, footers, page numbers, margins, section breaks and tables support long-form documents."
+      ],
+      "visuals": [
+        {
+          "id": "latex-vs-word",
+          "kind": "compare",
+          "title": "The same document jobs in LaTeX and in a word processor",
+          "alt": "Two columns comparing how each tool handles headings, a table of contents, and what you edit. In LaTeX you type section commands, call tableofcontents, and edit a source file that you compile. In a word processor you apply Heading styles, insert a contents field, and edit the page directly.",
+          "at": 1,
+          "cols": [
+            {
+              "h": "LaTeX",
+              "tone": "ac",
+              "items": [
+                "Headings: \\section, \\subsection",
+                "Contents: \\tableofcontents, rebuilt when you compile",
+                "You edit: a .tex source file, then compile to PDF"
+              ]
+            },
+            {
+              "h": "Word processor",
+              "tone": "ok",
+              "items": [
+                "Headings: Heading 1, Heading 2 styles",
+                "Contents: an inserted field built from those styles, updated on request",
+                "You edit: the formatted page itself"
+              ]
+            }
+          ],
+          "caption": "In both tools the contents list is generated from the heading structure, not typed by hand. The difference is whether you mark the structure in source text or with styles."
+        }
       ]
     },
     {
