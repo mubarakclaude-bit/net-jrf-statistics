@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Statement ordering and output tracing",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.0",
+  "version": "1.1",
   "status": "review",
   "estMin": 60,
   "objectives": [
@@ -151,7 +151,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "Catalog rprog-t5: Statement ordering questions. No unsupported PYQ anchor is claimed.",
+  "provenance": "v1.1, December 2026: added 4 visuals (state trace, two-variable trace, next-loop trace, print versus return); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t5: Statement ordering questions. No unsupported PYQ anchor is claimed.",
   "scenes": [
     {
       "kind": "foundation",
@@ -219,7 +219,59 @@
       "ask": {
         "q": "What should be recorded after each assignment?",
         "nudge": "Record the new binding."
-      }
+      },
+      "visuals": [
+        {
+          "id": "state-trace",
+          "kind": "grid",
+          "title": "The binding moves; the print happens only on the last line",
+          "alt": "A trace table for x <- 2; x <- x + 3; x * 2. After line 1 x is 2 and nothing prints. After line 2 x is 5 and nothing prints. Line 3 leaves x at 5 and prints [1] 10.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              "nothing"
+            ],
+            [
+              {
+                "t": "5",
+                "tone": "ac"
+              },
+              "nothing"
+            ],
+            [
+              "5",
+              {
+                "t": "[1] 10",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "x <- 2",
+            "x <- x+3",
+            "x*2"
+          ],
+          "colh": [
+            "x afterwards",
+            "R prints"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "x changed on this line"
+            },
+            {
+              "tone": "ok",
+              "label": "output shown"
+            }
+          ],
+          "caption": "Line 3 is computed from the new x, 5, not the old 2, which is why it prints 10 and not 4. The two assignments print nothing."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -294,7 +346,72 @@
       "ask": {
         "q": "What is the first step in an output-tracing question?",
         "nudge": "Identify the initial values."
-      }
+      },
+      "visuals": [
+        {
+          "id": "two-variable-trace",
+          "kind": "grid",
+          "title": "A trace table for two variables",
+          "alt": "A trace table for a <- 4; b <- a * 2; a <- b - 1; a + b. After line 1: a is 4, b does not exist yet. After line 2: a 4, b 8. After line 3: a is 7, b 8. Line 4 prints [1] 15.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "4",
+                "tone": "ac"
+              },
+              "-",
+              "nothing"
+            ],
+            [
+              "4",
+              {
+                "t": "8",
+                "tone": "ac"
+              },
+              "nothing"
+            ],
+            [
+              {
+                "t": "7",
+                "tone": "ac"
+              },
+              "8",
+              "nothing"
+            ],
+            [
+              "7",
+              "8",
+              {
+                "t": "[1] 15",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "a <- 4",
+            "b <- a*2",
+            "a <- b-1",
+            "a+b"
+          ],
+          "colh": [
+            "a",
+            "b",
+            "R prints"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "value set or changed on this line"
+            },
+            {
+              "tone": "ok",
+              "label": "output shown"
+            }
+          ],
+          "caption": "Fill one row per line and carry unchanged values down. The dash means the name does not exist yet. The last line uses the current a, 7, so a + b is 7 + 8 = 15."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -390,7 +507,103 @@
       "ask": {
         "q": "Does an else branch execute when the if condition is TRUE?",
         "nudge": "Only one branch is selected."
-      }
+      },
+      "visuals": [
+        {
+          "id": "next-trace",
+          "kind": "grid",
+          "title": "Which passes run the update when next is used",
+          "alt": "A table for total <- 0; for (i in 1:6) { if (i %% 2 == 0) next; total <- total + i }. Passes with i = 1, 3 and 5 add i, giving totals 1, 4 and 9. Passes with i = 2, 4 and 6 are skipped by next and the total stays 1, 4 and 9. The final total is 9.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              {
+                "t": "added",
+                "tone": "ok"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              "2",
+              {
+                "t": "skipped",
+                "tone": "dim"
+              },
+              "1"
+            ],
+            [
+              "3",
+              {
+                "t": "added",
+                "tone": "ok"
+              },
+              {
+                "t": "4",
+                "tone": "ac"
+              }
+            ],
+            [
+              "4",
+              {
+                "t": "skipped",
+                "tone": "dim"
+              },
+              "4"
+            ],
+            [
+              "5",
+              {
+                "t": "added",
+                "tone": "ok"
+              },
+              {
+                "t": "9",
+                "tone": "ac"
+              }
+            ],
+            [
+              "6",
+              {
+                "t": "skipped",
+                "tone": "dim"
+              },
+              "9"
+            ]
+          ],
+          "rowh": [
+            "pass 1",
+            "pass 2",
+            "pass 3",
+            "pass 4",
+            "pass 5",
+            "pass 6"
+          ],
+          "colh": [
+            "i",
+            "update line",
+            "total after"
+          ],
+          "key": [
+            {
+              "tone": "ok",
+              "label": "update ran"
+            },
+            {
+              "tone": "dim",
+              "label": "skipped by next"
+            },
+            {
+              "tone": "ac",
+              "label": "total changed"
+            }
+          ],
+          "caption": "next jumps straight to the following i, so the update total <- total + i is missed on every even pass. The total changes only on the odd passes and ends at 9."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -454,7 +667,60 @@
       "ask": {
         "q": "Does print(x) change x?",
         "nudge": "Printing displays a value; assignment changes a binding."
-      }
+      },
+      "visuals": [
+        {
+          "id": "print-vs-return",
+          "kind": "grid",
+          "title": "Two ways of calling the same function",
+          "alt": "A table for f <- function(x) { y <- x * 2; print(y); y + 1 }. Typing f(3) alone prints [1] 6 from the print call, then prints [1] 7, the returned value. Typing v <- f(3) prints only [1] 6, and v holds 7.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "[1] 6",
+                "tone": "och"
+              },
+              {
+                "t": "[1] 7",
+                "tone": "ok"
+              },
+              "none"
+            ],
+            [
+              {
+                "t": "[1] 6",
+                "tone": "och"
+              },
+              "nothing",
+              {
+                "t": "7",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "f(3)",
+            "v <- f(3)"
+          ],
+          "colh": [
+            "1st line shown",
+            "2nd line shown",
+            "v afterwards"
+          ],
+          "key": [
+            {
+              "tone": "och",
+              "label": "printed by print()"
+            },
+            {
+              "tone": "ok",
+              "label": "the returned value"
+            }
+          ],
+          "caption": "print(y) always shows 6. The function's returned value, y + 1 = 7, is shown only when the call is typed on its own. Assigning it to v keeps it quiet."
+        }
+      ]
     },
     {
       "kind": "guided",

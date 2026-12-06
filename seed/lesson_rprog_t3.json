@@ -6,7 +6,7 @@
  "breadcrumb": "Module 9 · R Programming · Scoping Rules",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.0",
+ "version": "1.1",
  "status": "review",
  "estMin": 60,
  "objectives": [
@@ -166,7 +166,7 @@
   "note": "Platform mastery settings; not an NTA rule."
  },
  "anchors": [],
- "provenance": "Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
+ "provenance": "v1.1, December 2026: added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -230,7 +230,75 @@
    "ask": {
     "q": "What determines a function's enclosing environment?",
     "nudge": "Use the environment chain and the first matching binding."
-   }
+   },
+   "visuals": [
+    {
+     "id": "enclosing-vs-calling",
+     "kind": "flow",
+     "title": "Who is searched: the enclosing chain, not the caller",
+     "alt": "A diagram. The global environment holds rate = 0.1 and is the parent of both calc and price. calc sets its own rate to 0.5 and calls price. price has no rate of its own, so it looks in global and finds 0.1, giving 10. calc's rate of 0.5 is never searched.",
+     "at": 0,
+     "nodes": [
+      {
+       "id": "g",
+       "r": 0,
+       "c": 1,
+       "label": "Global: rate = 0.1, price, calc",
+       "kind": "start"
+      },
+      {
+       "id": "c",
+       "r": 1,
+       "c": 0,
+       "label": "calc() runs: its own rate = 0.5, then it calls price()",
+       "kind": "step"
+      },
+      {
+       "id": "p",
+       "r": 1,
+       "c": 2,
+       "label": "price() runs: no rate of its own",
+       "kind": "step"
+      },
+      {
+       "id": "d",
+       "r": 2,
+       "c": 2,
+       "label": "rate found in Global: 100 * 0.1 = 10",
+       "kind": "end"
+      },
+      {
+       "id": "n",
+       "r": 2,
+       "c": 0,
+       "label": "calc's rate = 0.5 is not on price's chain",
+       "kind": "note"
+      }
+     ],
+     "edges": [
+      {
+       "from": "g",
+       "to": "c",
+       "label": "encloses"
+      },
+      {
+       "from": "g",
+       "to": "p",
+       "label": "encloses"
+      },
+      {
+       "from": "p",
+       "to": "d",
+       "label": "look up rate"
+      },
+      {
+       "from": "c",
+       "to": "n"
+      }
+     ],
+     "caption": "price was created at the top level, so its parent is Global. That calc happens to call it changes nothing about where price looks: both routes end at 10, never 50."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -300,7 +368,58 @@
    "ask": {
     "q": "What is the difference between caller and enclosing environment?",
     "nudge": "Use the environment chain and the first matching binding."
-   }
+   },
+   "visuals": [
+    {
+     "id": "lookup-table",
+     "kind": "grid",
+     "title": "Where each name is found when f(1) runs",
+     "alt": "A table for f <- function(a) { b <- 2; a + b + y } called as f(1) with y <- 100 at the top level. The name a is found in the function's own environment as an argument with value 1. The name b is found in the function's own environment with value 2. The name y is not local, so lookup moves to Global and finds 100. The result is 103.",
+     "at": 0,
+     "rows": [
+      [
+       "a",
+       {
+        "t": "its argument",
+        "tone": "ok"
+       },
+       "1"
+      ],
+      [
+       "b",
+       {
+        "t": "its locals",
+        "tone": "ok"
+       },
+       "2"
+      ],
+      [
+       "y",
+       {
+        "t": "Global",
+        "tone": "och"
+       },
+       "100"
+      ]
+     ],
+     "colh": [
+      "name",
+      "found in",
+      "value"
+     ],
+     "key": [
+      {
+       "tone": "ok",
+       "label": "found inside the function itself"
+      },
+      {
+       "tone": "och",
+       "label": "found by following the parent link"
+      }
+     ],
+     "caption": "Only y needs the parent chain. The function's own frame answers for a and b, and f(1) = 1 + 2 + 100 = 103."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -441,7 +560,63 @@
    "ask": {
     "q": "What is the fallback for <<-?",
     "nudge": "Use the environment chain and the first matching binding."
-   }
+   },
+   "visuals": [
+    {
+     "id": "assign-vs-superassign",
+     "kind": "grid",
+     "title": "What each assignment does to the global value",
+     "alt": "A table of three function bodies run once. With a <- 99 inside the function, the global a stays 5. With a <<- 99, the global a changes from 5 to 99. With total <<- 7 when no total exists anywhere, R creates total in Global and it becomes 7.",
+     "at": 0,
+     "rows": [
+      [
+       "5",
+       "99",
+       {
+        "t": "5",
+        "tone": "ok"
+       }
+      ],
+      [
+       "5",
+       "99",
+       {
+        "t": "99",
+        "tone": "bad"
+       }
+      ],
+      [
+       "none",
+       "7",
+       {
+        "t": "7",
+        "tone": "bad"
+       }
+      ]
+     ],
+     "rowh": [
+      "a <- 99",
+      "a <<- 99",
+      "total <<- 7  (no total yet)"
+     ],
+     "colh": [
+      "Global before",
+      "value inside",
+      "Global after"
+     ],
+     "key": [
+      {
+       "tone": "ok",
+       "label": "Global unchanged"
+      },
+      {
+       "tone": "bad",
+       "label": "Global changed as a side effect"
+      }
+     ],
+     "caption": "The single arrow stays inside the call. The double arrow reaches out: it overwrites the first match up the chain, and with no match it creates a new global."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -510,7 +685,75 @@
    "ask": {
     "q": "Why can a closure retain state?",
     "nudge": "Use the environment chain and the first matching binding."
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-counters",
+     "kind": "grid",
+     "title": "Each counter keeps its own n",
+     "alt": "A table of five calls to two counters made by make_counter. Calling c1 three times returns 1, 2 and 3. The first call to c2 returns 1, because c2 has its own n. Calling c1 again returns 4.",
+     "at": 0,
+     "rows": [
+      [
+       "c1()",
+       {
+        "t": "1",
+        "tone": "ac"
+       }
+      ],
+      [
+       "c1()",
+       {
+        "t": "2",
+        "tone": "ac"
+       }
+      ],
+      [
+       "c1()",
+       {
+        "t": "3",
+        "tone": "ac"
+       }
+      ],
+      [
+       "c2()",
+       {
+        "t": "1",
+        "tone": "och"
+       }
+      ],
+      [
+       "c1()",
+       {
+        "t": "4",
+        "tone": "ac"
+       }
+      ]
+     ],
+     "rowh": [
+      "call 1",
+      "call 2",
+      "call 3",
+      "call 4",
+      "call 5"
+     ],
+     "colh": [
+      "call",
+      "returns"
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "counter c1"
+      },
+      {
+       "tone": "och",
+       "label": "counter c2"
+      }
+     ],
+     "caption": "Both counters came from the same code, but each call to make_counter built a fresh n. c2 starting again at 1 and c1 carrying on to 4 shows the two environments are separate."
+    }
+   ]
   },
   {
    "kind": "trapcheck",

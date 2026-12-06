@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Summary functions and NA handling",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.1",
+  "version": "1.2",
   "status": "review",
   "estMin": 60,
   "objectives": [
@@ -165,7 +165,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "Catalog rprog-t6: Summary functions and NA handling. Content aligned to base R summary and missing-value semantics; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 corrected two guided NA-summary solutions to match their stated vectors and questions.",
+  "provenance": "v1.2, December 2026: added 4 visuals (NA effect table, counting missing values, NA NaN Inf tests, mean versus median animation); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t6: Summary functions and NA handling. Content aligned to base R summary and missing-value semantics; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 corrected two guided NA-summary solutions to match their stated vectors and questions.",
   "scenes": [
     {
       "kind": "foundation",
@@ -234,7 +234,54 @@
       "ask": {
         "q": "Does na.rm=TRUE permanently remove NA from x?",
         "nudge": "It is an argument to the summary call."
-      }
+      },
+      "visuals": [
+        {
+          "id": "na-effect",
+          "kind": "grid",
+          "title": "The same x = c(2, NA, 6), asked six ways",
+          "alt": "A table of results for x = c(2, NA, 6). mean(x) is NA. mean(x, na.rm = TRUE) is 4. sum(x) is NA. sum(x, na.rm = TRUE) is 8. length(x) is 3. sum(is.na(x)) is 1.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "NA",
+                "tone": "bad"
+              }
+            ],
+            [
+              "4"
+            ],
+            [
+              {
+                "t": "NA",
+                "tone": "bad"
+              }
+            ],
+            [
+              "8"
+            ],
+            [
+              "3"
+            ],
+            [
+              "1"
+            ]
+          ],
+          "rowh": [
+            "mean(x)",
+            "mean(x, na.rm = TRUE)",
+            "sum(x)",
+            "sum(x, na.rm = TRUE)",
+            "length(x)",
+            "sum(is.na(x))"
+          ],
+          "colh": [
+            "result"
+          ],
+          "caption": "One missing value makes mean and sum NA, and na.rm = TRUE makes both skip it: 4 is the mean of 2 and 6, 8 is their sum. length(x) still counts all three entries, because x was never changed."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -309,7 +356,93 @@
       "ask": {
         "q": "How do you count NA values?",
         "nudge": "Apply is.na() and sum the TRUE values."
-      }
+      },
+      "visuals": [
+        {
+          "id": "count-missing",
+          "kind": "grid",
+          "title": "Counting missing and observed entries with is.na()",
+          "alt": "A table for x = c(7, NA, 3, NA, NA, 5). Row is.na(x): FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, with three TRUE. Row !is.na(x): TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, with three TRUE. Missing entries are shaded.",
+          "at": 2,
+          "rows": [
+            [
+              "7",
+              {
+                "t": "NA",
+                "tone": "bad"
+              },
+              "3",
+              {
+                "t": "NA",
+                "tone": "bad"
+              },
+              {
+                "t": "NA",
+                "tone": "bad"
+              },
+              "5"
+            ],
+            [
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "bad"
+              },
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "bad"
+              },
+              {
+                "t": "TRUE",
+                "tone": "bad"
+              },
+              "FALSE"
+            ],
+            [
+              {
+                "t": "TRUE",
+                "tone": "ok"
+              },
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "ok"
+              },
+              "FALSE",
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "x",
+            "is.na(x)",
+            "!is.na(x)"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "key": [
+            {
+              "tone": "bad",
+              "label": "missing"
+            },
+            {
+              "tone": "ok",
+              "label": "observed"
+            }
+          ],
+          "caption": "TRUE counts as 1 when summed, so sum(is.na(x)) is the number of shaded TRUEs in the middle row (3) and sum(!is.na(x)) is the number in the bottom row (3). Together they make length(x) = 6."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -405,7 +538,79 @@
       "ask": {
         "q": "Does na.rm=TRUE remove Inf?",
         "nudge": "Infinite values are not NA."
-      }
+      },
+      "visuals": [
+        {
+          "id": "na-vs-inf",
+          "kind": "grid",
+          "title": "NA is missing; Inf is not",
+          "alt": "A table for x = c(4, NA, Inf). is.na is FALSE, TRUE, FALSE. is.infinite is FALSE, FALSE, TRUE. is.finite is TRUE, FALSE, FALSE. The sum with na.rm = TRUE is Inf, because only the NA is removed.",
+          "at": 2,
+          "rows": [
+            [
+              "4",
+              {
+                "t": "NA",
+                "tone": "bad"
+              },
+              {
+                "t": "Inf",
+                "tone": "och"
+              }
+            ],
+            [
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "bad"
+              },
+              "FALSE"
+            ],
+            [
+              "FALSE",
+              "FALSE",
+              {
+                "t": "TRUE",
+                "tone": "och"
+              }
+            ],
+            [
+              {
+                "t": "TRUE",
+                "tone": "ok"
+              },
+              "FALSE",
+              "FALSE"
+            ]
+          ],
+          "rowh": [
+            "x",
+            "is.na(x)",
+            "is.infinite(x)",
+            "is.finite(x)"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3"
+          ],
+          "key": [
+            {
+              "tone": "bad",
+              "label": "missing"
+            },
+            {
+              "tone": "och",
+              "label": "infinite"
+            },
+            {
+              "tone": "ok",
+              "label": "finite"
+            }
+          ],
+          "caption": "is.na() flags only the missing entry; Inf is a value, not a gap. That is why sum(x, na.rm = TRUE) and mean(x, na.rm = TRUE) are both still Inf. Only is.finite() picks out the one ordinary number."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -469,7 +674,102 @@
       "ask": {
         "q": "Which summary is less affected by one extreme observation?",
         "nudge": "It is based on the middle order statistic."
-      }
+      },
+      "visuals": [
+        {
+          "id": "mean-vs-median",
+          "kind": "chart",
+          "title": "Push the largest value out: the mean follows, the median stays",
+          "alt": "Two bars, mean and median, for the data 1, 3 and a third value that is animated from 5 up to 100. The median bar stays at 3 in every frame. The mean bar rises from 3 to about 34.7 when the third value is 100.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "value",
+              "y": [
+                3.0,
+                3.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0
+          ],
+          "xlabels": [
+            "mean",
+            "median"
+          ],
+          "ymin": 0,
+          "ymax": 40,
+          "ylab": "value",
+          "frames": [
+            {
+              "label": "third value = 5",
+              "series": [
+                {
+                  "y": [
+                    3.0,
+                    3.0
+                  ]
+                }
+              ],
+              "note": "With 1, 3 and 5 the mean is 3.0 and the median is 3."
+            },
+            {
+              "label": "third value = 10",
+              "series": [
+                {
+                  "y": [
+                    4.666667,
+                    3.0
+                  ]
+                }
+              ],
+              "note": "With 1, 3 and 10 the mean is 4.67 and the median is 3."
+            },
+            {
+              "label": "third value = 25",
+              "series": [
+                {
+                  "y": [
+                    9.666667,
+                    3.0
+                  ]
+                }
+              ],
+              "note": "With 1, 3 and 25 the mean is 9.67 and the median is 3."
+            },
+            {
+              "label": "third value = 50",
+              "series": [
+                {
+                  "y": [
+                    18.0,
+                    3.0
+                  ]
+                }
+              ],
+              "note": "With 1, 3 and 50 the mean is 18.0 and the median is 3."
+            },
+            {
+              "label": "third value = 100",
+              "series": [
+                {
+                  "y": [
+                    34.666667,
+                    3.0
+                  ]
+                }
+              ],
+              "note": "With 1, 3 and 100 the mean is 34.67 and the median is 3."
+            }
+          ],
+          "ms": 1300,
+          "caption": "Press play. Moving the largest observation drags the mean along, while the median stays at 3 because the middle value of the ordered data never changes. At 100 the mean is 104/3, about 34.67."
+        }
+      ]
     },
     {
       "kind": "guided",
