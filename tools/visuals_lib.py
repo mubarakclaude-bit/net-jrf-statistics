@@ -99,7 +99,7 @@ def frac(x, limit=1000):
         return str(f.numerator) if f.denominator == 1 else "%d/%d" % (f.numerator, f.denominator)
     return ("%.4f" % float(x)).rstrip("0").rstrip(".")
 
-def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle", stochastic=False, key=None):
+def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle", stochastic=False, key=None, undirected=False):
     """A state diagram. nodes: [(id, label or None, tone or None)]; edges: [(from, to, label)].
     layout "row" for a birth-death chain or random walk. stochastic=True makes the validator check that each
     state's outgoing labels add to 1. key: [(tone, label)] explains the node tones (e.g. transient / recurrent)."""
@@ -110,12 +110,23 @@ def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle"
         if tone: n["tone"] = tone
         d["nodes"].append(n)
     if stochastic: d["stochastic"] = True
+    if undirected: d["undirected"] = True   # a graph, not transitions: plain lines, each pair given once
     if key: d["key"] = [{"tone": t, "label": l} for t, l in key]
     return _base(vid, "states", title, alt, at, caption, d)
 
 def matrix_edges(ids, P):
     """Edges for every positive entry of a transition matrix, labelled with frac()."""
     return [(ids[i], ids[j], frac(P[i][j])) for i in range(len(ids)) for j in range(len(ids)) if P[i][j] > 0]
+
+def plotgrid(vid, title, alt, rows, at=None, caption=None, rowh=None, colh=None, tones=None, key=None, check=None, bibd=None):
+    """A table of cells: a Latin square, a block layout, an incidence table. A cell is a string or {"t":..., "tone":...}.
+    tones: {"A": "ac", ...} colours every cell holding that symbol. check="latin" makes the validator prove each symbol
+    appears once per row and column; check="bibd" with bibd={"v","b","r","k","lambda"} proves rows (blocks) form that BIBD."""
+    d = {"rows": rows}
+    for k, val in (("rowh", rowh), ("colh", colh), ("tones", tones), ("check", check), ("bibd", bibd)):
+        if val is not None: d[k] = val
+    if key: d["key"] = [{"tone": t, "label": lab} for t, lab in key]
+    return _base(vid, "grid", title, alt, at, caption, d)
 
 def write(seed, vis, version, note):
     """Rebuild `visuals` on the named scenes only, bump version, prepend one provenance line. Idempotent."""

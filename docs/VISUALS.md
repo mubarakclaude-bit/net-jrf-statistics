@@ -61,6 +61,7 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 | a formula whose pieces each mean something | the formula with each piece labelled | `anatomy` |
 | two or three things that are easily confused (one-sided vs two-sided, MVUE vs UMVUE, sufficient vs complete) | them side by side, same rows in each column | `compare` |
 | a decision: which test, which estimator, which case applies | the decision diagram | `flow` |
+| a field layout or arrangement: a Latin square, RBD blocks, a BIBD, an incidence table, confounded blocks, a missing plot | the grid itself, symbols coloured; `check` proves Latin or BIBD properties | `grid` |
 | a Markov chain, a queue's or a walk's states and the moves between them | the state diagram, with transition probabilities or rates; `row` for birth-death chains and walks | `states` |
 | a shape in the plane: a level curve, a constraint, a confidence ellipse, a region of integration, a feasible set | the curve itself, with `equal` axes so a circle looks round; `fill` for a region | `chart` line, series with own `x` |
 
@@ -139,8 +140,13 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
 
 {"kind":"compare", "cols":[{"h":"Sufficient", "tone":"ac", "items":["...", "..."]}, ...]}     // 2-3 columns
 
+{"kind":"grid", "rows":[["A","B","C"],["B","C","A"],["C","A","B"]],   // 1-12 rows of 1-12 cells; a cell is "A" or {"t":"?","tone":"bad"}
+ "rowh":["Row 1","Row 2","Row 3"], "colh":["Col 1","Col 2","Col 3"], "tones":{"A":"ac","B":"ok","C":"och"},
+ "check":"latin"}                     // or "check":"bibd", "bibd":{"v":7,"b":7,"r":3,"k":3,"lambda":1}: rows are blocks, all five must hold
+
 {"kind":"states", "layout":"circle|row", "stochastic":true,      // stochastic: each state's out-labels must add to 1
  "nodes":[{"id":"S", "label":"Sunny", "tone":"ac|ok|och|bad|dim"}],   // 2-8 states; label up to 8 characters
+ "undirected":true,                   // a graph (e.g. treatment concurrence), not transitions: plain lines, each pair once; not with stochastic
  "edges":[{"from":"S","to":"R","label":"1/2"}, {"from":"S","to":"S","label":"1/2"}],  // a self-loop is from = to
  "key":[{"tone":"och","label":"transient"}, {"tone":"ok","label":"recurrent"}]}       // explains the tones
  // visuals_lib: states(...), and matrix_edges(ids, P) to draw every positive entry of P
