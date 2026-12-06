@@ -61,6 +61,9 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 | a formula whose pieces each mean something | the formula with each piece labelled | `anatomy` |
 | two or three things that are easily confused (one-sided vs two-sided, MVUE vs UMVUE, sufficient vs complete) | them side by side, same rows in each column | `compare` |
 | a decision: which test, which estimator, which case applies | the decision diagram | `flow` |
+| a field layout or arrangement: a Latin square, RBD blocks, a BIBD, an incidence table, confounded blocks, a missing plot | the grid itself, symbols coloured; `check` proves Latin or BIBD properties | `grid` |
+| a Markov chain, a queue's or a walk's states and the moves between them | the state diagram, with transition probabilities or rates; `row` for birth-death chains and walks | `states` |
+| a shape in the plane: a level curve, a constraint, a confidence ellipse, a region of integration, a feasible set | the curve itself, with `equal` axes so a circle looks round; `fill` for a region | `chart` line, series with own `x` |
 
 **What makes a visual worth adding**
 
@@ -117,6 +120,14 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
  "frames":[{"label":"n = 5", "series":[{"y":[...]}], "marks":[...], "note":"what this frame shows"}],
  "ms":1100}                                           // milliseconds per frame when playing
 
+// a curve or region: each series carries its own x (line or scatter only), and the chart-level x may go
+{"kind":"chart", "type":"line", "equal":true,          // equal: one unit is the same length on both axes
+ "xmin":-2, "xmax":2,                                  // optional, like ymin/ymax
+ "series":[{"label":"x² + y² = 1", "x":[...], "y":[...one per own x]},
+           {"label":"feasible set", "x":[...], "y":[...], "fill":true, "style":"aux"}],  // fill: closed, shaded
+ // "dots":true on a line series draws it as points: data and its fitted line or axes in one chart
+ "frames":[{"label":"c = 1", "series":[{"x":[...], "y":[...]}, {"y":[...]}]}]}         // frames may move x too
+
 {"kind":"steps", "items":[{"h":"what this move is", "body":"why", "math":"the algebra"}]}   // 2-10 items
 
 {"kind":"tree", "root":"start", "leaf":"product",
@@ -128,6 +139,17 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
                             {"text":"·"}]}
 
 {"kind":"compare", "cols":[{"h":"Sufficient", "tone":"ac", "items":["...", "..."]}, ...]}     // 2-3 columns
+
+{"kind":"grid", "rows":[["A","B","C"],["B","C","A"],["C","A","B"]],   // 1-12 rows of 1-12 cells; a cell is "A" or {"t":"?","tone":"bad"}
+ "rowh":["Row 1","Row 2","Row 3"], "colh":["Col 1","Col 2","Col 3"], "tones":{"A":"ac","B":"ok","C":"och"},
+ "check":"latin"}                     // or "check":"bibd", "bibd":{"v":7,"b":7,"r":3,"k":3,"lambda":1}: rows are blocks, all five must hold
+
+{"kind":"states", "layout":"circle|row", "stochastic":true,      // stochastic: each state's out-labels must add to 1
+ "nodes":[{"id":"S", "label":"Sunny", "tone":"ac|ok|och|bad|dim"}],   // 2-8 states; label up to 8 characters
+ "undirected":true,                   // a graph (e.g. treatment concurrence), not transitions: plain lines, each pair once; not with stochastic
+ "edges":[{"from":"S","to":"R","label":"1/2"}, {"from":"S","to":"S","label":"1/2"}],  // a self-loop is from = to
+ "key":[{"tone":"och","label":"transient"}, {"tone":"ok","label":"recurrent"}]}       // explains the tones
+ // visuals_lib: states(...), and matrix_edges(ids, P) to draw every positive entry of P
 
 {"kind":"flow", "nodes":[{"id":"a","r":0,"c":0,"label":"...","kind":"start|step|decision|note|end"}],
  "edges":[{"from":"a","to":"b","label":"yes"}], "note":"..."}
