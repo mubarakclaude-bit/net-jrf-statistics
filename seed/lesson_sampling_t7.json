@@ -6,7 +6,7 @@
  "breadcrumb": "Sampling theory → Multistage selection and two-phase sampling",
  "engine": "B",
  "engineName": "Follow the unit-selection path and distinguish it from phases of measurement.",
- "version": "1.1",
+ "version": "1.2",
  "status": "review",
  "estMin": 95,
  "objectives": [
@@ -79,7 +79,36 @@
    "ask": {
     "q": "What is the key difference between two-stage and two-phase sampling?",
     "nudge": "One describes selection levels; the other describes measurement rounds."
-   }
+   },
+   "visuals": [
+    {
+     "id": "stage-vs-phase",
+     "kind": "compare",
+     "title": "Stages are levels of units; phases are rounds of measurement",
+     "alt": "Two columns comparing multistage sampling, which selects successive levels of units, with two-phase sampling, which measures a sample and then a subsample.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Stages (multistage)",
+       "tone": "ac",
+       "items": [
+        "Districts, then villages, then households.",
+        "Each stage selects units inside the previous one.",
+        "Overall probability: multiply the stage probabilities."
+       ]
+      },
+      {
+       "h": "Phases (double sampling)",
+       "tone": "ok",
+       "items": [
+        "Large sample gets a cheap measurement x.",
+        "A subsample of it gets the costly y.",
+        "Overall probability: (n′/N)(n/n′) = n/N."
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "intuition",
@@ -125,7 +154,49 @@
    "ask": {
     "q": "What is the overall probability for the example path?",
     "nudge": "Multiply 1/2, 1/3 and 1/4."
-   }
+   },
+   "visuals": [
+    {
+     "id": "path-tree",
+     "kind": "tree",
+     "title": "One household's path through three stages",
+     "alt": "Probability tree. District selected with probability 1/2; given that, the village is selected with probability 1/3; given that, the household is selected with probability 1/4. The leaf on the selected path has probability 1/24; the other leaves show where the household is lost.",
+     "at": 2,
+     "root": "start",
+     "branches": [
+      {
+       "label": "district chosen",
+       "p": 0.5,
+       "children": [
+        {
+         "label": "village chosen",
+         "p": 0.33333333,
+         "children": [
+          {
+           "label": "household chosen",
+           "p": 0.25
+          },
+          {
+           "label": "household missed",
+           "p": 0.75
+          }
+         ]
+        },
+        {
+         "label": "village missed",
+         "p": 0.66666667
+        }
+       ]
+      },
+      {
+       "label": "district missed",
+       "p": 0.5
+      }
+     ],
+     "leaf": "product",
+     "caption": "Multiply down the branches: (1/2)(1/3)(1/4) = 1/24. A household is in the sample only if it survives all three stages; every other leaf is a way of not being selected."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -223,7 +294,106 @@
    "ask": {
     "q": "What is the overall probability if stage probabilities are 0.5, 0.2 and 0.1?",
     "nudge": "Multiply the three values."
-   }
+   },
+   "visuals": [
+    {
+     "id": "pij-anatomy",
+     "kind": "anatomy",
+     "title": "The overall probability of an element in a two-stage design",
+     "alt": "The formula pi sub ij equals pi sub i times pi sub j given i: the chance the PSU is selected, times the chance that element is selected given its PSU was selected. For equal probabilities this is n over M times m sub i over N sub i.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "π_ij",
+       "label": "overall chance element (i, j) is in the sample",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "πᵢ",
+       "label": "stage 1: the PSU is selected",
+       "tone": "ac"
+      },
+      {
+       "text": "×"
+      },
+      {
+       "text": "π_{j|i}",
+       "label": "stage 2: element chosen, given its PSU was",
+       "tone": "ok"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "(n/M)",
+       "label": "SRSWOR of PSUs",
+       "tone": "ac"
+      },
+      {
+       "text": "(mᵢ/Nᵢ)",
+       "label": "SRSWOR inside PSU i",
+       "tone": "ok"
+      }
+     ],
+     "caption": "Stage-two probabilities are conditional. They only apply once the PSU has been selected, which is why they are multiplied rather than added."
+    },
+    {
+     "id": "two-stage-unbiased",
+     "kind": "chart",
+     "title": "Every two-stage sample of a small population: the estimates average to the total",
+     "alt": "Bar chart of the 12 equally likely Horvitz–Thompson estimates in a population of 3 PSUs with 2 elements each, selecting 2 PSUs and 1 element in each. The estimates are sorted from 21.0 to 66.0; a horizontal line marks the true total 42, which is exactly their average.",
+     "at": 3,
+     "type": "bar",
+     "series": [
+      {
+       "label": "HT estimate for each possible sample",
+       "y": [
+        21.0,
+        27.0,
+        33.0,
+        36.0,
+        39.0,
+        39.0,
+        45.0,
+        45.0,
+        48.0,
+        51.0,
+        54.0,
+        66.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "xlab": "the 12 possible samples, sorted",
+     "ylab": "estimated total",
+     "ymin": 0,
+     "ymax": 72.60000000000001,
+     "hline": [
+      {
+       "y": 42,
+       "label": "true total 42"
+      }
+     ],
+     "caption": "Each element has overall probability (2/3)(1/2) = 1/3, so each selected value is weighted by 3. No single sample hits 42, but the average of all 12 does."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -378,7 +548,39 @@
    "ask": {
     "q": "Is phase two normally selected from phase one?",
     "nudge": "Think of the detailed-measurement sample as a nested subsample."
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-phase-tree",
+     "kind": "tree",
+     "title": "Two phases: N = 600, phase one 120, phase two 30",
+     "alt": "Probability tree. A farm is in the phase-one sample with probability 120/600 = 1/5; given that, it is in the phase-two subsample with probability 30/120 = 1/4. The leaf of being measured in both phases has probability 1/20, which equals 30/600.",
+     "at": 2,
+     "root": "a farm",
+     "branches": [
+      {
+       "label": "in phase one",
+       "p": 0.2,
+       "children": [
+        {
+         "label": "in phase two",
+         "p": 0.25
+        },
+        {
+         "label": "phase one only",
+         "p": 0.75
+        }
+       ]
+      },
+      {
+       "label": "not in phase one",
+       "p": 0.8
+      }
+     ],
+     "leaf": "product",
+     "caption": "The two fractions telescope: (120/600)(30/120) = 30/600. The phase-one size cancels, so the chance of the expensive measurement is the same as a direct SRS of 30 from 600. Checked by listing every pair of nested samples for N = 6, n′ = 3, n = 2 (probability 1/3)."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -632,7 +834,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA rule."
  },
- "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t7. Practice questions are original, not official PYQs. Worked inclusion probabilities and weights are independently recomputed in verify_sampling_t7.py. Illustrative designs state their SRSWOR assumptions.",
+ "provenance": "v1.2, December 2026: visuals added: stage path tree, pi_ij anatomy, two-stage enumeration of 12 samples, stage vs phase compare, two-phase tree; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t7. Practice questions are original, not official PYQs. Worked inclusion probabilities and weights are independently recomputed in verify_sampling_t7.py. Illustrative designs state their SRSWOR assumptions.",
  "anchors": [
   {
    "paper": "j26",
