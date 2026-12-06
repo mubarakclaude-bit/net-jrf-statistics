@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Events → Independence, unions and complements",
  "engine": "B",
  "engineName": "Probability — turning a union of many events into a product",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -199,7 +199,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 on June 2026 Q34 (answered wrongly, marked A against D): n independent events with P(Aᵢ) = 1 − 1/2ⁱ, find P(at least one). Each complement is 1/2ⁱ, so P(none) = 1/2^(1+2+⋯+n) = 1/2^(n(n+1)/2) and the answer is 1 − 1/2^(n(n+1)/2), option D; the marked 1/2ⁿ is not of the right shape for an 'at least one' probability, and option B is what results from taking every complement to be 1/2. Exact fractions were computed for n = 1 to 5, giving P(none) = 1/2, 1/8, 1/64, 1/1024, 1/32768 with the triangular exponents 1, 3, 6, 10, 15. All nine variants are taught in named sections and present in the pool, including the arithmetic sum 1 + 2 + ⋯ + n, which the examiner evidently included because it is where the difficulty sits. A distinction between two near-identical variants is taught explicitly: P(Aᵢ) = 1 − 1/2ⁱ gives P(none) = 1/2^(n(n+1)/2) while P(Aᵢ) = 1/2ⁱ gives P(none) = ∏(1 − 1/2ⁱ), which has no closed form — at n = 5 the two are 0.0000305 and 9765/32768 = 0.298004, a factor of nearly ten thousand apart from stems differing by four characters. Every figure was computed exactly or verified by enumeration: Bernstein's counterexample was checked over the full four-point sample space (all three pairs independent at 1/4, but P(A∩B∩C) = 1/4 against 1/8); inclusion–exclusion for three events was verified on a six-point space as 5/6 both ways; the Bonferroni bound was checked as tight for rare events (twelve at 0.001 giving 0.012 against the exact 0.011934, a 0.55% gap) and vacuous for common ones (seven at 0.2 giving 1.4 against 0.7903); and 1 − 0.95²⁰ = 0.6415, 1 − 0.8⁷ = 0.7903 and 1 − 0.7¹⁰ = 0.9718 were each computed. No explore scene: the topic is combinatorial rather than functional and no visualisation in the app illustrates it honestly, so none was forced. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, December 2026: visuals added (visuals_pr8.py): the sum against the complement for at least one, independent versus exclusive, Bernstein's coins as a tree, false positives across m tests and the inclusion-exclusion partial sums. Asserts 0.9718 and 0.0282, the pairwise 1/4 and triple 1/4 against 1/8, 0.6415 at m = 20, and the partial sums 1.4, 0.56 alternating about 0.7903. Authored November 2026 on June 2026 Q34 (answered wrongly, marked A against D): n independent events with P(Aᵢ) = 1 − 1/2ⁱ, find P(at least one). Each complement is 1/2ⁱ, so P(none) = 1/2^(1+2+⋯+n) = 1/2^(n(n+1)/2) and the answer is 1 − 1/2^(n(n+1)/2), option D; the marked 1/2ⁿ is not of the right shape for an 'at least one' probability, and option B is what results from taking every complement to be 1/2. Exact fractions were computed for n = 1 to 5, giving P(none) = 1/2, 1/8, 1/64, 1/1024, 1/32768 with the triangular exponents 1, 3, 6, 10, 15. All nine variants are taught in named sections and present in the pool, including the arithmetic sum 1 + 2 + ⋯ + n, which the examiner evidently included because it is where the difficulty sits. A distinction between two near-identical variants is taught explicitly: P(Aᵢ) = 1 − 1/2ⁱ gives P(none) = 1/2^(n(n+1)/2) while P(Aᵢ) = 1/2ⁱ gives P(none) = ∏(1 − 1/2ⁱ), which has no closed form — at n = 5 the two are 0.0000305 and 9765/32768 = 0.298004, a factor of nearly ten thousand apart from stems differing by four characters. Every figure was computed exactly or verified by enumeration: Bernstein's counterexample was checked over the full four-point sample space (all three pairs independent at 1/4, but P(A∩B∩C) = 1/4 against 1/8); inclusion–exclusion for three events was verified on a six-point space as 5/6 both ways; the Bonferroni bound was checked as tight for rare events (twelve at 0.001 giving 0.012 against the exact 0.011934, a 0.55% gap) and vacuous for common ones (seven at 0.2 giving 1.4 against 0.7903); and 1 − 0.95²⁰ = 0.6415, 1 − 0.8⁷ = 0.7903 and 1 − 0.7¹⁰ = 0.9718 were each computed. No explore scene: the topic is combinatorial rather than functional and no visualisation in the app illustrates it honestly, so none was forced. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -285,7 +285,74 @@
    "ask": {
     "q": "The sum ΣP(Aᵢ) is a valid upper bound on P(∪Aᵢ). When is it close to the truth, and when is it useless?",
     "nudge": "What is being double-counted? How large is that when the individual probabilities are tiny?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "atleast-one",
+     "kind": "chart",
+     "title": "At least one of n events at 0.3: the sum runs away, the complement does not",
+     "alt": "Line chart over n from 1 to 10 of two curves. The sum of the probabilities rises in a straight line to 3.0 at n = 10. The true probability of at least one, 1 − 0.7ⁿ, flattens towards 1 and is 0.9718 at n = 10.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "series": [
+      {
+       "label": "sum of probabilities, 0.3n",
+       "y": [
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2.1,
+        2.4,
+        2.7,
+        3.0
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "P(at least one) = 1 − 0.7ⁿ",
+       "y": [
+        0.3,
+        0.51,
+        0.657,
+        0.7599,
+        0.83193,
+        0.882351,
+        0.917646,
+        0.942352,
+        0.959646,
+        0.971752
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "n, the number of events",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 3.2,
+     "hline": [
+      {
+       "y": 1,
+       "label": "1"
+      }
+     ],
+     "caption": "The dashed sum passes 1 at n = 4, which no probability can do. The solid curve bends over because overlaps are removed. At n = 10 it is 0.9718."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -423,7 +490,37 @@
    "ask": {
     "q": "The complement route needs independence; Bonferroni needs nothing. What does that tell you about which to reach for when a question withholds the dependence structure?",
     "nudge": "Which one still gives a true statement when you know nothing about the overlaps?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "indep-vs-excl",
+     "kind": "compare",
+     "title": "Independent is not the same as mutually exclusive",
+     "alt": "Two columns comparing independent events and mutually exclusive events: the defining equation, whether they can occur together, and what one tells you about the other.",
+     "at": 0,
+     "cols": [
+      {
+       "h": "Independent",
+       "tone": "ac",
+       "items": [
+        "P(A ∩ B) = P(A)P(B)",
+        "Can happen together, with probability P(A)P(B)",
+        "Learning A happened leaves P(B) unchanged"
+       ]
+      },
+      {
+       "h": "Mutually exclusive",
+       "tone": "och",
+       "items": [
+        "A ∩ B = ∅, so P(A ∩ B) = 0",
+        "Cannot happen together",
+        "Learning A happened sets P(B) to 0: strongly dependent"
+       ]
+      }
+     ],
+     "caption": "With positive probabilities the two conditions cannot both hold, since P(A)P(B) > 0 while P(A ∩ B) = 0."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -603,7 +700,49 @@
    "ask": {
     "q": "In Bernstein's example, which pairwise checks would have caught the failure?",
     "nudge": "All three pairs passed. How many events must you look at simultaneously to see the problem?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "bernstein",
+     "kind": "tree",
+     "title": "Bernstein's coins: every pair is independent, the triple is not",
+     "alt": "Probability tree for two fair coins. Each of the four outcomes has probability 1/4. HH lies in all of A, B and C, so the three events together have probability 1/4, not 1/8.",
+     "at": 1,
+     "root": "two coins",
+     "branches": [
+      {
+       "label": "first H",
+       "p": 0.5,
+       "children": [
+        {
+         "label": "H: ABC",
+         "p": 0.5
+        },
+        {
+         "label": "T: A",
+         "p": 0.5
+        }
+       ]
+      },
+      {
+       "label": "first T",
+       "p": 0.5,
+       "children": [
+        {
+         "label": "H: B",
+         "p": 0.5
+        },
+        {
+         "label": "T: C",
+         "p": 0.5
+        }
+       ]
+      }
+     ],
+     "leaf": "product",
+     "caption": "A is first heads, B is second heads, C is agreement. Each event appears in two leaves, each pair in one, so every pair has probability 1/4. But all three appear together only in HH, which has probability 1/4 rather than 1/8."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -779,7 +918,124 @@
    "ask": {
     "q": "Twenty tests at the 5% level give a 64% chance of at least one false positive. What does that say about a single significant result in a study of twenty hypotheses?",
     "nudge": "What is the expected number of false positives, and how does it compare with the number of findings reported?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "false-pos",
+     "kind": "chart",
+     "title": "Chance of at least one false positive across m tests at 5%",
+     "alt": "Line chart of 1 − 0.95 to the power m for m from 1 to 40 tests. It is 0.05 at m = 1, reaches 0.6415 at m = 20 and is above 0.87 by m = 40.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0
+     ],
+     "series": [
+      {
+       "label": "1 − 0.95ᵐ",
+       "y": [
+        0.05,
+        0.0975,
+        0.142625,
+        0.185494,
+        0.226219,
+        0.264908,
+        0.301663,
+        0.33658,
+        0.369751,
+        0.401263,
+        0.4312,
+        0.45964,
+        0.486658,
+        0.512325,
+        0.536709,
+        0.559873,
+        0.58188,
+        0.602786,
+        0.622646,
+        0.641514,
+        0.659438,
+        0.676466,
+        0.692643,
+        0.708011,
+        0.72261,
+        0.73648,
+        0.749656,
+        0.762173,
+        0.774064,
+        0.785361,
+        0.796093,
+        0.806289,
+        0.815974,
+        0.825175,
+        0.833917,
+        0.842221,
+        0.85011,
+        0.857604,
+        0.864724,
+        0.871488
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "m, the number of tests",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 20,
+       "label": "m = 20: 0.6415"
+      }
+     ],
+     "hline": [
+      {
+       "y": 0.05,
+       "label": "α = 0.05"
+      }
+     ],
+     "caption": "One test carries 5% risk. Twenty carry 64%. That climb is what Bonferroni's α/m is built to stop."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -868,7 +1124,59 @@
    "ask": {
     "q": "The second-order Bonferroni bound needs pairwise joint probabilities. In a multiple-testing problem, why is that usually the thing you do not have?",
     "nudge": "What would you need to know about two hypotheses to say how often they fire together?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "bonferroni-partial",
+     "kind": "chart",
+     "title": "Truncating inclusion–exclusion: the bounds close in from both sides",
+     "alt": "Line chart of the partial sums of inclusion–exclusion for seven components each failing with probability 0.2, after 1 to 7 terms. The first is 1.4, the second 0.56, and they swing around the exact value 0.7903, with the seventh equal to it.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0
+     ],
+     "series": [
+      {
+       "label": "sum stopped after j terms",
+       "y": [
+        1.4,
+        0.56,
+        0.84,
+        0.784,
+        0.79072,
+        0.790272,
+        0.790285
+       ],
+       "style": "main"
+      },
+      {
+       "label": "exact 1 − 0.8⁷",
+       "y": [
+        0.790285,
+        0.790285,
+        0.790285,
+        0.790285,
+        0.790285,
+        0.790285,
+        0.790285
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "j, the number of sums kept",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 1.5,
+     "caption": "Odd stops sit above the exact value and even stops below, as the text says. The first two bound it as 0.56 ≤ P ≤ 1.4; the fuller sums tighten it, and all seven give 0.7903 exactly."
+    }
+   ]
   },
   {
    "kind": "quiz",
