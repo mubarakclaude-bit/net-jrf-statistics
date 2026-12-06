@@ -175,6 +175,15 @@ ok(errs([Object.assign({}, LS, { colh: ["c1", "c2"] })]).some(m => /colh must gi
 const gh = R.visualHTML(Object.assign({}, LS, { rows: [["A", "B", "C"], ["B", { t: "?", tone: "bad" }, "A"], ["C", "A", "B"]], check: undefined }), "g");
 ok(!BADOUT.test(gh) && /<td class="t-bad">\?<\/td>/.test(gh) && /<th scope="row">r2<\/th>/.test(gh) && (gh.match(/<td class="t-ac">/g) || []).length === 3, "the grid draws a table: tones by symbol, a flagged missing cell, row headings");
 
+// undirected graphs: plain lines, each pair once
+const UG = { id: "ug", kind: "states", title: "Concurrence", alt: ALT, undirected: true, layout: "row",
+  nodes: [{ id: "1" }, { id: "2" }, { id: "3" }], edges: [{ from: "1", to: "2", label: "B1" }, { from: "2", to: "3", label: "B2" }] };
+ok(!errs([UG]).length, "an undirected graph passes: " + errs([UG]).join("; "));
+const ugh = R.visualHTML(UG, "u");
+ok(!/marker/.test(ugh) && (ugh.match(/class="vsedge"/g) || []).length === 2, "undirected edges are plain lines with no arrowheads");
+ok(errs([Object.assign({}, UG, { edges: UG.edges.concat([{ from: "2", to: "1" }]) })]).some(m => /gives the link 2–1 twice/.test(m)), "an undirected pair given twice is rejected");
+ok(errs([Object.assign({}, UG, { stochastic: true })]).some(m => /both undirected and stochastic/.test(m)), "undirected and stochastic together are rejected");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {

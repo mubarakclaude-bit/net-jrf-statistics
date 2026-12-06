@@ -146,6 +146,7 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
 
 {"kind":"states", "layout":"circle|row", "stochastic":true,      // stochastic: each state's out-labels must add to 1
  "nodes":[{"id":"S", "label":"Sunny", "tone":"ac|ok|och|bad|dim"}],   // 2-8 states; label up to 8 characters
+ "undirected":true,                   // a graph (e.g. treatment concurrence), not transitions: plain lines, each pair once; not with stochastic
  "edges":[{"from":"S","to":"R","label":"1/2"}, {"from":"S","to":"S","label":"1/2"}],  // a self-loop is from = to
  "key":[{"tone":"och","label":"transient"}, {"tone":"ok","label":"recurrent"}]}       // explains the tones
  // visuals_lib: states(...), and matrix_edges(ids, P) to draw every positive entry of P

@@ -263,7 +263,10 @@ function vVisuals(s,at){
       if(!es.length)e.push(w+" has no transitions");
       const seenE={};
       es.forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has a transition to a state that does not exist: "+x.from+"→"+x.to);
-        const k=x.from+"→"+x.to;if(seenE[k])e.push(w+" repeats the transition "+k);seenE[k]=1});
+        const k=x.from+"→"+x.to;if(seenE[k])e.push(w+" repeats the transition "+k);seenE[k]=1;
+        if(v.undirected===true&&x.from!==x.to&&seenE[x.to+"→"+x.from])e.push(w+" is undirected but gives the link "+x.from+"–"+x.to+" twice; give each pair once")});
+      if(v.undirected!==undefined&&v.undirected!==true)e.push(w+" undirected must be true or absent");
+      if(v.undirected===true&&v.stochastic===true)e.push(w+" cannot be both undirected and stochastic: transition probabilities have a direction");
       (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
       // a transition diagram of a Markov chain: each state's outgoing probabilities must add to 1
       if(v.stochastic===true){

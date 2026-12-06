@@ -195,7 +195,7 @@ function visStates(v,key){
   const N=v.nodes||[],E=v.edges||[],row=v.layout==="row"||N.length<3,W=620,idx={};
   N.forEach((n,i)=>idx[n.id]=i);
   const rad=n=>Math.max(19,7+String(n.label||n.id).length*3.7);
-  const has=(a,b)=>E.some(e=>e.from===a&&e.to===b);
+  const und=v.undirected===true,has=(a,b)=>!und&&E.some(e=>e.from===a&&e.to===b);   // undirected: one plain line per pair
   const steps=e=>idx[e.to]-idx[e.from];
   // arc height for a row edge: neighbours one way only are straight; anything else bends
   const hRow=e=>{const d=Math.abs(steps(e));return d===1&&!has(e.to,e.from)?0:16+22*(d-1)};
@@ -209,7 +209,8 @@ function visStates(v,key){
     const R=Math.min(112,40+N.length*14);H=2*R+140;P=N.map((n,i)=>{const a=-Math.PI/2+2*Math.PI*i/N.length;return[W/2+R*Math.cos(a),H/2+R*Math.sin(a)]});
   }
   const C=[W/2,H/2],f=t=>t.toFixed(1),id="vsa-"+String(key).replace(/[^\w-]/g,"");
-  let s='<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
+  const mk=und?"":' marker-end="url(#'+id+')"';
+  let s=und?"":'<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
         '<path d="M0 0L10 5L0 10z" class="vsarrow"/></marker></defs>';
   const lab=(x,y,t)=>t===undefined||t===""?"":'<text class="vt vslab" x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(t))+'</text>';
   let labels="";
@@ -219,15 +220,15 @@ function visStates(v,key){
       const ang=row?-Math.PI/2:Math.atan2(A[1]-C[1],A[0]-C[0]),sp=0.5,L=ra+40;
       const p1=[A[0]+ra*Math.cos(ang-sp),A[1]+ra*Math.sin(ang-sp)],p2=[A[0]+(ra+3)*Math.cos(ang+sp),A[1]+(ra+3)*Math.sin(ang+sp)];
       const c1=[A[0]+L*Math.cos(ang-sp*1.3),A[1]+L*Math.sin(ang-sp*1.3)],c2=[A[0]+L*Math.cos(ang+sp*1.3),A[1]+L*Math.sin(ang+sp*1.3)];
-      s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'C'+f(c1[0])+' '+f(c1[1])+' '+f(c2[0])+' '+f(c2[1])+' '+f(p2[0])+' '+f(p2[1])+'" marker-end="url(#'+id+')"/>';
+      s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'C'+f(c1[0])+' '+f(c1[1])+' '+f(c2[0])+' '+f(c2[1])+' '+f(p2[0])+' '+f(p2[1])+'"'+mk+'/>';
       const tip=0.22*ra+0.6*L+12;   // the loop's far point is about 0.22r + 0.6L out; the label sits just beyond it
       labels+=lab(A[0]+tip*Math.cos(ang),A[1]+tip*Math.sin(ang),e.label);return;
     }
     const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),nx=dy/len,ny=-dx/len;   // left-hand normal
     const h=row?hRow(e):(has(e.to,e.from)?26:0),M=[(A[0]+B[0])/2+nx*h,(A[1]+B[1])/2+ny*h];
     const u=(Q,T)=>{const l=Math.hypot(T[0]-Q[0],T[1]-Q[1])||1;return[(T[0]-Q[0])/l,(T[1]-Q[1])/l]};
-    const ua=u(A,M),ub=u(B,M),p1=[A[0]+ra*ua[0],A[1]+ra*ua[1]],p2=[B[0]+(rb+2)*ub[0],B[1]+(rb+2)*ub[1]];
-    s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'Q'+f(M[0])+' '+f(M[1])+' '+f(p2[0])+' '+f(p2[1])+'" marker-end="url(#'+id+')"/>';
+    const ua=u(A,M),ub=u(B,M),p1=[A[0]+ra*ua[0],A[1]+ra*ua[1]],p2=[B[0]+(und?rb:rb+2)*ub[0],B[1]+(und?rb:rb+2)*ub[1]];
+    s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'Q'+f(M[0])+' '+f(M[1])+' '+f(p2[0])+' '+f(p2[1])+'"'+mk+'/>';
     const q=[0.25*p1[0]+0.5*M[0]+0.25*p2[0],0.25*p1[1]+0.5*M[1]+0.25*p2[1]],off=h?9:10;
     labels+=lab(q[0]+nx*off,q[1]+ny*off,e.label);
   });

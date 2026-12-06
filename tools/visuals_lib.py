@@ -99,7 +99,7 @@ def frac(x, limit=1000):
         return str(f.numerator) if f.denominator == 1 else "%d/%d" % (f.numerator, f.denominator)
     return ("%.4f" % float(x)).rstrip("0").rstrip(".")
 
-def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle", stochastic=False, key=None):
+def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle", stochastic=False, key=None, undirected=False):
     """A state diagram. nodes: [(id, label or None, tone or None)]; edges: [(from, to, label)].
     layout "row" for a birth-death chain or random walk. stochastic=True makes the validator check that each
     state's outgoing labels add to 1. key: [(tone, label)] explains the node tones (e.g. transient / recurrent)."""
@@ -110,6 +110,7 @@ def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle"
         if tone: n["tone"] = tone
         d["nodes"].append(n)
     if stochastic: d["stochastic"] = True
+    if undirected: d["undirected"] = True   # a graph, not transitions: plain lines, each pair given once
     if key: d["key"] = [{"tone": t, "label": l} for t, l in key]
     return _base(vid, "states", title, alt, at, caption, d)
 
