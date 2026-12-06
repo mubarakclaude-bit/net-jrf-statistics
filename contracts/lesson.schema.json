@@ -112,6 +112,16 @@
       },
       "$comment": "extra numeric parameters (n, k, rho, alpha, ...) are viz settings, passed through to src/30-viz.js"
     },
+    "visual": {
+      "type": "object",
+      "required": ["id", "kind", "title", "alt"],
+      "properties": {
+        "id": { "type": "string" }, "title": { "type": "string" }, "alt": { "type": "string", "minLength": 20 },
+        "caption": { "type": "string" }, "at": { "type": "integer", "minimum": 0 },
+        "kind": { "enum": ["chart", "steps", "tree", "anatomy", "compare", "flow", "states", "grid"],
+                  "$comment": "must equal VIS_KINDS in src/62-gen.js; tools/validate-contracts.js fails on drift. The per-kind fields are checked by vVisuals in the same file and drawn by src/33-visuals.js" }
+      }
+    },
     "blank": {
       "type": "object", "required": ["prompt", "answer", "accept", "hint"],
       "properties": { "prompt": { "type": "string" }, "answer": { "type": "string" }, "accept": { "$ref": "#/$defs/strs" }, "hint": { "type": "string" } }
@@ -125,7 +135,8 @@
         "id": { "type": "string" }, "title": { "type": "string" }, "mins": { "type": "integer", "minimum": 0 }, "objective": { "type": "string" },
         "ext": { "type": "boolean", "$comment": "optional scene: excluded from the core count and from estMin" },
         "ask": { "$ref": "#/$defs/ask" }, "scenario": { "$ref": "#/$defs/scenario" }, "flow": { "$ref": "#/$defs/flow" }, "table": { "$ref": "#/$defs/table" },
-        "aside": { "type": "object" }
+        "aside": { "type": "object" },
+        "visuals": { "type": "array", "items": { "$ref": "#/$defs/visual" } }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "foundation" } }, "required": ["kind"] },

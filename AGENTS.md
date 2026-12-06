@@ -23,6 +23,7 @@ piece lives, what is missing, and how to tune it. `npm run content -- topic <id>
 |---|---|---|
 | Create or change a **lesson** or a **question pool** | [A. Lessons](#a-lessons) | `npm run check`, plus the lesson's own `./addlesson.sh` |
 | Create or change an **application feature** | [B. Features](#b-features) | `npm run build && node tests/features.test.js --only <id> && npm run check` |
+| Add **visuals** to a lesson (charts, animations, steps, trees, formula anatomies, comparisons) | [`docs/VISUALS.md`](docs/VISUALS.md) | `npm run visuals -- check <topicId>`, then `npm run lesson -- check <topicId>` |
 | Turn a **source PDF** (past paper, compilation, textbook, notes) into questions or lesson improvements | [`docs/SOURCE_INTAKE.md`](docs/SOURCE_INTAKE.md) (the flow: [`docs/INTAKE_ARCHITECTURE.md`](docs/INTAKE_ARCHITECTURE.md)) | `npm run intake -- check <id>`, then the lesson or bank route above |
 | Change a **contract** (a schema, the storage paths) | `contracts/README.md` | `npm run check`, and the owner's approval |
 | Change a **built-in view** (Home, Learn, Question bank, Mock tests, Admin) or `src/` outside `src/features/` | [C. Core changes](#c-core-changes) | `npm test`, and the owner's review |
@@ -38,6 +39,7 @@ npm ci                  # once. Installs the pinned validator and the browser te
 npx playwright install --with-deps chromium   # once, only if you will run the browser tests
 npm run check           # contracts + seed set: schemas, fixtures, storage paths, every lesson and pool
 npm run content -- gaps # what content exists and what to build next (also: map, module, topic, pyq, search, check)
+npm run visuals -- queue # which lessons most need pictures (also: extract, audit, check <topicId>)
 npm run build           # app.html and the hosted site (site/)
 npm test                # test.js, clicktest.js, hosted storage adapter, and every feature's own browser test
 npm run acceptance      # the independence test: six scenarios, in a scratch copy (about two minutes)
