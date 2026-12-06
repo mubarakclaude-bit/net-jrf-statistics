@@ -64,11 +64,13 @@ def m(p, N):
 for p in (0.45, 0.5, 0.55):
     mm = m(p, N); assert mm[0] == 0 and abs(mm[N]) < 1e-9 and all(abs(mm[i] - 1 - p * mm[i + 1] - (1 - p) * mm[i - 1]) < 1e-9 for i in range(1, N))
 VIS["s8"] = [chart("duration-curves", "line", "Expected number of steps before the game ends (target 20)",
-    "Expected duration m_i for starting fortune i from 0 to 20. Fair play (solid) is the parabola i(20 − i), peak 100 at i = 10. With p = 0.45 (dashed) and p = 0.55 (dotted) the curves are lower and skewed, with a about 90 and 90.",
+    "Expected duration m_i for starting fortune i from 0 to 20. Fair play (solid) is the parabola i(20 − i), peak 100 at i = 10. With p = 0.45 (dashed) and p = 0.55 (dotted) the curves are lower and lopsided: each peaks at 83.7, at i = 13 for p = 0.45 and at i = 7 for p = 0.55, mirror images of each other.",
     idx, [series("p = 0.5: i(20 − i)", m(.5, N)), series("p = 0.45", m(.45, N), "alt"), series("p = 0.55", m(.55, N), "aux")], at=2,
     xlab="starting fortune i", ylab="expected steps mᵢ", ymin=0, ymax=110,
     caption="The fair game lasts longest from the middle: 10 × 10 = 100 steps. A biased game ends sooner, because it is pushed toward one barrier.")]
 pk = lambda p: max(m(p, N))
 assert m(.5, N)[10] == 100 and pk(.45) < 100 and pk(.55) < 100
 VIS["s8"][0]["alt"] = VIS["s8"][0]["alt"].replace("peak about 90 and 90", "peak %.1f for each" % pk(.45))
+_pk = lambda p: max(k / (1 - 2 * p) - 20 / (1 - 2 * p) * (1 - ((1 - p) / p) ** k) / (1 - ((1 - p) / p) ** 20) for k in range(21))
+assert abs(_pk(0.45) - 83.69) < 0.01 and abs(_pk(0.55) - 83.69) < 0.01
 write("seed/lesson_stochastic_t6.json", VIS, "4.2", "visuals added: position distribution, drift paths, recurrence solution, ruin curves, duration; verified in visuals_st6.py")

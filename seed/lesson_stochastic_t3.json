@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → First Passage and First Return Times",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
  "estMin": 82,
  "objectives": [
@@ -73,7 +73,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene.",
+ "provenance": "v4.2, December 2026: visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene.",
  "revision": {
   "sheet": [
    "First passage is the first arrival at a target state.",
@@ -192,7 +192,74 @@
    "ask": {
     "q": "How does a first-return time differ from first passage from outside the target?",
     "nudge": "A return starts in the target and uses a positive time index."
-   }
+   },
+   "visuals": [
+    {
+     "id": "first-vs-occupancy",
+     "kind": "chart",
+     "title": "Being in state 3 at time n is not the same as arriving there at time n",
+     "alt": "Bars by n from 1 to 12 for a three-state chain started in state 1: the probability of first reaching state 3 at time n (solid) and of being in state 3 at time n (dashed). The dashed bars are never lower and level off near 0.3 while the solid ones shrink steadily from 0.2 to about 0.01.",
+     "at": 0,
+     "type": "bar",
+     "series": [
+      {
+       "label": "first arrival at n",
+       "y": [
+        0.2,
+        0.19,
+        0.152,
+        0.1159,
+        0.08702,
+        0.064999,
+        0.048465,
+        0.036115,
+        0.026907,
+        0.020045,
+        0.014933,
+        0.011124
+       ],
+       "style": "main"
+      },
+      {
+       "label": "in state 3 at n",
+       "y": [
+        0.2,
+        0.27,
+        0.29,
+        0.2952,
+        0.29648,
+        0.296784,
+        0.296854,
+        0.29687,
+        0.296874,
+        0.296875,
+        0.296875,
+        0.296875
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "xlab": "n",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.4,
+     "caption": "The solid bars shrink steadily, and the twelve shown already add to more than 0.96 (the chain reaches state 3 for sure, in the end). The dashed bars count every visit, including returns after a first arrival, so they stay up."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -268,7 +335,38 @@
    "ask": {
     "q": "What is the boundary value for expected remaining time at the target?",
     "nudge": "The target has already been reached."
-   }
+   },
+   "visuals": [
+    {
+     "id": "hitting-steps",
+     "kind": "steps",
+     "title": "Expected time to hit a target: four moves",
+     "alt": "Steps for a chain with states 1 and 2 and target 3. Write h3 = 0, the two first-step equations, substitute, and solve to h1 = 10/7 and h2 = 12/7.",
+     "at": 1,
+     "items": [
+      {
+       "h": "Fix the boundary",
+       "body": "The target costs nothing more once reached.",
+       "math": "h₃ = 0"
+      },
+      {
+       "h": "Count one step, then look ahead",
+       "body": "From each other state, add 1 and average over where you land. Chain: 1→2 (1/4), 1→3 (3/4); 2→1 (1/2), 2→3 (1/2).",
+       "math": "h₁ = 1 + ¼h₂ + ¾·0,   h₂ = 1 + ½h₁ + ½·0"
+      },
+      {
+       "h": "Substitute",
+       "body": "Put h₂ into the first equation.",
+       "math": "h₁ = 1 + ¼(1 + ½h₁) = 5/4 + h₁/8"
+      },
+      {
+       "h": "Solve and check",
+       "body": "7/8 h₁ = 5/4, so h₁ = 10/7 ≈ 1.43. Then h₂ = 1 + 5/7 = 12/7.",
+       "math": "h₁ = 10/7,  h₂ = 12/7"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -403,7 +501,38 @@
      "math": "h₃=0, h₂=1, h₁=1+(1/3)(1)+(2/3)(0)=4/3"
     }
    ],
-   "answer": "The hitting probability within two steps is 1 and the expected hitting time from state 1 is 4/3 transitions."
+   "answer": "The hitting probability within two steps is 1 and the expected hitting time from state 1 is 4/3 transitions.",
+   "visuals": [
+    {
+     "id": "g-vs-h",
+     "kind": "compare",
+     "title": "A hitting probability and an expected hitting time",
+     "alt": "Two columns comparing hitting probability g and expected hitting time h: boundary g equals 1 versus h equals 0, range between 0 and 1 versus zero to infinity, and the equation form.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "Hitting probability gᵢ",
+       "tone": "ac",
+       "items": [
+        "Boundary: gⱼ = 1",
+        "Lies in [0, 1]",
+        "gᵢ = Σₖ pᵢₖ gₖ (no +1: nothing is counted)",
+        "Answers: will it get there?"
+       ]
+      },
+      {
+       "h": "Expected time hᵢ",
+       "tone": "ok",
+       "items": [
+        "Boundary: hⱼ = 0",
+        "Any value ≥ 0, possibly infinite",
+        "hᵢ = 1 + Σₖ pᵢₖ hₖ (each step costs 1)",
+        "Answers: how long if it does?"
+       ]
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "trapcheck",

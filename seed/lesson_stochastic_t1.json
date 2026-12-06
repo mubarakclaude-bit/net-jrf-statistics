@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Transition probabilities",
  "engine": "B",
  "engineName": "A Markov chain updates state probabilities by multiplying the transition matrix.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -151,7 +151,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. The 3/5/2 draw is a platform practice mix, not an official NTA difficulty split."
  },
- "provenance": "This is an original teaching lesson aligned to catalog topic stochastic-t1 (Unit 9): Markov chains, n-step probabilities and Chapman–Kolmogorov. No June 2026 stochastic-process PYQ variant was located in the checked repository bank, so none of the questions is represented as an official PYQ. Exact rational arithmetic was independently checked in verify_stochastic_t1.py: each transition row is nonnegative and sums to one; P²=[[3/8,5/8],[5/16,11/16]]; P³=[[11/32,21/32],[21/64,43/64]]; P·P²=P²·P=P³; π=(1/3,2/3) satisfies πP=π; and an absorbing-state example has a valid stochastic matrix. The script uses fractions.Fraction, avoiding floating-point rounding. Scope stops before detailed state classification, first-passage analysis and convergence theorems.",
+ "provenance": "v1.1, December 2026: visuals added: entry anatomy, two-step tree, convergence animation, stationary vs convergence; verified in visuals_st1.py This is an original teaching lesson aligned to catalog topic stochastic-t1 (Unit 9): Markov chains, n-step probabilities and Chapman–Kolmogorov. No June 2026 stochastic-process PYQ variant was located in the checked repository bank, so none of the questions is represented as an official PYQ. Exact rational arithmetic was independently checked in verify_stochastic_t1.py: each transition row is nonnegative and sums to one; P²=[[3/8,5/8],[5/16,11/16]]; P³=[[11/32,21/32],[21/64,43/64]]; P·P²=P²·P=P³; π=(1/3,2/3) satisfies πP=π; and an absorbing-state example has a valid stochastic matrix. The script uses fractions.Fraction, avoiding floating-point rounding. Scope stops before detailed state classification, first-passage analysis and convergence theorems.",
  "scenes": [
   {
    "kind": "foundation",
@@ -324,7 +324,40 @@
    "ask": {
     "q": "What two checks must every row of P pass?",
     "nudge": "One concerns signs; the other concerns the total."
-   }
+   },
+   "visuals": [
+    {
+     "id": "entry-anatomy",
+     "kind": "anatomy",
+     "title": "Reading one entry of the transition matrix",
+     "alt": "The entry p of 2 and 1 equals 1/4. The first subscript is the row, today's state Rainy; the second is the column, tomorrow's state Sunny. Each row sums to one.",
+     "at": 2,
+     "parts": [
+      {
+       "text": "p₂₁",
+       "label": "row 2 = today (Rainy), column 1 = tomorrow (Sunny)",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "P(Xₙ₊₁ = Sunny | Xₙ = Rainy)",
+       "label": "one conditional probability",
+       "tone": "ok"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "1/4",
+       "label": "row 2 is (1/4, 3/4), and 1/4 + 3/4 = 1",
+       "tone": "och"
+      }
+     ],
+     "caption": "The first index names the row you stand in; the second names where you go next. Rows add to one because tomorrow has to be something."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -448,7 +481,49 @@
    "ask": {
     "q": "Why is P³ equal to P²P as well as PP²?",
     "nudge": "Ordinary matrix multiplication is associative."
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-step-paths",
+     "kind": "tree",
+     "title": "Two days from Sunny: every route, with its probability",
+     "alt": "A probability tree from Sunny. Day one: Sunny 1/2 or Rainy 1/2. Day two from Sunny: Sunny 1/2, Rainy 1/2. Day two from Rainy: Sunny 1/4, Rainy 3/4. The four route probabilities are 1/4, 1/4, 1/8 and 3/8.",
+     "at": 0,
+     "root": "Sunny today",
+     "branches": [
+      {
+       "label": "Sunny",
+       "p": 0.5,
+       "children": [
+        {
+         "label": "Sunny",
+         "p": 0.5
+        },
+        {
+         "label": "Rainy",
+         "p": 0.5
+        }
+       ]
+      },
+      {
+       "label": "Rainy",
+       "p": 0.5,
+       "children": [
+        {
+         "label": "Sunny",
+         "p": 0.25
+        },
+        {
+         "label": "Rainy",
+         "p": 0.75
+        }
+       ]
+      }
+     ],
+     "leaf": "product",
+     "caption": "The two routes that end Rainy have probabilities 1/4 and 3/8. They add to 5/8, which is the (Sunny, Rainy) entry of P². Summing over the middle state k is the Chapman–Kolmogorov sum."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -574,7 +649,205 @@
    "ask": {
     "q": "What equation defines a stationary row distribution?",
     "nudge": "It remains unchanged after multiplication by P."
-   }
+   },
+   "visuals": [
+    {
+     "id": "alpha-converges",
+     "kind": "chart",
+     "title": "Two starting distributions, one limit",
+     "alt": "Bars for the probabilities of Sunny and Rainy after n steps, for two starts. Solid starts certain Sunny, dashed starts certain Rainy. Over n from 0 to 12 both pairs of bars move to about 0.333 and 0.667.",
+     "at": 0,
+     "type": "bar",
+     "series": [
+      {
+       "label": "start Sunny",
+       "y": [
+        1.0,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "start Rainy",
+       "y": [
+        0.0,
+        1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "xlabels": [
+      "Sunny",
+      "Rainy"
+     ],
+     "xlab": "state",
+     "ylab": "P(Xₙ = state)",
+     "ymin": 0,
+     "ymax": 1,
+     "frames": [
+      {
+       "label": "n = 0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "After 0 steps: starting Sunny gives (1.0, 0.0); starting Rainy gives (0.0, 1.0)."
+      },
+      {
+       "label": "n = 1",
+       "series": [
+        {
+         "y": [
+          0.5,
+          0.5
+         ]
+        },
+        {
+         "y": [
+          0.25,
+          0.75
+         ]
+        }
+       ],
+       "note": "After 1 step: starting Sunny gives (0.5, 0.5); starting Rainy gives (0.25, 0.75)."
+      },
+      {
+       "label": "n = 2",
+       "series": [
+        {
+         "y": [
+          0.375,
+          0.625
+         ]
+        },
+        {
+         "y": [
+          0.3125,
+          0.6875
+         ]
+        }
+       ],
+       "note": "After 2 steps: starting Sunny gives (0.375, 0.625); starting Rainy gives (0.312, 0.688)."
+      },
+      {
+       "label": "n = 3",
+       "series": [
+        {
+         "y": [
+          0.34375,
+          0.65625
+         ]
+        },
+        {
+         "y": [
+          0.328125,
+          0.671875
+         ]
+        }
+       ],
+       "note": "After 3 steps: starting Sunny gives (0.344, 0.656); starting Rainy gives (0.328, 0.672)."
+      },
+      {
+       "label": "n = 5",
+       "series": [
+        {
+         "y": [
+          0.333984,
+          0.666016
+         ]
+        },
+        {
+         "y": [
+          0.333008,
+          0.666992
+         ]
+        }
+       ],
+       "note": "After 5 steps: starting Sunny gives (0.334, 0.666); starting Rainy gives (0.333, 0.667)."
+      },
+      {
+       "label": "n = 8",
+       "series": [
+        {
+         "y": [
+          0.333344,
+          0.666656
+         ]
+        },
+        {
+         "y": [
+          0.333328,
+          0.666672
+         ]
+        }
+       ],
+       "note": "After 8 steps: starting Sunny gives (0.333, 0.667); starting Rainy gives (0.333, 0.667)."
+      },
+      {
+       "label": "n = 12",
+       "series": [
+        {
+         "y": [
+          0.333333,
+          0.666667
+         ]
+        },
+        {
+         "y": [
+          0.333333,
+          0.666667
+         ]
+        }
+       ],
+       "note": "After 12 steps: starting Sunny gives (0.333, 0.667); starting Rainy gives (0.333, 0.667)."
+      }
+     ],
+     "ms": 1100,
+     "caption": "Press play. The two starts pull apart from each other at first and then merge. The common limit (1/3, 2/3) satisfies πP = π: it is the stationary distribution, and here the chain also converges to it."
+    },
+    {
+     "id": "stationary-vs-limit",
+     "kind": "compare",
+     "title": "Stationary is not the same as converging",
+     "alt": "Two columns. Stationary: unchanged by one step, solves pi P equals pi, may be many or not attract. Convergent: alpha zero P to the n tends to pi from every start, needs irreducibility and aperiodicity.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "πP = π (stationary)",
+       "tone": "ac",
+       "items": [
+        "A property of the vector π alone",
+        "Checked by one multiplication",
+        "Say nothing about where other starts go"
+       ]
+      },
+      {
+       "h": "α₀Pⁿ → π (convergence)",
+       "tone": "ok",
+       "items": [
+        "A property of the whole chain",
+        "Needs irreducible and aperiodic",
+        "Then every starting α₀ ends at the same π"
+       ]
+      }
+     ],
+     "caption": "The example above has both. A chain can have a stationary distribution and still never converge to it (period 2, for instance)."
+    }
+   ]
   },
   {
    "kind": "recall",

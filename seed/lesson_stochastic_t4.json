@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Classification of States: Communication, Recurrence and Periodicity",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
  "estMin": 82,
  "objectives": [
@@ -73,7 +73,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt.",
+ "provenance": "v4.2, December 2026: visuals added: period bars, transient vs recurrent, classification steps; verified in visuals_st4.py Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt.",
  "revision": {
   "sheet": [
    "i communicates with j when each is reachable from the other.",
@@ -268,7 +268,127 @@
    "ask": {
     "q": "What makes a communicating class closed?",
     "nudge": "Check every possible transition out of every state in the class."
-   }
+   },
+   "visuals": [
+    {
+     "id": "period-bars",
+     "kind": "chart",
+     "title": "Return probabilities p₀₀(n): a period-2 chain and an aperiodic one",
+     "alt": "Bars of the probability of being back at state 0 after n steps, for n from 1 to 12. Solid bars (period 2) are zero at every odd n and positive at every even n. Dashed bars (self-loop at state 0) are positive at every n.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "period 2: state 0 reached only by 0→1→0 and longer even routes",
+       "y": [
+        0.0,
+        0.5,
+        0.0,
+        0.5,
+        0.0,
+        0.5,
+        0.0,
+        0.5,
+        0.0,
+        0.5,
+        0.0,
+        0.5
+       ],
+       "style": "main"
+      },
+      {
+       "label": "self-loop at 0 (period 1)",
+       "y": [
+        0.5,
+        0.5,
+        0.375,
+        0.4375,
+        0.375,
+        0.421875,
+        0.382812,
+        0.414062,
+        0.388672,
+        0.40918,
+        0.392578,
+        0.406006
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "xlab": "n",
+     "ylab": "P(back at 0 at time n)",
+     "caption": "Period d(i) = gcd{n : pᵢᵢ(n) > 0}. The solid bars are positive only at 2, 4, 6, …, so the gcd is 2. One self-loop puts a positive bar at n = 1, so the gcd is 1."
+    },
+    {
+     "id": "transient-recurrent",
+     "kind": "compare",
+     "title": "Finite chain: transient and recurrent states side by side",
+     "alt": "Two columns. Transient states are outside closed classes, the chain leaves and never returns with positive probability. Recurrent states are in a finite closed communicating class and return with probability one.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Transient",
+       "tone": "bad",
+       "items": [
+        "Outside every closed class",
+        "Some route leads out and never comes back",
+        "Visited only finitely often",
+        "Mass drains away from it"
+       ]
+      },
+      {
+       "h": "Recurrent (finite chain)",
+       "tone": "ok",
+       "items": [
+        "Inside a closed communicating class",
+        "Returns with probability 1",
+        "Visited infinitely often",
+        "All states of the class share one period"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "classify-steps",
+     "kind": "steps",
+     "title": "Classifying a finite chain, in order",
+     "alt": "Four steps: draw an arrow for each positive entry, split into communicating classes, mark each class closed or open, then take the gcd of return times for each closed class.",
+     "at": 2,
+     "items": [
+      {
+       "h": "Draw the graph",
+       "body": "An arrow i → j for every pᵢⱼ > 0."
+      },
+      {
+       "h": "Find the communicating classes",
+       "body": "Group states that can reach each other in both directions; a state alone is its own class."
+      },
+      {
+       "h": "Mark each class closed or open",
+       "body": "Closed: no arrow leaves it. In a finite chain closed means recurrent, open means transient."
+      },
+      {
+       "h": "Find the period of each closed class",
+       "body": "Take the gcd of the return times of any one state; the others agree.",
+       "math": "d = gcd{n ≥ 1 : pᵢᵢ(n) > 0}"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "worked",

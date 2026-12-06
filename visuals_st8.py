@@ -22,7 +22,7 @@ assert abs(0.2 + 0.5 + 0.3 - 1) < 1e-12
 VIS["s5"] = [anatomy("pgf-anatomy", "Reading f(s) = 0.2 + 0.5s + 0.3s²",
     "The polynomial 0.2 plus 0.5 s plus 0.3 s squared, each term labelled: the constant 0.2 is the probability of no offspring, 0.5 of one, 0.3 of two, and the coefficients add to f(1) = 1.",
     [("0.2", "p₀: f(0), the chance of no offspring", "bad"), ("+", None, None), ("0.5 s", "p₁: exactly one offspring", "ac"), ("+", None, None),
-     ("0.3 s²", "p₂: exactly two offspring", "ac"), ("=", None, None), ("f(s)", "set s = 1: 0.2 + 0.5 + 0.3 = 1", "ok")], at=1)]
+     ("0.3 s²", "p₂: exactly two offspring", "ac"), ("=", None, None), ("f(s)", "set s = 1: 0.2 + 0.5 + 0.3 = 1", "ok")], at=3)]   # after blocks[3], "Read the polynomial"
 
 # s7 blocks[1] and blocks[3]: q_n climbing, and the fixed-point picture
 ns = list(range(0, 21))

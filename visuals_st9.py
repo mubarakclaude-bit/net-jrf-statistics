@@ -33,7 +33,7 @@ poi = [stats.poisson.pmf(k, t / mu) for k in ks]
 assert t // c == 5 and abs(sum(poi) - 1) < 5e-3 and abs(poi[5] - 0.1755) < 1e-3
 VIS["s7"] = [chart("same-mean-different-law", "bar", "Same mean gap 2, different law of N(10)",
     "Bars for P(N(10) = k), k from 0 to 12. With fixed gaps of 2 (solid) all the probability is on k = 5. With exponential gaps of mean 2 (dashed) it spreads over 0 to 12, tallest at 4 and 5 at about 0.175.",
-    ks, [series("fixed gaps, c = 2", det), series("exponential gaps, mean 2", poi, "alt")], at=1, xlab="k = number of renewals by t = 10", ylab="probability",
+    ks, [series("fixed gaps, c = 2", det), series("exponential gaps, mean 2", poi, "alt")], at=2, xlab="k = number of renewals by t = 10", ylab="probability",
     caption="Both models renew five times on average by t = 10 (mean 5), and both have long-run rate 1/2. But the fixed-gap count is always 5, while the exponential-gap count is Poisson with mean 5.")]
 assert sum(k * q for k, q in zip(ks, poi)) > 4.9
 
@@ -45,7 +45,7 @@ tt = list(range(1, 41)); ratio = [m[i] / i for i in tt]
 assert abs(float(ratio[-1]) - 2 / 3) < 0.02 and all(rr != F(2, 3) for rr in ratio[:10])
 VIS["s8"] = [chart("elementary-renewal", "line", "m(t)/t approaches 1/μ but is not equal to it",
     "Line of the renewal function divided by t, for t from 1 to 40, when gaps are 1 or 2 hours with probability one half each. The values start at 0.5 and 0.75, bounce, and settle close to the dashed level 2/3 (mean gap 3/2).",
-    tt, [series("m(t)/t", ratio, dots=True)], at=1, xlab="time t", ylab="expected renewals per unit time",
+    tt, [series("m(t)/t", ratio, dots=True)], at=2, xlab="time t", ylab="expected renewals per unit time",
     hline=[{"y": 2 / 3, "label": "1/μ = 2/3"}],
     caption="Computed exactly from the renewal equation for integer t. At t = 40 the value is %.3f against 2/3 ≈ 0.667; the theorem is a limit, so it never claims equality at a finite t." % float(ratio[-1]))]
 VIS["s8"][0]["alt"] = VIS["s8"][0]["alt"].replace("start at 0.5 and 0.75", "start at %.2f and %.2f" % (float(ratio[0]), float(ratio[1])))
