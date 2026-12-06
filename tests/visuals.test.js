@@ -116,6 +116,74 @@ anim.frames[0].series = CURVE.series.map(s => ({ y: s.y })); anim.frames[1].seri
 ok(!errs([anim]).length, "frames may move a curve's x as well as its y: " + errs([anim]).join("; "));
 ok(R.visChartSVG(anim, 0).svg !== R.visChartSVG(anim, 1).svg && !BADOUT.test(R.visChartSVG(anim, 1).svg), "a frame that moves x redraws the curve");
 
+// points and a line in one chart: a line series drawn as dots
+const DOTS = { id: "dt", kind: "chart", type: "line", title: "Points and fit", alt: ALT, x: [0, 1, 2, 3],
+  series: [{ label: "data", y: [0.1, 1.2, 1.9, 3.1], dots: true }, { label: "fit", y: [0.1, 1.1, 2.1, 3.1], style: "alt" }] };
+ok(!errs([DOTS]).length, "a line chart may draw one series as dots: " + errs([DOTS]).join("; "));
+const dsvg = R.visChartSVG(DOTS, -1);
+ok((dsvg.svg.match(/<circle class="visdot"/g) || []).length === 4 && /viscurve alt/.test(dsvg.svg), "dots series draws 4 points, the other a curve");
+ok(/vislg dots/.test(dsvg.legend) && !/vislg alt dots/.test(dsvg.legend), "the legend shows a dot for the dots series only");
+ok(errs([Object.assign({}, DOTS, { type: "scatter" })]).some(m => /dots must be true, on a line chart/.test(m)), "dots on a scatter rejected (it is already dots)");
+ok(errs([Object.assign({}, DOTS, { series: [{ label: "a", y: [0, 1, 2, 3], dots: true, fill: true }] })]).some(m => /without fill/.test(m)), "dots with fill rejected");
+
+// a theory scene places visuals after its blocks, so `at` counts blocks even when the scene also has a body
+const th2 = { kind: "theory", id: "s9", title: "t", body: ["a", "b"], blocks: [{ t: "def", h: "1", body: "x" }, { t: "def", h: "2", body: "y" }, { t: "def", h: "3", body: "z" }],
+  visuals: [{ id: "a3", kind: "steps", title: "S", alt: ALT, at: 2, items: [{ h: "one" }, { h: "two" }] }] };
+ok(!V.vVisuals(th2, "scene").length, "theory scene: at = 2 is valid with 3 blocks and only 2 body paragraphs");
+th2.visuals[0].at = 3;
+ok(V.vVisuals(th2, "scene").some(m => /has 3 paragraphs or blocks/.test(m)), "theory scene: at = 3 is out of range with 3 blocks");
+
+// state diagrams
+const ST = { id: "sd", kind: "states", title: "Weather", alt: ALT, stochastic: true,
+  nodes: [{ id: "S", label: "Sunny" }, { id: "R", label: "Rainy", tone: "ok" }, { id: "C", label: "Cloudy", tone: "och" }],
+  edges: [{ from: "S", to: "S", label: "1/2" }, { from: "S", to: "R", label: "0.25" }, { from: "S", to: "C", label: "1/4" },
+          { from: "R", to: "S", label: "1/3" }, { from: "R", to: "R", label: "2/3" }, { from: "C", to: "C", label: "1" }],
+  key: [{ tone: "och", label: "absorbing" }] };
+ok(!errs([ST]).length, "a stochastic state diagram whose rows add to 1 is valid: " + errs([ST]).join("; "));
+const bad = JSON.parse(JSON.stringify(ST)); bad.edges[1].label = "0.3";
+ok(errs([bad]).some(m => /S's outgoing probabilities add to 1.05, not 1/.test(m)), "a row that adds to 1.05 is rejected");
+const noOut = JSON.parse(JSON.stringify(ST)); noOut.edges.pop();
+ok(errs([noOut]).some(m => /state C has no outgoing transition/.test(m)), "a state with no way out is rejected under stochastic");
+ok(errs([Object.assign({}, ST, { edges: ST.edges.concat([{ from: "S", to: "X", label: "1" }]) })]).some(m => /does not exist: S→X/.test(m)), "an edge to a missing state is rejected");
+ok(errs([Object.assign({}, ST, { edges: ST.edges.concat([ST.edges[0]]) })]).some(m => /repeats the transition S→S/.test(m)), "a repeated transition is rejected");
+ok(errs([Object.assign({}, ST, { nodes: ST.nodes.concat([{ id: "L", label: "Lightning" }]) })]).some(m => /longer than 8/.test(m)), "a long state label is rejected");
+const sh = R.visualHTML(ST, "k");
+ok(!BADOUT.test(sh), "the state diagram draws without NaN/undefined");
+ok((sh.match(/class="vsedge"/g) || []).length === 6 && (sh.match(/<circle class="vsnode/g) || []).length === 3, "6 arrows and 3 states drawn");
+ok((sh.match(/class="vsedge" d="M[^"]*C/g) || []).length === 3, "the three self-loops are drawn as loops");
+ok(/marker-end="url\(#vsa-k\)"/.test(sh) && /vskey t-och/.test(sh), "arrowheads use a per-visual marker; the key is drawn");
+const both = sh.match(/class="vsedge" d="M[^"]*Q[^"]*"/g) || [];
+ok(both.length === 3, "the transitions between states are drawn as curves (S→R and R→S curve apart)");
+const RW = { id: "rw", kind: "states", title: "Walk", alt: ALT, layout: "row",
+  nodes: ["0", "1", "2", "3"].map(i => ({ id: i })), edges: [{ from: "0", to: "0", label: "1" }, { from: "1", to: "2", label: "p" }, { from: "1", to: "0", label: "q" },
+  { from: "2", to: "3", label: "p" }, { from: "2", to: "1", label: "q" }, { from: "3", to: "3", label: "1" }] };
+ok(!errs([RW]).length && !BADOUT.test(R.visualHTML(RW, "r")), "a row-layout walk with symbolic labels is valid without stochastic");
+
+// grids: Latin squares and BIBDs are proved, not trusted
+const LS = { id: "ls", kind: "grid", title: "Latin square", alt: ALT, check: "latin", rows: [["A", "B", "C"], ["B", "C", "A"], ["C", "A", "B"]],
+  rowh: ["r1", "r2", "r3"], colh: ["c1", "c2", "c3"], tones: { A: "ac", B: "ok", C: "och" } };
+ok(!errs([LS]).length, "a valid 3x3 Latin square passes: " + errs([LS]).join("; "));
+const LSb = JSON.parse(JSON.stringify(LS)); LSb.rows[2] = ["C", "B", "A"];
+ok(errs([LSb]).some(m => /column 2 repeats a symbol/.test(m)), "a column with a repeated symbol is caught");
+const fano = [["1","2","4"],["2","3","5"],["3","4","6"],["4","5","7"],["5","6","1"],["6","7","2"],["7","1","3"]];
+const BI = { id: "bi", kind: "grid", title: "BIBD", alt: ALT, check: "bibd", bibd: { v: 7, b: 7, r: 3, k: 3, lambda: 1 }, rows: fano };
+ok(!errs([BI]).length, "the (7,7,3,3,1) BIBD passes: " + errs([BI]).join("; "));
+ok(errs([Object.assign({}, BI, { bibd: { v: 7, b: 7, r: 3, k: 3, lambda: 2 } })]).some(m => /lambda \(pair 1,2\) = 2, but the layout gives 1/.test(m)), "a wrong lambda is caught");
+const BIb = JSON.parse(JSON.stringify(BI)); BIb.rows[0] = ["1", "2", "3"];
+ok(errs([BIb]).some(m => /r \(treatment/.test(m) || /lambda/.test(m)), "a block that breaks balance is caught");
+ok(errs([Object.assign({}, LS, { colh: ["c1", "c2"] })]).some(m => /colh must give one heading per column/.test(m)), "colh of the wrong length is rejected");
+const gh = R.visualHTML(Object.assign({}, LS, { rows: [["A", "B", "C"], ["B", { t: "?", tone: "bad" }, "A"], ["C", "A", "B"]], check: undefined }), "g");
+ok(!BADOUT.test(gh) && /<td class="t-bad">\?<\/td>/.test(gh) && /<th scope="row">r2<\/th>/.test(gh) && (gh.match(/<td class="t-ac">/g) || []).length === 3, "the grid draws a table: tones by symbol, a flagged missing cell, row headings");
+
+// undirected graphs: plain lines, each pair once
+const UG = { id: "ug", kind: "states", title: "Concurrence", alt: ALT, undirected: true, layout: "row",
+  nodes: [{ id: "1" }, { id: "2" }, { id: "3" }], edges: [{ from: "1", to: "2", label: "B1" }, { from: "2", to: "3", label: "B2" }] };
+ok(!errs([UG]).length, "an undirected graph passes: " + errs([UG]).join("; "));
+const ugh = R.visualHTML(UG, "u");
+ok(!/marker/.test(ugh) && (ugh.match(/class="vsedge"/g) || []).length === 2, "undirected edges are plain lines with no arrowheads");
+ok(errs([Object.assign({}, UG, { edges: UG.edges.concat([{ from: "2", to: "1" }]) })]).some(m => /gives the link 2–1 twice/.test(m)), "an undirected pair given twice is rejected");
+ok(errs([Object.assign({}, UG, { stochastic: true })]).some(m => /both undirected and stochastic/.test(m)), "undirected and stochastic together are rejected");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {

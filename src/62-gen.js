@@ -128,7 +128,7 @@ function vLessonPlan(p){
   }
   return e;
 }
-const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow"];
+const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow","states","grid"];
 /* The visuals a scene carries (src/33-visuals.js). Every field the renderer reads is
    checked here, and every number must be finite: a NaN reaches the learner as a blank chart. */
 function vVisuals(s,at){
@@ -136,7 +136,8 @@ function vVisuals(s,at){
   if(vs===undefined)return e;
   if(!Array.isArray(vs))return [at+" visuals is not a list"];
   const fin=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==="number"&&isFinite(x));
-  const span=s.body?s.body.length:s.blocks?s.blocks.length:0,seen={};
+  // where the renderer places them: a theory scene shows its blocks (not its body); the others show their body
+  const units=s.kind==="theory"?s.blocks:(s.body||s.blocks),span=Array.isArray(units)?units.length:0,seen={};
   vs.forEach((v,k)=>{
     const w=at+" visual "+(k+1)+(v&&v.id?" ("+v.id+")":"");
     if(!v||typeof v!=="object"){e.push(w+" is not an object");return}
@@ -155,7 +156,8 @@ function vVisuals(s,at){
       ser.forEach((sr,j)=>{if(sr&&sr.x!==undefined){
         if(v.type!=="line"&&v.type!=="scatter")e.push(w+" series "+(j+1)+" has its own x, which only a line or scatter chart can use");
         if(!fin(sr.x))e.push(w+" series "+(j+1)+" x is not a list of finite numbers")}
-        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart")});
+        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart");
+        if(sr&&sr.dots!==undefined&&!(sr.dots===true&&v.type==="line"&&!sr.fill))e.push(w+" series "+(j+1)+" dots must be true, on a line chart, without fill")});
       ["xmin","xmax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
       if(v.equal!==undefined&&!(v.equal===true&&v.type!=="bar"))e.push(w+" equal must be true, on a line or scatter chart");
       if(v.xlabels!==undefined&&!(v.type==="bar"&&Array.isArray(v.xlabels)&&v.xlabels.length===n&&v.xlabels.every(t=>typeof t==="string")))
@@ -218,6 +220,62 @@ function vVisuals(s,at){
       (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
         // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
         else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
+    }
+    if(v.kind==="grid"){
+      const rs=v.rows,TONES=["ac","ok","och","bad","dim"],txt=c=>String(typeof c==="object"&&c?(c.t===undefined||c.t===null?"":c.t):c);
+      if(!Array.isArray(rs)||!rs.length||rs.length>12||rs.some(r=>!Array.isArray(r)||!r.length||r.length>12))e.push(w+" rows must be 1-12 lists of 1-12 cells");
+      else{
+        rs.forEach((r,i)=>r.forEach((c,j)=>{if(txt(c).length>12)e.push(w+" cell "+(i+1)+","+(j+1)+" is longer than 12 characters");
+          if(typeof c==="object"&&c&&c.tone!==undefined&&TONES.indexOf(c.tone)<0)e.push(w+" cell "+(i+1)+","+(j+1)+" has an unknown tone")}));
+        if(v.rowh!==undefined&&!(Array.isArray(v.rowh)&&v.rowh.length===rs.length))e.push(w+" rowh must give one heading per row");
+        if(v.colh!==undefined&&!(Array.isArray(v.colh)&&rs.every(r=>r.length===v.colh.length)))e.push(w+" colh must give one heading per column, and every row that many cells");
+        Object.keys(v.tones||{}).forEach(k=>{if(TONES.indexOf(v.tones[k])<0)e.push(w+" tones."+k+" must be one of "+TONES.join(", "))});
+        (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+        const T=rs.map(r=>r.map(txt));
+        if(v.check==="latin"){ // n x n, n symbols, each once in every row and every column
+          const n=T.length,sym=new Set([].concat(...T));
+          if(T.some(r=>r.length!==n))e.push(w+" is checked as a Latin square but is not square");
+          else if(sym.size!==n)e.push(w+" is checked as a Latin square of order "+n+" but uses "+sym.size+" symbols");
+          else{T.forEach((r,i)=>{if(new Set(r).size!==n)e.push(w+" row "+(i+1)+" repeats a symbol, so it is not a Latin square")});
+            for(let j=0;j<n;j++)if(new Set(T.map(r=>r[j])).size!==n)e.push(w+" column "+(j+1)+" repeats a symbol, so it is not a Latin square")}
+        }else if(v.check==="bibd"){ // rows are blocks; v, b, r, k, lambda as stated must all hold
+          const P=v.bibd||{},blocks=T.map(r=>r.filter(x=>x!=="")),tr=[...new Set([].concat(...blocks))].sort(),cnt={},pair={};
+          blocks.forEach(B=>{B.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(let a=0;a<B.length;a++)for(let b=a+1;b<B.length;b++){const k=[B[a],B[b]].sort().join("|");pair[k]=(pair[k]||0)+1}});
+          const bad=(what,got,want)=>e.push(w+" is checked as a BIBD with "+what+" = "+want+", but the layout gives "+got);
+          if(!["v","b","r","k","lambda"].every(k=>Number.isInteger(P[k])))e.push(w+" check bibd needs bibd {v, b, r, k, lambda} as whole numbers");
+          else{
+            if(tr.length!==P.v)bad("v",tr.length,P.v);
+            if(blocks.length!==P.b)bad("b",blocks.length,P.b);
+            blocks.forEach((B,i)=>{if(B.length!==P.k)bad("k (block "+(i+1)+")",B.length,P.k);if(new Set(B).size!==B.length)e.push(w+" block "+(i+1)+" repeats a treatment")});
+            tr.forEach(x=>{if(cnt[x]!==P.r)bad("r (treatment "+x+")",cnt[x],P.r)});
+            for(let a=0;a<tr.length;a++)for(let b=a+1;b<tr.length;b++){const got=pair[tr[a]+"|"+tr[b]]||0;if(got!==P.lambda)bad("lambda (pair "+tr[a]+","+tr[b]+")",got,P.lambda)}
+          }
+        }else if(v.check!==undefined)e.push(w+" check must be latin or bibd");
+      }
+    }
+    if(v.kind==="states"){
+      const ns=v.nodes||[],es=v.edges||[],ids={},TONES=["ac","ok","och","bad","dim"];
+      if(ns.length<2||ns.length>8)e.push(w+" has "+ns.length+" states, wanted 2-8");
+      ns.forEach(n=>{if(!n||!n.id)e.push(w+" has a state with no id");else if(ids[n.id])e.push(w+" repeats the state "+n.id);else ids[n.id]=1;
+        if(n&&String(n.label||n.id).length>8)e.push(w+" state "+n.id+" has a label longer than 8 characters; it must fit in the circle");
+        if(n&&n.tone!==undefined&&TONES.indexOf(n.tone)<0)e.push(w+" state "+n.id+" tone must be one of "+TONES.join(", "))});
+      if(v.layout!==undefined&&["circle","row"].indexOf(v.layout)<0)e.push(w+" layout must be circle or row");
+      if(!es.length)e.push(w+" has no transitions");
+      const seenE={};
+      es.forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has a transition to a state that does not exist: "+x.from+"→"+x.to);
+        const k=x.from+"→"+x.to;if(seenE[k])e.push(w+" repeats the transition "+k);seenE[k]=1;
+        if(v.undirected===true&&x.from!==x.to&&seenE[x.to+"→"+x.from])e.push(w+" is undirected but gives the link "+x.from+"–"+x.to+" twice; give each pair once")});
+      if(v.undirected!==undefined&&v.undirected!==true)e.push(w+" undirected must be true or absent");
+      if(v.undirected===true&&v.stochastic===true)e.push(w+" cannot be both undirected and stochastic: transition probabilities have a direction");
+      (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+      // a transition diagram of a Markov chain: each state's outgoing probabilities must add to 1
+      if(v.stochastic===true){
+        const num=t=>{const m=String(t).trim().match(/^(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);return m?(m[2]?+m[1]/+m[2]:+m[1]):NaN};
+        ns.forEach(n=>{const out=es.filter(x=>x.from===n.id);if(!out.length){e.push(w+" state "+n.id+" has no outgoing transition; give an absorbing state a self-loop labelled 1");return}
+          const ps=out.map(x=>num(x.label));
+          if(ps.some(p=>!(p>0&&p<=1)))e.push(w+" state "+n.id+" has a transition label that is not a probability in (0, 1] (write 0.3 or 1/3)");
+          else{const t=ps.reduce((a,b)=>a+b,0);if(Math.abs(t-1)>1e-6)e.push(w+" state "+n.id+"'s outgoing probabilities add to "+(+t.toFixed(6))+", not 1")}});
+      }else if(v.stochastic!==undefined)e.push(w+" stochastic must be true or absent");
     }
   });
   return e;
