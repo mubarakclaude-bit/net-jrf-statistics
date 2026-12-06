@@ -17,6 +17,8 @@ import math
 import re
 import sys
 import unicodedata
+
+sys.stdout.reconfigure(encoding="utf-8")
 from fractions import Fraction as F
 from math import comb
 
@@ -153,15 +155,17 @@ sign = lambda t, eff: (-1) ** sum(1 for f in eff.lower() if f not in t)  # produ
 
 # ---------- key corrections: the verdicts and the explanation agree, the key did not ----------
 FIX = {}
+ALREADY = {"ma-t6-m-15": "C", "ma-t10-m-18": "B"}  # key fixes already written to the seeds (d7cde12)
 
 
 def fix_key(i, new, why):
     """correct a key; for a multi item the corrected option must assert exactly the true statements."""
     q = ITEM[i][0]
-    check(i + " key differs before the fix", q["answer"] != new)
+    # idempotent: once --write has stored the fix, the seed already carries the new key
+    check(i + " key differs before the fix, or already carries it", q["answer"] != new or i in ALREADY)
     if q["format"] == "multi":
         check(i + " verdicts match the corrected option", {k for k, v in q["verdicts"].items() if v["tf"]} == opt_set(q["options"]["ABCD".index(new)]))
-    FIX[i] = (q["answer"], new, why)
+    FIX[i] = (q["answer"] if q["answer"] != new else ALREADY[i], new, why)
     q["answer"] = new
 
 
@@ -171,7 +175,7 @@ STEM = {}
 def fix_stem(i, stem):
     """restore a stem that was lost in authoring (the stem field held the difficulty label)"""
     q = ITEM[i][0]
-    check(i + " stem is a bare difficulty label before the fix", q["stem"].strip().lower() in ("easy", "moderate", "hard"))
+    check(i + " stem is a bare difficulty label before the fix, or already restored", q["stem"].strip().lower() in ("easy", "moderate", "hard") or q["stem"] == stem)
     STEM[i] = stem
     q["stem"] = stem
 
@@ -234,9 +238,14 @@ def O(i, lead):
     for k, x in enumerate(key):
         if len(left) == 1:
             break
+        before = left
         left = [L for L in left if seqs[L][k] == x]
-        t = txt[x][0].lower() + txt[x][1:]
-        tail = f"only option {left[0]} is left." if len(left) == 1 else "options " + ", ".join(left) + " remain."
+        words = txt[x].split()
+        # lower-case an instruction ("State the density"), never a name ("Alagh", "MoSPI", "Central Statistical …")
+        plain = len(words) > 1 and words[0][1:].islower() and not any(w[:1].isupper() for w in words[1:])
+        t = txt[x][0].lower() + txt[x][1:] if plain else txt[x]
+        tail = (f"only option {left[0]} is left." if len(left) == 1 else
+                "no option drops yet." if left == before else "options " + ", ".join(left) + " remain.")
         work.append(("First" if k == 0 else "Then") + f" {x} ({t}): {tail}")
     check(i + " order elimination ends at the key", left == [q["answer"]])
     work.append("Full order: " + " → ".join(key) + ".")
@@ -4071,8 +4080,11 @@ for t, new17 in (
                     explanation="∂(x,y)/∂(u,v)=det[[1,1],[1,−1]]=−1−1=−2. Area scales by the absolute value, so "
                                 "dx dy=2 du dv."))):
     q17 = ITEM[f"ma-t{t}-m-17"][0]
-    repair(f"ma-t{t}-m-18", "took the options, key and explanation authored on m-17",
-           options=list(q17["options"]), answer=q17["answer"], explanation=q17["explanation"])
+    if q17["options"] != new17["options"]:  # not yet written back
+        repair(f"ma-t{t}-m-18", "took the options, key and explanation authored on m-17",
+               options=list(q17["options"]), answer=q17["answer"], explanation=q17["explanation"])
+    else:
+        repair(f"ma-t{t}-m-18", "took the options, key and explanation authored on m-17")
     repair(f"ma-t{t}-m-17", "new options and explanation that answer its own stem", **new17)
 fix_key("ma-t10-m-18", "A", "only statement A is true, which is option A; B was keyed")
 
@@ -4292,6 +4304,2194 @@ add("ma-t16-m-18", ["det(−A) = (−1)³ det A.", "= −(−2).", "= 2."], L="B
 M("ma-t16-m-19", "Tool: inverses reverse products; transpose and inverse commute.",
   {"C": "(A⁻¹)⁻¹ = A", "D": "the order reverses: (AB)⁻¹ = B⁻¹A⁻¹"})
 add("ma-t16-m-20", ["det(A⁻¹) = 1/det A.", "= 1/5."], L="D")
+
+
+
+# batch 11: time series t1 to t4
+def ar2_ok(p1, p2):
+    return p1 + p2 < 1 and p2 - p1 < 1 and abs(p2) < 1
+
+
+def ar2_rho(p1, p2, K=3):
+    r = [1, p1 / (1 - p2)]
+    while len(r) <= K:
+        r.append(p1 * r[-1] + p2 * r[-2])
+    return r
+
+
+def ar2_var(p1, p2, s2=1):
+    return s2 * (1 - p2) / ((1 + p2) * ((1 - p2) ** 2 - p1 ** 2))
+
+
+# t1 stationarity and invertibility
+add("ts-t1-m-01", ["Stationary ⇔ every root of φ(B) = 0 lies outside the unit circle.",
+                   "|φᵢ| < 1 is not the test: (1.2, −0.4) is stationary.", "So C."], L="C")
+add("ts-t1-m-02", ["Root of 1 − φB is B = 1/φ.", "|1/φ| > 1 ⇔ |φ| < 1 (strict).", "So B."], L="B")
+check("ts-t1-m-03", ar2_ok(1.2, -0.4) and not ar2_ok(0.6, 0.4))
+add("ts-t1-m-03", ["φ₁ + φ₂ < 1, φ₂ − φ₁ < 1, |φ₂| < 1.",
+                   "Both |φᵢ| < 1 is not enough: (0.6, 0.4) has a unit root.", "So D."], L="D")
+add("ts-t1-m-04", ["Finite MA: mean 0, variance σ²(1 + Σθᵢ²), always finite.",
+                   "Always stationary; only invertibility can fail.", "So C."], L="C")
+add("ts-t1-m-05", ["Invertibility: roots of θ(B) outside the unit circle.", "So B."], L="B")
+add("ts-t1-m-06", ["Pure AR: θ(B) = 1 has no roots.", "Always invertible: D."], L="D")
+check("ts-t1-m-07", ar2_ok(1.2, -0.4))
+add("ts-t1-m-07", ["Sum 0.8 < 1; difference −1.6 < 1; |−0.4| < 1.", "All three hold.", "Stationary: C."], L="C")
+check("ts-t1-m-08", not ar2_ok(1.2, -0.2) and abs(1 - 1.2 - (-0.2)) < 1e-12)
+add("ts-t1-m-08", ["Sum 1.2 − 0.2 = 1.0, not < 1.", "1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).", "A unit root: B."], L="B")
+add("ts-t1-m-09", ["φ₁ + φ₂ = 1 meets φ₂ = −1 at (2, −1).", "φ₂ − φ₁ = 1 meets φ₂ = −1 at (−2, −1).",
+                   "The slanted edges meet at (0, 1)."], L="D")
+add("ts-t1-m-10", ["Every finite MA is stationary.", "θ₁ + θ₂ = 1.0: (1 − B)(1 + 0.4B), a root at 1.",
+                   "Not invertible: C."], L="C")
+check("ts-t1-m-11", abs(sum(0.5 ** (2 * j) for j in range(200)) - 1 / (1 - 0.25)) < 1e-12)
+add("ts-t1-m-11", ["yₜ = Σφʲεₜ₋ⱼ.", "Var = σ²Σφ²ʲ.", "= σ²/(1 − φ²)."], L="B")
+M("ts-t1-m-12", "Tool: stationarity concerns φ(B), invertibility θ(B) — separate questions.",
+  {"B": "finite MA variance σ²(1 + Σθ²) is finite for any θ",
+   "D": "stationarity and invertibility constrain different polynomials"})
+check("ts-t1-m-13", abs(abs(np.roots([0.4, -1.2, 1])[0]) - 1 / sqrt(0.4)) < 1e-9)
+add("ts-t1-m-13", ["Roots of 1 − φ₁B − φ₂B²: product −1/φ₂.",
+                   "Conjugate pair: product = |B|².", "|B| = 1/√|φ₂|."], L="D")
+check("ts-t1-m-14", abs(2 / (1 + 4) - 0.5 / (1 + 0.25)) < 1e-12)
+add("ts-t1-m-14", ["ρ₁ = −θ/(1 + θ²).", "θ = 2: −2/5; θ = 0.5: −0.5/1.25. Both −0.4.",
+                   "Identical ACFs: C."], L="C")
+add("ts-t1-m-15", ["AR side |0.3| < 1: stationary.", "MA side |1.5| > 1: not invertible.", "So B."], L="B")
+add("ts-t1-m-16", ["Invertible: εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + …", "Shocks recoverable from data.",
+                   "Forecasting needs that: D."], L="D")
+M("ts-t1-m-17", "Tool: the triangle's sides are φ(1) > 0, φ(−1) > 0, |φ₂| < 1.",
+  {"B": "complex roots have modulus 1/√|φ₂|", "D": "φ₁ + φ₂ = 1 is a single unit root edge"})
+check("ts-t1-m-18", abs(1 / (1 - 0.95 ** 2) - 10.2564) < 1e-4)
+add("ts-t1-m-18", ["Geometric sum 1/(1 − φ²).", "= 1/(1 − 0.9025) = 1/0.0975.", "≈ 10.26."], L="C")
+add("ts-t1-m-19", ["θ = 1 is the invertibility edge; the likelihood is flat there.",
+                   "Huge SE follows. Typical cause: over-differencing.", "So B."], L="B")
+add("ts-t1-m-20", ["θ and 1/θ give the same ρ₁ and the same likelihood.",
+                   "Report the invertible one, θ = 0.5.", "So D."], L="D")
+
+# t2 ACF and PACF identification
+add("ts-t2-m-01", ["AR(p): no direct effect beyond lag p.", "PACF cuts off after lag p: C."], L="C")
+add("ts-t2-m-02", ["MA(q): yₜ and yₜ₋ₖ share no shock once k > q.", "ACF cuts off after lag q: B."], L="B")
+add("ts-t2-m-03", ["AR: PACF cuts off. MA: ACF cuts off.", "Neither cuts off: both parts present.", "ARMA: D."], L="D")
+check("ts-t2-m-04", 2 / sqrt(100) == 0.2)
+add("ts-t2-m-04", ["SE of r_k ≈ 1/√n = 0.1.", "Bands ±2/√n.", "= ±0.20."], L="C")
+add("ts-t2-m-05", ["γₖ = φγₖ₋₁.", "ρₖ = φᵏ."], L="B")
+add("ts-t2-m-06", ["ACF cuts off for MA; PACF cuts off for AR.", "ACF reads q, PACF reads p: D."], L="D")
+check("ts-t2-m-07", -0.5 / 1.25 == -0.4)
+add("ts-t2-m-07", ["ρ₁ = −θ/(1 + θ²).", "= −0.5/1.25.", "= −0.40."], L="C")
+check("ts-t2-m-08", max(t / (1 + t * t) for t in np.linspace(0, 5, 50001)) - 0.5 < 1e-9)
+add("ts-t2-m-08", ["|ρ₁| = |θ|/(1 + θ²).", "Derivative zero at θ² = 1.", "Maximum 1/2."], L="B")
+r09 = ar2_rho(0.5, 0.3)
+check("ts-t2-m-09", abs(r09[1] - 0.7143) < 5e-5 and abs(r09[2] - 0.6571) < 5e-5)
+add("ts-t2-m-09", ["Bands ±2/√400 = ±0.10.", "PACF: 0.71, 0.30 outside; then inside — cuts off at 2.",
+                   "ACF tapers. AR(2)."], L="D")
+check("ts-t2-m-10", all(abs(-t / (1 + t * t) + 0.4) < 1e-12 for t in (0.5, 2)))
+add("ts-t2-m-10", ["−θ/(1 + θ²) = −0.4 ⇒ 0.4θ² − θ + 0.4 = 0.", "θ = 2 or 0.5 (reciprocals).",
+                   "Invertible: 0.5."], L="C")
+add("ts-t2-m-11", ["ρₖ = (−0.7)ᵏ alternates because φ < 0.", "The PACF still has one stem.", "So B."], L="B")
+M("ts-t2-m-12", "Tool: MA ACF cuts off exactly; AR ACF decays forever.",
+  {"B": "the last PACF stem of an AR(p) is φₚ", "D": "an AR has an MA(∞) form, so its ACF never hits zero"})
+check("ts-t2-m-13", abs(0.5 / 0.7 - 0.7143) < 5e-5)
+add("ts-t2-m-13", ["ρ₁ = φ₁/(1 − φ₂).", "= 0.5/0.7.", "≈ 0.7143."], L="D")
+add("ts-t2-m-14", ["Bands are pointwise: ~5% per lag.", "One spike in 20 lags is expected noise.", "So C."], L="C")
+add("ts-t2-m-15", ["AR(1) with φ = 0.9: 0.90, 0.81, 0.73, 0.66, …",
+                   "Observed decays far slower, almost linearly.", "Suspect a unit root: B."], L="B")
+add("ts-t2-m-16", ["φₖₖ = coefficient of yₜ₋ₖ in the regression on lags 1…k.", "So D."], L="D")
+M("ts-t2-m-17", "Tool: after a good fit, residuals look like white noise.",
+  {"B": "the MA(1) PACF formula is non-zero at every lag", "D": "residual ACF should show no structure"})
+th18 = (1 - sqrt(1 - 4 * 0.49 ** 2)) / 0.98
+th18b = (1 + sqrt(1 - 4 * 0.49 ** 2)) / 0.98
+check("ts-t2-m-18", abs(th18 - 0.817) < 5e-4 and abs(th18b - 1.223) < 5e-4 and abs(th18 * th18b - 1) < 1e-12)
+o18 = list(ITEM["ts-t2-m-18"][0]["options"])
+o18[0], o18[2] = "θ ≈ 1.22, so the series is not invertible", "θ ≈ 0.82, close to the boundary — suspect over-differencing"
+repair("ts-t2-m-18", "the roots of 0.49θ² − θ + 0.49 are 0.817 and 1.223, not 0.857 and 1.167", options=o18,
+       explanation="Solving 0.49θ² − θ + 0.49 = 0 gives θ = (1 ± √(1 − 0.9604))/0.98 = (1 ± 0.199)/0.98, that is 0.817 "
+                   "or 1.223 — reciprocals, as always. Invertibility selects 0.817, close to the boundary of 1. Since "
+                   "differencing an already-stationary series produces θ = 1 with ρ₁ = −0.5, a value this close to "
+                   "the bound is a warning sign of over-differencing.")
+add("ts-t2-m-18", ["0.49θ² − θ + 0.49 = 0.", f"θ = (1 ± √0.0396)/0.98 = {dec(th18, 3)} or {dec(th18b, 3)}.",
+                   "Invertible 0.82 is near 1: suspect over-differencing."], L="C")
+add("ts-t2-m-19", ["The bigger model can never fit worse.", "Keep AR(1) unless AIC/BIC rewards the extra parameter.",
+                   "So B."], L="B")
+add("ts-t2-m-20", ["yₜ = Σφʲεₜ₋ⱼ: yₜ and yₜ₋ₖ share infinitely many shocks.", "So ρₖ ≠ 0 at every lag: D."], L="D")
+
+# t3 Yule–Walker
+def yw2(r1, r2):
+    return r1 * (1 - r2) / (1 - r1 ** 2), (r2 - r1 ** 2) / (1 - r1 ** 2)
+
+
+add("ts-t3-m-01", ["p = 1: ρ₁ = φ.", "φ̂ = r₁."], L="C")
+add("ts-t3-m-02", ["γₖ = φγₖ₋₁.", "ρₖ = φᵏ."], L="D")
+add("ts-t3-m-03", ["ρ₂ = φ².", "= (−0.5)².", "= 0.25."], L="B")
+check("ts-t3-m-04", 4 / (1 - 0.36) == 6.25)
+add("ts-t3-m-04", ["Var = σ²/(1 − φ²).", "= 4/0.64.", "= 6.25."], L="B")
+add("ts-t3-m-05", ["Multiply yₜ = φ₁yₜ₋₁ + φ₂yₜ₋₂ + εₜ by yₜ₋₂.",
+                   "Take expectations; E(εₜyₜ₋₂) = 0.", "Divide by γ₀: ρ₂ = φ₁ρ₁ + φ₂."], L="D")
+add("ts-t3-m-06", ["MA(1) involves only εₜ and εₜ₋₁.", "Non-zero at lag 1 only: C."], L="C")
+check("ts-t3-m-07", abs(yw2(0.8, 0.5)[1] + 7 / 18) < 1e-12)
+add("ts-t3-m-07", ["φ̂₂ = (r₂ − r₁²)/(1 − r₁²).", "= (0.5 − 0.64)/0.36 = −0.14/0.36.", "= −7/18."], L="A")
+check("ts-t3-m-08", abs(yw2(0.5, 0.3)[1] - 1 / 15) < 1e-12)
+add("ts-t3-m-08", ["φ̂₂ = (0.3 − 0.25)/(1 − 0.25).", "= 0.05/0.75.", "= 1/15."], L="D")
+check("ts-t3-m-09", np.allclose(yw2(0.6, 0.36), (0.6, 0)))
+add("ts-t3-m-09", ["r₂ = 0.36 = r₁²: φ̂₂ = 0.", "φ̂₁ = 0.6(0.64)/0.64 = 0.6.", "An AR(1) in disguise."], L="C")
+check("ts-t3-m-10", [ar2_ok(*p) for p in ((1.2, -0.2), (0.6, 0.4), (0.5, 0.6), (1.2, -0.4))] == [False, False, False, True])
+add("ts-t3-m-10", ["Test sum < 1 first: (1.2, −0.2) and (0.6, 0.4) sum to 1; (0.5, 0.6) to 1.1.",
+                   "(1.2, −0.4): sum 0.8, difference −1.6, |φ₂| 0.4.", "All hold: D."], L="D")
+check("ts-t3-m-11", abs(yw2(0.7, 0.25)[0] - 1.029) < 5e-4)
+add("ts-t3-m-11", ["φ̂₁ = r₁(1 − r₂)/(1 − r₁²).", "= 0.7 × 0.75/0.51.", f"≈ {dec(yw2(0.7, 0.25)[0], 3)}."], L="C")
+M("ts-t3-m-12", "Tool: φ₂ has the sign of ρ₂ − ρ₁²; the AR(2) triangle lets φ₁ reach 2.",
+  {"A": "φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²), and the denominator is positive",
+   "B": "ρ₁ = φ₁/(1 − φ₂), equal to φ₁ only if φ₂ = 0",
+   "D": "(1.2, −0.4) is stationary with φ₁ > 1"})
+add("ts-t3-m-13", ["AR(p) PACF cuts off at lag p.", "Non-zero at 1 and 2, zero after: B."], L="B")
+add("ts-t3-m-14", ["z = 1: 1 − φ₁ − φ₂ = 0.", "A unit root, not stationary: B."], L="B")
+add("ts-t3-m-15", ["Coefficients sum to 1: 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B).",
+                   "Δyₜ = −0.4Δyₜ₋₁ + εₜ.", "ACF (−0.4)ᵏ."], L="C")
+add("ts-t3-m-16", ["Stationary ACFs decay geometrically.", "Still large at lag 20: unit root.", "Difference: B."], L="B")
+M("ts-t3-m-17", "Tool: Yule–Walker is method of moments; its solution is always stationary.",
+  {"C": "the YW solution always lies inside the stationary region"})
+add("ts-t3-m-18", ["det[[1, ρ₁], [ρ₁, 1]] = 1 − ρ₁².", "It is the common denominator of φ̂₁, φ̂₂.", "So A."], L="A")
+add("ts-t3-m-19", ["An AR(1) already gives ρ₂ = ρ₁².", "Compare r₂ with r₁², not with 0.", "So A."], L="A")
+check("ts-t3-m-20", ar2_ok(1.11, -0.39))
+add("ts-t3-m-20", ["Sum 0.72 < 1; difference −1.50 < 1; |φ₂| 0.39 < 1.", "All hold.", "Stationary: A."], L="A")
+
+# t4 autocovariance of AR processes
+add("ts-t4-m-01", ["γ₀ = φγ₁ + σ², γ₁ = φγ₀.", "γ₀ = φ²γ₀ + σ².", "γ₀ = σ²/(1 − φ²)."], L="C")
+add("ts-t4-m-02", ["γₖ = φγₖ₋₁ ⇒ γₖ = φᵏγ₀.", "ρₖ = φᵏ."], L="B")
+add("ts-t4-m-03", ["E(yₜ₋ₖεₜ) = 0 for k ≥ 1.", "Only E(yₜεₜ) = σ² survives.", "Only the k = 0 equation: D."], L="D")
+check("ts-t4-m-04", abs(1 / 0.75 - 1.3333) < 5e-5)
+add("ts-t4-m-04", ["γ₀ = 1/(1 − 0.25).", "= 1/0.75.", "≈ 1.3333."], L="C")
+add("ts-t4-m-05", ["Scaling σ² scales every γₖ.", "Ratios ρₖ unchanged.", "Coefficients only: B."], L="B")
+add("ts-t4-m-06", ["Multiply by yₜ₋ₖ (k ≥ 1), take expectations.", "γₖ = φ₁γₖ₋₁ + φ₂γₖ₋₂, no σ².", "So D."], L="D")
+add("ts-t4-m-07", ["k = 1: ρ₁ = φ₁ + φ₂ρ₋₁, with ρ₋₁ = ρ₁.", "ρ₁(1 − φ₂) = φ₁.", "ρ₁ = φ₁/(1 − φ₂)."], L="C")
+check("ts-t4-m-08", abs(ar2_var(0.5, 0.3) - 2.2436) < 5e-5)
+add("ts-t4-m-08", ["γ₀ = σ²(1 − φ₂)/[(1 + φ₂)((1 − φ₂)² − φ₁²)].", "= 0.7/(1.3 × 0.24) = 0.7/0.312.", "≈ 2.2436."], L="B")
+check("ts-t4-m-09", abs(ar2_rho(0.5, 0.3)[2] - 0.6571) < 5e-5)
+add("ts-t4-m-09", ["ρ₁ = 0.5/0.7 = 0.7143.", "ρ₂ = 0.5(0.7143) + 0.3.", "≈ 0.6571."], L="D")
+add("ts-t4-m-10", ["γ₀ = σ²/(1 − φ²) depends on φ² only.", "Same for ±0.7: C."], L="C")
+M("ts-t4-m-11", "Tool: the k ≥ 1 recursion sets the shape; the k = 0 equation sets the scale.",
+  {"B": "the recursion is homogeneous, so the scale is free", "D": "ρ₋₁ = ρ₁ is needed to solve the k = 1 equation"})
+check("ts-t4-m-12", abs(1 / (1 - 0.64) - 2.7778) < 5e-5)
+add("ts-t4-m-12", ["1 − φ² = 1/2.7778 = 0.36.", "φ² = 0.64.", "|φ| = 0.8."], L="B")
+check("ts-t4-m-13", ar2_var(0.6, 0.5) < 0 and not ar2_ok(0.6, 0.5))
+add("ts-t4-m-13", ["φ₁ + φ₂ = 1.1 > 1: not stationary.", "The denominator's factors are the three conditions.",
+                   "No autocovariance function exists: D."], L="D")
+r14 = ar2_rho(0.5, -0.2)
+check("ts-t4-m-14", abs(r14[2] - 0.008) < 5e-4)
+add("ts-t4-m-14", ["ρ₁ = 0.5/1.2 = 0.4167.", "ρ₂ = 0.5(0.4167) − 0.2.", f"≈ {dec(r14[2], 3)}."], L="C")
+add("ts-t4-m-15", ["φ₁² + 4φ₂ < 0: complex roots.", "ACF = damped sine with rate √|φ₂|.", "So B."], L="B")
+check("ts-t4-m-16", abs(1 / (1 - 0.9025) - 10.26) < 0.005)
+add("ts-t4-m-16", ["γ₀ = 1/(1 − 0.95²).", "= 1/0.0975.", "≈ 10.26."], L="D")
+check("ts-t4-m-17", abs(ar2_var(0.5, 0) - 1 / 0.75) < 1e-12 and abs(ar2_var(0, 0.5) - 1 / 0.75) < 1e-12)
+M("ts-t4-m-17", "Tool: the variance formula's denominator holds the three stationarity factors.",
+  {"B": "φ₂ = 0 gives σ²/(1 − φ₁²)", "D": "it gives γ₀ only; the recursion gives the rest"})
+check("ts-t4-m-18", abs(1.2 / 1.4 - 0.8571) < 5e-5)
+add("ts-t4-m-18", ["ρ₁ = φ₁/(1 − φ₂).", "= 1.2/1.4.", "≈ 0.8571."], L="C")
+add("ts-t4-m-19", ["Any multiple of a solution still solves the recursion.", "So only the shape is fixed.",
+                   "The k = 0 equation sets the scale: B."], L="B")
+check("ts-t4-m-20", abs(200 * 0.05 / 1.95 - 5.1) < 0.1)
+add("ts-t4-m-20", ["Effective n ≈ n(1 − φ)/(1 + φ) = 200 × 0.05/1.95 ≈ 5.",
+                   "And centring on x̄ biases the variance down.", "So D."], L="D")
+
+
+
+# batch 12: time series t5 to t8
+def ar1_spec(phi, w, s2=1):
+    return s2 / (2 * PI * (1 - 2 * phi * np.cos(w) + phi * phi))
+
+
+# t5 unit roots and ARIMA
+add("ts-t5-m-01", ["AR(1) with φ = 1.", "yₜ = Σεᵢ: variance tσ² grows.", "Random walk, non-stationary: C."], L="C")
+add("ts-t5-m-02", ["Unroll: yₜ = μt + (ε₁ + … + εₜ).", "Mean μt.", "Variance tσ²."], L="C")
+add("ts-t5-m-03", ["φ(1) = 1 − φ₁ − φ₂ = 0.", "z = 1 is a root.", "Unit root: B."], L="B")
+add("ts-t5-m-04", ["ARIMA(p, d, q): the middle number d counts differencings.", "d = 1.", "One differencing."], L="B")
+add("ts-t5-m-05", ["Root of 1 − θz is 1/θ.", "Outside the unit circle ⇔ |θ| < 1.", "So D."], L="D")
+add("ts-t5-m-06", ["Dickey–Fuller: H₀ unit root vs stationarity.", "So D."], L="D")
+check("ts-t5-m-07", abs(sqrt(100 / 120) - 0.913) < 5e-4)
+add("ts-t5-m-07", ["Stationary ACFs are negligible by lag 20.", "A random walk: √(100/120) ≈ 0.913 at lag 20.",
+                   "Unit root — difference: C."], L="C")
+add("ts-t5-m-08", ["Sum 1.2 − 0.2 = 1: unit root.", "1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
+                   "Δyₜ = +0.2Δyₜ₋₁ + εₜ."], L="D")
+check("ts-t5-m-09", abs(sqrt(100 / 110) - 0.953) < 5e-4)
+add("ts-t5-m-09", ["Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)).", "= √(100/110).", "≈ 0.953."], L="B")
+check("ts-t5-m-10", ar2_ok(0.4, 0.3) and not ar2_ok(0.6, 0.4))
+add("ts-t5-m-10", ["AR: 0.7 < 1, −0.1 < 1, 0.3 < 1 — stationary.", "MA: 0.6 + 0.4 = 1.0, not < 1.",
+                   "Not invertible: B."], L="B")
+add("ts-t5-m-11", ["Finite MA: finite variance, lag-only covariances.", "Always stationary: C."], L="C")
+M("ts-t5-m-12", "Tool: a unit root is the boundary case — variance grows linearly, not geometrically.",
+  {"C": "explosive needs a root inside the unit circle; a unit root is on it"})
+add("ts-t5-m-13", ["yₜ − yₜ₋₁ = (φ − 1)yₜ₋₁ + εₜ, so δ = φ − 1.", "Unit root: δ = 0. Stationary: δ < 0.",
+                   "H₀: δ = 0 vs H₁: δ < 0."], L="C")
+add("ts-t5-m-14", ["H₀ is the unit root; p = 0.31 cannot reject it.", "Treat as non-stationary and difference.",
+                   "So B."], L="B")
+add("ts-t5-m-15", ["Differencing a stationary series multiplies by (1 − B).", "That puts a unit root in the MA part.",
+                   "So A."], L="A")
+add("ts-t5-m-16", ["AR coefficient 1: unit root, not stationary.", "MA |−0.4| < 1: invertible.",
+                   "Δyₜ = εₜ − 0.4εₜ₋₁: ARIMA(0, 1, 1)."], L="B")
+M("ts-t5-m-17", "Tool: DF critical values are more negative than t values, because the regressor is non-stationary.",
+  {"C": "the t table rejects too easily, not too rarely"})
+add("ts-t5-m-18", ["(1 − B)(1 + 0.4B) and (1 − B)(1 − 0.2B).", "Δyₜ = −0.4Δyₜ₋₁ + εₜ and Δyₜ = +0.2Δyₜ₋₁ + εₜ.",
+                   "So A."], L="A")
+add("ts-t5-m-19", ["Recovering εₜ from the data needs the MA inverted.",
+                   "And θ, 1/θ give the same ACF: invertibility picks one.", "So D."], L="D")
+add("ts-t5-m-20", ["A unit-root ACF is near 1 and decays almost linearly.", "It hides any AR/MA pattern.",
+                   "Set d first: A."], L="A")
+
+# t6 random walk
+add("ts-t6-m-01", ["yₜ = tμ + Σεᵢ.", "Mean tμ.", "Variance tσ²."], L="D")
+add("ts-t6-m-02", ["No drift: mean 0.", "Variance tσ².", "So B."], L="B")
+add("ts-t6-m-03", ["Weak stationarity: γ depends on the lag only.", "So C."], L="C")
+add("ts-t6-m-04", ["Δyₜ = μ + εₜ, white noise plus a constant.", "One differencing: D."], L="D")
+add("ts-t6-m-05", ["Coefficient 1: a shock is carried forward undiminished.", "Permanent: B."], L="B")
+add("ts-t6-m-06", ["p = 0, d = 1, q = 0.", "Δyₜ = εₜ.", "Random walk: C."], L="C")
+add("ts-t6-m-07", ["Cov(yₜ, yₜ₊ₖ) = tσ².", "Divide by √(tσ² · (t + k)σ²).", "√(t/(t + k))."], L="D")
+check("ts-t6-m-08", sqrt(25 / 100) == 0.5)
+add("ts-t6-m-08", ["√(t/(t + k)) with t = 25, t + k = 100.", "√0.25.", "= 0.50."], L="B")
+add("ts-t6-m-09", ["Mean 5 + 0.2t varies; variance and covariances do not.", "Remove the line: stationary.",
+                   "Trend-stationary: C."], L="C")
+add("ts-t6-m-10", ["Δεₜ = εₜ − εₜ₋₁: MA(1) with θ = 1.", "On the invertibility boundary.", "So D."], L="D")
+add("ts-t6-m-11", ["A Gaussian process is fixed by its mean and covariances.", "Weak ⇒ strict stationarity: B."], L="B")
+M("ts-t6-m-12", "Tool: random walk — mean 0, variance tσ², covariance tσ²; one difference gives white noise.",
+  {"B": "Var(yₜ) = tσ² grows with t", "D": "one difference leaves white noise"})
+check("ts-t6-m-13", abs(10 * 0.3 - 3) < 1e-12 and 10 * 4 == 40)
+add("ts-t6-m-13", ["Mean tμ = 10 × 0.3 = 3.", "Variance tσ² = 10 × 4 = 40."], L="C")
+check("ts-t6-m-14", abs(sqrt(100 / 101) - 0.995) < 5e-4 and abs(sqrt(100 / 120) - 0.913) < 5e-4)
+add("ts-t6-m-14", ["Lag 1: √(100/101) ≈ 0.995.", "Lag 20: √(100/120) ≈ 0.913."], L="D")
+add("ts-t6-m-15", ["Both means rise 0.2 per period.", "Trend-stationary → de-trend; random walk with drift → difference.",
+                   "So B."], L="B")
+check("ts-t6-m-16", abs(1 / (1 - 0.99 ** 2) - 50.25) < 0.01)
+add("ts-t6-m-16", ["1/(1 − 0.99²) = 1/0.0199.", "≈ 50σ², finite.", "Random walk: tσ², unbounded."], L="C")
+M("ts-t6-m-17", "Tool: spurious regression — non-stationary residuals wreck the standard errors.",
+  {"B": "non-stationary residuals invalidate the usual SE", "D": "differencing answers a different question"})
+add("ts-t6-m-18", ["Δεₜ = εₜ − εₜ₋₁: variance 2σ².", "Cov(Δεₜ, Δεₜ₋₁) = −σ².", "ρ₁ = −σ²/2σ² = −0.5."], L="D")
+add("ts-t6-m-19", ["k-step error = sum of the next k shocks.", "Variance kσ², unbounded.", "So B."], L="B")
+add("ts-t6-m-20", ["ρ₁ ≈ −0.5 and θ ≈ 1: the over-differencing fingerprint.", "Undo the differencing.", "So C."], L="C")
+
+# t7 spectral density
+add("ts-t7-m-01", ["The periodogram is the sample analogue of f(ω).", "So D."], L="D")
+add("ts-t7-m-02", ["f(ω) = (1/2π)Σγₖe^(−iωk).", "Fourier transform of the autocovariances: D."], L="D")
+check("ts-t7-m-03", abs(1 / (2 * PI) - 0.159155) < 1e-6)
+add("ts-t7-m-03", ["Only γ₀ = σ² is non-zero.", "f(ω) = σ²/2π at every ω.", "Constant: C."], L="C")
+add("ts-t7-m-04", ["Inversion at k = 0: γ₀ = ∫f(ω)dω.", "Area = variance: D."], L="D")
+check("ts-t7-m-05", abs(ar1_spec(0.8, 0) / ar1_spec(0.8, PI) - 81) < 1e-9)
+add("ts-t7-m-05", ["Denominator 1 − 1.6cos ω + 0.64.", "Smallest at ω = 0: (1 − 0.8)² = 0.04.",
+                   "Peak at low frequencies: B."], L="B")
+add("ts-t7-m-06", ["Bartlett, Tukey–Hanning, Parzen smooth the periodogram.", "Spectral windows: D."], L="D")
+add("ts-t7-m-07", ["E I(ω) → f(ω): asymptotically unbiased.", "Var I(ω) → f(ω)², free of n.", "Inconsistent: B."], L="B")
+add("ts-t7-m-08", ["Average m neighbouring ordinates.", "SD falls like 1/√m.", "Smooth with a window: C."], L="C")
+add("ts-t7-m-09", ["|1 − θe^(−iω)|² = 1 + θ² − 2θcos ω.", "= 1.49 − 1.4cos ω.", "So C."], L="C")
+add("ts-t7-m-10", ["PACF cuts off after lag p for AR(p).", "Identifies AR order: B."], L="B")
+add("ts-t7-m-11", ["White noise: flat spectrum, linear cumulative periodogram.",
+                   "Departure from the line tests whiteness.", "So D."], L="D")
+check("ts-t7-m-12", abs(ar1_spec(0.5, 0) - 0.6366) < 5e-5 and abs(integ(lambda w: ar1_spec(0.5, w), -PI, PI) - 4 / 3) < 1e-6)
+add("ts-t7-m-12", ["f(0) = 1/(2π × 0.25).", "≈ 0.6366.", "Area = γ₀ = 1/0.75 ≈ 1.3333."], L="B")
+M("ts-t7-m-13", "Tool: I(ω) ≈ f(ω)χ²₂/2 — unbiased in the limit, variance stuck at f(ω)².",
+  {"B": "E I(ω) → f(ω)", "D": "more data adds ordinates, not precision at one frequency"})
+check("ts-t7-m-14", abs(2 * PI / 12 - 0.524) < 5e-4)
+add("ts-t7-m-14", ["Period p ↔ ω = 2π/p.", "2π/12.", "≈ 0.524."], L="C")
+add("ts-t7-m-15", ["φ = −0.6: denominator 1.36 + 1.2cos ω.", "Smallest at ω = π.", "High frequencies: D."], L="D")
+add("ts-t7-m-16", ["SD ∝ 1/√m.", "Halve it: √m doubles.", "m × 4."], L="B")
+M("ts-t7-m-17", "Tool: a wider window trades variance for bias.",
+  {"B": "bias grows with width and curvature", "D": "choosing for smoothness picks the widest, most biased window"})
+add("ts-t7-m-18", ["Each ordinate uses one sine and one cosine coefficient.", "Two degrees of freedom whatever n is.",
+                   "So C."], L="C")
+check("ts-t7-m-19", abs(integ(lambda w: (1.49 - 1.4 * np.cos(w)) / (2 * PI), -PI, PI) - 1.49) < 1e-6)
+add("ts-t7-m-19", ["f(ω) = (1.49 − 1.4cos ω)/2π.", "∫cos ω over a period = 0.", "Area = 1.49 = 1 + θ²."], L="D")
+add("ts-t7-m-20", ["A weekly cycle spreads over lags 7, 14, 21, …", "Each lag alone has little power.",
+                   "The spectrum pools them at 2π/7: B."], L="B")
+
+# t8 components and smoothing
+add("ts-t8-m-01", ["Trend, seasonal, cyclical, irregular.", "So C."], L="C")
+add("ts-t8-m-02", ["Swings proportional to the level.", "Multiplicative: B."], L="B")
+check("ts-t8-m-03", abs(sum(0.3 * 0.7 ** j for j in range(500)) - 1) < 1e-9)
+add("ts-t8-m-03", ["Ŝₜ = αyₜ + (1 − α)Ŝₜ₋₁, unrolled.", "Weight on yₜ₋ⱼ: α(1 − α)ʲ."], L="D")
+add("ts-t8-m-04", ["Additive effects shift without changing the level.", "Sum to zero over a cycle: C."], L="C")
+add("ts-t8-m-05", ["An even-order average sits between two times.", "Centring puts it on a time point: B."], L="B")
+check("ts-t8-m-06", abs(sum(j * 0.3 * 0.7 ** j for j in range(2000)) - 0.7 / 0.3) < 1e-9)
+add("ts-t8-m-06", ["Average age Σj·α(1 − α)ʲ.", "= (1 − α)/α."], L="D")
+add("ts-t8-m-07", ["Consecutive 5-term averages share 4 terms.", "ρ₁ = (k − 1)/k.", "= 0.8."], L="C")
+add("ts-t8-m-08", ["Average two adjacent 4-term averages: 5 terms.", "Ends 1/8, inner 1/4.", "Sum = 1."], L="B")
+add("ts-t8-m-09", ["SES ≡ ARIMA(0, 1, 1).", "With θ = 1 − α.", "So D."], L="D")
+check("ts-t8-m-10", abs(log(0.5) / log(0.7) - 1.94) < 5e-3)
+add("ts-t8-m-10", ["Half-life = ln 0.5/ln(1 − α).", "= −0.6931/−0.3567.", "≈ 1.94."], L="C")
+check("ts-t8-m-11", abs(2 / 24 + 11 / 12 - 1) < 1e-12)
+add("ts-t8-m-11", ["Two 12-term averages overlap: 13 terms.", "Ends 1/24, eleven inner 1/12.", "Sum = 1."], L="B")
+M("ts-t8-m-12", "Tool: SES ≡ ARIMA(0, 1, 1) with θ = 1 − α.",
+  {"B": "Σα(1 − α)ʲ = 1", "D": "the MA coefficient is 1 − α, not α"})
+s13 = [0.92, 1.05, 1.10, 0.95]
+check("ts-t8-m-13", abs(1.10 / (sum(s13) / 4) - 1.0945) < 5e-5)
+add("ts-t8-m-13", ["Mean of the four = 1.005.", "Divide each by it.", "Q3: 1.10/1.005 ≈ 1.0945."], L="D")
+add("ts-t8-m-14", ["A 5-term filter gives white noise ρ₁ = 0.8 (Slutsky–Yule).",
+                   "Filter simulated noise and compare; check the raw ACF.", "So C."], L="C")
+add("ts-t8-m-15", ["Trend first, then detrend.", "Average by season, then normalise.", "So B."], L="B")
+add("ts-t8-m-16", ["Holt adds a smoothed slope.", "Forecast = level + k × slope.", "So D."], L="D")
+M("ts-t8-m-17", "Tool: a 2×k filter has k + 1 weights, ends half the inner weight.",
+  {"B": "the filter sums each full season exactly", "D": "it spans k + 1 observations"})
+
+
+
+# batch 13: time series t8 (18 to 20) to t11
+def var_mean_exact(phi, n, s2=1):
+    g0 = s2 / (1 - phi * phi)
+    return g0 / n * (1 + 2 * sum((1 - k / n) * phi ** k for k in range(1, n)))
+
+
+check("ts-t8-m-18", abs(11 / 12 - 0.9167) < 5e-5)
+add("ts-t8-m-18", ["Average of 12 independent terms: σ²/12.", "Neighbours share 11 of 12 terms.", "ρ₁ = 11/12 ≈ 0.9167."], L="C")
+add("ts-t8-m-19", ["Ŝₜ = Ŝₜ₋₁ + α(yₜ − Ŝₜ₋₁).", "Old estimate plus α × the latest error.", "So B."], L="B")
+add("ts-t8-m-20", ["SES is the optimal ARIMA(0, 1, 1) forecast; Holt is ARIMA(0, 2, 2).",
+                   "Optimal for a model, not ad hoc.", "So D."], L="D")
+
+# t9 ergodicity
+add("ts-t9-m-01", ["Ergodic for the mean: ȳₙ → μ in probability.", "So C."], L="C")
+add("ts-t9-m-02", ["yₜ = Z + εₜ is stationary.", "But ȳₙ → Z, not 0.", "Separate properties: B."], L="B")
+add("ts-t9-m-03", ["γₖ → 0: distant stretches nearly independent.", "Then Var(ȳₙ) → 0.", "So D."], L="D")
+add("ts-t9-m-04", ["Var(ȳ) = (1/n²)ΣΣγ_{i−j}.", "Group by lag: n − k pairs at lag k.", "= (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ]."], L="C")
+check("ts-t9-m-05", abs((1 / (1 - 0.64)) * 1.8 / 0.2 - 1 / 0.04) < 1e-9)
+add("ts-t9-m-05", ["Long-run variance = γ₀(1 + φ)/(1 − φ).", "γ₀ = σ²/((1 − φ)(1 + φ)).", "= σ²/(1 − φ)²."], L="B")
+add("ts-t9-m-06", ["ȳₙ = Z + ε̄ₙ and ε̄ₙ → 0.", "ȳₙ → Z.", "So D."], L="D")
+check("ts-t9-m-07", abs(1 / 0.04 / 200 - 0.125) < 1e-12 and abs(var_mean_exact(0.8, 200) - 0.1222) < 5e-5)
+add("ts-t9-m-07", ["Long-run variance = 1/(1 − 0.8)² = 25.", "Var(ȳ) ≈ 25/n.", "= 25/200 = 0.125."], L="C")
+add("ts-t9-m-08", ["Var(ȳ) ≈ (γ₀/n)(1 + φ)/(1 − φ).", "Equate to γ₀/n_eff.", "n_eff = n(1 − φ)/(1 + φ)."], L="B")
+add("ts-t9-m-09", ["Cov(Z + εₜ, Z + εₜ₋ₖ) = Var(Z).", "= 1 for every k ≥ 1.", "So D."], L="D")
+check("ts-t9-m-10", abs(0.2 / 1.8 - 1 / 9) < 1e-12)
+add("ts-t9-m-10", ["Factor (1 + φ)/(1 − φ) = 0.2/1.8.", "= 1/9.", "Smaller; n_eff = 9n: C."], L="C")
+M("ts-t9-m-11", "Tool: stationarity does not give ergodicity; positive correlation hurts precision, negative helps.",
+  {"B": "a finite MA has γₖ = 0 beyond q", "D": "negative autocorrelation improves precision (n_eff = 9n at φ = −0.8)"})
+check("ts-t9-m-12", abs(sqrt(1.95 / 0.05) - 6.245) < 5e-4)
+add("ts-t9-m-12", ["Variance factor (1 + φ)/(1 − φ) = 1.95/0.05 = 39.", "SE factor = √39.", "≈ 6.24."], L="B")
+add("ts-t9-m-13", ["Readings = μ + Z + εₜ, Z fixed for the instrument.", "Averaging cannot remove Z.",
+                   "Use more instruments: D."], L="D")
+add("ts-t9-m-14", ["Ergodicity is about n → ∞.", "φ = 0.99 data look flat like non-ergodic data.", "So C."], L="C")
+check("ts-t9-m-15", abs(1.25 + 2 * (-0.5) - 0.25) < 1e-12)
+add("ts-t9-m-15", ["γ₀ = 1.25σ², γ₁ = −0.5σ².", "Long-run variance = γ₀ + 2γ₁.", "= 0.25σ² = σ²(1 − θ)²."], L="B")
+add("ts-t9-m-16", ["Ergodicity is defined for stationary processes.", "A random walk is not stationary.", "So D."], L="D")
+M("ts-t9-m-17", "Tool: Var(ȳ) = (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ].",
+  {"B": "the (1 − k/n) weights discount long lags", "D": "second-moment ergodicity is a separate, stronger condition"})
+check("ts-t9-m-18", abs(var_mean_exact(0.9, 50) - 1.623) < 5e-4 and abs(1 / 0.01 / 50 - 2) < 1e-12)
+add("ts-t9-m-18", ["Exact uses (1 − k/50) weights.", "ρₖ = 0.9ᵏ puts much weight on long lags.",
+                   "Those are discounted: C."], L="C")
+add("ts-t9-m-19", ["A fixed effect makes ȳ inconsistent.", "Newey–West would still return a number.",
+                   "Settle the individual effect first: B."], L="B")
+add("ts-t9-m-20", ["ACF, Yule–Walker and periodogram all treat time averages as ensemble averages.",
+                   "That is ergodicity.", "So D."], L="D")
+
+# t10 general linear process and Wold
+add("ts-t10-m-01", ["One-sided sum over present and past shocks, ψ₀ = 1.", "So C."], L="C")
+add("ts-t10-m-02", ["γ₀ = σ²Σψⱼ² must be finite.", "Square-summable: B."], L="B")
+check("ts-t10-m-03", abs(sum(0.49 ** j for j in range(400)) - 1 / 0.51) < 1e-12)
+add("ts-t10-m-03", ["Substitute repeatedly: yₜ = Σφʲεₜ₋ⱼ.", "ψⱼ = φʲ."], L="D")
+add("ts-t10-m-04", ["Cov(Σψⱼεₜ₋ⱼ, Σψᵢεₜ₋ₖ₋ᵢ) pairs shocks of the same date.", "γₖ = σ²Σψⱼψⱼ₊ₖ."], L="C")
+add("ts-t10-m-05", ["Wold: deterministic part + one-sided MA(∞) in uncorrelated shocks.", "So B."], L="B")
+add("ts-t10-m-06", ["A unit shock adds ψ₀, ψ₁, ψ₂, … to later values.", "Impulse response: D."], L="D")
+check("ts-t10-m-07", abs(sum(0.49 ** j for j in range(400)) - 1.9608) < 5e-5)
+add("ts-t10-m-07", ["Σψⱼ² = Σ0.49ʲ.", "= 1/0.51.", "≈ 1.9608."], L="C")
+check("ts-t10-m-08", abs(sum(0.8 ** j for j in range(400)) - 5) < 1e-9)
+add("ts-t10-m-08", ["Cumulative effect Σψⱼ = Σ0.8ʲ.", "= 1/(1 − 0.8).", "= 5."], L="B")
+add("ts-t10-m-09", ["(1 − θB)(1 + φB + φ²B² + …).", "Coefficient of Bʲ: φʲ − θφ^(j−1).", "= φ^(j−1)(φ − θ), ψ₀ = 1."], L="D")
+psi10 = [1, -0.5, 0.3, -0.1]
+check("ts-t10-m-10", psi10[0] * psi10[3] == -0.1)
+add("ts-t10-m-10", ["γ₃ = Σψⱼψⱼ₊₃.", "Only ψ₀ψ₃ survives.", "= −0.1."], L="C")
+add("ts-t10-m-11", ["Wold needs uncorrelated, mean-zero, constant-variance shocks.", "Not independence: B."], L="B")
+M("ts-t10-m-12", "Tool: Σψⱼ² is the variance factor; Σψⱼ is the long-run multiplier.",
+  {"B": "shifting a q + 1 term sequence by more than q leaves no overlap", "D": "they differ: 2.78 against 5 at φ = 0.8"})
+add("ts-t10-m-13", ["Random walk: ψⱼ = 1 for all j.", "Σψⱼ² = ∞.", "Not a general linear process: D."], L="D")
+add("ts-t10-m-14", ["ψⱼ = φ^(j−1)(φ − θ) = 0 for j ≥ 1.", "(1 − 0.5B) cancels.", "White noise: C."], L="C")
+add("ts-t10-m-15", ["γₖ = σ²Σψⱼψⱼ₊ₖ is unchanged by (cψ, σ/c).", "Fix ψ₀ = 1 to identify.", "So B."], L="B")
+add("ts-t10-m-16", ["Flat residual ACF: linear structure is fine.", "Wold shocks need only be uncorrelated.",
+                    "Missing: volatility clustering — D."], L="D")
+M("ts-t10-m-17", "Tool: the ψ weights drive the long-run variance and the forecast error variance.",
+  {"B": "the k-step error uses ψ₀ … ψₖ₋₁", "D": "the ARMA forecast function satisfies the same recursion as the ACF"})
+check("ts-t10-m-18", abs(1 / (1 - 0.9025) - 10.2564) < 5e-5 and abs(1 / 0.05 - 20) < 1e-9)
+add("ts-t10-m-18", ["Σψⱼ² = 1/(1 − 0.95²) ≈ 10.2564.", "Σψⱼ = 1/(1 − 0.95) = 20."], L="C")
+add("ts-t10-m-19", ["One-step error uses ψ₀ only.", "Σψⱼ sums the whole tail, where data say least.", "So B."], L="B")
+add("ts-t10-m-20", ["Wold guarantees the weights exist, not their values.",
+                    "Finite ARMA models parameterise them compactly.", "So D."], L="D")
+
+# t11 forecasting
+add("ts-t11-m-01", ["E(Y − g(X))² is minimised by g = E(Y | X).", "So C."], L="C")
+add("ts-t11-m-02", ["Set future shocks to 0.", "Each step multiplies by φ.", "ŷₜ(k) = φᵏyₜ."], L="B")
+add("ts-t11-m-03", ["Error = shocks t+1 … t+k with weights ψ₀ … ψₖ₋₁.", "Variance σ²Σ_{j<k}ψⱼ²."], L="D")
+add("ts-t11-m-04", ["Each horizon adds σ²ψₖ₋₁².", "Total → σ²Σψⱼ² = γ₀.", "So C."], L="C")
+add("ts-t11-m-05", ["Beyond q steps only future shocks remain.", "Forecastable for exactly q steps: B."], L="B")
+add("ts-t11-m-06", ["The forecast uses εₜ, never observed.", "εₜ = yₜ + θyₜ₋₁ + … needs |θ| < 1.", "So D."], L="D")
+check("ts-t11-m-07", abs((1 - 0.7 ** 4) / (1 - 0.49) - 1.49) < 1e-9)
+add("ts-t11-m-07", ["σ²(ψ₀² + ψ₁²) = 1 + 0.7².", "= 1.49."], L="C")
+add("ts-t11-m-08", ["One-step error = ψ₀εₜ₊₁ = εₜ₊₁.", "Variance σ²."], L="B")
+add("ts-t11-m-09", ["ŷ(1) = −θεₜ = −0.6 × 2 = −1.2.", "ŷ(2): only future shocks.", "= 0."], L="D")
+check("ts-t11-m-10", 0.6 ** 12 < 0.0025)
+add("ts-t11-m-10", ["0.6¹² ≈ 0.002: the 12-step forecast is the mean.", "Matching the mean is expected.", "So C."], L="C")
+M("ts-t11-m-11", "Tool: error variance grows from σ² to γ₀; an MA(q) is forecastable q steps.",
+  {"B": "the one-step error is εₜ₊₁ whatever the model", "D": "an MA(2) is forecastable two steps, not three"})
+check("ts-t11-m-12", abs(1 / sqrt(0.51) - 1.400) < 5e-4)
+add("ts-t11-m-12", ["Variance: σ² → σ²/(1 − φ²).", "Width scales as the SD.", "Factor 1/√(1 − φ²)."], L="B")
+add("ts-t11-m-13", ["Widths should grow towards ±z√γ₀.", "Flat only for white noise (ψⱼ = 0, j ≥ 1).", "So D."], L="D")
+check("ts-t11-m-14", abs(0.5 * 2 + 0.3 * 1 - 1.3) < 1e-12 and abs(0.5 * 1.3 + 0.3 * 2 - 1.25) < 1e-12)
+add("ts-t11-m-14", ["ŷ(1) = 0.5(2) + 0.3(1) = 1.3.", "ŷ(2) = 0.5(1.3) + 0.3(2).", "= 1.25."], L="C")
+add("ts-t11-m-15", ["New error eₜ(1) revises every forecast.", "By weight ψₖ₋₁.", "So B."], L="B")
+add("ts-t11-m-16", ["Random walk forecast = current value: 7.", "Error variance kσ² = 4."], L="D")
+M("ts-t11-m-17", "Tool: forecast functions follow the ACF's difference equation.",
+  {"B": "complex roots make the forecast oscillate", "D": "they satisfy the same difference equation"})
+check("ts-t11-m-18", math.ceil(log(0.1) / log(0.81)) == 11)
+add("ts-t11-m-18", ["1 − φ^(2k) = 0.9 ⇒ 0.81ᵏ = 0.1.", "k = ln 0.1/ln 0.81 ≈ 10.9.", "k = 11."], L="C")
+add("ts-t11-m-19", ["Parameters fitted on the forecast period know the future.", "Leakage flatters the model: B."], L="B")
+add("ts-t11-m-20", ["E(Y − g)² = E(Y − m)² + E(m − g)² (cross term 0).", "Minimised at g = m.", "So D."], L="D")
+
+
+
+# batch 14: sampling t1 to t6 (m19)
+def SA(n):
+    return f"sampling-{n}"
+
+
+# t1 Horvitz–Thompson
+add(SA("t1-m01"), ["πᵢ = P(unit i is in the final sample).", "So A."], L="A")
+add(SA("t1-m02"), ["HT total = Σ_{i∈s} yᵢ/πᵢ.", "So A."], L="A")
+add(SA("t1-m03"), ["Weight = 1/πᵢ.", "= 1/0.25.", "= 4."], L="C")
+add(SA("t1-m04"), ["A unit with πᵢ = 0 can never be weighted in.", "Need πᵢ > 0: B."], L="B")
+add(SA("t1-m05"), ["Ȳ = Y/N.", "Divide the HT total by N: A."], L="A")
+add(SA("t1-m06"), ["Design-unbiased: Eₚ(estimator) = target.", "An average over samples: C."], L="C")
+add(SA("t1-m07"), ["Ŷ = Σ Iᵢyᵢ/πᵢ over the population.", "E(Iᵢ) = πᵢ cancels the denominator.", "E Ŷ = Σyᵢ = Y: D."], L="D")
+add(SA("t1-m08"), ["πᵢⱼ = P(i ∈ s and j ∈ s).", "So D."], L="D")
+add(SA("t1-m09"), ["SRSWOR: πᵢ = n/N.", "= 2/5."], L="A")
+check(SA("t1-m10"), F(2 * 1, 5 * 4) == F(1, 10))
+add(SA("t1-m10"), ["πᵢⱼ = n(n − 1)/[N(N − 1)].", "= 2/20.", "= 1/10."], L="B")
+add(SA("t1-m11"), ["The pairwise term divides by πᵢⱼ.", "So C."], L="C")
+add(SA("t1-m12"), ["πᵢ > 0: the HT total is still unbiased.", "π₁₂ = 0: that pair's variance term cannot be formed.", "So D."], L="D")
+add(SA("t1-m13"), ["Unbiased is about the average over samples.", "One estimate can miss.", "So B."], L="B")
+add(SA("t1-m14"), ["True variance ≥ 0.", "An unbiased estimator is random and can go negative.", "So C."], L="C")
+check(SA("t1-m15"), F(2, 6) == F(1, 3))
+add(SA("t1-m15"), ["n(n − 1)/[N(N − 1)].", "= 2/6.", "= 1/3."], L="A")
+check(SA("t1-m16"), abs(12 / 0.4 - 30) < 1e-12)
+add(SA("t1-m16"), ["yᵢ/πᵢ.", "= 12/0.4.", "= 30."], L="D")
+ht = {s: sum(F(v) / F(2, 3) for v in s) for s in ((10, 20), (10, 30), (20, 30))}
+check(SA("t1-m17"), ht[(10, 30)] == 60)
+add(SA("t1-m17"), ["πᵢ = 2/3 each.", "10/(2/3) + 30/(2/3) = 15 + 45.", "= 60."], L="B")
+vals = sorted(ht.values())
+check(SA("t1-m18"), vals == [45, 60, 75] and sum((v - 60) ** 2 for v in vals) / 3 == 150)
+add(SA("t1-m18"), ["Mean of 45, 60, 75 = 60.", "Squared deviations 225, 0, 225.", "Average = 150."], L="B")
+M(SA("t1-m19"), "Tool: πᵢ > 0 gives an unbiased total; the variance estimator also needs every πᵢⱼ > 0.",
+  {"C": "first-order positivity says nothing about pairs"})
+M(SA("t1-m20"), "Tool: πᵢ is one unit, πᵢⱼ a pair; summing πᵢ gives the expected sample size.",
+  {"A": "that is the definition of πᵢ", "C": "the pair (i, i) is just unit i", "B": "that is the definition of πᵢⱼ",
+   "D": "Σπᵢ = E(n) = n for a fixed-size design"})
+
+# t2 stratified
+add(SA("t2-m01"), ["Strata partition the population before sampling.", "Non-overlapping subgroups: D."], L="D")
+add(SA("t2-m02"), ["ȳ_st = Σ W_hȳ_h with W_h = N_h/N.", "So D."], L="D")
+add(SA("t2-m03"), ["W₂ = N₂/N.", "= 300/400.", "= 3/4."], L="D")
+add(SA("t2-m04"), ["Proportional: n_h ∝ N_h.", "n_h = nN_h/N."], L="A")
+add(SA("t2-m05"), ["Sampling fraction f_h = n_h/N_h.", "So B."], L="B")
+add(SA("t2-m06"), ["Neyman (equal costs): n_h ∝ N_hS_h.", "So D."], L="D")
+check(SA("t2-m07"), 40 * 80 / 200 == 16)
+add(SA("t2-m07"), ["n₁ = n N₁/N.", "= 40 × 80/200.", "= 16."], L="C")
+check(SA("t2-m08"), 24 * 300 / 1200 == 6)
+add(SA("t2-m08"), ["n₁ = n N₁S₁/ΣN_hS_h.", "= 24 × 300/1200.", "= 6."], L="B")
+add(SA("t2-m09"), ["n_h = nN_h/N ⇒ n_h/N_h = n/N.", "Equal sampling fractions: A."], L="A")
+add(SA("t2-m10"), ["Independent strata: variances add.", "V = ΣW_h²(1 − f_h)S_h²/n_h."], L="D")
+check(SA("t2-m11"), abs(0.25 * 4 / 10 + 0.25 * 16 / 10 - 0.5) < 1e-12)
+add(SA("t2-m11"), ["W_h² S_h²/n_h each.", "0.25 × 4/10 + 0.25 × 16/10 = 0.1 + 0.4.", "= 0.5."], L="B")
+M(SA("t2-m12"), "Tool: ȳ_st weights by population shares W_h, not sample shares.",
+  {"C": "the weights are W_h = N_h/N, not n_h/n"})
+add(SA("t2-m13"), ["Equal costs, fixed n: Neyman minimises V(ȳ_st).", "So C."], L="C")
+add(SA("t2-m14"), ["Census: f_h = 1, so 1 − f_h = 0.", "Contribution zero: C."], L="C")
+check(SA("t2-m15"), 32 * 1200 / 1600 == 24)
+add(SA("t2-m15"), ["n₂ = n N₂S₂/ΣN_hS_h.", "= 32 × 1200/1600.", "= 24."], L="C")
+M(SA("t2-m16"), "Tool: cost-adjusted Neyman, n_h ∝ N_hS_h/√c_h.",
+  {"D": "the cost enters as √c_h, not c_h"})
+check(SA("t2-m17"), 600 / sqrt(1) == 1200 / sqrt(4))
+add(SA("t2-m17"), ["Weights N_hS_h/√c_h.", "600/1 = 600 and 1200/2 = 600.", "Ratio 1 : 1."], L="A")
+add(SA("t2-m18"), ["Homogeneous strata: small S_h.", "Only within-stratum variation enters V.", "So C."], L="C")
+add(SA("t2-m19"), ["Ŷ_h = N_hȳ_h.", "Ŷ = ΣN_hȳ_h."], L="B")
+add(SA("t2-m20"), ["After rounding check Σn_h = n.", "And 0 ≤ n_h ≤ N_h.", "So B."], L="B")
+
+# t3 ratio and regression
+add(SA("t3-m01"), ["Ratio estimator: ȳ × X̄/x̄.", "So D."], L="D")
+add(SA("t3-m02"), ["Regression estimator: ȳ + b(X̄ − x̄).", "So A."], L="A")
+add(SA("t3-m03"), ["Ratio estimation assumes y ∝ x.", "A line through the origin: D."], L="D")
+add(SA("t3-m04"), ["X̄ is the known population mean of x.", "So B."], L="B")
+add(SA("t3-m05"), ["X̄/x̄ = 1.", "Estimate = ȳ."], L="C")
+add(SA("t3-m06"), ["Regression adds b(X̄ − x̄) to ȳ.", "So B."], L="B")
+check(SA("t3-m07"), 12 * 4 / 3 == 16)
+add(SA("t3-m07"), ["ȳ X̄/x̄.", "= 12 × 4/3.", "= 16."], L="D")
+check(SA("t3-m08"), 20 + 2 * (6 - 5) == 22)
+add(SA("t3-m08"), ["ȳ + b(X̄ − x̄).", "= 20 + 2 × 1.", "= 22."], L="C")
+add(SA("t3-m09"), ["A ratio of random means is generally biased.", "The bias is of order 1/n.", "So B."], L="B")
+add(SA("t3-m10"), ["Approximate variance uses eᵢ = yᵢ − Rxᵢ.", "So C."], L="C")
+check(SA("t3-m11"), 30 * 8 / 6 == 40)
+add(SA("t3-m11"), ["ȳ X̄/x̄.", "= 30 × 8/6.", "= 40."], L="D")
+M(SA("t3-m12"), "Tool: ratio scales by X̄/x̄, regression adds b(X̄ − x̄); both use x.",
+  {"C": "a ratio estimator is generally biased"})
+add(SA("t3-m13"), ["Ratio forces the line through the origin.", "Regression allows an intercept.", "So B."], L="B")
+check(SA("t3-m14"), 50 + 1.5 * 2 == 53)
+add(SA("t3-m14"), ["ȳ + b(X̄ − x̄).", "= 50 + 1.5 × 2.", "= 53."], L="C")
+add(SA("t3-m15"), ["V(ȳ_R) ≈ (1 − f)S_e²/n.", "eᵢ = yᵢ − Rxᵢ.", "So A."], L="A")
+M(SA("t3-m16"), "Tool: auxiliary information helps on average, not in every sample.",
+  {"D": "no estimator guarantees a smaller error in every sample"})
+check(SA("t3-m17"), 18 * 9 / 6 == 27)
+add(SA("t3-m17"), ["ȳ X̄/x̄.", "= 18 × 1.5.", "= 27."], L="C")
+add(SA("t3-m18"), ["X̄ < x̄ ⇒ X̄/x̄ < 1.", "ȳ is scaled down: A."], L="A")
+add(SA("t3-m19"), ["b(X̄ − x̄) = 0.", "Estimate = ȳ."], L="B")
+check(SA("t3-m20"), 10 / 8 == 1.25)
+add(SA("t3-m20"), ["Factor X̄/x̄.", "= 10/8.", "= 1.25."], L="D")
+
+# t4 cluster sampling
+add(SA("t4-m01"), ["PSU = the cluster.", "So B."], L="B")
+add(SA("t4-m02"), ["One-stage: every element in a selected cluster.", "So C."], L="C")
+add(SA("t4-m03"), ["Mean cluster total t̄_s, expanded by M.", "Ŷ = M t̄_s."], L="D")
+add(SA("t4-m04"), ["f_c = clusters sampled/clusters in population.", "= n/M."], L="A")
+add(SA("t4-m05"), ["Equal sizes m, ICC ρ.", "DEFF ≈ 1 + (m − 1)ρ."], L="B")
+add(SA("t4-m06"), ["ρ > 0 makes (m − 1)ρ > 0.", "DEFF > 1: D."], L="D")
+add(SA("t4-m07"), ["M/n.", "= 20/4.", "= 5."], L="D")
+check(SA("t4-m08"), 20 * (20 + 25 + 30 + 25) / 4 == 500)
+add(SA("t4-m08"), ["Mean cluster total = 100/4 = 25.", "Ŷ = M × 25.", "= 500."], L="A")
+add(SA("t4-m09"), ["M clusters × m elements.", "N = Mm."], L="A")
+check(SA("t4-m10"), 1 + 7 * 0.25 == 2.75)
+add(SA("t4-m10"), ["1 + (m − 1)ρ.", "= 1 + 7 × 0.25.", "= 2.75."], L="D")
+add(SA("t4-m11"), ["Ŷ = M t̄_s, SRSWOR of cluster totals.", "V = M²(1 − f_c)S_t²/n."], L="A")
+M(SA("t4-m12"), "Tool: one-stage = clusters selected, then fully enumerated.",
+  {"C": "subsampling within clusters makes it two-stage"})
+add(SA("t4-m13"), ["n_eff = n/DEFF.", "So A."], L="A")
+add(SA("t4-m14"), ["n/DEFF.", "= 160/2.", "= 80."], L="D")
+check(SA("t4-m15"), 12 * (15 + 18 + 21) / 3 == 216)
+add(SA("t4-m15"), ["Mean cluster total 54/3 = 18.", "× M = 12.", "= 216."], L="C")
+M(SA("t4-m16"), "Tool: DEFF = V_design/V_SRS; the 1 + (m − 1)ρ form assumes equal clusters.",
+  {"D": "the simple formula is an approximation, not universal"})
+check(SA("t4-m17"), abs(1 + 9 * 0.1 - 1.9) < 1e-12)
+add(SA("t4-m17"), ["1 + (m − 1)ρ.", "= 1 + 9 × 0.1.", "= 1.9."], L="C")
+add(SA("t4-m18"), ["Clusters gather the fieldwork in few places.", "Lower travel and listing cost: D."], L="D")
+add(SA("t4-m19"), ["Unequal sizes: big clusters count for more elements.", "Unweighted mean of means can differ.", "So C."], L="C")
+add(SA("t4-m20"), ["ρ = 0: 1 + (m − 1) × 0.", "DEFF = 1."], L="B")
+
+# t5 systematic
+add(SA("t5-m01"), ["k = N/n.", "So A."], L="A")
+add(SA("t5-m02"), ["Random start among 1, …, k.", "So B."], L="B")
+add(SA("t5-m03"), ["Each unit belongs to exactly one of the k samples.", "πᵢ = 1/k (= n/N)."], L="C")
+add(SA("t5-m04"), ["A pattern repeating every k units.", "Every sample lands on the same phase: D."], L="D")
+add(SA("t5-m05"), ["One sample per start.", "k possible samples."], L="D")
+add(SA("t5-m06"), ["11, then 15 → 3, then 19 → 7 (wrap past 12).", "{11, 3, 7}."], L="B")
+add(SA("t5-m07"), ["k = N/n.", "= 20/4.", "= 5."], L="B")
+add(SA("t5-m08"), ["Start 3, step 5.", "3, 8, 13, 18."], L="A")
+add(SA("t5-m09"), ["πᵢ = n/N.", "= 4/20.", "= 1/5."], L="B")
+add(SA("t5-m10"), ["Different residue classes never share a start.", "πᵢⱼ = 0."], L="D")
+add(SA("t5-m11"), ["k = 36/6 = 6.", "Six starts."], L="D")
+M(SA("t5-m12"), "Tool: linear systematic sampling picks one of only k samples.",
+  {"C": "only k of the C(N, n) subsets are possible"})
+add(SA("t5-m13"), ["Equal weight 1/4 per start.", "(3 + 5 + 7 + 9)/4.", "= 6."], L="C")
+check(SA("t5-m14"), sum((v - 6) ** 2 for v in (3, 5, 7, 9)) / 4 == 5)
+add(SA("t5-m14"), ["Mean 6.", "Squared deviations 9, 1, 1, 9.", "Average = 5."], L="C")
+M(SA("t5-m15"), "Tool: one start gives one sample, so variance needs a model or replication.",
+  {"B": "one systematic sample has no unbiased variance estimator without assumptions"})
+add(SA("t5-m16"), ["Same residue modulo k ⇒ selected together by one start.", "πᵢⱼ = 1/k."], L="A")
+add(SA("t5-m17"), ["k = 8/2 = 4.", "Four samples."], L="C")
+add(SA("t5-m18"), ["Each unit is picked by n of the N starts.", "πᵢ = n/N."], L="B")
+add(SA("t5-m19"), ["Variance depends on πᵢⱼ and the sample space too.", "Neither follows: C."], L="C")
+add(SA("t5-m20"), ["Pattern period 6 = interval 6.", "Every sample hits the same phase.", "Periodicity: B."], L="B")
+
+# t6 PPS (m01–m19)
+add(SA("t6-m01"), ["PPS: probability ∝ a size measure.", "So A."], L="A")
+add(SA("t6-m02"), ["pᵢ = P(unit i on one draw).", "So B."], L="B")
+add(SA("t6-m03"), ["PPS with replacement: Hansen–Hurwitz.", "So C."], L="C")
+add(SA("t6-m04"), ["Final inclusion probabilities πᵢ: Horvitz–Thompson.", "So D."], L="D")
+add(SA("t6-m05"), ["With replacement: a unit can recur.", "So A."], L="A")
+add(SA("t6-m06"), ["Cumulative sizes give intervals ∝ size.", "Draw on that cumulative scale: B."], L="B")
+check(SA("t6-m07"), F(3, 6) == F(1, 2))
+add(SA("t6-m07"), ["p₃ = 3/(1 + 2 + 3).", "= 3/6.", "= 1/2."], L="C")
+add(SA("t6-m08"), ["y/p.", "= 10 ÷ 1/6.", "= 60."], L="D")
+add(SA("t6-m09"), ["HH = (1/n)Σ yᵢ/pᵢ over draws.", "One term per draw, repeats included: A."], L="A")
+add(SA("t6-m10"), ["Average of n independent draws.", "200/4.", "= 50."], L="D")
+add(SA("t6-m11"), ["HT uses final πᵢ.", "Σyᵢ/πᵢ: B."], L="B")
+M(SA("t6-m12"), "Tool: pᵢ is per draw; πᵢ is the final inclusion probability — under PPSWOR they differ.",
+  {"C": "PPSWOR πᵢ generally differ from the first-draw pᵢ"})
+add(SA("t6-m13"), ["p₂ = 3/(2 + 3 + 5).", "= 3/10.", "= 0.3."], L="D")
+add(SA("t6-m14"), ["Lahiri: pick a unit and an ordinate at random.", "Accept if ordinate ≤ that unit's size.", "So D."], L="D")
+z15 = [F(10) / F(1, 6), F(30) / F(1, 3), F(30) / F(1, 2)]
+p15 = [F(1, 6), F(1, 3), F(1, 2)]
+check(SA("t6-m15"), sum(p * z for p, z in zip(p15, z15)) == 70)
+add(SA("t6-m15"), ["yᵢ/pᵢ = 60, 90, 60.", "E = (1/6)60 + (1/3)90 + (1/2)60.", "= 10 + 30 + 30 = 70."], L="C")
+M(SA("t6-m16"), "Tool: HT variance needs πᵢ and πᵢⱼ; πᵢⱼ is design-specific.",
+  {"D": "πᵢⱼ is generally not πᵢπⱼ"})
+check(SA("t6-m17"), sum(p * z * z for p, z in zip(p15, z15)) == 5100)
+add(SA("t6-m17"), ["V(z) = E(z²) − (Ez)².", "= 5100 − 70².", "= 5100 − 4900 = 200."], L="C")
+add(SA("t6-m18"), ["pᵢ: per draw. πᵢ: final inclusion.", "So B."], L="B")
+add(SA("t6-m19"), ["Distinct units with known πᵢ.", "Use HT: C."], L="C")
+
+
+
+# batch 15: sampling t6 (m20) to t10
+add(SA("t6-m20"), ["PPS gains when size tracks y.", "Then y/p is nearly constant.", "So B."], L="B")
+
+# t7 multistage and two-phase
+add(SA("t7-m01"), ["PSU = unit chosen at the first stage.", "So B."], L="B")
+add(SA("t7-m02"), ["SSUs are drawn inside a selected PSU.", "So C."], L="C")
+add(SA("t7-m03"), ["Multistage: successive levels of units.", "So B."], L="B")
+add(SA("t7-m04"), ["Double sampling = two phases of measurement.", "So C."], L="C")
+add(SA("t7-m05"), ["Selected at every stage: chain rule.", "Multiply the conditional probabilities: D."], L="D")
+add(SA("t7-m06"), ["Phase two subsamples the phase-one units.", "So B."], L="B")
+check(SA("t7-m07"), F(1, 2) * F(1, 3) * F(1, 4) == F(1, 24))
+add(SA("t7-m07"), ["Multiply stage probabilities.", "(1/2)(1/3)(1/4).", "= 1/24."], L="C")
+add(SA("t7-m08"), ["π = n/M.", "= 2/10.", "= 1/5."], L="A")
+add(SA("t7-m09"), ["Conditional fraction mᵢ/Nᵢ.", "= 5/20.", "= 1/4."], L="A")
+check(SA("t7-m10"), F(1, 5) * F(1, 4) == F(1, 20))
+add(SA("t7-m10"), ["(1/5) × (1/4).", "= 1/20."], L="A")
+add(SA("t7-m11"), ["y/π.", "= 12 ÷ 1/20.", "= 240."], L="D")
+M(SA("t7-m12"), "Tool: stages select units; phases collect information on subsamples.",
+  {"C": "two-stage and two-phase are different ideas"})
+check(SA("t7-m13"), F(200, 1000) * F(50, 200) == F(1, 20))
+add(SA("t7-m13"), ["(200/1000)(50/200).", "= 0.2 × 0.25.", "= 0.05."], L="C")
+add(SA("t7-m14"), ["Phase one: a cheap auxiliary on many units.", "So D."], L="D")
+M(SA("t7-m15"), "Tool: overall π = product of conditional stage probabilities.",
+  {"D": "they multiply; they do not add"})
+add(SA("t7-m16"), ["Weight = 1/π.", "= 80."], L="B")
+add(SA("t7-m17"), ["Districts → schools → students.", "Three levels: three-stage."], L="C")
+add(SA("t7-m18"), ["Phase two is drawn from the phase-one sample.", "So D."], L="D")
+add(SA("t7-m19"), ["Two-stage = two successive levels of units.", "So D."], L="D")
+add(SA("t7-m20"), ["(n′/N)(n/n′).", "= n/N."], L="B")
+
+# t8 non-sampling errors
+add(SA("t8-m01"), ["Sampling error: only part of the population is observed.", "So D."], L="D")
+add(SA("t8-m02"), ["Undercoverage: eligible units missing from the frame.", "So D."], L="D")
+add(SA("t8-m03"), ["Unit nonresponse: the whole selected case gives nothing.", "So D."], L="D")
+add(SA("t8-m04"), ["Item nonresponse: one question skipped.", "So D."], L="D")
+add(SA("t8-m05"), ["A census has no sampling error.", "Non-sampling errors remain: C."], L="C")
+add(SA("t8-m06"), ["Error introduced while coding data.", "Processing error: C."], L="C")
+add(SA("t8-m07"), ["Missing = 1000 − 900 = 100.", "100/1000.", "= 10%."], L="B")
+add(SA("t8-m08"), ["Recorded answer differs from the true value.", "Measurement error: D."], L="D")
+add(SA("t8-m09"), ["12/100.", "= 12%."], L="C")
+add(SA("t8-m10"), ["Bias depends on how response relates to y.", "The rate alone does not fix it: B."], L="B")
+add(SA("t8-m11"), ["The question measures the wrong concept.", "Specification error: A."], L="A")
+M(SA("t8-m12"), "Tool: a census removes sampling error, not non-sampling error.",
+  {"C": "a census still has coverage, response and processing errors"})
+add(SA("t8-m13"), ["4/200.", "= 2%."], L="B")
+add(SA("t8-m14"), ["Undercoverage is a frame problem.", "Update and supplement the frame: B."], L="B")
+M(SA("t8-m15"), "Tool: frame → coverage; refusal → nonresponse; wrong code → processing; wrong answer → measurement.",
+  {"C": "a wrong code entered later is a processing error"})
+add(SA("t8-m16"), ["30/150.", "= 20%."], L="C")
+add(SA("t8-m17"), ["Wrong construct measured.", "Specification problem: A."], L="A")
+add(SA("t8-m18"), ["Measurement error comes from wording and interviewing.", "Pretest and clarify: A."], L="A")
+add(SA("t8-m19"), ["Total survey error: sampling + non-sampling together.", "So B."], L="B")
+add(SA("t8-m20"), ["50/250.", "= 20%."], L="C")
+
+# t9 nonnegative variance, ordered and unordered estimators
+add(SA("t9-m01"), ["Unbiased: right on average.", "One realised value can be negative.", "So A."], L="A")
+add(SA("t9-m02"), ["Variance = E(squared deviation) ≥ 0.", "So A."], L="A")
+add(SA("t9-m03"), ["Δᵢⱼ = πᵢπⱼ − πᵢⱼ.", "So C."], L="C")
+add(SA("t9-m04"), ["SYG = Σ Δᵢⱼ/πᵢⱼ (yᵢ/πᵢ − yⱼ/πⱼ)².", "Squared differences with pair weights: C."], L="C")
+add(SA("t9-m05"), ["Each term: (πᵢπⱼ − πᵢⱼ)/πᵢⱼ × square.", "Non-negative when πᵢⱼ ≤ πᵢπⱼ, πᵢⱼ > 0.", "So D."], L="D")
+add(SA("t9-m06"), ["Each Des Raj term uses the earlier draws.", "Order matters: D."], L="D")
+check(SA("t9-m07"), abs((0.4 * 0.5 - 0.15) / 0.15 - 1 / 3) < 1e-12)
+add(SA("t9-m07"), ["(πᵢπⱼ − πᵢⱼ)/πᵢⱼ.", "= (0.20 − 0.15)/0.15.", "= 1/3."], L="C")
+add(SA("t9-m08"), ["The pair term divides by πᵢⱼ.", "πᵢⱼ = 0: the term cannot be formed.", "So D."], L="D")
+check(SA("t9-m09"), abs(0.3 * 0.4 - 0.10 - 0.02) < 1e-12)
+add(SA("t9-m09"), ["πᵢπⱼ − πᵢⱼ.", "= 0.12 − 0.10.", "= 0.02."], L="B")
+add(SA("t9-m10"), ["The unbiased HT variance estimator can go negative.", "So D."], L="D")
+t1_, t2_ = 10 / 0.2, 10 + 12 * (1 - 0.2) / 0.3
+check(SA("t9-m11"), abs((t1_ + t2_) / 2 - 46) < 1e-9)
+add(SA("t9-m11"), ["t₁ = y₁/p₁ = 50.", "t₂ = y₁ + y₂(1 − p₁)/p₂ = 10 + 32 = 42.", "Ŷ = (50 + 42)/2 = 46."], L="C")
+M(SA("t9-m12"), "Tool: the true variance is ≥ 0; an unbiased estimate of it need not be.",
+  {"C": "a negative estimate says nothing about the true variance's sign"})
+check(SA("t9-m13"), abs(0.25 * 0.8 ** 2 * (50 - 40) ** 2 - 16) < 1e-9)
+add(SA("t9-m13"), ["v = ¼(1 − p₁)²(y₁/p₁ − y₂/p₂)².", "= ¼ × 0.64 × (50 − 40)².", "= 16."], L="C")
+add(SA("t9-m14"), ["Murthy averages the two ordered estimates.", "Weights by the order probabilities: D."], L="D")
+M(SA("t9-m15"), "Tool: unordered = invariant to the order, still using the pᵢ.",
+  {"D": "Murthy's estimator still uses the selection probabilities"})
+check(SA("t9-m16"), abs((0.7 * 50 + 0.8 * 40) / 1.5 - 44.6667) < 5e-5)
+add(SA("t9-m16"), ["[(1 − p₂)z₁ + (1 − p₁)z₂]/(2 − p₁ − p₂).", "= (35 + 32)/1.5.", "≈ 44.6667."], L="B")
+add(SA("t9-m17"), ["Averaging over the order is Rao–Blackwellisation.", "Never less efficient: B."], L="B")
+add(SA("t9-m18"), ["Each term = non-negative coefficient × square.", "Sum ≥ 0: A."], L="A")
+add(SA("t9-m19"), ["¼(1 − p₁)²(z₁ − z₂)².", "A square: never negative.", "So B."], L="B")
+v20 = 0.8 * 0.6 * 0.4 / (2 - 0.6) ** 2 * (50 - 40) ** 2
+check(SA("t9-m20"), abs(v20 - 9.7959) < 5e-5)
+add(SA("t9-m20"), ["(1 − p₁)(1 − p₂)(1 − p₁ − p₂)/(2 − p₁ − p₂)² × (z₁ − z₂)².",
+                   "= 0.8 × 0.6 × 0.4/1.4² × 100 = 19.2/1.96.", "≈ 9.7959."], L="B")
+
+# t10 SRSWR and SRSWOR
+add(SA("t10-m01"), ["With replacement: the unit goes back.", "So B."], L="B")
+add(SA("t10-m02"), ["Repeats possible only with replacement.", "SRSWR: C."], L="C")
+add(SA("t10-m03"), ["SRSWR restores the population each draw.", "Independent draws: D."], L="D")
+add(SA("t10-m04"), ["E(ȳ) = Ȳ under both designs.", "So D."], L="D")
+add(SA("t10-m05"), ["Code yᵢ = 1 if the unit has the trait, else 0.", "p = mean of those indicators: A."], L="A")
+add(SA("t10-m06"), ["n independent draws, each variance σ²_N.", "V(ȳ) = σ²_N/n."], L="A")
+add(SA("t10-m07"), ["With S² (divisor N − 1): V(ȳ) = (1 − n/N)S²/n.", "So B."], L="B")
+add(SA("t10-m08"), ["S² = Nσ²_N/(N − 1).", "(1 − n/N)S²/n = [(N − n)/(N − 1)]σ²_N/n.", "So C."], L="C")
+add(SA("t10-m09"), ["FPC = (N − n)/(N − 1).", "= 8/9."], L="A")
+check(SA("t10-m10"), abs(0.4 * 0.6 / 2 - 0.12) < 1e-12)
+add(SA("t10-m10"), ["P(1 − P)/n.", "= 0.24/2.", "= 0.12."], L="B")
+check(SA("t10-m11"), abs(0.12 * 3 / 4 - 0.09) < 1e-12)
+add(SA("t10-m11"), ["WR variance × (N − n)/(N − 1).", "= 0.12 × 3/4.", "= 0.09."], L="C")
+add(SA("t10-m12"), ["n = N: the sample is the population.", "ȳ = Ȳ exactly: variance 0."], L="C")
+M(SA("t10-m13"), "Tool: ȳ is unbiased under both; SRSWOR gains the FPC.",
+  {"A": "E(ȳ) = Ȳ under both designs", "C": "without replacement, each draw depends on the earlier ones"})
+add(SA("t10-m14"), ["All C(N, n) unordered samples are equally likely.", "1/C(N, n)."], L="B")
+add(SA("t10-m15"), ["σ²_N/n.", "= 25/5.", "= 5."], L="C")
+check(SA("t10-m16"), F(15, 19) * 5 == F(75, 19))
+add(SA("t10-m16"), ["[(N − n)/(N − 1)]σ²_N/n.", "= (15/19) × 5.", "= 75/19."], L="A")
+add(SA("t10-m17"), ["A drawn unit is not returned.", "The pool changes for the next draw: B."], L="B")
+M(SA("t10-m18"), "Tool: both proportions are unbiased; SRSWOR has the smaller variance.",
+  {"C": "SRSWOR, not SRSWR, has the smaller variance", "D": "a census has zero sampling variance"})
+add(SA("t10-m19"), ["1 < n < N ⇒ N − n < N − 1.", "Factor below one: D."], L="D")
+add(SA("t10-m20"), ["(1 − n/N)S²/n goes with S² on divisor N − 1.", "So C."], L="C")
+
+
+
+# batch 16: multivariate t1 to t9
+def MV(n):
+    return f"mv-{n}"
+
+
+# data repairs: explanations and checks that kept authoring notes or gave the wrong reason
+repair(MV("t1-m-12"), "the explanation gave the wrong reason for D being false",
+       explanation="A, B and C are true. D is false: the conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁), which moves with x₁ unless Σ₂₁ = 0.")
+repair(MV("t3-m-15"), "the explanation described statements the item does not make",
+       explanation="A, B and D are true. C is false: zero covariance implies independence only under joint normality, so PC scores are uncorrelated but not independent in general.")
+repair(MV("t4-m-07"), "the explanation kept an authoring note about the options",
+       explanation="The multiplier is (n − p)/[p(n − 1)] = 8/18 = 4/9, so F = (4/9) × 8 = 32/9 ≈ 3.556.",
+       check="F = (10 − 2) × 8/[2 × (10 − 1)] = 64/18 = 32/9 ≈ 3.556.")
+repair(MV("t4-m-10"), "the arithmetic check kept an authoring note",
+       check="S⁻¹ = diag(1, 1/4), so d′S⁻¹d = 1²/1 + 2²/4 = 1 + 1 = 2.")
+repair(MV("t4-m-16"), "the arithmetic check kept an authoring query",
+       check="Multiplier (6 − 2)/[2 × (6 − 1)] = 4/10 = 0.4; F = 0.4 × 10 = 4.")
+repair(MV("t4-m-19"), "the explanation referred to a determinant check the item does not list",
+       explanation="A, B and D are valid checks: S must be symmetric, invertible, and the statistic carries the factor n. C is wrong: the off-diagonal covariances are exactly what S⁻¹ adjusts for.")
+repair(MV("t7-m-17"), "the explanation kept an authoring note about option order",
+       explanation="The mean is (3, 3)′. The centred outer-product sum is [[6,3],[3,2]]; dividing by n = 3 gives [[2,1],[1,2/3]].")
+repair(MV("t8-m-18"), "the explanation gave the wrong reason for C being false",
+       explanation="A, B and D are true. C is false: with a common covariance the quadratic terms cancel, so LDA boundaries are linear.")
+
+# t1 MVN conditionals
+add(MV("t1-m-01"), ["Any subvector of an MVN vector is MVN.", "So A."], L="A")
+add(MV("t1-m-02"), ["Marginal: just read off the block.", "Cov(X₂) = Σ₂₂: B.", "Trap: the Schur complement is the conditional, not the marginal."], L="B")
+add(MV("t1-m-03"), ["Conditional covariance = Schur complement of Σ₁₁.", "Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂: C."], L="C")
+add(MV("t1-m-04"), ["Jointly normal: zero covariance ⇔ independence.", "So D."], L="D")
+add(MV("t1-m-05"), ["Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ has no x₁ in it.", "Only the mean shifts: A."], L="A")
+check(MV("t1-m-06"), F(9) - F(2) ** 2 / 4 == 8)
+add(MV("t1-m-06"), ["Var(Y|X) = Var(Y) − Cov²/Var(X).", "= 9 − 4/4.", "= 8."], L="B")
+check(MV("t1-m-07"), 20 + F(2, 4) * (12 - 10) == 21)
+add(MV("t1-m-07"), ["E(Y|X = x) = μY + (Cov/Var X)(x − μX).", "= 20 + (2/4)(2).", "= 21."], L="C")
+add(MV("t1-m-08"), ["Σ₂₁ = Cov(X₂, X₁): rows from X₂, columns from X₁.", "q × p: D."], L="D")
+add(MV("t1-m-09"), ["Marginal keeps its own mean and block.", "Nₚ(μ₁, Σ₁₁): A."], L="A")
+check(MV("t1-m-10"), abs(25 * (1 - 0.36) - 16) < 1e-12)
+add(MV("t1-m-10"), ["σY²(1 − ρ²).", "= 25 × 0.64.", "= 16."], L="B")
+add(MV("t1-m-11"), ["Regression of Y on X: slope = Cov(X,Y)/Var(X).", "So C."], L="C")
+M(MV("t1-m-12"), "Tool: marginals are blocks; conditionals shift the mean with x₁ and shrink the covariance.",
+  {"C": "Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ contains no x₁", "D": "the conditional mean moves with x₁ unless Σ₂₁ = 0"})
+check(MV("t1-m-13"), F(3, 9) == F(1, 3))
+add(MV("t1-m-13"), ["Cov/Var(X).", "= 3/9.", "= 1/3."], L="A")
+add(MV("t1-m-14"), ["Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ is the Schur complement.", "So B."], L="B")
+add(MV("t1-m-15"), ["Conditional independence ↔ zero in the precision matrix Σ⁻¹.", "Trap: a zero in Σ is marginal independence.", "So C."], L="C")
+s21 = np.array([[2.0], [4.0]])
+cc = np.array([[5.0, 1], [1, 12]]) - s21 @ s21.T / 2
+check(MV("t1-m-16"), np.allclose(cc, [[3, -3], [-3, 4]]))
+add(MV("t1-m-16"), ["Adjustment Σ₂₁Σ₁₁⁻¹Σ₁₂ = [[2],[4]](1/2)[2, 4] = [[2,4],[4,8]].",
+                    "[[5,1],[1,12]] − [[2,4],[4,8]].", "= [[3,−3],[−3,4]]."], L="D")
+add(MV("t1-m-17"), ["Σ₁₂ = 0: mean adjustment 0, covariance adjustment 0.", "Mean μ₂, covariance Σ₂₂: A."], L="A")
+check(MV("t1-m-18"), F(9) - F(36, 16) == F(27, 4))
+add(MV("t1-m-18"), ["9 − (−6)²/16.", "= 9 − 9/4.", "= 27/4.", "Trap: the sign of Cov does not matter; it is squared."], L="B")
+M(MV("t1-m-19"), "Tool: marginal covariance Σ₂₂; conditional covariance Σ₂₂ minus the adjustment.",
+  {"B": "conditioning subtracts Σ₂₁Σ₁₁⁻¹Σ₁₂ from Σ₂₂", "D": "the conditional covariance differs from Σ₂₂ unless Σ₁₂ = 0"})
+M(MV("t1-m-20"), "Tool: check invertibility, shapes (q×p) and symmetry.",
+  {"D": "Σ₂₁Σ₁₁⁻¹Σ₁₂ is (q×p)(p×p)(p×q) = q×q"})
+
+# t2 partial and multiple correlation
+add(MV("t2-m-01"), ["No variable held fixed.", "Simple correlation: A."], L="A")
+add(MV("t2-m-02"), ["The subscript after the dot is controlled.", "r₁₂·₃ controls X₃: C."], L="C")
+add(MV("t2-m-03"), ["r₁₂·₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)].", "Numerator r₁₂ − r₁₃r₂₃: B."], L="B")
+add(MV("t2-m-04"), ["Regress X₁ and X₂ on X₃.", "Correlate the residuals: D."], L="D")
+add(MV("t2-m-05"), ["R = √R² ≥ 0.", "So A."], L="A")
+add(MV("t2-m-06"), ["One predictor: R² = r².", "So C."], L="C")
+check(MV("t2-m-07"), abs(0.70 - 0.50 * 0.40 - 0.50) < 1e-12)
+add(MV("t2-m-07"), ["r₁₂ − r₁₃r₂₃.", "= 0.70 − 0.20.", "= 0.50."], L="D")
+check(MV("t2-m-08"), abs(1 - 0.36 - 0.64) < 1e-12)
+add(MV("t2-m-08"), ["1 − 0.60².", "= 1 − 0.36.", "= 0.64."], L="A")
+add(MV("t2-m-09"), ["R² = r′R_XX⁻¹r.", "So A."], L="A")
+add(MV("t2-m-10"), ["R² = (r_Y1² + r_Y2² − 2r_Y1r_Y2r₁₂)/(1 − r₁₂²).", "Denominator 1 − r₁₂²: C."], L="C")
+check(MV("t2-m-11"), abs(0.36 + 0.25 - 2 * 0.6 * 0.5 * 0.2 - 0.49) < 1e-12)
+add(MV("t2-m-11"), ["r_Y1² + r_Y2² − 2r_Y1r_Y2r₁₂.", "= 0.36 + 0.25 − 0.12.", "= 0.49."], L="C")
+add(MV("t2-m-12"), ["r₁₂ = 0: cross-term 0, denominator 1.", "R² = r_Y1² + r_Y2²: D."], L="D")
+M(MV("t2-m-13"), "Tool: partial r = correlation of residuals after linear control.",
+  {"C": "residuals can be negatively correlated", "D": "zero partial correlation means no linear conditional association, not independence in general"})
+add(MV("t2-m-14"), ["Precision = inverse covariance.", "Σ⁻¹: C."], L="C")
+check(MV("t2-m-15"), abs(1 - 0.3 ** 2 - 0.91) < 1e-12)
+add(MV("t2-m-15"), ["det = 1 − r₁₂².", "= 1 − 0.09.", "= 0.91."], L="D")
+add(MV("t2-m-16"), ["|r₁₂| = 1 ⇒ det = 1 − 1 = 0.", "Singular: A."], L="A")
+add(MV("t2-m-17"), ["ρᵢⱼ·rest = −Kᵢⱼ/√(KᵢᵢKⱼⱼ).", "Trap: the minus sign.", "So B."], L="B")
+add(MV("t2-m-18"), ["R = +√R².", "= √0.49 = 0.70."], L="B")
+M(MV("t2-m-19"), "Tool: R² is the coefficient of determination; R is its non-negative root.",
+  {"C": "one predictor: R² = r²", "D": "R is the non-negative root, never negative"})
+M(MV("t2-m-20"), "Tool: partial r controls variables; multiple R links Y to a predictor set.",
+  {"B": "multiple R correlates Y with its best linear predictor from the set", "D": "they answer different questions"})
+
+# t3 PCA
+add(MV("t3-m-01"), ["Var(PC1) = largest eigenvalue.", "= 5."], L="D")
+add(MV("t3-m-02"), ["Σλ = trace.", "Correlation matrix: diagonal all 1.", "Trace = 3."], L="D")
+add(MV("t3-m-03"), ["Orthogonal eigenvectors ⇒ zero covariance between scores.", "Uncorrelated, not necessarily independent: B."], L="B")
+add(MV("t3-m-04"), ["PC1 maximises variance.", "Largest eigenvalue: B."], L="B")
+add(MV("t3-m-05"), ["Different units: standardise first.", "Use the correlation matrix: A."], L="A")
+add(MV("t3-m-06"), ["Total variance = Σλ.", "= 1.6 + 0.4 = 2.", "Equals p for a correlation matrix."], L="D")
+ev = np.linalg.eigvalsh(np.array([[4.0, 2], [2, 4]]))
+check(MV("t3-m-07"), np.allclose(sorted(ev), [2, 6]))
+add(MV("t3-m-07"), ["Shortcut for [[a,b],[b,a]]: λ = a ± b.", "4 ± 2 = 6, 2.", "Largest = 6."], L="C")
+add(MV("t3-m-08"), ["λ₁/Σλ.", "= 6/8.", "= 75%."], L="C")
+add(MV("t3-m-09"), ["Diagonal Σ: the eigenvectors are the axes.", "Largest variance 9 is X₁: C."], L="C")
+add(MV("t3-m-10"), ["Var(aᵀX) = aᵀΣa.", "So A."], L="A")
+check(MV("t3-m-11"), abs((2.5 + 1.2) / 5.0 - 0.74) < 1e-12)
+add(MV("t3-m-11"), ["(2.5 + 1.2)/(2.5 + 1.2 + 0.8 + 0.5).", "= 3.7/5.", "= 74%."], L="C")
+add(MV("t3-m-12"), ["Distinct PC scores have zero covariance.", "Uncorrelated: B.", "Trap: independence needs normality."], L="B")
+add(MV("t3-m-13"), ["λ = aᵀΣa for a unit eigenvector a: a variance.", "Variance ≥ 0 ⇒ PSD: B."], L="B")
+add(MV("t3-m-14"), ["(4 + 3)/10.", "= 70%."], L="D")
+M(MV("t3-m-15"), "Tool: λ = variance of its score; orthonormal eigenbasis; Σλ = trace.",
+  {"C": "zero covariance implies independence only under joint normality"})
+add(MV("t3-m-16"), ["Σλ = trace = p.", "Average = p/p = 1."], L="B")
+check(MV("t3-m-17"), np.allclose(sorted(np.linalg.eigvalsh(np.array([[5.0, 1], [1, 5]]))), [4, 6]))
+add(MV("t3-m-17"), ["λ = a ± b = 5 ± 1 = 6, 4.", "6/10.", "= 60%."], L="C")
+M(MV("t3-m-18"), "Tool: a repeated eigenvalue fixes a subspace, not a unique basis.",
+  {"B": "any orthonormal basis of the eigenspace is valid, so no particular basis is unique"})
+check(MV("t3-m-19"), F(3 + 1, 3 + 1 + 0) == 1)
+add(MV("t3-m-19"), ["(3 + 1)/(3 + 1 + 0).", "= 4/4.", "= 100%: a zero eigenvalue adds no variance."], L="D")
+M(MV("t3-m-20"), "Tool: a repeated top eigenvalue gives a whole maximising subspace.",
+  {"B": "the basis of a repeated eigenspace is not unique"})
+
+# t4 Hotelling T²
+add(MV("t4-m-01"), ["T² tests H₀: μ = μ₀ for a vector mean.", "So A."], L="A")
+add(MV("t4-m-02"), ["T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀).", "Factor n: B."], L="B")
+add(MV("t4-m-03"), ["Unbiased S divides by n − 1.", "So C."], L="C")
+add(MV("t4-m-04"), ["F = (n − p)T²/[p(n − 1)] ~ F(p, n − p).", "Numerator df p: D."], L="D")
+add(MV("t4-m-05"), ["Denominator df n − p.", "= 9 − 2 = 7."], L="A")
+add(MV("t4-m-06"), ["Pairs → differences dᵢ = xᵢ − yᵢ.", "One-sample T² on the d's: B."], L="B")
+check(MV("t4-m-07"), F(10 - 2, 2 * (10 - 1)) * 8 == F(32, 9))
+add(MV("t4-m-07"), ["F = (n − p)T²/[p(n − 1)].", "= 8 × 8/18 = 64/18.", "= 32/9 ≈ 3.556."], L="C")
+add(MV("t4-m-08"), ["Diagonal inverse: reciprocal entries.", "diag(1/4, 1): D."], L="D")
+add(MV("t4-m-09"), ["T² needs S⁻¹.", "S must be nonsingular: A."], L="A")
+check(MV("t4-m-10"), F(1, 1) + F(4, 4) == 2)
+add(MV("t4-m-10"), ["S⁻¹ = diag(1, 1/4).", "1²/1 + 2²/4.", "= 2."], L="B")
+add(MV("t4-m-11"), ["(n − p)T²/[p(n − 1)] ~ F(p, n − p).", "So C."], L="C")
+M(MV("t4-m-12"), "Tool: T² = n d′S⁻¹d, S on divisor n − 1, F on (p, n − p).",
+  {"B": "the statistic carries the factor n"})
+check(MV("t4-m-13"), F(12 - 3, 3 * (12 - 1)) * 9 == F(27, 11))
+add(MV("t4-m-13"), ["(n − p)T²/[p(n − 1)].", "= 9 × 9/33 = 81/33.", "= 27/11 ≈ 2.455."], L="A")
+add(MV("t4-m-14"), ["Paired: H₀ says the mean difference vector is 0.", "So B."], L="B")
+add(MV("t4-m-15"), ["S⁻¹ rescales each variable and removes correlation.", "So C."], L="C")
+check(MV("t4-m-16"), F(6 - 2, 2 * (6 - 1)) * 10 == 4)
+add(MV("t4-m-16"), ["(n − p)/[p(n − 1)] = 4/10.", "0.4 × 10.", "= 4."], L="D")
+M(MV("t4-m-17"), "Tool: one-sample uses S; two-sample pools S with its own scaling and df (p, N − p − 1).",
+  {"B": "the pooled two-sample statistic has its own scaling, n₁n₂/(n₁ + n₂)"})
+add(MV("t4-m-18"), ["S PD ⇒ S⁻¹ PD.", "d ≠ 0 ⇒ d′S⁻¹d > 0: B."], L="B")
+M(MV("t4-m-19"), "Tool: S symmetric, invertible, and the factor n present.",
+  {"C": "the off-diagonal covariances are what S⁻¹ adjusts for"})
+add(MV("t4-m-20"), ["n − p.", "= 7 − 3 = 4."], L="D")
+
+# t5 Wishart
+add(MV("t5-m-01"), ["(p×1)(1×p).", "= p×p: A."], L="A")
+add(MV("t5-m-02"), ["Wₚ(n, Σ): p = matrix order.", "So B."], L="B")
+add(MV("t5-m-03"), ["W = Σ₁ⁿ ZᵢZᵢ′.", "df = n terms: C."], L="C")
+add(MV("t5-m-04"), ["Each ZZ′ is symmetric.", "A sum of symmetric matrices is symmetric: D."], L="D")
+add(MV("t5-m-05"), ["df = number of vectors.", "= 5. (3 is the dimension.)"], L="A")
+add(MV("t5-m-06"), ["E(ZZ′) = Σ for each term.", "n terms: nΣ."], L="B")
+add(MV("t5-m-07"), ["Independent, same Σ: df add.", "3 + 4 = 7."], L="C")
+add(MV("t5-m-08"), ["Cov = Σ⁻¹ᐟ²ΣΣ⁻¹ᐟ².", "= Iₚ: D."], L="D")
+add(MV("t5-m-09"), ["One df spent on x̄.", "(n − 1)S ~ Wₚ(n − 1, Σ): A."], L="A")
+add(MV("t5-m-10"), ["Read the notation Wₚ(n, Σ): p = 4, n = 6, Σ = 2I₄.", "W₄(6, 2I₄): B."], L="B")
+add(MV("t5-m-11"), ["AWA′ ~ Wₚ(n, AΣA′).", "So C."], L="C")
+M(MV("t5-m-12"), "Tool: Wₚ(n, Σ) — p the order, n the count, Σ the scale.",
+  {"D": "the order is p; n counts vectors, and they need not match"})
+add(MV("t5-m-13"), ["Sum ~ W₃(2 + 5, Σ).", "E = 7Σ."], L="A")
+add(MV("t5-m-14"), ["x̄ ⫫ S under iid MVN sampling.", "So B."], L="B")
+add(MV("t5-m-15"), ["n ≥ p vectors span ℝᵖ with probability 1.", "So C."], L="C")
+add(MV("t5-m-16"), ["W₄(2, I₄) + W₄(3, I₄).", "= W₄(5, I₄)."], L="D")
+M(MV("t5-m-17"), "Tool: independent, same scale, same order ⇒ the df add.",
+  {"C": "the df need not be equal; they are added", "D": "the matrices must have the same order to be added"})
+add(MV("t5-m-18"), ["Whitening: Σ → I₄.", "Order 4 and df 9 unchanged: W₄(9, I₄)."], L="A")
+add(MV("t5-m-19"), ["n − 1 = 8.", "n = 9."], L="C")
+M(MV("t5-m-20"), "Tool: (n − 1)S ~ Wₚ(n − 1, Σ) and x̄ ⫫ S under normality.",
+  {"C": "with the mean estimated, the df is n − 1, not n", "D": "x̄ and S are independent under normal sampling"})
+
+# t6 canonical correlation
+add(MV("t6-m-01"), ["C is p×q: rank ≤ min(p, q).", "So A."], L="A")
+add(MV("t6-m-02"), ["Max corr(a′X, b′Y) over a and b.", "So B."], L="B")
+add(MV("t6-m-03"), ["Σ₁₂ = Cov(X, Y).", "Cross-covariances: C."], L="C")
+add(MV("t6-m-04"), ["Singular values of Σ₁₁⁻¹ᐟ²Σ₁₂Σ₂₂⁻¹ᐟ².", "= canonical correlations: D."], L="D")
+add(MV("t6-m-05"), ["Eigenvalue of C′C = ρ².", "ρ = √0.81 = 0.90."], L="A")
+add(MV("t6-m-06"), ["Σ₁₁⁻¹ᐟ² = Σ₂₂⁻¹ᐟ² = I.", "C = Σ₁₂: B."], L="B")
+add(MV("t6-m-07"), ["min(3, 2).", "= 2."], L="C")
+add(MV("t6-m-08"), ["ρ₁² = 0.49.", "ρ₁ = 0.70."], L="D")
+add(MV("t6-m-09"), ["(p×p)(p×q)(q×q).", "= p×q: A."], L="A")
+add(MV("t6-m-10"), ["Each new pair is uncorrelated with the earlier variates.", "So B."], L="B")
+Cm = np.diag([1 / 2, 1]) @ np.eye(2) @ np.diag([1, 1 / 3])
+check(MV("t6-m-11"), abs(np.linalg.svd(Cm, compute_uv=False).max() - 0.5) < 1e-12)
+add(MV("t6-m-11"), ["C = diag(1/2, 1) · I · diag(1, 1/3).", "= diag(1/2, 1/3).", "Largest singular value 1/2."], L="C")
+M(MV("t6-m-12"), "Tool: canonical ρ maximises correlation over composites; 0 ≤ ρ ≤ 1; at most min(p, q).",
+  {"D": "an optimised composite correlation need not equal any raw pairwise correlation"})
+add(MV("t6-m-13"), ["√0.36 = 0.6.", "√0.04 = 0.2."], L="A")
+add(MV("t6-m-14"), ["Σ symmetric ⇒ Σ₂₁ = Σ₁₂′.", "So B."], L="B")
+add(MV("t6-m-15"), ["Singular values = |diagonal| = 0.6, 0.2.", "Largest 0.60."], L="C")
+add(MV("t6-m-16"), ["Eigenvalues of C′C are ρ².", "Asked for ρ²: report the eigenvalue itself: D."], L="D")
+check(MV("t6-m-17"), abs(sqrt(0.40) - 0.632) < 5e-4)
+add(MV("t6-m-17"), ["ρ² = 0.40.", "ρ = √0.40 ≈ 0.632."], L="A")
+M(MV("t6-m-18"), "Tool: eigenvalues of C′C are squared canonical correlations.",
+  {"C": "the eigenvalues are ρ², not ρ"})
+r19 = np.roots([1, -0.5, 0.04])
+check(MV("t6-m-19"), np.allclose(sorted(r19), [0.1, 0.4]) and abs(sqrt(0.4) - 0.632) < 5e-4)
+add(MV("t6-m-19"), ["λ² − 0.50λ + 0.04 = 0 ⇒ λ = 0.40, 0.10.", "ρ₁ = √0.40.", "≈ 0.632."], L="C")
+B20 = np.array([[0.5, 0], [0.3, 0.4]])
+BB = B20.T @ B20
+check(MV("t6-m-20"), abs(np.trace(BB) - 0.5) < 1e-12 and abs(np.linalg.det(BB) - 0.04) < 1e-12
+      and np.allclose(sorted(np.linalg.eigvalsh(BB)), [0.1, 0.4]))
+M(MV("t6-m-20"), "Tool: B′B = [[0.34, 0.12],[0.12, 0.16]]; λ² − 0.5λ + 0.04 = 0 gives 0.40 and 0.10.",
+  {"C": "0.40 is ρ²; the correlation is √0.40 ≈ 0.632", "D": "the second root 0.10 gives ρ₂ = √0.10"})
+
+# t7 MLE
+add(MV("t7-m-01"), ["μ̂ = x̄.", "So B."], L="B")
+add(MV("t7-m-02"), ["Σ̂ = (1/n)Σ(xᵢ − x̄)(xᵢ − x̄)′.", "Divisor n: C."], L="C")
+add(MV("t7-m-03"), ["(p×1)(1×p).", "= p×p."], L="D")
+add(MV("t7-m-04"), ["Unbiased S: divisor n − 1.", "So A."], L="A")
+add(MV("t7-m-05"), ["Σ̂ = [(n − 1)/n]S.", "= 4/5."], L="B")
+add(MV("t7-m-06"), ["Nonsingular MVN covariance.", "Symmetric positive definite: C."], L="C")
+check(MV("t7-m-07"), np.allclose(np.mean([[1, 2], [3, 4], [5, 6]], axis=0), [3, 4]))
+add(MV("t7-m-07"), ["(1 + 3 + 5)/3 = 3.", "(2 + 4 + 6)/3 = 4.", "x̄ = (3, 4)′."], L="D")
+add(MV("t7-m-08"), ["Divide by n.", "8/4 = 2."], L="A")
+add(MV("t7-m-09"), ["Centred outer products over n.", "So B."], L="B")
+add(MV("t7-m-10"), ["(n − 1)/n.", "= 9/10."], L="C")
+add(MV("t7-m-11"), ["(2, 2) entry 2.", "2/3."], L="D")
+M(MV("t7-m-12"), "Tool: μ̂ = x̄, Σ̂ on divisor n, S on divisor n − 1.",
+  {"D": "E(Σ̂) = [(n − 1)/n]Σ, so the MLE is biased downward"})
+add(MV("t7-m-13"), ["Each dd′ is symmetric.", "So is their average: B."], L="B")
+add(MV("t7-m-14"), ["Centred deviations sum to 0: span ≤ n − 1.", "Also ≤ p.", "Rank ≤ min(p, n − 1): C."], L="C")
+check(MV("t7-m-15"), F(3) * F(5, 6) == F(5, 2))
+add(MV("t7-m-15"), ["Σ̂ = [(n − 1)/n]S.", "3 × 5/6.", "= 2.5."], L="D")
+add(MV("t7-m-16"), ["μ unknown ⇒ centre at μ̂ = x̄.", "So A."], L="A")
+X17 = np.array([[1, 2], [4, 4], [4, 3]], dtype=float)
+D17 = X17 - X17.mean(axis=0)
+check(MV("t7-m-17"), np.allclose(X17.mean(axis=0), [3, 3]) and np.allclose(D17.T @ D17, [[6, 3], [3, 2]])
+      and np.allclose(D17.T @ D17 / 3, [[2, 1], [1, 2 / 3]]))
+add(MV("t7-m-17"), ["x̄ = (3, 3)′; deviations (−2,−1), (1,1), (1,0).",
+                    "Centred sum = [[4+1+1, 2+1+0],[·, 1+1+0]] = [[6,3],[3,2]].",
+                    "Divide by n = 3: [[2,1],[1,2/3]]."], L="B")
+M(MV("t7-m-18"), "Tool: Σ̂ is symmetric PSD with rank ≤ min(p, n − 1).",
+  {"C": "when n − 1 < p the rank is below p, so Σ̂ is singular"})
+add(MV("t7-m-19"), ["(n − 1)/n.", "= 7/8."], L="D")
+M(MV("t7-m-20"), "Tool: centred sum [[6,3],[3,2]], n = 3; MLE ÷ 3, unbiased ÷ 2.",
+  {"A": "x̄ = (9/3, 9/3) = (3, 3)′", "D": "the MLE divides by n = 3, not n − 1"})
+
+# t8 Mahalanobis, LDA/QDA, MANOVA
+add(MV("t8-m-01"), ["D² = (x − μ)′Σ⁻¹(x − μ).", "So A."], L="A")
+add(MV("t8-m-02"), ["Σ⁻¹ rescales and decorrelates.", "Scale and correlation: B."], L="B")
+add(MV("t8-m-03"), ["Whitened Z ~ Nₚ(0, I).", "D² = Z′Z ~ χ²ₚ."], L="C")
+add(MV("t8-m-04"), ["LDA: one pooled Σ for all groups.", "So D."], L="D")
+add(MV("t8-m-05"), ["QDA: a Σₖ for each group.", "So A."], L="A")
+add(MV("t8-m-06"), ["MANOVA = ANOVA for a response vector.", "So B."], L="B")
+add(MV("t8-m-07"), ["Diagonal Σ: Σ (deviation²/variance).", "2²/4 + 1²/1.", "= 2."], L="C")
+add(MV("t8-m-08"), ["Common Σ: the x′Σ⁻¹x terms cancel.", "Linear boundary: D."], L="D")
+add(MV("t8-m-09"), ["Wilks, Pillai, Roy are MANOVA criteria.", "Durbin–Watson is a regression test: A."], L="A")
+add(MV("t8-m-10"), ["Λ = |W|/|B + W|.", "Small Λ: between-group variation dominates: B."], L="B")
+add(MV("t8-m-11"), ["Σ⁻¹ = diag(1/σᵢ²).", "Σ (dᵢ²/σᵢ²): C."], L="C")
+add(MV("t8-m-12"), ["Joint test of mean vectors across groups.", "So D."], L="D")
+add(MV("t8-m-13"), ["d = (2, 2).", "2²/1 + 2²/4.", "= 5."], L="A")
+add(MV("t8-m-14"), ["df = p.", "= 3."], L="B")
+add(MV("t8-m-15"), ["3²/9 + 2²/4.", "= 1 + 1.", "= 2."], L="C")
+add(MV("t8-m-16"), ["D = √D².", "= √9 = 3."], L="D")
+M(MV("t8-m-17"), "Tool: LDA common Σ, QDA separate Σₖ, MANOVA joint mean vectors.",
+  {"D": "QDA allows group-specific covariances; it does not require equal ones"})
+M(MV("t8-m-18"), "Tool: common Σ ⇒ linear boundary; separate Σₖ ⇒ quadratic.",
+  {"C": "LDA boundaries are linear", "D": "group-specific Σₖ leave quadratic terms in the boundary"})
+M(MV("t8-m-19"), "Tool: MANOVA tests equal mean vectors with Wilks, Pillai, Hotelling–Lawley or Roy.", {"A": "it analyses the response vector jointly", "D": "Pillai's trace is one of the four standard criteria"})
+add(MV("t8-m-20"), ["4²/4 + 3²/9.", "= 4 + 1.", "= 5."], L="D")
+
+# t9 factor and cluster analysis
+add(MV("t9-m-01"), ["Factors explain shared covariance.", "So B."], L="B")
+add(MV("t9-m-02"), ["Λ = loadings.", "So A."], L="A")
+add(MV("t9-m-03"), ["ε = specific + error part.", "So C."], L="C")
+add(MV("t9-m-04"), ["Var = hᵢ² + ψᵢ.", "Standardised: = 1."], L="D")
+add(MV("t9-m-05"), ["Varimax keeps factors orthogonal.", "So A."], L="A")
+add(MV("t9-m-06"), ["Clustering groups cases.", "So B."], L="B")
+check(MV("t9-m-07"), abs(0.36 + 0.25 - 0.61) < 1e-12)
+add(MV("t9-m-07"), ["h² = Σ loading².", "0.36 + 0.25.", "= 0.61."], L="C")
+add(MV("t9-m-08"), ["PCA: total variance.", "FA: shared variance plus uniqueness: D."], L="D")
+add(MV("t9-m-09"), ["Single linkage uses the minimum distance.", "Near neighbours chain: A."], L="A")
+add(MV("t9-m-10"), ["Complete linkage: farthest pair.", "Maximum: B."], L="B")
+add(MV("t9-m-11"), ["Ward: smallest rise in within-cluster SS.", "So C."], L="C")
+add(MV("t9-m-12"), ["k is fixed in advance.", "So D."], L="D")
+check(MV("t9-m-13"), abs(0.64 + 0.09 - 0.73) < 1e-12)
+add(MV("t9-m-13"), ["0.8² + 0.3².", "= 0.64 + 0.09.", "= 0.73."], L="A")
+add(MV("t9-m-14"), ["ψ = 1 − h².", "= 1 − 0.72 = 0.28."], L="B")
+add(MV("t9-m-15"), ["Single = min.", "min(3, 9, 4, 2) = 2."], L="C")
+add(MV("t9-m-16"), ["Complete = max.", "max(3, 9, 4, 2) = 9."], L="D")
+M(MV("t9-m-17"), "Tool: loadings link to factors; h² = Σ loading²; ψ = 1 − h².",
+  {"D": "uniqueness is 1 − communality, the part factors do not explain"})
+M(MV("t9-m-18"), "Tool: single = min, complete = max, Ward = within-SS increase.",
+  {"B": "single linkage uses the minimum distance"})
+M(MV("t9-m-19"), "Tool: k-means minimises within SS from chosen starts with a fixed k.",
+  {"C": "Euclidean distance is dominated by large-scale variables", "D": "k must be supplied in advance"})
+check(MV("t9-m-20"), abs(0.25 + 0.16 + 0.09 - 0.50) < 1e-12)
+add(MV("t9-m-20"), ["0.5² + 0.4² + 0.3².", "= 0.25 + 0.16 + 0.09.", "= 0.50."], L="C")
+
+
+
+# batch 17: rprog t1 to t9 (every R snippet also run in R 4.5.1 by verify_rprog_mastery.R)
+def RP(n):
+    return f"rprog-{n}"
+
+
+repair(RP("t4-m-02"), "the explanation quoted a 3×2 matrix for a 3×4 stem",
+       explanation="dim reports rows first, then columns. A matrix with 3 rows and 4 columns has dim(A) = c(3,4).")
+
+# t1 sort, order, rank, range, which
+add(RP("t1-m-01"), ["sort() returns the values, ascending.", "c(1,2,3)."], L="A")
+add(RP("t1-m-02"), ["order() returns positions: where is the smallest, next, …?", "1 is at 2, 2 at 3, 3 at 1.", "c(2,3,1)."], L="B")
+add(RP("t1-m-03"), ["rank() gives each element its rank, in original order.", "3 → 3, 1 → 1, 2 → 2.", "c(3,1,2)."], L="C")
+add(RP("t1-m-04"), ["range() returns c(min, max).", "c(−154, 6).", "Trap: 160 is diff(range(x))."], L="D")
+add(RP("t1-m-05"), ["which() returns positions of TRUE.", "Negatives sit at 3 and 4.", "c(3,4)."], L="A")
+add(RP("t1-m-06"), ["which.max() returns a position.", "Max 8 is at position 2."], L="B")
+add(RP("t1-m-07"), ["Sorted: 1, 3, 6, 8.", "Their positions: 4, 2, 3, 1."], L="C")
+add(RP("t1-m-08"), ["x > 0 → TRUE, FALSE, TRUE, FALSE.", "Logical indexing keeps values: c(2,4)."], L="D")
+add(RP("t1-m-09"), ["Ties share the average rank.", "The 5s hold ranks 1, 2 → 1.5 each; 8 → 3."], L="A")
+add(RP("t1-m-10"), ["range(x) = c(min, max).", "diff() gives max − min: B."], L="B")
+add(RP("t1-m-11"), ["Sorted: 7, 7, 12, 20.", "7s → (1 + 2)/2 = 1.5; 12 → 3; 20 → 4.", "c(3,1.5,1.5,4)."], L="C")
+add(RP("t1-m-12"), ["order() returns indices that would sort x.", "A permutation of positions: D."], L="D")
+add(RP("t1-m-13"), ["order(x) = c(4,2,3,1).", "Second element = 2."], L="A")
+add(RP("t1-m-14"), ["max − min.", "= 6 − (−154).", "= 160."], L="B")
+add(RP("t1-m-15"), ["Negatives: −1 and −6.", "Positions 2 and 4: two."], L="C")
+add(RP("t1-m-16"), ["x[order(x)] = sorted x = c(1,2,3).", "Third element 3."], L="D")
+M(RP("t1-m-17"), "Tool: sort → values; order → positions; rank → ranks in place.",
+  {"D": "rank(c(3,1,2)) is c(3,1,2)"})
+M(RP("t1-m-18"), "Tool: which → positions of TRUE; x[cond] → values.",
+  {"B": "x[x>0] returns values, not positions"})
+add(RP("t1-m-19"), ["The 4s share ranks 1 and 2.", "(1 + 2)/2 = 1.5."], L="C")
+M(RP("t1-m-20"), "Tool: order → positions; x[order(x)] → sorted; range → endpoints; diff(range) → spread.",
+  {"B": "indexing by the sorting positions yields the sorted values", "D": "diff(c(min, max)) = max − min"})
+
+# t2 loops, functions, return values
+add(RP("t2-m-01"), ["1:3 is c(1,2,3).", "i takes 1, 2, 3."], L="A")
+add(RP("t2-m-02"), ["next skips to the next iteration.", "So B."], L="B")
+add(RP("t2-m-03"), ["break exits the nearest loop.", "So C."], L="C")
+add(RP("t2-m-04"), ["No return(): the last evaluated value is returned.", "So D."], L="D")
+add(RP("t2-m-05"), ["seq_len(0) = integer(0).", "Empty: A.", "Trap: 1:0 is c(1,0)."], L="A")
+add(RP("t2-m-06"), ["while tests, then runs the body.", "Before each pass: B."], L="B")
+check(RP("t2-m-07"), math.factorial(5) == 120)
+add(RP("t2-m-07"), ["x: 1 → 1 → 2 → 6 → 24 → 120.", "Last expression x: 120."], L="C")
+add(RP("t2-m-08"), ["x + 1 is computed and discarded.", "Last expression x*2 = 6."], L="D")
+check(RP("t2-m-09"), sum(i for i in range(1, 5) if i != 2) == 8)
+add(RP("t2-m-09"), ["i = 2 skipped.", "1 + 3 + 4.", "= 8."], L="A")
+add(RP("t2-m-10"), ["repeat has no condition.", "Exit with break: B."], L="B")
+add(RP("t2-m-11"), ["return(9) leaves the function now.", "Value 9: C."], L="C")
+add(RP("t2-m-12"), ["1:0 = c(1,0): the loop runs twice.", "Use seq_len(n): D."], L="D")
+add(RP("t2-m-13"), ["x: 1 → 1 → 2 → 6 → 24.", "= 24."], L="A")
+add(RP("t2-m-14"), ["i = 1: total 1.", "i = 2: next. i = 3: total 4.", "i = 4: break. Total = 4."], L="B")
+add(RP("t2-m-15"), ["s: 1 (≤ 3), 3 (≤ 3), 6 (> 3).", "return(6)."], L="C")
+add(RP("t2-m-16"), ["seq_len(0) is empty: loop never runs.", "s stays 0."], L="D")
+M(RP("t2-m-17"), "Tool: next skips, break leaves the loop, return leaves the function.",
+  {"A": "for walks the sequence values in order", "D": "return exits the whole function"})
+M(RP("t2-m-18"), "Tool: the value of the last evaluated expression is returned unless return() runs first.",
+  {"C": "earlier expressions are evaluated and discarded"})
+M(RP("t2-m-19"), "Tool: trace x: 1 → 1 → 2 → 6 → 24, then x is the last expression.",
+  {"B": "x = 1 before the loop", "D": "the last expression x returns 24"})
+check(RP("t2-m-20"), sum(i for i in range(1, 7) if i % 2) == 9)
+add(RP("t2-m-20"), ["Even i skipped.", "1 + 3 + 5.", "= 9."], L="D")
+
+# t3 scoping
+add(RP("t3-m-01"), ["Lookup starts in the current environment.", "Then parent links: A."], L="A")
+add(RP("t3-m-02"), ["Lexical scoping: the creation environment.", "So B."], L="B")
+add(RP("t3-m-03"), ["Lookup stops at the first match.", "A nearer binding hides the outer one: C."], L="C")
+add(RP("t3-m-04"), ["<- binds in the current environment.", "So D."], L="D")
+add(RP("t3-m-05"), ["<<- searches the enclosing environments.", "So A."], L="A")
+add(RP("t3-m-06"), ["Closure = function + enclosing environment.", "So B."], L="B")
+add(RP("t3-m-07"), ["g was created globally: parent = global.", "x found = 10.", "Trap: f's x = 20 is in the caller, not g's parent."], L="C")
+add(RP("t3-m-08"), ["Local rate masks the global one.", "Returns 0.12."], L="D")
+add(RP("t3-m-09"), ["<<- finds no binding on the chain.", "It assigns in .GlobalEnv: A."], L="A")
+add(RP("t3-m-10"), ["The closure keeps its enclosing environment alive.", "So B."], L="B")
+add(RP("t3-m-11"), ["<<- starts one level up.", "The parent of inner's evaluation environment: C."], L="C")
+add(RP("t3-m-12"), ["Local is found first.", "Local value: D."], L="D")
+add(RP("t3-m-13"), ["Local score = 25.", "25 + 5 = 30."], L="A")
+add(RP("t3-m-14"), ["inner's parent: outer's environment, level = 2.", "<<- sets that to 9.", "outer returns 9; global level stays 1."], L="B")
+add(RP("t3-m-15"), ["n survives between calls.", "1, 2, 3, 4.", "Fourth: 4."], L="C")
+add(RP("t3-m-16"), ["Enclosing chain reaches global x.", "<<- sets it to 4."], L="D")
+M(RP("t3-m-17"), "Tool: lookup follows where the function was created, not where it was called.",
+  {"A": "a function keeps its creation environment", "D": "free variables are looked up through the enclosing chain first"})
+M(RP("t3-m-18"), "Tool: <<- walks outward, updates the first match, else assigns in .GlobalEnv.",
+  {"C": "<<- skips the local environment and searches outward"})
+M(RP("t3-m-19"), "Tool: a closure carries its environment after the outer call ends.",
+  {"A": "function + enclosing environment", "D": "the environment outlives the outer call"})
+add(RP("t3-m-20"), ["g is created inside f: parent = f's environment.", "x = 3 found first.", "Returns 3."], L="D")
+
+# t4 matrices
+add(RP("t4-m-01"), ["matrix() fills by column: cols (1,2), (3,4), (5,6).", "Row 1 = 1, 3, 5."], L="A")
+add(RP("t4-m-02"), ["dim = c(rows, cols).", "c(3,4)."], L="B")
+add(RP("t4-m-03"), ["%*% = matrix product.", "* is element-wise."], L="C")
+add(RP("t4-m-04"), ["t() swaps rows and columns.", "Transpose: D."], L="D")
+add(RP("t4-m-05"), ["2×2 determinant.", "ad − bc."], L="A")
+add(RP("t4-m-06"), ["A[row, col].", "Row 2, column 3: B."], L="B")
+add(RP("t4-m-07"), ["(2×3)(3×5): inner 3s match.", "Outer: 2×5."], L="C")
+add(RP("t4-m-08"), ["Rows (1,2) and (3,4).", "Sums 3 and 7."], L="D")
+add(RP("t4-m-09"), ["Columns (1,3) and (2,4).", "Sums 4 and 6."], L="A")
+add(RP("t4-m-10"), ["Column fill: [[1,2],[3,4]].", "Diagonal 1, 4."], L="B")
+add(RP("t4-m-11"), ["det = 0 ⇒ no inverse.", "Singular: C."], L="C")
+add(RP("t4-m-12"), ["Transpose swaps dims.", "c(2,4)."], L="D")
+check(RP("t4-m-13"), 2 * 2 - 1 * 3 == 1)
+add(RP("t4-m-13"), ["ad − bc.", "= 4 − 3.", "= 1."], L="A")
+add(RP("t4-m-14"), ["(3×2)(2×4) = 3×4.", "3 × 4 = 12 entries."], L="B")
+add(RP("t4-m-15"), ["Row 2: 3 + 4.", "= 7."], L="C")
+add(RP("t4-m-16"), ["Column 1: 1 + 3.", "= 4."], L="D")
+M(RP("t4-m-17"), "Tool: column fill; %*% matrix product; * element-wise.",
+  {"A": "matrix() fills by column unless byrow = TRUE", "D": "* multiplies matching entries"})
+M(RP("t4-m-18"), "Tool: (a×b)(b×c) = a×c; inner dimensions must match.",
+  {"C": "t() of 2×3 is 3×2", "D": "inner dimensions 3 and 2 differ: non-conformable"})
+check(RP("t4-m-19"), 2 * 2 - 1 * 3 == 1)
+add(RP("t4-m-19"), ["ad − bc.", "= 4 − 3.", "= 1."], L="C")
+add(RP("t4-m-20"), ["solve(A, b) solves Ax = b.", "So D."], L="D")
+
+# t5 tracing
+add(RP("t5-m-01"), ["x = 2 → 5.", "x*2 = 10."], L="A")
+add(RP("t5-m-02"), ["break leaves the nearest loop.", "So B."], L="B")
+add(RP("t5-m-03"), ["TRUE → the if branch.", "So C."], L="C")
+add(RP("t5-m-04"), ["Assignment returns invisibly.", "No print: D."], L="D")
+add(RP("t5-m-05"), ["next skips the rest of this pass.", "So A."], L="A")
+add(RP("t5-m-06"), ["Record each variable after each update.", "So B."], L="B")
+add(RP("t5-m-07"), ["1 > 0 is TRUE.", "x = 1 + 4 = 5."], L="C")
+add(RP("t5-m-08"), ["x: 1 → 1 → 2 → 6.", "= 6."], L="D")
+add(RP("t5-m-09"), ["print shows x.", "Nothing reassigned: A."], L="A")
+add(RP("t5-m-10"), ["y copied the value 4.", "Changing x later leaves y = 4."], L="B")
+add(RP("t5-m-11"), ["while tests first.", "Before each pass: C."], L="C")
+add(RP("t5-m-12"), ["Last expression = returned value.", "So D."], L="D")
+add(RP("t5-m-13"), ["3 → 6 → 5.", "= 5."], L="A")
+add(RP("t5-m-14"), ["0 + 1 + 2 + 3 + 4.", "= 10."], L="B")
+add(RP("t5-m-15"), ["x == 2: x = 8.", "x + 1 = 9."], L="C")
+add(RP("t5-m-16"), ["i = 1: 2. i = 2: 4.", "i = 3: break.", "x = 4."], L="D")
+M(RP("t5-m-17"), "Tool: statements run in order; assignment is silent.",
+  {"A": "R evaluates top to bottom", "D": "assignment does not print"})
+M(RP("t5-m-18"), "Tool: next skips one pass; break leaves the loop.",
+  {"B": "next skips only the current iteration"})
+check(RP("t5-m-19"), 1 + sum(i for i in range(1, 5) if i != 3) == 8)
+add(RP("t5-m-19"), ["i = 1, 2, 4 added (3 skipped).", "1 + 1 + 2 + 4.", "= 8."], L="C")
+add(RP("t5-m-20"), ["Trace every executed line with current values.", "So D."], L="D")
+
+# t6 summaries and NA
+add(RP("t6-m-01"), ["(2 + 4 + 6)/3.", "= 4."], L="A")
+add(RP("t6-m-02"), ["Sorted 1, 3, 100.", "Middle = 3."], L="B")
+add(RP("t6-m-03"), ["length counts NA positions too.", "= 3."], L="C")
+add(RP("t6-m-04"), ["is.na flags the NA.", "FALSE, TRUE, FALSE."], L="D")
+add(RP("t6-m-05"), ["range = c(min, max).", "c(2,9)."], L="A")
+add(RP("t6-m-06"), ["is.na(x) is logical; TRUE counts 1.", "sum(is.na(x)): B."], L="B")
+add(RP("t6-m-07"), ["NA propagates by default.", "NA."], L="C")
+add(RP("t6-m-08"), ["Drop NA: (2 + 6)/2.", "= 4."], L="D")
+add(RP("t6-m-09"), ["Observed: 4, 8, 10.", "= 3."], L="A")
+add(RP("t6-m-10"), ["na.rm drops NA for this call only.", "x unchanged: B."], L="B")
+add(RP("t6-m-11"), ["is.na() flags NaN too.", "TRUE."], L="C")
+add(RP("t6-m-12"), ["range() returns min and max.", "So D."], L="D")
+add(RP("t6-m-13"), ["NAs at positions 2 and 4.", "= 2."], L="A")
+check(RP("t6-m-14"), F(2 + 6 + 10, 3) == 6)
+add(RP("t6-m-14"), ["(2 + 6 + 10)/3.", "= 6."], L="B")
+add(RP("t6-m-15"), ["9 − 1.", "= 8."], L="C")
+add(RP("t6-m-16"), ["Every position counts.", "= 5."], L="D")
+M(RP("t6-m-17"), "Tool: na.rm acts per call; is.na catches NA and NaN; length counts all.",
+  {"A": "na.rm = TRUE leaves x itself unchanged", "D": "length includes NA positions"})
+M(RP("t6-m-18"), "Tool: na.rm drops NA and NaN, never Inf.",
+  {"C": "na.rm = TRUE omits missing values in summaries", "D": "Inf is a value, not missing: mean(c(1, Inf), na.rm = TRUE) is Inf"})
+check(RP("t6-m-19"), F(1 + 3 + 9, 3) == F(13, 3))
+add(RP("t6-m-19"), ["(1 + 3 + 9)/3.", "= 13/3."], L="C")
+add(RP("t6-m-20"), ["Median uses only the middle value.", "Robust: D."], L="D")
+
+# t7 lists, factors, format
+add(RP("t7-m-01"), ["list() builds a list.", "So A."], L="A")
+add(RP("t7-m-02"), ["[ ] keeps the container.", "One-element list: B."], L="B")
+add(RP("t7-m-03"), ["[[ ]] extracts the element.", "So C."], L="C")
+add(RP("t7-m-04"), ["levels(f) = the labels.", "So D."], L="D")
+add(RP("t7-m-05"), ["str() shows structure.", "So A."], L="A")
+add(RP("t7-m-06"), ["format() returns text for display.", "Character: B."], L="B")
+add(RP("t7-m-07"), ["[[1]] extracts the value.", "12."], L="C")
+add(RP("t7-m-08"), ["Levels low, medium, high (medium unused).", "nlevels = 3."], L="D")
+add(RP("t7-m-09"), ["Codes follow the levels order.", "low = 1, high = 3: c(1,3)."], L="A")
+add(RP("t7-m-10"), ["as.character(f) gives each observation's label.", "So B."], L="B")
+add(RP("t7-m-11"), ["factor(..., ordered = TRUE).", "So C."], L="C")
+add(RP("t7-m-12"), ["class() names the class.", "So D."], L="D")
+add(RP("t7-m-13"), ["Three top-level elements.", "= 3."], L="A")
+add(RP("t7-m-14"), ["Levels: low = 1, medium = 2, high = 3.", "= 3."], L="B")
+add(RP("t7-m-15"), ["A = 1, B = 2, C = 3.", "= 2."], L="C")
+add(RP("t7-m-16"), ["Distinct values a, b.", "= 2."], L="D")
+M(RP("t7-m-17"), "Tool: [ ] keeps a list; [[ ]] and $ extract one element.",
+  {"A": "single brackets return a sublist", "D": "[[ ]] extracts the element itself"})
+M(RP("t7-m-18"), "Tool: as.numeric(f) gives level codes, not the labels.",
+  {"C": "levels can list unused categories", "D": "as.numeric(factor(c(10, 20))) is c(1, 2)"})
+add(RP("t7-m-19"), ["x[[1]] = list(b = 7).", "[[1]] again → 7."], L="C")
+add(RP("t7-m-20"), ["format() returns character; x unchanged.", "So D."], L="D")
+
+# t8 data frames, I/O, graphics
+add(RP("t8-m-01"), ["data.frame() builds one.", "So A."], L="A")
+add(RP("t8-m-02"), ["df[rows, cols].", "i = rows: B."], L="B")
+add(RP("t8-m-03"), ["read.csv() imports CSV.", "So C."], L="C")
+add(RP("t8-m-04"), ["write.csv() exports.", "So D."], L="D")
+add(RP("t8-m-05"), ["hist() for one numeric variable.", "So A."], L="A")
+add(RP("t8-m-06"), ["ylab labels the y-axis.", "So B."], L="B")
+add(RP("t8-m-07"), ["3 rows, 2 columns.", "c(3,2)."], L="C")
+add(RP("t8-m-08"), ["Condition in the row slot, blank column slot.", "df[df$score>50, ]: D."], L="D")
+add(RP("t8-m-09"), ["row.names = FALSE drops the row-name column.", "So A."], L="A")
+add(RP("t8-m-10"), ["Paired numeric → scatter plot.", "plot(x, y): B."], L="B")
+add(RP("t8-m-11"), ["str() lists dims, names and types.", "So C."], L="C")
+add(RP("t8-m-12"), ["type = 'l' → lines.", "So D."], L="D")
+add(RP("t8-m-13"), ["Equal-length columns of 5.", "5 rows."], L="A")
+add(RP("t8-m-14"), ["4 × 3.", "= 12."], L="B")
+add(RP("t8-m-15"), ["60 and 80 exceed 50.", "= 2."], L="C")
+add(RP("t8-m-16"), ["Columns x and y.", "= 2."], L="D")
+M(RP("t8-m-17"), "Tool: equal-length columns; df[i, j]; write.csv exports, read.csv imports.",
+  {"A": "every column has one entry per row", "D": "read.csv imports"})
+M(RP("t8-m-18"), "Tool: hist univariate, boxplot quartiles, plot(x, y) scatter.",
+  {"A": "hist(x) bins one variable", "D": "hist is univariate; the scatter is plot(x, y)"})
+add(RP("t8-m-19"), ["6 × 4.", "= 24."], L="C")
+add(RP("t8-m-20"), ["write.csv(df, 'out.csv', row.names = FALSE).", "So D."], L="D")
+
+# t9 LaTeX and word processing
+add(RP("t9-m-01"), [".tex is the source.", "So A."], L="A")
+add(RP("t9-m-02"), ["\\documentclass{} picks the class.", "So B."], L="B")
+add(RP("t9-m-03"), ["\\section{} makes a heading.", "So C."], L="C")
+add(RP("t9-m-04"), ["Inline math: \\( … \\) (or $ … $).", "So D."], L="D")
+add(RP("t9-m-05"), ["\\frac{num}{den}.", "So A."], L="A")
+add(RP("t9-m-06"), ["Track Changes records edits.", "So B."], L="B")
+add(RP("t9-m-07"), ["\\usepackage goes in the preamble.", "Before \\begin{document}: C."], L="C")
+add(RP("t9-m-08"), ["\\begin{env} … \\end{env}.", "So D."], L="D")
+add(RP("t9-m-09"), ["Compiling gives PDF.", "So A."], L="A")
+add(RP("t9-m-10"), ["Automatic contents read heading styles.", "So B."], L="B")
+add(RP("t9-m-11"), ["Standalone equation: display math \\[ … \\].", "So C."], L="C")
+add(RP("t9-m-12"), ["Citation managers store and format references.", "So D."], L="D")
+add(RP("t9-m-13"), ["{a} and {b}.", "= 2."], L="A")
+add(RP("t9-m-14"), ["5 × 3.", "= 15."], L="B")
+add(RP("t9-m-15"), ["Pages 1 to 12.", "Last = 12."], L="C")
+add(RP("t9-m-16"), ["\\begin{document} and \\end{document}.", "= 2."], L="D")
+M(RP("t9-m-17"), "Tool: .tex is source; PDF is output.",
+  {"A": "LaTeX is a markup language", "D": "the PDF is compiled output; .tex is the source"})
+M(RP("t9-m-18"), "Tool: styles structure the document; Track Changes records edits.",
+  {"C": "comments carry review notes", "D": "Track Changes records edits, not charts"})
+add(RP("t9-m-19"), ["4 × 2.", "= 8."], L="C")
+add(RP("t9-m-20"), ["Keep the .tex source and recompile.", "So D."], L="D")
+
+
+
+# batch 18: stochastic t1 to t9
+def ST(n):
+    return f"stochastic-{n}"
+
+
+repair(ST("t3-m-19"), "the explanation gave the wrong reason for D being false",
+       explanation="A, B and C are true. D is false: an expected hitting time is an average and need not be an integer (for example 5/2).")
+
+Pm = np.array([[0.5, 0.5], [0.25, 0.75]])
+P2, P3 = Pm @ Pm, Pm @ Pm @ Pm
+
+
+def stat2(a, b):
+    """stationary π₁ of [[a,1−a],[b,1−b]]"""
+    return b / (b + 1 - a)
+
+
+# t1 n-step probabilities
+add(ST("t1-m-01"), ["Given the present, the past adds nothing.", "Independent of the past states: D."], L="D")
+add(ST("t1-m-02"), ["Row = now, column = next.", "pᵢⱼ = P(Xₙ₊₁ = j | Xₙ = i): D."], L="D")
+add(ST("t1-m-03"), ["Each row sums to 1.", "x = 1 − 0.3 − 0.2.", "= 0.5."], L="C")
+add(ST("t1-m-04"), ["Entries are probabilities: pᵢⱼ ≥ 0.", "Rows (not columns) sum to 1: D."], L="D")
+add(ST("t1-m-05"), ["Pⁿ holds n-step probabilities.", "(P²)ᵢⱼ = P(i → j in 2 steps): D."], L="D")
+M(ST("t1-m-06"), "Tool: row-stochastic = non-negative entries, rows sum to 1.",
+  {"C": "columns need not sum to 1, e.g. [[1/2,1/2],[1/4,3/4]] has column sums 3/4 and 5/4"})
+check(ST("t1-m-07"), abs(P2[0, 0] - 3 / 8) < 1e-12)
+add(ST("t1-m-07"), ["Row 1 · column 1.", "(1/2)(1/2) + (1/2)(1/4).", "= 1/4 + 1/8 = 3/8."], L="C")
+check(ST("t1-m-08"), abs(P2[0, 1] - 5 / 8) < 1e-12)
+add(ST("t1-m-08"), ["Row 1 · column 2.", "(1/2)(1/2) + (1/2)(3/4).", "= 1/4 + 3/8 = 5/8.", "Check: row 1 of P² = 3/8 + 5/8 = 1."], L="C")
+add(ST("t1-m-09"), ["Condition on the state at time m.", "P⁽ᵐ⁺ⁿ⁾ = P⁽ᵐ⁾P⁽ⁿ⁾: D."], L="D")
+M(ST("t1-m-10"), "Tool: time-homogeneous ⇒ P fixed, P⁽ⁿ⁾ = Pⁿ.",
+  {"D": "successive states are dependent through P"})
+check(ST("t1-m-11"), abs(P2[1, 1] - 11 / 16) < 1e-12)
+add(ST("t1-m-11"), ["Row 2 · column 2.", "(1/4)(1/2) + (3/4)(3/4).", "= 2/16 + 9/16 = 11/16."], L="C")
+add(ST("t1-m-12"), ["Row vector × P each step.", "α₃ = α₀P³: B."], L="B")
+add(ST("t1-m-13"), ["One step leaves it unchanged.", "πP = π, Σπ = 1: A."], L="A")
+check(ST("t1-m-14"), abs(stat2(0.6, 0.2) - 1 / 3) < 1e-12)
+add(ST("t1-m-14"), ["Shortcut: π₁ = b/(b + 1 − a), with a = p₁₁, b = p₂₁.", "= 0.2/(0.2 + 0.4).", "= 1/3."], L="B")
+add(ST("t1-m-15"), ["πP = π: unchanged by one step.", "So B."], L="B")
+check(ST("t1-m-16"), abs(P3[0, 1] - 21 / 32) < 1e-12)
+add(ST("t1-m-16"), ["P³ = P²P; row 1 of P² = (3/8, 5/8).", "(3/8)(1/2) + (5/8)(3/4).", "= 6/32 + 15/32 = 21/32."], L="B")
+check(ST("t1-m-17"), abs(stat2(0.75, 0.25) - 0.5) < 1e-12)
+add(ST("t1-m-17"), ["π₁ = b/(b + 1 − a).", "= (1/4)/(1/4 + 1/4).", "= 1/2."], L="C")
+add(ST("t1-m-18"), ["p₁₁ = 1: state 1 never leaves.", "Absorbing: A."], L="A")
+add(ST("t1-m-19"), ["Condition on X at time m.", "Markov + homogeneous ⇒ product: B."], L="B")
+check(ST("t1-m-20"), np.allclose(np.array([0.5, 0.5]) @ np.array([[0, 1], [1, 0]]), [0.5, 0.5]))
+add(ST("t1-m-20"), ["(1/2, 1/2)P = (1/2, 1/2): stationary.", "From state 1: (1,0), (0,1), (1,0), …", "Never converges: A."], L="A")
+
+# t2 stationary distributions
+add(ST("t2-m-01"), ["πP = π.", "So A."], L="A")
+add(ST("t2-m-02"), ["π must be a probability vector.", "πᵢ ≥ 0, Σπᵢ = 1: B."], L="B")
+check(ST("t2-m-03"), abs(stat2(0.8, 0.4) - 2 / 3) < 1e-12)
+add(ST("t2-m-03"), ["π₁ = b/(b + 1 − a).", "= 0.4/(0.4 + 0.2).", "= 2/3."], L="C")
+add(ST("t2-m-04"), ["Row vector on the left.", "αP: D."], L="D")
+M(ST("t2-m-05"), "Tool: stationary = probability vector with πP = π.",
+  {"C": "π = (2/3, 1/3) for [[0.8,0.2],[0.4,0.6]] is stationary and not uniform"})
+add(ST("t2-m-06"), ["A finite stochastic matrix always has eigenvalue 1 with a probability eigenvector.", "At least one: B."], L="B")
+check(ST("t2-m-07"), abs(stat2(0.7, 0.2) - 2 / 5) < 1e-12)
+add(ST("t2-m-07"), ["π₁ = b/(b + 1 − a).", "= 0.2/(0.2 + 0.3).", "= 2/5."], L="C")
+add(ST("t2-m-08"), ["Flow balance: π₁(1 − a) = π₂b.", "π₁ = b/(b + 1 − a): D."], L="D")
+check(ST("t2-m-09"), abs(stat2(0.6, 0.3) - 3 / 7) < 1e-12)
+add(ST("t2-m-09"), ["π₁ = b/(b + 1 − a).", "= 0.3/(0.3 + 0.4).", "= 3/7."], L="A")
+M(ST("t2-m-10"), "Tool: finite + irreducible ⇒ unique π; add aperiodic ⇒ convergence.",
+  {"D": "[[0,1],[1,0]] is finite and irreducible but has period 2"})
+P11 = np.array([[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]])
+check(ST("t2-m-11"), np.allclose(np.full(3, 1 / 3) @ P11, np.full(3, 1 / 3)))
+add(ST("t2-m-11"), ["Shortcut: every column sums to 1 (doubly stochastic).", "Then π is uniform.", "π₁ = 1/3."], L="C")
+add(ST("t2-m-12"), ["Irreducible finite ⇒ unique π.", "Periodic ⇒ may oscillate: D."], L="D")
+add(ST("t2-m-13"), ["πI = π for every π.", "All (t, 1 − t): A."], L="A")
+add(ST("t2-m-14"), ["Probabilities sum to 1.", "x + y + z = 1: B."], L="B")
+add(ST("t2-m-15"), ["πP = π ⇒ πP² = πP = π.", "By induction πPⁿ = π: C."], L="C")
+P16 = np.array([[0.5, 0.5, 0], [0.25, 0.5, 0.25], [0, 1 / 3, 2 / 3]])
+pi16 = np.array([2 / 9, 4 / 9, 1 / 3])
+check(ST("t2-m-16"), np.allclose(pi16 @ P16, pi16) and abs(pi16.sum() - 1) < 1e-12)
+add(ST("t2-m-16"), ["Birth–death chain: detailed balance on each edge.", "π₁(1/2) = π₂(1/4) ⇒ π₂ = 2π₁; π₂(1/4) = π₃(1/3) ⇒ π₃ = (3/2)π₁.",
+                    "π₁(1 + 2 + 3/2) = 1 ⇒ π₁ = 2/9."], L="D")
+add(ST("t2-m-17"), ["States 1 and 2 absorbing; 3 leaks out.", "π₃ = 0; π₁, π₂ any split: A."], L="A")
+add(ST("t2-m-18"), ["(1/2, 1/2) is the only stationary vector.", "From state 1 it alternates: B."], L="B")
+M(ST("t2-m-19"), "Tool: existence (finite), uniqueness (+ irreducible), convergence (+ aperiodic).",
+  {"D": "the flip chain [[0,1],[1,0]] has a unique π but does not converge"})
+check(ST("t2-m-20"), abs(stat2(0.9, 0.5) - 5 / 6) < 1e-12)
+add(ST("t2-m-20"), ["π₁ = b/(b + 1 − a).", "= 0.5/(0.5 + 0.1).", "= 5/6."], L="D")
+
+# t3 first passage
+add(ST("t3-m-01"), ["Already at j: no steps left.", "h_j = 0."], L="A")
+add(ST("t3-m-02"), ["Already at j: hit for sure.", "g_j = 1."], L="B")
+add(ST("t3-m-03"), ["h₁ = 1 + (1/2)h₁.", "h₁ = 2.", "Shortcut: geometric mean 1/p = 2."], L="C")
+add(ST("t3-m-04"), ["A return needs at least one step.", "n ≥ 1: D."], L="D")
+add(ST("t3-m-05"), ["The 1 counts the step just taken.", "So A."], L="A")
+add(ST("t3-m-06"), ["A probability.", "In [0, 1]: B."], L="B")
+check(ST("t3-m-07"), F(1) + F(3, 4) * 2 == F(5, 2))
+add(ST("t3-m-07"), ["Start at the end: h₂ = 1 + (1/2)h₂ ⇒ h₂ = 2.", "h₁ = 1 + (3/4)h₂ = 1 + 3/2.", "= 5/2."], L="C")
+add(ST("t3-m-08"), ["Condition on the next state; no step count.", "gᵢ = Σ pᵢₖgₖ: D."], L="D")
+check(ST("t3-m-09"), F(1) + F(1, 3) * 1 == F(4, 3))
+add(ST("t3-m-09"), ["h₂ = 1.", "h₁ = 1 + (1/3)h₂.", "= 4/3."], L="A")
+add(ST("t3-m-10"), ["Positive chance of never arriving.", "Then E(time) = ∞: B."], L="B")
+M(ST("t3-m-11"), "Tool: first passage = first arrival; first return = first n ≥ 1 back at the start.",
+  {"C": "a first return is the hitting time of i from i, counted from n ≥ 1",
+   "D": "n ≥ 1, so a first-return time is at least 1"})
+add(ST("t3-m-12"), ["Count one step, then average the rest.", "hᵢ = 1 + Σ pᵢₖhₖ: D."], L="D")
+add(ST("t3-m-13"), ["h₁ = 1 + (2/3)h₁ ⇒ (1/3)h₁ = 1.", "h₁ = 3."], L="A")
+add(ST("t3-m-14"), ["A time is never negative.", "hᵢ ≥ 0: B."], L="B")
+add(ST("t3-m-15"), ["Exclude time 0.", "inf{n ≥ 1 : Xₙ = 1}: C."], L="C")
+h1 = F(1 + F(1, 2), 1 - F(1, 8))
+check(ST("t3-m-16"), h1 == F(12, 7) and 1 + h1 / 4 == F(10, 7))
+add(ST("t3-m-16"), ["h₁ = 1 + h₂/2, h₂ = 1 + h₁/4.", "h₁ = 1 + 1/2 + h₁/8 ⇒ (7/8)h₁ = 3/2.", "h₁ = 12/7."], L="D")
+add(ST("t3-m-17"), ["A closed class without j traps the chain.", "Hit probability < 1: A."], L="A")
+add(ST("t3-m-18"), ["A self-loop still uses a step.", "Keep pᵢᵢhᵢ: B."], L="B")
+M(ST("t3-m-19"), "Tool: h_target = 0; hᵢ = 1 + Σ pᵢₖhₖ.",
+  {"B": "staying put still costs one step", "D": "averages need not be integers, e.g. 5/2"})
+add(ST("t3-m-20"), ["Time: steps, can be ∞.", "Probability: in [0, 1]: D."], L="D")
+
+# t4 classification
+add(ST("t4-m-01"), ["i → j and j → i.", "So A."], L="A")
+add(ST("t4-m-02"), ["No exit from C.", "So B."], L="B")
+add(ST("t4-m-03"), ["Finite + closed ⇒ recurrent.", "So C."], L="C")
+add(ST("t4-m-04"), ["d(i) = gcd{n ≥ 1 : pᵢᵢ⁽ⁿ⁾ > 0}.", "So D."], L="D")
+add(ST("t4-m-05"), ["Returns at 1, 2, 3, …", "gcd = 1."], L="A")
+check(ST("t4-m-06"), math.gcd(4, 6, 10) == 2)
+add(ST("t4-m-06"), ["gcd(4, 6, 10).", "= 2."], L="B")
+add(ST("t4-m-07"), ["1 ↔ 2, but 2 → 3 and 3 stays.", "Closed class {3}: C."], L="C")
+add(ST("t4-m-08"), ["{1, 2} can leak to 3 and never return.", "Transient: 1 and 2."], L="D")
+add(ST("t4-m-09"), ["All multiples of 3.", "gcd = 3."], L="A")
+add(ST("t4-m-10"), ["Returns at 2, 4, 6, …", "Period 2."], L="B")
+M(ST("t4-m-11"), "Tool: communicate = reach both ways; classes partition; closed = no exit.",
+  {"C": "closed means no transition leaves the class", "D": "a one-way path is reachability, not communication"})
+add(ST("t4-m-12"), ["Each finite closed class is recurrent.", "At least two: D."], L="D")
+check(ST("t4-m-13"), math.gcd(8, 12, 20) == 4)
+add(ST("t4-m-13"), ["gcd(8, 12, 20).", "= 4."], L="A")
+add(ST("t4-m-14"), ["Period is a class property.", "So B."], L="B")
+add(ST("t4-m-15"), ["Finite: outside closed classes ⇒ transient.", "So C."], L="C")
+check(ST("t4-m-16"), math.gcd(6, 10, 14, 18) == 2)
+add(ST("t4-m-16"), ["gcd(6, 10) = 2.", "Every later time is even: period 2."], L="D")
+add(ST("t4-m-17"), ["Finite closed class.", "Recurrent: A."], L="A")
+add(ST("t4-m-18"), ["gcd(3, 5) = 1.", "Period 1 (aperiodic)."], L="B")
+M(ST("t4-m-19"), "Tool: finite closed ⇒ recurrent; recurrence says nothing about period.",
+  {"A": "a finite closed communicating class is recurrent", "D": "the flip chain is recurrent with period 2"})
+check(ST("t4-m-20"), math.gcd(12, 18, 30) == 6)
+add(ST("t4-m-20"), ["gcd(12, 18) = 6.", "gcd(6, 30) = 6."], L="D")
+
+# t5 Poisson process
+add(ST("t5-m-01"), ["N(t) ~ Poisson(λt).", "So A."], L="A")
+add(ST("t5-m-02"), ["Exp(λ) has mean 1/λ.", "So A."], L="A")
+add(ST("t5-m-03"), ["P(N(t) = 0) = e^(−λt).", "So A."], L="A")
+add(ST("t5-m-04"), ["Independent increments.", "So A."], L="A")
+add(ST("t5-m-05"), ["Gaps are iid Exp(λ).", "So A."], L="A")
+add(ST("t5-m-06"), ["Units first: 30 min = 0.5 h.", "λt = 4 × 0.5 = 2."], L="B")
+add(ST("t5-m-07"), ["λt = 3 × 2 = 6.", "P(0) = e^(−6)."], L="B")
+add(ST("t5-m-08"), ["30 s = 0.5 min.", "P(T₁ > t) = e^(−λt) = e^(−2 × 0.5).", "= e^(−1)."], L="B")
+add(ST("t5-m-09"), ["Poisson: variance = mean.", "= λt."], L="B")
+add(ST("t5-m-10"), ["T₃ = sum of 3 iid Exp(λ).", "Gamma(3, λ) (Erlang-3): B."], L="B")
+M(ST("t5-m-11"), "Tool: N(t) mean = variance = λt; Tₖ ~ Gamma(k, λ); E(T₁) = 1/λ.",
+  {"C": "E(T₁) = 1/λ, not λ", "D": "T₂ is a sum of two exponential gaps: Gamma(2, λ)"})
+check(ST("t5-m-12"), abs(5 * 12 / 60 - 1) < 1e-12)
+add(ST("t5-m-12"), ["12 min = 0.2 h; λt = 1.", "P(≥ 1) = 1 − P(0).", "= 1 − e^(−1)."], L="C")
+add(ST("t5-m-13"), ["Stationary increments: depends on t − s.", "Poisson(λ(t − s)): C."], L="C")
+M(ST("t5-m-14"), "Tool: gaps iid Exp(λ): mean 1/λ, variance 1/λ².",
+  {"C": "the mean gap is 1/λ", "D": "Exp(λ) variance is 1/λ²"})
+add(ST("t5-m-15"), ["Tₖ > t ⇔ fewer than k arrivals by t.", "P(N(t) ≤ k − 1): C."], L="C")
+check(ST("t5-m-16"), abs(exp(-2) * (1 + 2) - 3 * exp(-2)) < 1e-15)
+add(ST("t5-m-16"), ["T₂ > 1 ⇔ N(1) ≤ 1; λt = 2.", "e^(−2) + 2e^(−2).", "= 3e^(−2)."], L="D")
+add(ST("t5-m-17"), ["T₃ ~ Gamma(3, 4).", "Mean 3/4, variance 3/16."], L="D")
+M(ST("t5-m-18"), "Tool: stationary and independent increments for disjoint intervals only.",
+  {"D": "overlapping intervals share arrivals, so their counts are dependent"})
+check(ST("t5-m-19"), abs(6 * 5 / 60 - 0.5) < 1e-12)
+add(ST("t5-m-19"), ["5 min = 1/12 h; λt = 1/2.", "P(T₁ ≤ t) = 1 − e^(−λt).", "= 1 − e^(−1/2)."], L="D")
+add(ST("t5-m-20"), ["P(X > s + t)/P(X > s) = e^(−λ(s+t))/e^(−λs).", "= e^(−λt) = P(X > t): D."], L="D")
+
+# t6 random walk and gambler's ruin
+add(ST("t6-m-01"), ["E(step) = (+1)p + (−1)q.", "= p − q."], L="A")
+add(ST("t6-m-02"), ["X ups, n − X downs.", "X − (n − X) = 2X − n."], L="B")
+add(ST("t6-m-03"), ["At 0 the game stops.", "Absorbing: C."], L="C")
+add(ST("t6-m-04"), ["Starting at N: already there.", "u_N = 1."], L="D")
+add(ST("t6-m-05"), ["Fair: u is linear between u₀ = 0 and u_N = 1.", "u_i = i/N."], L="A")
+add(ST("t6-m-06"), ["i/N.", "= 4/10 = 0.4."], L="B")
+check(ST("t6-m-07"), F(comb(4, 2), 16) == F(3, 8))
+add(ST("t6-m-07"), ["Need 2 up, 2 down.", "C(4,2)/2⁴ = 6/16.", "= 3/8."], L="C")
+add(ST("t6-m-08"), ["Ruin = 1 − i/N.", "= 1 − 2/8.", "= 0.75."], L="D")
+add(ST("t6-m-09"), ["Up with p to i + 1, down with q to i − 1.", "u_i = pu_{i+1} + qu_{i−1}: A."], L="A")
+add(ST("t6-m-10"), ["(1/3)/(2/3).", "= 1/2."], L="B")
+M(ST("t6-m-11"), "Tool: fair walk: drift 0, ups ~ Bin(n, 1/2), Var(Sₙ) = n.",
+  {"D": "after two steps it can be at +2 or −2"})
+add(ST("t6-m-12"), ["Fair walk: E(time) = i(N − i).", "= 3 × 4 = 12."], L="D")
+add(ST("t6-m-13"), ["Biased: u_i = [1 − (q/p)ⁱ]/[1 − (q/p)ᴺ].", "So A."], L="A")
+M(ST("t6-m-14"), "Tool: boundaries u₀ = 0, u_N = 1, first-step recurrence; i/N only if p = q.",
+  {"D": "i/N holds only for the fair walk"})
+add(ST("t6-m-15"), ["i(N − i).", "= 6 × 6 = 36."], L="C")
+r16 = F(1, 2)
+check(ST("t6-m-16"), (1 - r16) / (1 - r16 ** 3) == F(4, 7))
+add(ST("t6-m-16"), ["r = q/p = 1/2.", "(1 − r)/(1 − r³) = (1/2)/(7/8).", "= 4/7."], L="D")
+add(ST("t6-m-17"), ["i(N − i) peaks at i = N/2.", "So A."], L="A")
+M(ST("t6-m-18"), "Tool: fair → linear in i; biased → powers of q/p; both ends absorbing.",
+  {"C": "one is a probability, the other an expected number of steps"})
+check(ST("t6-m-19"), 1 - F(4, 9) == F(5, 9))
+add(ST("t6-m-19"), ["Ruin = 1 − i/N.", "= 1 − 4/9.", "= 5/9."], L="C")
+add(ST("t6-m-20"), ["mᵢ = [i − N uᵢ]/(q − p).", "So D."], L="D")
+
+# t7 birth–death, M/M/1
+add(ST("t7-m-01"), ["A birth adds one.", "n → n + 1."], L="A")
+add(ST("t7-m-02"), ["Service completion removes one.", "A death: A."], L="A")
+add(ST("t7-m-03"), ["ρ = λ/μ.", "So A."], L="A")
+add(ST("t7-m-04"), ["Need ρ < 1.", "λ < μ: A."], L="A")
+add(ST("t7-m-05"), ["πₙ = (1 − ρ)ρⁿ; n = 0.", "P₀ = 1 − ρ."], L="A")
+add(ST("t7-m-06"), ["λ/μ.", "= 3/6 = 0.5."], L="B")
+add(ST("t7-m-07"), ["Flow up = flow down across each cut.", "πₙλₙ = πₙ₊₁μₙ₊₁: B."], L="B")
+add(ST("t7-m-08"), ["πₙ = (1 − ρ)ρⁿ.", "n = 2: (1 − ρ)ρ²."], L="B")
+add(ST("t7-m-09"), ["Geometric mean count.", "L = ρ/(1 − ρ): B."], L="B")
+add(ST("t7-m-10"), ["q = queue only.", "Lq: B."], L="B")
+M(ST("t7-m-11"), "Tool: M/M/1 = Poisson arrivals / exponential service / one server, stable when λ < μ.",
+  {"C": "the 1 in M/M/1 is one server", "D": "stability needs λ < μ"})
+add(ST("t7-m-12"), ["ρ = 4/8 = 1/2.", "P₀ = 1 − ρ = 0.5."], L="C")
+add(ST("t7-m-13"), ["W = 1/(μ − λ).", "So C."], L="C")
+check(ST("t7-m-14"), F(1, 9) / F(2, 3) == F(1, 6))
+add(ST("t7-m-14"), ["ρ = 2/6 = 1/3.", "Lq = ρ²/(1 − ρ) = (1/9)/(2/3).", "= 1/6."], L="C")
+M(ST("t7-m-15"), "Tool: q-subscripts exclude service; L and W include it.",
+  {"C": "W is total time, waiting plus service", "D": "Wq stops when service begins"})
+add(ST("t7-m-16"), ["W = 1/(6 − 4) = 1/2 h.", "= 30 min."], L="D")
+check(ST("t7-m-17"), abs(F(1, 3) * F(2, 3) ** 3 - F(8, 81)) == 0 and abs(8 / 81 - 0.0988) < 5e-5)
+add(ST("t7-m-17"), ["ρ = 6/9 = 2/3.", "P₃ = (1/3)(2/3)³ = 8/81.", "≈ 0.0988."], L="D")
+add(ST("t7-m-18"), ["Local balance: πₙ/πₙ₋₁ = λₙ₋₁/μₙ.", "= λ/(nμ)."], L="D")
+M(ST("t7-m-19"), "Tool: Little's law L = λW, Lq = λWq; L − Lq = ρ; W − Wq = 1/μ.",
+  {"C": "L − Lq = ρ/(1 − ρ) − ρ²/(1 − ρ) = ρ", "D": "W − Wq is the mean service time 1/μ"})
+check(ST("t7-m-20"), abs(0.6 / 2 * 60 - 18) < 1e-12)
+add(ST("t7-m-20"), ["ρ = 3/5 = 0.6.", "Wq = ρ/(μ − λ) = 0.6/2 = 0.3 h.", "= 18 min."], L="D")
+
+# t8 branching
+add(ST("t8-m-01"), ["Zₙ = generation-n size.", "So A."], L="A")
+add(ST("t8-m-02"), ["f(s) = E[sᴷ].", "So A."], L="A")
+add(ST("t8-m-03"), ["f(1) = Σpₖ.", "= 1."], L="A")
+add(ST("t8-m-04"), ["m = f′(1).", "So A."], L="A")
+add(ST("t8-m-05"), ["Extinct by n ⇔ Zₙ = 0.", "So A."], L="A")
+add(ST("t8-m-06"), ["np.", "= 2 × 0.4 = 0.8."], L="B")
+add(ST("t8-m-07"), ["qₙ = P(Zₙ = 0); Z₀ = 1 ⇒ q₀ = 0.", "qₙ₊₁ = f(qₙ): B."], L="B")
+add(ST("t8-m-08"), ["Smallest root of f(s) = s in [0, 1].", "So B."], L="B")
+add(ST("t8-m-09"), ["Bin(n, p) PGF = (1 − p + ps)ⁿ.", "n = 2: B."], L="B")
+add(ST("t8-m-10"), ["m < 1: subcritical.", "Extinction certain: B."], L="B")
+M(ST("t8-m-11"), "Tool: iid offspring counts; generation n + 1 is the children only.",
+  {"C": "p₀ > 0 is allowed", "D": "parents are not carried into the next generation"})
+check(ST("t8-m-12"), abs(0.5 + 2 * 0.3 - 1.1) < 1e-12)
+add(ST("t8-m-12"), ["f′(s) = 0.5 + 0.6s.", "m = f′(1) = 1.1."], L="C")
+add(ST("t8-m-13"), ["Each generation × m.", "E[Zₙ] = z mⁿ."], L="C")
+add(ST("t8-m-14"), ["q₀ = 0.", "q₁ = f(0) = 1/2."], L="C")
+M(ST("t8-m-15"), "Tool: m = f′(1); q₀ = 0; q is the smallest root of q = f(q).",
+  {"C": "conditioning on the first generation gives q = f(q)", "D": "s = 1 is always a root; take the smallest"})
+add(ST("t8-m-16"), ["m = 2p.", "= 1.4."], L="D")
+r17 = sorted(np.roots([0.36, 0.48 - 1, 0.16]).real)
+check(ST("t8-m-17"), np.allclose(r17, [4 / 9, 1]))
+add(ST("t8-m-17"), ["f(s) = (0.4 + 0.6s)² = s.", "0.36s² − 0.52s + 0.16 = 0: roots 4/9 and 1.", "Smallest: 4/9.",
+                    "Shortcut: q = ((1 − p)/p)² for Bin(2, p), p > 1/2."], L="D")
+add(ST("t8-m-18"), ["Z stays at 1 forever.", "q = 0."], L="D")
+M(ST("t8-m-19"), "Tool: m > 1 ⇒ q < 1; p₀ > 0 ⇒ q > 0.",
+  {"C": "1 − q > 0 when q < 1", "D": "with p₀ > 0 the first individual can have no children"})
+r20 = sorted(np.roots([0.7, 0.2 - 1, 0.1]).real)
+check(ST("t8-m-20"), np.allclose(r20, [1 / 7, 1]))
+add(ST("t8-m-20"), ["0.7q² + 0.2q + 0.1 = q ⇒ 0.7q² − 0.8q + 0.1 = 0.", "(q − 1)(0.7q − 0.1) = 0.", "Smallest root: 1/7."], L="D")
+
+# t9 renewal
+add(ST("t9-m-01"), ["Sₙ = X₁ + … + Xₙ.", "So A."], L="A")
+add(ST("t9-m-02"), ["Cycle lengths iid, positive.", "So A."], L="A")
+add(ST("t9-m-03"), ["N(t) = max{n : Sₙ ≤ t}.", "Renewals so far: A."], L="A")
+add(ST("t9-m-04"), ["m(t) = E[N(t)].", "So A."], L="A")
+add(ST("t9-m-05"), ["Epochs 3, 6, 9 ≤ 10; 12 > 10.", "N(10) = 3."], L="A")
+add(ST("t9-m-06"), ["Rate = 1/μ.", "= 1/4 per hour."], L="B")
+add(ST("t9-m-07"), ["At least n renewals ⇔ nth epoch by t.", "Sₙ ≤ t: B."], L="B")
+add(ST("t9-m-08"), ["iid exponential gaps.", "Poisson process: B."], L="B")
+add(ST("t9-m-09"), ["m(t)/t → 1/μ.", "So B."], L="B")
+add(ST("t9-m-10"), ["Reward per cycle ÷ cycle length.", "E[R]/E[X]: B."], L="B")
+M(ST("t9-m-11"), "Tool: Sₙ cumulative; N(t) random; m(t) = E N(t); rate = 1/μ.",
+  {"C": "the renewal function is defined as E[N(t)]", "D": "the long-run rate is 1/μ, not μ"})
+check(ST("t9-m-12"), F(1, 4) + 3 * F(3, 4) == F(5, 2))
+add(ST("t9-m-12"), ["1(1/4) + 3(3/4).", "= 1/4 + 9/4.", "= 2.5."], L="C")
+add(ST("t9-m-13"), ["1/μ.", "= 1/2.5 = 0.4."], L="C")
+M(ST("t9-m-14"), "Tool: Poisson = renewal with iid Exp(λ) gaps.",
+  {"C": "N(t) ~ Poisson(λt), so E N(t) = λt", "D": "other gap laws give non-Poisson renewal processes"})
+add(ST("t9-m-15"), ["E[R]/E[X].", "= 60/4 = 15 per hour."], L="C")
+add(ST("t9-m-16"), ["Exactly n by t: nth in, (n + 1)th not.", "Sₙ ≤ t < Sₙ₊₁: D."], L="D")
+add(ST("t9-m-17"), ["Epochs 2.5, 5, 7.5 ≤ 9; 10 > 9.", "N(9) = 3."], L="D")
+add(ST("t9-m-18"), ["Long run depends on the mean only.", "Finite t depends on the whole law: D."], L="D")
+M(ST("t9-m-19"), "Tool: long-run reward rate = E[R]/E[X].",
+  {"C": "the theorem is a long-run average", "D": "it is E[R]/E[X], reward over length"})
+check(ST("t9-m-20"), F(60, 8) == F(15, 2))
+add(ST("t9-m-20"), ["8 min = 8/60 h.", "Rate = 60/8.", "= 7.5 per hour."], L="D")
+
+
+
+# batch 19: design t1 to t8
+def DE(n):
+    return f"design-{n}"
+
+
+repair(DE("t1-m-18"), "the explanation stopped mid-sentence",
+       explanation="A, B and D are true. The additive model contains treatment and block effects; standard ANOVA assumes independent errors with common variance; blocks do not replace randomisation. C is false: with one observation per cell, interaction cannot be separated from residual error.")
+repair(DE("t7-m-15"), "the explanation did not say why D is false",
+       explanation="A, B and C are correct. D is false: that is the Latin-square formula; the RBD estimator is x̂ = (tB + rT − G)/[(t − 1)(r − 1)].")
+
+
+def crd_F(sst, sse, a, N):
+    return F(sst, a - 1) / F(sse, N - a)
+
+
+def rbd_F(sst, sse, a, b):
+    return F(sst) / (a - 1) / (F(sse) / ((a - 1) * (b - 1)))
+
+
+# t1 ANOVA tables and df
+add(DE("t1-m-01"), ["a means, one grand-mean constraint.", "df = a − 1."], L="A")
+add(DE("t1-m-02"), ["CF = G²/N.", "Subtract it from raw sums of squares: B."], L="B")
+add(DE("t1-m-03"), ["Error df = N − a.", "= 25 − 5 = 20.", "Check: 4 + 20 = 24 = N − 1."], L="C")
+add(DE("t1-m-04"), ["F = MS_treatment / MS_error.", "So D.", "Trap: SS ratios ignore df."], L="D")
+add(DE("t1-m-05"), ["H₀: all means equal.", "Reject ⇒ at least one differs: A."], L="A")
+add(DE("t1-m-06"), ["b block effects, one constraint.", "b − 1."], L="B")
+add(DE("t1-m-07"), ["Total df = N − 1.", "= 19.", "Check: 3 + 16 = 19."], L="C")
+add(DE("t1-m-08"), ["RBD error df = (a − 1)(b − 1).", "= 4 × 3 = 12."], L="D")
+check(DE("t1-m-09"), crd_F(60, 40, 4, 20) == 8)
+add(DE("t1-m-09"), ["df: 3 and 16.", "MS_T = 60/3 = 20; MS_E = 40/16 = 2.5.", "F = 20/2.5 = 8."], L="A")
+check(DE("t1-m-10"), rbd_F(80, 20, 5, 4) == 12)
+add(DE("t1-m-10"), ["df: 4 and 12.", "MS_T = 80/4 = 20; MS_E = 20/12 = 5/3.", "F = 20 ÷ 5/3 = 12."], L="B")
+M(DE("t1-m-11"), "Tool: CRD df: a − 1 + N − a = N − 1; F = MS_T/MS_E.",
+  {"C": "total df = N − 1", "D": "F divides mean squares, not sums of squares"})
+add(DE("t1-m-12"), ["Blocks absorb a known nuisance source.", "Residual error shrinks: D."], L="D")
+add(DE("t1-m-13"), ["N = 4 × 3 = 12.", "Total df = 11.", "Check: 3 + 2 + 6 = 11."], L="A")
+M(DE("t1-m-14"), "Tool: RBD df: a − 1, b − 1, (a − 1)(b − 1).",
+  {"C": "error df = (a − 1)(b − 1)", "D": "one observation per cell leaves interaction inside the error"})
+ss15 = F(30 ** 2 + 42 ** 2 + 26 ** 2, 4) - F(98 ** 2, 12)
+check(DE("t1-m-15"), abs(float(ss15) - 34.6667) < 5e-5)
+add(DE("t1-m-15"), ["ΣT²/n = (900 + 1764 + 676)/4 = 835.", "CF = 98²/12 = 800.3333.", "SS_T = 835 − 800.3333 ≈ 34.6667."], L="C")
+add(DE("t1-m-16"), ["Omnibus F says some mean differs.", "Locate with contrasts or post-hoc: D."], L="D")
+check(DE("t1-m-17"), rbd_F(125, 25, 6, 5) == 20)
+add(DE("t1-m-17"), ["df: 5 and 20.", "MS_T = 25; MS_E = 1.25.", "F = 20."], L="A")
+M(DE("t1-m-18"), "Tool: additive RBD: treatment + block + error; one per cell.",
+  {"C": "one observation per cell leaves interaction inside the error", "D": "randomisation still happens within each block"})
+check(DE("t1-m-19"), crd_F(72, 18, 3, 15) == 24)
+add(DE("t1-m-19"), ["df: 2 and 12.", "MS_T = 36; MS_E = 1.5.", "F = 24."], L="C")
+add(DE("t1-m-20"), ["Real block effect moves out of SS_E.", "Smaller MS_E ⇒ larger F: D."], L="D")
+
+# t2 CRD, RBD, Latin square
+add(DE("t2-m-01"), ["No blocks, unrestricted random allocation.", "CRD: A."], L="A")
+add(DE("t2-m-02"), ["Complete block: every treatment once.", "So B."], L="B")
+add(DE("t2-m-03"), ["p × p grid, p treatments.", "So C."], L="C")
+add(DE("t2-m-04"), ["Two blocking directions.", "Rows and columns: D."], L="D")
+add(DE("t2-m-05"), ["One nuisance grouping.", "RBD: A."], L="A")
+add(DE("t2-m-06"), ["Randomise without breaking the Latin property.", "So B."], L="B")
+add(DE("t2-m-07"), ["(a − 1)(b − 1).", "= 3 × 4 = 12."], L="C")
+add(DE("t2-m-08"), ["N = 25.", "Total df = 24."], L="D")
+add(DE("t2-m-09"), ["LS error df = (p − 1)(p − 2).", "= 3 × 2 = 6."], L="A")
+add(DE("t2-m-10"), ["N = 12.", "Total df = 11."], L="B")
+M(DE("t2-m-11"), "Tool: complete RBD: one block factor, every treatment once per block, ab units.",
+  {"C": "an RBD has one blocking factor; two is a Latin square", "D": "b blocks of a treatments give ab units"})
+add(DE("t2-m-12"), ["Each treatment appears p times.", "SS_T = ΣTₖ²/p − CF: D."], L="D")
+add(DE("t2-m-13"), ["(p − 1)(p − 2).", "= 5 × 4 = 20."], L="A")
+M(DE("t2-m-14"), "Tool: Latin square: each treatment once per row and per column; no interactions.",
+  {"C": "each treatment occurs once in every column", "D": "one observation per cell leaves no room for interactions"})
+ss15b = F(29 ** 2 + 34 ** 2 + 33 ** 2, 3) - F(96 ** 2, 9)
+check(DE("t2-m-15"), ss15b == F(14, 3))
+add(DE("t2-m-15"), ["CF = 96²/9 = 1024.", "(841 + 1156 + 1089)/3 = 3086/3.", "SS_T = 3086/3 − 1024 = 14/3."], L="C")
+add(DE("t2-m-16"), ["Two crossed nuisance directions, 4 levels each, 4 treatments.", "4 × 4 Latin square: D."], L="D")
+check(DE("t2-m-17"), F(20) - F(8, 3) - 8 - F(14, 3) == F(14, 3))
+add(DE("t2-m-17"), ["SS_E = total − rows − columns − treatments.", "= 20 − 8/3 − 8 − 14/3.", "= 14/3."], L="A")
+M(DE("t2-m-18"), "Tool: Latin square: equal p, additive, error df (p − 1)(p − 2).",
+  {"C": "one observation per cell leaves no room for interactions", "D": "error df = (p² − 1) − 3(p − 1) = (p − 1)(p − 2)"})
+check(DE("t2-m-19"), rbd_F(F(25, 2), F(5, 6), 3, 4) == 45)
+add(DE("t2-m-19"), ["df: 2 and 6.", "MS_T = 25/4; MS_E = 5/36.", "F = (25/4)(36/5) = 45."], L="C")
+add(DE("t2-m-20"), ["Equal levels, additivity, few error df.", "So D."], L="D")
+
+# t3 factorials
+add(DE("t3-m-01"), ["2 × 2.", "= 4."], L="A")
+add(DE("t3-m-02"), ["Average over B.", "ȳ(A+) − ȳ(A−): B."], L="B")
+add(DE("t3-m-03"), ["2³.", "= 8."], L="C")
+add(DE("t3-m-04"), ["A's effect changes with B.", "So D."], L="D")
+add(DE("t3-m-05"), ["2³ − 1 = 7.", "3 main + 3 two-factor + 1 three-factor."], L="A")
+add(DE("t3-m-06"), ["Independent units, same combination.", "So B."], L="B")
+check(DE("t3-m-07"), F(13 + 19, 2) - F(9 + 11, 2) == 6)
+add(DE("t3-m-07"), ["Ā+ = (13 + 19)/2 = 16.", "Ā− = (9 + 11)/2 = 10.", "A = 6."], L="C")
+check(DE("t3-m-08"), F(11 + 19, 2) - F(9 + 13, 2) == 4)
+add(DE("t3-m-08"), ["B̄+ = (11 + 19)/2 = 15.", "B̄− = (9 + 13)/2 = 11.", "B = 4."], L="D")
+check(DE("t3-m-09"), (19 - 11) - (13 - 9) == 4)
+add(DE("t3-m-09"), ["A at B+: 19 − 11 = 8.", "A at B−: 13 − 9 = 4.", "AB = 8 − 4 = 4."], L="A")
+add(DE("t3-m-10"), ["4 cells × (r − 1).", "= 4 × 4 = 16."], L="D")
+add(DE("t3-m-11"), ["8 × 3.", "= 24."], L="C")
+add(DE("t3-m-12"), ["Each cell: (−1)² + 1² = 2.", "4 cells × 2 = 8."], L="B")
+add(DE("t3-m-13"), ["MS_A = 72/1 = 72.", "MS_E = 8/4 = 2.", "F = 36."], L="A")
+add(DE("t3-m-14"), ["8 × (4 − 1).", "= 24."], L="B")
+M(DE("t3-m-15"), "Tool: all combinations; marginal main effects; pure error needs replicates.",
+  {"D": "with one observation per cell there is no within-cell variation"})
+M(DE("t3-m-16"), "Tool: interaction = effect of A depends on B; read the cell means.",
+  {"C": "simple effects show A at each level of B", "D": "interaction is a property of the response, not of randomisation"})
+M(DE("t3-m-17"), "Tool: 2² with r replicates: 1 + 1 + 1 treatment df, 4(r − 1) error, 4r − 1 total.",
+  {"D": "total df = 4r − 1"})
+add(DE("t3-m-18"), ["AB = 5 − 5.", "= 0."], L="B")
+add(DE("t3-m-19"), ["N = 8 × 5 = 40.", "Total df = 39."], L="C")
+add(DE("t3-m-20"), ["Sign of A's effect flips with B.", "Interaction: report conditional effects: D."], L="D")
+
+# t4 BIBD
+add(DE("t4-m-01"), ["v = treatments.", "So A."], L="A")
+add(DE("t4-m-02"), ["k = block size.", "So B."], L="B")
+add(DE("t4-m-03"), ["λ = blocks holding a given pair.", "So C."], L="C")
+add(DE("t4-m-04"), ["Incomplete: k < v.", "So D."], L="D")
+add(DE("t4-m-05"), ["Rows = treatments, columns = blocks.", "v × b."], L="A")
+add(DE("t4-m-06"), ["Row = one treatment's blocks.", "Sum = r."], L="B")
+
+
+def bibd(v, b, r, k, lam):
+    return b * k == v * r and lam * (v - 1) == r * (k - 1)
+
+
+check(DE("t4-m-07"), bibd(4, 8, 6, 3, 4))
+add(DE("t4-m-07"), ["bk = vr.", "8 × 3 = 4r.", "r = 6."], L="C")
+check(DE("t4-m-08"), bibd(7, 7, 3, 3, 1))
+add(DE("t4-m-08"), ["λ(v − 1) = r(k − 1).", "6λ = 3 × 2.", "λ = 1."], L="D")
+check(DE("t4-m-09"), bibd(6, 10, 5, 3, 2))
+add(DE("t4-m-09"), ["bk = vr.", "3b = 30.", "b = 10."], L="A")
+check(DE("t4-m-10"), bibd(4, 6, 3, 2, 1))
+add(DE("t4-m-10"), ["λ(v − 1) = r(k − 1).", "3λ = 3.", "λ = 1."], L="B")
+check(DE("t4-m-11"), bibd(5, 10, 4, 2, 1))
+add(DE("t4-m-11"), ["λ(v − 1) = r(k − 1).", "4λ = 4.", "λ = 1."], L="C")
+add(DE("t4-m-12"), ["Ones = bk = vr.", "6 × 2 = 12."], L="D")
+check(DE("t4-m-13"), bibd(9, 12, 4, 3, 1))
+add(DE("t4-m-13"), ["λ(v − 1) = r(k − 1).", "8λ = 8.", "λ = 1."], L="A")
+check(DE("t4-m-14"), bibd(8, 14, 7, 4, 3))
+add(DE("t4-m-14"), ["bk = vr.", "4b = 56.", "b = 14."], L="B")
+M(DE("t4-m-15"), "Tool: bk = vr (placements), λ(v − 1) = r(k − 1) (pairs with a fixed treatment).",
+  {"D": "λ counts blocks containing a pair; r counts blocks containing one treatment"})
+M(DE("t4-m-16"), "Tool: N is v × b; rows sum to r, columns to k.",
+  {"D": "rows sum to r, not k"})
+M(DE("t4-m-17"), "Tool: NN′ = (r − λ)I + λJ.",
+  {"D": "off-diagonal entries are λ"})
+add(DE("t4-m-18"), ["Count placements by blocks (bk) and by treatments (vr).", "So B."], L="B")
+add(DE("t4-m-19"), ["Fix one treatment; count its partners.", "So C."], L="C")
+add(DE("t4-m-20"), ["The identities are necessary only.", "So D."], L="D")
+
+# t5 principles
+add(DE("t5-m-01"), ["Fisher's three.", "Replication, randomisation, local control: A."], L="A")
+add(DE("t5-m-02"), ["Independent units, same treatment.", "So B."], L="B")
+add(DE("t5-m-03"), ["Chance allocation.", "So C."], L="C")
+add(DE("t5-m-04"), ["Local control = blocking.", "So D."], L="D")
+add(DE("t5-m-05"), ["Smallest independently treated unit.", "So A."], L="A")
+add(DE("t5-m-06"), ["CRD has no block factor.", "So B."], L="B")
+add(DE("t5-m-07"), ["5 × 4.", "= 20."], L="C")
+add(DE("t5-m-08"), ["6 × 3.", "= 18."], L="D")
+add(DE("t5-m-09"), ["5 × 4.", "= 20."], L="A")
+add(DE("t5-m-10"), ["Randomise inside each block.", "So B."], L="B")
+add(DE("t5-m-11"), ["RBD: one blocking factor.", "So C."], L="C")
+add(DE("t5-m-12"), ["Rows and columns.", "Two directions: D."], L="D")
+add(DE("t5-m-13"), ["p².", "= 36."], L="A")
+add(DE("t5-m-14"), ["4 × 7.", "= 28."], L="B")
+M(DE("t5-m-15"), "Tool: replication = independent units per treatment.",
+  {"D": "repeated readings on one unit are pseudo-replicates"})
+M(DE("t5-m-16"), "Tool: randomisation removes systematic bias, not chance imbalance.",
+  {"C": "realised group means still vary by chance"})
+M(DE("t5-m-17"), "Tool: blocking reduces error; randomisation is still needed.",
+  {"C": "treatments are still randomised within blocks"})
+add(DE("t5-m-18"), ["8 × 3.", "= 24."], L="B")
+add(DE("t5-m-19"), ["6 × 5.", "= 30."], L="C")
+add(DE("t5-m-20"), ["7².", "= 49."], L="D")
+
+# t6 confounding, split-plot, PBIBD
+add(DE("t6-m-01"), ["The effect equals a block contrast.", "Aliased: A."], L="A")
+add(DE("t6-m-02"), ["2³.", "= 8."], L="B")
+add(DE("t6-m-03"), ["Blocks by the ABC sign.", "ABC is confounded: C."], L="C")
+add(DE("t6-m-04"), ["Partial: confounded effect rotates over replicates.", "So D."], L="D")
+add(DE("t6-m-05"), ["Hard-to-change → whole plots.", "So A."], L="A")
+add(DE("t6-m-06"), ["Pairs are grouped into associate classes.", "So B."], L="B")
+add(DE("t6-m-07"), ["8/2.", "= 4."], L="C")
+add(DE("t6-m-08"), ["b − 1.", "= 3."], L="D")
+add(DE("t6-m-09"), ["First associates meet λ₁ times.", "= 2."], L="A")
+add(DE("t6-m-10"), ["Whole-plot factor → whole-plot error.", "So B."], L="B")
+add(DE("t6-m-11"), ["Subplot factor and AB → subplot error.", "So C."], L="C")
+add(DE("t6-m-12"), ["Same effect lost in every replicate.", "So D."], L="D")
+add(DE("t6-m-13"), ["16/4.", "= 4."], L="A")
+add(DE("t6-m-14"), ["4 × 5.", "= 20."], L="B")
+M(DE("t6-m-15"), "Tool: confounding = an effect aliased with blocks; partial confounding rotates it.",
+  {"D": "confounding is a systematic aliasing, not random error"})
+M(DE("t6-m-16"), "Tool: split-plot = two randomisation stages, two error strata.",
+  {"C": "subplots within a whole plot share it, so they are not whole-plot replicates"})
+M(DE("t6-m-17"), "Tool: PBIBD: λ depends on the associate class; BIBD: one λ.",
+  {"D": "PBIBD allows different λ for different classes"})
+add(DE("t6-m-18"), ["3 × 6.", "= 18."], L="B")
+add(DE("t6-m-19"), ["b − 1.", "= 4."], L="C")
+add(DE("t6-m-20"), ["16/8.", "= 2."], L="D")
+
+# t7 missing plot
+add(DE("t7-m-01"), ["RBD: x̂ = (tB + rT − G)/[(t − 1)(r − 1)].", "Uses t and r: A."], L="A")
+add(DE("t7-m-02"), ["B = affected block total without the gap.", "So B."], L="B")
+add(DE("t7-m-03"), ["R = affected row total without the gap.", "So C."], L="C")
+add(DE("t7-m-04"), ["Each estimate costs one error df.", "So D."], L="D")
+add(DE("t7-m-05"), ["LS: x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)].", "Row, column, treatment totals: A."], L="A")
+add(DE("t7-m-06"), ["A fitted value, not data.", "So B."], L="B")
+check(DE("t7-m-07"), 3 * 20 + 3 * 18 - 48 == 66)
+add(DE("t7-m-07"), ["tB + rT − G.", "= 60 + 54 − 48.", "= 66."], L="C")
+add(DE("t7-m-08"), ["12 − 1.", "= 11."], L="D")
+check(DE("t7-m-09"), 3 * (14 + 12 + 13) - 2 * 30 == 57)
+add(DE("t7-m-09"), ["p(R + C + T) − 2G.", "= 3 × 39 − 60.", "= 57."], L="A")
+add(DE("t7-m-10"), ["(t − 1)(r − 1).", "= 3 × 2 = 6."], L="B")
+add(DE("t7-m-11"), ["17 − 1.", "= 16."], L="C")
+add(DE("t7-m-12"), ["(p − 1)(p − 2).", "= 3 × 2 = 6."], L="D")
+check(DE("t7-m-13"), F(66, 4) == F(33, 2))
+add(DE("t7-m-13"), ["Numerator 66.", "Denominator (2)(2) = 4.", "x̂ = 16.5."], L="A")
+check(DE("t7-m-14"), F(57, 2) == F(57, 2) and 57 / 2 == 28.5)
+add(DE("t7-m-14"), ["Numerator 57.", "Denominator (2)(1) = 2.", "x̂ = 28.5."], L="B")
+M(DE("t7-m-15"), "Tool: RBD: x̂ = (tB + rT − G)/[(t − 1)(r − 1)], totals without the gap.",
+  {"D": "that is the Latin-square formula"})
+M(DE("t7-m-16"), "Tool: LS: x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)].",
+  {"D": "a Latin square needs its own estimator with row, column and treatment totals"})
+M(DE("t7-m-17"), "Tool: insert x̂, recompute SS, cut error df by one.",
+  {"D": "the error df falls by one"})
+add(DE("t7-m-18"), ["Several gaps share totals.", "Estimate simultaneously or iterate: B."], L="B")
+add(DE("t7-m-19"), ["The formula is derived with the cell removed.", "So C."], L="C")
+add(DE("t7-m-20"), ["Informative missingness biases the analysis.", "So D."], L="D")
+
+# t8 connectedness and orthogonality
+add(DE("t8-m-01"), ["Connected ⇔ all treatment contrasts estimable.", "So A."], L="A")
+add(DE("t8-m-02"), ["Vertices = treatments; edge = share a block.", "So B."], L="B")
+add(DE("t8-m-03"), ["rank(C) = v − 1.", "So C."], L="C")
+add(DE("t8-m-04"), ["A path reaches every vertex.", "Connected: D."], L="D")
+add(DE("t8-m-05"), ["Orthogonal ⇔ zero cross-products.", "So A."], L="A")
+add(DE("t8-m-06"), ["Each treatment once in each block.", "Orthogonal to blocks: B."], L="B")
+add(DE("t8-m-07"), ["v − 1 = 4 = rank(C).", "Connected: 1."], L="C")
+add(DE("t8-m-08"), ["v − 1.", "= 7."], L="D")
+add(DE("t8-m-09"), ["c = v − rank(C).", "= 6 − 4 = 2."], L="A")
+add(DE("t8-m-10"), ["Paths are enough.", "Equal concurrence is not needed: B."], L="B")
+add(DE("t8-m-11"), ["Each treatment once per row and column.", "Orthogonal to both: C."], L="C")
+add(DE("t8-m-12"), ["K = diag(block sizes).", "Equal sizes: kI."], L="D")
+add(DE("t8-m-13"), ["rank(C) = v − c.", "= 10 − 3 = 7."], L="A")
+check(DE("t8-m-14"), comb(7, 2) == 21)
+add(DE("t8-m-14"), ["λ = 1 > 0: every pair joined.", "C(7, 2) = 21 edges."], L="B")
+M(DE("t8-m-15"), "Tool: connected ⇔ one component ⇔ rank(C) = v − 1; paths suffice.",
+  {"D": "a path through other treatments is enough"})
+M(DE("t8-m-16"), "Tool: orthogonality = zero centred cross-products; connectedness = estimability.",
+  {"D": "a connected design need not be orthogonal (any BIBD)"})
+M(DE("t8-m-17"), "Tool: C = R − NK⁻¹N′ is v × v; connected ⇔ rank v − 1.",
+  {"D": "rank(C) is at most v − 1 because C's rows sum to 0"})
+check(DE("t8-m-18"), comb(5, 2) == 10)
+add(DE("t8-m-18"), ["v(v − 1)/2.", "= 5 × 4/2 = 10."], L="B")
+add(DE("t8-m-19"), ["v − 1.", "= 8."], L="C")
+add(DE("t8-m-20"), ["c = v − rank(C).", "= 8 − 5 = 3."], L="D")
+
+
+
+# batch 20: nonparam t1 to t8, plus three explanations that named a candidate's marked answer
+import itertools
+
+
+def NP(n):
+    return f"np-{n}"
+
+
+repair("inf-t14-m-07", "the explanation named the option a candidate marked",
+       explanation="The expected frequencies are 160 × (1, 4, 6, 4, 1)/16 = 10, 40, 60, 40, 10. The five terms are 4.900, 3.600, 0.600, 2.025 and 1.600, summing to 12.725. Option B, 10.275, falls short by 2.45, close to the size of the fourth term: check that every term is included.")
+repair(NP("t4-m-09"), "the explanation named the option a candidate marked",
+       explanation="ρ = 1 − 6(108)/[10(100 − 1)] = 1 − 648/990 = 0.345455. Worth knowing: Pearson's r on the same RAW prices is 0.716682 — more than double, and not among the options — because two extreme years dominate a distance-based measure.")
+repair("pr-t10-m-01", "the explanation named the option a candidate marked",
+       explanation="f(x | X+Y = s) = λ²e^(−λs)/(λ²s e^(−λs)) = 1/s on 0 < x < s, which is the Uniform(0, s) density; at s = 2 that is Uniform(0, 2). Option A is the distribution of the SUM, a tempting trap; option B has unbounded support and so cannot describe a variable confined to (0, 2).")
+repair(NP("t4-m-10"), "Σd² is always even (Σd = 0), so Σd² = 35 cannot occur; the item now uses n = 5, Σd² = 20, where ρ = 0 is attainable",
+       stem="For n = 5 with Σd² = 20, Spearman's ρ equals:",
+       explanation="ρ = 1 − 6(20)/[5(25 − 1)] = 1 − 120/120 = 0. This is not a coincidence: max Σd² = 5(24)/3 = 40, and 20 is exactly half of it. Since ρ = 1 − 2(Σd²/max), any Σd² at half its maximum gives exactly zero.",
+       check="Σd² = 20 is half the maximum 40, the centre of the null distribution of Σd², which is symmetric about n(n² − 1)/6.")
+
+
+def perm_tail(n, s):
+    """exact P(Σd² ≤ s) under independence"""
+    tot = hit = 0
+    for p in itertools.permutations(range(n)):
+        tot += 1
+        hit += sum((i - j) ** 2 for i, j in zip(range(n), p)) <= s
+    return F(hit, tot)
+
+
+check(NP("t4 Σd² is always even"), all(sum((i - j) ** 2 for i, j in zip(range(6), p)) % 2 == 0
+                                       for p in itertools.permutations(range(6))))
+check(NP("t4-m-07 exact p"), perm_tail(5, 4) == F(8, 120))
+check(NP("t4-m-16 exact p"), abs(float(perm_tail(7, 20)) - 0.069444) < 5e-7)
+check(NP("t4-m-12 population values"), abs(2 / PI * math.asin(0.5) - 1 / 3) < 1e-12 and abs(6 / PI * math.asin(0.25) - 0.482584) < 5e-7)
+
+
+def rho(n, s):
+    return 1 - F(6 * s, n * (n * n - 1))
+
+
+# t1 Mann–Whitney
+add(NP("t1-m-01"), ["Two independent groups.", "So A."], L="A")
+add(NP("t1-m-02"), ["Ranks need order.", "Ordinal at least: B."], L="B")
+add(NP("t1-m-03"), ["Ties share the average of the ranks they occupy.", "So C."], L="C")
+add(NP("t1-m-04"), ["U₁ + U₂ = n₁n₂.", "= 4 × 5 = 20."], L="D")
+add(NP("t1-m-05"), ["Null: groups exchangeable.", "E(U) = n₁n₂/2."], L="A")
+add(NP("t1-m-06"), ["Two independent samples, ranks.", "Mann–Whitney U: B."], L="B")
+add(NP("t1-m-07"), ["U₁ = R₁ − n₁(n₁ + 1)/2.", "= 30 − 21.", "= 9."], L="C")
+add(NP("t1-m-08"), ["U₂ = n₁n₂ − U₁.", "= 56 − 42.", "= 14."], L="B")
+add(NP("t1-m-09"), ["n₁n₂/2.", "= 30/2 = 15."], L="B")
+check(NP("t1-m-10"), F(5 * 6 * 12, 12) == 30)
+add(NP("t1-m-10"), ["Var(U) = n₁n₂(N + 1)/12.", "= 5 × 6 × 12/12.", "= 30."], L="C")
+add(NP("t1-m-11"), ["(7 + 8 + 9)/3.", "= 8."], L="B")
+M(NP("t1-m-12"), "Tool: U₁ + U₂ = n₁n₂; each U counts pairwise wins, so U ≥ 0.",
+  {"D": "U₁ = U₂ only when U₁ = n₁n₂/2"})
+add(NP("t1-m-13"), ["No ties.", "Var(U) = n₁n₂(N + 1)/12: A."], L="A")
+add(NP("t1-m-14"), ["Same people twice: paired.", "Signed-rank or sign test: C."], L="C")
+add(NP("t1-m-15"), ["100 − 12 × 13/2.", "= 100 − 78.", "= 22."], L="A")
+add(NP("t1-m-16"), ["Multiply by 1 − Σ(t³ − t)/(N³ − N).", "So B."], L="B")
+M(NP("t1-m-17"), "Tool: H₀ is equal distributions; a median reading needs equal shapes.",
+  {"B": "rejection can come from spread or shape, not only medians"})
+check(NP("t1-m-18"), F(10 * 12 * 23, 12) == 230)
+add(NP("t1-m-18"), ["n₁n₂(N + 1)/12.", "= 10 × 12 × 23/12.", "= 230."], L="C")
+add(NP("t1-m-19"), ["It compares whole distributions.", "Shape and spread count too: C."], L="C")
+add(NP("t1-m-20"), ["Pool all 30, rank together.", "Average tied ranks: D."], L="D")
+
+# t2 sign and signed-rank
+add(NP("t2-m-01"), ["Both use within-pair differences.", "Paired: A."], L="A")
+add(NP("t2-m-02"), ["After − before = −4.", "A decrease of 4: B."], L="B")
+add(NP("t2-m-03"), ["Sign test: + or − only.", "So C."], L="C")
+add(NP("t2-m-04"), ["Drop zeros.", "m = 10 − 2 = 8."], L="D")
+add(NP("t2-m-05"), ["No shift: + and − equally likely.", "1/2."], L="A")
+add(NP("t2-m-06"), ["Signed-rank uses magnitudes.", "Needs symmetric differences: B."], L="B")
+add(NP("t2-m-07"), ["X ~ Bin(m, 1/2).", "E(X) = 8/2 = 4."], L="C")
+add(NP("t2-m-08"), ["mpq.", "= 12 × 1/4 = 3."], L="D")
+add(NP("t2-m-09"), ["W⁺ = sum of positive ranks.", "2 + 4 + 6 = 12."], L="A")
+add(NP("t2-m-10"), ["W⁺ + W⁻ = m(m + 1)/2.", "= 21."], L="B")
+add(NP("t2-m-11"), ["Rank |dᵢ| (non-zero), then reattach signs.", "So C."], L="C")
+M(NP("t2-m-12"), "Tool: sign test: drop zeros, X ~ Bin(m, 1/2), signs only.",
+  {"C": "only the signed-rank location reading needs symmetry"})
+check(NP("t2-m-13"), F(6 * 7, 4) == F(21, 2))
+add(NP("t2-m-13"), ["m(m + 1)/4.", "= 42/4.", "= 10.5."], L="A")
+check(NP("t2-m-14"), F(6 * 7 * 13, 24) == F(91, 4))
+add(NP("t2-m-14"), ["m(m + 1)(2m + 1)/24.", "= 6 × 7 × 13/24.", "= 22.75."], L="B")
+add(NP("t2-m-15"), ["Tied |d| get the average rank.", "So C."], L="C")
+M(NP("t2-m-16"), "Tool: signed-rank: paired, ranks |d|, symmetry for a location reading.",
+  {"D": "counting positive signs only is the sign test"})
+add(NP("t2-m-17"), ["Skewed differences break signed-rank's symmetry.", "Sign test: A."], L="A")
+add(NP("t2-m-18"), ["Non-zero: 2, −1, 3, 4, −2, 1.", "4 positive of 6.", "= 2/3."], L="B")
+add(NP("t2-m-19"), ["Sign test throws away magnitudes.", "So C."], L="C")
+add(NP("t2-m-20"), ["Var(W⁺) = m(m + 1)(2m + 1)/24.", "So D."], L="D")
+
+# t3 Kruskal–Wallis and Friedman
+add(NP("t3-m-01"), ["Several independent groups.", "So A."], L="A")
+add(NP("t3-m-02"), ["Same units, several treatments.", "So B."], L="B")
+add(NP("t3-m-03"), ["Pool, then rank together.", "So C."], L="C")
+add(NP("t3-m-04"), ["χ² df = k − 1.", "So D."], L="D")
+add(NP("t3-m-05"), ["Rank 1 … k within each block.", "So A."], L="A")
+add(NP("t3-m-06"), ["Omnibus: some distribution differs.", "So B."], L="B")
+H7 = F(12, 12 * 13) * (F(10 ** 2, 4) + F(26 ** 2, 4) + F(42 ** 2, 4)) - 3 * 13
+check(NP("t3-m-07"), abs(float(H7) - 9.8462) < 5e-5)
+add(NP("t3-m-07"), ["H = 12/[N(N + 1)] Σ Rⱼ²/nⱼ − 3(N + 1).", "= (12/156)(25 + 169 + 441) − 39.", "= 635/13 − 39 ≈ 9.85."], L="C")
+add(NP("t3-m-08"), ["k − 1.", "= 4."], L="D")
+add(NP("t3-m-09"), ["N(N + 1)/2.", "= 78."], L="A")
+add(NP("t3-m-10"), ["Each block: 1 + 2 + 3 = 6.", "4 × 6 = 24."], L="B")
+Q11 = F(12, 4 * 3 * 4) * (11 ** 2 + 7 ** 2 + 6 ** 2) - 3 * 4 * 4
+check(NP("t3-m-11"), Q11 == F(7, 2))
+add(NP("t3-m-11"), ["Q = 12/[bk(k + 1)] ΣRⱼ² − 3b(k + 1).", "= (12/48)(206) − 48.", "= 3.5."], L="C")
+M(NP("t3-m-12"), "Tool: KW: independent groups, pooled ranks, χ²(k − 1), omnibus.",
+  {"D": "an omnibus test needs post-hoc comparisons to locate pairs"})
+add(NP("t3-m-13"), ["C = 1 − Σ(t³ − t)/(N³ − N).", "So A."], L="A")
+add(NP("t3-m-14"), ["Ranks within blocks.", "So B."], L="B")
+check(NP("t3-m-15"), 1 - F(2 ** 3 - 2, 6 ** 3 - 6) == F(34, 35))
+add(NP("t3-m-15"), ["1 − (2³ − 2)/(6³ − 6).", "= 1 − 6/210.", "= 34/35."], L="C")
+add(NP("t3-m-16"), ["Follow up with multiplicity control.", "So D."], L="D")
+M(NP("t3-m-17"), "Tool: Friedman: blocks, within-block ranks 1 … k, χ²(k − 1).",
+  {"D": "Friedman ranks within each block"})
+check(NP("t3-m-18"), Q11 == F(7, 2) and 11 + 7 + 6 == 24)
+add(NP("t3-m-18"), ["Check: 11 + 7 + 6 = 24 = b·k(k + 1)/2.", "Q = (12/48)(121 + 49 + 36) − 48.", "= 3.5."], L="B")
+add(NP("t3-m-19"), ["Median reading needs similar shapes.", "So C."], L="C")
+add(NP("t3-m-20"), ["Same 12 people rate all three.", "Blocked: Friedman: D."], L="D")
+
+# t4 Spearman and Kendall
+add(NP("t4-m-01"), ["ρ = 1 − 6Σd²/[n(n² − 1)].", "So C.", "Trap: Σd is always 0."], L="C")
+add(NP("t4-m-02"), ["Both rank columns sum to n(n + 1)/2.", "Σd = 0."], L="B")
+add(NP("t4-m-03"), ["Reversed ranks: Σd² = n(n² − 1)/3.", "ρ = 1 − 2 = −1."], L="D")
+add(NP("t4-m-04"), ["Midranks, then Pearson r on the ranks.", "So C."], L="C")
+add(NP("t4-m-05"), ["ρ = Pearson r on ranks.", "So B."], L="B")
+add(NP("t4-m-06"), ["τ = (C − D)/[n(n − 1)/2].", "Concordant and discordant pairs: D."], L="D")
+check(NP("t4-m-07"), rho(5, 4) == F(4, 5))
+add(NP("t4-m-07"), ["1 − 6 × 4/[5 × 24].", "= 1 − 24/120.", "= 0.80."], L="C")
+add(NP("t4-m-08"), ["Max Σd² = n(n² − 1)/3.", "= 10 × 99/3 = 330."], L="B")
+check(NP("t4-m-09"), abs(float(rho(10, 108)) - 0.345455) < 5e-7)
+add(NP("t4-m-09"), ["1 − 6 × 108/990.", "= 1 − 648/990.", "≈ 0.345."], L="D")
+check(NP("t4-m-10"), rho(5, 20) == 0)
+add(NP("t4-m-10"), ["1 − 6 × 20/[5 × 24].", "= 1 − 120/120.", "= 0 (Σd² is half its maximum 40)."], L="C")
+check(NP("t4-m-11"), abs(F(26 - 10, comb(9, 2)) - F(4, 9)) == 0)
+add(NP("t4-m-11"), ["Pairs = C(9, 2) = 36 = 26 + 10.", "τ = (26 − 10)/36.", "= 0.444."], L="B")
+M(NP("t4-m-12"), "Tool: ρ = Pearson on ranks; Σd ≡ 0; |τ| is usually below |ρ|.",
+  {"B": "both rank columns sum to n(n + 1)/2", "D": "|τ| is usually smaller, e.g. 1/3 vs 0.483 at r = 0.5 under normality"})
+add(NP("t4-m-13"), ["Monotone but curved, or leverage points.", "Ranks fix both: D."], L="D")
+add(NP("t4-m-14"), ["Var(ρ) under H₀ = 1/(n − 1).", "So C. (A is Kendall's.)"], L="C")
+add(NP("t4-m-15"), ["Smallest tail = 1/3! = 1/6 ≈ 0.167.", "Never below 5% at n = 3: B."], L="B")
+check(NP("t4-m-16"), abs(float(rho(7, 20)) - 0.642857) < 5e-7)
+add(NP("t4-m-16"), ["n(n² − 1) = 336.", "1 − 120/336.", "≈ 0.643."], L="D")
+M(NP("t4-m-17"), "Tool: the 6 comes from Var(rank) = (n² − 1)/12; midranks shrink that variance.",
+  {"B": "the shortcut assumes the ranks are exactly 1 … n", "D": "ρ_S and τ are different functions of r, so they cannot both be unbiased for r"})
+add(NP("t4-m-18"), ["r ≫ ρ: a few extreme points dominate r.", "So C."], L="C")
+add(NP("t4-m-19"), ["p ≈ 0.165: not significant.", "Compute, but no relationship shown: B."], L="B")
+add(NP("t4-m-20"), ["τ = P(concordant) − P(discordant).", "So D."], L="D")
+
+# t5 matching tests to design
+add(NP("t5-m-01"), ["Two independent groups, ordinal.", "Mann–Whitney: A."], L="A")
+add(NP("t5-m-02"), ["Same people twice.", "Paired: B."], L="B")
+add(NP("t5-m-03"), ["Three independent groups.", "Kruskal–Wallis: C."], L="C")
+add(NP("t5-m-04"), ["Same subjects, four treatments.", "Friedman: D."], L="D")
+add(NP("t5-m-05"), ["Monotone association.", "Spearman or Kendall: A."], L="A")
+add(NP("t5-m-06"), ["Order of a binary sequence.", "Runs test: B."], L="B")
+add(NP("t5-m-07"), ["Drop zeros.", "12 − 3 = 9."], L="C")
+check(NP("t5-m-08"), 1 + F(2 * 6 * 4, 10) == F(29, 5))
+add(NP("t5-m-08"), ["1 + 2 × 6 × 4/10.", "= 1 + 4.8.", "= 5.8."], L="D")
+add(NP("t5-m-09"), ["n₁n₂.", "= 35."], L="A")
+add(NP("t5-m-10"), ["D = max |gap|.", "= 0.12."], L="B")
+add(NP("t5-m-11"), ["Skewed differences.", "Sign test: C."], L="C")
+add(NP("t5-m-12"), ["Sample vs a given continuous CDF.", "One-sample KS: D."], L="D")
+M(NP("t5-m-13"), "Tool: match the test to the design: groups, pairs, blocks, sequence, CDF.",
+  {"D": "KS compares CDFs; association is Spearman or Kendall"})
+add(NP("t5-m-14"), ["Signed-rank location reading.", "Needs symmetric differences: B."], L="B")
+add(NP("t5-m-15"), ["Omnibus.", "Some distribution differs: C."], L="C")
+add(NP("t5-m-16"), ["4 × (1 + 2 + 3).", "= 24."], L="D")
+M(NP("t5-m-17"), "Tool: paired → paired test; KW pools; Friedman ranks in blocks.",
+  {"D": "an omnibus test does not locate the pairs"})
+add(NP("t5-m-18"), ["Signed-rank needs pairs.", "Independent groups → Mann–Whitney: B."], L="B")
+add(NP("t5-m-19"), ["Order of labels given the counts.", "Runs test: C."], L="C")
+add(NP("t5-m-20"), ["Omnibus, and medians need equal shapes.", "So D."], L="D")
+
+# t6 KS and runs
+add(NP("t6-m-01"), ["Fₙ(x) = share of observations ≤ x.", "So A."], L="A")
+add(NP("t6-m-02"), ["D = sup |Fₙ − F₀|.", "So B."], L="B")
+add(NP("t6-m-03"), ["Two independent EDFs.", "So C."], L="C")
+add(NP("t6-m-04"), ["Maximal block of one label.", "So D."], L="D")
+add(NP("t6-m-05"), ["Few runs = long blocks.", "Clustering: A."], L="A")
+add(NP("t6-m-06"), ["Randomness of order.", "So B."], L="B")
+add(NP("t6-m-07"), ["4 of 5 at or below.", "= 0.8."], L="C")
+F0 = [0.10, 0.35, 0.55, 0.75, 0.95]
+gaps = [abs((i + 1) / 5 - f) for i, f in enumerate(F0)] + [abs(i / 5 - f) for i, f in enumerate(F0)]
+check(NP("t6-m-08"), abs(max(gaps) - 0.15) < 1e-12)
+add(NP("t6-m-08"), ["Check both sides of each jump.", "After: |0.2 − 0.10| … ≤ 0.10. Before: |0.2 − 0.35| = 0.15.", "D = 0.15.",
+                    "Trap: checking only after the jump gives 0.10."], L="D")
+add(NP("t6-m-09"), ["1 + 2n₁n₂/N.", "= 1 + 48/10 = 5.8."], L="A")
+add(NP("t6-m-10"), ["6 + 4.", "= 10."], L="B")
+add(NP("t6-m-11"), ["1 + 2 × 25/10.", "= 6."], L="C")
+M(NP("t6-m-12"), "Tool: one-sample KS: EDF vs a fully specified continuous F₀, max gap.",
+  {"D": "KS uses the maximum gap"})
+add(NP("t6-m-13"), ["Estimated parameters change the null.", "Adjust (Lilliefors or simulation): A."], L="A")
+check(NP("t6-m-14"), abs(2 * 6 * 4 * (48 - 10) / (100 * 9) - 2.0267) < 5e-5)
+add(NP("t6-m-14"), ["Var(R) = 2n₁n₂(2n₁n₂ − N)/[N²(N − 1)].", "= 48 × 38/900.", "≈ 2.03."], L="B")
+add(NP("t6-m-15"), ["Max |gap|.", "= 0.15."], L="C")
+add(NP("t6-m-16"), ["Two independent samples, same distribution?", "So D."], L="D")
+M(NP("t6-m-17"), "Tool: runs test conditions on the counts; few runs = clustering, many = alternation.",
+  {"D": "comparing CDFs is the KS test"})
+add(NP("t6-m-18"), ["Ties/discrete data break the continuous calibration.", "So B."], L="B")
+add(NP("t6-m-19"), ["Many runs = frequent switching.", "Alternation: C."], L="C")
+add(NP("t6-m-20"), ["KS: CDF gap. Runs: order.", "So D."], L="D")
+
+# t7 EDF
+add(NP("t7-m-01"), ["Fₙ(x) = (1/n)ΣI(Xᵢ ≤ x).", "So A."], L="A")
+add(NP("t7-m-02"), ["Counts only grow with x.", "Nondecreasing: B."], L="B")
+add(NP("t7-m-03"), ["m values at once.", "Jump m/n."], L="C")
+add(NP("t7-m-04"), ["All n counted.", "= 1."], L="D")
+add(NP("t7-m-05"), ["Mean of Bernoulli(F(x)).", "E = F(x)."], L="A")
+add(NP("t7-m-06"), ["sup |Fₙ − F| → 0 a.s.", "So B."], L="B")
+add(NP("t7-m-07"), ["2, 3, 3 ≤ 3.", "3/5 = 0.6."], L="C")
+add(NP("t7-m-08"), ["3/10.", "= 0.3."], L="D")
+check(NP("t7-m-09"), abs(0.4 * 0.6 / 10 - 0.024) < 1e-12)
+add(NP("t7-m-09"), ["F(1 − F)/n.", "= 0.24/10.", "= 0.024."], L="A")
+add(NP("t7-m-10"), ["⌈np⌉ = ⌈9⌉.", "= 9."], L="B")
+add(NP("t7-m-11"), ["Jump = ties at x / n.", "= 2/8 = 0.25."], L="C")
+M(NP("t7-m-12"), "Tool: Fₙ is a right-continuous non-decreasing step function from 0 to 1.",
+  {"D": "a tie makes a bigger upward jump"})
+add(NP("t7-m-13"), ["Binomial proportion.", "F(1 − F)/n: A."], L="A")
+add(NP("t7-m-14"), ["First order statistic where Fₙ ≥ p.", "X_(⌈np⌉): B."], L="B")
+add(NP("t7-m-15"), ["0.5 × 0.5/20.", "= 0.0125."], L="C")
+add(NP("t7-m-16"), ["KS = max |Fₙ − F₀|.", "So D."], L="D")
+M(NP("t7-m-17"), "Tool: Glivenko–Cantelli: iid, sup gap → 0 almost surely.",
+  {"C": "it is a limit result, not exact for finite n"})
+check(NP("t7-m-18"), abs(0.3 * (1 - 0.6) / 10 - 0.012) < 1e-12)
+add(NP("t7-m-18"), ["Cov = F(x)[1 − F(y)]/n.", "= 0.3 × 0.4/10.", "= 0.012."], L="B")
+add(NP("t7-m-19"), ["Inverse-CDF takes X_(n/2).", "Usual median averages the middle pair: C."], L="C")
+add(NP("t7-m-20"), ["Uses Xᵢ ≤ x.", "Jump included at x: D."], L="D")
+
+# t8 linear rank tests
+add(NP("t8-m-01"), ["Σ a(Rᵢ) over one sample.", "So A."], L="A")
+add(NP("t8-m-02"), ["Wilcoxon: a(r) = r.", "So B."], L="B")
+add(NP("t8-m-03"), ["U₁ = R₁ − n₁(n₁ + 1)/2.", "So C."], L="C")
+add(NP("t8-m-04"), ["min(r, N + 1 − r) peaks in the middle.", "So D."], L="D")
+add(NP("t8-m-05"), ["Mood: (r − (N + 1)/2)².", "So A."], L="A")
+add(NP("t8-m-06"), ["Spread → scale test.", "So B."], L="B")
+add(NP("t8-m-07"), ["28 − 15.", "= 13."], L="C")
+add(NP("t8-m-08"), ["Scores at 1, 2, 7, 8: 1, 2, 2, 1.", "Sum 6."], L="D")
+check(NP("t8-m-09"), sum((r - 4.5) ** 2 for r in (1, 2, 7, 8)) == 37)
+add(NP("t8-m-09"), ["(1 − 4.5)², (2 − 4.5)², (7 − 4.5)², (8 − 4.5)².", "12.25 + 6.25 + 6.25 + 12.25.", "= 37."], L="A")
+add(NP("t8-m-10"), ["Location: increasing scores.", "So B."], L="B")
+add(NP("t8-m-11"), ["min(r, N + 1 − r).", "Ansari–Bradley: C."], L="C")
+M(NP("t8-m-12"), "Tool: Wilcoxon a(r) = r; AB centre-high; Mood tail-high.",
+  {"D": "Mood scores are largest at the extremes"})
+add(NP("t8-m-13"), ["Ranks from both ends inward.", "Scale: A."], L="A")
+add(NP("t8-m-14"), ["22 − 10.", "= 12."], L="B")
+add(NP("t8-m-15"), ["Ranks |x − group median|.", "So C."], L="C")
+add(NP("t8-m-16"), ["(4 − 4.5)².", "= 0.25."], L="D")
+M(NP("t8-m-17"), "Tool: scale tests target spread; Mood tail-high, AB centre-high.",
+  {"D": "scale tests assume a common centre to read spread"})
+add(NP("t8-m-18"), ["Same centre, different spread.", "Scale scores: B."], L="B")
+add(NP("t8-m-19"), ["Compares distributions.", "Median reading needs similar shapes: C."], L="C")
+add(NP("t8-m-20"), ["AB scores are high in the middle.", "Larger sum ⇒ more concentrated: D."], L="D")
+
+
+
+# batch 21: official t1 to t5 (steps restate the items' own facts; nothing new is asserted)
+def OF(n):
+    return f"official-{n}"
+
+
+repair(OF("t1-m-13"), "the match item carried the explanation written for the NSC-functions item before it",
+       explanation="CPI (Rural/Urban/Combined) is compiled by the National Statistics Office; CPI-IW by the Labour Bureau; the WPI by the Office of the Economic Adviser; the Population Census by the Registrar General of India. So A-III, B-I, C-IV, D-II.")
+
+# t1 MoSPI, NSO, NSC
+add(OF("t1-m-01"), ["MoSPI formed 15 October 1999.", "Distractors: 2005 NSC resolution, 2019 CSO–NSSO merger."], L="B")
+add(OF("t1-m-02"), ["NSO = CSO (national accounts) + NSSO (surveys).", "So A."], L="A")
+add(OF("t1-m-03"), ["Created by Government resolution, 1 June 2005.", "Non-statutory: C."], L="C")
+add(OF("t1-m-04"), ["CSO + NSSO → NSO.", "23 May 2019."], L="C")
+add(OF("t1-m-05"), ["Census: Registrar General and Census Commissioner (Home Affairs).", "Not MoSPI: D."], L="D")
+add(OF("t1-m-06"), ["Statistics wing (the NSO) + Programme Implementation wing.", "So D."], L="D")
+M(OF("t1-m-07"), "Tool: the NSC is advisory and resolution-based; CSI is its Secretary.",
+  {"A": "the 2001 Rangarajan review recommended a permanent commission", "D": "the CEO of NITI Aayog is the ex-officio member"})
+add(OF("t1-m-08"), ["Part-time chair + four part-time members.", "Plus one ex-officio; CSI is Secretary, not a member.", "Four."], L="B")
+add(OF("t1-m-09"), ["CPI-IW: Labour Bureau (Ministry of Labour).", "So B."], L="B")
+add(OF("t1-m-10"), ["Central projects ≥ ₹150 crore.", "Trap: ₹5 crore is MPLADS."], L="C")
+add(OF("t1-m-11"), ["₹5 crore per MP per year.", "So C."], L="C")
+add(OF("t1-m-12"), ["The NSC advises and sets standards.", "Compiling statistics is the NSO's job: D."], L="D")
+MT(OF("t1-m-13"), "Rule: anchor on the producers outside MoSPI first.",
+   [("B", "the Labour Bureau compiles CPI-IW"), ("C", "the Office of the Economic Adviser compiles the WPI")])
+add(OF("t1-m-14"), ["NSS 1950, CSO 1951.", "Survey machinery came first: A."], L="A")
+add(OF("t1-m-15"), ["CPI moved to base 2024.", "So D. (2022-23 is GDP and IIP.)"], L="D")
+M(OF("t1-m-16"), "Tool: 2019: CSO + NSSO → NSO, a wing of MoSPI; the NSC continues.",
+  {"B": "the NSO sits inside MoSPI", "D": "survey design and publication now sit in one office"})
+add(OF("t1-m-17"), ["Reference periods, not release dates.", "2022 − 2011 = 11."], L="C")
+O(OF("t1-m-18"), "Rule: NSS 1950, CSO 1951, MoSPI 1999, NSC resolution 2005.")
+add(OF("t1-m-19"), ["The NSC advises and recommends.", "It cannot compel a state: B."], L="B")
+add(OF("t1-m-20"), ["GDP: base 2022-23, 27 February 2026.", "So A."], L="A")
+
+# t2 commissions and committees
+add(OF("t2-m-01"), ["Constituted 1949.", "1951 first report; 1954 final report."], L="B")
+add(OF("t2-m-02"), ["Chair: P. C. Mahalanobis.", "Members Gadgil and V. K. R. V. Rao: D."], L="D")
+add(OF("t2-m-03"), ["Collection of Statistics Act, 2008.", "2017 is an amendment: C."], L="C")
+add(OF("t2-m-04"), ["2,250 calories a day.", "Dandekar and Rath: A."], L="A")
+add(OF("t2-m-05"), ["First NSC (2006) chair: Suresh Tendulkar.", "Rangarajan recommended it: D."], L="D")
+add(OF("t2-m-06"), ["Constituted 2000, reported August 2001.", "2001."], L="C")
+M(OF("t2-m-07"), "Tool: all four were Rangarajan recommendations; implementation came later and partly.",
+  {"A": "a statutory apex body was recommended", "D": "reform of the Collection of Statistics Act was recommended"})
+add(OF("t2-m-08"), ["The NSC came by resolution, not statute.", "The statutory body was never implemented: A."], L="A")
+add(OF("t2-m-09"), ["Reported 1993; adopted 1997.", "1997."], L="C")
+MT(OF("t2-m-10"), "Rule: one pair that only one option gets right settles it.",
+   [("B", "Lakdawala brought state-specific lines updated by CPI-IW and CPI-AL")])
+add(OF("t2-m-11"), ["Tendulkar dropped the calorie anchor.", "Added private health and education spending: C."], L="C")
+add(OF("t2-m-12"), ["Order dated 14 June 2024.", "2024."], L="C")
+add(OF("t2-m-13"), ["14 June 2024; 17 members; NSC Chairperson; two-year tenure.", "So A."], L="A")
+M(OF("t2-m-14"), "Tool: the 2017 amendment: jurisdiction, nodal officers, use of information.",
+  {"A": "jurisdiction extended, with a J&K proviso", "B": "new section 3A: nodal officers"})
+O(OF("t2-m-15"), "Rule: Dandekar–Rath 1971, Alagh 1979, Lakdawala 1993, Tendulkar 2009.")
+add(OF("t2-m-16"), ["Members: D. R. Gadgil and V. K. R. V. Rao.", "So A."], L="A")
+add(OF("t2-m-17"), ["2001: commission on the statistical system.", "2014: expert group on poverty: B."], L="B")
+add(OF("t2-m-18"), ["Rangarajan 2014, for 2011-12.", "29.5% (above Tendulkar's figure)."], L="A")
+add(OF("t2-m-19"), ["Remit: NSS design, questionnaires, sampling, methods, concepts.", "So C."], L="C")
+add(OF("t2-m-20"), ["Statutory backing was promised.", "Parliament never enacted it: B."], L="B")
+
+# t3 statisticians
+add(OF("t3-m-01"), ["Mahalanobis's birthday.", "29 June."], L="A")
+add(OF("t3-m-02"), ["ISI, Calcutta, 1931.", "Founded by Mahalanobis: B."], L="B")
+add(OF("t3-m-03"), ["Condition an unbiased estimator on a sufficient statistic.", "Variance cannot rise: C."], L="C")
+add(OF("t3-m-04"), ["Sankhyā, 1933.", "So D."], L="D")
+add(OF("t3-m-05"), ["ICAR, FAO: agricultural and survey sampling.", "So C."], L="C")
+add(OF("t3-m-06"), ["Likelihood ratio, Wald, score.", "So B."], L="B")
+add(OF("t3-m-07"), ["Act of Parliament, 1959.", "1959."], L="C")
+add(OF("t3-m-08"), ["Bose, Shrikhande and Parker.", "So A."], L="A")
+add(OF("t3-m-09"), ["Union–intersection: S. N. Roy.", "So D."], L="D")
+add(OF("t3-m-10"), ["Complete sufficient ⫫ ancillary.", "So D."], L="D")
+add(OF("t3-m-11"), ["FAO Statistics Division.", "So D."], L="D")
+M(OF("t3-m-12"), "Tool: Rao: CR bound, orthogonal arrays, Rao distance; Bose–Mesner is Bose's.",
+  {"C": "the Bose–Mesner algebra is R. C. Bose with D. M. Mesner", "D": "the Rao distance is C. R. Rao's"})
+add(OF("t3-m-13"), ["Published 1954.", "So C."], L="C")
+MT(OF("t3-m-14"), "Rule: fix the two anchors first.",
+   [("A", "Bose gave PBIBDs"), ("B", "Roy gave the largest root test")])
+add(OF("t3-m-15"), ["International Prize in Statistics: 2023.", "2002 was the National Medal of Science."], L="C")
+add(OF("t3-m-16"), ["Uses Σ⁻¹.", "Accounts for covariance: D."], L="D")
+add(OF("t3-m-17"), ["1945: CR bound, Rao–Blackwell, information geometry.", "So B."], L="B")
+add(OF("t3-m-18"), ["Cramér and Blackwell worked independently.", "Co-discovery, not collaboration: A."], L="A")
+M(OF("t3-m-19"), "Tool: Mahalanobis: National Income Committee, NSS, two-sector model.",
+  {"C": "his two-sector model underlay the Second Plan", "D": "he did not head the CSO"})
+add(OF("t3-m-20"), ["Intakes adapt within a person.", "A fixed norm misclassifies: B."], L="B")
+
+# t4 surveys and indices
+add(OF("t4-m-01"), ["New CPI: base 2024 (a calendar year).", "So A."], L="A")
+add(OF("t4-m-02"), ["Basket and weights from HCES 2023-24.", "So B."], L="B")
+add(OF("t4-m-03"), ["WPI: goods only.", "So B."], L="B")
+add(OF("t4-m-04"), ["WPI: Office of the Economic Adviser, DPIIT.", "So D."], L="D")
+add(OF("t4-m-05"), ["PLFS launched 2017.", "So C."], L="C")
+add(OF("t4-m-06"), ["CWS: preceding 7 days.", "So A."], L="A")
+add(OF("t4-m-07"), ["IIP base 2022-23.", "So B."], L="B")
+add(OF("t4-m-08"), ["From January 2025: monthly CWS estimates.", "So C."], L="C")
+add(OF("t4-m-09"), ["ASI frame: registered factories and the listed groups.", "So D."], L="D")
+M(OF("t4-m-10"), "Tool: CPI 2024: COICOP 2018, rural rent, e-collection, modified Laspeyres.",
+  {"A": "COICOP 2018: twelve divisions", "D": "it remains a modified Laspeyres index"})
+add(OF("t4-m-11"), ["2017-18 results withheld.", "Last published: 2011-12."], L="A")
+MT(OF("t4-m-12"), "Rule: fix the producing body first.",
+   [("A", "CPI: base 2024, NSO"), ("B", "WPI: base 2022-23, OEA")])
+add(OF("t4-m-13"), ["FSUs ≈ 22,692.", "Trap: 2,72,304 is households."], L="C")
+add(OF("t4-m-14"), ["NFHS nodal agency: IIPS Mumbai.", "So D."], L="D")
+add(OF("t4-m-15"), ["New sector: water supply, sewerage and waste.", "Gas is a component inside Electricity: A."], L="A")
+M(OF("t4-m-16"), "Tool: WPI 2022-23, 957 items; Output PPI alongside; both continue.",
+  {"C": "Output PPI was launched alongside the revised WPI", "D": "the WPI continues to be published"})
+check(OF("t4-m-17"), abs(180.0 * 0.5267 - 94.81) < 5e-3 and abs(180.0 / 0.5267 - 341.75) < 5e-3)
+add(OF("t4-m-17"), ["Linking factor converts old → new by multiplying.", "180.0 × 0.5267.", "≈ 94.81.", "Trap: dividing gives 341.75."], L="C")
+add(OF("t4-m-18"), ["Gap = (urban − rural)/rural.", "83.9% → 69.7%: rural grew faster: C."], L="C")
+add(OF("t4-m-19"), ["WPI continues alongside Output PPI.", "So B."], L="B")
+add(OF("t4-m-20"), ["Weight = budget share.", "Smaller share: D."], L="D")
+
+# t5 census and vital statistics
+add(OF("t5-m-01"), ["First synchronous census: 1881.", "1872 was the first, not synchronous."], L="B")
+add(OF("t5-m-02"), ["Registrar General of India, Home Affairs.", "So C."], L="C")
+add(OF("t5-m-03"), ["IMR per 1,000 live births.", "So D."], L="D")
+add(OF("t5-m-04"), ["RBD Act, 1969.", "So A."], L="A")
+add(OF("t5-m-05"), ["Two independent records, matched.", "Dual record system: A."], L="A")
+add(OF("t5-m-06"), ["Report within 21 days.", "30 days is the appeal window."], L="C")
+add(OF("t5-m-07"), ["Poll-bound areas: self-enumeration 16-30 November 2026.", "So B."], L="B")
+add(OF("t5-m-08"), ["Four areas have a separate schedule.", "So B."], L="B")
+M(OF("t5-m-09"), "Tool: 2023: national database; 2026: delayed-registration magistrate change.",
+  {"B": "the magistrate change came in 2026, not 2023"})
+add(OF("t5-m-10"), ["Pilot 1964-65; full scale 1969-70.", "So A."], L="A")
+check(OF("t5-m-11"), F(5 * 340, 1000) == F(17, 10))
+add(OF("t5-m-11"), ["TFR = 5 × ΣASFR per woman.", "5 × 340/1000.", "= 1.70."], L="B")
+MT(OF("t5-m-12"), "Rule: anchor on the census and the NRR.",
+   [("A", "the census is the decennial complete count"), ("B", "CRS is continuous legal registration")])
+add(OF("t5-m-13"), ["India: females per 1,000 males.", "So D."], L="D")
+check(OF("t5-m-14"), abs(18.3 - 6.4 - 11.9) < 1e-9)
+add(OF("t5-m-14"), ["CBR − CDR.", "18.3 − 6.4.", "= 11.9 per 1,000."], L="A")
+add(OF("t5-m-15"), ["2024 birth registration: 99.1%.", "99.4% is deaths."], L="C")
+M(OF("t5-m-16"), "Tool: SRS: ORGI, no statute of its own, dual record, precision targets.",
+  {"A": "the Office of the Registrar General runs the SRS", "D": "the 2020 report sets an IMR RSE target of at most 15%"})
+grr = F(2) * F(900, 1900)
+check(OF("t5-m-17"), abs(float(grr * F(9, 10)) - 0.853) < 5e-4)
+add(OF("t5-m-17"), ["Female share of births = 900/1900 = 0.4737.", "GRR = 2.00 × 0.4737 = 0.947.", "NRR ≈ 0.947 × 0.90 ≈ 0.85."], L="C")
+add(OF("t5-m-18"), ["Young age structure keeps births above deaths.", "Momentum: B."], L="B")
+add(OF("t5-m-19"), ["Registered births: CRS.", "Population: projected from the census, the weaker part: B."], L="B")
+add(OF("t5-m-20"), ["Serious signal, still uncertain.", "So D."], L="D")
 
 
 # @@BATCHES@@
