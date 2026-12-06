@@ -31,7 +31,7 @@ function load() {
 function units(sc) {
   const out = [], vis = sc.visuals || [];
   const near = i => vis.filter(v => v.at === i).map(v => v.kind);
-  if (Array.isArray(sc.body)) sc.body.forEach((t, i) => out.push({ where: "body[" + i + "]", at: i, text: String(t), drawn: near(i) }));
+  if (Array.isArray(sc.body) && sc.kind !== "theory") sc.body.forEach((t, i) => out.push({ where: "body[" + i + "]", at: i, text: String(t), drawn: near(i) }));
   if (Array.isArray(sc.blocks)) sc.blocks.forEach((b, i) => out.push({ where: "blocks[" + i + "] " + (b.t || ""), at: i, text: (b.h || "") + ". " + (b.body || ""), drawn: near(i) }));
   if (sc.problem) out.push({ where: "problem", text: String(sc.problem), drawn: [] });
   (sc.steps || []).forEach((s, i) => out.push({ where: "steps[" + i + "]", text: [s.say, s.math, s.why].filter(Boolean).join(" | "), drawn: [] }));
@@ -127,7 +127,8 @@ function extract(topicId) {
     const d = sceneDrawn(sc);
     console.log("\n## " + sc.id + " " + sc.kind + ": " + sc.title + (d.length ? "  [drawn: " + d.join(", ") + "]" : ""));
     if (sc.viz) console.log("viz " + sc.viz.type + ": " + (sc.viz.caption || ""));
-    (sc.body || []).forEach((t, i) => console.log("body[" + i + "] " + t));
+    if (sc.kind === "theory" && sc.body) console.log("(this theory scene also has " + sc.body.length + " body paragraphs; the app does not show them, and at counts blocks)");
+    else (sc.body || []).forEach((t, i) => console.log("body[" + i + "] " + t));
     (sc.blocks || []).forEach((b, i) => console.log("blocks[" + i + "] (" + b.t + ") " + (b.h || "") + ". " + (b.body || "")));
     if (sc.problem) console.log("problem: " + sc.problem);
   });
