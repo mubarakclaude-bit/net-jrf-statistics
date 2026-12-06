@@ -22,7 +22,13 @@
    "answer": "D",
    "explanation": "Think of nullity as the number of independent directions a matrix sends to zero. Anything B kills, AB also kills, so ν(AB) ≥ ν(B). For square matrices rank(AB) ≤ rank(A), which gives ν(AB) ≥ ν(A). So the lower bound is max{ν(A), ν(B)}. Sylvester's law of nullity gives the upper bound: ν(AB) ≤ ν(A) + ν(B). A fails because ν(AB) can exceed the larger nullity. C subtracts n, which would make the upper bound negative when A and B are invertible. Shortcut: lower bound = the larger nullity, upper bound = the sum. Official answer D. Response sheet Q86; you marked C — wrong.",
    "youMarked": "C",
-   "responseSheet": "86"
+   "responseSheet": "86",
+   "work": [
+    "Lower bound: if Bx = 0 then ABx = 0, so the null space of B sits inside that of AB and υ(AB) ≥ υ(B).",
+    "Also rank(AB) ≤ rank(A), so υ(AB) = n − rank(AB) ≥ n − rank(A) = υ(A). Together: υ(AB) ≥ max{υ(A), υ(B)}.",
+    "Upper bound: Sylvester's law of nullity, υ(AB) ≤ υ(A) + υ(B).",
+    "Check C: with A = B = Iₙ the bound υ(A) + υ(B) − n = −n is negative, yet υ(AB) = 0; so C cannot hold in general."
+   ]
   },
   {
    "id": "j26-q02",
@@ -42,7 +48,30 @@
    "explanation": "The eigenvalues of an equicorrelation matrix with ρ = 1/2 and p = 3 are 1 + 2ρ = 2 once and 1 − ρ = 1/2 twice. So the largest is 2, not 3 — B fails. The first component is the equally weighted sum and carries 2/3 = 66.7%, and the smallest eigenvalue is 1/2, so A, C and D hold. Official answer D — A, C, D only. Response sheet Q61; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "61",
-   "repaired": "stem transcribed from the rendered official PDF; key re-derived"
+   "repaired": "stem transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Structure: Σ = (1 − ρ)I + ρJ with ρ = 1/2 and p = 3 (an equicorrelation matrix).",
+    "Eigenvalues: 1 + (p − 1)ρ = 2 once, with eigenvector (1, 1, 1)′/√3, and 1 − ρ = 1/2 twice; check: 2 + 2 × 1/2 = 3 = tr(Σ).",
+    "A: the first principal component uses the eigenvector of the largest eigenvalue, (1/√3)(X₁ + X₂ + X₃); true.",
+    "B: the largest eigenvalue is 2, not 3; false.",
+    "C: its share is 2/3 = 2/3 ≈ 66.7%; true.",
+    "D: the smallest eigenvalue is 1/2; true."
+   ],
+   "viz": {
+    "type": "scree",
+    "ev": [
+     2.0,
+     0.5,
+     0.5
+    ],
+    "show": [
+     "λ₁",
+     "trace = sum of eigenvalues",
+     "share of λ₁",
+     "share of λ₁ + λ₂"
+    ],
+    "cap": "One large eigenvalue (the common factor) and two small equal ones."
+   }
   },
   {
    "id": "j26-q03",
@@ -62,7 +91,25 @@
    "explanation": "Yule–Walker: r₁ = φ₁ + φ₂r₁ and r₂ = φ₁r₁ + φ₂, so φ₂ = (r₂ − r₁²)/(1 − r₁²) = (0.5 − 0.64)/(1 − 0.64) = −0.14/0.36 = −7/18. Official answer A. Response sheet Q69; you marked B — wrong.",
    "youMarked": "B",
    "responseSheet": "69",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Equations: for an AR(2), ρ₁ = Φ₁ + Φ₂ρ₁ and ρ₂ = Φ₁ρ₁ + Φ₂; replace ρₖ by rₖ.",
+    "Solve: Φ̂₂ = (r₂ − r₁²)/(1 − r₁²) = (0.5 − 0.64)/(1 − 0.64) = −0.14/0.36 = −7/18.",
+    "Also: Φ̂₁ = r₁(1 − r₂)/(1 − r₁²) = 0.8 × 0.5/0.36 = 10/9.",
+    "Check: Φ̂₂ is the lag-2 partial autocorrelation; it is negative because r₂ = 0.5 is below r₁² = 0.64."
+   ],
+   "viz": {
+    "type": "ar2-triangle",
+    "p1": 1.1111111111111112,
+    "p2": -0.3888888888888889,
+    "show": [
+     "AR: φ₁ + φ₂",
+     "AR: φ₂ − φ₁",
+     "AR: |φ₂|",
+     "stationary"
+    ],
+    "cap": "The fitted (Φ̂₁, Φ̂₂) = (10/9, −7/18) lies inside the triangle: the fitted AR(2) is stationary."
+   }
   },
   {
    "id": "j26-q04",
@@ -82,7 +129,15 @@
    "explanation": "x̄ = (3, 3)′ so d = x̄ − μ₀ = (−0.5, 0.5)′. With divisor n − 1 = 2, S = [[3, 1.5], [1.5, 1]] and |S| = 0.75, so S⁻¹ = [[4/3, −2], [−2, 4]]. T² = n·d′S⁻¹d = 3 × 2.333 = 7.0. Official answer C. Response sheet Q113; you marked B — wrong.",
    "youMarked": "B",
    "responseSheet": "113",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Mean: x̄ = ((1 + 4 + 4)/3, (2 + 4 + 3)/3)′ = (3, 3)′, so d = x̄ − μ₀ = (−0.5, 0.5)′.",
+    "Covariance (divisor n − 1 = 2): deviations (−2, −1), (1, 1), (1, 0) give S = [[3, 1.5], [1.5, 1]].",
+    "Invert: |S| = 3 − 2.25 = 0.75, so S⁻¹ = (1/0.75)[[1, −1.5], [−1.5, 3]] = [[4/3, −2], [−2, 4]].",
+    "Quadratic form: d′S⁻¹d = 0.25 × (4/3) + 2 × (−0.25) × (−2) + 0.25 × 4 = 1/3 + 1 + 1 = 7/3.",
+    "T² = n·d′S⁻¹d = 3 × 7/3 = 7.",
+    "F form: (n − p)T²/((n − 1)p) = 1 × 7/4 = 1.75 on (p, n − p) = (2, 1) degrees of freedom."
+   ]
   },
   {
    "id": "j26-q05",
@@ -101,7 +156,23 @@
    "answer": "C",
    "explanation": "P = I − X(X′X)⁻¹X′ is the residual-maker matrix: it takes y to the least-squares residuals. It is symmetric and idempotent (P² = P), so every eigenvalue is 0 or 1. The number of 1s equals the rank, which equals the trace: tr(Iₙ) − tr((X′X)⁻¹X′X) = n − tr(Iₖ) = n − k. So n − k eigenvalues are 1 and k are 0. B describes the hat matrix H = X(X′X)⁻¹X′ instead, which has trace k. Shortcut: for an idempotent matrix, rank = trace = the number of unit eigenvalues. Official answer C. Response sheet Q109; you marked C — correct.",
    "youMarked": "C",
-   "responseSheet": "109"
+   "responseSheet": "109",
+   "work": [
+    "Idempotent: P² = I − 2X(X′X)⁻¹X′ + X(X′X)⁻¹X′X(X′X)⁻¹X′ = I − X(X′X)⁻¹X′ = P, and P is symmetric.",
+    "Eigenvalues: Pv = λv gives P²v = λ²v = λv, so every eigenvalue is 0 or 1.",
+    "Count: the number of 1s is tr(P) = tr(Iₙ) − tr((X′X)⁻¹X′X) = n − tr(Iₖ) = n − k; the remaining k are 0.",
+    "Trap: B describes the hat matrix H = I − P, whose trace is k."
+   ],
+   "viz": {
+    "type": "projection",
+    "n": 10,
+    "k": 3,
+    "show": [
+     "tr(P) = rank(P) = k",
+     "tr(Iₙ − P) = n − k"
+    ],
+    "cap": "Drawn for n = 10, k = 3. The question's P is the residual maker, Iₙ − P in the chart: n − k unit eigenvalues."
+   }
   },
   {
    "id": "j26-q06",
@@ -120,7 +191,14 @@
    "answer": "A",
    "explanation": "Read each phrase for what is being counted. A number of successes in a fixed, finite number of trials is Binomial (III). The trial at which the first success happens is Geometric (IV). The number of failures before the r-th success is Negative Binomial (I); the Geometric is its r = 1 case. Many trials with a very small success probability gives the Poisson limit, with np = λ held fixed (II). Trap: option C swaps Geometric and Negative Binomial. Official answer A — A-III, B-IV, C-I, D-II. Response sheet Q131; you marked B — wrong.",
    "youMarked": "B",
-   "responseSheet": "131"
+   "responseSheet": "131",
+   "work": [
+    "A-III: successes in a fixed, finite number of trials is the Binomial.",
+    "B-IV: the trial of the first success is the Geometric.",
+    "C-I: failures before the r-th success is the Negative Binomial.",
+    "D-II: many trials with a tiny success probability is the Poisson limit, np = λ.",
+    "Shortcut: C-I already singles out the answer; no other option has it."
+   ]
   },
   {
    "id": "j26-q07",
@@ -158,7 +236,13 @@
    "answer": "C",
    "explanation": "Go through the statements one by one. A is false: Horvitz–Thompson is an unordered estimator, because it uses each distinct unit once, weighted by its inclusion probability πᵢ. Des Raj's estimator is the ordered one. D is false: Σ yᵢ/πᵢ is unbiased for the total under any design with every πᵢ > 0. B and C are true. The Horvitz–Thompson form of the unbiased variance estimator does not have to vanish when all yᵢ/πᵢ are equal; the Yates–Grundy form does vanish then. Either form can turn negative for some samples, a known weakness. Official answer C — B and C only. Response sheet Q124; you marked D — wrong.",
    "youMarked": "D",
-   "responseSheet": "124"
+   "responseSheet": "124",
+   "work": [
+    "A: Horvitz–Thompson uses each distinct unit once, weighted by 1/πᵢ, so it is unordered; Des Raj's estimator is the ordered one; false.",
+    "B: the Horvitz–Thompson form of the unbiased variance estimator need not vanish when all yᵢ/πᵢ are equal (the Yates–Grundy form does); true.",
+    "C: both unbiased variance estimators can turn negative for some samples, a known defect; true.",
+    "D: E(Σ yᵢ/πᵢ) = Σ yᵢ over the population whenever every πᵢ > 0, so it is unbiased; false."
+   ]
   },
   {
    "id": "j26-q09",
@@ -177,7 +261,13 @@
    "answer": "B",
    "explanation": "The overall F-test asks whether all slopes are zero together. F is the regression mean square divided by the residual mean square: F = [SSR/(k − 1)] / [SSE/(n − k)]. Divide the top and bottom by SST. SSR/SST = R² and SSE/SST = 1 − R², so F = [R²/(k − 1)] / [(1 − R²)/(n − k)] with (k − 1, n − k) degrees of freedom. Here k counts the intercept, which is why the numerator has k − 1 degrees of freedom. The printed options are garbled in the source text. The correct option has R²/(k − 1) on top and (1 − R²)/(n − k) below. Trap: swapping the two degrees of freedom. Official answer B. Response sheet Q114; you marked A — wrong.",
    "youMarked": "A",
-   "responseSheet": "114"
+   "responseSheet": "114",
+   "work": [
+    "Definition: F = [SSR/(k − 1)]/[SSE/(n − k)], the regression mean square over the residual mean square (k counts the intercept).",
+    "Divide top and bottom by SST: SSR/SST = R² and SSE/SST = 1 − R².",
+    "Result: F = [R²/(k − 1)]/[(1 − R²)/(n − k)], on (k − 1, n − k) degrees of freedom.",
+    "Read: F grows without bound as R² → 1 and is 0 when R² = 0."
+   ]
   },
   {
    "id": "j26-q10",
@@ -197,7 +287,13 @@
    "explanation": "An upper bound keeps the whole lower tail, so the interval runs from −∞ upward and the half-width is added. S estimates σ, so the multiplier is t with n − 1 degrees of freedom, not n. Official answer A. Response sheet Q134; you marked B — wrong.",
    "youMarked": "B",
    "responseSheet": "134",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Pivot: T = (X̄ − μ)/(S/√n) ~ t(n − 1), since σ is replaced by S.",
+    "Probability: P(T > −t(n−1, α)) = 1 − α, using the upper α point t(n−1, α).",
+    "Invert: (X̄ − μ)/(S/√n) > −t(n−1, α) ⇔ μ < X̄ + t(n−1, α)·S/√n.",
+    "Conclude: the upper bound is (−∞, X̄ + t(n−1, α)·S/√n); the whole α sits in one tail, so no α/2."
+   ]
   },
   {
    "id": "j26-q11",
@@ -217,7 +313,14 @@
    "explanation": "With X = [[1, 1], [2, 0], [1, −1]], X′X = [[6, 0], [0, 2]] and X′y = (y₁ + 2y₂ + y₃, y₁ − y₃)′. So β̂₁ = (y₁ + 2y₂ + y₃)/6 and β̂₂ = (y₁ − y₃)/2 — the divisors are 6 and 2, not 2 and 6. Official answer B. Response sheet Q105; you marked D — wrong.",
    "youMarked": "D",
    "responseSheet": "105",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Design: X = [[1, 1], [2, 0], [1, −1]], one row per equation, one column per β.",
+    "Normal equations: X′X = [[6, 0], [0, 2]], diagonal, and X′y = (y₁ + 2y₂ + y₃, y₁ − y₃)′.",
+    "Solve: β̂ = (X′X)⁻¹X′y, so β̂₁ = (y₁ + 2y₂ + y₃)/6 and β̂₂ = (y₁ − y₃)/2.",
+    "Gauss–Markov: least squares is BLUE; Var(β̂₁) = σ²/6 and Var(β̂₂) = σ²/2.",
+    "Trap: the divisors come from X′X, 6 for β₁ and 2 for β₂; swapping them gives option A."
+   ]
   },
   {
    "id": "j26-q12",
@@ -237,7 +340,13 @@
    "explanation": "Symmetry makes every multiple correlation equal and every partial correlation equal, so A and D hold. r₁₃.₂ = (ρ₁₃ − ρ₁₂ρ₂₃)/√((1 − ρ₁₂²)(1 − ρ₂₃²)) = 0.25/0.75 = 1/3, so B holds. R²₁.₂₃ = 1/3, so R₁.₂₃ = 0.577 — C claims 2/3 and fails. Official answer D — A, B, D only. Response sheet Q115; you marked C — wrong.",
    "youMarked": "C",
    "responseSheet": "115",
-   "repaired": "stem transcribed from the rendered official PDF; key re-derived"
+   "repaired": "stem transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Symmetry: every pair has correlation 1/2, so all partial correlations are equal and all multiple correlations are equal; A and D hold.",
+    "Partial: r₁₃.₂ = (ρ₁₃ − ρ₁₂ρ₂₃)/√((1 − ρ₁₂²)(1 − ρ₂₃²)) = (1/2 − 1/4)/(3/4) = 1/3; B holds.",
+    "Multiple: R²₁.₂₃ = (ρ₁₂² + ρ₁₃² − 2ρ₁₂ρ₁₃ρ₂₃)/(1 − ρ₂₃²) = (1/4 + 1/4 − 1/4)/(3/4) = 1/3, so R₁.₂₃ = 1/√3 ≈ 0.577, not 2/3; C fails.",
+    "Conclude: A, B and D."
+   ]
   },
   {
    "id": "j26-q13",
@@ -257,7 +366,25 @@
    "explanation": "The median is the 3rd order statistic of 5, which is Beta(3, 3); its mean is 3/(3 + 3) = 1/2. Symmetry alone gives the same answer. Official answer A. Response sheet Q138; you marked D — wrong.",
    "youMarked": "D",
    "responseSheet": "138",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Identify: the median of 5 is the 3rd order statistic, X₍₃₎.",
+    "Distribution: from U(0, 1), X₍ᵣ₎ ~ Beta(r, n − r + 1), here Beta(3, 3).",
+    "Mean: r/(n + 1) = 3/6 = 1/2.",
+    "Check: Beta(3, 3) is symmetric about 1/2, so its mean must be 1/2."
+   ],
+   "viz": {
+    "type": "ord-beta",
+    "n": 5,
+    "r": 3,
+    "show": [
+     "distribution of X₍3₎",
+     "mean  r/(n+1)",
+     "variance",
+     "spacing between consecutive means"
+    ],
+    "cap": "X₍₃₎ of five uniforms: Beta(3, 3), centred at 1/2."
+   }
   },
   {
    "id": "j26-q14",
@@ -277,7 +404,13 @@
    "explanation": "The alternative is two-sided. The most powerful region against θ < θ₀ is an upper tail of Σxᵢ and against θ > θ₀ a lower tail, so no single region is most powerful against both — MLR gives a UMP test only for a one-sided alternative. Official answer D. Response sheet Q71; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "71",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Likelihood ratio: L(θ₁)/L(θ₀) = (θ₁/θ₀)ⁿ e^(−(θ₁ − θ₀)Σxᵢ), a monotone function of Σxᵢ.",
+    "Against θ₁ < θ₀ the ratio increases with Σxᵢ, so the most powerful region is Σxᵢ ≥ c (an upper tail).",
+    "Against θ₁ > θ₀ it decreases with Σxᵢ, so the most powerful region is Σxᵢ ≤ c′ (a lower tail).",
+    "Two-sided H₁: no single region is most powerful against both directions, so no UMP test exists (a UMP unbiased test does)."
+   ]
   },
   {
    "id": "j26-q15",
@@ -296,7 +429,13 @@
    "answer": "A",
    "explanation": "A is the residual sum of squares of the straight line, and B is that of the quadratic. Model (II) contains model (I): set γ = 0. Least squares minimises over a larger set in (II), so its minimum cannot be bigger: B ≤ A, that is A ≥ B, for every data set. B fails because adding a regressor never raises the RSS. C fails because a sum of squares is never negative. D merely says A ≥ 0, which is trivially true and adds nothing, so it is not the 'always correct' comparison. Shortcut: adding a variable never increases RSS and never decreases R². Official answer A. Response sheet Q80; you marked A — correct.",
    "youMarked": "A",
-   "responseSheet": "80"
+   "responseSheet": "80",
+   "work": [
+    "Nesting: model (II) with γ = 0 is model (I), so every line a + bx is also a candidate quadratic.",
+    "Minimise: B is the smallest RSS over all quadratics, and that set contains the best line, whose RSS is A.",
+    "Conclude: B ≤ A, i.e. A ≥ B, for every data set; equality when γ̂ = 0.",
+    "Check C: a sum of squares cannot be negative, so B ≤ 0 is impossible unless B = 0."
+   ]
   },
   {
    "id": "j26-q16",
@@ -315,7 +454,14 @@
    "answer": "C",
    "explanation": "Typing x just prints the vector as entered: 12 4 -8 54 23 -51 (III). sort() returns the values in increasing order: -51 -8 4 12 23 54 (IV). rank() gives each element's position in that sorted list: 12 is 4th, 4 is 3rd, -8 is 2nd, 54 is 6th, 23 is 5th, -51 is 1st, so 4 3 2 6 5 1 (I). order() gives the indices that would sort x: the smallest (-51) is element 6, then -8 is element 3, 4 is element 2, 12 is element 1, 23 is element 5, 54 is element 4, so 6 3 2 1 5 4 (II). Trap: rank and order are easy to swap. rank answers 'where does each element go?' and order answers 'which element comes next?'. Official answer C — A-III, B-IV, C-I, D-II. Response sheet Q66; you marked C — correct.",
    "youMarked": "C",
-   "responseSheet": "66"
+   "responseSheet": "66",
+   "work": [
+    "A-III: typing x prints it as entered, 12 4 -8 54 23 -51.",
+    "B-IV: sort() returns the values in increasing order, -51 -8 4 12 23 54.",
+    "C-I: rank() says where each element lands in that order: 12 is 4th, 4 is 3rd, -8 2nd, 54 6th, 23 5th, -51 1st.",
+    "D-II: order() lists the positions to visit in increasing order: element 6 (-51), then 3, 2, 1, 5, 4.",
+    "Shortcut: A-III and C-I already single out the answer; no other option has both."
+   ]
   },
   {
    "id": "j26-q17",
@@ -334,7 +480,13 @@
    "answer": "B",
    "explanation": "Σ₁^(−1/2)Xᵢ is N₄(0, I₄), and so is Σ₂^(−1/2)Yⱼ. Z is the sum of the outer products of these five independent standardised vectors: two from X and three from Y. The sum of m independent outer products of N_p(0, I) vectors is Wishart W_p(m, I). Here the dimension is p = 4 and m = 2 + 3 = 5, so Z ~ W₄(5, I₄). A and D give dimension 5, but each vector has 4 components. C gives only 4 degrees of freedom. Shortcut: dimension = the length of each vector, degrees of freedom = the number of independent vectors added. Official answer B. Response sheet Q88; you marked B — correct.",
    "youMarked": "B",
-   "responseSheet": "88"
+   "responseSheet": "88",
+   "work": [
+    "Standardise: Σ₁^(−1/2)Xᵢ ~ N₄(0, I₄) and Σ₂^(−1/2)Yⱼ ~ N₄(0, I₄), all five independent.",
+    "Expand: Z = Σᵢ (Σ₁^(−1/2)Xᵢ)(Σ₁^(−1/2)Xᵢ)′ + Σⱼ (Σ₂^(−1/2)Yⱼ)(Σ₂^(−1/2)Yⱼ)′, a sum of 2 + 3 = 5 outer products.",
+    "Rule: a sum of m independent outer products of N_p(0, I) vectors is W_p(m, I).",
+    "Conclude: p = 4 (each vector's length) and m = 5, so Z ~ W₄(5, I₄)."
+   ]
   },
   {
    "id": "j26-q18",
@@ -353,7 +505,25 @@
    "answer": "C",
    "explanation": "Write the model with the backshift operator: (1 − 0.6B − 0.4B²)yₜ = εₜ. The coefficients add to 1, so B = 1 is a root, and 1 − 0.6B − 0.4B² factors as (1 − B)(1 + 0.4B). So (1 + 0.4B)Δyₜ = εₜ, that is Δyₜ = −0.4Δyₜ₋₁ + εₜ, which is a stationary AR(1) with φ = −0.4. The ACF of an AR(1) is φᵏ, so rₖ = (−0.4)ᵏ, alternating in sign: −0.4, 0.16, … Trap: (0.4)ᵏ drops the sign that the factorisation produces. Shortcut: if the AR coefficients add to 1, factor out (1 − B) first. Official answer C. Response sheet Q54; you marked A — wrong.",
    "youMarked": "A",
-   "responseSheet": "54"
+   "responseSheet": "54",
+   "work": [
+    "Operator form: (1 − 0.6B − 0.4B²)yₜ = εₜ. The coefficients add to 1, so B = 1 is a root.",
+    "Factor: 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B); the other root, B = −2.5, lies outside the unit circle.",
+    "Difference: (1 + 0.4B)Δyₜ = εₜ, i.e. Δyₜ = −0.4Δyₜ₋₁ + εₜ, a stationary AR(1) with φ = −0.4.",
+    "ACF: an AR(1) has rₖ = φᵏ = (−0.4)ᵏ: −0.4, 0.16, −0.064, …"
+   ],
+   "viz": {
+    "type": "ar-acf",
+    "p1": -0.4,
+    "p2": 0,
+    "show": [
+     "ρ₁",
+     "ρ₂",
+     "ρ₃",
+     "first lag with |ρ| < 0.05"
+    ],
+    "cap": "The ACF of Δyₜ alternates in sign and shrinks by 0.4 each lag."
+   }
   },
   {
    "id": "j26-q19",
@@ -373,7 +543,15 @@
    "explanation": "Under normality zero covariance is independence. A: Cov = −1 ≠ 0. B: both covariances with X₃ are 0 ✓. C: Cov(X₂, X₂ + 2X₁) = 2 + 2(−1) = 0 ✓. D: Cov = (−1 + 2 + 0 + 0)/4 = 0.25 ≠ 0. Official answer C — B and C only. Response sheet Q128; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "128",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Rule: for a multivariate normal, two linear functions are independent exactly when their covariance is zero: Cov(a′X, b′X) = a′Σb.",
+    "A: Cov(X₁, X₂) = σ₁₂ = −1 ≠ 0; dependent.",
+    "B: Cov(X₁, X₃) = Cov(X₂, X₃) = 0, so (X₁, X₂) and X₃ are independent.",
+    "C: Cov(X₂, X₂ + 2X₁) = σ₂₂ + 2σ₁₂ = 2 − 2 = 0; independent.",
+    "D: Cov((X₂ + X₃)/2, (X₁ + X₂)/2) = (σ₁₂ + σ₂₂ + σ₁₃ + σ₂₃)/4 = (−1 + 2 + 0 + 0)/4 = 0.25 ≠ 0; dependent.",
+    "Note: the mean vector μ plays no part in independence."
+   ]
   },
   {
    "id": "j26-q20",
@@ -393,7 +571,14 @@
    "explanation": "Σ₁₁ and Σ₂₂ are both the identity, so the canonical correlations are the singular values of Σ₁₂ = [[0.5, 0], [0.3, 0.4]]. The eigenvalues of Σ₁₂′Σ₁₂ = [[0.34, 0.12], [0.12, 0.16]] are 0.4 and 0.1, so the correlations are √0.4 = 0.632 and √0.1 = 0.316, and the maximum is 0.63. Official answer B. Response sheet Q110; you marked B — correct.",
    "youMarked": "B",
    "responseSheet": "110",
-   "repaired": "stem transcribed from the rendered official PDF; key re-derived"
+   "repaired": "stem transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Blocks: Σ₁₁ = Σ₂₂ = I₂ and Σ₁₂ = [[0.5, 0], [0.3, 0.4]] (rows x₁, x₂; columns x₃, x₄).",
+    "Rule: with identity diagonal blocks, the squared canonical correlations are the eigenvalues of Σ₁₂′Σ₁₂.",
+    "Product: Σ₁₂′Σ₁₂ = [[0.34, 0.12], [0.12, 0.16]]: trace 0.5, determinant 0.0544 − 0.0144 = 0.04.",
+    "Eigenvalues: λ² − 0.5λ + 0.04 = 0 gives λ = 0.4 and 0.1.",
+    "Conclude: the canonical correlations are √0.4 = 0.632 and √0.1 = 0.316; the largest is 0.63."
+   ]
   },
   {
    "id": "j26-q21",
@@ -413,7 +598,13 @@
    "explanation": "PQ = uv′ − u(v′u)v′/(u′v) = uv′ − uv′ = 0, because v′u is the scalar u′v and cancels. Official answer A. Response sheet Q112; you marked A — correct.",
    "youMarked": "A",
    "responseSheet": "112",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Multiply: PQ = (Iₙ − uv′/(u′v))uv′ = uv′ − u(v′u)v′/(u′v).",
+    "Scalar: v′u = u′v is a number, so u(v′u)v′ = (u′v)uv′.",
+    "Cancel: PQ = uv′ − uv′ = 0, the n × n zero matrix.",
+    "Read: P is the projector that annihilates u (Pu = 0), and every column of uv′ is a multiple of u."
+   ]
   },
   {
    "id": "j26-q22",
@@ -433,7 +624,12 @@
    "explanation": "The loop multiplies x by every i from 1 to 5, so f(5) = 5! = 120. Official answer D. Response sheet Q121; you marked B — wrong.",
    "youMarked": "B",
    "responseSheet": "121",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Start: x = 1.",
+    "Loop i = 1 to 5: x becomes 1, 2, 6, 24, 120.",
+    "Return: the last expression, x = 5! = 120."
+   ]
   },
   {
    "id": "j26-q23",
@@ -452,7 +648,13 @@
    "answer": "D",
    "explanation": "Start from y₀ = 0 and unroll: yₜ = tµ + ε₁ + ε₂ + … + εₜ. The drift adds µ at each step, so E(yₜ) = tµ. The errors are uncorrelated, each with variance σ², so their variances add: Var(yₜ) = tσ². Both grow with t, which is why a random walk is non-stationary. A and B keep the variance fixed at σ², which ignores the errors piling up. Taking the first difference, Δyₜ = µ + εₜ, gives back a stationary series. Official answer D. Response sheet Q78; you marked D — correct.",
    "youMarked": "D",
-   "responseSheet": "78"
+   "responseSheet": "78",
+   "work": [
+    "Unroll: with y₀ = 0, yₜ = tµ + ε₁ + ε₂ + … + εₜ.",
+    "Mean: each step adds µ, so E(yₜ) = tµ.",
+    "Variance: the εs are uncorrelated with variance σ²_ε, so Var(yₜ) = tσ²_ε.",
+    "Read: both grow with t, so yₜ is non-stationary; Δyₜ = µ + εₜ is stationary."
+   ]
   },
   {
    "id": "j26-q24",
@@ -472,7 +674,13 @@
    "explanation": "r₂₃.₁ = (σ₂₃ − σ₁₂σ₁₃/σ₁₁)/√((σ₂₂ − σ₁₂²/σ₁₁)(σ₃₃ − σ₁₃²/σ₁₁)) = (α − 1/4)/1.75. Setting it to 5/7 = 0.714 gives α = 0.25 + 1.25 = 3/2. Official answer B. Response sheet Q55; you marked B — correct.",
    "youMarked": "B",
    "responseSheet": "55",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Rule: r₂₃.₁ = σ₂₃.₁/√(σ₂₂.₁σ₃₃.₁), with σᵢⱼ.₁ = σᵢⱼ − σᵢ₁σ₁ⱼ/σ₁₁.",
+    "Partial covariances: σ₂₃.₁ = α − 1 × 1/4 = α − 1/4; σ₂₂.₁ = σ₃₃.₁ = 2 − 1/4 = 7/4.",
+    "Set up: r₂₃.₁ = (α − 1/4)/(7/4) = 5/7.",
+    "Solve: α − 1/4 = 5/4, so α = 3/2."
+   ]
   },
   {
    "id": "j26-q25",
@@ -492,7 +700,13 @@
    "explanation": "The joint density of (X, X+Y) is flat in x on (0, 2) once the sum is fixed — the λ cancels — so X | X+Y = 2 is uniform on (0, 2). This is the Poisson-process fact that one event in a fixed interval lands uniformly. Official answer C. Response sheet Q103; you marked D — wrong.",
    "youMarked": "D",
    "responseSheet": "103",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Joint density: f(x, y) = λ²e^(−λ(x + y)) for x, y > 0.",
+    "Change variables: with S = X + Y, the pair (X, S) has density λ²e^(−λs) on 0 < x < s (Jacobian 1).",
+    "Marginal: f_S(s) = λ²se^(−λs), a Gamma(2, λ).",
+    "Condition: f(x | s) = λ²e^(−λs)/(λ²se^(−λs)) = 1/s on (0, s); λ cancels, so X | X + Y = 2 ~ Uniform(0, 2)."
+   ]
   },
   {
    "id": "j26-q26",
@@ -512,7 +726,13 @@
    "explanation": "Column 4 is half of column 3, and column 2 = column 1 + column 3. Only two columns are independent, so the rank is 2. Official answer B. Response sheet Q137; you marked C — wrong.",
    "youMarked": "C",
    "responseSheet": "137",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Columns: c₁ = (2, 3, 4, 5)′, c₂ = (6, 7, 8, 9)′, c₃ = (4, 4, 4, 4)′, c₄ = (2, 2, 2, 2)′.",
+    "Relations: c₄ = c₃/2 and c₂ = c₁ + c₃, so c₂ and c₄ add nothing new.",
+    "Independent: c₁ and c₃ are not multiples of each other, so the rank is 2.",
+    "Shortcut: rows that rise by a fixed vector (here (1, 1, 0, 0)) give rank at most 2."
+   ]
   },
   {
    "id": "j26-q27",
@@ -531,7 +751,13 @@
    "answer": "D",
    "explanation": "A line can only use objects created by earlier lines. E creates A <- matrix(1:9, 3, 3), filled column by column. C creates x <- c(1, 2, 3). A then forms y = A * x, which multiplies element by element, recycling x down each column; it is not matrix multiplication. B, diag(y), prints the diagonal, and D is that printed output. So the order is E, C, A, B, D. The diagonal is 1·1, 5·2, 9·3 = 1 10 27; the paper prints 1 20 27, which is a misprint, but it does not change the order. The paper's capital C( would also fail in R, which is case-sensitive; read it as c(. Official answer D. Response sheet Q89; you marked D — correct.",
    "youMarked": "D",
-   "responseSheet": "89"
+   "responseSheet": "89",
+   "work": [
+    "Dependencies: a line can only use objects made earlier, so E (makes A) and C (makes x) come before A (uses both).",
+    "Order: E, C, A, then B prints diag(y), and D is that printed output, which must come last.",
+    "Check the output: matrix(1:9, 3, 3) fills by column and A * x multiplies element by element, recycling x down each column; the diagonal is 1×1, 5×2, 9×3 = 1 10 27 (the paper's 20 is a misprint).",
+    "Note: R is case-sensitive, so the paper's C( must be read as c(."
+   ]
   },
   {
    "id": "j26-q28",
@@ -551,7 +777,13 @@
    "explanation": "The ratio test gives convergence for |x − 5| < 1, i.e. 4 < x < 6; the (n+1)(n+2) denominator makes the endpoints converge too, but among the options only (4, 6) describes the interval. Official answer C. Response sheet Q92; you marked D — wrong.",
    "youMarked": "D",
    "responseSheet": "92",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Ratio test: |aₙ₊₁/aₙ| = |x − 5|(n + 1)(n + 2)/((n + 2)(n + 3)) → |x − 5|.",
+    "Radius: the series converges when |x − 5| < 1, i.e. 4 < x < 6, and diverges when |x − 5| > 1.",
+    "Endpoints: at |x − 5| = 1 the terms are 1/((n + 1)(n + 2)), which sum to 1, so both ends converge too.",
+    "Choose: of the options only (4, 6) describes this interval (its closure [4, 6] is the full set)."
+   ]
   },
   {
    "id": "j26-q29",
@@ -570,7 +802,12 @@
    "answer": "C",
    "explanation": "With four fair coins, P(j heads) = C(4, j)/16, so the expected frequencies out of 160 are 10, 40, 60, 40, 10. χ² = Σ(O − E)²/E = 49/10 + 144/40 + 36/60 + 81/40 + 16/10 = 4.9 + 3.6 + 0.6 + 2.025 + 1.6 = 12.725. It has 5 − 1 = 4 degrees of freedom, since no parameter is estimated. Check: the expected frequencies must add to 160. Official answer C. Response sheet Q72; you marked B — wrong.",
    "youMarked": "B",
-   "responseSheet": "72"
+   "responseSheet": "72",
+   "work": [
+    "Expected: fair coins give P(j heads) = C(4, j)/16, so out of 160: 10, 40, 60, 40, 10 (they add to 160).",
+    "Terms: (17 − 10)²/10 = 4.9, (52 − 40)²/40 = 3.6, (54 − 60)²/60 = 0.6, (31 − 40)²/40 = 2.025, (6 − 10)²/10 = 1.6.",
+    "Sum: χ² = 12.725, on 5 − 1 = 4 degrees of freedom (no parameter estimated)."
+   ]
   },
   {
    "id": "j26-q30",
@@ -589,7 +826,13 @@
    "answer": "C",
    "explanation": "The likelihood ratio is λ = sup over Θ₀ of f ÷ sup over Θ of f, so A is true. The numerator is a supremum over a smaller set, so 0 ≤ λ ≤ 1, not 0 < λ < ∞, and B is false. Asymptotically (Wilks) −2 ln λ is χ², with degrees of freedom equal to the number of restrictions, not N(0, 1), so C is false. By the factorisation theorem the likelihood depends on the data only through a sufficient statistic, so λ does too, and D is true. Official answer C — A, D only. Response sheet Q107; you marked A — wrong.",
    "youMarked": "A",
-   "responseSheet": "107"
+   "responseSheet": "107",
+   "work": [
+    "A: λ = sup over Θ₀ of the likelihood ÷ sup over Θ, the definition; true.",
+    "B: the numerator is a supremum over a smaller set, so 0 ≤ λ ≤ 1, not 0 < λ < ∞; false.",
+    "C: by Wilks' theorem −2 ln λ is asymptotically χ², with df = the number of restrictions, not N(0, 1); false.",
+    "D: by factorisation the likelihood depends on the data only through a sufficient statistic, so λ does too; true."
+   ]
   },
   {
    "id": "j26-q31",
@@ -609,7 +852,13 @@
    "explanation": "A and B are the standard survival-function identities for the first two moments. D is Jensen's inequality for the concave log. C reverses Jensen for the convex 1/x — the true statement is E(1/X) ≥ 1/E(X). Official answer C — A, B and D. Response sheet Q75; you marked C — correct.",
    "youMarked": "C",
    "responseSheet": "75",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "A: E(X²) = ∫₀^∞ 2x P(X > x)dx, the survival-function identity for the second moment; true.",
+    "B: E(X) = ∫₀^∞ [1 − F(x)]dx for a non-negative X; true.",
+    "C: 1/x is convex on (0, ∞), so Jensen gives E(1/X) ≥ 1/E(X), the reverse; false.",
+    "D: log is concave, so Jensen gives E(log X) ≤ log E(X); true."
+   ]
   },
   {
    "id": "j26-q32",
@@ -628,7 +877,13 @@
    "answer": "C",
    "explanation": "X₍₇₎ is the largest of the seven observations. The largest is at most x exactly when all seven are at most x. Each has F(x) = 1 − e^(−x), and they are independent, so P(X₍₇₎ ≤ x) = (1 − e^(−x))⁷. A is the probability that all seven exceed x, so it describes the minimum, not the maximum. Shortcut: the CDF of the maximum is F(x)ⁿ, and the minimum has CDF 1 − (1 − F(x))ⁿ. Official answer C. Response sheet Q129; you marked C — correct.",
    "youMarked": "C",
-   "responseSheet": "129"
+   "responseSheet": "129",
+   "work": [
+    "Event: X₍₇₎ ≤ x exactly when all seven observations are ≤ x.",
+    "Independence: P(X₍₇₎ ≤ x) = F(x)⁷.",
+    "Substitute: F(x) = 1 − e^(−x), so the cdf is (1 − e^(−x))⁷ for x ≥ 0.",
+    "Contrast: (e^(−x))⁷ = P(all seven exceed x) is the survival function of the minimum."
+   ]
   },
   {
    "id": "j26-q33",
@@ -647,7 +902,14 @@
    "answer": "C",
    "explanation": "Match each test to what its statistic compares. Two means with known variances is a Z-test (IV): the standard error is known, so the statistic is exactly normal. Two normal variances uses the variance ratio, an F-test (III). Several proportions use a contingency χ² test (I). One mean with unknown variance is a t-test (II), with σ replaced by s. Trap: options B and D swap the known-variance and unknown-variance cases. Official answer C — A-IV, B-III, C-I, D-II. Response sheet Q102; you marked C — correct.",
    "youMarked": "C",
-   "responseSheet": "102"
+   "responseSheet": "102",
+   "work": [
+    "A-IV: two means with known variances: the standard error is known, so a Z-test.",
+    "B-III: two normal variances: the variance ratio, an F-test.",
+    "C-I: several proportions: a contingency-table χ² test.",
+    "D-II: one mean with σ unknown: replace σ by s, a t-test.",
+    "Shortcut: A-IV and B-III already single out the answer; no other option has both."
+   ]
   },
   {
    "id": "j26-q34",
@@ -667,7 +929,13 @@
    "explanation": "P(none occurs) = ∏(1/2^i) = 1/2^(1+2+…+n) = 1/2^(n(n+1)/2), so P(at least one) is one minus that. Official answer D. Response sheet Q76; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "76",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Complement: P(at least one) = 1 − P(none occurs).",
+    "None: by independence, P(none) = ∏ P(Aᵢᶜ) = ∏ 1/2ⁱ = 1/2^(1 + 2 + … + n).",
+    "Exponent: 1 + 2 + … + n = n(n + 1)/2.",
+    "Conclude: P(at least one) = 1 − 1/2^(n(n+1)/2)."
+   ]
   },
   {
    "id": "j26-q35",
@@ -688,7 +956,13 @@
    "check": "Rank both series before differencing. Ranking only one, or ranking by value instead of position, is the usual slip.",
    "youMarked": "C",
    "responseSheet": "111",
-   "diff": "moderate"
+   "diff": "moderate",
+   "work": [
+    "Rank crude oil (1 = cheapest): 5 7 8 4 1 6 2 3 9 10.",
+    "Rank gasoline: 3 2 4 1 5 8 7 6 9 10.",
+    "Differences: d = 2 5 4 3 −4 −2 −5 −3 0 0; Σd² = 108.",
+    "Formula: ρ = 1 − 6Σd²/(n(n² − 1)) = 1 − 648/990 = 0.3455."
+   ]
   },
   {
    "id": "j26-q36",
@@ -727,7 +1001,14 @@
    "explanation": "μ̂ = x̄ = (3, 3)′. The MLE of Σ divides by n, not n − 1: deviations (−2,−1), (1,1), (1,0) give Σ̂ = [[6/3, 3/3], [3/3, 2/3]] = [[2, 1], [1, 2/3]]. Official answer D. Response sheet Q132; you marked B — wrong.",
    "youMarked": "B",
    "responseSheet": "132",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Mean: μ̂ = x̄ = (3, 3)′.",
+    "Deviations: (1, 2) − (3, 3) = (−2, −1), (4, 4) − (3, 3) = (1, 1), (4, 3) − (3, 3) = (1, 0).",
+    "Cross-products: Σd₁² = 4 + 1 + 1 = 6, Σd₁d₂ = 2 + 1 + 0 = 3, Σd₂² = 1 + 1 + 0 = 2.",
+    "MLE divides by n = 3: Σ̂ = [[6/3, 3/3], [3/3, 2/3]] = [[2, 1], [1, 2/3]].",
+    "Trap: dividing by n − 1 = 2 gives S, the unbiased estimator used in Q4, not the MLE."
+   ]
   },
   {
    "id": "j26-q38",
@@ -746,7 +1027,13 @@
    "answer": "C",
    "explanation": "Near multicollinearity makes X′X close to singular, so (X′X)⁻¹ has large entries. Large entries mean large variances: high standard errors, small t-values even when R² is high (D). Estimates swing with small changes in the data (A) and often come out large in magnitude (B). But E(β̂) = β still holds, because unbiasedness needs only E(ε) = 0 and X of full rank, not low correlation among the regressors. So OLS stays unbiased, and 'estimates are biased' is the one statement that is not a consequence. Official answer C. Response sheet Q74; you marked B — wrong.",
    "youMarked": "B",
-   "responseSheet": "74"
+   "responseSheet": "74",
+   "work": [
+    "Cause: near multicollinearity makes X′X nearly singular, so (X′X)⁻¹ has large entries.",
+    "Variance: Var(β̂) = σ²(X′X)⁻¹ is large, so standard errors are high and t-values low even with a high R² (D), and estimates swing with small data changes (A) and can come out large (B).",
+    "Bias: E(β̂) = β + (X′X)⁻¹X′E(ε) = β needs only E(ε) = 0 and full rank, not uncorrelated regressors.",
+    "Conclude: OLS stays unbiased, so 'estimates are biased' is the one that is not a consequence."
+   ]
   },
   {
    "id": "j26-q39",
@@ -766,7 +1053,12 @@
    "explanation": "Power is the rejection probability under H₁, where X is uniform on (0, 2): P(X ≥ 0.5) = (2 − 0.5)/2 = 0.75. Computing it under H₀ instead gives 0.5, which is the distractor. Official answer B. Response sheet Q98; you marked D — wrong.",
    "youMarked": "D",
    "responseSheet": "98",
-   "repaired": "stem transcribed from the rendered official PDF; key re-derived"
+   "repaired": "stem transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Size: under H₀, X ~ U(0, 1), so P(X ≥ 0.5) = 1 − 0.5 = 0.5.",
+    "Power: under H₁, X ~ U(0, 2), so P(X ≥ 0.5) = (2 − 0.5)/2 = 0.75.",
+    "Trap: 0.5 is the size, the rejection probability under H₀, not the power."
+   ]
   },
   {
    "id": "j26-q40",
@@ -785,7 +1077,13 @@
    "answer": "C",
    "explanation": "Let T = Σxᵢ. The log-likelihood is n ln θ − θT, and setting its derivative n/θ − T to zero gives the MLE θ̂ = n/T, so A is true. T is sufficient by factorisation, since the likelihood θⁿe^(−θT) depends on the data only through T, so C is true. T ~ Gamma(n, θ), not Gamma(1, θ): a sum of n exponentials has shape n, so D is false. With shape n, E(1/T) = θ/(n − 1). So E[(n − 1)/T] = θ, and since T is complete and sufficient, (n − 1)/T is the UMVUE. B is true. The fractions were lost when the source was extracted; A reads n/Σxᵢ and B reads (n − 1)/Σxᵢ. Official answer C — A, B, C only. Response sheet Q65; you marked B — wrong.",
    "youMarked": "B",
-   "responseSheet": "65"
+   "responseSheet": "65",
+   "work": [
+    "A: the log-likelihood n ln θ − θΣxᵢ has derivative n/θ − Σxᵢ, zero at θ̂ = n/Σxᵢ; true.",
+    "B: T = Σxᵢ ~ Gamma(n, θ) gives E(1/T) = θ/(n − 1), so (n − 1)/T is unbiased, and T is complete sufficient (Lehmann–Scheffé); true.",
+    "C: the likelihood θⁿe^(−θΣxᵢ) depends on the data only through Σxᵢ; true.",
+    "D: a sum of n exponentials is Gamma(n, θ), shape n, not Gamma(1, θ); false."
+   ]
   },
   {
    "id": "j26-q41",
@@ -805,7 +1103,13 @@
    "explanation": "Under Type II censoring the total time on test is ΣX₍ᵢ₎ + (n − r)X₍ᵣ₎, and dividing it by r is unbiased for θ. That is exactly T₁ + (n − r)T₂. T₁ alone understates θ because the largest lifetimes are still running. Official answer D. Response sheet Q108; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "108",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Spacings: for exponential lifetimes the scaled gaps (n − i + 1)(X₍ᵢ₎ − X₍ᵢ₋₁₎) are iid exponential with mean θ.",
+    "Total time on test: ΣX₍ᵢ₎ + (n − r)X₍ᵣ₎ is the sum of r such gaps, so its expectation is rθ.",
+    "Unbiased: [ΣX₍ᵢ₎ + (n − r)X₍ᵣ₎]/r = T₁ + (n − r)T₂.",
+    "Trap: T₁ alone ignores the n − r items still running at X₍ᵣ₎ and understates θ."
+   ]
   },
   {
    "id": "j26-q42",
@@ -824,7 +1128,13 @@
    "answer": "A",
    "explanation": "Rank all 30 scores together, giving tied values the average of their ranks (ties at 60, 72 and 88). The rank sums are R(ES) = 152.5 and R(LC) = 312.5. Check: 152.5 + 312.5 = 30·31/2 = 465. U(ES) = n₁n₂ + n₁(n₁ + 1)/2 − R(ES) = 225 + 120 − 152.5 = 192.5, and U(LC) = 225 − 192.5 = 32.5. The test statistic is the smaller of the two, U = 32.5. Read directly, ES beats LC in only 32.5 of the 225 cross-pairs, with a tie counted as half. 192.5 is the larger U, and 312.5 is a rank sum, not U. Official answer A. Response sheet Q106; you marked C — wrong.",
    "youMarked": "C",
-   "responseSheet": "106"
+   "responseSheet": "106",
+   "work": [
+    "Pool and rank all 30 scores (1 = lowest); ties get the average rank (60, 62, 72 twice each; 88 three times).",
+    "Rank sums: R(ES) = 152.5, R(LC) = 312.5; check: 152.5 + 312.5 = 30 × 31/2 = 465.",
+    "U(ES) = n₁n₂ + n₁(n₁ + 1)/2 − R(ES) = 225 + 120 − 152.5 = 192.5; U(LC) = 225 − 192.5 = 32.5.",
+    "Statistic: the smaller, U = 32.5: ES beats LC in only 32.5 of the 225 cross-pairs (a tie counts half)."
+   ]
   },
   {
    "id": "j26-q43",
@@ -844,7 +1154,12 @@
    "explanation": "The hypothesis comes first — it decides which test is even a candidate — then its assumptions are checked, then the statistic is computed, compared with the tabulated value, and only then is the inference drawn. Official answer D. Response sheet Q64; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "64",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "First: formulate H₀ and H₁ (C); the hypothesis decides which test is a candidate.",
+    "Then: check that test's assumptions (A), compute the statistic (B) and compare it with the table (D).",
+    "Last: draw the inference (E). Order: C, A, B, D, E."
+   ]
   },
   {
    "id": "j26-q44",
@@ -864,7 +1179,13 @@
    "explanation": "Mean = μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) = (−2, 1)′ + (1, 1)′(1)(1 − 2) = (−3, 0)′. Variance = Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ = [[3, 2], [2, 2]] − [[1, 1], [1, 1]] = [[2, 1], [1, 1]]. Official answer B. Response sheet Q101; you marked B — correct.",
    "youMarked": "B",
    "responseSheet": "101",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Partition: μ₁ = 2, μ₂ = (−2, 1)′, Σ₁₁ = 1, Σ₂₁ = (1, 1)′, Σ₂₂ = [[3, 2], [2, 2]].",
+    "Mean: μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) = (−2, 1)′ + (1, 1)′ × (1 − 2) = (−3, 0)′.",
+    "Covariance: Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ = [[3, 2], [2, 2]] − [[1, 1], [1, 1]] = [[2, 1], [1, 1]].",
+    "Note: the conditional covariance does not depend on the value x₁ = 1."
+   ]
   },
   {
    "id": "j26-q45",
@@ -884,7 +1205,13 @@
    "explanation": "Var(Y) = E[Var(Y|X)] + Var(E[Y|X]) = E[X] + Var(X) = 1/λ + 1/λ² = (λ + 1)/λ². Both terms are needed — using only E[X] gives 1/λ, which is not an option. Official answer D. Response sheet Q79; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "79",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Rule: Var(Y) = E[Var(Y | X)] + Var(E[Y | X]).",
+    "Poisson: given X, Y has mean and variance X, so Var(Y) = E(X) + Var(X).",
+    "Exponential with mean 1/λ: E(X) = 1/λ and Var(X) = 1/λ².",
+    "Combine: 1/λ + 1/λ² = (λ + 1)/λ²."
+   ]
   },
   {
    "id": "j26-q46",
@@ -903,7 +1230,13 @@
    "answer": "C",
    "explanation": "When ρ = 0, the density of r is proportional to (1 − r²)^((n − 4)/2) on (−1, 1). With n = 3 the exponent is −1/2, which gives the U-shaped arcsine density (C true). With n = 4 the exponent is 0, so r is uniform on (−1, 1) (D true). When ρ is near ±1 the distribution of r is strongly skewed, which is why Fisher's z = tanh⁻¹ r is used (A true). B is not a general fact: with n = 2 the two points always lie on a line, so r = ±1 and the distribution is degenerate. Shortcut: remember the exponent (n − 4)/2. Official answer C — A, C and D only. Response sheet Q136; you marked B — wrong.",
    "youMarked": "B",
-   "responseSheet": "136"
+   "responseSheet": "136",
+   "work": [
+    "A: near ρ = ±1 the distribution of r is strongly skewed, which is why Fisher's z = tanh⁻¹ r is used; true.",
+    "B: not in general: with n = 2 the two points always lie on a line, so r = ±1 and the distribution is degenerate; false.",
+    "C: under ρ = 0 the density is proportional to (1 − r²)^((n − 4)/2); n = 3 gives exponent −1/2, the U-shaped arcsine; true.",
+    "D: n = 4 gives exponent 0, a flat density: U(−1, 1); true."
+   ]
   },
   {
    "id": "j26-q47",
@@ -941,7 +1274,14 @@
    "answer": "B",
    "explanation": "For x = c(1, 6, -14, -154, 0): min gives -154 (III) and max gives 6 (II). range returns both ends as one vector, -154 6 (I). which() returns the positions where a logical condition is TRUE. Here the negative elements are at positions 3 and 4 (IV). Strictly, which() needs a logical argument such as which(x < 0); on a plain number vector R reports an error. The paper intends which(x < 0). Trap: range gives two numbers, not the difference max − min. Official answer B — A-III, B-II, C-I, D-IV. Response sheet Q117; you marked B — correct.",
    "youMarked": "B",
-   "responseSheet": "117"
+   "responseSheet": "117",
+   "work": [
+    "A-III: min gives -154.",
+    "B-II: max gives 6.",
+    "C-I: range returns both ends as one vector, -154 6 (not their difference).",
+    "D-IV: which() returns positions where a condition is TRUE; the negatives are at positions 3 and 4 (the paper means which(x < 0)).",
+    "Shortcut: D-IV already singles out the answer; no other option has it."
+   ]
   },
   {
    "id": "j26-q49",
@@ -961,7 +1301,26 @@
    "explanation": "Size = P(X ≥ 4 | p = 1/2) = (5 + 1)/32 = 6/32 = 3/16. Power = P(X ≥ 4 | p = 3/4) = 5(3/4)⁴(1/4) + (3/4)⁵ = (405 + 243)/1024 = 648/1024 = 81/128. Official answer B. Response sheet Q99; you marked A — wrong.",
    "youMarked": "A",
    "responseSheet": "99",
-   "repaired": "options transcribed from the rendered official PDF; key re-derived"
+   "repaired": "options transcribed from the rendered official PDF; key re-derived",
+   "work": [
+    "Region: 'more than 3 heads' in 5 tosses is X ∈ {4, 5}.",
+    "Size: P(X ≥ 4 | p = 1/2) = (5 + 1)/32 = 3/16.",
+    "Power: P(X ≥ 4 | p = 3/4) = 5 × (3/4)⁴ × (1/4) + (3/4)⁵ = (405 + 243)/1024 = 81/128."
+   ],
+   "viz": {
+    "type": "binom-test",
+    "n": 5,
+    "p0": 0.5,
+    "p1": 0.75,
+    "c": 4,
+    "show": [
+     "p under H₀",
+     "p under H₁",
+     "size = P(reject | H₀)",
+     "power = P(reject | H₁)"
+    ],
+    "cap": "Shaded: reject H₀. The H₀ bars there add to 3/16, the H₁ bars to 81/128."
+   }
   },
   {
    "id": "j26-q50",
@@ -987,6 +1346,11 @@
     "> x <- C(1, −1, 3.5, 2)",
     "[1] 1.00 1.00 12.25 4.00",
     "> y^2"
+   ],
+   "work": [
+    "Dependencies: B creates x; A copies it into y; D squares y.",
+    "Output: C, [1] 1.00 1.00 12.25 4.00, is what D prints, so it comes last.",
+    "Order: B, A, D, C (read the paper's C( as c(, since R is case-sensitive)."
    ]
   }
  ],

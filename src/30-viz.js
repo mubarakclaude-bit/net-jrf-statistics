@@ -1337,3 +1337,42 @@ VIZ["lahiri"]={
      read:[["Xᵢ",String(X[k])],["N × M",String(N*M)],["ΣXⱼ",String(sum)],["one trial accepts unit i",vfrac(X[k]/(N*M))],["a trial accepts some unit",vfrac(sum/(N*M))],["P(unit i on a draw)",vdec(X[k]/sum)]],
      note:"Each trial picks one of the N × M cells at random; shaded cells are accepted. Rejected trials are repeated, so a completed draw lands on unit i with probability Xᵢ/ΣXⱼ."};
  }};
+
+/* ---- charts for the worked June 2026 paper questions ---- */
+VIZ["scree"]={
+ title:"Eigenvalues and the share of variance each carries",
+ init:c=>({ev:c.ev||[2,0.5,0.5]}),
+ controls:()=>[],
+ draw(st){
+   const ev=st.ev,p=ev.length,tot=ev.reduce((u,v)=>u+v,0),TW=620,TH=230,L=50,R=TW-20,T=40,B=TH-40,mx=Math.max(...ev),bw=(R-L)/p;let s="";
+   s+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--line2)"/>';
+   ev.forEach((v,i)=>{const h=(B-T)*v/mx,x=L+i*bw+bw*0.18,w=bw*0.64;
+     s+='<rect x="'+x.toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(i?"var(--accent)":"var(--ochre)")+'" fill-opacity="'+(i?.35:.7)+'"/>'+
+       '<text x="'+(x+w/2).toFixed(1)+'" y="'+(B-h-8).toFixed(1)+'" text-anchor="middle" class="vt">'+vdec(v)+'</text>'+
+       '<text x="'+(x+w/2).toFixed(1)+'" y="'+(B+24)+'" text-anchor="middle" class="vt">λ'+"₁₂₃₄₅₆₇₈₉"[i]+'</text>';});
+   const pc=x=>(+(100*x).toFixed(1))+"%";
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Bar chart of the eigenvalues in decreasing order">'+s+'</svg>',
+     read:[["λ₁",vdec(ev[0])],["trace = sum of eigenvalues",vdec(tot)],["share of λ₁",pc(ev[0]/tot)],["share of λ₁ + λ₂",pc((ev[0]+(ev[1]||0))/tot)]],
+     note:"Each principal component's variance is its eigenvalue; its share of the total variability is that eigenvalue over the trace."};
+ }};
+VIZ["binom-test"]={
+ title:"Size and power of a binomial test",
+ init:c=>({n:c.n||5,p0:c.p0===undefined?0.5:c.p0,p1:c.p1===undefined?0.75:c.p1,c:c.c===undefined?4:c.c}),
+ controls:()=>[],
+ draw(st){
+   const n=st.n,lg=k=>{let s=0;for(let i=2;i<=k;i++)s+=Math.log(i);return s},pmf=(k,p)=>Math.exp(lg(n)-lg(k)-lg(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p));
+   const P0=[],P1=[];for(let k=0;k<=n;k++){P0.push(pmf(k,st.p0));P1.push(pmf(k,st.p1))}
+   const TW=620,TH=270,L=50,R=TW-20,T=44,B=TH-70,mx=Math.max(...P0,...P1),cw=(R-L)/(n+1);let s="";
+   s+='<rect x="'+(L+st.c*cw).toFixed(1)+'" y="'+T+'" width="'+(R-L-st.c*cw).toFixed(1)+'" height="'+(B-T)+'" fill="var(--bad)" fill-opacity=".07"/>';
+   for(let k=0;k<=n;k++){const x=L+k*cw,w=cw*0.36,h0=(B-T)*P0[k]/mx,h1=(B-T)*P1[k]/mx;
+     s+='<rect x="'+(x+cw*0.12).toFixed(1)+'" y="'+(B-h0).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h0.toFixed(1)+'" fill="var(--accent)" fill-opacity=".55"/>'+
+       '<rect x="'+(x+cw*0.52).toFixed(1)+'" y="'+(B-h1).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h1.toFixed(1)+'" fill="var(--ochre)" fill-opacity=".75"/>'+
+       '<text x="'+(x+cw/2).toFixed(1)+'" y="'+(B+26)+'" text-anchor="middle" class="vt">'+k+'</text>';}
+   s+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--line2)"/><text x="'+(R-4)+'" y="'+(T-14)+'" text-anchor="end" class="vt">reject H₀</text>'+
+     '<text x="'+((L+R)/2)+'" y="'+(TH-8)+'" text-anchor="middle" class="vt">number of successes</text>';
+   let a=0,b=0;for(let k=st.c;k<=n;k++){a+=P0[k];b+=P1[k]}
+   const both=x=>{const f=vfrac(x),d=vdec(x);return f===d||d.indexOf("/")>=0?f:f+" = "+d};
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Binomial probabilities under the null and the alternative, with the rejection region shaded">'+s+'</svg>',
+     read:[["p under H₀",vdec(st.p0)],["p under H₁",vdec(st.p1)],["size = P(reject | H₀)",both(a)],["power = P(reject | H₁)",both(b)]],
+     note:"Left bar of each pair: H₀; right bar: H₁. Size adds the H₀ bars in the shaded region, power adds the H₁ bars there."};
+ }};
