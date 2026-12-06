@@ -53,3 +53,79 @@ function qrow(q){
   '</button>';
 }
 
+
+/* ---------- explanations ----------
+   One renderer for every place an answer is explained (drill, mock review, lesson quiz review).
+   The text stays the single source: formulas are laid out by richText, and any sentence that opens
+   with "Shortcut:", "Trap:" or "Check:" is lifted into its own callout, so the exam habit stands out
+   from the working. Nothing is reworded; a sentence that does not open with a tag stays in place. */
+const XTAGS={Shortcut:"och",Trap:"bad",Check:"ok"};
+function explSplit(text){
+  const s=String(text==null?"":text).trim();
+  // a sentence ends at . ! or ? followed by space and a capital, a bracket or a digit-free start
+  const sents=s?s.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/):[];
+  const body=[],tags=[];
+  for(const t of sents){const m=/^(Shortcut|Trap|Check):\s*([^]*)$/.exec(t);
+    if(m&&m[2])tags.push([m[1],m[2]]);else body.push(t)}
+  return {body:body.join(" "),tags:tags};
+}
+function explHTML(text){
+  const x=explSplit(text);
+  return richText(x.body)+x.tags.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("");
+}
+/* The lesson that teaches a question. A past-paper item is "<paper>-qNN"; a variant names its source by
+   srcQ (and srcPaper, j26 when absent). Lessons list the questions they are built on in "anchors"
+   (contracts/lesson.schema.json), which tools/seed-docs.js copies into meta/lessons as "paper:q" keys. */
+/* A worked explanation: the summary, then numbered steps (q.work), then a chart drawn by the lesson library at the
+   question's own numbers (q.viz = {type, cap, show?, ...that chart's parameters}; show lists readout labels, as an array or a "|"-separated string), then the Shortcut/Trap/Check notes.
+   Each part is optional; a question with only an explanation renders exactly as explHTML does. */
+function workHTML(q){
+  if(!q||!Array.isArray(q.work)||!q.work.length)return "";
+  return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
+    return '<li>'+(m?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
+}
+function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
+function vizHTML(q){
+  const v=q&&q.viz,C=v&&typeof VIZ!=="undefined"&&VIZ[v.type];
+  if(!C)return "";
+  let out;try{out=C.draw(C.init(v))}catch(e){return ""}
+  if(!out||!out.svg)return "";
+  const want=vizShow(v);
+  const rows=(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0);
+  return '<div class="vizbox xviz"><div class="vizsvg">'+out.svg+'</div>'+
+    (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+esc(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+
+    (v.cap?'<p class="vnote">'+richText(v.cap)+'</p>':"")+'</div>';
+}
+function explainQ(q){
+  if(!q||!q.explanation)return "";
+  const x=explSplit(q.explanation);
+  return richText(x.body)+workHTML(q)+vizHTML(q)+x.tags.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("");
+}
+function srcKeyOf(q){
+  if(!q)return "";
+  const m=/^([a-z0-9]+)-q0*(\d+)$/.exec(String(q.id||""));
+  if(m&&q.source==="pyq")return m[1]+":"+(+m[2]);
+  if(q.srcQ)return (q.srcPaper||"j26")+":"+(+q.srcQ);
+  return "";
+}
+/* The lessons that teach a question, most specific first: a lesson anchored to this past-paper question; else the lesson
+   ids its topic names ("inference-t2 · inference-t3 · ..."); else, for a variant of a past question known only by its
+   official ID (srcQid), the lessons of that source question. */
+function topicLessons(t,T){return String(t||"").split(/\s+·\s+/).filter(x=>/^[a-z]+-t\d+$/.test(x)&&T[x])}
+function lessonsFor(q){
+  const T=(S.lessonIdx&&S.lessonIdx.topics)||{};
+  if(!q)return [];
+  const k=srcKeyOf(q);
+  let ids=k?Object.keys(T).filter(tid=>(T[tid].anchors||[]).indexOf(k)>=0):[];
+  if(!ids.length)ids=topicLessons(q.topic,T);
+  if(!ids.length&&q.srcQid){
+    for(const items of Object.values(S.bank||{})){const src=(items||[]).find(x=>x&&x.questionId===q.srcQid);if(src){ids=topicLessons(src.topic,T);break}}
+  }
+  return ids.map(tid=>[tid,T[tid]]);
+}
+function learnRow(q){
+  const L=lessonsFor(q);if(!L.length)return "";
+  return '<div class="row tight xlearn"><span class="lbl">Learn this</span>'+
+    L.slice(0,2).map(e=>'<button class="btn sm" data-topic="'+esc(e[0])+'" title="Open the lesson this question is built on">'+
+      esc((topNo(e[0])?topNo(e[0])+" · ":"")+e[1].title)+' ›</button>').join("")+'</div>';
+}

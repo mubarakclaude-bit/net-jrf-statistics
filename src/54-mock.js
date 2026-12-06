@@ -151,7 +151,7 @@ function mockResult(){
       '<div><div class="stem" style="font-size:.92rem">'+richText(q.stem)+'</div>'+
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);
         return '<div class="opt'+(L===q.answer?" right":L===picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></div>'}).join("")+
-      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+esc(q.explanation||"No explanation loaded.")+'</div>'+
+      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+learnRow(q)+
       '<button class="btn sm" data-q="'+esc(progressKeyOf(q))+'">Open in the bank</button></div></details>'}).join("")+
   '</div>'+
   askBox("ask-mock","Ask Claude what this result says about my preparation",

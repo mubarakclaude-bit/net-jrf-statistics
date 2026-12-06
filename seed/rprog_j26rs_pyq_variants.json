@@ -18,7 +18,12 @@
     "5"
    ],
    "answer": "C",
-   "explanation": "Inside f, x <- 10 creates a local x that hides the global x = 2, so f(3) = 10 × 3 = 30. Trap: 6 uses the global x. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "Inside f, x <- 10 creates a local x that hides the global x = 2, so f(3) = 10 × 3 = 30. Trap: 6 uses the global x. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Global: x = 2.",
+    "Call f(3): y = 3; x <- 10 makes a local x = 10.",
+    "Return: x * y = 10 × 3 = 30."
+   ]
   },
   {
    "id": "j26v-id114589-02",
@@ -33,7 +38,12 @@
     "5"
    ],
    "answer": "D",
-   "explanation": "<<- assigns in the enclosing (here global) environment, so f() changes the global x to 5 (and returns 6). The last line prints x = 5. Trap: with <- instead of <<- the global x would stay 1. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "<<- assigns in the enclosing (here global) environment, so f() changes the global x to 5 (and returns 6). The last line prints x = 5. Trap: with <- instead of <<- the global x would stay 1. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Global: x = 1.",
+    "Call f(): x <<- 5 assigns to the x found in the enclosing (here global) environment, so the global x becomes 5; f returns 6, which is printed.",
+    "Last line: x is now 5. <<- reaches outside the function; <- would not."
+   ]
   },
   {
    "id": "j26v-id114589-03",
@@ -48,7 +58,11 @@
     "5"
    ],
    "answer": "A",
-   "explanation": "A default argument may refer to another argument: b defaults to a * 2 = 6, so f(3) = 3 + 6 = 9. Trap: 3 ignores the default for b. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "A default argument may refer to another argument: b defaults to a * 2 = 6, so f(3) = 3 + 6 = 9. Trap: 3 ignores the default for b. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Call f(3): a = 3, and b is missing, so its default a * 2 is evaluated lazily, with a = 3: b = 6.",
+    "Return: a + b = 3 + 6 = 9."
+   ]
   },
   {
    "id": "j26v-id114589-04",
@@ -63,7 +77,11 @@
     "2"
    ],
    "answer": "B",
-   "explanation": "x > 2 is the logical vector (FALSE, FALSE, TRUE, TRUE), so y = c(3, 4) and sum(y) = 7. Trap: 2 counts the selected elements instead of adding them. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "x > 2 is the logical vector (FALSE, FALSE, TRUE, TRUE), so y = c(3, 4) and sum(y) = 7. Trap: 2 counts the selected elements instead of adding them. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Filter: x > 2 gives FALSE FALSE TRUE TRUE, so x[x > 2] keeps 3 and 4.",
+    "Sum: 3 + 4 = 7."
+   ]
   },
   {
    "id": "j26v-id114589-05",
@@ -78,7 +96,11 @@
     "6"
    ],
    "answer": "C",
-   "explanation": "The loop adds 1 + 2 + 3 + 4 = 10, and the last expression s is returned. Trap: 24 is 4! (a product, not a sum). (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "The loop adds 1 + 2 + 3 + 4 = 10, and the last expression s is returned. Trap: 24 is 4! (a product, not a sum). (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Loop: s starts at 0 and adds i = 1, 2, 3, 4: 1, 3, 6, 10.",
+    "Return: the last expression, s = 10."
+   ]
   },
   {
    "id": "j26v-id114589-06",
@@ -93,7 +115,11 @@
     "5"
    ],
    "answer": "D",
-   "explanation": "R passes arguments by value: h works on its own copy of x and returns 6, but the global x is untouched. The last line prints 5. Trap: 6 is what h(x) returns, not the new value of x. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "R passes arguments by value: h works on its own copy of x and returns 6, but the global x is untouched. The last line prints 5. Trap: 6 is what h(x) returns, not the new value of x. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Call h(x): the argument is copied in, so the local x = 5 becomes 6 and h returns 6.",
+    "Last line: the global x was never changed; it is still 5."
+   ]
   },
   {
    "id": "j26v-id114589-07",
@@ -108,7 +134,11 @@
     "20"
    ],
    "answer": "A",
-   "explanation": "The shorter vector is recycled: 1:4 * c(1, 2, 1, 2) = c(1, 4, 3, 8), whose sum is 16. Trap: 30 multiplies the two sums, and 20 treats 1:2 as the single number 2; R multiplies element by element after recycling. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "The shorter vector is recycled: 1:4 * c(1, 2, 1, 2) = c(1, 4, 3, 8), whose sum is 16. Trap: 30 multiplies the two sums, and 20 treats 1:2 as the single number 2; R multiplies element by element after recycling. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Recycle: 1:4 * 1:2 recycles the shorter vector: (1, 2, 3, 4) × (1, 2, 1, 2) = (1, 4, 3, 8).",
+    "Sum: 1 + 4 + 3 + 8 = 16."
+   ]
   },
   {
    "id": "j26v-id114589-08",
@@ -123,7 +153,11 @@
     "1"
    ],
    "answer": "B",
-   "explanation": "f calls itself on n − 1 until the base case n ≤ 1 returns 1: f(4) = 4 × f(3) = 4 × 3 × f(2) = 4 × 3 × 2 × f(1) = 24, the factorial of 4. Trap: 10 adds the numbers instead of multiplying them. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "f calls itself on n − 1 until the base case n ≤ 1 returns 1: f(4) = 4 × f(3) = 4 × 3 × f(2) = 4 × 3 × 2 × f(1) = 24, the factorial of 4. Trap: 10 adds the numbers instead of multiplying them. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Recurse: f(4) = 4 × f(3) = 4 × 3 × f(2) = 4 × 3 × 2 × f(1).",
+    "Base case: f(1) = 1, so f(4) = 24, i.e. 4!."
+   ]
   },
   {
    "id": "j26v-id114589-09",
@@ -138,7 +172,11 @@
     "10"
    ],
    "answer": "C",
-   "explanation": "After x[2] <- 10 the vector is c(2, 10, 6), whose mean is 18/3 = 6. Trap: 4 is the mean before the change; 18 is the sum. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "After x[2] <- 10 the vector is c(2, 10, 6), whose mean is 18/3 = 6. Trap: 4 is the mean before the change; 18 is the sum. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Replace: x[2] <- 10 changes the second element, so x = (2, 10, 6).",
+    "Mean: (2 + 10 + 6)/3 = 6."
+   ]
   },
   {
    "id": "j26v-id114589-10",
@@ -153,7 +191,12 @@
     "10"
    ],
    "answer": "D",
-   "explanation": "Inside f, a <- a + 2 makes a local a = 5. g is defined inside f, so it finds that a (lexical scoping) and returns 5 × 2 = 10. Trap: 6 uses the global a = 3. (Output confirmed by running the code in R 4.5.1.)"
+   "explanation": "Inside f, a <- a + 2 makes a local a = 5. g is defined inside f, so it finds that a (lexical scoping) and returns 5 × 2 = 10. Trap: 6 uses the global a = 3. (Output confirmed by running the code in R 4.5.1.)",
+   "work": [
+    "Call f(): a <- a + 2 reads the global a = 3 and makes a local a = 5.",
+    "Inner g: g has no a of its own, so lexical scoping finds f's a = 5; g() returns 5 × 2 = 10.",
+    "Return: f() returns g()'s value, 10."
+   ]
   }
  ]
 }
