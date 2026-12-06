@@ -92,6 +92,31 @@ def compare(vid, title, alt, cols, at=None, caption=None):
     return _base(vid, "compare", title, alt, at, caption,
                  {"cols": [{"h": h, "tone": t, "items": its} for h, t, its in cols]})
 
+def frac(x, limit=1000):
+    """A probability as a short label: Fraction(3, 8) -> "3/8", 0.25 -> "1/4", 0.3 -> "0.3"."""
+    f = Fraction(x).limit_denominator(limit)
+    if abs(float(f) - float(x)) < 1e-12 and f.denominator <= 24:
+        return str(f.numerator) if f.denominator == 1 else "%d/%d" % (f.numerator, f.denominator)
+    return ("%.4f" % float(x)).rstrip("0").rstrip(".")
+
+def states(vid, title, alt, nodes, edges, at=None, caption=None, layout="circle", stochastic=False, key=None):
+    """A state diagram. nodes: [(id, label or None, tone or None)]; edges: [(from, to, label)].
+    layout "row" for a birth-death chain or random walk. stochastic=True makes the validator check that each
+    state's outgoing labels add to 1. key: [(tone, label)] explains the node tones (e.g. transient / recurrent)."""
+    d = {"layout": layout, "nodes": [], "edges": [{"from": a, "to": b, "label": l} for a, b, l in edges]}
+    for i, l, tone in nodes:
+        n = {"id": i}
+        if l: n["label"] = l
+        if tone: n["tone"] = tone
+        d["nodes"].append(n)
+    if stochastic: d["stochastic"] = True
+    if key: d["key"] = [{"tone": t, "label": l} for t, l in key]
+    return _base(vid, "states", title, alt, at, caption, d)
+
+def matrix_edges(ids, P):
+    """Edges for every positive entry of a transition matrix, labelled with frac()."""
+    return [(ids[i], ids[j], frac(P[i][j])) for i in range(len(ids)) for j in range(len(ids)) if P[i][j] > 0]
+
 def write(seed, vis, version, note):
     """Rebuild `visuals` on the named scenes only, bump version, prepend one provenance line. Idempotent."""
     with io.open(seed, encoding="utf-8") as f:

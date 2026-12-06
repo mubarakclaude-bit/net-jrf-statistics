@@ -61,6 +61,7 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 | a formula whose pieces each mean something | the formula with each piece labelled | `anatomy` |
 | two or three things that are easily confused (one-sided vs two-sided, MVUE vs UMVUE, sufficient vs complete) | them side by side, same rows in each column | `compare` |
 | a decision: which test, which estimator, which case applies | the decision diagram | `flow` |
+| a Markov chain, a queue's or a walk's states and the moves between them | the state diagram, with transition probabilities or rates; `row` for birth-death chains and walks | `states` |
 | a shape in the plane: a level curve, a constraint, a confidence ellipse, a region of integration, a feasible set | the curve itself, with `equal` axes so a circle looks round; `fill` for a region | `chart` line, series with own `x` |
 
 **What makes a visual worth adding**
@@ -137,6 +138,12 @@ without `at` it follows the scene's content. `vVisuals` in `src/62-gen.js` check
                             {"text":"·"}]}
 
 {"kind":"compare", "cols":[{"h":"Sufficient", "tone":"ac", "items":["...", "..."]}, ...]}     // 2-3 columns
+
+{"kind":"states", "layout":"circle|row", "stochastic":true,      // stochastic: each state's out-labels must add to 1
+ "nodes":[{"id":"S", "label":"Sunny", "tone":"ac|ok|och|bad|dim"}],   // 2-8 states; label up to 8 characters
+ "edges":[{"from":"S","to":"R","label":"1/2"}, {"from":"S","to":"S","label":"1/2"}],  // a self-loop is from = to
+ "key":[{"tone":"och","label":"transient"}, {"tone":"ok","label":"recurrent"}]}       // explains the tones
+ // visuals_lib: states(...), and matrix_edges(ids, P) to draw every positive entry of P
 
 {"kind":"flow", "nodes":[{"id":"a","r":0,"c":0,"label":"...","kind":"start|step|decision|note|end"}],
  "edges":[{"from":"a","to":"b","label":"yes"}], "note":"..."}

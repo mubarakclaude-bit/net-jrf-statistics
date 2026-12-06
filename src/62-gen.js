@@ -128,7 +128,7 @@ function vLessonPlan(p){
   }
   return e;
 }
-const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow"];
+const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow","states"];
 /* The visuals a scene carries (src/33-visuals.js). Every field the renderer reads is
    checked here, and every number must be finite: a NaN reaches the learner as a blank chart. */
 function vVisuals(s,at){
@@ -220,6 +220,27 @@ function vVisuals(s,at){
       (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
         // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
         else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
+    }
+    if(v.kind==="states"){
+      const ns=v.nodes||[],es=v.edges||[],ids={},TONES=["ac","ok","och","bad","dim"];
+      if(ns.length<2||ns.length>8)e.push(w+" has "+ns.length+" states, wanted 2-8");
+      ns.forEach(n=>{if(!n||!n.id)e.push(w+" has a state with no id");else if(ids[n.id])e.push(w+" repeats the state "+n.id);else ids[n.id]=1;
+        if(n&&String(n.label||n.id).length>8)e.push(w+" state "+n.id+" has a label longer than 8 characters; it must fit in the circle");
+        if(n&&n.tone!==undefined&&TONES.indexOf(n.tone)<0)e.push(w+" state "+n.id+" tone must be one of "+TONES.join(", "))});
+      if(v.layout!==undefined&&["circle","row"].indexOf(v.layout)<0)e.push(w+" layout must be circle or row");
+      if(!es.length)e.push(w+" has no transitions");
+      const seenE={};
+      es.forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has a transition to a state that does not exist: "+x.from+"→"+x.to);
+        const k=x.from+"→"+x.to;if(seenE[k])e.push(w+" repeats the transition "+k);seenE[k]=1});
+      (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+      // a transition diagram of a Markov chain: each state's outgoing probabilities must add to 1
+      if(v.stochastic===true){
+        const num=t=>{const m=String(t).trim().match(/^(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);return m?(m[2]?+m[1]/+m[2]:+m[1]):NaN};
+        ns.forEach(n=>{const out=es.filter(x=>x.from===n.id);if(!out.length){e.push(w+" state "+n.id+" has no outgoing transition; give an absorbing state a self-loop labelled 1");return}
+          const ps=out.map(x=>num(x.label));
+          if(ps.some(p=>!(p>0&&p<=1)))e.push(w+" state "+n.id+" has a transition label that is not a probability in (0, 1] (write 0.3 or 1/3)");
+          else{const t=ps.reduce((a,b)=>a+b,0);if(Math.abs(t-1)>1e-6)e.push(w+" state "+n.id+"'s outgoing probabilities add to "+(+t.toFixed(6))+", not 1")}});
+      }else if(v.stochastic!==undefined)e.push(w+" stochastic must be true or absent");
     }
   });
   return e;
