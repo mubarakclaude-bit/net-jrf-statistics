@@ -188,9 +188,70 @@ function visCompare(v){
     '<div class="viscol'+(c.tone?" t-"+c.tone:"")+'"><h5>'+richText(c.h)+'</h5><ul>'+
       (c.items||[]).map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul></div>').join("")+'</div>';
 }
+/* A state diagram: states as circles, transitions as arrows, self-loops, arrows both ways curved apart.
+   layout "circle" (default) puts the states round a circle; "row" puts them in a line, the natural picture
+   of a birth-death chain or a random walk, with rightward arcs above the row and leftward arcs below. */
+function visStates(v,key){
+  const N=v.nodes||[],E=v.edges||[],row=v.layout==="row"||N.length<3,W=620,idx={};
+  N.forEach((n,i)=>idx[n.id]=i);
+  const rad=n=>Math.max(19,7+String(n.label||n.id).length*3.7);
+  const und=v.undirected===true,has=(a,b)=>!und&&E.some(e=>e.from===a&&e.to===b);   // undirected: one plain line per pair
+  const steps=e=>idx[e.to]-idx[e.from];
+  // arc height for a row edge: neighbours one way only are straight; anything else bends
+  const hRow=e=>{const d=Math.abs(steps(e));return d===1&&!has(e.to,e.from)?0:16+22*(d-1)};
+  let H,P;
+  if(row){
+    const up=Math.max(0,...E.filter(e=>e.from!==e.to&&steps(e)>0).map(hRow)),dn=Math.max(0,...E.filter(e=>e.from!==e.to&&steps(e)<0).map(hRow));
+    const loop=E.some(e=>e.from===e.to)?46:0,top=24+Math.max(up/2+14,loop),bot=24+dn/2+14;
+    H=Math.round(top+bot);const gap=Math.min(130,(W-90)/Math.max(1,N.length-1)),x0=(W-gap*(N.length-1))/2;
+    P=N.map((n,i)=>[x0+gap*i,top]);
+  }else{
+    const R=Math.min(112,40+N.length*14);H=2*R+140;P=N.map((n,i)=>{const a=-Math.PI/2+2*Math.PI*i/N.length;return[W/2+R*Math.cos(a),H/2+R*Math.sin(a)]});
+  }
+  const C=[W/2,H/2],f=t=>t.toFixed(1),id="vsa-"+String(key).replace(/[^\w-]/g,"");
+  const mk=und?"":' marker-end="url(#'+id+')"';
+  let s=und?"":'<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
+        '<path d="M0 0L10 5L0 10z" class="vsarrow"/></marker></defs>';
+  const lab=(x,y,t)=>t===undefined||t===""?"":'<text class="vt vslab" x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(t))+'</text>';
+  let labels="";
+  E.forEach(e=>{
+    const a=idx[e.from],b=idx[e.to],A=P[a],B=P[b],ra=rad(N[a]),rb=rad(N[b]);
+    if(a===b){ // self-loop, pointing away from the centre (up in a row)
+      const ang=row?-Math.PI/2:Math.atan2(A[1]-C[1],A[0]-C[0]),sp=0.5,L=ra+40;
+      const p1=[A[0]+ra*Math.cos(ang-sp),A[1]+ra*Math.sin(ang-sp)],p2=[A[0]+(ra+3)*Math.cos(ang+sp),A[1]+(ra+3)*Math.sin(ang+sp)];
+      const c1=[A[0]+L*Math.cos(ang-sp*1.3),A[1]+L*Math.sin(ang-sp*1.3)],c2=[A[0]+L*Math.cos(ang+sp*1.3),A[1]+L*Math.sin(ang+sp*1.3)];
+      s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'C'+f(c1[0])+' '+f(c1[1])+' '+f(c2[0])+' '+f(c2[1])+' '+f(p2[0])+' '+f(p2[1])+'"'+mk+'/>';
+      const tip=0.22*ra+0.6*L+12;   // the loop's far point is about 0.22r + 0.6L out; the label sits just beyond it
+      labels+=lab(A[0]+tip*Math.cos(ang),A[1]+tip*Math.sin(ang),e.label);return;
+    }
+    const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),nx=dy/len,ny=-dx/len;   // left-hand normal
+    const h=row?hRow(e):(has(e.to,e.from)?26:0),M=[(A[0]+B[0])/2+nx*h,(A[1]+B[1])/2+ny*h];
+    const u=(Q,T)=>{const l=Math.hypot(T[0]-Q[0],T[1]-Q[1])||1;return[(T[0]-Q[0])/l,(T[1]-Q[1])/l]};
+    const ua=u(A,M),ub=u(B,M),p1=[A[0]+ra*ua[0],A[1]+ra*ua[1]],p2=[B[0]+(und?rb:rb+2)*ub[0],B[1]+(und?rb:rb+2)*ub[1]];
+    s+='<path class="vsedge" d="M'+f(p1[0])+' '+f(p1[1])+'Q'+f(M[0])+' '+f(M[1])+' '+f(p2[0])+' '+f(p2[1])+'"'+mk+'/>';
+    const q=[0.25*p1[0]+0.5*M[0]+0.25*p2[0],0.25*p1[1]+0.5*M[1]+0.25*p2[1]],off=h?9:10;
+    labels+=lab(q[0]+nx*off,q[1]+ny*off,e.label);
+  });
+  N.forEach((n,i)=>{s+='<circle class="vsnode'+(n.tone?" t-"+n.tone:"")+'" cx="'+f(P[i][0])+'" cy="'+f(P[i][1])+'" r="'+rad(n)+'"/>'+
+    '<text class="vt vsname" x="'+f(P[i][0])+'" y="'+f(P[i][1])+'" text-anchor="middle" dominant-baseline="central">'+esc(String(n.label||n.id))+'</text>'});
+  const legend=(v.key||[]).map(k=>'<span class="vislg vskey'+(k.tone?" t-"+k.tone:"")+'"><i></i>'+richText(k.label||"")+'</span>').join("");
+  return'<div class="vissvg"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.alt||v.title||"state diagram")+'">'+s+labels+'</svg></div>'+
+    (legend?'<div class="vislegend">'+legend+'</div>':"");
+}
+/* A grid of plots or cells: a Latin square, an RBD or BIBD layout, an incidence table, confounded blocks.
+   A cell is a string or {t, tone}; `tones` colours every cell holding a given symbol. Drawn as a real table. */
+function visGrid(v){
+  const rows=v.rows||[],tones=v.tones||{},cell=c=>typeof c==="object"&&c?c:{t:c};
+  const head=v.colh?'<tr>'+(v.rowh?'<th></th>':"")+v.colh.map(h=>'<th scope="col">'+richText(String(h))+'</th>').join("")+'</tr>':"";
+  const body=rows.map((r,i)=>'<tr>'+(v.rowh?'<th scope="row">'+richText(String(v.rowh[i]))+'</th>':"")+r.map(c0=>{const c=cell(c0),t=c.t===undefined||c.t===null?"":String(c.t),tone=c.tone||tones[t];
+    return'<td'+(tone?' class="t-'+tone+'"':"")+'>'+richText(t)+'</td>'}).join("")+'</tr>').join("");
+  const legend=(v.key||[]).map(k=>'<span class="vislg vskey'+(k.tone?" t-"+k.tone:"")+'"><i></i>'+richText(k.label||"")+'</span>').join("");
+  return'<div class="visgridwrap"><table class="visgrid">'+(head?'<thead>'+head+'</thead>':"")+'<tbody>'+body+'</tbody></table></div>'+
+    (legend?'<div class="vislegend">'+legend+'</div>':"");
+}
 function visualHTML(v,key){
   const body={chart:visChart,steps:visSteps,tree:visTree,anatomy:visAnatomy,compare:visCompare,
-              flow:x=>'<div class="flowscroll">'+flowSVG(x)+'</div>'}[v.kind];
+              flow:x=>'<div class="flowscroll">'+flowSVG(x)+'</div>',states:visStates,grid:visGrid}[v.kind];
   if(!body)return"";
   let inner="";
   try{inner=body(v,key)}catch(e){inner='<p class="note">This visual could not be drawn.</p>'}
