@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Birth–death processes → M/M/1 queues",
  "engine": "B",
  "engineName": "Track one-step births and deaths, find equilibrium probabilities, then translate the birth–death model into queueing measures.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
  "estMin": 94,
  "objectives": [
@@ -75,7 +75,7 @@
    "why": "A foundational reference for queueing systems and steady-state performance."
   }
  ],
- "provenance": "Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure.",
+ "provenance": "v4.2, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure.",
  "revision": {
   "sheet": [
    "A birth–death process moves n→n+1 at rate λ_n and n→n−1 at rate μ_n.",
@@ -218,7 +218,79 @@
    "ask": {
     "q": "Why is there no death transition from state zero?",
     "nudge": "A departure requires a customer to be present."
-   }
+   },
+   "visuals": [
+    {
+     "id": "rate-diagram",
+     "kind": "states",
+     "title": "A birth–death process: up at rate λₙ, down at rate μₙ",
+     "alt": "State diagram in a row: states 0, 1, 2, 3 and a dashed state standing for the rest. Arrows to the right carry birth rates λ0, λ1, λ2, λ3; arrows to the left carry death rates μ1, μ2, μ3, μ4. State 0 has no arrow to the left.",
+     "at": 2,
+     "layout": "row",
+     "nodes": [
+      {
+       "id": "0"
+      },
+      {
+       "id": "1"
+      },
+      {
+       "id": "2"
+      },
+      {
+       "id": "3"
+      },
+      {
+       "id": "n",
+       "label": "…",
+       "tone": "dim"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0",
+       "to": "1",
+       "label": "λ₀"
+      },
+      {
+       "from": "1",
+       "to": "2",
+       "label": "λ₁"
+      },
+      {
+       "from": "2",
+       "to": "3",
+       "label": "λ₂"
+      },
+      {
+       "from": "3",
+       "to": "n",
+       "label": "λ₃"
+      },
+      {
+       "from": "1",
+       "to": "0",
+       "label": "μ₁"
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "label": "μ₂"
+      },
+      {
+       "from": "3",
+       "to": "2",
+       "label": "μ₃"
+      },
+      {
+       "from": "n",
+       "to": "3",
+       "label": "μ₄"
+      }
+     ],
+     "caption": "Only neighbours are joined: one birth or one death at a time. State 0 has no left arrow because μ₀ = 0. For M/M/1, every λₙ = λ and every μₙ = μ."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -246,7 +318,40 @@
    "ask": {
     "q": "What must be done after obtaining the stationary probabilities up to a constant?",
     "nudge": "Use the fact that all state probabilities sum to one."
-   }
+   },
+   "visuals": [
+    {
+     "id": "balance-anatomy",
+     "kind": "anatomy",
+     "title": "Where the product formula for πₙ comes from",
+     "alt": "Local balance on the cut between state k and k+1: pi k times lambda k equals pi k+1 times mu k+1. Chaining these gives pi n equals pi zero times the product of lambda k over mu k+1.",
+     "at": 2,
+     "parts": [
+      {
+       "text": "πₙ",
+       "label": "stationary probability of state n",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "π₀",
+       "label": "fixed last by normalisation",
+       "tone": "dim"
+      },
+      {
+       "text": "·"
+      },
+      {
+       "text": "∏ₖ₌₀ⁿ⁻¹  λₖ / μₖ₊₁",
+       "label": "each factor: rate up from k over rate back down from k+1",
+       "tone": "ok"
+      }
+     ],
+     "caption": "Across the cut between k and k+1, the long-run flow up (πₖλₖ) equals the flow down (πₖ₊₁μₖ₊₁). Each cut gives one factor λₖ/μₖ₊₁."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -356,7 +461,171 @@
    "ask": {
     "q": "If λ=5 and μ=4 per hour, can the usual stationary M/M/1 formulas be used?",
     "nudge": "Compare ρ with one."
-   }
+   },
+   "visuals": [
+    {
+     "id": "mm1-geometric",
+     "kind": "chart",
+     "title": "Stationary number in an M/M/1 system, for four loads",
+     "alt": "Bars of P(N = n) = (1 − ρ)ρⁿ for n from 0 to 15, in four frames ρ = 0.3, 0.5, 0.7, 0.9. At ρ = 0.3 the bar at 0 is 0.7 and the rest is tiny; at ρ = 0.9 the bar at 0 is 0.1 and the bars decay slowly.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "P(N = n)",
+       "y": [
+        0.7,
+        0.21,
+        0.063,
+        0.0189,
+        0.00567,
+        0.001701,
+        0.00051,
+        0.000153,
+        4.6e-05,
+        1.4e-05,
+        4e-06,
+        1e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0
+     ],
+     "xlab": "n customers in the system",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.75,
+     "frames": [
+      {
+       "label": "ρ = 0.3",
+       "series": [
+        {
+         "y": [
+          0.7,
+          0.21,
+          0.063,
+          0.0189,
+          0.00567,
+          0.001701,
+          0.00051,
+          0.000153,
+          4.6e-05,
+          1.4e-05,
+          4e-06,
+          1e-06,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "ρ = 0.3: P(empty) = 1 − ρ = 0.7; the tail decays by a factor 0.3 per customer."
+      },
+      {
+       "label": "ρ = 0.5",
+       "series": [
+        {
+         "y": [
+          0.5,
+          0.25,
+          0.125,
+          0.0625,
+          0.03125,
+          0.015625,
+          0.007812,
+          0.003906,
+          0.001953,
+          0.000977,
+          0.000488,
+          0.000244,
+          0.000122,
+          6.1e-05,
+          3.1e-05,
+          1.5e-05
+         ]
+        }
+       ],
+       "note": "ρ = 0.5: P(empty) = 1 − ρ = 0.5; the tail decays by a factor 0.5 per customer."
+      },
+      {
+       "label": "ρ = 0.7",
+       "series": [
+        {
+         "y": [
+          0.3,
+          0.21,
+          0.147,
+          0.1029,
+          0.07203,
+          0.050421,
+          0.035295,
+          0.024706,
+          0.017294,
+          0.012106,
+          0.008474,
+          0.005932,
+          0.004152,
+          0.002907,
+          0.002035,
+          0.001424
+         ]
+        }
+       ],
+       "note": "ρ = 0.7: P(empty) = 1 − ρ = 0.3; the tail decays by a factor 0.7 per customer."
+      },
+      {
+       "label": "ρ = 0.9",
+       "series": [
+        {
+         "y": [
+          0.1,
+          0.09,
+          0.081,
+          0.0729,
+          0.06561,
+          0.059049,
+          0.053144,
+          0.04783,
+          0.043047,
+          0.038742,
+          0.034868,
+          0.031381,
+          0.028243,
+          0.025419,
+          0.022877,
+          0.020589
+         ]
+        }
+       ],
+       "note": "ρ = 0.9: P(empty) = 1 − ρ = 0.1; the tail decays by a factor 0.9 per customer."
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. The server is idle with probability 1 − ρ (the first bar). As ρ approaches 1 the bar at 0 shrinks and the geometric tail stretches, so long queues become ordinary."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -413,7 +682,186 @@
    "ask": {
     "q": "Why is L larger than Lq?",
     "nudge": "The system count includes the customer receiving service."
-   }
+   },
+   "visuals": [
+    {
+     "id": "L-blowup",
+     "kind": "chart",
+     "title": "Mean number in the system as the load rises",
+     "alt": "Curves of L = ρ/(1 − ρ) (solid) and Lq = ρ²/(1 − ρ) (dashed) for ρ from 0 to 0.94. Both stay small until about 0.5 and then climb steeply; L reaches about 15.7 at ρ = 0.94. The gap between them is ρ.",
+     "at": 1,
+     "type": "line",
+     "series": [
+      {
+       "label": "L = ρ/(1 − ρ)",
+       "y": [
+        0.0,
+        0.020408,
+        0.041667,
+        0.06383,
+        0.086957,
+        0.111111,
+        0.136364,
+        0.162791,
+        0.190476,
+        0.219512,
+        0.25,
+        0.282051,
+        0.315789,
+        0.351351,
+        0.388889,
+        0.428571,
+        0.470588,
+        0.515152,
+        0.5625,
+        0.612903,
+        0.666667,
+        0.724138,
+        0.785714,
+        0.851852,
+        0.923077,
+        1.0,
+        1.083333,
+        1.173913,
+        1.272727,
+        1.380952,
+        1.5,
+        1.631579,
+        1.777778,
+        1.941176,
+        2.125,
+        2.333333,
+        2.571429,
+        2.846154,
+        3.166667,
+        3.545455,
+        4.0,
+        4.555556,
+        5.25,
+        6.142857,
+        7.333333,
+        9.0,
+        11.5,
+        15.666667
+       ],
+       "style": "main"
+      },
+      {
+       "label": "Lq = ρ²/(1 − ρ)",
+       "y": [
+        0.0,
+        0.000408,
+        0.001667,
+        0.00383,
+        0.006957,
+        0.011111,
+        0.016364,
+        0.022791,
+        0.030476,
+        0.039512,
+        0.05,
+        0.062051,
+        0.075789,
+        0.091351,
+        0.108889,
+        0.128571,
+        0.150588,
+        0.175152,
+        0.2025,
+        0.232903,
+        0.266667,
+        0.304138,
+        0.345714,
+        0.391852,
+        0.443077,
+        0.5,
+        0.563333,
+        0.633913,
+        0.712727,
+        0.800952,
+        0.9,
+        1.011579,
+        1.137778,
+        1.281176,
+        1.445,
+        1.633333,
+        1.851429,
+        2.106154,
+        2.406667,
+        2.765455,
+        3.2,
+        3.735556,
+        4.41,
+        5.282857,
+        6.453333,
+        8.1,
+        10.58,
+        14.726667
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5,
+      0.52,
+      0.54,
+      0.56,
+      0.58,
+      0.6,
+      0.62,
+      0.64,
+      0.66,
+      0.68,
+      0.7,
+      0.72,
+      0.74,
+      0.76,
+      0.78,
+      0.8,
+      0.82,
+      0.84,
+      0.86,
+      0.88,
+      0.9,
+      0.92,
+      0.94
+     ],
+     "xlab": "utilisation ρ = λ/μ",
+     "ylab": "customers",
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "ρ = 0.5: L = 1"
+      }
+     ],
+     "caption": "At ρ = 0.5 the mean is L = 1. By ρ = 0.94 it is 15.7. The vertical gap between the curves is always ρ, the share of time one customer is in service."
+    }
+   ]
   },
   {
    "kind": "worked",

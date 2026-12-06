@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Stationary distributions",
  "engine": "B",
  "engineName": "A stationary distribution is a probability distribution that is unchanged by one transition.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -129,7 +129,87 @@
    "ask": {
     "q": "If π=(π₁,π₂), what equation states that π is stationary?",
     "nudge": "Multiply the row vector by P and set the result equal to the original vector."
-   }
+   },
+   "visuals": [
+    {
+     "id": "pi-p-equals-pi",
+     "kind": "chart",
+     "title": "Stationary: one step leaves the bars where they were",
+     "alt": "Two bars per state, before and after one transition. For the stationary vector (0.75, 0.25) the bars are equal; for (0.5, 0.5) the after bars become 0.6 and 0.4.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "before: π",
+       "y": [
+        0.75,
+        0.25
+       ],
+       "style": "main"
+      },
+      {
+       "label": "after: πP",
+       "y": [
+        0.75,
+        0.25
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "xlabels": [
+      "state A",
+      "state B"
+     ],
+     "ymin": 0,
+     "ymax": 1,
+     "xlab": "state",
+     "ylab": "probability",
+     "ms": 2200,
+     "frames": [
+      {
+       "label": "stationary π = (0.75, 0.25)",
+       "series": [
+        {
+         "y": [
+          0.75,
+          0.25
+         ]
+        },
+        {
+         "y": [
+          0.75,
+          0.25
+         ]
+        }
+       ],
+       "note": "The solid and dashed bars match: πP = π."
+      },
+      {
+       "label": "not stationary: (0.5, 0.5)",
+       "series": [
+        {
+         "y": [
+          0.5,
+          0.5
+         ]
+        },
+        {
+         "y": [
+          0.6,
+          0.4
+         ]
+        }
+       ],
+       "note": "One step moves mass from (0.5, 0.5) to (0.6, 0.4): this vector is not stationary."
+      }
+     ],
+     "caption": "Chain with P = [[0.9, 0.1], [0.3, 0.7]]. Press play to switch between the two starting vectors. Stationarity means the dashed bar equals the solid bar in every state."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -206,7 +286,42 @@
    "ask": {
     "q": "Why is normalization necessary?",
     "nudge": "The homogeneous equation also admits scalar multiples."
-   }
+   },
+   "visuals": [
+    {
+     "id": "solve-recipe",
+     "kind": "steps",
+     "title": "The recipe, run once on a three-state chain",
+     "alt": "Four steps for P = [[1/2,1/2,0],[1/4,1/2,1/4],[0,1/2,1/2]]: write the equations, see that they are dependent, drop one and add normalisation, solve to get (1/4, 1/2, 1/4).",
+     "at": 2,
+     "items": [
+      {
+       "h": "Write πP = π coordinate by coordinate",
+       "body": "π = (x, y, z)",
+       "math": "x = ½x + ¼y,  y = ½x + ½y + ½z,  z = ¼y + ½z"
+      },
+      {
+       "h": "Notice the redundancy",
+       "body": "Adding the three equations gives x + y + z = x + y + z, so any one follows from the other two."
+      },
+      {
+       "h": "Keep two equations and add the total",
+       "body": "Drop the middle one.",
+       "math": "x = ½y,  z = ½y,  x + y + z = 1"
+      },
+      {
+       "h": "Solve",
+       "body": "Then ½y + y + ½y = 2y = 1.",
+       "math": "y = ½,  x = z = ¼"
+      },
+      {
+       "h": "Verify",
+       "body": "Substitute into the dropped equation: ½·¼ + ½·½ + ½·¼ = ½ = y.",
+       "math": "πP = π ✓"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -582,7 +697,7 @@
    "why": "Mathematical foundations of Markov chains and invariant measures."
   }
  ],
- "provenance": "Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning.",
+ "provenance": "v4.2, December 2026: visuals added: stationarity bars, solve recipe; verified in visuals_st2.py Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning.",
  "mastery": {
   "minQ": 10,
   "pass": 80,
