@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Core principles",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 88,
   "objectives": [
@@ -167,7 +167,7 @@
       "Claiming randomisation removes all error."
     ]
   },
-  "provenance": "Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
+  "provenance": "v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
   "anchors": [],
   "scenes": [
     {
@@ -316,7 +316,39 @@
             "to": "n3"
           }
         ]
-      }
+      },
+      "visuals": [
+        {
+          "id": "replicate-vs-reread",
+          "kind": "compare",
+          "title": "Four units per treatment is not four readings of one unit",
+          "alt": "Two columns. Replication: 5 treatments with 4 independent units each gives 20 units and 15 error degrees of freedom. Repeated readings: 5 treatments on one unit each, read 4 times, gives 20 readings but only 5 units and 0 error degrees of freedom.",
+          "at": 2,
+          "cols": [
+            {
+              "h": "Replication",
+              "tone": "ok",
+              "items": [
+                "5 treatments × 4 independent units",
+                "20 experimental units",
+                "error df = 20 − 5 = 15",
+                "unit-to-unit variation is measured"
+              ]
+            },
+            {
+              "h": "Repeated readings",
+              "tone": "bad",
+              "items": [
+                "5 treatments × 1 unit × 4 readings",
+                "20 readings, but only 5 units",
+                "error df = 5 − 5 = 0",
+                "readings share one unit's quirks; they measure the instrument, not the unit-to-unit spread"
+              ]
+            }
+          ],
+          "caption": "Count units, not readings. Error df comes from the units that were separately assigned a treatment."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -385,7 +417,83 @@
       "ask": {
         "q": "Does randomisation guarantee exactly equal baseline characteristics in every realised experiment?",
         "nudge": "Think about what chance allocation guarantees in expectation, not in every sample."
-      }
+      },
+      "visuals": [
+        {
+          "id": "random-spread",
+          "kind": "chart",
+          "title": "All 70 ways to randomise 8 units into two groups of 4",
+          "alt": "Bar chart of the 70 equally likely allocations by the difference in average fertility between group A and group B, for eight units with fertility scores 1 to 8. The bars are symmetric about 0, tallest at 0 with 8 allocations, and the two extreme differences, minus 4 and plus 4, each occur once.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "number of allocations",
+              "y": [
+                1.0,
+                1.0,
+                2.0,
+                3.0,
+                5.0,
+                5.0,
+                7.0,
+                7.0,
+                8.0,
+                7.0,
+                7.0,
+                5.0,
+                5.0,
+                3.0,
+                2.0,
+                1.0,
+                1.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            -4.0,
+            -3.5,
+            -3.0,
+            -2.5,
+            -2.0,
+            -1.5,
+            -1.0,
+            -0.5,
+            0.0,
+            0.5,
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0
+          ],
+          "xlabels": [
+            "-4",
+            "-3.5",
+            "-3",
+            "-2.5",
+            "-2",
+            "-1.5",
+            "-1",
+            "-0.5",
+            "0",
+            "0.5",
+            "1",
+            "1.5",
+            "2",
+            "2.5",
+            "3",
+            "3.5",
+            "4"
+          ],
+          "xlab": "average fertility of group A minus group B",
+          "ylab": "allocations (of 70)",
+          "caption": "Hypothetical fertility scores 1 to 8. The average difference over all 70 is exactly 0: randomisation does not favour either group. But a single draw is rarely exactly 0 (8 in 70), and a lopsided draw (a gap of 4) is possible, once in 70 each way. Chosen allocation, by contrast, can always give the best units to one treatment."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -434,7 +542,46 @@
       "ask": {
         "q": "Which principle controls a known soil gradient by grouping similar plots?",
         "nudge": "It is local control."
-      }
+      },
+      "visuals": [
+        {
+          "id": "three-principles",
+          "kind": "compare",
+          "title": "Three principles, three different jobs",
+          "alt": "Three columns. Replication gives an estimate of error and precision. Randomisation protects against allocation bias. Blocking removes a known nuisance source from the comparisons.",
+          "at": 0,
+          "cols": [
+            {
+              "h": "Replication",
+              "tone": "ac",
+              "items": [
+                "asks: how many independent units per treatment?",
+                "gives: an estimate of error, and precision",
+                "does not: stop bias"
+              ]
+            },
+            {
+              "h": "Randomisation",
+              "tone": "ok",
+              "items": [
+                "asks: how are treatments assigned?",
+                "gives: protection against systematic allocation bias",
+                "does not: make groups identical"
+              ]
+            },
+            {
+              "h": "Blocking",
+              "tone": "och",
+              "items": [
+                "asks: which units are alike?",
+                "gives: a nuisance source taken out of error",
+                "does not: replace randomisation inside blocks"
+              ]
+            }
+          ],
+          "caption": "Each principle answers one question. A good design answers all three."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -497,7 +644,159 @@
       "ask": {
         "q": "In a complete RBD, where are treatments randomised?",
         "nudge": "Within each block."
-      }
+      },
+      "visuals": [
+        {
+          "id": "random-rbd",
+          "kind": "grid",
+          "title": "RBD randomisation: shuffle within each block",
+          "alt": "Three rows, one per block, each a different random order of treatments A, B, C and D.",
+          "at": 1,
+          "rows": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            [
+              "B",
+              "A",
+              "C",
+              "D"
+            ],
+            [
+              "A",
+              "D",
+              "C",
+              "B"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och",
+            "D": "dim"
+          },
+          "caption": "Each row is its own shuffle, so every treatment appears once per block."
+        },
+        {
+          "id": "random-latin",
+          "kind": "grid",
+          "title": "Latin square randomisation: shuffle whole rows and columns",
+          "alt": "A four by four table in which every letter appears once per row and once per column. It was made by permuting the rows and columns of a standard cyclic square.",
+          "at": 2,
+          "rows": [
+            [
+              "D",
+              "B",
+              "C",
+              "A"
+            ],
+            [
+              "B",
+              "D",
+              "A",
+              "C"
+            ],
+            [
+              "A",
+              "C",
+              "D",
+              "B"
+            ],
+            [
+              "C",
+              "A",
+              "B",
+              "D"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3",
+            "Row 4"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3",
+            "Col 4"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och",
+            "D": "dim"
+          },
+          "check": "latin",
+          "caption": "Permuting entire rows and entire columns keeps the Latin property, and the layout is still random."
+        },
+        {
+          "id": "independent-latin",
+          "kind": "grid",
+          "title": "Cell-by-cell random assignment breaks the layout",
+          "alt": "A four by four table filled cell by cell at random. Cells in red repeat a letter in their row or column, so it is not a Latin square.",
+          "at": 2,
+          "rows": [
+            [
+              "A",
+              "C",
+              "B",
+              "D"
+            ],
+            [
+              "D",
+              {
+                "t": "B",
+                "tone": "bad"
+              },
+              "A",
+              {
+                "t": "B",
+                "tone": "bad"
+              }
+            ],
+            [
+              {
+                "t": "C",
+                "tone": "bad"
+              },
+              "A",
+              "D",
+              {
+                "t": "C",
+                "tone": "bad"
+              }
+            ],
+            [
+              "B",
+              "D",
+              "C",
+              "A"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3",
+            "Row 4"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3",
+            "Col 4"
+          ],
+          "caption": "Red cells repeat a letter in their row or column. Independent assignment loses the one-per-row, one-per-column balance."
+        }
+      ]
     },
     {
       "kind": "theory",

@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 92,
   "objectives": [
@@ -167,7 +167,7 @@
       "Assuming equations guarantee existence."
     ]
   },
-  "provenance": "Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
+  "provenance": "v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
   "anchors": [],
   "scenes": [
     {
@@ -240,7 +240,71 @@
       "ask": {
         "q": "A treatment occurs in six blocks. Which parameter is six?",
         "nudge": "Replication per treatment."
-      }
+      },
+      "visuals": [
+        {
+          "id": "bibd-fano",
+          "kind": "grid",
+          "title": "A BIBD with v = 7, b = 7, r = 3, k = 3, λ = 1",
+          "alt": "A table of seven blocks, one per row, each listing three treatments from 1 to 7. Every treatment appears in three blocks and every pair of treatments shares exactly one block.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "2",
+              "4"
+            ],
+            [
+              "2",
+              "3",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "6"
+            ],
+            [
+              "4",
+              "5",
+              "7"
+            ],
+            [
+              "1",
+              "5",
+              "6"
+            ],
+            [
+              "2",
+              "6",
+              "7"
+            ],
+            [
+              "1",
+              "3",
+              "7"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3",
+            "Block 4",
+            "Block 5",
+            "Block 6",
+            "Block 7"
+          ],
+          "check": "bibd",
+          "bibd": {
+            "v": 7,
+            "b": 7,
+            "r": 3,
+            "k": 3,
+            "lambda": 1
+          },
+          "caption": "All five parameters are counts you can make on this table: 7 treatments, 7 blocks, each treatment 3 times, each block 3 treatments, each pair once."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -385,7 +449,40 @@
       "ask": {
         "q": "For v=7,r=6,k=3, find λ.",
         "nudge": "6λ=6×2."
-      }
+      },
+      "visuals": [
+        {
+          "id": "partners-of-1",
+          "kind": "grid",
+          "title": "Counting treatment 1's partners two ways",
+          "alt": "A table of the three blocks that contain treatment 1, two partner treatments per row. Read together, the six partners are 2, 3, 4, 5, 6 and 7, each exactly once.",
+          "at": 1,
+          "rows": [
+            [
+              "2",
+              "4"
+            ],
+            [
+              "5",
+              "6"
+            ],
+            [
+              "3",
+              "7"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 5",
+            "Block 7"
+          ],
+          "colh": [
+            "partner",
+            "partner"
+          ],
+          "caption": "Count by blocks: r(k − 1) = 3 × 2 = 6 partner slots. Count by treatments: λ(v − 1) = 1 × 6 = 6, each of the six others once. The two counts must agree."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -441,7 +538,69 @@
       "ask": {
         "q": "What does each column sum equal?",
         "nudge": "One column represents one block."
-      }
+      },
+      "visuals": [
+        {
+          "id": "incidence-4",
+          "kind": "grid",
+          "title": "The incidence matrix N for the four-treatment design",
+          "alt": "A four by six table of ones and zeros. Rows are treatments 1 to 4, columns are the blocks 12, 13, 14, 23, 24, 34. Each row has three ones and each column has two.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "1",
+              "1",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "1",
+              "1"
+            ]
+          ],
+          "rowh": [
+            "Treatment 1",
+            "Treatment 2",
+            "Treatment 3",
+            "Treatment 4"
+          ],
+          "colh": [
+            "12",
+            "13",
+            "14",
+            "23",
+            "24",
+            "34"
+          ],
+          "tones": {
+            "1": "ac",
+            "0": "dim"
+          },
+          "caption": "Rows sum to r = 3, columns sum to k = 2, and the whole matrix holds vr = bk = 12 ones."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -482,6 +641,57 @@
           "math": "bk=12=vr and λ(v−1)=3=r(k−1).",
           "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
         }
+      ],
+      "visuals": [
+        {
+          "id": "bibd-4-blocks",
+          "kind": "grid",
+          "title": "The six blocks, checked as a BIBD",
+          "alt": "A table of six blocks of two treatments each, the pairs 12, 13, 14, 23, 24 and 34. Every treatment appears three times and every pair once.",
+          "rows": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3"
+            ],
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "2",
+              "4"
+            ],
+            [
+              "3",
+              "4"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3",
+            "Block 4",
+            "Block 5",
+            "Block 6"
+          ],
+          "check": "bibd",
+          "bibd": {
+            "v": 4,
+            "b": 6,
+            "r": 3,
+            "k": 2,
+            "lambda": 1
+          },
+          "caption": "v = 4, b = 6, r = 3, k = 2, λ = 1. Check: bk = 12 = vr, and λ(v − 1) = 3 = r(k − 1) = 3."
+        }
       ]
     },
     {
@@ -510,7 +720,247 @@
       "ask": {
         "q": "What does an off-diagonal entry of NN′ represent?",
         "nudge": "Common blocks for two distinct treatments."
-      }
+      },
+      "visuals": [
+        {
+          "id": "nn-transpose",
+          "kind": "grid",
+          "title": "NN′ for the 7-treatment BIBD: r on the diagonal, λ off it",
+          "alt": "A seven by seven table. Every diagonal entry is 3 and every other entry is 1.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "dim"
+              },
+              {
+                "t": "3",
+                "tone": "ac"
+              }
+            ]
+          ],
+          "rowh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "caption": "This is (r − λ)I + λJ with r = 3 and λ = 1: 2I + J. Entry (i, j) counts the blocks that hold both treatments i and j."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -533,7 +983,101 @@
       "ask": {
         "q": "Do the two identities alone prove that a BIBD exists?",
         "nudge": "They are necessary arithmetic conditions."
-      }
+      },
+      "visuals": [
+        {
+          "id": "bibd-9-12",
+          "kind": "grid",
+          "title": "A construction for v = 9, k = 3, r = 4: twelve blocks",
+          "alt": "A table of twelve blocks of three treatments from 1 to 9. Every treatment appears in four blocks and every pair of treatments in exactly one block.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            [
+              "1",
+              "4",
+              "7"
+            ],
+            [
+              "1",
+              "5",
+              "9"
+            ],
+            [
+              "1",
+              "6",
+              "8"
+            ],
+            [
+              "2",
+              "4",
+              "9"
+            ],
+            [
+              "2",
+              "5",
+              "8"
+            ],
+            [
+              "2",
+              "6",
+              "7"
+            ],
+            [
+              "3",
+              "4",
+              "8"
+            ],
+            [
+              "3",
+              "5",
+              "7"
+            ],
+            [
+              "3",
+              "6",
+              "9"
+            ],
+            [
+              "4",
+              "5",
+              "6"
+            ],
+            [
+              "7",
+              "8",
+              "9"
+            ]
+          ],
+          "rowh": [
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "B5",
+            "B6",
+            "B7",
+            "B8",
+            "B9",
+            "B10",
+            "B11",
+            "B12"
+          ],
+          "check": "bibd",
+          "bibd": {
+            "v": 9,
+            "b": 12,
+            "r": 4,
+            "k": 3,
+            "lambda": 1
+          },
+          "caption": "The numbers v = 9, k = 3, r = 4 pass both equations (b = vr/k = 12, λ = r(k − 1)/(v − 1) = 1), and here is an actual design. These blocks are the lines of a 3 × 3 grid of points."
+        }
+      ]
     },
     {
       "kind": "guided",

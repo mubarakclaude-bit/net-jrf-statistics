@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 100,
   "objectives": [
@@ -168,7 +168,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -269,7 +269,142 @@
       "ask": {
         "q": "If treatments form two separate concurrence-graph components, can a contrast comparing one treatment from each component be estimated?",
         "nudge": "There is no chain of shared-block comparisons across the components."
-      }
+      },
+      "visuals": [
+        {
+          "id": "graph-connected",
+          "kind": "states",
+          "title": "A connected design: one path links all five treatments",
+          "alt": "A row of five treatments 1 to 5 joined in a chain by the blocks 12, 23, 34 and 45. Every treatment can be reached from every other by following blocks.",
+          "at": 0,
+          "layout": "row",
+          "nodes": [
+            {
+              "id": "1",
+              "label": "1",
+              "tone": "ac"
+            },
+            {
+              "id": "2",
+              "label": "2",
+              "tone": "ac"
+            },
+            {
+              "id": "3",
+              "label": "3",
+              "tone": "ac"
+            },
+            {
+              "id": "4",
+              "label": "4",
+              "tone": "ac"
+            },
+            {
+              "id": "5",
+              "label": "5",
+              "tone": "ac"
+            }
+          ],
+          "edges": [
+            {
+              "from": "1",
+              "to": "2",
+              "label": "B1"
+            },
+            {
+              "from": "2",
+              "to": "3",
+              "label": "B2"
+            },
+            {
+              "from": "3",
+              "to": "4",
+              "label": "B3"
+            },
+            {
+              "from": "4",
+              "to": "5",
+              "label": "B4"
+            }
+          ],
+          "undirected": true,
+          "caption": "Treatments 1 and 5 never share a block, yet 1 → 2 → 3 → 4 → 5 links them. One component, so every contrast is estimable."
+        },
+        {
+          "id": "graph-disconnected",
+          "kind": "states",
+          "title": "A disconnected design: two components",
+          "alt": "A row of six treatments. Blocks 12 and 23 join treatments 1, 2 and 3; blocks 45 and 56 join treatments 4, 5 and 6. There is no link between the two groups.",
+          "at": 1,
+          "layout": "row",
+          "nodes": [
+            {
+              "id": "1",
+              "label": "1",
+              "tone": "ac"
+            },
+            {
+              "id": "2",
+              "label": "2",
+              "tone": "ac"
+            },
+            {
+              "id": "3",
+              "label": "3",
+              "tone": "ac"
+            },
+            {
+              "id": "4",
+              "label": "4",
+              "tone": "ok"
+            },
+            {
+              "id": "5",
+              "label": "5",
+              "tone": "ok"
+            },
+            {
+              "id": "6",
+              "label": "6",
+              "tone": "ok"
+            }
+          ],
+          "edges": [
+            {
+              "from": "1",
+              "to": "2",
+              "label": "B1"
+            },
+            {
+              "from": "2",
+              "to": "3",
+              "label": "B2"
+            },
+            {
+              "from": "4",
+              "to": "5",
+              "label": "B3"
+            },
+            {
+              "from": "5",
+              "to": "6",
+              "label": "B4"
+            }
+          ],
+          "undirected": true,
+          "key": [
+            {
+              "tone": "ac",
+              "label": "component 1"
+            },
+            {
+              "tone": "ok",
+              "label": "component 2"
+            }
+          ],
+          "caption": "No block holds a treatment from {1, 2, 3} together with one from {4, 5, 6}. Comparing 1 with 4 is not estimable once block effects are removed."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -403,7 +538,191 @@
       "ask": {
         "q": "For v=6 treatments, what rank must C have for connectedness?",
         "nudge": "v−1."
-      }
+      },
+      "visuals": [
+        {
+          "id": "c-matrix-disconnected",
+          "kind": "grid",
+          "title": "C = R − NK⁻¹N′ for the two-component design: rank 4, not 5",
+          "alt": "A six by six table of the adjusted information matrix. It is block diagonal: the first three rows and columns are one block of 1/2, 1, 1/2 on the diagonal and minus 1/2 beside it, and the last three are the same. Every row adds to zero.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "1/2",
+                "tone": "ac"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "1/2",
+                "tone": "ac"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "1/2",
+                "tone": "ac"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "−1/2",
+                "tone": "bad"
+              },
+              {
+                "t": "1/2",
+                "tone": "ac"
+              }
+            ]
+          ],
+          "rowh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "caption": "Block sizes are k = 2, so C = R − NN′/2. Every row sums to 0, which costs one rank, and the two components cost another: rank(C) = v − c = 6 − 2 = 4. A connected design would have rank 5."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -470,7 +789,143 @@
       "ask": {
         "q": "Does connectedness require λ to be constant across all pairs?",
         "nudge": "No; it requires paths, not equal concurrence."
-      }
+      },
+      "visuals": [
+        {
+          "id": "chain-concurrence",
+          "kind": "grid",
+          "title": "Pair counts in a connected design that is not a BIBD",
+          "alt": "A five by five table of how many blocks hold each pair of treatments in the chain design with blocks 12, 23, 34 and 45. Neighbouring treatments show 1, the diagonal shows replications 1 or 2, and all other pairs show 0.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "0",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "ok"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ]
+          ],
+          "rowh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "caption": "Six of the ten pairs never occur together, so λ is not constant and this is not a BIBD. But rank(C) = 4 = v − 1, so every contrast is still estimable."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -498,7 +953,63 @@
       "ask": {
         "q": "What algebraic feature indicates orthogonality of two centred contrast spaces?",
         "nudge": "Their cross-product matrix is zero."
-      }
+      },
+      "visuals": [
+        {
+          "id": "rbd-orthogonal",
+          "kind": "grid",
+          "title": "A complete RBD: every treatment in every block once",
+          "alt": "A table with three treatment rows and four block columns, every cell holding 1, with row totals 4 and column totals 3.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "4"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "3",
+              "12"
+            ]
+          ],
+          "rowh": [
+            "Treatment 1",
+            "Treatment 2",
+            "Treatment 3",
+            "Block size"
+          ],
+          "colh": [
+            "Block 1",
+            "Block 2",
+            "Block 3",
+            "Block 4",
+            "Replication"
+          ],
+          "tones": {
+            "1": "ac"
+          },
+          "caption": "Each cell is r × k / N = 4 × 3 / 12 = 1. When counts have this proportional form, a treatment contrast and a block contrast have cross-product zero: every contrast (c) × contrast (d) sum is (Σc)(Σd) = 0."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -526,7 +1037,50 @@
       "ask": {
         "q": "In a Latin square, treatment contrasts are orthogonal to which two effects?",
         "nudge": "The two blocking directions."
-      }
+      },
+      "visuals": [
+        {
+          "id": "latin-orthogonal",
+          "kind": "grid",
+          "title": "In a Latin square every treatment sits once in every row and column",
+          "alt": "A three by three Latin square with letters A, B and C. Each letter appears once in each row and once in each column.",
+          "at": 0,
+          "rows": [
+            [
+              "A",
+              "B",
+              "C"
+            ],
+            [
+              "B",
+              "C",
+              "A"
+            ],
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och"
+          },
+          "check": "latin",
+          "caption": "The count of treatment k in row i is 1 for every pair, equal to p × p / p² = 1. So a treatment contrast, such as A − B, has zero cross-product with any row contrast and any column contrast."
+        }
+      ]
     },
     {
       "kind": "guided",

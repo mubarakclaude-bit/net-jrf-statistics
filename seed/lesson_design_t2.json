@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 92,
   "objectives": [
@@ -168,7 +168,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic.",
+  "provenance": "v4.2, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic.",
   "anchors": [],
   "scenes": [
     {
@@ -368,7 +368,53 @@
       "ask": {
         "q": "If all experimental units are similar and no nuisance grouping is needed, why is CRD attractive?",
         "nudge": "Think about simplicity, unrestricted randomisation and the absence of a block term."
-      }
+      },
+      "visuals": [
+        {
+          "id": "crd-field",
+          "kind": "grid",
+          "title": "A CRD: twelve plots, treatments dropped in at random",
+          "alt": "A 3 by 4 field of twelve plots. Treatments A, B and C each occupy four plots, scattered with no pattern: rows and columns carry no rule.",
+          "at": 0,
+          "rows": [
+            [
+              "B",
+              "C",
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "B",
+              "A",
+              "B"
+            ],
+            [
+              "A",
+              "A",
+              "C",
+              "C"
+            ]
+          ],
+          "rowh": [
+            "Strip 1",
+            "Strip 2",
+            "Strip 3"
+          ],
+          "colh": [
+            "Plot 1",
+            "Plot 2",
+            "Plot 3",
+            "Plot 4"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och"
+          },
+          "caption": "Each treatment has n = 4 plots, N = an = 12. Nothing stops one treatment landing mostly in one strip. If that strip is poor soil, the error variance absorbs it."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -417,7 +463,55 @@
         ],
         "q": "Why is a complete RBD appropriate here rather than a Latin square?",
         "answer": "There is one planned nuisance factor, operating team. Each team receives all three protocols once. A Latin square requires two crossed blocking factors and equal numbers of treatments, rows and columns."
-      }
+      },
+      "visuals": [
+        {
+          "id": "rbd-field",
+          "kind": "grid",
+          "title": "An RBD: four blocks, each holding all three treatments",
+          "alt": "Four rows, one per block, each containing A, B and C once in its own random order.",
+          "at": 0,
+          "rows": [
+            [
+              "B",
+              "A",
+              "C"
+            ],
+            [
+              "B",
+              "C",
+              "A"
+            ],
+            [
+              "A",
+              "C",
+              "B"
+            ],
+            [
+              "B",
+              "C",
+              "A"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3",
+            "Block 4"
+          ],
+          "colh": [
+            "Position 1",
+            "Position 2",
+            "Position 3"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och"
+          },
+          "caption": "Randomise inside each row, never across rows. Every row is a complete comparison of A, B and C under similar conditions, so block-to-block differences cancel out of the treatment comparisons."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -577,7 +671,156 @@
       "ask": {
         "q": "Why does a Latin square have (p−1)(p−2) error degrees of freedom?",
         "nudge": "Start from p²−1 total df and subtract three sources, each with p−1 df."
-      }
+      },
+      "visuals": [
+        {
+          "id": "latin-4",
+          "kind": "grid",
+          "title": "A 4 × 4 Latin square",
+          "alt": "A four by four table filled with the letters A to D so that each letter appears exactly once in every row and every column; each row is the previous row shifted one place left.",
+          "at": 0,
+          "rows": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            [
+              "B",
+              "C",
+              "D",
+              "A"
+            ],
+            [
+              "C",
+              "D",
+              "A",
+              "B"
+            ],
+            [
+              "D",
+              "A",
+              "B",
+              "C"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3",
+            "Row 4"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3",
+            "Col 4"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och",
+            "D": "dim"
+          },
+          "check": "latin",
+          "caption": "The coloured diagonals show the rule: every letter once per row and once per column. This one is cyclic; any row and column order may be shuffled before use."
+        },
+        {
+          "id": "latin-fail",
+          "kind": "grid",
+          "title": "Not a Latin square: letters repeat",
+          "alt": "A three by three table of letters A, B and C. Row 3 has C twice and column 3 has C twice, so four cells are flagged red: the table is not a Latin square.",
+          "at": 4,
+          "rows": [
+            [
+              "A",
+              "B",
+              {
+                "t": "C",
+                "tone": "bad"
+              }
+            ],
+            [
+              "B",
+              "A",
+              {
+                "t": "C",
+                "tone": "bad"
+              }
+            ],
+            [
+              {
+                "t": "C",
+                "tone": "bad"
+              },
+              {
+                "t": "C",
+                "tone": "bad"
+              },
+              "A"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3"
+          ],
+          "caption": "Cells in red repeat a letter within their row or column. Without the one-per-row, one-per-column rule, row and column effects get mixed into treatment effects."
+        },
+        {
+          "id": "df-compare",
+          "kind": "grid",
+          "title": "Degrees of freedom for four treatments under each design",
+          "alt": "A table with rows CRD, RBD and Latin square for four treatments. Treatments always use 3. CRD error has 12, RBD error 9 after 3 for blocks, Latin square error 6 after 3 for rows and 3 for columns. Total is 15 in all.",
+          "at": 3,
+          "rows": [
+            [
+              "3",
+              "–",
+              "–",
+              "–",
+              "12",
+              "15"
+            ],
+            [
+              "3",
+              "–",
+              "–",
+              "3",
+              "9",
+              "15"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "–",
+              "6",
+              "15"
+            ]
+          ],
+          "rowh": [
+            "CRD (N = 16)",
+            "RBD (4 blocks)",
+            "Latin square 4×4"
+          ],
+          "colh": [
+            "Treat.",
+            "Rows",
+            "Columns",
+            "Blocks",
+            "Error",
+            "Total"
+          ],
+          "caption": "Total df is 15 every time. Each blocking factor moves df out of error, in return for removing its variation from the error sum of squares. The error df is (p − 1)(p − 2) = 6 for the Latin square."
+        }
+      ]
     },
     {
       "kind": "worked",
