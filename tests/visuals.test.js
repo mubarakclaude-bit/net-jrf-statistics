@@ -126,6 +126,13 @@ ok(/vislg dots/.test(dsvg.legend) && !/vislg alt dots/.test(dsvg.legend), "the l
 ok(errs([Object.assign({}, DOTS, { type: "scatter" })]).some(m => /dots must be true, on a line chart/.test(m)), "dots on a scatter rejected (it is already dots)");
 ok(errs([Object.assign({}, DOTS, { series: [{ label: "a", y: [0, 1, 2, 3], dots: true, fill: true }] })]).some(m => /without fill/.test(m)), "dots with fill rejected");
 
+// a theory scene places visuals after its blocks, so `at` counts blocks even when the scene also has a body
+const th2 = { kind: "theory", id: "s9", title: "t", body: ["a", "b"], blocks: [{ t: "def", h: "1", body: "x" }, { t: "def", h: "2", body: "y" }, { t: "def", h: "3", body: "z" }],
+  visuals: [{ id: "a3", kind: "steps", title: "S", alt: ALT, at: 2, items: [{ h: "one" }, { h: "two" }] }] };
+ok(!V.vVisuals(th2, "scene").length, "theory scene: at = 2 is valid with 3 blocks and only 2 body paragraphs");
+th2.visuals[0].at = 3;
+ok(V.vVisuals(th2, "scene").some(m => /has 3 paragraphs or blocks/.test(m)), "theory scene: at = 3 is out of range with 3 blocks");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {

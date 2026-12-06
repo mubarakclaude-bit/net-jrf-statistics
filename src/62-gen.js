@@ -136,7 +136,8 @@ function vVisuals(s,at){
   if(vs===undefined)return e;
   if(!Array.isArray(vs))return [at+" visuals is not a list"];
   const fin=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==="number"&&isFinite(x));
-  const span=s.body?s.body.length:s.blocks?s.blocks.length:0,seen={};
+  // where the renderer places them: a theory scene shows its blocks (not its body); the others show their body
+  const units=s.kind==="theory"?s.blocks:(s.body||s.blocks),span=Array.isArray(units)?units.length:0,seen={};
   vs.forEach((v,k)=>{
     const w=at+" visual "+(k+1)+(v&&v.id?" ("+v.id+")":"");
     if(!v||typeof v!=="object"){e.push(w+" is not an object");return}

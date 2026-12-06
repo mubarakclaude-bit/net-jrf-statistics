@@ -99,7 +99,8 @@ def write(seed, vis, version, note):
     ids = {s["id"]: s for s in L["scenes"]}
     for sid, vs in vis.items():
         assert sid in ids, "no scene %s in %s" % (sid, seed)
-        span = len(ids[sid].get("body") or ids[sid].get("blocks") or [])
+        sc = ids[sid]   # a theory scene places visuals after its blocks; other scenes after body paragraphs
+        span = len((sc.get("blocks") if sc.get("kind") == "theory" else (sc.get("body") or sc.get("blocks"))) or [])
         for v in vs:
             assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
         ids[sid]["visuals"] = vs
