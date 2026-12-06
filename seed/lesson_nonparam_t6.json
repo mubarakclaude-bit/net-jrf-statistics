@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Distribution and randomness → KS and runs tests",
  "engine": "B",
  "engineName": "CDF gap for KS; sequence order for runs.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -157,7 +157,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "The June 2026 nonparametric Q33/Q42 variants inspected for this module emphasise Mann–Whitney, signed-rank and Kruskal–Wallis; no direct KS or runs-test stem was identified in those variants. The KS and runs examples here are constructed teaching examples. The verifier recomputes the maximum CDF gap, runs expectation and variance.",
+ "provenance": "v1.1, December 2026: visuals added: clustered and alternating rows, KS formula anatomy, step curve with largest gap, PPPFFP run row, exact runs null; verified D = 0.15 in the worked data, run counts 2 and 10, runs null mean 6 and variance 20/9 over 252 orderings. The June 2026 nonparametric Q33/Q42 variants inspected for this module emphasise Mann–Whitney, signed-rank and Kruskal–Wallis; no direct KS or runs-test stem was identified in those variants. The KS and runs examples here are constructed teaching examples. The verifier recomputes the maximum CDF gap, runs expectation and variance.",
  "scenes": [
   {
    "kind": "foundation",
@@ -222,7 +222,117 @@
     ],
     "q": "What feature of the data is compared by the KS test?",
     "answer": "The empirical CDF and the specified reference CDF, using their largest absolute vertical gap."
-   }
+   },
+   "visuals": [
+    {
+     "id": "cluster-alternate",
+     "kind": "grid",
+     "title": "Clustered and alternating sequences of the same labels",
+     "alt": "Two rows of ten symbols with five P and five F each. The top row, PPPPPFFFFF, is two runs: all the P then all the F. The bottom row, PFPFPFPFPF, is ten runs: the labels alternate at every step.",
+     "at": 1,
+     "rows": [
+      [
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       }
+      ],
+      [
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       }
+      ]
+     ],
+     "rowh": [
+      "clustered: 2 runs",
+      "alternating: 10 runs"
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "odd-numbered runs"
+      },
+      {
+       "tone": "och",
+       "label": "even-numbered runs"
+      }
+     ],
+     "caption": "Same labels, same counts, opposite order. The runs test reads this difference: too few runs means clustering, too many means alternation."
+    }
+   ]
   },
   {
    "kind": "intuition",
@@ -345,7 +455,51 @@
      }
     ],
     "note": "KS compares CDFs; runs assesses randomness in the order of two labels."
-   }
+   },
+   "visuals": [
+    {
+     "id": "d-anatomy",
+     "kind": "anatomy",
+     "title": "The one-sample KS statistic, piece by piece",
+     "alt": "The formula D equals the supremum over x of the absolute value of F n of x minus F zero of x, with each part labelled: the largest value over all x, of the gap, between the sample's step curve and the reference curve.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "D",
+       "label": "the test statistic",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "sup ₓ",
+       "label": "the largest value over all x",
+       "tone": "och"
+      },
+      {
+       "text": "|"
+      },
+      {
+       "text": "Fₙ(x)",
+       "label": "the sample's step curve",
+       "tone": "ok"
+      },
+      {
+       "text": "−"
+      },
+      {
+       "text": "F₀(x)",
+       "label": "the reference curve",
+       "tone": "bad"
+      },
+      {
+       "text": "|"
+      }
+     ],
+     "caption": "One number: how far apart the two curves get, at their worst point."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -380,7 +534,88 @@
      "why": "The KS statistic is the largest vertical separation, not the average separation."
     }
    ],
-   "after": "The example gives D=0.15. A p-value or decision also needs sample size and the correct null calibration."
+   "after": "The example gives D=0.15. A p-value or decision also needs sample size and the correct null calibration.",
+   "visuals": [
+    {
+     "id": "ks-steps",
+     "kind": "chart",
+     "title": "The sample steps against the reference line",
+     "alt": "A staircase that rises by 0.2 at each of five points on the axis, 0.10, 0.35, 0.55, 0.75 and 0.95, and a dashed straight diagonal from 0 to 1 for the reference CDF, drawn on the scale of F₀. The largest vertical gap between them is 0.15, just before the jumps at 0.35, 0.55, 0.75 and 0.95.",
+     "type": "line",
+     "series": [
+      {
+       "label": "sample step curve Fₙ",
+       "x": [
+        0.0,
+        0.1,
+        0.1,
+        0.35,
+        0.35,
+        0.55,
+        0.55,
+        0.75,
+        0.75,
+        0.95,
+        0.95,
+        1.0
+       ],
+       "y": [
+        0.0,
+        0.0,
+        0.2,
+        0.2,
+        0.4,
+        0.4,
+        0.6,
+        0.6,
+        0.8,
+        0.8,
+        1.0,
+        1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "reference F₀",
+       "x": [
+        0.0,
+        1.0
+       ],
+       "y": [
+        0.0,
+        1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "reference CDF value, F₀(x)",
+     "ylab": "cumulative proportion",
+     "xmin": 0,
+     "xmax": 1,
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.35,
+       "label": "gap 0.15",
+       "style": "aux"
+      },
+      {
+       "x": 0.55,
+       "style": "aux"
+      },
+      {
+       "x": 0.75,
+       "style": "aux"
+      },
+      {
+       "x": 0.95,
+       "style": "aux"
+      }
+     ],
+     "caption": "The horizontal axis is F₀ itself, so the reference is the diagonal. The staircase sits below it by 0.15 just before each of four jumps, and no gap is bigger, so D = 0.15. At each observation the gap above the line is at most 0.10."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -498,6 +733,107 @@
      "t": "def",
      "h": "Conditioning",
      "body": "The standard runs test conditions on the observed counts n₁ and n₂. The sequence order must be meaningful, and labels should arise under the intended random-order model."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "pppffp",
+     "kind": "grid",
+     "title": "PPPFFP has three runs",
+     "alt": "A single row of six symbols P P P F F P, coloured by run: PPP, then FF, then P, so three runs.",
+     "at": 0,
+     "rows": [
+      [
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       }
+      ]
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "run 1 and run 3"
+      },
+      {
+       "tone": "och",
+       "label": "run 2"
+      }
+     ],
+     "caption": "The row shows the definition in the text: PPP, FF and P."
+    },
+    {
+     "id": "runs-null",
+     "kind": "chart",
+     "title": "Exact null distribution of the number of runs, 5 labels of each kind",
+     "alt": "Bar chart of the number of runs, 2 to 10, over all 252 equally likely orderings of five P and five F. It is symmetric and tallest at 6, with probability 72/252. A mark at 6 shows the mean, and the bars at 2 and 3 are shaded.",
+     "at": 3,
+     "type": "bar",
+     "series": [
+      {
+       "label": "P(R = r)",
+       "y": [
+        0.007937,
+        0.031746,
+        0.126984,
+        0.190476,
+        0.285714,
+        0.190476,
+        0.126984,
+        0.031746,
+        0.007937
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "xlab": "number of runs, R",
+     "ylab": "probability",
+     "marks": [
+      {
+       "x": 6,
+       "label": "E(R) = 6",
+       "style": "alt"
+      }
+     ],
+     "shade": {
+      "from": 2,
+      "to": 3,
+      "series": 0,
+      "label": "10/252"
+     },
+     "ymin": 0,
+     "caption": "The mean is 6 = 1 + 2·5·5/10 and the variance 20/9 ≈ 2.222, the same as the formulas. Both extremes, clustering (R = 2) and strict alternation (R = 10), have probability 2/252. Three runs or fewer has probability 10/252 ≈ 0.04."
     }
    ]
   },
