@@ -40,10 +40,10 @@ function axes(p,xlab,ylab,xticks){
   s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+esc(ylab)+'</text>';
   return s;
 }
-function vline(p,x,cls,label){
+function vline(p,x,cls,label,dy){
   const px=p.X(x);if(px<VP.l-1||px>VW-VP.r+1)return"";
   return '<line x1="'+px.toFixed(1)+'" y1="'+VP.t+'" x2="'+px.toFixed(1)+'" y2="'+(VH-VP.b)+'" class="'+cls+'"/>'+
-    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10)+'" text-anchor="middle" class="vt vl">'+esc(label)+'</text>':"");
+    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10+(dy||0))+'" text-anchor="middle" class="vt vl">'+esc(label)+'</text>':"");
 }
 function ticks(a,b,k){const o=[];for(let i=0;i<=k;i++)o.push(a+(b-a)*i/k);return o}
 
@@ -264,14 +264,16 @@ VIZ["beta-posterior"]={
    const pr=plot(prior,0,1,{ymin:0,ymax:pp.ymax});
    const pl=plot(p=>lmax?lik(p)/lmax*pp.ymax*0.92:0,0,1,{ymin:0,ymax:pp.ymax});
    const w=(a+b)/(a+b+n);                      // weight the posterior mean puts on the prior mean
+   // the three means often sit close together: a label that would overlap its left neighbour drops a row
+   // (widths are sized for the phone font, 23 units, the larger of the two)
+   const ends=[],marks=[[pm,"vmark alt","prior mean"],[mle,"vmark aux","MLE"],[postm,"vmark","posterior mean"]].sort((u,v)=>u[0]-v[0])
+     .map(([x,c,l])=>{const px=pp.X(x),hw=l.length*6.5;let r=0;while(ends[r]!==undefined&&ends[r]>px-hw)r++;ends[r]=px+hw;return vline(pp,x,c,l,r*26)}).join("");
    const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Beta prior, rescaled binomial likelihood and Beta posterior densities on the unit interval">'+
      axes(pp,"θ","density",ticks(0,1,5))+
      '<path d="'+pr.d+'" class="vcurve alt"/>'+
      '<path d="'+pl.d+'" class="vcurve aux"/>'+
      '<path d="'+pp.d+'" class="vcurve"/>'+
-     vline(pp,pm,"vmark alt","prior mean")+
-     vline(pp,mle,"vmark aux","MLE")+
-     vline(pp,postm,"vmark","posterior mean")+
+     marks+
      '</svg>';
    return {svg:svg,
      read:[["posterior","Beta("+A.toFixed(1)+", "+B.toFixed(1)+")"],
