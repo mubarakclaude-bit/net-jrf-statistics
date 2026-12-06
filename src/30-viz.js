@@ -1243,3 +1243,97 @@ VIZ["adj-r2"]={
    return {svg:svg,read:[["R²",r.toFixed(2)],["(n − 1)/(n − k)",vfrac((n-1)/(n-k))],["1 − R²",(1-r).toFixed(2)],["adjusted R²",f(k).toFixed(3)]],
      note:"The dashed line is R² itself. With R² held fixed, every extra column of X lowers the adjusted value, by more as k approaches n."};
  }};
+
+/* ---- charts for the worked maths, design and sampling questions (drawn at each question's own numbers) ---- */
+// 0.4 stays 0.4; 1/3 stays a fraction
+function vdec(x){const r=Math.round(x*1e4);return Math.abs(r-x*1e4)<1e-6?(x<0?"−":"")+String(+Math.abs(x).toFixed(4)):vfrac(x)}
+VIZ["fcurve"]={
+ title:"The function on its interval",
+ init:c=>({c:c.c||[0,1],c2:c.c2||null,j:c.j===undefined?null:c.j,a:c.a===undefined?0:c.a,b:c.b===undefined?1:c.b,base:c.base||0,pts:c.pts||[],level:c.level||0}),
+ controls:()=>[],
+ draw(st){
+   const vm=x=>vfrac(x).replace(/^-/,"−");
+   const P=(k,x)=>k.reduce((s,v,i)=>s+v*Math.pow(x,i),0),D=(k,x)=>k.reduce((s,v,i)=>i?s+i*v*Math.pow(x,i-1):s,0),
+     D2=(k,x)=>k.reduce((s,v,i)=>i>1?s+i*(i-1)*v*Math.pow(x,i-2):s,0),pw=st.c2&&st.j!==null;
+   const g=x=>pw&&x>st.j?P(st.c2,x):P(st.c,x),f=x=>st.base?Math.pow(st.base,g(x)):g(x),a=st.a,b=st.b;
+   const p0=plot(f,a,b),sp=(p0.ymax-p0.ymin)||1,o={ymin:p0.ymin-0.12*sp,ymax:p0.ymax+0.18*sp};
+   const lab=x=>vm(x),fx=x=>st.base?(Math.abs(g(x)-Math.round(g(x)))<1e-9?vm(Math.pow(st.base,g(x))):st.base+"^("+vm(g(x))+")"):vm(f(x));
+   let s,read=[];
+   if(pw){const L=plot(x=>x<=st.j?f(x):null,a,b,o),R=plot(x=>x>st.j+1e-9?f(x):null,a,b,o);
+     s=axes(L,"x","f(x)",ticks(a,b,4))+'<path d="'+L.d+'" class="vcurve"/><path d="'+R.d+'" class="vcurve"/>';
+     const yl=P(st.c,st.j),yr=P(st.c2,st.j);
+     s+='<circle cx="'+L.X(st.j).toFixed(1)+'" cy="'+L.Y(yl).toFixed(1)+'" r="4" class="vdot"/>';
+     if(Math.abs(yl-yr)>1e-9)s+='<circle cx="'+L.X(st.j).toFixed(1)+'" cy="'+L.Y(yr).toFixed(1)+'" r="4" fill="var(--surface)" stroke="var(--ochre)" stroke-width="2"/>';
+     s+=vline(L,st.j,"vmark","x = "+lab(st.j));
+     if(st.level)s+='<line x1="'+L.X(a).toFixed(1)+'" y1="'+L.Y(f(a)).toFixed(1)+'" x2="'+L.X(b).toFixed(1)+'" y2="'+L.Y(f(b)).toFixed(1)+'" class="vhline"/>';
+     const J=lab(st.j);
+     read=[["f("+lab(a)+")",vm(f(a))],["f("+lab(b)+")",vm(f(b))],["left value at "+J,vm(yl)],["right value at "+J,vm(yr)],
+       ["left slope at "+J,vm(D(st.c,st.j))],["right slope at "+J,vm(D(st.c2,st.j))]];
+   }else{const p=plot(f,a,b,o);
+     s=axes(p,"x","f(x)",ticks(a,b,4))+'<path d="'+p.d+'" class="vcurve"/>';
+     if(st.level)s+='<line x1="'+p.X(a).toFixed(1)+'" y1="'+p.Y(f(a)).toFixed(1)+'" x2="'+p.X(b).toFixed(1)+'" y2="'+p.Y(f(b)).toFixed(1)+'" class="vhline"/>';
+     read=[["f("+lab(a)+")",fx(a)],["f("+lab(b)+")",fx(b)]];
+     st.pts.forEach(x=>{s+=vline(p,x,"vmark","x = "+lab(x))+'<circle cx="'+p.X(x).toFixed(1)+'" cy="'+p.Y(f(x)).toFixed(1)+'" r="5" class="vdot"/>';
+       read.push(["f("+lab(x)+")",fx(x)]);
+       if(st.base)read.push(["exponent at x = "+lab(x),vm(g(x))]);
+       else read.push(["f′("+lab(x)+")",vm(D(st.c,x))],["f″("+lab(x)+")",vm(D2(st.c,x))]);});
+   }
+   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Graph of the function on its interval with the key points marked">'+s+'</svg>',read:read,
+     note:pw?"The two pieces meet at x = "+lab(st.j)+(st.level?". The dashed line joins the two end values.":".")+" A jump shows as an open circle; a corner shows as a sudden change of slope.":
+       st.base?"The base is above 1, so the curve rises and falls with its exponent.":st.level?"The dashed line joins the two end values. Where the tangent is flat inside the interval, f′ = 0.":"Marked: the points where the tangent is flat."};
+ }};
+VIZ["anova-split"]={
+ title:"How the total splits into its sources",
+ init:c=>({ss:c.ss||null,df:c.df||[3,16]}),
+ controls:()=>[],
+ draw(st){
+   const names=st.df.length===3?["Treatments","Blocks","Error"]:["Treatments","Error"],cols=["var(--accent)","var(--ochre)","var(--fg3)"],
+     cl=names.length===3?cols:[cols[0],cols[2]],TW=620,L=70,R=TW-14,rows=[];
+   if(st.ss)rows.push(["SS",st.ss]);rows.push(["df",st.df]);
+   const TH=44*rows.length+64;let s="";
+   rows.forEach(([lb,v],r)=>{const y=14+r*44,tot=v.reduce((u,w)=>u+w,0);let x=L;
+     s+='<text x="'+(L-10)+'" y="'+(y+24)+'" text-anchor="end" class="vt">'+lb+'</text>';
+     v.forEach((w,i)=>{const wd=(R-L)*w/tot;s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(wd-2,1).toFixed(1)+'" height="34" fill="'+cl[i]+'" fill-opacity="'+(i===v.length-1?.28:.55)+'"/>';
+       const t=vdec(w);if(wd>t.length*14+8)s+='<text x="'+(x+wd/2).toFixed(1)+'" y="'+(y+24)+'" text-anchor="middle" class="vt">'+t+'</text>';x+=wd;});});
+   let lx=L;const ly=TH-16;
+   names.forEach((n,i)=>{s+='<rect x="'+lx+'" y="'+(ly-13)+'" width="14" height="14" fill="'+cl[i]+'" fill-opacity="'+(i===names.length-1?.28:.55)+'"/><text x="'+(lx+20)+'" y="'+ly+'" class="vt">'+n+'</text>';lx+=n.length*12+56;});
+   const d=st.df,read=[["total df",String(d.reduce((u,w)=>u+w,0))],["error df",String(d[d.length-1])]];
+   if(st.ss){const ms=st.ss.map((v,i)=>v/d[i]);read.push(["MS treatments",vdec(ms[0])]);if(ms.length===3)read.push(["MS blocks",vdec(ms[1])]);
+     read.push(["MS error",vdec(ms[ms.length-1])],["F = MS treatments / MS error",(ms[0]/ms[ms.length-1]).toFixed(4)]);}
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Bars showing how the total sum of squares and degrees of freedom split into their sources">'+s+'</svg>',read:read,
+     note:"Each mean square is its slice of SS divided by its slice of df; the error slice is whatever is left of the total."};
+ }};
+VIZ["alloc"]={
+ title:"Proportional against Neyman allocation",
+ init:c=>({N:c.N||[150,350],S:c.S||[2,2],n:c.n||50}),
+ controls:()=>[],
+ draw(st){
+   const N=st.N,S=st.S,n=st.n,NS=N.map((v,i)=>v*S[i]),sN=N.reduce((u,v)=>u+v,0),sNS=NS.reduce((u,v)=>u+v,0),
+     prop=N.map(v=>n*v/sN),ney=NS.map(v=>n*v/sNS),TW=620,L=180,R=TW-14,TH=170,cl=["var(--accent)","var(--ochre)"];
+   let s="";
+   [["Proportional",prop],["Neyman",ney]].forEach(([lb,v],r)=>{const y=14+r*50;let x=L;
+     s+='<text x="'+(L-10)+'" y="'+(y+25)+'" text-anchor="end" class="vt">'+lb+'</text>';
+     v.forEach((w,i)=>{const wd=(R-L)*w/n;s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(wd-2,1).toFixed(1)+'" height="36" fill="'+cl[i]+'" fill-opacity=".45"/>';
+       const t=vdec(w);if(wd>t.length*14+8)s+='<text x="'+(x+wd/2).toFixed(1)+'" y="'+(y+25)+'" text-anchor="middle" class="vt">'+t+'</text>';x+=wd;});});
+   s+='<rect x="'+L+'" y="'+(TH-29)+'" width="14" height="14" fill="'+cl[0]+'" fill-opacity=".45"/><text x="'+(L+20)+'" y="'+(TH-16)+'" class="vt">stratum 1</text>'+
+     '<rect x="'+(L+170)+'" y="'+(TH-29)+'" width="14" height="14" fill="'+cl[1]+'" fill-opacity=".45"/><text x="'+(L+190)+'" y="'+(TH-16)+'" class="vt">stratum 2</text>';
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Two bars splitting the sample between the strata, by proportional and by Neyman allocation">'+s+'</svg>',
+     read:[["N₁S₁",vdec(NS[0])],["N₂S₂",vdec(NS[1])],["n₁ Neyman",vdec(ney[0])],["n₂ Neyman",vdec(ney[1])],["n₁ proportional",vdec(prop[0])],["n₂ proportional",vdec(prop[1])]],
+     note:"Proportional allocation splits n by Nₕ; Neyman splits it by NₕSₕ, so the more variable stratum gets more units. With equal Sₕ the two bars coincide."};
+ }};
+VIZ["lahiri"]={
+ title:"Lahiri's accept–reject grid",
+ init:c=>({X:c.X||[2,5,3,8,2],i:c.i||1}),
+ controls:()=>[],
+ draw(st){
+   const X=st.X,N=X.length,M=Math.max(...X),k=st.i-1,TW=620,TH=250,L=60,R=TW-20,T=14,B=TH-44,cw=(R-L)/N,ch=(B-T)/M;let s="";
+   for(let j=0;j<N;j++)for(let m=1;m<=M;m++){const acc=m<=X[j],y=B-m*ch;
+     s+='<rect x="'+(L+j*cw+1).toFixed(1)+'" y="'+(y+1).toFixed(1)+'" width="'+(cw-2).toFixed(1)+'" height="'+Math.max(ch-2,1).toFixed(1)+'" fill="'+(acc?(j===k?"var(--ochre)":"var(--accent)"):"var(--line2)")+'" fill-opacity="'+(acc?(j===k?.75:.35):.25)+'"/>';}
+   for(let j=0;j<N;j++)s+='<text x="'+(L+(j+.5)*cw).toFixed(1)+'" y="'+(B+24)+'" text-anchor="middle" class="vt">'+(j+1)+'</text>';
+   s+='<text x="'+((L+R)/2)+'" y="'+(TH-2)+'" text-anchor="middle" class="vt">unit</text>'+
+     '<text x="'+(L-10)+'" y="'+(B-ch*M+16)+'" text-anchor="end" class="vt">M = '+M+'</text><text x="'+(L-10)+'" y="'+B+'" text-anchor="end" class="vt">1</text>';
+   const sum=X.reduce((u,v)=>u+v,0);
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Grid of N units by M numbers; a pair is accepted when the number is at most the unit size">'+s+'</svg>',
+     read:[["Xᵢ",String(X[k])],["N × M",String(N*M)],["ΣXⱼ",String(sum)],["one trial accepts unit i",vfrac(X[k]/(N*M))],["a trial accepts some unit",vfrac(sum/(N*M))],["P(unit i on a draw)",vdec(X[k]/sum)]],
+     note:"Each trial picks one of the N × M cells at random; shaded cells are accepted. Rejected trials are repeated, so a completed draw lands on unit i with probability Xᵢ/ΣXⱼ."};
+ }};
