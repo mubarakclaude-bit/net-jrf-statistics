@@ -10,7 +10,7 @@ two or more lessons ask for it.
 | Draggable point on a curve that updates a readout (a test statistic, a quantile) | hypothesis-testing lessons | the explore viz sliders cover parameters, not a dragged point |
 | Repeated-sampling strip: 20 to 100 fresh intervals drawn as horizontal bars against the true parameter, with the misses highlighted | inference-t13, "What '95% confidence' means" (blocks[0]) | `chart` has no interval or segment series, and the draw must be fresh each time |
 
-**Done since this list began.** Curves with their own x values, filled regions and equal axes (asked for by the
+**Done since this list began.** Curves with their own x values, filled regions and equal axes; state diagrams with cycles and self-loops (`states`, asked for by the stochastic pass) (asked for by the
 maths pass: level curves of a quadratic form, the Lagrange tangency, regions of integration). See "a curve or
 region" in `docs/VISUALS.md`. Still missing: a true 3D surface; slices and level curves stand in for it.
 
