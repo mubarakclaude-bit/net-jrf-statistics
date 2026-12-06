@@ -39,4 +39,11 @@ VIS["s6"] = [chart("L-blowup", "line", "Mean number in the system as the load ri
 VIS["s6"][0]["caption"] = "At ρ = 0.5 the mean is L = 1. By ρ = 0.94 it is %.1f. The vertical gap between the curves is always ρ, the share of time one customer is in service." % L[-1]
 VIS["s6"][0]["alt"] = VIS["s6"][0]["alt"].replace("about 15.7", "about %.1f" % L[-1])
 assert abs(0.5 / 0.5 - 1) < 1e-12
-write("seed/lesson_stochastic_t7.json", VIS, "4.2", "visuals added: balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")
+# s1 body[2]: the birth-death rate diagram; no death arrow out of state 0
+VIS["s1"] = [states("rate-diagram", "A birth–death process: up at rate λₙ, down at rate μₙ",
+    "State diagram in a row: states 0, 1, 2, 3 and a dashed state standing for the rest. Arrows to the right carry birth rates λ0, λ1, λ2, λ3; arrows to the left carry death rates μ1, μ2, μ3, μ4. State 0 has no arrow to the left.",
+    [("0", None, None), ("1", None, None), ("2", None, None), ("3", None, None), ("n", "…", "dim")],
+    [("0", "1", "λ₀"), ("1", "2", "λ₁"), ("2", "3", "λ₂"), ("3", "n", "λ₃"), ("1", "0", "μ₁"), ("2", "1", "μ₂"), ("3", "2", "μ₃"), ("n", "3", "μ₄")],
+    at=2, layout="row",
+    caption="Only neighbours are joined: one birth or one death at a time. State 0 has no left arrow because μ₀ = 0. For M/M/1, every λₙ = λ and every μₙ = μ.")]
+write("seed/lesson_stochastic_t7.json", VIS, "4.2", "visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")

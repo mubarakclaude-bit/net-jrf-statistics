@@ -55,4 +55,10 @@ VIS["s11"].append(compare("stationary-vs-limit", "Stationary is not the same as 
     [("πP = π (stationary)", "ac", ["A property of the vector π alone", "Checked by one multiplication", "Say nothing about where other starts go"]),
      ("α₀Pⁿ → π (convergence)", "ok", ["A property of the whole chain", "Needs irreducible and aperiodic", "Then every starting α₀ ends at the same π"])], at=2,
     caption="The example above has both. A chain can have a stationary distribution and still never converge to it (period 2, for instance)."))
-write("seed/lesson_stochastic_t1.json", VIS, "1.1", "visuals added: entry anatomy, two-step tree, convergence animation, stationary vs convergence; verified in visuals_st1.py")
+# s2 body[0]: the same matrix as a picture
+assert all(sum(row) == 1 for row in P)
+VIS["s2"] = [states("weather-diagram", "The weather chain as a picture",
+    "State diagram with two states, Sunny and Rainy. Sunny stays Sunny with probability 1/2 and moves to Rainy with 1/2. Rainy stays Rainy with probability 3/4 and moves to Sunny with 1/4.",
+    [("S", "Sunny", None), ("R", "Rainy", None)], matrix_edges(["S", "R"], P), at=0, stochastic=True,
+    caption="Each arrow is one entry of P: row = where you are, column = where you go. The arrows leaving a state carry its row, so they add to 1.")]
+write("seed/lesson_stochastic_t1.json", VIS, "1.1", "visuals added: weather state diagram, entry anatomy, two-step tree, convergence animation, stationary vs convergence; verified in visuals_st1.py")

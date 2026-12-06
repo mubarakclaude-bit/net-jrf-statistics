@@ -33,4 +33,22 @@ VIS["s2"].append(steps("classify-steps", "Classifying a finite chain, in order",
      ("Find the communicating classes", "Group states that can reach each other in both directions; a state alone is its own class.", None),
      ("Mark each class closed or open", "Closed: no arrow leaves it. In a finite chain closed means recurrent, open means transient.", None),
      ("Find the period of each closed class", "Take the gcd of the return times of any one state; the others agree.", "d = gcd{n ≥ 1 : pᵢᵢ(n) > 0}")], at=2))
-write("seed/lesson_stochastic_t4.json", VIS, "4.2", "visuals added: period bars, transient vs recurrent, classification steps; verified in visuals_st4.py")
+# s0 body[1]: reading classes off the graph (a fresh chain, so the worked example is not given away)
+from fractions import Fraction as F
+Q = [[F(1, 2), F(1, 2), 0, 0], [F(1, 3), 0, F(2, 3), 0], [0, 0, 0, 1], [0, 0, 1, 0]]
+reach = [[Q[i][j] > 0 or i == j for j in range(4)] for i in range(4)]
+for k in range(4):
+    for i in range(4):
+        for j in range(4):
+            reach[i][j] = reach[i][j] or (reach[i][k] and reach[k][j])
+cls = {frozenset(j for j in range(4) if reach[i][j] and reach[j][i]) for i in range(4)}
+closed = {c for c in cls if all(not reach[i][j] or j in c for i in c for j in range(4))}
+assert cls == {frozenset({0, 1}), frozenset({2, 3})} and closed == {frozenset({2, 3})}
+Qn = np.array(Q, dtype=float); rets = [n for n in range(1, 13) if np.linalg.matrix_power(Qn, n)[2, 2] > 0]
+assert reduce(gcd, rets) == 2 and all(sum(r) == 1 for r in Q)
+VIS["s0"] = [states("classes-graph", "Reading the classes off the graph",
+    "State diagram with four states. States 1 and 2 reach each other: 1 stays with probability 1/2 or moves to 2 with 1/2; 2 returns to 1 with 1/3 or moves to 3 with 2/3. States 3 and 4 swap with probability 1. Nothing leads from 3 or 4 back to 1 or 2.",
+    [("1", None, "och"), ("2", None, "och"), ("3", None, "ok"), ("4", None, "ok")], matrix_edges(["1", "2", "3", "4"], Q), at=1, stochastic=True,
+    key=[("och", "transient: {1, 2} can be left for good"), ("ok", "recurrent: {3, 4} is closed")],
+    caption="Follow the arrows. 1 and 2 reach each other, so they form one class; so do 3 and 4. The arrow from 2 to 3 has no way back, so {1, 2} is eventually left for good. {3, 4} cannot be left, and returns to 3 happen only at even times: period 2.")]
+write("seed/lesson_stochastic_t4.json", VIS, "4.2", "visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py")
