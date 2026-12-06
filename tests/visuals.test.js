@@ -133,6 +133,32 @@ ok(!V.vVisuals(th2, "scene").length, "theory scene: at = 2 is valid with 3 block
 th2.visuals[0].at = 3;
 ok(V.vVisuals(th2, "scene").some(m => /has 3 paragraphs or blocks/.test(m)), "theory scene: at = 3 is out of range with 3 blocks");
 
+// state diagrams
+const ST = { id: "sd", kind: "states", title: "Weather", alt: ALT, stochastic: true,
+  nodes: [{ id: "S", label: "Sunny" }, { id: "R", label: "Rainy", tone: "ok" }, { id: "C", label: "Cloudy", tone: "och" }],
+  edges: [{ from: "S", to: "S", label: "1/2" }, { from: "S", to: "R", label: "0.25" }, { from: "S", to: "C", label: "1/4" },
+          { from: "R", to: "S", label: "1/3" }, { from: "R", to: "R", label: "2/3" }, { from: "C", to: "C", label: "1" }],
+  key: [{ tone: "och", label: "absorbing" }] };
+ok(!errs([ST]).length, "a stochastic state diagram whose rows add to 1 is valid: " + errs([ST]).join("; "));
+const bad = JSON.parse(JSON.stringify(ST)); bad.edges[1].label = "0.3";
+ok(errs([bad]).some(m => /S's outgoing probabilities add to 1.05, not 1/.test(m)), "a row that adds to 1.05 is rejected");
+const noOut = JSON.parse(JSON.stringify(ST)); noOut.edges.pop();
+ok(errs([noOut]).some(m => /state C has no outgoing transition/.test(m)), "a state with no way out is rejected under stochastic");
+ok(errs([Object.assign({}, ST, { edges: ST.edges.concat([{ from: "S", to: "X", label: "1" }]) })]).some(m => /does not exist: S→X/.test(m)), "an edge to a missing state is rejected");
+ok(errs([Object.assign({}, ST, { edges: ST.edges.concat([ST.edges[0]]) })]).some(m => /repeats the transition S→S/.test(m)), "a repeated transition is rejected");
+ok(errs([Object.assign({}, ST, { nodes: ST.nodes.concat([{ id: "L", label: "Lightning" }]) })]).some(m => /longer than 8/.test(m)), "a long state label is rejected");
+const sh = R.visualHTML(ST, "k");
+ok(!BADOUT.test(sh), "the state diagram draws without NaN/undefined");
+ok((sh.match(/class="vsedge"/g) || []).length === 6 && (sh.match(/<circle class="vsnode/g) || []).length === 3, "6 arrows and 3 states drawn");
+ok((sh.match(/class="vsedge" d="M[^"]*C/g) || []).length === 3, "the three self-loops are drawn as loops");
+ok(/marker-end="url\(#vsa-k\)"/.test(sh) && /vskey t-och/.test(sh), "arrowheads use a per-visual marker; the key is drawn");
+const both = sh.match(/class="vsedge" d="M[^"]*Q[^"]*"/g) || [];
+ok(both.length === 3, "the transitions between states are drawn as curves (S→R and R→S curve apart)");
+const RW = { id: "rw", kind: "states", title: "Walk", alt: ALT, layout: "row",
+  nodes: ["0", "1", "2", "3"].map(i => ({ id: i })), edges: [{ from: "0", to: "0", label: "1" }, { from: "1", to: "2", label: "p" }, { from: "1", to: "0", label: "q" },
+  { from: "2", to: "3", label: "p" }, { from: "2", to: "1", label: "q" }, { from: "3", to: "3", label: "1" }] };
+ok(!errs([RW]).length && !BADOUT.test(R.visualHTML(RW, "r")), "a row-layout walk with symbolic labels is valid without stochastic");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {
