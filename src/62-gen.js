@@ -128,7 +128,7 @@ function vLessonPlan(p){
   }
   return e;
 }
-const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow","states"];
+const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow","states","grid"];
 /* The visuals a scene carries (src/33-visuals.js). Every field the renderer reads is
    checked here, and every number must be finite: a NaN reaches the learner as a blank chart. */
 function vVisuals(s,at){
@@ -220,6 +220,38 @@ function vVisuals(s,at){
       (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
         // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
         else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
+    }
+    if(v.kind==="grid"){
+      const rs=v.rows,TONES=["ac","ok","och","bad","dim"],txt=c=>String(typeof c==="object"&&c?(c.t===undefined||c.t===null?"":c.t):c);
+      if(!Array.isArray(rs)||!rs.length||rs.length>12||rs.some(r=>!Array.isArray(r)||!r.length||r.length>12))e.push(w+" rows must be 1-12 lists of 1-12 cells");
+      else{
+        rs.forEach((r,i)=>r.forEach((c,j)=>{if(txt(c).length>12)e.push(w+" cell "+(i+1)+","+(j+1)+" is longer than 12 characters");
+          if(typeof c==="object"&&c&&c.tone!==undefined&&TONES.indexOf(c.tone)<0)e.push(w+" cell "+(i+1)+","+(j+1)+" has an unknown tone")}));
+        if(v.rowh!==undefined&&!(Array.isArray(v.rowh)&&v.rowh.length===rs.length))e.push(w+" rowh must give one heading per row");
+        if(v.colh!==undefined&&!(Array.isArray(v.colh)&&rs.every(r=>r.length===v.colh.length)))e.push(w+" colh must give one heading per column, and every row that many cells");
+        Object.keys(v.tones||{}).forEach(k=>{if(TONES.indexOf(v.tones[k])<0)e.push(w+" tones."+k+" must be one of "+TONES.join(", "))});
+        (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+        const T=rs.map(r=>r.map(txt));
+        if(v.check==="latin"){ // n x n, n symbols, each once in every row and every column
+          const n=T.length,sym=new Set([].concat(...T));
+          if(T.some(r=>r.length!==n))e.push(w+" is checked as a Latin square but is not square");
+          else if(sym.size!==n)e.push(w+" is checked as a Latin square of order "+n+" but uses "+sym.size+" symbols");
+          else{T.forEach((r,i)=>{if(new Set(r).size!==n)e.push(w+" row "+(i+1)+" repeats a symbol, so it is not a Latin square")});
+            for(let j=0;j<n;j++)if(new Set(T.map(r=>r[j])).size!==n)e.push(w+" column "+(j+1)+" repeats a symbol, so it is not a Latin square")}
+        }else if(v.check==="bibd"){ // rows are blocks; v, b, r, k, lambda as stated must all hold
+          const P=v.bibd||{},blocks=T.map(r=>r.filter(x=>x!=="")),tr=[...new Set([].concat(...blocks))].sort(),cnt={},pair={};
+          blocks.forEach(B=>{B.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(let a=0;a<B.length;a++)for(let b=a+1;b<B.length;b++){const k=[B[a],B[b]].sort().join("|");pair[k]=(pair[k]||0)+1}});
+          const bad=(what,got,want)=>e.push(w+" is checked as a BIBD with "+what+" = "+want+", but the layout gives "+got);
+          if(!["v","b","r","k","lambda"].every(k=>Number.isInteger(P[k])))e.push(w+" check bibd needs bibd {v, b, r, k, lambda} as whole numbers");
+          else{
+            if(tr.length!==P.v)bad("v",tr.length,P.v);
+            if(blocks.length!==P.b)bad("b",blocks.length,P.b);
+            blocks.forEach((B,i)=>{if(B.length!==P.k)bad("k (block "+(i+1)+")",B.length,P.k);if(new Set(B).size!==B.length)e.push(w+" block "+(i+1)+" repeats a treatment")});
+            tr.forEach(x=>{if(cnt[x]!==P.r)bad("r (treatment "+x+")",cnt[x],P.r)});
+            for(let a=0;a<tr.length;a++)for(let b=a+1;b<tr.length;b++){const got=pair[tr[a]+"|"+tr[b]]||0;if(got!==P.lambda)bad("lambda (pair "+tr[a]+","+tr[b]+")",got,P.lambda)}
+          }
+        }else if(v.check!==undefined)e.push(w+" check must be latin or bibd");
+      }
     }
     if(v.kind==="states"){
       const ns=v.nodes||[],es=v.edges||[],ids={},TONES=["ac","ok","och","bad","dim"];

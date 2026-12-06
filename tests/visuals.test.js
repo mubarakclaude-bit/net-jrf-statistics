@@ -159,6 +159,22 @@ const RW = { id: "rw", kind: "states", title: "Walk", alt: ALT, layout: "row",
   { from: "2", to: "3", label: "p" }, { from: "2", to: "1", label: "q" }, { from: "3", to: "3", label: "1" }] };
 ok(!errs([RW]).length && !BADOUT.test(R.visualHTML(RW, "r")), "a row-layout walk with symbolic labels is valid without stochastic");
 
+// grids: Latin squares and BIBDs are proved, not trusted
+const LS = { id: "ls", kind: "grid", title: "Latin square", alt: ALT, check: "latin", rows: [["A", "B", "C"], ["B", "C", "A"], ["C", "A", "B"]],
+  rowh: ["r1", "r2", "r3"], colh: ["c1", "c2", "c3"], tones: { A: "ac", B: "ok", C: "och" } };
+ok(!errs([LS]).length, "a valid 3x3 Latin square passes: " + errs([LS]).join("; "));
+const LSb = JSON.parse(JSON.stringify(LS)); LSb.rows[2] = ["C", "B", "A"];
+ok(errs([LSb]).some(m => /column 2 repeats a symbol/.test(m)), "a column with a repeated symbol is caught");
+const fano = [["1","2","4"],["2","3","5"],["3","4","6"],["4","5","7"],["5","6","1"],["6","7","2"],["7","1","3"]];
+const BI = { id: "bi", kind: "grid", title: "BIBD", alt: ALT, check: "bibd", bibd: { v: 7, b: 7, r: 3, k: 3, lambda: 1 }, rows: fano };
+ok(!errs([BI]).length, "the (7,7,3,3,1) BIBD passes: " + errs([BI]).join("; "));
+ok(errs([Object.assign({}, BI, { bibd: { v: 7, b: 7, r: 3, k: 3, lambda: 2 } })]).some(m => /lambda \(pair 1,2\) = 2, but the layout gives 1/.test(m)), "a wrong lambda is caught");
+const BIb = JSON.parse(JSON.stringify(BI)); BIb.rows[0] = ["1", "2", "3"];
+ok(errs([BIb]).some(m => /r \(treatment/.test(m) || /lambda/.test(m)), "a block that breaks balance is caught");
+ok(errs([Object.assign({}, LS, { colh: ["c1", "c2"] })]).some(m => /colh must give one heading per column/.test(m)), "colh of the wrong length is rejected");
+const gh = R.visualHTML(Object.assign({}, LS, { rows: [["A", "B", "C"], ["B", { t: "?", tone: "bad" }, "A"], ["C", "A", "B"]], check: undefined }), "g");
+ok(!BADOUT.test(gh) && /<td class="t-bad">\?<\/td>/.test(gh) && /<th scope="row">r2<\/th>/.test(gh) && (gh.match(/<td class="t-ac">/g) || []).length === 3, "the grid draws a table: tones by symbol, a flagged missing cell, row headings");
+
 const { listSeeds } = require("../tools/seed-docs");
 const { checkLesson } = require("../tools/visuals.js");
 listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visuals)).forEach(l => {

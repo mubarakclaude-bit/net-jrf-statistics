@@ -117,6 +117,16 @@ def matrix_edges(ids, P):
     """Edges for every positive entry of a transition matrix, labelled with frac()."""
     return [(ids[i], ids[j], frac(P[i][j])) for i in range(len(ids)) for j in range(len(ids)) if P[i][j] > 0]
 
+def plotgrid(vid, title, alt, rows, at=None, caption=None, rowh=None, colh=None, tones=None, key=None, check=None, bibd=None):
+    """A table of cells: a Latin square, a block layout, an incidence table. A cell is a string or {"t":..., "tone":...}.
+    tones: {"A": "ac", ...} colours every cell holding that symbol. check="latin" makes the validator prove each symbol
+    appears once per row and column; check="bibd" with bibd={"v","b","r","k","lambda"} proves rows (blocks) form that BIBD."""
+    d = {"rows": rows}
+    for k, val in (("rowh", rowh), ("colh", colh), ("tones", tones), ("check", check), ("bibd", bibd)):
+        if val is not None: d[k] = val
+    if key: d["key"] = [{"tone": t, "label": lab} for t, lab in key]
+    return _base(vid, "grid", title, alt, at, caption, d)
+
 def write(seed, vis, version, note):
     """Rebuild `visuals` on the named scenes only, bump version, prepend one provenance line. Idempotent."""
     with io.open(seed, encoding="utf-8") as f:

@@ -237,9 +237,20 @@ function visStates(v,key){
   return'<div class="vissvg"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.alt||v.title||"state diagram")+'">'+s+labels+'</svg></div>'+
     (legend?'<div class="vislegend">'+legend+'</div>':"");
 }
+/* A grid of plots or cells: a Latin square, an RBD or BIBD layout, an incidence table, confounded blocks.
+   A cell is a string or {t, tone}; `tones` colours every cell holding a given symbol. Drawn as a real table. */
+function visGrid(v){
+  const rows=v.rows||[],tones=v.tones||{},cell=c=>typeof c==="object"&&c?c:{t:c};
+  const head=v.colh?'<tr>'+(v.rowh?'<th></th>':"")+v.colh.map(h=>'<th scope="col">'+richText(String(h))+'</th>').join("")+'</tr>':"";
+  const body=rows.map((r,i)=>'<tr>'+(v.rowh?'<th scope="row">'+richText(String(v.rowh[i]))+'</th>':"")+r.map(c0=>{const c=cell(c0),t=c.t===undefined||c.t===null?"":String(c.t),tone=c.tone||tones[t];
+    return'<td'+(tone?' class="t-'+tone+'"':"")+'>'+richText(t)+'</td>'}).join("")+'</tr>').join("");
+  const legend=(v.key||[]).map(k=>'<span class="vislg vskey'+(k.tone?" t-"+k.tone:"")+'"><i></i>'+richText(k.label||"")+'</span>').join("");
+  return'<div class="visgridwrap"><table class="visgrid">'+(head?'<thead>'+head+'</thead>':"")+'<tbody>'+body+'</tbody></table></div>'+
+    (legend?'<div class="vislegend">'+legend+'</div>':"");
+}
 function visualHTML(v,key){
   const body={chart:visChart,steps:visSteps,tree:visTree,anatomy:visAnatomy,compare:visCompare,
-              flow:x=>'<div class="flowscroll">'+flowSVG(x)+'</div>',states:visStates}[v.kind];
+              flow:x=>'<div class="flowscroll">'+flowSVG(x)+'</div>',states:visStates,grid:visGrid}[v.kind];
   if(!body)return"";
   let inner="";
   try{inner=body(v,key)}catch(e){inner='<p class="note">This visual could not be drawn.</p>'}
