@@ -6496,6 +6496,44 @@ add(OF("t5-m-20"), ["Serious signal, still uncertain.", "So D."], L="D")
 
 # @@BATCHES@@
 
+# ---------- generic closing sentences ----------
+# 99 design, sampling and stochastic explanations ended in one or two sentences shared word for word across their topic
+# ("The calculation follows the stated sampling formula; …"). They say nothing about the question, and every one of
+# these items now has its own worked steps, so the shared sentences go and the item's own reasoning stays. Idempotent:
+# once written, nothing matches.
+BOILER = [
+    "This is a direct application of the design definition and its degrees-of-freedom identity.",
+    "First distinguish a marginal main effect from a simple effect at one level of the other factor.",
+    "Then use the relevant cell means and check interaction as a difference of simple effects.",
+    "Count treatment placements by blocks and by treatments, or pair occurrences by treatment pairs.",
+    "The same set of placements must satisfy the relevant BIBD identity.",
+    "Identify the experimental unit and the source of nuisance variation before choosing a design.",
+    "Replication, randomisation and local control address different parts of experimental validity.",
+    "Follow the randomisation hierarchy: identify the whole-plot assignment and its error stratum before testing.",
+    "Confounding and PBIBD are separate block-design structures.",
+    "Use the estimator for the stated layout and calculate every marginal total without the missing observation.",
+    "Then apply the one-degree-of-freedom adjustment.",
+    "Separate estimability from equal pair concurrence.",
+    "Use graph paths or rank for connectedness, and zero centred cross-products for orthogonality.",
+    "The calculation follows the stated sampling formula; identify the relevant population and sample quantities before interpreting the result.",
+    "This follows by applying the offspring PGF definition and the stated generation rule.",
+]
+TRIM = {}
+for path in sorted(DOCS):
+    for q in DOCS[path]["items"]:
+        e = q.get("explanation", "")
+        r = e
+        for b in BOILER:
+            r = r.replace(b, "")
+        r = re.sub(r"\s{2,}", " ", r).strip()
+        if r != e.strip():
+            check(q["id"] + " keeps its own reasoning after the shared sentences go", len(r) >= 5 and q["id"] in W and W[q["id"]]["work"])
+            check(q["id"] + " no shared sentence is left", not any(b[:30] in r for b in BOILER))
+            TRIM[q["id"]] = e
+            q["explanation"] = r
+check("every shared closing sentence is gone from the mastery sets, or none was left to remove", len(TRIM) in (0, 99))
+
+
 # ======================================================================================================
 from collections import Counter
 
@@ -6504,6 +6542,8 @@ for i, (a, b, why) in FIX.items():
     print(f"  key fixed: {i} {a} -> {b} ({why})")
 for i, why in REPAIR.items():
     print(f"  repaired: {i} ({why})")
+if TRIM:
+    print(f"  generic closing sentences removed: {len(TRIM)} explanations")
 if STEM:
     print(f"  stems restored: {len(STEM)} ({', '.join(sorted(STEM))})")
 done = Counter(ITEM[i][1] for i in W)
