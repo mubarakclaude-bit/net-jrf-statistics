@@ -43,7 +43,8 @@ function mathLex(s) {
       return null;                                           // stray close
     } else if (MIDENT.test(c)) {
       let v = "";
-      while (i < s.length && MIDENT.test(s[i])) { v += s[i]; i++ }
+      // a decimal point between two digits belongs to the number: 16/0.64 is 16 over 0.64, not (16/0).64
+      while (i < s.length && (MIDENT.test(s[i]) || (s[i] === "." && /\d/.test(s[i - 1]) && /\d/.test(s[i + 1] || "")))) { v += s[i]; i++ }
       out.push({ t: "id", v: v });
     } else {
       out.push({ t: "op", v: c });

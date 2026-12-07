@@ -478,12 +478,23 @@ function wireAll(){
     on("[data-exit]",()=>{S.drill=null;render()});
     on("[data-nav]",e=>{const t=V.querySelector("#freeAns");if(t)D.free=t.value;
       D.i=cl(D.i+ +e.dataset.nav,0,D.list.length-1);D.pick=null;D.verd={};D.wrote=false;D.checked=false;
-      D.matched=false;D.shown=false;D.err=null;D.self=null;D.free="";render();window.scrollTo(0,0)});
+      D.matched=false;D.mp={};D.sel=null;D.shown=false;D.err=null;D.self=null;D.free="";render();window.scrollTo(0,0)});
     on("[data-opt]",e=>{if(D.shown)return;D.pick=e.dataset.opt;render()});
     on("[data-v]",e=>{if(D.shown)return;const p=e.dataset.v.split("|");D.verd[p[0]]=p[1];render()});
     on("[data-w]",()=>{D.wrote=!D.wrote;render()});
     on("[data-c]",()=>{D.checked=!D.checked;render()});
     on("[data-mt]",()=>{D.matched=!D.matched;render()});
+    // tap-to-pair: a List I row, then its List II partner. One partner per row and per numeral; the next unpaired row is
+    // selected for you; a full matching picks the option that has it (if exactly one does) and counts as matching yourself.
+    on("[data-mta]",e=>{if(D.shown)return;const a=e.dataset.mta;D.mp=D.mp||{};
+      if(D.sel===a&&D.mp[a]){delete D.mp[a]}else D.sel=D.sel===a?null:a;render()});
+    on("[data-mtb]",e=>{if(D.shown)return;const ML=matchLists(q);if(!ML)return;D.mp=D.mp||{};
+      if(!D.sel){D.sel=(ML.a.find(x=>!D.mp[x.k])||{}).k||null;if(!D.sel){toast("Tap a row in List I first");return}}
+      const b=e.dataset.mtb;Object.keys(D.mp).forEach(a=>{if(D.mp[a]===b)delete D.mp[a]});D.mp[D.sel]=b;
+      const nx=ML.a.find(x=>!D.mp[x.k]);D.sel=nx?nx.k:null;
+      if(!nx){const hit=mtOptionsFor(q,D.mp);if(hit.length===1)D.pick=hit[0];if(q.format==="match")D.matched=true}
+      render()});
+    on("[data-mtclr]",()=>{D.mp={};D.sel=null;render()});
     on("[data-flag]",()=>{flagQ(q);render()});   // the drill's current question, so the flag lands on its progress key
     on("[data-err]",e=>{if(D.err===e.dataset.err)return;D.err=e.dataset.err;logErr(q,e.dataset.err);render()});
     on("[data-self]",e=>{D.self=e.dataset.self==="1";record(q,D.self);render()});

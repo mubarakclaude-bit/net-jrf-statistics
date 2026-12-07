@@ -11,10 +11,12 @@ function exportMd(mid,what){
   Object.keys(byM).forEach(id=>{
     const m=modById(id);L.push("## "+(m?m.name+" — "+m.marks+" marks":id),"");
     byM[id].forEach((q,k)=>{
-      L.push("**"+(k+1)+". "+String(q.stem).replace(/\s+/g," ")+"**","");
+      const ML=matchLists(q);
+      L.push("**"+(k+1)+". "+String(ML?ML.lead:q.stem).replace(/\s+/g," ")+"**","");
       (q.statements||[]).forEach((s,j)=>L.push("- ("+String.fromCharCode(65+j)+") "+s));
-      if((q.pairs||[]).length){L.push("");L.push("| List I | List II |");L.push("|---|---|");
-        q.pairs.forEach(p=>L.push("| "+(p[0]!=null?p[0]:p.i)+" | "+(p[1]!=null?p[1]:p.ii)+" |"))}
+      if(ML){const cellOf=x=>x?x.k+". "+String(x.t).replace(/\|/g,"\|"):"";L.push("","| "+ML.hA+" | "+ML.hB+" |","|---|---|");
+        for(let j=0;j<Math.max(ML.a.length,ML.b.length);j++)L.push("| "+cellOf(ML.a[j])+" | "+cellOf(ML.b[j])+" |");
+        if(ML.tail)L.push("",ML.tail)}
       if((q.items||[]).length)L.push("",q.items.map((it,j)=>String.fromCharCode(65+j)+". "+it).join("  "));
       L.push("");
       if(isFree(q))L.push("*Write in your answer — nothing to guess from.*");

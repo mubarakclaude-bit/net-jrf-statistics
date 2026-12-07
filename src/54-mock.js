@@ -86,16 +86,17 @@ function buildMock(n,scope,pass){
 function mockRun(){
   const M=S.mock,q=M.list[M.i],total=M.list.length;
   const left=M.timed?(M.budget-(now()-M.t0)/1000):null;
-  const m=modById(q.moduleId),F=FMT[q.format]||FMT.single;
-  const pairs=(q.pairs||[]).length?'<div class="scroll"><table class="tbl"><thead><tr><th>List I</th><th>List II</th></tr></thead><tbody>'+
-    q.pairs.map(p=>'<tr><td>'+esc(p[0]!=null?p[0]:p.i)+'</td><td>'+esc(p[1]!=null?p[1]:p.ii)+'</td></tr>').join("")+'</tbody></table></div>':"";
+  const m=modById(q.moduleId),F=FMT[matchLists(q)&&FMT.match?"match":q.format]||FMT.single;
+  // match the following: the two lists side by side; the picked option's pairs are coloured across both columns
+  const ML=matchLists(q),mpick=M.ans[M.i];
+  const pairs=ML?matchHTML(q,{map:mpick?mtMap((q.options||[])[mpick.charCodeAt(0)-65]):{}})+(ML.tail?'<p class="mx-tail">'+richText(ML.tail)+'</p>':""):"";
   const seq=(q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map((it,k)=>'<span class="chip dim">'+String.fromCharCode(65+k)+'. '+esc(it)+'</span>').join("")+'</div>':"";
   return '<div class="hd"><h1 style="font-size:1.15rem">Mock · '+total+' questions</h1>'+
     '<div class="sp row tight">'+(M.timed?'<span class="clock'+(left<0?" over":"")+'" id="mkClock">'+(left<0?"+":"")+hhmm(Math.abs(left))+'</span>':'<span class="chip dim">untimed</span>')+
     '<button class="btn sm" id="mkSubmit">Submit</button></div></div>'+
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
     bar(pc(Object.keys(M.ans).length,total),"ac",true)+'</div>'+
-  '<div class="card"><div class="stem">'+(M.i+1)+'. '+richText(q.stem)+'</div>'+pairs+seq+
+  '<div class="card"><div class="stem">'+(M.i+1)+'. '+richText(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
     ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+esc(s)+'</span></div>').join("")+'</div>':"")+
     (q.options||[]).map((o,k)=>{const L=String.fromCharCode(65+k);
       return '<button class="opt" data-mopt="'+L+'" aria-pressed="'+(M.ans[M.i]===L)+'"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("")+
@@ -148,10 +149,12 @@ function mockResult(){
   '<div class="card"><h3 style="margin-bottom:8px">Review every question</h3>'+
     M.list.map((q,k)=>{const picked=M.ans[k],ok=picked===q.answer;
       return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+esc(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
-      '<div><div class="stem" style="font-size:.92rem">'+richText(q.stem)+'</div>'+
+      '<div><div class="stem" style="font-size:.92rem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
+      (matchLists(q)?matchHTML(q):"")+
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);
         return '<div class="opt'+(L===q.answer?" right":L===picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></div>'}).join("")+
-      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+esc(q.explanation||"No explanation loaded.")+'</div>'+
+      matchKeyHTML(q,picked)+
+      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+learnRow(q)+
       '<button class="btn sm" data-q="'+esc(progressKeyOf(q))+'">Open in the bank</button></div></details>'}).join("")+
   '</div>'+
   askBox("ask-mock","Ask Claude what this result says about my preparation",
