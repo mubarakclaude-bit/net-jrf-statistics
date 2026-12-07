@@ -892,11 +892,11 @@ function quizPane(){
     '<button class="btn sm gh" data-askopen="1" title="Ask Claude what a word means — it will not tell you the answer">✦ Ask</button>'+
     '<button class="btn sm" id="quizSubmit">Submit</button></div>'+
     '<div class="schead"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{n:q.format}).n)+'</span></div>'+
-    '<div class="stem">'+richText(q.stem)+'</div>'+
+    '<div class="stem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
     ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>
       '<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+esc(s)+'</span></div>').join("")+'</div>':"")+
-    ((q.pairs||[]).length?'<div class="scroll"><table class="tbl"><thead><tr><th>List I</th><th>List II</th></tr></thead><tbody>'+
-      q.pairs.map(p=>'<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>').join("")+'</tbody></table></div>':"")+
+    (matchLists(q)?matchHTML(q,{map:Q.ans[Q.i]?mtMap((q.options||[])[Q.ans[Q.i].charCodeAt(0)-65]):{}})+
+      (matchLists(q).tail?'<p class="mx-tail">'+richText(matchLists(q).tail)+'</p>':""):"")+
     ((q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map(it=>'<span class="chip dim">'+esc(it)+'</span>').join("")+'</div>':"")+
     (free?'<textarea id="qFree" placeholder="Write your answer out.">'+esc(Q.free[Q.i]||"")+'</textarea>'
          :(q.options||[]).map((o,k)=>{const Lt=String.fromCharCode(65+k);
@@ -982,7 +982,8 @@ function quizResult(Q,les){
     '<div class="card" style="margin-bottom:12px"><div class="lbl">Every question</div>'+
       Q.rows.map((r,k)=>'<details class="sp"><summary><span class="chip '+(r.ok?"ok":"bad")+'">'+(r.ok?"✓":"✗")+'</span>'+
         '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+esc(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
-        '<div><div class="stem" style="font-size:.92rem">'+esc(r.q.stem)+'</div>'+
+        '<div><div class="stem" style="font-size:.92rem">'+esc(matchLists(r.q)?matchLists(r.q).lead:r.q.stem)+'</div>'+
+        (matchLists(r.q)?matchHTML(r.q)+matchKeyHTML(r.q,r.picked):"")+
         ((r.q.statements||[]).length?r.q.statements.map((s,j)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+j)+'</span><span class="sb">'+esc(s)+'</span></div>').join(""):"")+
         (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+esc(r.q.answer)+'</b><br>'+explainQ(r.q)+'</div>'
           :(r.q.options||[]).map((o,j)=>{const Lt=String.fromCharCode(65+j);

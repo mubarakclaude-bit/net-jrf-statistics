@@ -1,13 +1,15 @@
 /* ---------- drill ---------- */
 function startDrill(list,i){
   if(!list.length){toast("No questions in that set yet");return}
-  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,shown:false,self:null,free:"",err:null};
+  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null};
   S.route="bank";location.hash="bank";render();window.scrollTo(0,0);
 }
 function drillHTML(){
   const D=S.drill,q=D.list[D.i];
   if(!q)return '<div class="empty"><h3>Set finished</h3><button class="btn p" data-exit="1">Back to the bank</button></div>';
-  const m=modById(q.moduleId),F=FMT[q.format]||FMT.single;
+  // a question that carries List I / List II is shown and labelled as match the following, whatever its stored format
+  const ML=matchLists(q),mine=D.mp||{};
+  const m=modById(q.moduleId),F=FMT[ML&&FMT.match?"match":q.format]||FMT.single;
   const a=attOf(q)||{};
   const free=isFree(q);
   const total=D.list.length;
@@ -20,14 +22,18 @@ function drillHTML(){
     const L=String.fromCharCode(65+k);
     let cls="";
     if(D.shown){if(L===q.answer)cls=" right";else if(L===D.pick)cls=" wrong"}
+    else if(ML&&mtClash(mtMap(o),mine))cls=" out";   // an option that contradicts a row already paired is ruled out
     return '<button class="opt'+cls+'" data-opt="'+L+'" aria-pressed="'+(D.pick===L)+'"'+(D.shown?" disabled":"")+'><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("");
   const stmts=(q.statements||[]).map((s,k)=>{
     const L=String.fromCharCode(65+k),v=D.verd[L];
     return '<div class="stmt'+(v==="T"?" v-t":v==="F"?" v-f":"")+'"><span class="sl">'+L+'</span><span class="sb">'+esc(s)+'</span>'+
       '<span class="sv"><button class="vb t" data-v="'+L+'|T" aria-pressed="'+(v==="T")+'"'+(D.shown?" disabled":"")+'>T</button>'+
       '<button class="vb f" data-v="'+L+'|F" aria-pressed="'+(v==="F")+'"'+(D.shown?" disabled":"")+'>F</button></span></div>'}).join("");
-  const pairs=(q.pairs||[]).length?'<div class="scroll"><table class="tbl"><thead><tr><th>List I</th><th>List II</th></tr></thead><tbody>'+
-    q.pairs.map(p=>'<tr><td>'+esc(p[0]!=null?p[0]:p.i)+'</td><td>'+esc(p[1]!=null?p[1]:p.ii)+'</td></tr>').join("")+'</tbody></table></div>':"";
+  // match the following: two columns; tap a List I row then its partner to pair them. Colours follow the key once
+  // revealed, else the candidate's own pairs, else the option they picked (so an option reads as connections).
+  const mapNow=!ML?{}:D.shown?mtMap((q.options||[])[String(q.answer||"").charCodeAt(0)-65]):Object.keys(mine).length?mine:D.pick?mtMap((q.options||[])[D.pick.charCodeAt(0)-65]):{};
+  const pairs=ML?matchHTML(q,{map:mapNow,live:!D.shown&&!free,sel:D.shown?null:D.sel})+
+    (!D.shown&&!free?matchStatus(q,mine,D.sel):"")+(ML.tail?'<p class="mx-tail">'+richText(ML.tail)+'</p>':""):"";
   const seq=(q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map((it,k)=>'<span class="chip dim">'+String.fromCharCode(65+k)+'. '+esc(it)+'</span>').join("")+'</div>':"";
   let verd="";
   if(D.shown&&q.verdicts){
@@ -47,7 +53,7 @@ function drillHTML(){
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span class="lbl">this set</span><b>'+done+' / '+total+' answered</b></div>'+bar(pc(done,total),"ac",true)+'</div>'+
   '<div class="card">'+
     '<p class="note" style="margin-bottom:8px">'+esc(F.hint)+'</p>'+
-    '<div class="stem">'+richText(q.stem)+'</div>'+
+    '<div class="stem">'+richText(ML?ML.lead:q.stem)+'</div>'+
     (q.needsReview?'<div class="expl bad"><h4>Options need repair</h4>'+esc(q.reviewNote||'')+'</div>':"")+
     pairs+seq+
     (stmts?'<div style="margin-bottom:12px">'+stmts+'</div>':"")+
@@ -71,7 +77,7 @@ function drillHTML(){
     (D.shown?
       (q.check?'<div class="expl och"><h4>Check your arithmetic</h4>'+richText(q.check)+'</div>':"")+
       '<div class="expl'+(ok?" ok":"")+'"><h4>'+(free?"Answer":"Why "+esc(q.answer))+'</h4>'+
-        (free?'<b>'+esc(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+verd+learnRow(q)+
+        (free?'<b>'+esc(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+(ML?matchKeyHTML(q,free?null:D.pick):"")+verd+learnRow(q)+
       (wrong?'<div style="margin-top:10px"><div class="lbl" style="margin-bottom:5px">Log what went wrong — this builds your error profile</div><div class="row tight">'+
         ERRT.map(e=>'<button class="tog" data-err="'+e[0]+'" aria-pressed="'+(D.err===e[0])+'" title="'+esc(e[1])+'">'+esc(e[1])+'</button>').join("")+'</div></div>':"")+
       askBox("ask-q","Explain it another way",
