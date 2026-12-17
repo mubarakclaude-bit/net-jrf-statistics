@@ -196,7 +196,6 @@ export default {
         if(disposition==="terminalize")message.ack();else message.retry();
       }
     }
-  }
   },
   async scheduled(event, env, ctx) {
     if (!env.JOBS_DB || !env.PROCESSING_QUEUE) return;
