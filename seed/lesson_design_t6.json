@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 104,
   "objectives": [
@@ -167,7 +167,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -316,7 +316,135 @@
             "to": "n3"
           }
         ]
-      }
+      },
+      "visuals": [
+        {
+          "id": "partial-confounding",
+          "kind": "grid",
+          "title": "Partial confounding: a different effect is given up in each replicate",
+          "alt": "A table of six rows, two blocks in each of three replicates of a 2³. Replicate 1 splits the blocks by the sign of ABC, replicate 2 by AB and replicate 3 by AC, so each replicate sacrifices a different effect.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "a",
+                "tone": "ac"
+              },
+              {
+                "t": "b",
+                "tone": "ac"
+              },
+              {
+                "t": "c",
+                "tone": "ac"
+              },
+              {
+                "t": "abc",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "ab",
+                "tone": "ok"
+              },
+              {
+                "t": "ac",
+                "tone": "ok"
+              },
+              {
+                "t": "bc",
+                "tone": "ok"
+              },
+              {
+                "t": "(1)",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "c",
+                "tone": "ac"
+              },
+              {
+                "t": "ab",
+                "tone": "ac"
+              },
+              {
+                "t": "(1)",
+                "tone": "ac"
+              },
+              {
+                "t": "abc",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "a",
+                "tone": "ok"
+              },
+              {
+                "t": "b",
+                "tone": "ok"
+              },
+              {
+                "t": "ac",
+                "tone": "ok"
+              },
+              {
+                "t": "bc",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "b",
+                "tone": "ac"
+              },
+              {
+                "t": "ac",
+                "tone": "ac"
+              },
+              {
+                "t": "(1)",
+                "tone": "ac"
+              },
+              {
+                "t": "abc",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "a",
+                "tone": "ok"
+              },
+              {
+                "t": "c",
+                "tone": "ok"
+              },
+              {
+                "t": "ab",
+                "tone": "ok"
+              },
+              {
+                "t": "bc",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "Rep 1 · ABC +",
+            "Rep 1 · ABC −",
+            "Rep 2 · AB +",
+            "Rep 2 · AB −",
+            "Rep 3 · AC +",
+            "Rep 3 · AC −"
+          ],
+          "caption": "Under complete confounding ABC would be the splitter in all three replicates and would never be estimable. Here ABC, AB and AC are each estimable from 2 of 3 replicates (2/3 of the information); A, B, C and BC from all 3."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -385,7 +513,59 @@
       "ask": {
         "q": "If blocks are formed using the AB sign in a 2² factorial, which effect is confounded?",
         "nudge": "The defining product of A and B."
-      }
+      },
+      "visuals": [
+        {
+          "id": "abc-blocks",
+          "kind": "grid",
+          "title": "A 2³ split into two blocks of four by the sign of ABC",
+          "alt": "A table with two rows, one per block. Block 1 holds a, b, c and abc, the combinations with plus sign on ABC. Block 2 holds (1), ab, ac and bc, those with minus sign.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "a",
+                "tone": "ac"
+              },
+              {
+                "t": "b",
+                "tone": "ac"
+              },
+              {
+                "t": "c",
+                "tone": "ac"
+              },
+              {
+                "t": "abc",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "ab",
+                "tone": "ok"
+              },
+              {
+                "t": "ac",
+                "tone": "ok"
+              },
+              {
+                "t": "bc",
+                "tone": "ok"
+              },
+              {
+                "t": "(1)",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "Block 1 (ABC +)",
+            "Block 2 (ABC −)"
+          ],
+          "caption": "Block 1 is all the + combinations of ABC and block 2 all the − ones, so ABC and the block difference are the same contrast. Every other effect has two + and two − inside each block, so it is estimated within blocks."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -439,7 +619,67 @@
       "ask": {
         "q": "Why is a subplot not an independent whole-plot replicate?",
         "nudge": "It shares the whole-plot treatment and environment."
-      }
+      },
+      "visuals": [
+        {
+          "id": "split-plot",
+          "kind": "grid",
+          "title": "A split-plot layout: A on whole plots, B on the subplots inside",
+          "alt": "A table of six rows, the whole plots, each labelled with its replicate and its level of A. Each row holds the three levels of B in a random order, the subplots.",
+          "at": 1,
+          "rows": [
+            [
+              "b1",
+              "b2",
+              "b3"
+            ],
+            [
+              "b2",
+              "b1",
+              "b3"
+            ],
+            [
+              "b2",
+              "b3",
+              "b1"
+            ],
+            [
+              "b2",
+              "b3",
+              "b1"
+            ],
+            [
+              "b3",
+              "b1",
+              "b2"
+            ],
+            [
+              "b3",
+              "b1",
+              "b2"
+            ]
+          ],
+          "rowh": [
+            "Rep 1 · a1",
+            "Rep 1 · a2",
+            "Rep 2 · a1",
+            "Rep 2 · a2",
+            "Rep 3 · a1",
+            "Rep 3 · a2"
+          ],
+          "colh": [
+            "Subplot 1",
+            "Subplot 2",
+            "Subplot 3"
+          ],
+          "tones": {
+            "b1": "ac",
+            "b2": "ok",
+            "b3": "och"
+          },
+          "caption": "Stage 1: within each replicate, a1 and a2 are randomised over the two whole plots. Stage 2: inside each whole plot, b1, b2 and b3 are randomised again. Eighteen subplots, but only six whole plots carry A."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -513,7 +753,59 @@
       "ask": {
         "q": "Why is an ordinary two-way factorial ANOVA generally unsuitable for split plots?",
         "nudge": "It ignores the two-stage randomisation and separate error strata."
-      }
+      },
+      "visuals": [
+        {
+          "id": "split-plot-df",
+          "kind": "grid",
+          "title": "Two error terms: whole-plot error has 2 df, subplot error has 8",
+          "alt": "A table of six sources with their degrees of freedom and stratum. Whole-plot stratum: replicates 2, A 1, Error(a) 2. Subplot stratum: B 2, A by B 2, Error(b) 8. Total 17.",
+          "at": 0,
+          "rows": [
+            [
+              "2",
+              "whole plot"
+            ],
+            [
+              "1",
+              "whole plot"
+            ],
+            [
+              "2",
+              "whole plot"
+            ],
+            [
+              "2",
+              "subplot"
+            ],
+            [
+              "2",
+              "subplot"
+            ],
+            [
+              "8",
+              "subplot"
+            ]
+          ],
+          "rowh": [
+            "Replicates",
+            "A",
+            "Error(a)",
+            "B",
+            "A × B",
+            "Error(b)"
+          ],
+          "colh": [
+            "df",
+            "stratum"
+          ],
+          "tones": {
+            "whole plot": "och",
+            "subplot": "ac"
+          },
+          "caption": "Example: 3 replicates, 2 levels of A, 3 levels of B. Six whole plots give 5 df; 18 subplots give 17 in total. A is tested against Error(a), with only 2 df; B and A × B are tested against Error(b), with 8."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -539,7 +831,42 @@
       "ask": {
         "q": "What is the key difference between BIBD and PBIBD pair concurrence?",
         "nudge": "One common λ versus class-specific λ values."
-      }
+      },
+      "visuals": [
+        {
+          "id": "pbibd-blocks",
+          "kind": "grid",
+          "title": "A PBIBD with 6 treatments in 3 blocks of 4",
+          "alt": "A table of three blocks. Block 1 holds 1, 2, 3 and 4; block 2 holds 1, 2, 5 and 6; block 3 holds 3, 4, 5 and 6. The treatment pairs 1 and 2, 3 and 4, 5 and 6 occur together twice; every other pair once.",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            [
+              "1",
+              "2",
+              "5",
+              "6"
+            ],
+            [
+              "3",
+              "4",
+              "5",
+              "6"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3"
+          ],
+          "caption": "Treatments 1 and 2 meet in two blocks, but 1 and 3 meet in only one. Pair counts are not all equal, so this is not a BIBD."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -567,7 +894,205 @@
       "ask": {
         "q": "If first associates occur together twice and second associates once, what are λ₁ and λ₂?",
         "nudge": "Read the concurrence values by class."
-      }
+      },
+      "visuals": [
+        {
+          "id": "pbibd-concurrence",
+          "kind": "grid",
+          "title": "Concurrence by associate class",
+          "alt": "A six by six table of how many blocks hold each pair. The diagonal is 2. Pairs inside the groups 1 and 2, 3 and 4, 5 and 6, the first associates, show 2. All other pairs, the second associates, show 1.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "2",
+                "tone": "dim"
+              },
+              {
+                "t": "2",
+                "tone": "ok"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "2",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "2",
+                "tone": "dim"
+              },
+              {
+                "t": "2",
+                "tone": "ok"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "2",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "dim"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "2",
+                "tone": "dim"
+              },
+              {
+                "t": "2",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "2",
+                "tone": "ok"
+              },
+              {
+                "t": "2",
+                "tone": "dim"
+              }
+            ]
+          ],
+          "rowh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "colh": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "key": [
+            {
+              "tone": "dim",
+              "label": "own replication r = 2"
+            },
+            {
+              "tone": "ok",
+              "label": "first associates: λ₁ = 2"
+            },
+            {
+              "tone": "ac",
+              "label": "second associates: λ₂ = 1"
+            }
+          ],
+          "caption": "The value in a cell depends only on the pair's associate class: 2 for first associates, 1 for second. This is the pattern the lesson's last worked problem describes."
+        }
+      ]
     },
     {
       "kind": "trapcheck",

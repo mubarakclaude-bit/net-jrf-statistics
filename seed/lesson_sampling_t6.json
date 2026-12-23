@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Unequal probability sampling → PPS methods and estimators",
   "engine": "B",
   "engineName": "Use size-related selection chances with the estimator matched to replacement status.",
-  "version": "1.1",
+  "version": "1.2",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -79,7 +79,51 @@
       "ask": {
         "q": "Why must draw probabilities and inclusion probabilities be kept distinct?",
         "nudge": "They refer to different events: selection on one draw versus appearing in the final sample."
-      }
+      },
+      "visuals": [
+        {
+          "id": "p-vs-pi",
+          "kind": "chart",
+          "title": "Draw probability is not inclusion probability",
+          "alt": "Grouped bars for three units with sizes 1, 2 and 3. Solid bars: the per-draw probabilities p, which are 1/6, 1/3 and 1/2. Dashed bars: the inclusion probabilities π when two units are drawn without replacement, 0.417, 0.733 and 0.85; they sum to 2.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "draw probability p (one draw)",
+              "y": [
+                0.166667,
+                0.333333,
+                0.5
+              ],
+              "style": "main"
+            },
+            {
+              "label": "inclusion probability π (sample of 2, no replacement)",
+              "y": [
+                0.416667,
+                0.733333,
+                0.85
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "xlabels": [
+            "size 1",
+            "size 2",
+            "size 3"
+          ],
+          "ymin": 0,
+          "ymax": 1,
+          "ylab": "probability",
+          "caption": "The p values sum to 1; the π values sum to the sample size 2. The largest unit has π = 0.85, not 2p = 1, and the smallest has π = 0.417, more than p = 0.167. After the first draw the remaining units become more likely to be taken, so p cannot stand in for π."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -104,7 +148,47 @@
       "ask": {
         "q": "Does PPS itself remove the need for weights?",
         "nudge": "No. Unequal selection chances must be accounted for by the appropriate estimator."
-      }
+      },
+      "visuals": [
+        {
+          "id": "pps-help",
+          "kind": "chart",
+          "title": "PPS pays only when the study variable follows size",
+          "alt": "Grouped bars of the exact variance of a total estimated from 2 draws with replacement. When values are proportional to size (10, 20, 30) PPS has variance 0.0 against 300.0 for equal-probability draws. When values run against size (30, 20, 10) PPS has variance 1600.0 against 300.0. Solid bars are PPS; dashed bars are equal probability.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "PPS with replacement (Hansen–Hurwitz)",
+              "y": [
+                0.0,
+                1600.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "equal probability with replacement",
+              "y": [
+                300.0,
+                300.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0
+          ],
+          "xlabels": [
+            "y proportional to size",
+            "y falls as size rises"
+          ],
+          "ymin": 0,
+          "ymax": 1760.0000000000002,
+          "ylab": "variance of the estimated total",
+          "caption": "When y ∝ size every draw gives the same estimate, so the variance is zero. When y runs against size, PPS is worse than equal probabilities: the variance is 5.3 times as large here (the standard error 2.31 times)."
+        }
+      ]
     },
     {
       "kind": "explore",
@@ -226,7 +310,38 @@
       "ask": {
         "q": "What probability appears in the HH estimator?",
         "nudge": "The draw probability p_i for each draw."
-      }
+      },
+      "visuals": [
+        {
+          "id": "hh-vs-ht",
+          "kind": "compare",
+          "title": "Hansen–Hurwitz or Horvitz–Thompson?",
+          "alt": "Two columns. Hansen-Hurwitz: draws with replacement, uses the per-draw probability p. Horvitz-Thompson: distinct units, uses the final inclusion probability pi.",
+          "at": 4,
+          "cols": [
+            {
+              "h": "Hansen–Hurwitz",
+              "tone": "ac",
+              "items": [
+                "With replacement, n independent draws.",
+                "Weight 1/pᵢ per draw, averaged over n.",
+                "A unit drawn twice counts twice.",
+                "Variance estimated from the n draws."
+              ]
+            },
+            {
+              "h": "Horvitz–Thompson",
+              "tone": "ok",
+              "items": [
+                "Without replacement, distinct units.",
+                "Weight 1/πᵢ per unit.",
+                "πᵢ is the chance of appearing in the final sample.",
+                "Variance needs πᵢⱼ."
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -393,7 +508,121 @@
       "ask": {
         "q": "What does the cumulative-total random number select?",
         "nudge": "The unit whose cumulative size interval contains the random number."
-      }
+      },
+      "visuals": [
+        {
+          "id": "wor-tree",
+          "kind": "tree",
+          "title": "Two draws without replacement, sizes 1, 2 and 3",
+          "alt": "Probability tree. The first draw picks unit 1, 2 or 3 with probabilities 1/6, 1/3 and 1/2. The second draw picks among the other two in proportion to their sizes. The six leaves give the probability of each ordered pair and sum to 1.",
+          "at": 2,
+          "root": "draw 1",
+          "branches": [
+            {
+              "label": "unit 1",
+              "p": 0.16666667,
+              "children": [
+                {
+                  "label": "unit 2",
+                  "p": 0.4
+                },
+                {
+                  "label": "unit 3",
+                  "p": 0.6
+                }
+              ]
+            },
+            {
+              "label": "unit 2",
+              "p": 0.33333333,
+              "children": [
+                {
+                  "label": "unit 1",
+                  "p": 0.25
+                },
+                {
+                  "label": "unit 3",
+                  "p": 0.75
+                }
+              ]
+            },
+            {
+              "label": "unit 3",
+              "p": 0.5,
+              "children": [
+                {
+                  "label": "unit 1",
+                  "p": 0.33333333
+                },
+                {
+                  "label": "unit 2",
+                  "p": 0.66666667
+                }
+              ]
+            }
+          ],
+          "leaf": "product",
+          "caption": "Second-draw probabilities are the sizes renormalised after removing the first unit, so each branch pair sums to 1. A unit's π adds the leaves where it appears, in either position."
+        },
+        {
+          "id": "cum-steps",
+          "kind": "steps",
+          "title": "Cumulative-total method, sizes 4, 1, 3, 2",
+          "alt": "Three steps: cumulative totals 4, 5, 8, 10 give intervals; a random number such as 6.2 between 0 and 10 falls in the interval (5, 8], so unit 3 is selected, and unit 3 has probability 3/10.",
+          "at": 0,
+          "items": [
+            {
+              "h": "Cumulate the sizes",
+              "body": "Each unit owns an interval whose length is its size.",
+              "math": "C = 4, 5, 8, 10  →  (0,4], (4,5], (5,8], (8,10]"
+            },
+            {
+              "h": "Draw a random number",
+              "body": "Uniform over 0 to the grand total 10.",
+              "math": "u = 6.2"
+            },
+            {
+              "h": "Find its interval",
+              "body": "The unit whose interval contains u is selected.",
+              "math": "5 < 6.2 ≤ 8  →  unit 3"
+            },
+            {
+              "h": "Why it is PPS",
+              "body": "Interval length over total length is the draw probability.",
+              "math": "p₃ = 3/10"
+            }
+          ]
+        },
+        {
+          "id": "lahiri-steps",
+          "kind": "steps",
+          "title": "Lahiri's method, sizes 4, 1, 3, 2",
+          "alt": "Steps: pick a unit uniformly and a number up to the maximum size 4; accept if the number is at most the unit's size. Each attempt succeeds with probability 5/8 overall, and the accepted unit has probability proportional to size.",
+          "at": 1,
+          "items": [
+            {
+              "h": "Pick a unit at random, all equally likely",
+              "body": "Chance 1/4 each.",
+              "math": "i uniform on {1, 2, 3, 4}"
+            },
+            {
+              "h": "Pick a number up to the largest size",
+              "body": "M_max = 4.",
+              "math": "u uniform on (0, 4]"
+            },
+            {
+              "h": "Accept or retry",
+              "body": "Accept when u ≤ M_i, otherwise start again.",
+              "math": "P(accept i in one attempt) = (1/4)(M_i/4) = 4/16, 1/16, 3/16, 2/16"
+            },
+            {
+              "h": "The accepted unit is PPS",
+              "body": "Divide by the total acceptance chance 5/8.",
+              "math": "P(i | accepted) = M_i/10 = 0.4, 0.1, 0.3, 0.2"
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -640,5 +869,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
+  "provenance": "v1.2, December 2026: visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
 }

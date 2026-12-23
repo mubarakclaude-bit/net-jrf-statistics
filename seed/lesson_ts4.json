@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Computing γₖ from the coefficients",
  "engine": "B",
  "engineName": "Time series — multiply through, take expectations, and solve",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -201,7 +201,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the seventh lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic supplies the closed forms those four draw on, and the catalog gives it the same expected weight as every other time-series topic. The scope division from topic 7.3 is deliberate and is stated inside the lesson: the same set of equations runs forwards here, from coefficients to autocovariances, and backwards there, from sample autocorrelations to coefficient estimates. Every figure was verified by simulation over long series. AR(1) with φ = 0.7 and σ² = 1: γ₀ exact 1.9608 against simulated 1.9613, with ρₖ at lags 1, 2, 3 and 5 simulated as 0.7001, 0.4903, 0.3433 and 0.1686 against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, ρ₂ = 0.6571 simulated 0.6577, ρ₃ = 0.5429 simulated 0.5432, ρ₅ = 0.3971 simulated 0.3975, and γ₀ = σ²(1−φ₂)/((1+φ₂)((1−φ₂)²−φ₁²)) = 2.2436 simulated 2.2466. The variance was computed two independent ways — step by step through the three equations in section 4, and from the closed form — agreeing exactly at 2.2436. One structural observation is made throughout the lesson because it is both a derivation check and an exam shortcut: the denominator of the AR(2) variance factors as (1+φ₂)(1−φ₂−φ₁)(1−φ₂+φ₁), and those three factors are precisely topic 7.1's three stationarity conditions, so the variance is positive if and only if the coefficients lie inside the triangle. A negative result is therefore a stationarity diagnosis rather than an arithmetic error, and the lesson treats it as such in a scenario and a pool item. The formula's two degenerate checks were also verified: at φ₂ = 0 it reduces to σ²/(1−φ₁²), and at φ₁ = 0 to σ²/(1−φ₂²), the latter correct because yₜ = φ₂yₜ₋₂ + εₜ is two interleaved AR(1) processes. Uses the existing `ar-acf` visualisation. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts4.py) — the variance amplification curve 1/(1 - phi^2), the sign pattern at phi = +-0.7, the factored AR(2) variance, an animated ACF over the three AR(2) root regimes and the forecast error variance rising to gamma0. Asserts 1.3333, 2.7778, 10.2564, identical |rho| at +-0.7, alternating signs, the three factors 1.3, 0.2, 1.2 giving 2.2436, the discriminant signs and sign changes of each regime, and the error variances 1 and 1.49 with the limit 1.9608. Authored November 2026, the seventh lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic supplies the closed forms those four draw on, and the catalog gives it the same expected weight as every other time-series topic. The scope division from topic 7.3 is deliberate and is stated inside the lesson: the same set of equations runs forwards here, from coefficients to autocovariances, and backwards there, from sample autocorrelations to coefficient estimates. Every figure was verified by simulation over long series. AR(1) with φ = 0.7 and σ² = 1: γ₀ exact 1.9608 against simulated 1.9613, with ρₖ at lags 1, 2, 3 and 5 simulated as 0.7001, 0.4903, 0.3433 and 0.1686 against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, ρ₂ = 0.6571 simulated 0.6577, ρ₃ = 0.5429 simulated 0.5432, ρ₅ = 0.3971 simulated 0.3975, and γ₀ = σ²(1−φ₂)/((1+φ₂)((1−φ₂)²−φ₁²)) = 2.2436 simulated 2.2466. The variance was computed two independent ways — step by step through the three equations in section 4, and from the closed form — agreeing exactly at 2.2436. One structural observation is made throughout the lesson because it is both a derivation check and an exam shortcut: the denominator of the AR(2) variance factors as (1+φ₂)(1−φ₂−φ₁)(1−φ₂+φ₁), and those three factors are precisely topic 7.1's three stationarity conditions, so the variance is positive if and only if the coefficients lie inside the triangle. A negative result is therefore a stationarity diagnosis rather than an arithmetic error, and the lesson treats it as such in a scenario and a pool item. The formula's two degenerate checks were also verified: at φ₂ = 0 it reduces to σ²/(1−φ₁²), and at φ₁ = 0 to σ²/(1−φ₂²), the latter correct because yₜ = φ₂yₜ₋₂ + εₜ is two interleaved AR(1) processes. Uses the existing `ar-acf` visualisation. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -287,7 +287,295 @@
    "ask": {
     "q": "The variance at φ = −0.7 equals that at φ = +0.7. What differs between the two processes?",
     "nudge": "Compute ρ₁ and ρ₂ in each case."
-   }
+   },
+   "visuals": [
+    {
+     "id": "amplification",
+     "kind": "chart",
+     "title": "How much more variable than its shocks: 1/(1 − φ²)",
+     "alt": "Line chart of one over one minus phi squared for phi from 0 to 0.97. It is 1.33 at phi 0.5, 2.78 at 0.8 and 10.26 at 0.95, and climbs steeply as phi approaches 1.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97
+     ],
+     "series": [
+      {
+       "label": "variance ÷ σ² = 1/(1 − φ²)",
+       "y": [
+        1.0,
+        1.0001,
+        1.0004,
+        1.000901,
+        1.001603,
+        1.002506,
+        1.003613,
+        1.004924,
+        1.006441,
+        1.008166,
+        1.010101,
+        1.012248,
+        1.01461,
+        1.017191,
+        1.019992,
+        1.023018,
+        1.026273,
+        1.02976,
+        1.033485,
+        1.037452,
+        1.041667,
+        1.046135,
+        1.050862,
+        1.055855,
+        1.061121,
+        1.066667,
+        1.072501,
+        1.078632,
+        1.085069,
+        1.091822,
+        1.098901,
+        1.106317,
+        1.114082,
+        1.122209,
+        1.13071,
+        1.139601,
+        1.148897,
+        1.158614,
+        1.16877,
+        1.179384,
+        1.190476,
+        1.202068,
+        1.214182,
+        1.226843,
+        1.240079,
+        1.253918,
+        1.268392,
+        1.283532,
+        1.299376,
+        1.315963,
+        1.333333,
+        1.351534,
+        1.370614,
+        1.390627,
+        1.411632,
+        1.433692,
+        1.456876,
+        1.481262,
+        1.506932,
+        1.533978,
+        1.5625,
+        1.59261,
+        1.624431,
+        1.6581,
+        1.693767,
+        1.731602,
+        1.771793,
+        1.814553,
+        1.860119,
+        1.908761,
+        1.960784,
+        2.016536,
+        2.076412,
+        2.140869,
+        2.210433,
+        2.285714,
+        2.367424,
+        2.456399,
+        2.553626,
+        2.660282,
+        2.777778,
+        2.907822,
+        3.052503,
+        3.214401,
+        3.396739,
+        3.603604,
+        3.840246,
+        4.113534,
+        4.432624,
+        4.810005,
+        5.263158,
+        5.817336,
+        6.510417,
+        7.401925,
+        8.591065,
+        10.25641,
+        12.755102,
+        16.920474
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "|φ|",
+     "ylab": "variance as a multiple of σ²",
+     "ymin": 0,
+     "ymax": 18,
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "1.33"
+      },
+      {
+       "x": 0.8,
+       "label": "2.78"
+      },
+      {
+       "x": 0.95,
+       "label": "10.26"
+      }
+     ],
+     "caption": "The curve is flat near zero and then turns sharply upward. Between φ = 0.8 and φ = 0.95 the factor goes from under 3 to over 10. The sign of φ does not appear."
+    },
+    {
+     "id": "sign-shape",
+     "kind": "chart",
+     "title": "φ = 0.7 and φ = −0.7: same size of ACF, different sign pattern",
+     "alt": "Bar chart of the autocorrelations at lags 1 to 8 for phi equal 0.7 and for phi equal minus 0.7. The magnitudes are identical, 0.7 to the power k. The first series is all positive and the second alternates in sign.",
+     "at": 2,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0
+     ],
+     "series": [
+      {
+       "label": "φ = 0.7",
+       "y": [
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648
+       ],
+       "style": "main"
+      },
+      {
+       "label": "φ = −0.7",
+       "y": [
+        -0.7,
+        0.49,
+        -0.343,
+        0.2401,
+        -0.16807,
+        0.117649,
+        -0.082354,
+        0.057648
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "lag",
+     "ylab": "ρₖ",
+     "ymin": -0.8,
+     "ymax": 0.8,
+     "caption": "The two sets of bars have the same heights, so the same variance 1/(1 − 0.49) = 1.96σ². The sign of φ only decides whether the bars alternate."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -674,7 +962,151 @@
    "ask": {
     "q": "The difference equation is homogeneous in the γ's. What does that tell you about where the variance must come from?",
     "nudge": "If every γ doubled, would the recursion still hold?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "three-regimes",
+     "kind": "chart",
+     "title": "The AR(2) ACF in its three regimes",
+     "alt": "Line chart of the autocorrelation at lags 0 to 15, animated over three AR(2) processes. With real roots and with a repeated root it decays smoothly and stays positive. With complex roots it oscillates around zero, crossing it several times, while it dies out.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0
+     ],
+     "series": [
+      {
+       "label": "ρₖ",
+       "y": [
+        1.0,
+        0.714286,
+        0.657143,
+        0.542857,
+        0.468571,
+        0.397143,
+        0.339143,
+        0.288714,
+        0.2461,
+        0.209664,
+        0.178662,
+        0.15223,
+        0.129714,
+        0.110526,
+        0.094177,
+        0.080246
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "lag k",
+     "ylab": "ρₖ",
+     "ymin": -0.8,
+     "ymax": 1,
+     "frames": [
+      {
+       "label": "two real roots, φ = (0.5, 0.3)",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.714286,
+          0.657143,
+          0.542857,
+          0.468571,
+          0.397143,
+          0.339143,
+          0.288714,
+          0.2461,
+          0.209664,
+          0.178662,
+          0.15223,
+          0.129714,
+          0.110526,
+          0.094177,
+          0.080246
+         ]
+        }
+       ],
+       "note": "Two real roots: a smooth decay."
+      },
+      {
+       "label": "a repeated root, φ = (0.8, −0.16)",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.689655,
+          0.391724,
+          0.203034,
+          0.099752,
+          0.047316,
+          0.021892,
+          0.009943,
+          0.004452,
+          0.001971,
+          0.000864,
+          0.000376,
+          0.000163,
+          7e-05,
+          3e-05,
+          1.3e-05
+         ]
+        }
+       ],
+       "note": "A repeated root: still a smooth, positive decay."
+      },
+      {
+       "label": "complex roots, φ = (0.3, −0.7)",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.176471,
+          -0.647059,
+          -0.317647,
+          0.357647,
+          0.329647,
+          -0.151459,
+          -0.276191,
+          0.023164,
+          0.200283,
+          0.04387,
+          -0.127037,
+          -0.06882,
+          0.06828,
+          0.068658,
+          -0.027198
+         ]
+        }
+       ],
+       "note": "Complex roots: a damped sine wave that crosses zero 7 times in 15 lags."
+      }
+     ],
+     "ms": 2200,
+     "hline": [
+      {
+       "y": 0,
+       "label": "0"
+      }
+     ],
+     "caption": "All three have a PACF that cuts off at lag 2. An oscillating ACF comes from the roots, not from an MA component."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -835,7 +1267,83 @@
    "ask": {
     "q": "If the area under the spectral density equals γ₀, what does that make the spectral density, in information terms?",
     "nudge": "A re-description of what, exactly?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "mse-to-gamma0",
+     "kind": "chart",
+     "title": "The k-step forecast error variance rises to γ₀",
+     "alt": "Line chart of the forecast error variance of an AR(1) with phi 0.7 and sigma squared 1, for horizons 1 to 15. It starts at 1, is 1.49 at two steps, and rises towards a dashed line at gamma zero, 1.9608.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0
+     ],
+     "series": [
+      {
+       "label": "error variance of the k-step forecast",
+       "y": [
+        1.0,
+        1.49,
+        1.7301,
+        1.847749,
+        1.905397,
+        1.933645,
+        1.947486,
+        1.954268,
+        1.957591,
+        1.95922,
+        1.960018,
+        1.960409,
+        1.9606,
+        1.960694,
+        1.96074
+       ],
+       "style": "main"
+      },
+      {
+       "label": "γ₀ = 1.9608",
+       "y": [
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784,
+        1.960784
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "k, the forecast horizon",
+     "ylab": "variance",
+     "ymin": 0,
+     "ymax": 2.2,
+     "caption": "At k = 1 the error is the unpredictable shock, σ² = 1. By k = 10 the forecast knows no more than the mean does, and the error variance has reached the process variance."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -925,7 +1433,50 @@
    "ask": {
     "q": "The formula reduces correctly at both φ₂ = 0 and φ₁ = 0. Why is the second check less obvious than the first?",
     "nudge": "What does yₜ = φ₂yₜ₋₂ + εₜ look like if you follow only the even-numbered times?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "ar2-variance",
+     "kind": "anatomy",
+     "title": "The AR(2) variance, with each factor of the denominator tied to a stationarity condition",
+     "alt": "The formula gamma zero equals sigma squared times one minus phi two, over the product of one plus phi two, one minus phi two minus phi one, and one minus phi two plus phi one. At phi equal 0.5 and 0.3 the factors are 1.3, 0.2 and 1.2 and the variance is 2.2436.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "γ₀",
+       "label": "2.2436σ² at φ = (0.5, 0.3)",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "σ²(1 − φ₂)",
+       "label": "numerator: 0.7",
+       "tone": "ac"
+      },
+      {
+       "text": "/"
+      },
+      {
+       "text": "(1 + φ₂)",
+       "label": "positive iff |φ₂| < 1: here 1.3",
+       "tone": "ok"
+      },
+      {
+       "text": "(1 − φ₂ − φ₁)",
+       "label": "positive iff φ₁ + φ₂ < 1: here 0.2",
+       "tone": "ok"
+      },
+      {
+       "text": "(1 − φ₂ + φ₁)",
+       "label": "positive iff φ₂ − φ₁ < 1: here 1.2",
+       "tone": "ok"
+      }
+     ],
+     "caption": "The variance is positive exactly when all three factors are. At (0.5, 0.3) the middle factor, 0.2, is the small one: the pair is close to the edge φ₁ + φ₂ = 1, which is why the variance is high."
+    }
+   ]
   },
   {
    "kind": "quiz",

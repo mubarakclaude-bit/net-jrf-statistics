@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Factorial layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.1",
+  "version": "4.2",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -168,7 +168,7 @@
       "Confusing the AB interaction contrast with the average main effect of A or B."
     ]
   },
-  "provenance": "Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
+  "provenance": "v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
   "anchors": [],
   "scenes": [
     {
@@ -240,7 +240,41 @@
       "ask": {
         "q": "Why does a 2² factorial have four combinations rather than two?",
         "nudge": "List the two A levels against both B levels."
-      }
+      },
+      "visuals": [
+        {
+          "id": "combos-2x2",
+          "kind": "grid",
+          "title": "The four treatment combinations of a 2² design",
+          "alt": "A two by two table. Columns are the two levels of A, low and high; rows are the two levels of B. The cells hold (1) for both low, a for A high only, b for B high only and ab for both high.",
+          "at": 0,
+          "rows": [
+            [
+              "(1)",
+              "a"
+            ],
+            [
+              "b",
+              "ab"
+            ]
+          ],
+          "rowh": [
+            "B low",
+            "B high"
+          ],
+          "colh": [
+            "A low",
+            "A high"
+          ],
+          "tones": {
+            "(1)": "dim",
+            "a": "ac",
+            "b": "ok",
+            "ab": "och"
+          },
+          "caption": "Standard labels: a letter is written when that factor is at its high level, (1) means all low. These four cells are the whole experiment."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -255,7 +289,50 @@
       "ask": {
         "q": "If A+ has average 16 and A− has average 10, what is the main effect of A?",
         "nudge": "High-level marginal mean minus low-level marginal mean."
-      }
+      },
+      "visuals": [
+        {
+          "id": "marginals",
+          "kind": "grid",
+          "title": "Main effects are differences of marginal means",
+          "alt": "A three by three table. Inner cells are the four cell means 9, 13, 11 and 19. The last column gives B marginal means 11 and 15; the last row gives A marginal means 10 and 16. The A effect is 16 minus 10, which is 6, and the B effect is 15 minus 11, which is 4.",
+          "at": 1,
+          "rows": [
+            [
+              "9",
+              "13",
+              "11"
+            ],
+            [
+              "11",
+              "19",
+              "15"
+            ],
+            [
+              "10",
+              "16",
+              ""
+            ]
+          ],
+          "rowh": [
+            "B low",
+            "B high",
+            "A margin"
+          ],
+          "colh": [
+            "A low",
+            "A high",
+            "B margin"
+          ],
+          "tones": {
+            "10": "ac",
+            "16": "ac",
+            "11": "ok",
+            "15": "ok"
+          },
+          "caption": "Average down each column to get A's marginal means: 10 and 16, so A = 6. Average across each row to get B's: 11 and 15, so B = 4. Cell means are the worked example's 9, 13, 11, 19."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -283,7 +360,80 @@
       "ask": {
         "q": "At B−, A increases the response by 4; at B+, A increases it by 10. What is the interaction contrast?",
         "nudge": "10−4."
-      }
+      },
+      "visuals": [
+        {
+          "id": "interaction-plot",
+          "kind": "chart",
+          "title": "Interaction plot of the worked 2² cell means",
+          "alt": "Two lines against the level of A, from low at 0 to high at 1. The solid line for B low rises from 9 to 13, a rise of 4. The dashed line for B high rises from 11 to 19, a rise of 8. The lines are not parallel.",
+          "at": 1,
+          "type": "line",
+          "series": [
+            {
+              "label": "B low",
+              "y": [
+                9.0,
+                13.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "B high",
+              "y": [
+                11.0,
+                19.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            0.0,
+            1.0
+          ],
+          "xlab": "level of A (0 = low, 1 = high)",
+          "ylab": "mean response",
+          "ymin": 6,
+          "ymax": 22,
+          "caption": "Slopes are the simple effects of A: 4 at B low, 8 at B high. The interaction is the difference of slopes, 8 − 4 = 4. Parallel lines would mean no interaction."
+        },
+        {
+          "id": "additive-effect",
+          "kind": "chart",
+          "title": "An additive that helps at low temperature and hurts at high",
+          "alt": "Two bars. At low temperature the additive's effect on yield is plus 2; at high temperature it is minus 3. A line at minus 0.5 marks their average, the marginal effect of the additive.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "effect of the additive",
+              "y": [
+                2.0,
+                -3.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0
+          ],
+          "xlabels": [
+            "low temp",
+            "high temp"
+          ],
+          "ylab": "change in yield",
+          "hline": [
+            {
+              "y": -0.5,
+              "label": "average −0.5"
+            }
+          ],
+          "ymin": -4,
+          "ymax": 3,
+          "caption": "The average, −0.5, says the additive does almost nothing. Neither bar says that. The interaction contrast is (−3) − 2 = −5. Report the simple effects."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -359,7 +509,114 @@
             "to": "n3"
           }
         ]
-      }
+      },
+      "visuals": [
+        {
+          "id": "signs-2cubed",
+          "kind": "grid",
+          "title": "The seven effects of a 2³ design as sign columns",
+          "alt": "A table with eight rows, the treatment combinations, and seven columns: A, B, C, AB, AC, BC and ABC. Each cell is plus or minus. Every column has four plus and four minus signs.",
+          "at": 1,
+          "rows": [
+            [
+              "−",
+              "−",
+              "−",
+              "+",
+              "+",
+              "+",
+              "−"
+            ],
+            [
+              "+",
+              "−",
+              "−",
+              "−",
+              "−",
+              "+",
+              "+"
+            ],
+            [
+              "−",
+              "+",
+              "−",
+              "−",
+              "+",
+              "−",
+              "+"
+            ],
+            [
+              "+",
+              "+",
+              "−",
+              "+",
+              "−",
+              "−",
+              "−"
+            ],
+            [
+              "−",
+              "−",
+              "+",
+              "+",
+              "−",
+              "−",
+              "+"
+            ],
+            [
+              "+",
+              "−",
+              "+",
+              "−",
+              "+",
+              "−",
+              "−"
+            ],
+            [
+              "−",
+              "+",
+              "+",
+              "−",
+              "−",
+              "+",
+              "−"
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              "+",
+              "+",
+              "+",
+              "+"
+            ]
+          ],
+          "rowh": [
+            "(1)",
+            "a",
+            "b",
+            "ab",
+            "c",
+            "ac",
+            "bc",
+            "abc"
+          ],
+          "colh": [
+            "A",
+            "B",
+            "C",
+            "AB",
+            "AC",
+            "BC",
+            "ABC"
+          ],
+          "tones": {
+            "+": "ok",
+            "−": "bad"
+          },
+          "caption": "An interaction's sign is the product of its factors' signs. Every column has four + and four −, and any two columns multiply to zero over the eight rows: seven orthogonal contrasts, 7 df."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -423,7 +680,44 @@
       "ask": {
         "q": "For r=3 replicates per combination, what are the total and error df?",
         "nudge": "N=12; error df=4(3−1)."
-      }
+      },
+      "visuals": [
+        {
+          "id": "df-2x2-r2",
+          "kind": "grid",
+          "title": "Degrees of freedom for a 2² factorial with 2 replicates",
+          "alt": "A table with five rows: A, B and AB each have 1 degree of freedom, pure error has 4 and the total is 7, for 8 observations.",
+          "at": 1,
+          "rows": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "4"
+            ],
+            [
+              "7"
+            ]
+          ],
+          "rowh": [
+            "A",
+            "B",
+            "AB",
+            "Pure error",
+            "Total"
+          ],
+          "colh": [
+            "df"
+          ],
+          "caption": "Three factorial contrasts use the 3 treatment df. Pure error is 4(r − 1) = 4. 3 + 4 = 7 = N − 1 with N = 8."
+        }
+      ]
     },
     {
       "kind": "worked",

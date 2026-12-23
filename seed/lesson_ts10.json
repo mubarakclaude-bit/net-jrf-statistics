@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Theory → The universal shape of a stationary process",
  "engine": "B",
  "engineName": "Time series — every stationary process is an infinite moving average",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -207,7 +207,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the tenth lesson of the time-series module. No PYQ anchor of its own; it is the theoretical keystone, the theorem that says the MA(∞) form is not one modelling choice among several but the general shape of every stationary process. Scope was set against the lessons already built: topic 7.1 owns the admissible regions and the AR(1) expansion for that one case, which this lesson generalises; 7.4 owns the autocovariance computed from the model equation, where this lesson computes it from the weights instead; 7.7 owns the spectrum and 7.11 forecasting, both cross-referenced as consequences. The overlap formula γₖ = σ²Σψⱼψⱼ₊ₖ was verified by computing the sums directly over four thousand terms and comparing with the closed form σ²φᵏ/(1−φ²): at φ = 0.5 the values 1.333333, 0.666667, 0.333333 and 0.166667 at lags 0 to 3; at φ = 0.7, 1.960784, 1.372549, 0.960784 and 0.672549; at φ = 0.8, 2.777778, 2.222222, 1.777778 and 1.422222 — every figure agreeing to six decimal places. That agreement is the lesson's central check, since it confirms that the weight-overlap route and topic 7.4's model-equation route describe one process. Square-summability was confirmed as Σψⱼ² = 1/(1−φ²), giving 10.2564 at φ = 0.95 and 50.2513 at φ = 0.99 — large but finite, against the random walk's ψⱼ = 1 where the sum diverges. The lesson keeps Σψⱼ² and Σψⱼ carefully apart throughout, since both are sums over the weights and conflating them is the natural error: at φ = 0.8 they are 2.78 and 5, at φ = 0.95 they are 10.26 and 20. Two qualifications to the theorem are given their own section rather than being mentioned in passing, because both are conceptually examinable and both are commonly misremembered: the shocks are uncorrelated and need NOT be independent, so a Wold representation captures linear dependence and can leave volatility clustering entirely unmodelled; and the theorem is an existence result that does not construct the weights, which is precisely why finite ARMA families remain necessary rather than being superseded. The optional section derives the ARMA(1,1) weights by expanding (1 − θB)/(1 − φB) and ends with the common-factor trap, where φ = θ cancels and the process is white noise with both coefficients unidentified. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_ts10.py) — animated impulse responses with running totals for four models, the overlap picture of gamma_k, a comparison of the Wold parts, the decomposition anatomy, a seeded ARCH(1) autocorrelation chart and the ARMA(1,1) weights collapsing at theta = phi. Asserts the weights 1, 0.7, 0.49, 0.343, MA(1) total 0.5, the totals 3.33 and 20, ARMA(1,1) total 2, gamma_k = phi^k/(1 - phi^2) against a 4000-term sum (1.9608, 1.3725), psi_j = 0 for j >= 1 at theta = phi, and for 20000 simulated ARCH(1) values |acf of y| < 0.05 with acf of y^2 at lag 1 above 0.25. Authored November 2026, the tenth lesson of the time-series module. No PYQ anchor of its own; it is the theoretical keystone, the theorem that says the MA(∞) form is not one modelling choice among several but the general shape of every stationary process. Scope was set against the lessons already built: topic 7.1 owns the admissible regions and the AR(1) expansion for that one case, which this lesson generalises; 7.4 owns the autocovariance computed from the model equation, where this lesson computes it from the weights instead; 7.7 owns the spectrum and 7.11 forecasting, both cross-referenced as consequences. The overlap formula γₖ = σ²Σψⱼψⱼ₊ₖ was verified by computing the sums directly over four thousand terms and comparing with the closed form σ²φᵏ/(1−φ²): at φ = 0.5 the values 1.333333, 0.666667, 0.333333 and 0.166667 at lags 0 to 3; at φ = 0.7, 1.960784, 1.372549, 0.960784 and 0.672549; at φ = 0.8, 2.777778, 2.222222, 1.777778 and 1.422222 — every figure agreeing to six decimal places. That agreement is the lesson's central check, since it confirms that the weight-overlap route and topic 7.4's model-equation route describe one process. Square-summability was confirmed as Σψⱼ² = 1/(1−φ²), giving 10.2564 at φ = 0.95 and 50.2513 at φ = 0.99 — large but finite, against the random walk's ψⱼ = 1 where the sum diverges. The lesson keeps Σψⱼ² and Σψⱼ carefully apart throughout, since both are sums over the weights and conflating them is the natural error: at φ = 0.8 they are 2.78 and 5, at φ = 0.95 they are 10.26 and 20. Two qualifications to the theorem are given their own section rather than being mentioned in passing, because both are conceptually examinable and both are commonly misremembered: the shocks are uncorrelated and need NOT be independent, so a Wold representation captures linear dependence and can leave volatility clustering entirely unmodelled; and the theorem is an existence result that does not construct the weights, which is precisely why finite ARMA families remain necessary rather than being superseded. The optional section derives the ARMA(1,1) weights by expanding (1 − θB)/(1 − φB) and ends with the common-factor trap, where φ = θ cancels and the process is white noise with both coefficients unidentified. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -294,7 +294,218 @@
    "ask": {
     "q": "For a random walk the weights are ψⱼ = 1 for every j. What does that say about the response to a shock, and about stationarity?",
     "nudge": "Does the echo ever fade? And is Σψⱼ² finite?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "impulse-responses",
+     "kind": "chart",
+     "title": "The weights ψⱼ are the response to one shock; the running total is the long-run effect",
+     "alt": "Bar chart of the weights psi j for j from 0 to 10, with the running total of the weights, animated over four models. AR(1) with phi 0.7 decays geometrically towards a total of 3.33. MA(1) with theta 0.5 gives 1, minus 0.5, then zero. ARMA(1,1) heads to 2. AR(1) with phi 0.95 decays slowly.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "series": [
+      {
+       "label": "ψⱼ, the response j steps later",
+       "y": [
+        1.0,
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648,
+        0.040354,
+        0.028248
+       ],
+       "style": "main"
+      },
+      {
+       "label": "running total Σψ",
+       "y": [
+        1.0,
+        1.7,
+        2.19,
+        2.533,
+        2.7731,
+        2.94117,
+        3.058819,
+        3.141173,
+        3.198821,
+        3.239175,
+        3.267422
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "j, steps after the shock",
+     "ylab": "effect",
+     "ymin": -1,
+     "ymax": 9,
+     "frames": [
+      {
+       "label": "AR(1), φ = 0.7",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.7,
+          2.19,
+          2.533,
+          2.7731,
+          2.94117,
+          3.058819,
+          3.141173,
+          3.198821,
+          3.239175,
+          3.267422
+         ]
+        }
+       ],
+       "note": "AR(1) with φ = 0.7: the weights are 1, 0.7, 0.49, 0.343. The total heads for 1/(1 − φ) = 3.33 (3.2 after eleven terms)."
+      },
+      {
+       "label": "MA(1), θ = 0.5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          -0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+         ]
+        }
+       ],
+       "note": "MA(1) with θ = 0.5: the shock is felt once, partly reversed (−0.5), then gone. Total 0.5."
+      },
+      {
+       "label": "ARMA(1,1), φ = 0.6, θ = 0.2",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.4,
+          0.24,
+          0.144,
+          0.0864,
+          0.05184,
+          0.031104,
+          0.018662,
+          0.011197,
+          0.006718,
+          0.004031
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.4,
+          1.64,
+          1.784,
+          1.8704,
+          1.92224,
+          1.953344,
+          1.972006,
+          1.983204,
+          1.989922,
+          1.993953
+         ]
+        }
+       ],
+       "note": "ARMA(1,1): ψ₁ = φ − θ = 0.4, then each weight is 0.6 times the last. Total (1 − θ)/(1 − φ) = 2."
+      },
+      {
+       "label": "AR(1), φ = 0.95",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.95,
+          0.9025,
+          0.857375,
+          0.814506,
+          0.773781,
+          0.735092,
+          0.698337,
+          0.66342,
+          0.630249,
+          0.598737
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.95,
+          2.8525,
+          3.709875,
+          4.524381,
+          5.298162,
+          6.033254,
+          6.731591,
+          7.395012,
+          8.025261,
+          8.623998
+         ]
+        }
+       ],
+       "note": "AR(1) with φ = 0.95: it decays so slowly that the total is still far from its limit 1/(1 − φ) = 20 after eleven terms."
+      }
+     ],
+     "ms": 2600,
+     "caption": "The bars are the echo of one unit shock. The line of totals is the long-run effect once everything has sounded: 3.33 for the AR(1), 0.5 for the MA(1)."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -497,7 +708,295 @@
    "ask": {
     "q": "Wold guarantees the weights exist but does not produce them. What practical activity does that leave to be done?",
     "nudge": "What is model fitting, in this language?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "overlap",
+     "kind": "chart",
+     "title": "γₖ is the weights times a copy of themselves shifted by k",
+     "alt": "Bar chart of the weights psi j equal 0.7 to the power j and the same weights shifted by k places, for k from 0 to 3. Multiplying them bar by bar and adding gives gamma k over sigma squared: 1.9608 at k 0, 1.3725 at k 1.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0
+     ],
+     "series": [
+      {
+       "label": "ψⱼ",
+       "y": [
+        1.0,
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648,
+        0.040354,
+        0.028248,
+        0.019773
+       ],
+       "style": "main"
+      },
+      {
+       "label": "ψⱼ₊ₖ, shifted copy",
+       "y": [
+        1.0,
+        0.7,
+        0.49,
+        0.343,
+        0.2401,
+        0.16807,
+        0.117649,
+        0.082354,
+        0.057648,
+        0.040354,
+        0.028248,
+        0.019773
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "j",
+     "ylab": "weight",
+     "ymin": 0,
+     "ymax": 1.05,
+     "frames": [
+      {
+       "label": "shift k = 0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773
+         ]
+        }
+       ],
+       "note": "k = 0: Σ ψⱼψⱼ₊ₖ = 1.9608, so γ₀ = σ² × 1.9608 and ρ₀ = 1.0."
+      },
+      {
+       "label": "shift k = 1",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773
+         ]
+        },
+        {
+         "y": [
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773,
+          0.013841
+         ]
+        }
+       ],
+       "note": "k = 1: Σ ψⱼψⱼ₊ₖ = 1.3725, so γₖ = σ² × 1.3725 and ρₖ = 0.7."
+      },
+      {
+       "label": "shift k = 2",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773
+         ]
+        },
+        {
+         "y": [
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773,
+          0.013841,
+          0.009689
+         ]
+        }
+       ],
+       "note": "k = 2: Σ ψⱼψⱼ₊ₖ = 0.9608, so γₖ = σ² × 0.9608 and ρₖ = 0.49."
+      },
+      {
+       "label": "shift k = 3",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.7,
+          0.49,
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773
+         ]
+        },
+        {
+         "y": [
+          0.343,
+          0.2401,
+          0.16807,
+          0.117649,
+          0.082354,
+          0.057648,
+          0.040354,
+          0.028248,
+          0.019773,
+          0.013841,
+          0.009689,
+          0.006782
+         ]
+        }
+       ],
+       "note": "k = 3: Σ ψⱼψⱼ₊ₖ = 0.6725, so γₖ = σ² × 0.6725 and ρₖ = 0.343."
+      }
+     ],
+     "ms": 2200,
+     "caption": "At k = 0 the two sets of bars coincide and the products are squares. Shift by one and every product is φ times the matching one at k = 0, so the total is φ times as large. A longer shift shrinks the overlap."
+    },
+    {
+     "id": "two-parts",
+     "kind": "compare",
+     "title": "The two parts of a Wold decomposition",
+     "alt": "Two columns: the deterministic part and the purely non-deterministic part, with examples, one-step forecast error from the infinite past, and how each looks in the spectrum.",
+     "at": 3,
+     "cols": [
+      {
+       "h": "Deterministic part dₜ",
+       "tone": "och",
+       "items": [
+        "Perfectly predictable from its own past",
+        "A constant, or a sinusoid of fixed amplitude and phase",
+        "One-step forecast error variance: 0",
+        "Spectrum: a line at one frequency"
+       ]
+      },
+      {
+       "h": "Purely non-deterministic part",
+       "tone": "ac",
+       "items": [
+        "The accumulated echo Σψⱼεₜ₋ⱼ of unpredictable shocks",
+        "AR, MA and ARMA models live here",
+        "One-step forecast error variance: σ² > 0",
+        "Spectrum: a continuous density"
+       ]
+      }
+     ],
+     "caption": "Applied work usually takes dₜ to be a constant, the mean. A fixed-frequency cycle that is exactly periodic belongs in the first column, not the second."
+    },
+    {
+     "id": "wold-anatomy",
+     "kind": "anatomy",
+     "title": "Wold's decomposition, piece by piece",
+     "alt": "The formula y t equals d t plus the sum over j of psi j times epsilon t minus j, with d t labelled as the deterministic part, the sum as the general linear process, psi zero equal to 1, and the shocks as uncorrelated.",
+     "at": 4,
+     "parts": [
+      {
+       "text": "yₜ",
+       "label": "any weakly stationary process",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "dₜ",
+       "label": "deterministic: perfectly predictable (often just the mean)",
+       "tone": "och"
+      },
+      {
+       "text": "+"
+      },
+      {
+       "text": "Σⱼ ψⱼ",
+       "label": "weights with ψ₀ = 1 and Σψⱼ² < ∞",
+       "tone": "ac"
+      },
+      {
+       "text": "εₜ₋ⱼ",
+       "label": "uncorrelated, mean 0, variance σ², and uncorrelated with dₜ",
+       "tone": "ok"
+      }
+     ],
+     "caption": "The shocks are uncorrelated, not necessarily independent. That is what the next section's fine print is about."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -690,7 +1189,68 @@
    "ask": {
     "q": "A series of financial returns is nearly uncorrelated but its squared values are strongly autocorrelated. Does that contradict Wold?",
     "nudge": "What kind of dependence does the theorem speak about?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "arch-acf",
+     "kind": "chart",
+     "title": "Returns uncorrelated, squared returns not: an ARCH(1) series",
+     "alt": "Bar chart of sample autocorrelations at lags 1 to 10 of a simulated ARCH(1) series of 20000 values. The series itself has autocorrelations that are all near zero, within 0.05. Its square has a lag-1 autocorrelation of 0.46, decaying over later lags.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "series": [
+      {
+       "label": "autocorrelation of yₜ",
+       "y": [
+        0.026879,
+        -0.024341,
+        -0.016387,
+        -0.005683,
+        0.004198,
+        -0.003559,
+        0.008877,
+        -0.004994,
+        -0.005454,
+        0.002784
+       ],
+       "style": "main"
+      },
+      {
+       "label": "autocorrelation of yₜ²",
+       "y": [
+        0.46385,
+        0.264712,
+        0.144423,
+        0.061079,
+        0.03811,
+        0.011055,
+        0.000208,
+        -0.003534,
+        -0.001849,
+        -0.008278
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "lag",
+     "ylab": "sample autocorrelation",
+     "ymin": -0.1,
+     "ymax": 0.6,
+     "caption": "The Wold weights of yₜ are trivial: all linear dependence is zero. The squares are strongly dependent, which is the part of the structure Wold cannot see."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -941,7 +1501,141 @@
    "ask": {
     "q": "Any shared root between the AR and MA polynomials cancels. What should that make you check before reporting an ARMA fit?",
     "nudge": "Compare the estimated roots of the two polynomials."
-   }
+   },
+   "visuals": [
+    {
+     "id": "common-factor",
+     "kind": "chart",
+     "title": "ARMA(1,1) weights with φ = 0.6, as θ moves up to φ",
+     "alt": "Bar chart of the ARMA(1,1) weights psi j for j from 0 to 10 with phi 0.6, animated over theta 0, 0.3, 0.6 and 0.9. At theta 0 it is the AR(1) response. At theta 0.6, equal to phi, every weight after the first is zero. At theta 0.9 the weights are negative.",
+     "at": 3,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "series": [
+      {
+       "label": "ψⱼ",
+       "y": [
+        1.0,
+        0.6,
+        0.36,
+        0.216,
+        0.1296,
+        0.07776,
+        0.046656,
+        0.027994,
+        0.016796,
+        0.010078,
+        0.006047
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "j",
+     "ylab": "weight",
+     "ymin": -0.4,
+     "ymax": 1.05,
+     "frames": [
+      {
+       "label": "θ = 0.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.6,
+          0.36,
+          0.216,
+          0.1296,
+          0.07776,
+          0.046656,
+          0.027994,
+          0.016796,
+          0.010078,
+          0.006047
+         ]
+        }
+       ],
+       "note": "θ = 0.0: ψ₁ = φ − θ = 0.6, then each weight is φ = 0.6 times the last."
+      },
+      {
+       "label": "θ = 0.3",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.3,
+          0.18,
+          0.108,
+          0.0648,
+          0.03888,
+          0.023328,
+          0.013997,
+          0.008398,
+          0.005039,
+          0.003023
+         ]
+        }
+       ],
+       "note": "θ = 0.3: ψ₁ = φ − θ = 0.3, then each weight is φ = 0.6 times the last."
+      },
+      {
+       "label": "θ = 0.6",
+       "series": [
+        {
+         "y": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "θ = φ = 0.6: the factor (1 − 0.6B) cancels. Every ψⱼ for j ≥ 1 is 0: this is white noise."
+      },
+      {
+       "label": "θ = 0.9",
+       "series": [
+        {
+         "y": [
+          1.0,
+          -0.3,
+          -0.18,
+          -0.108,
+          -0.0648,
+          -0.03888,
+          -0.023328,
+          -0.013997,
+          -0.008398,
+          -0.005039,
+          -0.003023
+         ]
+        }
+       ],
+       "note": "θ = 0.9: ψ₁ = φ − θ = -0.3, then each weight is φ = 0.6 times the last."
+      }
+     ],
+     "ms": 2200,
+     "caption": "Watch the bars shrink as θ approaches φ, vanish at θ = φ, and change sign beyond it. At θ = φ the model is white noise, and the likelihood cannot tell φ from θ."
+    }
+   ]
   },
   {
    "kind": "quiz",

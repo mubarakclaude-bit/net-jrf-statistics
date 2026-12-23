@@ -1,663 +1,1111 @@
 {
-  "id": "probabilityt12",
-  "topicId": "probability-t12",
-  "moduleId": "probability",
-  "title": "Bayes Theorem and Conditional Probability",
-  "breadcrumb": "Probability → Bayes theorem and conditional probability",
-  "engine": "B",
-  "engineName": "Probability — conditioning, partitions and posterior updating",
-  "version": "1.0",
-  "status": "approved",
-  "estMin": 95,
-  "objectives": [
+ "id": "probabilityt12",
+ "topicId": "probability-t12",
+ "moduleId": "probability",
+ "title": "Bayes Theorem and Conditional Probability",
+ "breadcrumb": "Probability → Bayes theorem and conditional probability",
+ "engine": "B",
+ "engineName": "Probability — conditioning, partitions and posterior updating",
+ "version": "1.1",
+ "status": "approved",
+ "estMin": 95,
+ "objectives": [
+  "Compute conditional probabilities using the multiplication rule.",
+  "Use partitions and the law of total probability.",
+  "Apply Bayes theorem to reverse conditional probabilities.",
+  "Interpret prevalence, sensitivity, specificity, PPV and NPV.",
+  "Recognise independence and avoid base-rate neglect in diagnostic problems."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Events, complements and unions",
+   "why": "Define the event structure."
+  },
+  {
+   "id": "p2",
+   "name": "Conditional probability",
+   "why": "Use the conditional-probability denominator correctly."
+  },
+  {
+   "id": "p3",
+   "name": "Mutually exclusive and exhaustive partitions",
+   "why": "Apply total probability across causes."
+  }
+ ],
+ "traps": [
+  "P(A|B) and P(B|A) are not interchangeable.",
+  "The total-probability denominator must include every partition cell.",
+  "False-positive rate is 1−specificity, not specificity.",
+  "PPV depends on prevalence; sensitivity alone does not determine it.",
+  "Mutually exclusive events with positive probabilities are not independent.",
+  "Use P(A∩B)=P(A|B)P(B) consistently."
+ ],
+ "revision": {
+  "sheet": [
+   "P(A|B)=P(A∩B)/P(B).",
+   "P(A∩B)=P(A|B)P(B).",
+   "For a partition, P(B)=ΣP(B|A_i)P(A_i).",
+   "Bayes: P(A_j|B)=P(B|A_j)P(A_j)/P(B).",
+   "Sensitivity=P(+|D).",
+   "Specificity=P(−|Dᶜ).",
+   "False-positive rate=1−specificity.",
+   "PPV=P(D|+); NPV=P(Dᶜ|−)."
+  ],
+  "cards": [
+   [
+    "Conditional probability",
+    "Intersection divided by conditioning event"
+   ],
+   [
+    "Total probability",
+    "Sum over a partition"
+   ],
+   [
+    "Bayes",
+    "Likelihood × prior / evidence"
+   ],
+   [
+    "Sensitivity",
+    "P(+|D)"
+   ],
+   [
+    "Specificity",
+    "P(−|Dᶜ)"
+   ],
+   [
+    "PPV",
+    "P(D|+)"
+   ],
+   [
+    "NPV",
+    "P(Dᶜ|−)"
+   ]
+  ],
+  "tricks": [
+   "Draw a 2×2 table for diagnostic tests.",
+   "Convert specificity to false-positive rate before calculation.",
+   "Write the partition before using total probability."
+  ],
+  "shortcuts": [
+   "Out of 10,000, translate prevalence into counts.",
+   "Posterior odds = prior odds × likelihood ratio.",
+   "Check that posterior probabilities sum to one across the partition."
+  ],
+  "remember": [
+   "P(+|D) is not P(D|+).",
+   "Rare conditions can have low PPV despite high sensitivity."
+  ]
+ },
+ "howto": "Define the target cause and evidence event, write the prior and likelihoods, build the total-probability denominator and only then apply Bayes. For diagnostic tests use a 2×2 table or out-of-10,000 counts to keep prevalence visible.",
+ "refs": [
+  {
+   "title": "A First Course in Probability",
+   "where": "Conditional probability and Bayes theorem",
+   "site": "Sheldon Ross",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Bayes, partitions and diagnostic examples."
+  },
+  {
+   "title": "Statistical Inference",
+   "where": "Conditional probability",
+   "site": "Casella and Berger",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Formal probability identities."
+  },
+  {
+   "title": "Introduction to Probability Models",
+   "where": "Bayes and reliability applications",
+   "site": "Sheldon Ross",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Applied probability models and posterior reasoning."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Proposed platform settings, not an NTA rule."
+ },
+ "provenance": "v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 6,
+   "title": "Before the lesson — four foundations",
+   "objective": "Retrieve events, intersections and conditional probability.",
+   "body": [
+    "Conditional probability changes the sample space to the event already known to have occurred.",
+    "Bayes theorem reverses the direction of conditioning; total probability supplies its denominator."
+   ],
+   "ask": {
+    "q": "What event appears in the denominator of P(A|B)?",
+    "nudge": "It is the event you already know has occurred."
+   },
+   "items": [
+    {
+     "ask": "What is a complement?",
+     "recall": "Aᶜ=Ω\\A.",
+     "refresh": [
+      "Bayes' theorem reverses a conditional probability by combining the likelihood with the prior and dividing by the evidence. Write P(A|B)=P(B|A)P(A)/P(B), with P(B)>0. The likelihood P(B|A) and posterior P(A|B) answer different questions."
+     ]
+    },
+    {
+     "ask": "What does mutually exclusive mean?",
+     "recall": "The intersection is empty.",
+     "refresh": [
+      "The law of total probability partitions the sample space into mutually exclusive and exhaustive cases A_i. Then P(B)=ΣP(B|A_i)P(A_i). Check that the cases cover the whole space and that their prior probabilities sum to one before using the denominator."
+     ]
+    },
+    {
+     "ask": "What is P(A∩B)?",
+     "recall": "P(A|B)P(B).",
+     "refresh": [
+      "For two hypotheses, compute the unnormalised posterior weights P(B|A)P(A) and P(B|Aᶜ)P(Aᶜ), then divide the first by their sum. This avoids mixing up sensitivity, specificity and prevalence in diagnostic-test questions."
+     ]
+    },
+    {
+     "ask": "What is a partition?",
+     "recall": "A disjoint, exhaustive collection of events.",
+     "refresh": [
+      "Odds form can simplify updates: posterior odds equal prior odds multiplied by the likelihood ratio. A large likelihood ratio favours the hypothesis, but the posterior can remain small when the prior probability is very small. Interpret the result using both prior and evidence."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "A positive test is not a diagnosis",
+   "objective": "Understand base-rate neglect.",
+   "body": [
+    "A test's sensitivity is the chance of a positive result among diseased people. It is not the chance of disease among positive people.",
+    "The posterior denominator includes true positives and false positives. When prevalence is low, healthy people may greatly outnumber diseased people.",
+    "Bayes theorem combines prior prevalence and likelihoods; ignoring the prior is the base-rate fallacy."
+   ],
+   "scenario": {
+    "teaser": "A screening test is accurate, but the posterior probability remains low.",
+    "title": "The base rate is part of the evidence",
+    "body": [
+     "A disease affects 1% of a population. A test detects 95% of true cases and correctly clears 90% of healthy people. One patient tests positive.",
+     "Out of 10,000 people, about 100 have the disease and 95 test positive. Of 9,900 healthy people, 990 test positive because the false-positive rate is 10%.",
+     "There are 1,085 positive results, of which only 95 are true cases. The posterior is 95/1,085≈8.76%, not 95%.",
+     "Sensitivity is P(+|D), not P(D|+). Bayes reverses the conditioning and includes all sources of positive evidence."
+    ],
+    "q": "Why is P(D|+) much lower than 95% sensitivity?",
+    "answer": "Because the many healthy people who test positive contribute to the denominator; the prior prevalence is only 1%."
+   },
+   "ask": {
+    "q": "Why does prevalence matter to PPV?",
+    "nudge": "Count how many healthy people can test positive."
+   },
+   "visuals": [
+    {
+     "id": "screening-tree",
+     "kind": "tree",
+     "title": "Where the positives come from: 1% prevalence, 95% sensitivity, 90% specificity",
+     "alt": "Probability tree. Diseased with probability 0.01, then positive 0.95 or negative 0.05. Healthy with probability 0.99, then positive 0.1 or negative 0.9. The positive paths have probabilities 0.0095 and 0.099, so only 0.0876 of positives are diseased.",
+     "at": 1,
+     "root": "person",
+     "branches": [
+      {
+       "label": "diseased",
+       "p": 0.01,
+       "children": [
+        {
+         "label": "positive",
+         "p": 0.95
+        },
+        {
+         "label": "negative",
+         "p": 0.05
+        }
+       ]
+      },
+      {
+       "label": "healthy",
+       "p": 0.99,
+       "children": [
+        {
+         "label": "positive",
+         "p": 0.1
+        },
+        {
+         "label": "negative",
+         "p": 0.9
+        }
+       ]
+      }
+     ],
+     "leaf": "product",
+     "caption": "Read the two 'positive' leaves: 0.0095 from the diseased and 0.099 from the healthy. Healthy people make up almost 91% of positives, so P(D | +) is only 0.0876."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 10,
+   "title": "Conditional probability, partitions and Bayes",
+   "objective": "Derive posterior probabilities.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Conditional probability",
+     "body": "P(A|B)=P(A∩B)/P(B), for P(B)>0. Multiplication: P(A∩B)=P(A|B)P(B)=P(B|A)P(A)."
+    },
+    {
+     "t": "def",
+     "h": "Partition and total probability",
+     "body": "If A₁,…,A_k are disjoint and exhaustive, P(B)=ΣP(B|A_i)P(A_i). The partition must cover the sample space."
+    },
+    {
+     "t": "step",
+     "h": "Bayes theorem",
+     "body": "P(A_j|B)=P(B|A_j)P(A_j)/P(B). Posterior = likelihood × prior / total evidence."
+    },
+    {
+     "t": "step",
+     "h": "Odds form",
+     "body": "Posterior odds = prior odds × likelihood ratio. For a positive test, LR+=sensitivity/(1−specificity)."
+    },
+    {
+     "t": "step",
+     "h": "Independence",
+     "body": "A,B independent iff P(A∩B)=P(A)P(B), equivalently P(A|B)=P(A) when P(B)>0. Mutually exclusive positive-probability events are not independent."
+    },
+    {
+     "t": "step",
+     "h": "Diagnostic testing",
+     "body": "Sensitivity=P(+|D); specificity=P(−|Dᶜ); false-positive rate=1−specificity; PPV=P(D|+), which depends on prevalence."
+    }
+   ],
+   "table": {
+    "caption": "Diagnostic-test quantities",
+    "head": [
+     "Quantity",
+     "Definition",
+     "Condition"
+    ],
+    "rows": [
+     [
+      "Sensitivity",
+      "P(+|D)",
+      "Disease present"
+     ],
+     [
+      "Specificity",
+      "P(−|Dᶜ)",
+      "Disease absent"
+     ],
+     [
+      "False-positive rate",
+      "P(+|Dᶜ)",
+      "Disease absent"
+     ],
+     [
+      "PPV",
+      "P(D|+)",
+      "Test positive"
+     ],
+     [
+      "NPV",
+      "P(Dᶜ|−)",
+      "Test negative"
+     ]
+    ]
+   },
+   "flow": {
+    "title": "Bayes calculation",
+    "alt": "Flow for calculating posterior probability",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Define cause A and evidence B",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Write prior P(A)",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Write likelihoods",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Compute P(B) by total probability",
+      "kind": "step"
+     },
+     {
+      "id": "e",
+      "r": 4,
+      "c": 1,
+      "label": "Posterior P(A|B)",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e"
+     }
+    ],
+    "note": "The denominator sums evidence over every cell in the partition."
+   },
+   "ask": {
+    "q": "Why does Bayes require a denominator?",
+    "nudge": "The likelihood contributions must be normalised across all possible causes."
+   },
+   "visuals": [
+    {
+     "id": "bayes-anatomy",
+     "kind": "anatomy",
+     "title": "Bayes' theorem, piece by piece",
+     "alt": "P of A_j given B equals P of B given A_j times P of A_j, divided by P of B. The pieces are the posterior, likelihood, prior and total evidence.",
+     "at": 2,
+     "parts": [
+      {
+       "text": "P(Aⱼ | B)",
+       "label": "posterior: what we want",
+       "tone": "ok"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "P(B | Aⱼ)",
+       "label": "likelihood: how well Aⱼ predicts B",
+       "tone": "ac"
+      },
+      {
+       "text": "·"
+      },
+      {
+       "text": "P(Aⱼ)",
+       "label": "prior: before the evidence",
+       "tone": "ac"
+      },
+      {
+       "text": "/"
+      },
+      {
+       "text": "Σᵢ P(B | Aᵢ) P(Aᵢ)",
+       "label": "total evidence: every route to B",
+       "tone": "och"
+      }
+     ],
+     "caption": "The bottom is the sum over every way B can happen. Leaving out the false-positive route is the base-rate fallacy."
+    },
+    {
+     "id": "bayes-steps",
+     "kind": "steps",
+     "title": "A Bayes question, in four moves",
+     "alt": "Four steps: list the partition, write the priors, write the likelihoods of the evidence under each cell, then multiply and divide by the total.",
+     "at": 2,
+     "items": [
+      {
+       "h": "Name the partition",
+       "body": "The cells must be disjoint and cover everything.",
+       "math": "A₁, …, A_k"
+      },
+      {
+       "h": "Write the priors",
+       "body": "Before any evidence. They add to 1.",
+       "math": "P(A₁), …, P(A_k)"
+      },
+      {
+       "h": "Write the likelihoods",
+       "body": "The chance of the evidence under each cell, not the other way round.",
+       "math": "P(B | A₁), …, P(B | A_k)"
+      },
+      {
+       "h": "Multiply, then normalise",
+       "body": "Each product is one route to B; their sum is the denominator.",
+       "math": "P(Aⱼ | B) = P(B | Aⱼ)P(Aⱼ) / Σᵢ P(B | Aᵢ)P(Aᵢ)"
+      }
+     ],
+     "caption": "Drawing the tree first does moves 1 to 3 at once."
+    },
+    {
+     "id": "ppv-curve",
+     "kind": "chart",
+     "title": "The same test, read at different prevalence",
+     "alt": "Line chart of the chance of disease given a positive test against prevalence from 0.1% to 50%. For a test with 95% sensitivity and 90% specificity, it is 0.0876 at 1% prevalence and over 0.9 at 50%. A more specific test, 99%, is far higher at every prevalence.",
+     "at": 5,
+     "type": "line",
+     "x": [
+      0.001,
+      0.006,
+      0.011,
+      0.016,
+      0.021,
+      0.026,
+      0.031,
+      0.036,
+      0.041,
+      0.046,
+      0.051,
+      0.056,
+      0.061,
+      0.066,
+      0.071,
+      0.076,
+      0.081,
+      0.086,
+      0.091,
+      0.096,
+      0.101,
+      0.106,
+      0.111,
+      0.116,
+      0.121,
+      0.126,
+      0.131,
+      0.136,
+      0.141,
+      0.146,
+      0.151,
+      0.156,
+      0.161,
+      0.166,
+      0.171,
+      0.176,
+      0.181,
+      0.186,
+      0.191,
+      0.196,
+      0.201,
+      0.206,
+      0.211,
+      0.216,
+      0.221,
+      0.226,
+      0.231,
+      0.236,
+      0.241,
+      0.246,
+      0.251,
+      0.256,
+      0.261,
+      0.266,
+      0.271,
+      0.276,
+      0.281,
+      0.286,
+      0.291,
+      0.296,
+      0.301,
+      0.306,
+      0.311,
+      0.316,
+      0.321,
+      0.326,
+      0.331,
+      0.336,
+      0.341,
+      0.346,
+      0.351,
+      0.356,
+      0.361,
+      0.366,
+      0.371,
+      0.376,
+      0.381,
+      0.386,
+      0.391,
+      0.396,
+      0.401,
+      0.406,
+      0.411,
+      0.416,
+      0.421,
+      0.426,
+      0.431,
+      0.436,
+      0.441,
+      0.446,
+      0.451,
+      0.456,
+      0.461,
+      0.466,
+      0.471,
+      0.476,
+      0.481,
+      0.486,
+      0.491,
+      0.496
+     ],
+     "series": [
+      {
+       "label": "sensitivity 95%, specificity 90%",
+       "y": [
+        0.00942,
+        0.054234,
+        0.095565,
+        0.133803,
+        0.169283,
+        0.202293,
+        0.233083,
+        0.261868,
+        0.288839,
+        0.314162,
+        0.337984,
+        0.360434,
+        0.381627,
+        0.401666,
+        0.420642,
+        0.438639,
+        0.45573,
+        0.471982,
+        0.487454,
+        0.502203,
+        0.516277,
+        0.529721,
+        0.542578,
+        0.554884,
+        0.566675,
+        0.577982,
+        0.588834,
+        0.599258,
+        0.609279,
+        0.61892,
+        0.628202,
+        0.637145,
+        0.645767,
+        0.654085,
+        0.662115,
+        0.669872,
+        0.677369,
+        0.684618,
+        0.691633,
+        0.698425,
+        0.705003,
+        0.711378,
+        0.717559,
+        0.723554,
+        0.729373,
+        0.735022,
+        0.74051,
+        0.745842,
+        0.751025,
+        0.756066,
+        0.76097,
+        0.765743,
+        0.77039,
+        0.774916,
+        0.779325,
+        0.783622,
+        0.787812,
+        0.791897,
+        0.795883,
+        0.799772,
+        0.803569,
+        0.807276,
+        0.810896,
+        0.814433,
+        0.817889,
+        0.821268,
+        0.824571,
+        0.827801,
+        0.830961,
+        0.834052,
+        0.837078,
+        0.84004,
+        0.84294,
+        0.84578,
+        0.848561,
+        0.851287,
+        0.853958,
+        0.856576,
+        0.859142,
+        0.861658,
+        0.864126,
+        0.866547,
+        0.868922,
+        0.871252,
+        0.873539,
+        0.875784,
+        0.877989,
+        0.880153,
+        0.882279,
+        0.884367,
+        0.886418,
+        0.888433,
+        0.890414,
+        0.89236,
+        0.894274,
+        0.896155,
+        0.898005,
+        0.899825,
+        0.901614,
+        0.903374
+       ],
+       "style": "main"
+      },
+      {
+       "label": "sensitivity 95%, specificity 99%",
+       "y": [
+        0.086837,
+        0.36445,
+        0.513766,
+        0.607029,
+        0.670814,
+        0.717189,
+        0.752427,
+        0.780109,
+        0.802431,
+        0.820811,
+        0.83621,
+        0.849298,
+        0.860558,
+        0.87035,
+        0.878942,
+        0.886542,
+        0.893313,
+        0.899384,
+        0.904857,
+        0.909816,
+        0.914332,
+        0.91846,
+        0.922249,
+        0.925739,
+        0.928964,
+        0.931953,
+        0.93473,
+        0.937319,
+        0.939736,
+        0.941999,
+        0.944123,
+        0.946118,
+        0.947998,
+        0.949771,
+        0.951447,
+        0.953032,
+        0.954535,
+        0.955962,
+        0.957318,
+        0.958608,
+        0.959837,
+        0.96101,
+        0.962129,
+        0.963199,
+        0.964223,
+        0.965204,
+        0.966144,
+        0.967046,
+        0.967912,
+        0.968745,
+        0.969545,
+        0.970316,
+        0.971058,
+        0.971774,
+        0.972464,
+        0.973129,
+        0.973773,
+        0.974394,
+        0.974995,
+        0.975576,
+        0.976138,
+        0.976683,
+        0.977211,
+        0.977723,
+        0.978219,
+        0.978701,
+        0.979168,
+        0.979622,
+        0.980063,
+        0.980492,
+        0.980908,
+        0.981314,
+        0.981708,
+        0.982092,
+        0.982466,
+        0.982831,
+        0.983186,
+        0.983532,
+        0.983869,
+        0.984198,
+        0.98452,
+        0.984833,
+        0.985139,
+        0.985438,
+        0.98573,
+        0.986015,
+        0.986294,
+        0.986566,
+        0.986833,
+        0.987093,
+        0.987348,
+        0.987598,
+        0.987842,
+        0.988081,
+        0.988316,
+        0.988545,
+        0.98877,
+        0.98899,
+        0.989206,
+        0.989417
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "prevalence",
+     "ylab": "P(D | +)",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.01,
+       "label": "1%: 0.0876"
+      }
+     ],
+     "caption": "Nothing about the test changes along the curve. Only the base rate does. At low prevalence the false positives dominate."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s3",
+   "mins": 8,
+   "title": "Worked example — rare disease screening",
+   "objective": "Compute a positive predictive value.",
+   "problem": "A disease prevalence is 1%; sensitivity is 95% and specificity is 90%. Find P(D|+).",
+   "steps": [
+    {
+     "say": "Set prior and likelihoods",
+     "math": "P(D)=.01; P(Dᶜ)=.99; P(+|D)=.95; P(+|Dᶜ)=.10.",
+     "why": "False-positive rate is 1−specificity=.10."
+    },
+    {
+     "say": "Compute total positive probability",
+     "math": "P(+)=.95(.01)+.10(.99)=.0095+.099=.1085.",
+     "why": "Include true positives and false positives."
+    },
+    {
+     "say": "Apply Bayes",
+     "math": "P(D|+)=.0095/.1085≈.08756=8.76%.",
+     "why": "A positive result raises the prior from 1% to 8.76%, but most positives are false."
+    }
+   ],
+   "after": "Sensitivity is P(+|D); the requested posterior is P(D|+).",
+   "ask": {
+    "q": "What is the false-positive rate when specificity is 90%?",
+    "nudge": "Take one minus specificity."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s4",
+   "mins": 3,
+   "title": "Pause and retrieve",
+   "objective": "Recall Bayes identities.",
+   "intro": "Answer before revealing.",
+   "items": [
+    {
+     "q": "State the multiplication rule.",
+     "a": "P(A∩B)=P(A|B)P(B)."
+    },
+    {
+     "q": "State total probability.",
+     "a": "P(B)=ΣP(B|A_i)P(A_i) over a partition."
+    },
+    {
+     "q": "State Bayes theorem.",
+     "a": "P(A_j|B)=P(B|A_j)P(A_j)/P(B)."
+    },
+    {
+     "q": "What is specificity?",
+     "a": "P(−|Dᶜ)."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s5",
+   "mins": 7,
+   "title": "Complete the Bayes denominator",
+   "objective": "Construct the posterior step by step.",
+   "problem": "For a test with prevalence 1%, sensitivity 95% and specificity 90%, complete the PPV calculation.",
+   "steps": [
+    {
+     "say": "Find the false-positive rate.",
+     "blank": {
+      "prompt": "P(+|Dᶜ)=?",
+      "answer": "0.10",
+      "accept": [
+       ".10",
+       "10%"
+      ],
+      "hint": "One minus specificity."
+     },
+     "why": "1−.90=.10."
+    },
+    {
+     "say": "Find the total positive probability.",
+     "blank": {
+      "prompt": "P(+)=?",
+      "answer": "0.1085",
+      "accept": [
+       ".1085"
+      ],
+      "hint": ".95(.01)+.10(.99)."
+     },
+     "why": "The denominator includes true and false positives."
+    },
+    {
+     "say": "Find the posterior.",
+     "blank": {
+      "prompt": "P(D|+)=?",
+      "answer": "0.08756",
+      "accept": [
+       ".08756",
+       ".0876",
+       "8.76%"
+      ],
+      "hint": ".0095/.1085."
+     },
+     "why": "The posterior is about 8.76%."
+    }
+   ],
+   "after": "The denominator is the total evidence probability, not just the true-positive term."
+  },
+  {
+   "kind": "theory",
+   "id": "s6",
+   "mins": 8,
+   "title": "Odds, independence and diagnostic interpretation",
+   "objective": "Use odds and distinguish independence.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Posterior odds",
+     "body": "Posterior odds = prior odds × LR, where LR+ = sensitivity/(1−specificity) for a positive test."
+    },
+    {
+     "t": "def",
+     "h": "Independence",
+     "body": "A and B are independent iff P(A∩B)=P(A)P(B), equivalently P(A|B)=P(A) when P(B)>0."
+    },
+    {
+     "t": "step",
+     "h": "Mutual exclusivity trap",
+     "body": "If A and B are disjoint and both have positive probability, P(A∩B)=0 while P(A)P(B)>0; therefore they are not independent."
+    }
+   ],
+   "ask": {
+    "q": "Can two mutually exclusive events with positive probabilities be independent?",
+    "nudge": "Compare zero intersection with the product of their positive probabilities."
+   }
+  },
+  {
+   "kind": "guided",
+   "id": "s7",
+   "mins": 9,
+   "title": "On your own — machine origin",
+   "objective": "Reverse the conditioning direction.",
+   "problem": "Machine M₁ produces 60% of items with 2% defect rate; M₂ produces 40% with 5% defect rate. Given a defective item, find P(M₂|D).",
+   "hints": [
+    "P(D)=.02(.60)+.05(.40).",
+    "The numerator is P(D|M₂)P(M₂).",
+    "Divide the numerator by total defect probability."
+   ],
+   "answer": "P(D)=.032; P(M₂|D)=.02/.032=.625.",
+   "check": "The posterior is 62.5%, not 5% or 40%; it combines likelihood and prior and normalises.",
+   "scenario": {
+    "teaser": "A defective item is traced back to one of two machines.",
+    "title": "Reverse the conditioning direction",
+    "body": [
+     "Machine M₁ produces 60% of items with a 2% defect rate. M₂ produces 40% with a 5% defect rate. An item is found defective.",
+     "The known quantities are P(D|M₁), P(D|M₂), P(M₁) and P(M₂); the requested probability is P(M₂|D).",
+     "Total defect probability is .02×.60+.05×.40=.032. The M₂ defective contribution is .05×.40=.02.",
+     "Thus P(M₂|D)=.02/.032=.625. Define the partition, compute the denominator and only then reverse the conditioning."
+    ],
+    "q": "What is P(M₂|D)?",
+    "answer": "0.625."
+   },
+   "solution": [
+    {
+     "say": "Total probability",
+     "math": "P(D)=.012+.020=.032",
+     "why": "Sum both machine contributions."
+    },
+    {
+     "say": "Bayes numerator",
+     "math": "P(D|M₂)P(M₂)=.05(.40)=.020",
+     "why": "This is the M₂ defective contribution."
+    },
+    {
+     "say": "Posterior",
+     "math": "P(M₂|D)=.020/.032=.625",
+     "why": "Normalise by all defective items."
+    }
+   ]
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s8",
+   "mins": 6,
+   "title": "Six claims — decide before revealing",
+   "objective": "Avoid conditioning and base-rate errors.",
+   "intro": "Decide true or false.",
+   "items": [
+    {
+     "claim": "Sensitivity is P(D|+).",
+     "tf": false,
+     "why": "False: sensitivity is P(+|D); PPV is P(D|+)."
+    },
+    {
+     "claim": "Specificity is P(−|Dᶜ).",
+     "tf": true,
+     "why": "True: it is the true-negative probability."
+    },
+    {
+     "claim": "False-positive rate equals specificity.",
+     "tf": false,
+     "why": "False: it equals 1−specificity."
+    },
+    {
+     "claim": "PPV depends on prevalence as well as sensitivity and specificity.",
+     "tf": true,
+     "why": "True: Bayes denominator contains the prior prevalence."
+    },
+    {
+     "claim": "Mutually exclusive events with positive probabilities are independent.",
+     "tf": false,
+     "why": "False: intersection is zero but the product of probabilities is positive."
+    },
+    {
+     "claim": "Bayes denominator sums likelihood-weighted priors over a partition.",
+     "tf": true,
+     "why": "True: this is total probability."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s9",
+   "mins": 8,
+   "title": "Transfer problem — PPV and NPV",
+   "objective": "Compute both predictive values.",
+   "problem": "A test has prevalence 2%, sensitivity 90% and specificity 95%. Find PPV=P(D|+) and NPV=P(Dᶜ|−).",
+   "hints": [
+    "P(+)=.90(.02)+.05(.98).",
+    "PPV=.90(.02)/P(+).",
+    "P(−)=.10(.02)+.95(.98)."
+   ],
+   "answer": "P(+)=.067; PPV=.018/.067≈.2687. P(−)=.933; NPV=.931/.933≈.9979.",
+   "check": "False-positive rate is 5%. NPV is about 99.79%, PPV about 26.87%.",
+   "solution": [
+    {
+     "say": "Positive denominator",
+     "math": "P(+)=.018+.049=.067",
+     "why": "Include false positives."
+    },
+    {
+     "say": "Positive predictive value",
+     "math": "PPV=.018/.067=.2687",
+     "why": "Bayes reverses sensitivity."
+    },
+    {
+     "say": "Negative predictive value",
+     "math": "NPV=.931/(.002+.931)=.9979",
+     "why": "Use the negative-result partition."
+    }
+   ]
+  },
+  {
+   "kind": "recall",
+   "id": "s10",
+   "mins": 3,
+   "title": "Second recall — exam-critical distinctions",
+   "objective": "Retrieve diagnostic definitions.",
+   "intro": "State each in one line.",
+   "items": [
+    {
+     "q": "Sensitivity?",
+     "a": "P(+|D)."
+    },
+    {
+     "q": "Specificity?",
+     "a": "P(−|Dᶜ)."
+    },
+    {
+     "q": "PPV?",
+     "a": "P(D|+)."
+    },
+    {
+     "q": "False-positive rate?",
+     "a": "1−specificity."
+    }
+   ]
+  },
+  {
+   "kind": "summary",
+   "id": "s11",
+   "mins": 3,
+   "title": "What you should now do unaided",
+   "objective": "Summarise Bayes workflow.",
+   "body": [
     "Compute conditional probabilities using the multiplication rule.",
     "Use partitions and the law of total probability.",
     "Apply Bayes theorem to reverse conditional probabilities.",
     "Interpret prevalence, sensitivity, specificity, PPV and NPV.",
-    "Recognise independence and avoid base-rate neglect in diagnostic problems."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Events, complements and unions",
-      "why": "Define the event structure."
-    },
-    {
-      "id": "p2",
-      "name": "Conditional probability",
-      "why": "Use the conditional-probability denominator correctly."
-    },
-    {
-      "id": "p3",
-      "name": "Mutually exclusive and exhaustive partitions",
-      "why": "Apply total probability across causes."
-    }
-  ],
-  "traps": [
-    "P(A|B) and P(B|A) are not interchangeable.",
-    "The total-probability denominator must include every partition cell.",
-    "False-positive rate is 1−specificity, not specificity.",
-    "PPV depends on prevalence; sensitivity alone does not determine it.",
-    "Mutually exclusive events with positive probabilities are not independent.",
-    "Use P(A∩B)=P(A|B)P(B) consistently."
-  ],
-  "revision": {
-    "sheet": [
-      "P(A|B)=P(A∩B)/P(B).",
-      "P(A∩B)=P(A|B)P(B).",
-      "For a partition, P(B)=ΣP(B|A_i)P(A_i).",
-      "Bayes: P(A_j|B)=P(B|A_j)P(A_j)/P(B).",
-      "Sensitivity=P(+|D).",
-      "Specificity=P(−|Dᶜ).",
-      "False-positive rate=1−specificity.",
-      "PPV=P(D|+); NPV=P(Dᶜ|−)."
-    ],
-    "cards": [
-      [
-        "Conditional probability",
-        "Intersection divided by conditioning event"
-      ],
-      [
-        "Total probability",
-        "Sum over a partition"
-      ],
-      [
-        "Bayes",
-        "Likelihood × prior / evidence"
-      ],
-      [
-        "Sensitivity",
-        "P(+|D)"
-      ],
-      [
-        "Specificity",
-        "P(−|Dᶜ)"
-      ],
-      [
-        "PPV",
-        "P(D|+)"
-      ],
-      [
-        "NPV",
-        "P(Dᶜ|−)"
-      ]
-    ],
-    "tricks": [
-      "Draw a 2×2 table for diagnostic tests.",
-      "Convert specificity to false-positive rate before calculation.",
-      "Write the partition before using total probability."
-    ],
-    "shortcuts": [
-      "Out of 10,000, translate prevalence into counts.",
-      "Posterior odds = prior odds × likelihood ratio.",
-      "Check that posterior probabilities sum to one across the partition."
-    ],
-    "remember": [
-      "P(+|D) is not P(D|+).",
-      "Rare conditions can have low PPV despite high sensitivity."
-    ]
+    "Recognise independence and avoid base-rate neglect in diagnostic problems.",
+    "Define prior, likelihood, partition and posterior explicitly."
+   ]
   },
-  "howto": "Define the target cause and evidence event, write the prior and likelihoods, build the total-probability denominator and only then apply Bayes. For diagnostic tests use a 2×2 table or out-of-10,000 counts to keep prevalence visible.",
-  "refs": [
-    {
-      "title": "A First Course in Probability",
-      "where": "Conditional probability and Bayes theorem",
-      "site": "Sheldon Ross",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Bayes, partitions and diagnostic examples."
-    },
-    {
-      "title": "Statistical Inference",
-      "where": "Conditional probability",
-      "site": "Casella and Berger",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Formal probability identities."
-    },
-    {
-      "title": "Introduction to Probability Models",
-      "where": "Bayes and reliability applications",
-      "site": "Sheldon Ross",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Applied probability models and posterior reasoning."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Proposed platform settings, not an NTA rule."
-  },
-  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 6,
-      "title": "Before the lesson — four foundations",
-      "objective": "Retrieve events, intersections and conditional probability.",
-      "body": [
-        "Conditional probability changes the sample space to the event already known to have occurred.",
-        "Bayes theorem reverses the direction of conditioning; total probability supplies its denominator."
-      ],
-      "ask": {
-        "q": "What event appears in the denominator of P(A|B)?",
-        "nudge": "It is the event you already know has occurred."
-      },
-      "items": [
-        {
-          "ask": "What is a complement?",
-          "recall": "Aᶜ=Ω\\A.",
-          "refresh": [
-            "Bayes' theorem reverses a conditional probability by combining the likelihood with the prior and dividing by the evidence. Write P(A|B)=P(B|A)P(A)/P(B), with P(B)>0. The likelihood P(B|A) and posterior P(A|B) answer different questions."
-          ]
-        },
-        {
-          "ask": "What does mutually exclusive mean?",
-          "recall": "The intersection is empty.",
-          "refresh": [
-            "The law of total probability partitions the sample space into mutually exclusive and exhaustive cases A_i. Then P(B)=ΣP(B|A_i)P(A_i). Check that the cases cover the whole space and that their prior probabilities sum to one before using the denominator."
-          ]
-        },
-        {
-          "ask": "What is P(A∩B)?",
-          "recall": "P(A|B)P(B).",
-          "refresh": [
-            "For two hypotheses, compute the unnormalised posterior weights P(B|A)P(A) and P(B|Aᶜ)P(Aᶜ), then divide the first by their sum. This avoids mixing up sensitivity, specificity and prevalence in diagnostic-test questions."
-          ]
-        },
-        {
-          "ask": "What is a partition?",
-          "recall": "A disjoint, exhaustive collection of events.",
-          "refresh": [
-            "Odds form can simplify updates: posterior odds equal prior odds multiplied by the likelihood ratio. A large likelihood ratio favours the hypothesis, but the posterior can remain small when the prior probability is very small. Interpret the result using both prior and evidence."
-          ]
-        }
-      ]
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "A positive test is not a diagnosis",
-      "objective": "Understand base-rate neglect.",
-      "body": [
-        "A test's sensitivity is the chance of a positive result among diseased people. It is not the chance of disease among positive people.",
-        "The posterior denominator includes true positives and false positives. When prevalence is low, healthy people may greatly outnumber diseased people.",
-        "Bayes theorem combines prior prevalence and likelihoods; ignoring the prior is the base-rate fallacy."
-      ],
-      "scenario": {
-        "teaser": "A screening test is accurate, but the posterior probability remains low.",
-        "title": "The base rate is part of the evidence",
-        "body": [
-          "A disease affects 1% of a population. A test detects 95% of true cases and correctly clears 90% of healthy people. One patient tests positive.",
-          "Out of 10,000 people, about 100 have the disease and 95 test positive. Of 9,900 healthy people, 990 test positive because the false-positive rate is 10%.",
-          "There are 1,085 positive results, of which only 95 are true cases. The posterior is 95/1,085≈8.76%, not 95%.",
-          "Sensitivity is P(+|D), not P(D|+). Bayes reverses the conditioning and includes all sources of positive evidence."
-        ],
-        "q": "Why is P(D|+) much lower than 95% sensitivity?",
-        "answer": "Because the many healthy people who test positive contribute to the denominator; the prior prevalence is only 1%."
-      },
-      "ask": {
-        "q": "Why does prevalence matter to PPV?",
-        "nudge": "Count how many healthy people can test positive."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 10,
-      "title": "Conditional probability, partitions and Bayes",
-      "objective": "Derive posterior probabilities.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Conditional probability",
-          "body": "P(A|B)=P(A∩B)/P(B), for P(B)>0. Multiplication: P(A∩B)=P(A|B)P(B)=P(B|A)P(A)."
-        },
-        {
-          "t": "def",
-          "h": "Partition and total probability",
-          "body": "If A₁,…,A_k are disjoint and exhaustive, P(B)=ΣP(B|A_i)P(A_i). The partition must cover the sample space."
-        },
-        {
-          "t": "step",
-          "h": "Bayes theorem",
-          "body": "P(A_j|B)=P(B|A_j)P(A_j)/P(B). Posterior = likelihood × prior / total evidence."
-        },
-        {
-          "t": "step",
-          "h": "Odds form",
-          "body": "Posterior odds = prior odds × likelihood ratio. For a positive test, LR+=sensitivity/(1−specificity)."
-        },
-        {
-          "t": "step",
-          "h": "Independence",
-          "body": "A,B independent iff P(A∩B)=P(A)P(B), equivalently P(A|B)=P(A) when P(B)>0. Mutually exclusive positive-probability events are not independent."
-        },
-        {
-          "t": "step",
-          "h": "Diagnostic testing",
-          "body": "Sensitivity=P(+|D); specificity=P(−|Dᶜ); false-positive rate=1−specificity; PPV=P(D|+), which depends on prevalence."
-        }
-      ],
-      "table": {
-        "caption": "Diagnostic-test quantities",
-        "head": [
-          "Quantity",
-          "Definition",
-          "Condition"
-        ],
-        "rows": [
-          [
-            "Sensitivity",
-            "P(+|D)",
-            "Disease present"
-          ],
-          [
-            "Specificity",
-            "P(−|Dᶜ)",
-            "Disease absent"
-          ],
-          [
-            "False-positive rate",
-            "P(+|Dᶜ)",
-            "Disease absent"
-          ],
-          [
-            "PPV",
-            "P(D|+)",
-            "Test positive"
-          ],
-          [
-            "NPV",
-            "P(Dᶜ|−)",
-            "Test negative"
-          ]
-        ]
-      },
-      "flow": {
-        "title": "Bayes calculation",
-        "alt": "Flow for calculating posterior probability",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Define cause A and evidence B",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Write prior P(A)",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Write likelihoods",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Compute P(B) by total probability",
-            "kind": "step"
-          },
-          {
-            "id": "e",
-            "r": 4,
-            "c": 1,
-            "label": "Posterior P(A|B)",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          },
-          {
-            "from": "d",
-            "to": "e"
-          }
-        ],
-        "note": "The denominator sums evidence over every cell in the partition."
-      },
-      "ask": {
-        "q": "Why does Bayes require a denominator?",
-        "nudge": "The likelihood contributions must be normalised across all possible causes."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s3",
-      "mins": 8,
-      "title": "Worked example — rare disease screening",
-      "objective": "Compute a positive predictive value.",
-      "problem": "A disease prevalence is 1%; sensitivity is 95% and specificity is 90%. Find P(D|+).",
-      "steps": [
-        {
-          "say": "Set prior and likelihoods",
-          "math": "P(D)=.01; P(Dᶜ)=.99; P(+|D)=.95; P(+|Dᶜ)=.10.",
-          "why": "False-positive rate is 1−specificity=.10."
-        },
-        {
-          "say": "Compute total positive probability",
-          "math": "P(+)=.95(.01)+.10(.99)=.0095+.099=.1085.",
-          "why": "Include true positives and false positives."
-        },
-        {
-          "say": "Apply Bayes",
-          "math": "P(D|+)=.0095/.1085≈.08756=8.76%.",
-          "why": "A positive result raises the prior from 1% to 8.76%, but most positives are false."
-        }
-      ],
-      "after": "Sensitivity is P(+|D); the requested posterior is P(D|+).",
-      "ask": {
-        "q": "What is the false-positive rate when specificity is 90%?",
-        "nudge": "Take one minus specificity."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s4",
-      "mins": 3,
-      "title": "Pause and retrieve",
-      "objective": "Recall Bayes identities.",
-      "intro": "Answer before revealing.",
-      "items": [
-        {
-          "q": "State the multiplication rule.",
-          "a": "P(A∩B)=P(A|B)P(B)."
-        },
-        {
-          "q": "State total probability.",
-          "a": "P(B)=ΣP(B|A_i)P(A_i) over a partition."
-        },
-        {
-          "q": "State Bayes theorem.",
-          "a": "P(A_j|B)=P(B|A_j)P(A_j)/P(B)."
-        },
-        {
-          "q": "What is specificity?",
-          "a": "P(−|Dᶜ)."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s5",
-      "mins": 7,
-      "title": "Complete the Bayes denominator",
-      "objective": "Construct the posterior step by step.",
-      "problem": "For a test with prevalence 1%, sensitivity 95% and specificity 90%, complete the PPV calculation.",
-      "steps": [
-        {
-          "say": "Find the false-positive rate.",
-          "blank": {
-            "prompt": "P(+|Dᶜ)=?",
-            "answer": "0.10",
-            "accept": [
-              ".10",
-              "10%"
-            ],
-            "hint": "One minus specificity."
-          },
-          "why": "1−.90=.10."
-        },
-        {
-          "say": "Find the total positive probability.",
-          "blank": {
-            "prompt": "P(+)=?",
-            "answer": "0.1085",
-            "accept": [
-              ".1085"
-            ],
-            "hint": ".95(.01)+.10(.99)."
-          },
-          "why": "The denominator includes true and false positives."
-        },
-        {
-          "say": "Find the posterior.",
-          "blank": {
-            "prompt": "P(D|+)=?",
-            "answer": "0.08756",
-            "accept": [
-              ".08756",
-              ".0876",
-              "8.76%"
-            ],
-            "hint": ".0095/.1085."
-          },
-          "why": "The posterior is about 8.76%."
-        }
-      ],
-      "after": "The denominator is the total evidence probability, not just the true-positive term."
-    },
-    {
-      "kind": "theory",
-      "id": "s6",
-      "mins": 8,
-      "title": "Odds, independence and diagnostic interpretation",
-      "objective": "Use odds and distinguish independence.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Posterior odds",
-          "body": "Posterior odds = prior odds × LR, where LR+ = sensitivity/(1−specificity) for a positive test."
-        },
-        {
-          "t": "def",
-          "h": "Independence",
-          "body": "A and B are independent iff P(A∩B)=P(A)P(B), equivalently P(A|B)=P(A) when P(B)>0."
-        },
-        {
-          "t": "step",
-          "h": "Mutual exclusivity trap",
-          "body": "If A and B are disjoint and both have positive probability, P(A∩B)=0 while P(A)P(B)>0; therefore they are not independent."
-        }
-      ],
-      "ask": {
-        "q": "Can two mutually exclusive events with positive probabilities be independent?",
-        "nudge": "Compare zero intersection with the product of their positive probabilities."
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s7",
-      "mins": 9,
-      "title": "On your own — machine origin",
-      "objective": "Reverse the conditioning direction.",
-      "problem": "Machine M₁ produces 60% of items with 2% defect rate; M₂ produces 40% with 5% defect rate. Given a defective item, find P(M₂|D).",
-      "hints": [
-        "P(D)=.02(.60)+.05(.40).",
-        "The numerator is P(D|M₂)P(M₂).",
-        "Divide the numerator by total defect probability."
-      ],
-      "answer": "P(D)=.032; P(M₂|D)=.02/.032=.625.",
-      "check": "The posterior is 62.5%, not 5% or 40%; it combines likelihood and prior and normalises.",
-      "scenario": {
-        "teaser": "A defective item is traced back to one of two machines.",
-        "title": "Reverse the conditioning direction",
-        "body": [
-          "Machine M₁ produces 60% of items with a 2% defect rate. M₂ produces 40% with a 5% defect rate. An item is found defective.",
-          "The known quantities are P(D|M₁), P(D|M₂), P(M₁) and P(M₂); the requested probability is P(M₂|D).",
-          "Total defect probability is .02×.60+.05×.40=.032. The M₂ defective contribution is .05×.40=.02.",
-          "Thus P(M₂|D)=.02/.032=.625. Define the partition, compute the denominator and only then reverse the conditioning."
-        ],
-        "q": "What is P(M₂|D)?",
-        "answer": "0.625."
-      },
-      "solution": [
-        {
-          "say": "Total probability",
-          "math": "P(D)=.012+.020=.032",
-          "why": "Sum both machine contributions."
-        },
-        {
-          "say": "Bayes numerator",
-          "math": "P(D|M₂)P(M₂)=.05(.40)=.020",
-          "why": "This is the M₂ defective contribution."
-        },
-        {
-          "say": "Posterior",
-          "math": "P(M₂|D)=.020/.032=.625",
-          "why": "Normalise by all defective items."
-        }
-      ]
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s8",
-      "mins": 6,
-      "title": "Six claims — decide before revealing",
-      "objective": "Avoid conditioning and base-rate errors.",
-      "intro": "Decide true or false.",
-      "items": [
-        {
-          "claim": "Sensitivity is P(D|+).",
-          "tf": false,
-          "why": "False: sensitivity is P(+|D); PPV is P(D|+)."
-        },
-        {
-          "claim": "Specificity is P(−|Dᶜ).",
-          "tf": true,
-          "why": "True: it is the true-negative probability."
-        },
-        {
-          "claim": "False-positive rate equals specificity.",
-          "tf": false,
-          "why": "False: it equals 1−specificity."
-        },
-        {
-          "claim": "PPV depends on prevalence as well as sensitivity and specificity.",
-          "tf": true,
-          "why": "True: Bayes denominator contains the prior prevalence."
-        },
-        {
-          "claim": "Mutually exclusive events with positive probabilities are independent.",
-          "tf": false,
-          "why": "False: intersection is zero but the product of probabilities is positive."
-        },
-        {
-          "claim": "Bayes denominator sums likelihood-weighted priors over a partition.",
-          "tf": true,
-          "why": "True: this is total probability."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s9",
-      "mins": 8,
-      "title": "Transfer problem — PPV and NPV",
-      "objective": "Compute both predictive values.",
-      "problem": "A test has prevalence 2%, sensitivity 90% and specificity 95%. Find PPV=P(D|+) and NPV=P(Dᶜ|−).",
-      "hints": [
-        "P(+)=.90(.02)+.05(.98).",
-        "PPV=.90(.02)/P(+).",
-        "P(−)=.10(.02)+.95(.98)."
-      ],
-      "answer": "P(+)=.067; PPV=.018/.067≈.2687. P(−)=.933; NPV=.931/.933≈.9979.",
-      "check": "False-positive rate is 5%. NPV is about 99.79%, PPV about 26.87%.",
-      "solution": [
-        {
-          "say": "Positive denominator",
-          "math": "P(+)=.018+.049=.067",
-          "why": "Include false positives."
-        },
-        {
-          "say": "Positive predictive value",
-          "math": "PPV=.018/.067=.2687",
-          "why": "Bayes reverses sensitivity."
-        },
-        {
-          "say": "Negative predictive value",
-          "math": "NPV=.931/(.002+.931)=.9979",
-          "why": "Use the negative-result partition."
-        }
-      ]
-    },
-    {
-      "kind": "recall",
-      "id": "s10",
-      "mins": 3,
-      "title": "Second recall — exam-critical distinctions",
-      "objective": "Retrieve diagnostic definitions.",
-      "intro": "State each in one line.",
-      "items": [
-        {
-          "q": "Sensitivity?",
-          "a": "P(+|D)."
-        },
-        {
-          "q": "Specificity?",
-          "a": "P(−|Dᶜ)."
-        },
-        {
-          "q": "PPV?",
-          "a": "P(D|+)."
-        },
-        {
-          "q": "False-positive rate?",
-          "a": "1−specificity."
-        }
-      ]
-    },
-    {
-      "kind": "summary",
-      "id": "s11",
-      "mins": 3,
-      "title": "What you should now do unaided",
-      "objective": "Summarise Bayes workflow.",
-      "body": [
-        "Compute conditional probabilities using the multiplication rule.",
-        "Use partitions and the law of total probability.",
-        "Apply Bayes theorem to reverse conditional probabilities.",
-        "Interpret prevalence, sensitivity, specificity, PPV and NPV.",
-        "Recognise independence and avoid base-rate neglect in diagnostic problems.",
-        "Define prior, likelihood, partition and posterior explicitly."
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s12",
-      "mins": 12,
-      "title": "Mastery test",
-      "objective": "Demonstrate independent understanding.",
-      "setId": "probability_t12_mastery"
-    }
-  ]
+  {
+   "kind": "quiz",
+   "id": "s12",
+   "mins": 12,
+   "title": "Mastery test",
+   "objective": "Demonstrate independent understanding.",
+   "setId": "probability_t12_mastery"
+  }
+ ]
 }
