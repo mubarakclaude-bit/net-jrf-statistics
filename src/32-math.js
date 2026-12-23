@@ -18,9 +18,19 @@
 */
 const MATHCACHE = {};
 
+/* A bar, hat or tilde over a letter. Most text fonts, the app's included, cannot place one over X, β or θ: the mark lands
+   beside the letter. So it is drawn (.ovr in 02-ws.css) and the typed mark stays in the text, at size zero, for copying. */
+const MACCENT = /(\([^()<>]{1,20}\)(?=\u0305)|[^\s\u0300-\u036f;])([\u0302-\u0305])/gu;
+const MTALL = /[A-ZΑ-Ω∑bdfhkltβδζθλξ()|]/;
+const MMARK = { "\u0302": "h", "\u0303": "w", "\u0304": "b", "\u0305": "o" };
+const mesc = s => esc(s).replace(MACCENT, (m, c, k) =>
+  '<span class="ovr ovr-' + MMARK[k] + (MTALL.test(c) ? " ovr-t" : "") + '">' + c + '<span class="ovrm">' + k + "</span></span>");
+/* SVG text cannot be drawn over, so there the letter borrows a font that places marks */
+const svgEsc = s => esc(s).replace(MACCENT, '<tspan class="ovrs">$1$2</tspan>');
+
 /* identifier characters: letters, digits, Greek, the operators that bind to a symbol
    rather than separate it, Unicode sub/superscripts, primes and accents */
-const MIDENT = /[A-Za-z0-9α-ωΑ-Ω∂ℓΣ∑∏√ℝȳȲŷŶθλμσπβγδεζηικνξορτυφχψ₀-₉ᵢⱼₙₖₜ⁰-ₜᴬ-ᵪʰ-ˣ¹²³ⁿ̄̂'′!]/;
+const MIDENT = /[A-Za-z0-9α-ωΑ-Ω∂ℓΣ∑∏√ℝȳȲŷŶθλμσπβγδεζηικνξορτυφχψ₀-₉ᵢⱼₙₖₜ⁰-ₜᴬ-ᵪʰ-ˣ¹²³ⁿ\u0300-\u036f'′!]/;
 /* any raised character. ⁿ⁺¹ is one exponent, so "Σ(−1)ⁿ⁺¹/n" is never "ⁿ⁺ and then 1 over n"; and ⁻¹/² is one exponent too */
 const MRAISED = /[²³¹\u2070-\u207f\u1d2c-\u1d61\u02b0-\u02e3]/;
 const MOPEN = { "(": ")", "[": "]", "{": "}" };
@@ -86,17 +96,17 @@ const subHTML = x => "<sub>" + escSub(subText(x)) + "</sub>";
 function escSub(s) {
   s = String(s);
   let out = "", at = 0;
-  for (const x of mathSubs(s)) { out += esc(s.slice(at, x.at)) + subHTML(x); at = x.end }
-  return out + esc(s.slice(at));
+  for (const x of mathSubs(s)) { out += mesc(s.slice(at, x.at)) + subHTML(x); at = x.end }
+  return out + mesc(s.slice(at));
 }
 /* The same for a label drawn inside an SVG, where <sub> does not exist: step down, then back up for whatever follows. */
 function svgText(s) {
   s = String(s == null ? "" : s);
   let out = "", at = 0, low = false;
-  const plain = t => { if (!t) return; out += low ? '<tspan dy="-3">' + esc(t) + "</tspan>" : esc(t); low = false };
+  const plain = t => { if (!t) return; out += low ? '<tspan dy="-3">' + svgEsc(t) + "</tspan>" : svgEsc(t); low = false };
   for (const x of mathSubs(s)) {
     plain(s.slice(at, x.at));
-    out += '<tspan font-size="75%"' + (low ? "" : ' dy="3"') + ">" + esc(subText(x)) + "</tspan>";
+    out += '<tspan font-size="75%"' + (low ? "" : ' dy="3"') + ">" + svgEsc(subText(x)) + "</tspan>";
     low = true; at = x.end;
   }
   plain(s.slice(at));
@@ -196,15 +206,15 @@ function mathFold(toks) {
 const raisedNext = n => !!n && n.t === "id" && MRAISED.test(n.v[0]);
 function mathRender(nodes) {
   return nodes.map((n, i) => {
-    if (n.t === "id" || n.t === "op") return esc(n.v);
+    if (n.t === "id" || n.t === "op") return mesc(n.v);
     if (n.t === "grp") {
       const inner = mathRender(n.kids);
       // brackets whose only job was to delimit a fraction can go
       return (n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
-        ? inner : esc(n.open) + inner + esc(n.close);
+        ? inner : mesc(n.open) + inner + mesc(n.close);
     }
     if (n.t === "app") return mathRender(n.kids);
-    if (n.t === "sub") return esc(n.base) + subHTML(n.sub);
+    if (n.t === "sub") return mesc(n.base) + subHTML(n.sub);
     if (n.t === "sup") {
       const e = n.sup;
       const inner = (e.t === "grp") ? mathRender(e.kids) : mathRender([e]);
@@ -295,7 +305,7 @@ function formulaHTML(src) {
   parts.forEach((p, i) => {
     if (i % 2 === 1) {
       if (plain.length >= FBREAK) flush();
-      line += (line ? " " : "") + '<span class="frel">' + esc(p.trim()) + "</span> ";
+      line += (line ? " " : "") + '<span class="frel">' + mesc(p.trim()) + "</span> ";
       plain += p;
     } else { line += segHTML(p); plain += p }
   });
@@ -360,7 +370,7 @@ function proseMath(run) {
 
 function richText(src) {
   const s = String(src == null ? "" : src);
-  if (/\\[a-z]+[_{]/.test(s)) return esc(s);                    // LaTeX source is shown as source
+  if (/\\[a-z]+[_{]/.test(s)) return mesc(s);                    // LaTeX source is shown as source
   if (!/[\^/]/.test(s)) return escSub(s);
   // Split on whitespace, but only whitespace OUTSIDE brackets: "f(x | θ)/f(y | θ)" is one
   // fragment even though it contains spaces, because they are inside the brackets.
@@ -390,7 +400,7 @@ function richText(src) {
         else if (part[j] === ")" || part[j] === "]" || part[j] === "}") { d--; if (!d) break }
       }
       if (j < part.length && j > 1) {
-        out += esc(part[0]) + richText(part.slice(1, j)) + esc(part[j]) +
+        out += mesc(part[0]) + richText(part.slice(1, j)) + mesc(part[j]) +
                (j + 1 < part.length ? richText(part.slice(j + 1)) : "");
         continue;
       }

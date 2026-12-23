@@ -123,7 +123,7 @@ let nested; try { nested = api.richText("(z_{\u03b1/ 2}\u03c3/\u221an)"); } catc
 check("a bracket inside a bracket that does not parse falls back to plain text", api.mathBare(api.mathVis(nested)) === api.mathBare("(z_{\u03b1/ 2}\u03c3/\u221an)"), nested);
 
 /* 4c: subscripts typed with an underscore end where the mathematics says they do */
-const plainSub = t => api.richText(t).replace(/<span class="fnum">/g, "[").replace(/<\/span><span class="fden">/g, " over ").replace(/<\/span><\/span>/g, "]")
+const plainSub = t => api.richText(t).replace(/<span class="ovr[^>]*>(.)<span class="ovrm">(.)<\/span><\/span>/gu, "$1$2").replace(/<span class="fnum">/g, "[").replace(/<\/span><span class="fden">/g, " over ").replace(/<\/span><\/span>/g, "]")
   .replace(/<sub>/g, "‹").replace(/<\/sub>/g, "›").replace(/<sup>/g, "^").replace(/<[^>]+>/g, "");
 const SUBS = {
   "z_ασ/√n": "[z‹α›σ over √n]", "t_{n−1,α/2}S/√n": "[t‹n−1,α/2›S over √n]", "z_(α/2)": "z‹α/2›", "X_(n/2)": "X‹(n/2)›", "X_(1)+2": "X‹(1)›+2",
@@ -131,7 +131,7 @@ const SUBS = {
   "SS_Total": "SS‹Total›", "MS_Tr/MS_E": "[MS‹Tr› over MS‹E›]", "β̂_2SLS": "β̂‹2SLS›", "π_iπ_j−π_ij": "π‹i›π‹j›−π‹ij›", "R_j²": "R‹j›²",
   "pu_{i+1}+qu_{i−1}": "pu‹i+1›+qu‹i−1›", "sup_θ R": "sup‹θ› R", "x_i^2": "x‹i›^2",
   "(X′P_ZX)⁻¹σ²_N/n": "[(X′P‹Z›X)⁻¹σ²‹N› over n]", "Σ(−1)ⁿ⁺¹/n": "[Σ(−1)ⁿ⁺¹ over n]", "Σ⁻¹/²WΣ⁻¹/²": "Σ⁻¹/²WΣ⁻¹/²",
-  "M|x−a|ⁿ⁺¹/(n+1)!": "M|x−a|ⁿ⁺¹/(n+1)!", "3ⁿ/3ⁿ⁺¹": "[3ⁿ over 3ⁿ⁺¹]", "V(ȳ_st)/S_h²": "[V(ȳ‹st›) over S‹h›²]", "nR²_aux": "nR²‹aux›", "∫_ℝ": "∫‹ℝ›",
+  "M|x−a|ⁿ⁺¹/(n+1)!": "M|x−a|ⁿ⁺¹/(n+1)!", "3ⁿ/3ⁿ⁺¹": "[3ⁿ over 3ⁿ⁺¹]", "V(ȳ_st)/S_h²": "[V(ȳ‹st›) over S‹h›²]", "nR²_aux": "nR²‹aux›", "λ̃/x̃": "[λ̃ over x̃]", "∫_ℝ": "∫‹ℝ›",
   "X₍ₙ/₂₎": "X₍ₙ/₂₎", "X₍(n+1)/2₎": "X₍(n+1)/2₎", "∫₀ˣ(y/x)": "∫₀ˣ[y over x]", "∫₀^(1/2)x²/4": "∫₀^[1 over 2][x² over 4]", "∫_{−∞}^{∞}x/2": "∫‹−∞›^∞[x over 2]", "∫₁/₂¹12x/5": "∫₁/₂¹[12x over 5]", "|1−θe^(−iω)|²/2": "|1−θe^−iω|²/2", "(1/n)²": "([1 over n])²", "(q/p)^i": "([q over p])^i",
   "nN_hS_h/(Σ_g N_gS_g)": "[nN‹h›S‹h› over (Σ‹g› N‹g›S‹g›)]",
   // not subscripts
@@ -140,6 +140,10 @@ const SUBS = {
 };
 const subBad = Object.keys(SUBS).filter(t => plainSub(t) !== SUBS[t]).map(t => t + " → " + plainSub(t));
 check("subscripts are lowered, end in the right place, and code is left alone (" + Object.keys(SUBS).length + " forms)", !subBad.length, subBad.join("; "));
+const accent = api.richText("X\u0304 and \u03b2\u0302_1/n");
+check("a bar or hat is drawn over its letter, inside fractions too, and stays in the text",
+  /class="ovr ovr-b ovr-t">X<span class="ovrm">\u0304</.test(accent) && /class="ovr ovr-h ovr-t">\u03b2<span class="ovrm">\u0302<\/span><\/span><sub>1</.test(accent) &&
+  api.mathVis(accent) === "X\u0304 and \u03b2\u03021n", accent);
 const subLost = [];
 const eachText = (v, f) => { if (typeof v === "string") f(v); else if (v && typeof v === "object") for (const k in v) eachText(v[k], f); };
 for (const k of Object.keys(docs).filter(k => /^(qsets|lessons)\//.test(k)))

@@ -96,7 +96,7 @@ function vizHTML(q){
   const want=vizShow(v);
   const rows=(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0);
   return '<div class="vizbox xviz"><div class="vizsvg">'+out.svg+'</div>'+
-    (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+esc(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+
+    (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+richText(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+
     (v.cap?'<p class="vnote">'+richText(v.cap)+'</p>':"")+'</div>';
 }
 function explainQ(q){
