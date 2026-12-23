@@ -117,6 +117,9 @@ async function askRun(){
     const c=e&&e.code;
     A.err=c==="not_granted"?"Permission for Claude was declined for this page."
       :c==="rate_limited"?"Too many requests just now — wait a minute and try again."
+      :c==="not_configured"?"Ask Claude is not switched on for this site yet."
+      :c==="too_long"?"That is too long to send — select a shorter passage or shorten the question."
+      :c==="refused"?"Claude declined to answer that one. Try rewording it."
       :"Could not reach Claude"+(c?" ("+c+")":"")+".";
     A.busy=false;render();
   }
