@@ -199,6 +199,7 @@ function decide({ todo, unsettled, locked, today, max, runs, maxRuns, paused, bu
   if (today >= max) return { start: false, why: "daily limit of " + max + " published PRs reached; " + todo.length + " file(s) wait for tomorrow" };
   if (maxRuns && runs >= maxRuns) return { start: false, why: "daily cap of " + maxRuns + " agent runs reached; " + todo.length + " file(s) wait for tomorrow" };
   if (action === null) return { start: false, why: "nothing in the queue needs the model" };
+  if (action && action.kind === "wait") return { start: false, why: "the lesson edit for " + action.pick.name + " waits for PR #" + action.waitFor.join(", #") + ", which changes the same lessons; it runs from main once that is merged" };
   const first = action ? action.pick : todo[0];
   return { start: true, action, why: todo.length + " file(s) to process, first " + first.name + " (" + first.kind + (action && action.task !== "any" ? ", task " + action.task : "") + (action && action.picks && action.picks.length > 1 ? ", with " + (action.picks.length - 1) + " more document(s) in the same run" : "") + ")" };
 }
@@ -591,6 +592,7 @@ function normalise(f) {
   if (f && f.bundle === false) o.bundle = false;
   if (f && f.waitForCi === true) o.waitForCi = true;
   if (f && f.mergeRegisterOnly === true) o.mergeRegisterOnly = true;
+  if (f && f.mergeKeyAgreed === true) o.mergeKeyAgreed = true;
   if (f && f.selfUpdate === false) o.selfUpdate = false;
   if (f && f.notify !== undefined) o.notify = f.notify;
   return o;
@@ -635,7 +637,7 @@ function main(argv) {
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
     console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
-      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
+      merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, mergeKeyAgreed: opts.mergeKeyAgreed === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
     return 0;
   }
   if (!opts.folder || !fs.existsSync(opts.folder)) {
@@ -647,7 +649,7 @@ function main(argv) {
   if (opts.effort && !["low", "medium", "high", "xhigh"].includes(opts.effort)) { console.error("reasoningEffort must be low, medium, high or xhigh"); return 2; }
   if (opts.notify === false) setNotifier(null);
   const I = require("./intake.js"), plan = I.plan;
-  opts.actors = todo => F.actors(I, DIR, todo, F.headOf(ROOT));
+  opts.actors = todo => F.withHolds(F.actors(I, DIR, todo, F.headOf(ROOT)), ROOT, DIR);
   if (opts.status) {
     const now = Date.now(), p = pausedState(now), b = bundleState();
     console.log(F.status(opts.actors(F.unparked(DIR, plan(opts.folder).todo)), DIR, ["Bundle: " + b.count + " assessed source(s) waiting",
@@ -669,7 +671,7 @@ function main(argv) {
         if (u.updated && u.restart) process.exit(75);
       }
       for (const e of F.reconcile(ROOT, DIR, opts).events) {
-        log("PR " + e.pr.url + ": " + (e.kind === "green" ? "CI green" + (e.pr.registerOnly ? " (register entries only)" : ", waits for review") : e.kind === "red" ? "CI failed" : e.kind + " " + (e.note || "")));
+        log("PR " + e.pr.url + ": " + (e.kind === "green" ? "CI green" + (e.pr.registerOnly ? " (register entries only)" : opts.mergeKeyAgreed && F.bankOnly(e.pr, ROOT) ? " (a new bank: merged if every answer agrees with the printed key)" : ", waits for review") : e.kind === "red" ? "CI failed" : e.kind + " " + (e.note || "")));
         if (e.kind !== "green") noteOnce("## PR #" + e.pr.number + ": " + (e.kind === "red" ? "CI failed on " + e.pr.sha.slice(0, 7) : e.kind) + "\n\n" + e.pr.url + " " + e.pr.title);
       }
     }
