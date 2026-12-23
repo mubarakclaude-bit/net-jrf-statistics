@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Reading the order off two plots",
  "engine": "B",
  "engineName": "Time series — which function cuts off tells you which order",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -71,7 +71,10 @@
    "A spike at the seasonal period (12 monthly, 4 quarterly) IS structure — model it seasonally.",
    "An ACF decaying almost linearly (0.90, 0.85, 0.82, …) means non-stationarity — test before fitting.",
    "MA(1) PACF in closed form: φₖₖ = −(−θ)ᵏ(1−θ²)/(1−θ^(2(k+1))) — alternating, decaying, never zero.",
-   "The cycle: identify → estimate → check the residual ACF → return if it fails."
+   "The cycle: identify → estimate → check the residual ACF → return if it fails.",
+   "Sample ACVF divides by n, not n − h: keeps the sample autocovariance matrix non-negative definite (the estimator is biased).",
+   "Box–Pierce Q = nΣrⱼ²; Ljung–Box Q* = n(n+2)Σrⱼ²/(n−j). χ²(h) on a raw series, χ²(h−p−q) on ARMA residuals. Reject when large.",
+   "Bartlett, MA(q), lags beyond q: Var(rᵢ) ≈ (1 + 2Σ_{j≤q}ρⱼ²)/n. AR(1) at lag 1: (1 − φ²)/n."
   ],
   "cards": [
    [
@@ -202,7 +205,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the sixth lesson of the time-series module. No PYQ anchor of its own: June 2026's four time-series questions are covered by lessons 7.3 (Yule–Walker), 7.5 (ACF of an AR(2)), 7.6 (random walk) and 7.7 (spectral density). This topic is the identification procedure those questions presuppose, and the catalog gives it the same expected weight as every other time-series topic. Scope was set against the lessons already built: 7.1 owns the admissible regions, 7.3 owns Yule–Walker estimation, 7.4 owns the autocovariance calculations, 7.5 owns unit roots and differencing, and this lesson owns the identification rule itself — cuts-off versus decays, the significance bands, and the mirror structure. Every figure was verified by simulation against the closed forms. MA(1) under the minus convention: ρ₁ = −θ/(1+θ²) simulated as −0.3996 at θ = 0.5 (exact −0.4000), −0.4693 at θ = 0.7 (exact −0.4698) and +0.3987 at θ = −0.5 (exact +0.4000), confirming both the magnitude and the sign convention. The bound |ρ₁| ≤ 0.5, attained at θ = ±1, was obtained by maximising θ/(1+θ²) and is used in the lesson as a one-number check that can rule out an MA(1) before any estimation — the corresponding quadratic ρ₁θ² − θ + ρ₁ = 0 has discriminant 1 − 4ρ₁², non-negative exactly on that range. AR(1) with φ = 0.7: simulated ρₖ of 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, against φᵏ of 0.7000, 0.4900, 0.3430 and 0.1681. AR(2) with (0.5, 0.3): ρ₁ = φ₁/(1−φ₂) = 0.7143 simulated 0.7145, with ρ₂, ρ₃ and ρ₅ at 0.6571, 0.5429 and 0.3971 against simulated 0.6577, 0.5432 and 0.3975, and the PACF's second stem equal to φ₂ = 0.3 exactly, confirming φₚₚ = φₚ. Uses the existing `ar-acf` visualisation, which draws both functions side by side and is exactly the identification picture. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 25 and 45-50): added the divisor of the sample autocovariance, the portmanteau statistics and Bartlett's formula. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -926,6 +929,89 @@
    "ask": {
     "q": "The Durbin–Levinson recursion needs only the ACF. Does that mean the PACF carries no information the ACF does not?",
     "nudge": "A function of the data and a readable function of the data are different things."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 9,
+   "ext": true,
+   "title": "The sample ACF, and testing for no autocorrelation",
+   "objective": "Know which divisor is used and why, and carry out the portmanteau tests.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The usual estimator",
+     "body": "γ̂ₕ = (1/n) Σ(t=1..n−h) (yₜ₊ₕ − ȳ)(yₜ − ȳ),   rₕ = γ̂ₕ / γ̂₀,   0 ≤ h < n.\nThere are only n − h products, but the divisor is n, and the full-sample mean ȳ is used."
+    },
+    {
+     "t": "step",
+     "h": "Why divide by n",
+     "body": "With divisor n, every sample autocovariance matrix is non-negative definite, so the estimates always form a valid autocovariance function: |rₕ| ≤ 1 and the Yule–Walker matrix cannot be indefinite. The price is bias towards zero. Dividing by n − h loses this guarantee and, with ȳ estimated, is still not unbiased in general. For the data 1, 2, 3, 4, 5, divisor n gives γ̂ = 2, 0.8, −0.2, −0.8, −0.8 at lags 0 to 4; divisor n − h gives 2, 1, −0.33, −2, −4, so that |r₄| = 2, which no correlation can be."
+    },
+    {
+     "t": "step",
+     "h": "A curiosity and a rule of thumb",
+     "body": "With divisor n, the sum of γ̂ₕ over h = −(n−1), …, n−1 is exactly zero for every data set. At lags close to n very few products remain; the Box–Jenkins guide is to trust rₕ only when n is about 50 or more and h ≤ n/4."
+    },
+    {
+     "t": "formula",
+     "h": "Portmanteau statistics over the first h lags",
+     "body": "Box–Pierce:  Q = n Σ(j=1..h) rⱼ²\nLjung–Box:   Q* = n(n+2) Σ(j=1..h) rⱼ² / (n − j)\nUnder an iid series each is approximately χ² with h degrees of freedom. REJECT when the statistic exceeds the upper α point. Ljung–Box follows χ² more closely in finite samples."
+    },
+    {
+     "t": "step",
+     "h": "On residuals the degrees of freedom drop",
+     "body": "For residuals of a fitted ARMA(p, q), refer the statistic to χ² with h − p − q degrees of freedom: subtract the number of estimated ARMA coefficients."
+    },
+    {
+     "t": "step",
+     "h": "Why one joint test can disagree with the bands",
+     "body": "n = 100 and r₁, …, r₅ = 0.18, −0.15, 0.14, 0.12, −0.11. Every value is inside ±0.196. Q = 10.10 and Q* = 10.57. As a raw series, 10.57 < 11.07 (χ², 5 d.f., 5%), so randomness is not rejected. Had these been residuals after estimating two coefficients, 10.57 > 7.815 (3 d.f.) and the model would be rejected."
+    }
+   ],
+   "ask": {
+    "q": "Why are the same five residual autocorrelations judged against 3 degrees of freedom and not 5?",
+    "nudge": "Count the coefficients that were chosen to make the residuals small."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 8,
+   "ext": true,
+   "title": "Bartlett's formula: bands when the series is not white noise",
+   "objective": "Widen the band correctly beyond the cut-off of an MA(q).",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Bartlett's large-sample variance",
+     "body": "For a linear process with iid shocks and suitable moment and summability conditions, √n (rᵢ − ρᵢ) is asymptotically normal with variance\n    wᵢᵢ = Σ(k≥1) (ρₖ₊ᵢ + ρₖ₋ᵢ − 2ρᵢρₖ)²\nso Var(rᵢ) ≈ wᵢᵢ/n. The rᵢ at different lags are in general correlated with one another."
+    },
+    {
+     "t": "step",
+     "h": "White noise",
+     "body": "All ρₖ = 0 for k ≠ 0, so one term survives and wᵢᵢ = 1. This is where ±1.96/√n comes from."
+    },
+    {
+     "t": "formula",
+     "h": "MA(q), at lags i > q",
+     "body": "wᵢᵢ = 1 + 2(ρ₁² + ρ₂² + ⋯ + ρ_q²),   i > q.\nSo Var(rᵢ) ≈ (1 + 2 Σ ρ²)/n, never smaller than the white-noise 1/n. To ask whether the ACF has cut off after lag q, use this wider band."
+    },
+    {
+     "t": "step",
+     "h": "MA(1) with ρ₁ = −0.4878 (θ = 0.8 under the minus convention)",
+     "body": "At lag 1: w₁₁ = 1 − 3ρ₁² + 4ρ₁⁴. At lags i ≥ 2: wᵢᵢ = 1 + 2ρ₁² = 1.4759. For n = 200 the 95% half-width beyond lag 1 is 0.1684, against the white-noise 0.1386. A value r₃ = 0.15 is outside the narrow band but inside the correct one."
+    },
+    {
+     "t": "formula",
+     "h": "AR(1)",
+     "body": "wᵢᵢ = (1 − φ^(2i))(1 + φ²)/(1 − φ²) − 2i φ^(2i).\nAt i = 1 this is 1 − φ², which is 0.51 at φ = 0.7. At large lags it tends to (1 + φ²)/(1 − φ²) = 2.92, so distant sample autocorrelations of a persistent series are much noisier than 1/n suggests."
+    }
+   ],
+   "ask": {
+    "q": "You are checking whether an MA(2) is adequate and r₄ is just outside ±1.96/√n. What should you do first?",
+    "nudge": "That band assumes every population autocorrelation is zero."
    }
   },
   {

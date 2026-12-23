@@ -6,7 +6,7 @@
  "breadcrumb": "Time Series → Autoregressive models → The Yule–Walker equations",
  "engine": "B",
  "engineName": "Time series — converting between a model's coefficients and its autocorrelations",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -68,7 +68,10 @@
    "Identification: PACF cuts off at p for AR(p); ACF cuts off at q for MA(q); the other decays geometrically.",
    "An MA(1) has ρ₁ ≠ 0 and ρₖ = 0 for all k ≥ 2.",
    "A sample ACF decaying slowly and nearly linearly means a unit root; confirm with Dickey–Fuller.",
-   "Yule–Walker is method of moments; its solution is always stationary; the PACF at lag k is the last coefficient φ_kk of the order-k system, produced by the Levinson–Durbin recursion."
+   "Yule–Walker is method of moments; its solution is always stationary; the PACF at lag k is the last coefficient φ_kk of the order-k system, produced by the Levinson–Durbin recursion.",
+   "Yule–Walker AR(p): √n(φ̂ − φ) → N(0, σ²Γₚ⁻¹). AR(1) variance (1−φ²)/n; AR(2) each coefficient (1−φ₂²)/n. Same limit as MLE.",
+   "MA/ARMA starting values: innovations estimates θ̂ₘⱼ → ψⱼ (m large, not m = q). ARMA: AR part from lags above q, then MA part.",
+   "Gaussian likelihood uses one-step errors and their MSEs. σ̂² = S/n; AICC = −2 ln L + 2(p+q+1)n/(n−p−q−2), smallest wins."
   ],
   "cards": [
    [
@@ -198,7 +201,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the first lesson of the time-series module. Prioritised from the June 2026 paper, where of the four time-series questions two were answered wrongly and both concern AR processes. Q3 asked for the Yule–Walker estimate of φ₂ from r₁ = 0.8 and r₂ = 0.5; the answer is (0.5 − 0.64)/0.36 = −7/18 and the response sheet shows the positive-magnitude option was marked, so the sign rule is treated here as the central skill and the question is worked in section 4. Q18 gave yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, whose coefficients sum to 1, and asked for the ACF of the differenced series; the polynomial factors as (1 − B)(1 + 0.4B), making Δyₜ an AR(1) with coefficient −0.4 and ACF (−0.4)ᵏ, and the response sheet shows (0.6)ᵏ was marked. That question is worked in section 10. Q3 appeared to carry 15 practice variants; 5 were principal-component items belonging to Q2, the equicorrelation question, and were retagged on 2026-11-03, leaving 10 genuine variants — the AR(1) estimate, two further AR(2) cases, Var(yₜ) for an AR(1), the PACF of an AR(2), the stationarity of candidate parameter pairs, ρ₂ for a negative φ, the origin of ρ₂ = φ₁ρ₁ + φ₂, and the ACF of an MA(1) — each taught in a named section and each in the pool. Every numerical value was computed rather than recalled: φ̂₂ = −7/18 and φ̂₁ = 10/9 for Q3 with its stationarity check; φ̂₁ = 7/15 and φ̂₂ = 1/15 for r₁ = 0.5, r₂ = 0.3; φ̂₁ = 0.6 and φ̂₂ = 0 for r₁ = 0.6, r₂ = 0.36; φ̂₁ = 1.0294 and φ̂₂ = −0.4706 for r₁ = 0.7, r₂ = 0.25; Var(yₜ) = 6.25 for an AR(1) with φ = 0.6 and σ²ε = 4; the ACF table for φ = ±0.8 and ±0.4; and the factorisation of Q18's polynomial, expanded back out as a check. This lesson has no explore scene because src/30-viz.js contains no time-series visualisation; the ACF patterns are given as a reference table instead. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the first lesson of the time-series module. Prioritised from the June 2026 paper, where of the four time-series questions two were answered wrongly and both concern AR processes. Q3 asked for the Yule–Walker estimate of φ₂ from r₁ = 0.8 and r₂ = 0.5; the answer is (0.5 − 0.64)/0.36 = −7/18 and the response sheet shows the positive-magnitude option was marked, so the sign rule is treated here as the central skill and the question is worked in section 4. Q18 gave yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, whose coefficients sum to 1, and asked for the ACF of the differenced series; the polynomial factors as (1 − B)(1 + 0.4B), making Δyₜ an AR(1) with coefficient −0.4 and ACF (−0.4)ᵏ, and the response sheet shows (0.6)ᵏ was marked. That question is worked in section 10. Q3 appeared to carry 15 practice variants; 5 were principal-component items belonging to Q2, the equicorrelation question, and were retagged on 2026-11-03, leaving 10 genuine variants — the AR(1) estimate, two further AR(2) cases, Var(yₜ) for an AR(1), the PACF of an AR(2), the stationarity of candidate parameter pairs, ρ₂ for a negative φ, the origin of ρ₂ = φ₁ρ₁ + φ₂, and the ACF of an MA(1) — each taught in a named section and each in the pool. Every numerical value was computed rather than recalled: φ̂₂ = −7/18 and φ̂₁ = 10/9 for Q3 with its stationarity check; φ̂₁ = 7/15 and φ̂₂ = 1/15 for r₁ = 0.5, r₂ = 0.3; φ̂₁ = 0.6 and φ̂₂ = 0 for r₁ = 0.6, r₂ = 0.36; φ̂₁ = 1.0294 and φ̂₂ = −0.4706 for r₁ = 0.7, r₂ = 0.25; Var(yₜ) = 6.25 for an AR(1) with φ = 0.6 and σ²ε = 4; the ACF table for φ = ±0.8 and ±0.4; and the factorisation of Q18's polynomial, expanded back out as a check. This lesson has no explore scene because src/30-viz.js contains no time-series visualisation; the ACF patterns are given as a reference table instead. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 92, 97 and 100-106): added the large-sample distribution of the Yule–Walker estimator, innovations-based preliminary estimates, the Gaussian likelihood and AICC. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -860,6 +863,31 @@
      "t": "step",
      "h": "The limits worth knowing",
      "body": "The method assumes the process is a stationary AR of KNOWN order, so the order has to be identified first — which is what section 10 was about. It applies to pure AR models; for MA and mixed ARMA models the moment equations are nonlinear and this neat linear solution is not available. And it uses only the first p sample autocorrelations, which are themselves noisy in a short series, so the estimates can be imprecise even when they are correctly computed."
+    },
+    {
+     "t": "formula",
+     "h": "Large-sample distribution",
+     "body": "For a causal AR(p) with iid shocks of variance σ²:\n    √n (φ̂ − φ) → N(0, σ² Γₚ⁻¹),   Γₚ = [γ(i − j)], i, j = 1, …, p.\nAlso σ̂² → σ² in probability. This is the same limit as for the Gaussian maximum likelihood estimator, so for a pure AR model the moment method loses nothing in large samples."
+    },
+    {
+     "t": "formula",
+     "h": "The two cases to know",
+     "body": "AR(1):  Var(φ̂) ≈ (1 − φ²)/n\nAR(2):  Var(φ̂₁) ≈ Var(φ̂₂) ≈ (1 − φ₂²)/n,   Cov(φ̂₁, φ̂₂) ≈ −φ₁(1 + φ₂)/n"
+    },
+    {
+     "t": "step",
+     "h": "Confidence intervals",
+     "body": "Replace unknowns by estimates: φ̂ⱼ ± 1.96 √(v̂ⱼⱼ/n), where v̂ⱼⱼ is the j-th diagonal entry of σ̂² Γ̂ₚ⁻¹. AR(1) with φ̂ = 0.6 and n = 100: standard error 0.08, interval (0.4432, 0.7568). AR(2) with φ̂₂ = 0.3 and n = 200: standard error 0.0675, interval (0.1678, 0.4322), which excludes zero, so the second lag is kept."
+    },
+    {
+     "t": "formula",
+     "h": "Joint confidence region",
+     "body": "(φ̂ − φ)ᵀ Γ̂ₚ (φ̂ − φ) ≤ σ̂² χ²_p(0.95) / n\nThis is an ellipsoid. Note that Γ̂ₚ itself appears, not its inverse."
+    },
+    {
+     "t": "step",
+     "h": "The PACF bands follow from this",
+     "body": "Fit an AR(m) with m > p to AR(p) data. The last coefficient estimates 0, and √n φ̂ₘₘ → N(0, 1). So sample PACF values beyond the true order have variance about 1/n, which gives the ±1.96/√n bands. A simple order rule takes the smallest p after which every φ̂ₘₘ, up to the largest lag examined, stays inside them."
     }
    ],
    "ask": {
@@ -949,11 +977,80 @@
      "t": "step",
      "h": "Where this is heading",
      "body": "The PACF is the identification tool: run the recursion, look at where φ_kk becomes negligible, and that lag is the suggested order p. Then the order-p solution is already in hand. Identification, estimation and the diagnostic all come out of the same set of equations, which is a large part of why Yule–Walker remains the starting point in practice even though maximum likelihood is usually the final estimator."
+    },
+    {
+     "t": "step",
+     "h": "The tool",
+     "body": "Run the innovations algorithm (lesson 7.11) on the SAMPLE autocovariances. At order m it returns θ̂ₘ₁, …, θ̂ₘₘ and a variance v̂ₘ. These are written for the plus convention, yₜ = εₜ + θ̂ₘ₁εₜ₋₁ + ⋯."
+    },
+    {
+     "t": "formula",
+     "h": "What they estimate",
+     "body": "For a causal, invertible ARMA with iid shocks and finite fourth moment, if m → ∞ with m = o(n^(1/3)):\n    θ̂ₘⱼ → ψⱼ for each fixed j,   v̂ₘ → σ²\n    asymptotic variance of √n (θ̂ₘⱼ − ψⱼ) = Σ(r=0..j−1) ψᵣ²,   ψ₀ = 1."
+    },
+    {
+     "t": "step",
+     "h": "Pure MA(q): do not stop at m = q",
+     "body": "Here ψⱼ is the j-th MA coefficient. The AR fit of order p is consistent for an AR(p), but the innovations fit of order m = q is NOT consistent for an MA(q). Take m much larger than q, read the first q entries, and under the minus convention of this lesson change their signs. In practice m is increased until the entries settle."
+    },
+    {
+     "t": "formula",
+     "h": "ARMA(p, q) in three moves",
+     "body": "1. ψ weights:  ψⱼ = θⱼ* + Σ(i=1..min(j,p)) φᵢ ψⱼ₋ᵢ,  where θⱼ* is the plus-convention MA coefficient (0 for j > q).\n2. AR part: for j = q+1, …, q+p the θⱼ* term vanishes, so solve θ̂ₘⱼ = Σ φᵢ θ̂ₘ,ⱼ₋ᵢ (θ̂ₘ₀ = 1) for φ̂₁, …, φ̂ₚ.\n3. MA part: θ̂ⱼ* = θ̂ₘⱼ − Σ(i=1..min(j,p)) φ̂ᵢ θ̂ₘ,ⱼ₋ᵢ for j = 1, …, q.  Then σ̂² = v̂ₘ."
+    },
+    {
+     "t": "step",
+     "h": "ARMA(1,1) worked",
+     "body": "Suppose θ̂ₘ₁ = 0.96 and θ̂ₘ₂ = 0.54. Move 2: 0.54 = φ̂ × 0.96, so φ̂ = 0.5625. Move 3: θ̂* = 0.96 − 0.5625 = 0.3975. In the minus convention yₜ = φyₜ₋₁ + εₜ − θεₜ₋₁ this is θ̂ = −0.3975. These estimates are consistent but not efficient when q ≥ 1, so they are used to start likelihood maximisation. Check that the result is causal."
     }
    ],
    "ask": {
     "q": "The Levinson–Durbin recursion yields the PACF as a by-product. Why does that make identifying the order cheap?",
     "nudge": "If fitting order p already tells you the PACF at every lag up to p, how many separate fits do you need to choose the order?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s18",
+   "mins": 9,
+   "ext": true,
+   "title": "Gaussian likelihood, least squares and AICC",
+   "objective": "Write the ARMA likelihood through one-step prediction errors and compare orders.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Prediction-error form of the likelihood",
+     "body": "For a zero-mean Gaussian series let ŷⱼ be the one-step predictor from y₁, …, yⱼ₋₁ (ŷ₁ = 0) and vⱼ₋₁ its mean squared error. Then\n    L = (2π)^(−n/2) (v₀ v₁ ⋯ vₙ₋₁)^(−1/2) exp(−½ Σ(j=1..n) (yⱼ − ŷⱼ)²/vⱼ₋₁).\nThe errors yⱼ − ŷⱼ are uncorrelated, so no n × n matrix has to be inverted and its determinant is v₀v₁⋯vₙ₋₁."
+    },
+    {
+     "t": "formula",
+     "h": "Profiling out σ² (causal ARMA)",
+     "body": "Write vⱼ₋₁ = σ² rⱼ₋₁, where rⱼ₋₁ depends only on φ and θ, and let S(φ, θ) = Σ (yⱼ − ŷⱼ)²/rⱼ₋₁.\n    σ̂² = S(φ̂, θ̂)/n\n    φ̂, θ̂ minimise the reduced likelihood  ℓ(φ, θ) = ln(S/n) + (1/n) Σ ln rⱼ₋₁\nLeast squares instead minimises S alone, and uses σ̃² = S/(n − p − q)."
+    },
+    {
+     "t": "step",
+     "h": "AR(1) worked",
+     "body": "Here r₀ = 1/(1 − φ²) and every later rⱼ = 1, so S = (1 − φ²)y₁² + Σ(t≥2) (yₜ − φyₜ₋₁)². For y = 1, 2, 1.5 at φ = 0.5: S = 0.75 + 2.25 + 0.25 = 3.25, Σ ln r = ln(4/3), S/n = 1.0833 and ℓ = 0.1759. This evaluates the criterion at one value of φ; estimation minimises it over φ. Least squares drops the ln r term."
+    },
+    {
+     "t": "formula",
+     "h": "Large-sample behaviour",
+     "body": "With iid normal shocks and a causal, invertible model, √n (β̂ − β) → N(0, V(β)) for β = (φ, θ).\nAR(1): V = 1 − φ².   MA(1): V = 1 − θ²."
+    },
+    {
+     "t": "formula",
+     "h": "AICC for choosing the orders",
+     "body": "AICC = −2 ln L(φ̂, θ̂, S/n) + 2(p + q + 1)n / (n − p − q − 2)\nChoose the model with the SMALLEST value. It corrects AIC, whose penalty is 2(p + q + 1), and penalises extra parameters more heavily when n is small."
+    },
+    {
+     "t": "step",
+     "h": "A case where the two criteria disagree",
+     "body": "n = 50. A one-coefficient model has −2 ln L = 140.0; a two-coefficient model has 138.5. The penalties are 4.2553 and 6.5217, giving AICC 144.26 and 145.02, so AICC keeps the SMALLER model. AIC gives 144 and 144.5 and agrees here only narrowly: its extra penalty is 2, AICC's is 2.27."
+    }
+   ],
+   "ask": {
+    "q": "Which part of the reduced likelihood does least squares ignore, and when does it matter least?",
+    "nudge": "For an AR(1), only one of the rⱼ differs from 1."
    }
   },
   {
