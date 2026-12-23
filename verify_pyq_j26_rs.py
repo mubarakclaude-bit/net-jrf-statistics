@@ -38,7 +38,10 @@ for it in items.values():
     assert it["id"] == "j26-id" + qid[-6:] and qid in OFFICIAL, it["id"]
     assert it["format"] == "single" and len(it["options"]) == 4 and len(set(it["options"])) == 4, it["id"]
     assert it["answer"] == "ABCD"[OFFICIAL[qid] - 1], (it["id"], it["answer"])
-    assert ("Official answer: %s (" % it["answer"]) in it["explanation"] and len(it["explanation"]) >= 200 and " Working: " in it["explanation"], it["id"]
+    # the working is in the numbered steps (work), or in the explanation where an item has none
+    steps = it.get("work", [])
+    assert ("Official answer: %s (" % it["answer"]) in it["explanation"] and len(it["explanation"] + " ".join(steps)) >= 200, it["id"]
+    assert len(steps) >= 2 or " Working: " in it["explanation"], it["id"]
     assert not {"youMarked", "responseSheet"} & set(it), it["id"]
     assert not re.search(r"Q\d+\s*$", it["topic"]), it["id"]          # never read as a booklet number by tools/papers.js
     assert ("keyNote" in it) == (qid in KEYNOTE), it["id"]
