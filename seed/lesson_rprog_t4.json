@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Matrices and matrix operators",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.0",
+  "version": "1.1",
   "status": "review",
   "estMin": 70,
   "objectives": [
@@ -155,7 +155,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "Catalog rprog-t4 (Matrices and matrix operators; Apply). Practice content aligned to base R matrix semantics.",
+  "provenance": "v1.1, December 2026: added 6 visuals (fill order down and across, indexing grid, element-wise product, matrix product, margin totals); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t4 (Matrices and matrix operators; Apply). Practice content aligned to base R matrix semantics.",
   "scenes": [
     {
       "kind": "foundation",
@@ -224,7 +224,131 @@
         ],
         "q": "What is the first row of matrix(1:6,nrow=2)?",
         "answer": "c(1,3,5)."
-      }
+      },
+      "visuals": [
+        {
+          "id": "fill-down",
+          "kind": "grid",
+          "title": "matrix(1:6, 2, 3): the vector fills down the columns",
+          "alt": "A 2 by 3 matrix with rows 1, 3, 5 and 2, 4, 6. The values 1 and 2 fill column 1, 3 and 4 fill column 2, and 5 and 6 fill column 3.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "3",
+                "tone": "ok"
+              },
+              {
+                "t": "5",
+                "tone": "och"
+              }
+            ],
+            [
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "4",
+                "tone": "ok"
+              },
+              {
+                "t": "6",
+                "tone": "och"
+              }
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2"
+          ],
+          "colh": [
+            "col 1",
+            "col 2",
+            "col 3"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "values 1 and 2"
+            },
+            {
+              "tone": "ok",
+              "label": "values 3 and 4"
+            },
+            {
+              "tone": "och",
+              "label": "values 5 and 6"
+            }
+          ],
+          "caption": "Each column takes the next two values of 1:6, so column 1 is (1, 2), column 2 is (3, 4) and column 3 is (5, 6)."
+        },
+        {
+          "id": "fill-across",
+          "kind": "grid",
+          "title": "The same vector with byrow = TRUE: filled across the rows",
+          "alt": "A 2 by 3 matrix with rows 1, 2, 3 and 4, 5, 6. The values 1, 2 and 3 fill row 1 and 4, 5 and 6 fill row 2.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "1",
+                "tone": "ac"
+              },
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "3",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "4",
+                "tone": "ok"
+              },
+              {
+                "t": "5",
+                "tone": "och"
+              },
+              {
+                "t": "6",
+                "tone": "och"
+              }
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2"
+          ],
+          "colh": [
+            "col 1",
+            "col 2",
+            "col 3"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "values 1 and 2"
+            },
+            {
+              "tone": "ok",
+              "label": "values 3 and 4"
+            },
+            {
+              "tone": "och",
+              "label": "values 5 and 6"
+            }
+          ],
+          "caption": "Same six values in the same order. With byrow = TRUE each row takes the next three, so the pairs that were columns are now split across rows."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -256,6 +380,79 @@
           "t": "def",
           "h": "Preserve dimensions",
           "body": "Use drop=FALSE to keep a one-row or one-column subset as a matrix."
+        }
+      ],
+      "visuals": [
+        {
+          "id": "matrix-indexing",
+          "kind": "grid",
+          "title": "Row, column and single-element selection in A",
+          "alt": "A 3 by 4 matrix with entries 1 to 12 filled down the columns. Row 2 is 2, 5, 8, 11 and is shaded as A[2,]. Column 3 is 7, 8, 9 and is shaded as A[,3]. Where they cross, the entry 8 is A[2,3].",
+          "at": 1,
+          "rows": [
+            [
+              "1",
+              "4",
+              {
+                "t": "7",
+                "tone": "ok"
+              },
+              "10"
+            ],
+            [
+              {
+                "t": "2",
+                "tone": "ac"
+              },
+              {
+                "t": "5",
+                "tone": "ac"
+              },
+              {
+                "t": "8",
+                "tone": "och"
+              },
+              {
+                "t": "11",
+                "tone": "ac"
+              }
+            ],
+            [
+              "3",
+              "6",
+              {
+                "t": "9",
+                "tone": "ok"
+              },
+              "12"
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2",
+            "row 3"
+          ],
+          "colh": [
+            "col 1",
+            "col 2",
+            "col 3",
+            "col 4"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "A[2, ]"
+            },
+            {
+              "tone": "ok",
+              "label": "A[ , 3]"
+            },
+            {
+              "tone": "och",
+              "label": "A[2, 3]"
+            }
+          ],
+          "caption": "The index before the comma picks rows and the index after it picks columns. Leave one blank and you get the whole row or column; give both and you get the cell where they meet."
         }
       ]
     },
@@ -410,6 +607,84 @@
           "h": "Result dimensions",
           "body": "A conformable product A%*%B has size m×q."
         }
+      ],
+      "visuals": [
+        {
+          "id": "elementwise",
+          "kind": "grid",
+          "title": "A * B pairs entries in the same position",
+          "alt": "A 2 by 2 table for A = [[2, 0], [1, 3]] and B = [[1, 2], [4, 5]]. Each cell of A * B multiplies the two entries in that position: 2 times 1 is 2, 0 times 2 is 0, 1 times 4 is 4, and 3 times 5 is 15.",
+          "at": 0,
+          "rows": [
+            [
+              {
+                "t": "2×1 = 2",
+                "tone": "ac"
+              },
+              {
+                "t": "0×2 = 0",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "1×4 = 4",
+                "tone": "ac"
+              },
+              {
+                "t": "3×5 = 15",
+                "tone": "ac"
+              }
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2"
+          ],
+          "colh": [
+            "col 1",
+            "col 2"
+          ],
+          "caption": "Position by position: the entry in row i, column j of A * B uses only the entries in row i, column j of A and of B. The result has the same shape as A and B."
+        },
+        {
+          "id": "matrix-product",
+          "kind": "grid",
+          "title": "A %*% B combines a row of A with a column of B",
+          "alt": "A 2 by 2 table for the same A and B. Cell (1,1) is 2 times 1 plus 0 times 4, which is 2. Cell (1,2) is 2 times 2 plus 0 times 5, which is 4. Cell (2,1) is 1 times 1 plus 3 times 4, which is 13. Cell (2,2) is 1 times 2 plus 3 times 5, which is 17.",
+          "at": 1,
+          "rows": [
+            [
+              {
+                "t": "2·1+0·4=2",
+                "tone": "ok"
+              },
+              {
+                "t": "2·2+0·5=4",
+                "tone": "ok"
+              }
+            ],
+            [
+              {
+                "t": "1·1+3·4=13",
+                "tone": "ok"
+              },
+              {
+                "t": "1·2+3·5=17",
+                "tone": "ok"
+              }
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2"
+          ],
+          "colh": [
+            "col 1",
+            "col 2"
+          ],
+          "caption": "Cell (i, j) is row i of A times column j of B, summed. That is why the inner sizes must match, and it gives 2, 4, 13, 17 here, not the 2, 0, 4, 15 of A * B."
+        }
       ]
     },
     {
@@ -561,6 +836,75 @@
           "t": "def",
           "h": "Example",
           "body": "For [[1,2],[3,4]], rowSums is (3,7), colSums is (4,6), and diag is (1,4)."
+        }
+      ],
+      "visuals": [
+        {
+          "id": "margin-totals",
+          "kind": "grid",
+          "title": "rowSums, colSums and diag read straight off the matrix",
+          "alt": "A 2 by 2 matrix with rows 1, 2 and 3, 4. A column on the right shows rowSums: 3 and 7. A row at the bottom shows colSums: 4 and 6. The entries 1 and 4 on the diagonal are shaded as diag.",
+          "at": 2,
+          "rows": [
+            [
+              {
+                "t": "1",
+                "tone": "och"
+              },
+              "2",
+              {
+                "t": "3",
+                "tone": "ac"
+              }
+            ],
+            [
+              "3",
+              {
+                "t": "4",
+                "tone": "och"
+              },
+              {
+                "t": "7",
+                "tone": "ac"
+              }
+            ],
+            [
+              {
+                "t": "4",
+                "tone": "ok"
+              },
+              {
+                "t": "6",
+                "tone": "ok"
+              },
+              ""
+            ]
+          ],
+          "rowh": [
+            "row 1",
+            "row 2",
+            "colSums"
+          ],
+          "colh": [
+            "col 1",
+            "col 2",
+            "rowSums"
+          ],
+          "key": [
+            {
+              "tone": "ac",
+              "label": "rowSums: add across"
+            },
+            {
+              "tone": "ok",
+              "label": "colSums: add down"
+            },
+            {
+              "tone": "och",
+              "label": "diag"
+            }
+          ],
+          "caption": "rowSums adds across each row (1 + 2, 3 + 4); colSums adds down each column (1 + 3, 2 + 4); diag takes the entries where row number equals column number."
         }
       ]
     },
