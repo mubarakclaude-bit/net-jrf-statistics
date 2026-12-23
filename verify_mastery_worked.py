@@ -6534,6 +6534,19 @@ for path in sorted(DOCS):
 check("every shared closing sentence is gone from the mastery sets, or none was left to remove", len(TRIM) in (0, 99))
 
 
+# ---------- items without their topic ----------
+# Every mastery item names its lesson in "topic" (= the set's topicId), which is what links a missed question back to
+# the lesson. The 20 sampling-t1 items were written without it. Idempotent: once written, none is missing.
+TOPICFIX = []
+for path in sorted(DOCS):
+    for q in DOCS[path]["items"]:
+        if not q.get("topic"):
+            TOPICFIX.append(q["id"])
+            q["topic"] = DOCS[path]["topicId"]
+        check(q["id"] + " names its set's lesson", q["topic"] == DOCS[path]["topicId"])
+check("items given their topic: the 20 sampling-t1 items, or none once written",
+      TOPICFIX in ([], [f"sampling-t1-m{k:02d}" for k in range(1, 21)]))
+
 # ======================================================================================================
 from collections import Counter
 
@@ -6542,6 +6555,8 @@ for i, (a, b, why) in FIX.items():
     print(f"  key fixed: {i} {a} -> {b} ({why})")
 for i, why in REPAIR.items():
     print(f"  repaired: {i} ({why})")
+if TOPICFIX:
+    print(f"  topic added: {len(TOPICFIX)} items")
 if TRIM:
     print(f"  generic closing sentences removed: {len(TRIM)} explanations")
 if STEM:
