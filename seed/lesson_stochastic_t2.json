@@ -6,14 +6,15 @@
  "breadcrumb": "Stochastic processes → Markov chains → Stationary distributions",
  "engine": "B",
  "engineName": "A stationary distribution is a probability distribution that is unchanged by one transition.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 98,
+ "estMin": 122,
  "objectives": [
   "Define a stationary distribution and verify it by multiplication.",
   "Find stationary probabilities by solving πP=π together with the sum-to-one condition.",
   "Solve two-state and three-state transition-matrix problems exactly.",
-  "Distinguish existence, uniqueness and convergence to a stationary distribution."
+  "Distinguish existence, uniqueness and convergence to a stationary distribution.",
+  "Use detailed balance and the long-run theorems, and recognise how infinite chains differ."
  ],
  "prereq": [
   {
@@ -38,7 +39,10 @@
   "Always impose πᵢ≥0 and Σᵢπᵢ=1. An eigenvector alone need not be a probability vector.",
   "Existence does not imply uniqueness. A reducible chain can have many stationary distributions.",
   "Uniqueness does not by itself guarantee convergence from every starting state; periodicity can prevent convergence.",
-  "A stationary distribution describes an invariant distribution, not necessarily the observed long-run fraction of time without further conditions."
+  "A stationary distribution describes an invariant distribution, not necessarily the observed long-run fraction of time without further conditions.",
+  "An invariant measure with infinite total is not a stationary distribution.",
+  "Detailed balance is sufficient for invariance, not necessary.",
+  "The statements that a finite chain always has a stationary distribution, and that irreducibility makes it unique, do not carry over unchanged to infinitely many states."
  ],
  "scenes": [
   {
@@ -466,6 +470,210 @@
    }
   },
   {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "title": "Long-run behaviour: convergence and the ergodic theorem",
+   "objective": "Separate convergence of probabilities from convergence of time averages, with their conditions.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Ergodic chain",
+     "body": "Here a chain is called ergodic when it is irreducible, aperiodic and positive recurrent (its mean return times are finite)."
+    },
+    {
+     "t": "formula",
+     "h": "Convergence to equilibrium",
+     "body": "P(Xₙ=j) → πⱼ as n→∞, for every j and every initial distribution"
+    },
+    {
+     "t": "step",
+     "h": "Coupling idea",
+     "body": "Run an independent copy started from π. For an ergodic chain the two copies meet with probability 1. Switching paths from the meeting time shows that the starting state is eventually forgotten. With period 2, two copies started on opposite phases never meet."
+    },
+    {
+     "t": "formula",
+     "h": "Ergodic theorem: time in a state",
+     "body": "Vᵢ(n)/n → 1/mᵢ with probability 1, for an irreducible chain"
+    },
+    {
+     "t": "step",
+     "h": "What it needs",
+     "body": "Vᵢ(n) counts visits to i before time n and mᵢ is the mean return time; 1/mᵢ is read as 0 if mᵢ is infinite. Aperiodicity is not needed. The reason: the gaps between successive visits are independent with mean mᵢ."
+    },
+    {
+     "t": "step",
+     "h": "Time averages",
+     "body": "If the chain is also positive recurrent and f is bounded, then (f(X₀)+…+f(Xₙ₋₁))/n tends with probability 1 to Σᵢπᵢf(i)."
+    }
+   ],
+   "ask": {
+    "q": "A chain alternates between states 1 and 2. What do P(Xₙ=1) from state 1 and the fraction of time in state 1 do?",
+    "nudge": "One of the two oscillates and the other settles."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 8,
+   "title": "Infinitely many states: invariant measures",
+   "objective": "Distinguish an invariant measure from a stationary distribution and state when each exists.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Invariant measure",
+     "body": "A non-negative, not identically zero vector λ with λP=λ. It is a stationary distribution only after division by Σλᵢ, which requires a finite total."
+    },
+    {
+     "t": "step",
+     "h": "Existence and uniqueness",
+     "body": "An irreducible recurrent chain has an invariant measure with every λᵢ positive and finite, unique up to a constant multiple. One choice: the expected number of visits to each state during an excursion from a fixed state k back to k."
+    },
+    {
+     "t": "step",
+     "h": "It need not exist",
+     "body": "Success-run chain on 0, 1, 2, …: from i go to i+1 with probability pᵢ and otherwise to 0. Invariance gives λᵢ=λ₀p₀p₁⋯pᵢ₋₁. Take 1−pᵢ=1/(i+2)². The product up to pᵢ equals (i+3)/(2(i+2)), which tends to 1/2. The equation for state 0 then reads λ₀=λ₀(1−1/2), so λ₀=0: no invariant measure."
+    },
+    {
+     "t": "step",
+     "h": "It need not be unique",
+     "body": "For the walk on all integers with p=2/3 and q=1/3, both λᵢ=1 and λᵢ=2ⁱ solve λᵢ=pλᵢ₋₁+qλᵢ₊₁. They are not multiples of each other. This chain is transient."
+    },
+    {
+     "t": "step",
+     "h": "Existence proves little",
+     "body": "A transient chain can still have an invariant measure, as the walk above shows, so finding one says nothing about recurrence. Only a finite total gives a stationary distribution."
+    }
+   ],
+   "ask": {
+    "q": "The symmetric walk on the integers has invariant measure λᵢ=1. Why is there no stationary distribution?",
+    "nudge": "It is recurrent, so the measure is unique up to a constant. Add it up."
+   },
+   "ext": true
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 8,
+   "title": "Time reversal and detailed balance",
+   "objective": "Write the reversed chain and use detailed balance to find a stationary distribution.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Reversed chain",
+     "body": "Let P be irreducible with stationary π and start the chain from π. Run backwards over times 0 to N, it is again a Markov chain, with matrix Q given by πⱼqⱼᵢ=πᵢpᵢⱼ and the same stationary π."
+    },
+    {
+     "t": "formula",
+     "h": "Detailed balance",
+     "body": "λᵢpᵢⱼ=λⱼpⱼᵢ for all i, j"
+    },
+    {
+     "t": "step",
+     "h": "Why it helps",
+     "body": "Sum detailed balance over j: the right side becomes (λP)ᵢ and the left side is λᵢ. So any solution is invariant; normalise it if its total is finite. The converse fails: an invariant vector need not satisfy detailed balance."
+    },
+    {
+     "t": "def",
+     "h": "Reversibility",
+     "body": "An irreducible chain started from a distribution λ is reversible, meaning that it looks the same forwards and backwards, exactly when λ and P are in detailed balance. Then Q=P."
+    },
+    {
+     "t": "step",
+     "h": "Birth–death walk",
+     "body": "On states 0 to 3 let each upward step have probability 1/2 and each downward step 1/4, the remainder staying put. Balance across each link gives πᵢ(1/2)=πᵢ₊₁(1/4), so each term doubles and π=(1,2,4,8)/15."
+    },
+    {
+     "t": "step",
+     "h": "A chain that is not reversible",
+     "body": "Move clockwise round three states with probability 2/3 and anticlockwise with 1/3. The uniform π is stationary, but (1/3)(2/3) and (1/3)(1/3) differ across a link. The reversed chain moves mainly anticlockwise."
+    }
+   ],
+   "ask": {
+    "q": "If a chain has pᵢⱼ>0 but pⱼᵢ=0, and every πᵢ is positive, can it be reversible?",
+    "nudge": "Compare the two sides of detailed balance."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s14",
+   "mins": 8,
+   "title": "Worked example: random walk on a graph",
+   "objective": "Read the stationary distribution and mean return times from vertex degrees.",
+   "problem": "A graph has a triangle on A, B, C and one extra edge from C to D. At each step a walker takes one of the edges at its current vertex, chosen equally. Find π and the mean return times.",
+   "steps": [
+    {
+     "say": "Count the degree of each vertex.",
+     "math": "deg(A,B,C,D)=(2,2,3,1); total=8",
+     "why": "The total degree is twice the number of edges."
+    },
+    {
+     "say": "Test πᵢ proportional to the degree.",
+     "math": "deg(i)×(1/deg(i))=1=deg(j)×(1/deg(j))",
+     "why": "Both sides of detailed balance equal 1 across every edge, so degrees satisfy it."
+    },
+    {
+     "say": "Normalise.",
+     "math": "π=(2,2,3,1)/8",
+     "why": "In general πᵢ is the degree of i divided by the total degree, for a finite connected graph."
+    },
+    {
+     "say": "Invert for the mean number of steps to return.",
+     "math": "mᵢ=1/πᵢ: (4, 4, 8/3, 8)",
+     "why": "The ergodic identity mᵢ=1/πᵢ holds for a finite irreducible chain, periodic or not."
+    },
+    {
+     "say": "Apply the same rule to a king moving at random on a 3×3 board.",
+     "math": "4 corners of degree 3, 4 edge squares of degree 5, 1 centre of degree 8; total 40; corner mean return=40/3",
+     "why": "No system of nine equations is needed."
+    }
+   ],
+   "ask": {
+    "q": "What is the king’s mean return time to the centre?",
+    "nudge": "Divide the total degree by the centre’s degree."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 7,
+   "title": "Worked example: the Ehrenfest urn model",
+   "objective": "Find the stationary distribution of the Ehrenfest chain and interpret its return times.",
+   "problem": "Four balls lie in two urns. At each step one ball is chosen uniformly and moved to the other urn. Xₙ is the number in urn A. Find the stationary distribution and the mean return times to 0 and to 2.",
+   "steps": [
+    {
+     "say": "Write the transition probabilities for N balls.",
+     "math": "pᵢ,ᵢ₋₁=i/N; pᵢ,ᵢ₊₁=1−i/N",
+     "why": "The count falls when the chosen ball is in urn A."
+    },
+    {
+     "say": "Use detailed balance between neighbouring states.",
+     "math": "πᵢ(N−i)/N=πᵢ₊₁(i+1)/N",
+     "why": "This gives πᵢ₊₁/πᵢ=(N−i)/(i+1), the ratio of successive binomial coefficients."
+    },
+    {
+     "say": "Normalise.",
+     "math": "πᵢ=C(N,i)/2^N; for N=4, π=(1,4,6,4,1)/16",
+     "why": "The stationary law is Binomial(N,1/2)."
+    },
+    {
+     "say": "Invert.",
+     "math": "m₀=16; m₂=8/3",
+     "why": "In general mᵢ=2^N/C(N,i): extreme states are revisited rarely."
+    },
+    {
+     "say": "Check the long-run claim carefully.",
+     "math": "Period=2",
+     "why": "The count changes parity at every step, so pᵢⱼ⁽ⁿ⁾ does not converge, although π is unique and gives long-run proportions of time."
+    }
+   ],
+   "ask": {
+    "q": "Which state of the four-ball model has the shortest mean return time?",
+    "nudge": "Find the largest binomial probability."
+   },
+   "ext": true
+  },
+  {
    "kind": "summary",
    "id": "s11",
    "mins": 5,
@@ -498,7 +706,13 @@
    "For finite chains, at least one stationary distribution exists.",
    "Finite irreducibility gives a unique stationary distribution.",
    "Uniqueness does not alone imply convergence; periodicity matters.",
-   "Reducibility can allow multiple stationary distributions."
+   "Reducibility can allow multiple stationary distributions.",
+   "Detailed balance πᵢpᵢⱼ=πⱼpⱼᵢ implies πP=π; for an irreducible chain started from π it is equivalent to reversibility.",
+   "Reversed chain at stationarity: qⱼᵢ=πᵢpᵢⱼ/πⱼ.",
+   "Random walk on a finite connected graph: πᵢ=deg(i)/total degree; mean return time is the reciprocal.",
+   "Ehrenfest with N balls: π is Binomial(N,1/2); mᵢ=2^N/C(N,i); period 2.",
+   "Irreducible, aperiodic, positive recurrent: P(Xₙ=j)→πⱼ from any start.",
+   "Irreducible: Vᵢ(n)/n→1/mᵢ, with or without aperiodicity."
   ],
   "cards": [
    [
@@ -532,6 +746,14 @@
    [
     "Reducibility",
     "Several closed classes can produce several stationary distributions."
+   ],
+   [
+    "Detailed balance",
+    "πᵢpᵢⱼ=πⱼpⱼᵢ for all i, j; any normalised solution is stationary."
+   ],
+   [
+    "Ergodic theorem",
+    "The fraction of time in i tends to 1/mᵢ for an irreducible chain."
    ]
   ],
   "tricks": [
@@ -582,7 +804,7 @@
    "why": "Mathematical foundations of Markov chains and invariant measures."
   }
  ],
- "provenance": "Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning.",
+ "provenance": "Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning. Version 4.2 adds time reversal, detailed balance, walks on graphs, the Ehrenfest model, the convergence and ergodic theorems and invariant measures on infinite chains in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 27 to 31, 34 to 38 and 41 to 45. Numerical examples are checked by verify_markov_chains_2.py.",
  "mastery": {
   "minQ": 10,
   "pass": 80,

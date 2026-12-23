@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Foundations → Admissible parameter regions",
  "engine": "B",
  "engineName": "Time series — which coefficients give a process that exists and can be used",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -69,7 +69,11 @@
    "An invertible MA(1) is εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯, convergent exactly when |θ| < 1.",
    "Non-identifiability: ρ₁ = −θ/(1 + θ²) is unchanged by θ ↦ 1/θ. At θ = 2 and θ = 0.5 both give −0.4.",
    "So invertibility selects one representative per pair, which is what makes θ estimable.",
-   "Boundary warning: a root-finder gave 1.0000000000000002 for an exact unit root, passing a naive |B| > 1 test."
+   "Boundary warning: a root-finder gave 1.0000000000000002 for an exact unit root, passing a naive |B| > 1 test.",
+   "ACF TEST. γ is an autocovariance of a stationary process ⟺ even AND non-negative definite (for every order n).",
+   "ρ₁ = 0.6 with all other lags 0 is NOT an ACF: determinants stay positive to order 4, order 5 is −0.0512.",
+   "Stationary solution exists and is unique ⟺ no AR root ON |B| = 1 (no common factors). Causal ⟺ all AR roots OUTSIDE.",
+   "AR(1), |φ| > 1: stationary but non-causal, yₜ = −Σ(j≥1) φ⁻ʲεₜ₊ⱼ, variance σ²/(φ² − 1)."
   ],
   "cards": [
    [
@@ -200,7 +204,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the fifth lesson of the time-series module. This topic has no PYQ anchor of its own — June 2026's four time-series questions are covered by lessons 7.3, 7.5, 7.6 and 7.7 — but it is the foundation all four rest on and the catalog assigns it the same expected weight as every other time-series topic. Scope was set deliberately against the lessons already built so that nothing is repeated: 7.6 owns weak versus strict stationarity and the random walk, 7.5 owns unit roots and differencing, 7.3 owns Yule–Walker, and this lesson owns the admissible REGIONS — the root condition, the AR(2) triangle, the matching MA invertibility region, and the duality that explains why both take the same form. Every claim was verified: the triangle and the root condition |B| > 1 agreed on all eight parameter pairs tested, including (0.5,0.3), (0.4,0.3), (1.2,−0.4), (1.2,−0.2), (0.6,0.4), (−0.5,−0.6), (0,0.99) and (0,1.0); the complex-root modulus 1/√|φ₂| was confirmed as 1.5811 at (1.2,−0.4); the infinite-MA variance Σφ^(2j) matched 1/(1−φ²) to six decimals at φ = 0.5, 0.8 and 0.95; and the non-identifiability of θ against 1/θ was confirmed by simulating ρ₁ at θ = 0.5 and θ = 2, both giving −0.3996 against the exact −0.4. One methodological point is recorded in the lesson because it arose during verification: for the boundary case (1.2, −0.2) a numerical root-finder returned the roots as 1.0000000000000002 and 4.999999999999999, so a naive test of |B| > 1 PASSED an exact unit root. The polynomial factors algebraically as (1 − B)(1 − 0.2B), which settles it, and the inequality φ₁ + φ₂ < 1 is exact in binary — so boundary cases must be checked algebraically rather than numerically. Lesson 7.3 caught the same coefficient pair independently in a pool item. Uses the existing `ar-acf` visualisation, which names the failing stationarity condition and therefore traces the triangle's edges directly. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the fifth lesson of the time-series module. This topic has no PYQ anchor of its own — June 2026's four time-series questions are covered by lessons 7.3, 7.5, 7.6 and 7.7 — but it is the foundation all four rest on and the catalog assigns it the same expected weight as every other time-series topic. Scope was set deliberately against the lessons already built so that nothing is repeated: 7.6 owns weak versus strict stationarity and the random walk, 7.5 owns unit roots and differencing, 7.3 owns Yule–Walker, and this lesson owns the admissible REGIONS — the root condition, the AR(2) triangle, the matching MA invertibility region, and the duality that explains why both take the same form. Every claim was verified: the triangle and the root condition |B| > 1 agreed on all eight parameter pairs tested, including (0.5,0.3), (0.4,0.3), (1.2,−0.4), (1.2,−0.2), (0.6,0.4), (−0.5,−0.6), (0,0.99) and (0,1.0); the complex-root modulus 1/√|φ₂| was confirmed as 1.5811 at (1.2,−0.4); the infinite-MA variance Σφ^(2j) matched 1/(1−φ²) to six decimals at φ = 0.5, 0.8 and 0.95; and the non-identifiability of θ against 1/θ was confirmed by simulating ρ₁ at θ = 0.5 and θ = 2, both giving −0.3996 against the exact −0.4. One methodological point is recorded in the lesson because it arose during verification: for the boundary case (1.2, −0.2) a numerical root-finder returned the roots as 1.0000000000000002 and 4.999999999999999, so a naive test of |B| > 1 PASSED an exact unit root. The polynomial factors algebraically as (1 − B)(1 − 0.2B), which settles it, and the inequality φ₁ + φ₂ < 1 is exact in binary — so boundary cases must be checked algebraically rather than numerically. Lesson 7.3 caught the same coefficient pair independently in a pool item. Uses the existing `ar-acf` visualisation, which names the failing stationarity condition and therefore traces the triangle's edges directly. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 16-17, 31-40, 51-55 and 66): added the characterisation of autocovariance functions, and causality with the non-causal stationary solution. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -233,7 +237,7 @@
      "recall": "|φ| < 1.",
      "refresh": [
       "Equivalently the root of 1 − φB = 0, which is B = 1/φ, must lie outside the unit circle: |1/φ| > 1 means |φ| < 1.",
-      "At |φ| = 1 the process is a random walk — non-stationary, and topic 7.6 covers it. At |φ| > 1 it is explosive.",
+      "At |φ| = 1 the process is a random walk — non-stationary, and topic 7.6 covers it. At |φ| > 1 the forward recursion is explosive; a stationary solution exists only in future shocks and is not causal.",
       "The variance is σ²/(1 − φ²), which is finite exactly when |φ| < 1 and blows up as |φ| approaches 1: about 10.26σ² at φ = 0.95 and 2.78σ² at φ = 0.8, both confirmed by summing Σφ^(2j)."
      ]
     },
@@ -621,7 +625,7 @@
       ],
       "hint": "The other way round from the previous case."
      },
-     "why": "The third of the four possible classifications. An AR coefficient of 1.1 makes the process explosive: a shock is carried forward as 1.1ᵏ, which grows without bound."
+     "why": "The third of the four possible classifications. An AR coefficient of 1.1 makes the forward-running (causal) recursion explosive: a shock is carried forward as 1.1ᵏ, which grows without bound."
     },
     {
      "say": "Finally, state the general rule for a pure MA.",
@@ -931,6 +935,89 @@
    "ask": {
     "q": "The first two conditions say φ(1) > 0 and φ(−1) > 0. Why is the positivity of the polynomial at ±1 the right thing to check?",
     "nudge": "What would φ(1) = 0 mean about B = 1?"
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "ext": true,
+   "title": "Which sequences can be an autocovariance function?",
+   "objective": "Use the two-condition characterisation to accept or reject a proposed ACF.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Non-negative definite",
+     "body": "A function γ on the integers is non-negative definite if Σᵢ Σⱼ aᵢ γ(i − j) aⱼ ≥ 0 for every n and all real numbers a₁, …, aₙ. In matrix terms, every matrix Γₙ with entries γ(i − j) has no negative eigenvalue."
+    },
+    {
+     "t": "formula",
+     "h": "The characterisation",
+     "body": "γ is the autocovariance function of some stationary process\n    ⟺ γ is even, γ(h) = γ(−h), AND non-negative definite.\nNecessity: Σᵢ Σⱼ aᵢ γ(i − j) aⱼ is the variance of Σ aᵢ yᵢ, and a variance cannot be negative. Sufficiency: a Gaussian process can be built with exactly these covariances. An autocorrelation function satisfies the same two conditions and also ρ(0) = 1."
+    },
+    {
+     "t": "step",
+     "h": "Necessary is not sufficient",
+     "body": "γ(0) ≥ 0 and |γ(h)| ≤ γ(0) follow from the definition, but a sequence can pass both and still not be an autocovariance. To ACCEPT a sequence, show a process that has it or prove non-negative definiteness. To REJECT it, one weighting a with a negative result is enough."
+    },
+    {
+     "t": "step",
+     "h": "The test case: one non-zero lag",
+     "body": "Take ρ(0) = 1, ρ(±1) = 0.6 and zero elsewhere. The determinants of orders 1 to 4 are 1, 0.64, 0.28 and 0.0496, all positive, but order 5 gives −0.0512. So it is NOT an autocorrelation function. The weights (1, −√3, 2, −√3, 1) give the quadratic form 12 − 7.2√3 = −0.4708 < 0. This agrees with the MA(1) bound |ρ₁| ≤ 0.5: at 0.5 or below an MA(1) realises the sequence, above 0.5 nothing does."
+    },
+    {
+     "t": "step",
+     "h": "A case that passes",
+     "body": "cos(θh) is an autocorrelation function: the process A cos(θt) + B sin(θt), with A and B uncorrelated, each of mean 0 and variance 1, is stationary and has exactly that autocovariance. Exhibiting the process is the fastest proof."
+    }
+   ],
+   "ask": {
+    "q": "A proposed ACF has a non-negative 2 × 2 and 3 × 3 determinant. Is that enough to accept it?",
+    "nudge": "The condition is for EVERY order n. Look at the 0.6 example."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 9,
+   "ext": true,
+   "title": "Causality: what happens to a root inside the circle",
+   "objective": "Separate existence of a stationary solution from causality.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Causal",
+     "body": "A solution of φ(B)yₜ = θ(B)εₜ is CAUSAL if yₜ = Σ(j≥0) ψⱼεₜ₋ⱼ with Σ|ψⱼ| finite: it uses present and past shocks only. Causality, like invertibility, is a property of the relation between {yₜ} and {εₜ}, not of {yₜ} alone. Elsewhere in this lesson, \"stationary\" in the AR root condition means this causal stationary solution, which is the usual exam convention."
+    },
+    {
+     "t": "formula",
+     "h": "Existence and causality (AR and MA polynomials with no common factor)",
+     "body": "A stationary solution exists, and is then unique  ⟺  no root of φ(B) has |B| = 1\nIt is causal                                    ⟺  every root of φ(B) has |B| > 1\nA root inside the circle therefore does not rule out a stationary solution. It rules out a causal one."
+    },
+    {
+     "t": "step",
+     "h": "AR(1) with |φ| > 1",
+     "body": "Solve forwards instead of backwards: yₜ = −Σ(j≥1) φ⁻ʲ εₜ₊ⱼ. The series converges and is stationary, but yₜ depends on FUTURE shocks. Its variance is σ²/(φ² − 1) and its autocorrelation is (1/φ)^|h|. At φ = 2 and σ² = 1: variance 1/3 and ρ₁ = 0.5. A recursion started at a fixed value and run forwards does explode; that is a different object from the stationary solution."
+    },
+    {
+     "t": "step",
+     "h": "|φ| = 1 really has none",
+     "body": "For yₜ = ±yₜ₋₁ + εₜ with σ² > 0 there is no stationary solution at all, causal or otherwise. The same holds for any ARMA whose AR polynomial keeps a root on the unit circle after common factors are removed."
+    },
+    {
+     "t": "formula",
+     "h": "Rewriting to causal and invertible",
+     "body": "Replace each root inside the circle by its reciprocal (complex roots in conjugate pairs) and change the white noise.\nExample: yₜ − 2yₜ₋₁ = εₜ + 4εₜ₋₁ is neither causal nor invertible.\nThe same {yₜ} satisfies yₜ − 0.5yₜ₋₁ = ηₜ + 0.25ηₜ₋₁,  Var(ηₜ) = 4σ²,\nwhich is causal and invertible. The two spectral densities are equal at every frequency."
+    },
+    {
+     "t": "step",
+     "h": "What this licenses",
+     "body": "As far as means and covariances go, nothing is lost by modelling with causal, invertible ARMA equations. The new ηₜ is WHITE NOISE (uncorrelated); it need not be independent unless the process is Gaussian. No such rewriting removes a root that lies ON the circle."
+    }
+   ],
+   "ask": {
+    "q": "For yₜ = 2yₜ₋₁ + εₜ, does a stationary solution exist? Is it causal?",
+    "nudge": "Answer the two questions separately."
    }
   },
   {
