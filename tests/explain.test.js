@@ -106,7 +106,21 @@ const wh = api.explainQ(wq), at = s => wh.indexOf(s);
 check("a worked explanation reads summary, steps, chart, then the notes",
   at('<ol class="xwork">') > 0 && at('<ol class="xwork">') < at('class="vizbox xviz"') && at('class="vizbox xviz"') < at('class="xtag'));
 check("a step's label is shown in bold", /<li><b>[A-Z][^<]*<\/b> /.test(api.workHTML(wq)) && /^<ol class="xwork"><li><b>Identify<\/b> /.test(api.workHTML({ work: ["Identify: x.", "y"] })));
+const steps = api.workHTML({ work: ["Equal: B.", "Settle statement A (true: r).", "Only one is left: an MA(1).", "Rule: r = 0."] });
+check("a sentence with a colon in it keeps its colon and is not taken for a label",
+  ["Equal: B.", "A (true: r).", "is left: an MA(1)."].every(t => steps.includes(t)) && (steps.match(/<b>/g) || []).length === 1 && steps.includes("<b>Rule</b>"), steps);
 check("a question without work or viz renders exactly as before", api.explainQ({ explanation: "A. Trap: b." }) === api.explHTML("A. Trap: b."));
+
+/* 4b: one string the formula renderer cannot handle would blank the whole question, so render every one of them */
+const drawBad = []; let drawn = 0;
+const drawAll = (v, id) => {
+  if (typeof v === "string") { drawn++; try { api.richText(v); } catch (e) { drawBad.push(id + ": " + v.slice(0, 60)); } }
+  else if (v && typeof v === "object") for (const k in v) drawAll(v[k], v.id || id);
+};
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) drawAll(docs[k].items, k);
+check("the formula renderer handles every string in the bank (" + drawn + ")", drawn > 10000 && !drawBad.length, drawBad.slice(0, 5).join("; "));
+let nested; try { nested = api.richText("(z_{\u03b1/ 2}\u03c3/\u221an)"); } catch (e) { nested = "threw " + e.message; }
+check("a bracket inside a bracket that does not parse falls back to plain text", api.mathBare(api.mathVis(nested)) === api.mathBare("(z_{\u03b1/ 2}\u03c3/\u221an)"), nested);
 
 /* 5 */
 const two = paper.items.find(q => api.lessonsFor({ ...q, source: "pyq" }).length >= 2);

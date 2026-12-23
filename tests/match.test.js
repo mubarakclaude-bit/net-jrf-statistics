@@ -17,7 +17,7 @@ const data = JSON.parse(fs.readFileSync(path.join(SITE, "data.json"), "utf8"));
 const docs = data.docs || data;
 const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
 const api = Function(read("12-utils.js").split("\n")[2] + "\nconst richText=s=>esc(s);\n" + read("33-match.js") +
-  "\nreturn {matchLists, mtMap, mtOptionsFor, matchHTML, matchKeyHTML, matchStatus};")();
+  "\nreturn {matchLists, mtMap, mtOptionsFor, matchHTML, matchKeyHTML, matchStatus, seqHTML };")();
 
 const items = [];
 for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (const q of docs[k].items) items.push(q);
@@ -59,6 +59,10 @@ check("the grid draws both columns, colours a pair on both sides and marks the w
 check("the key lists every row and flags the rows the picked option got wrong",
   (api.matchKeyHTML(q, q.answer).match(/mxk-r/g) || []).length === L.a.length && !/✗/.test(api.matchKeyHTML(q, q.answer)) &&
   /✗ yours/.test(api.matchKeyHTML(q, ["A", "B", "C", "D"].find(x => x !== q.answer))));
+
+const sq = api.seqHTML({ items: ["A. first", "second", "C) A. third"] });
+check("an ordering question lists each step once, with one letter", (sq.match(/<b>[ABC]<\/b><span>/g) || []).length === 3 &&
+  sq.includes("<span>first<") && sq.includes("<span>second<") && sq.includes("<span>A. third<") && api.seqHTML({}) === "");
 
 const pass = results.filter(Boolean).length;
 console.log("\n" + pass + "/" + results.length + " passed");

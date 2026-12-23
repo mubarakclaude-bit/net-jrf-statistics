@@ -34,7 +34,7 @@ function drillHTML(){
   const mapNow=!ML?{}:D.shown?mtMap((q.options||[])[String(q.answer||"").charCodeAt(0)-65]):Object.keys(mine).length?mine:D.pick?mtMap((q.options||[])[D.pick.charCodeAt(0)-65]):{};
   const pairs=ML?matchHTML(q,{map:mapNow,live:!D.shown&&!free,sel:D.shown?null:D.sel})+
     (!D.shown&&!free?matchStatus(q,mine,D.sel):"")+(ML.tail?'<p class="mx-tail">'+richText(ML.tail)+'</p>':""):"";
-  const seq=(q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map((it,k)=>'<span class="chip dim">'+String.fromCharCode(65+k)+'. '+esc(it)+'</span>').join("")+'</div>':"";
+  const seq=seqHTML(q);
   let verd="";
   if(D.shown&&q.verdicts){
     verd='<div class="vlist">'+Object.keys(q.verdicts).sort().map(L=>{const v=q.verdicts[L];

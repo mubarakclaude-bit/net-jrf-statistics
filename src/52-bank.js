@@ -79,10 +79,13 @@ function explHTML(text){
 /* A worked explanation: the summary, then numbered steps (q.work), then a chart drawn by the lesson library at the
    question's own numbers (q.viz = {type, cap, show?, ...that chart's parameters}; show lists readout labels, as an array or a "|"-separated string), then the Shortcut/Trap/Check notes.
    Each part is optional; a question with only an explanation renders exactly as explHTML does. */
+// A step may open with a short label ("Rule: …"), shown bold. A sentence with a colon in it is not a label: one with a verb, a
+// relation or an open bracket before the colon, or with only the answer letter after it ("Equal: B."), stays as written.
+const stepLabel=(l,rest)=>!/[=<>≤≥≠⇒→]|\([^)]*$|\b(is|are|has|have|gives|need|needs|must|be|on|so)\b/i.test(l)&&!/^(option )?[A-D](?=[.,;]|$)/.test(rest);
 function workHTML(q){
   if(!q||!Array.isArray(q.work)||!q.work.length)return "";
   return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
-    return '<li>'+(m?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
+    return '<li>'+(m&&stepLabel(m[1],m[2])?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
 }
 function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
 function vizHTML(q){

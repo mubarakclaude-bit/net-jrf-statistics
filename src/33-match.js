@@ -125,3 +125,9 @@ function matchKeyHTML(q, pick) {
       (pick ? (wrong ? '<span class="mxk-v">✗ yours: ' + esc(said[x.k]) + "</span>" : '<span class="mxk-v ok">✓</span>') : "") + "</div>";
   }).join("") + "</div>";
 }
+
+/* The steps of an ordering question, one per line. Some sets already letter the steps in the text; the letter is shown once. */
+function seqHTML(q){
+  if(!(q.items||[]).length)return "";
+  return '<div class="seq">'+q.items.map((it,k)=>'<div><b>'+String.fromCharCode(65+k)+'</b><span>'+richText(String(it).replace(new RegExp("^"+String.fromCharCode(65+k)+"[.)]\\s+"),""))+'</span></div>').join("")+'</div>';
+}

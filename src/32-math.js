@@ -58,6 +58,7 @@ const isAtom = n => n && (n.t === "grp" || n.t === "id" || n.t === "sup" ||
                           n.t === "frac" || n.t === "app");
 
 function mathFold(toks) {
+  if (toks.indexOf(null) >= 0) return null;                // an inner bracket did not parse, so neither does this
   // pass 1 — ^ binds to the single atom immediately before it
   let a = [];
   for (let i = 0; i < toks.length; i++) {

@@ -90,7 +90,7 @@ function mockRun(){
   // match the following: the two lists side by side; the picked option's pairs are coloured across both columns
   const ML=matchLists(q),mpick=M.ans[M.i];
   const pairs=ML?matchHTML(q,{map:mpick?mtMap((q.options||[])[mpick.charCodeAt(0)-65]):{}})+(ML.tail?'<p class="mx-tail">'+richText(ML.tail)+'</p>':""):"";
-  const seq=(q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map((it,k)=>'<span class="chip dim">'+String.fromCharCode(65+k)+'. '+esc(it)+'</span>').join("")+'</div>':"";
+  const seq=seqHTML(q);
   return '<div class="hd"><h1 style="font-size:1.15rem">Mock · '+total+' questions</h1>'+
     '<div class="sp row tight">'+(M.timed?'<span class="clock'+(left<0?" over":"")+'" id="mkClock">'+(left<0?"+":"")+hhmm(Math.abs(left))+'</span>':'<span class="chip dim">untimed</span>')+
     '<button class="btn sm" id="mkSubmit">Submit</button></div></div>'+
