@@ -141,10 +141,20 @@ sheet([keep(1, { answer: "B", keyNote: "The key is wrong because …", explanati
   { n: 3, page: 2, decision: "repeat", note: "Same as Q2" }, keep(4, { topic: "alpha-t2" })]);
 r = run("explain", id);
 expect("explain runs the functions, agrees, and lists what is left", r.code === 0 && /2 of 3 kept/.test(r.out) && /Next batch: Q4\s*$/m.test(r.out), r.out);
-vw(["def q1():", "    return 'C'", "", "def q2():", "    return 'A'", "", "def q3():", "    return 'A'"]);
+vw(["def q1():", "    return 'C'", "", "def q2():", "    return 'A'", "", "def q3():", "    return 'A'", "", "def q9():", "    return 'A'"]);
 r = run("explain", id);
 expect("a recomputed answer that disagrees with the worksheet fails", r.code === 1 && /Q1: q1\(\) gives C but the worksheet's answer is B/.test(r.out), r.out);
-expect("a function for a question that is not kept is reported", /q3\(\) in verify_work\.py match no kept question/.test(r.out), r.out);
+expect("a function for a number that is not in the worksheet is reported", /q9\(\) in verify_work\.py match no question in the worksheet/.test(r.out), r.out);
+expect("a function left over for a question marked repeat is not an error", !/q3\(\)/.test(r.out), r.out);
+const KA = require("../tools/intake.js").keyAgrees;
+expect("a letter, a set of letters, a value in a printed range and a value rounded as printed agree with the key",
+  KA({ format: "single", answer: "B", printedKey: "B" }) && KA({ format: "multi", answer: "CA", printedKey: "AC" }) && KA({ format: "numeric", answer: "1.62", printedKey: "1.61 to 1.63" }) &&
+  KA({ format: "numeric", answer: "0.0186", printedKey: "0.019" }) && KA({ format: "numeric", answer: "7/6", printedKey: "1.17" }));
+expect("a different letter, a value outside the range, an integer key that is only close, and a missing key do not",
+  !KA({ format: "single", answer: "B", printedKey: "A" }) && !KA({ format: "numeric", answer: "1.64", printedKey: "1.61 to 1.63" }) &&
+  !KA({ format: "numeric", answer: "35/6", printedKey: "6" }) && !KA({ format: "single", answer: "B" }) && !KA({ format: "multi", answer: "AB", printedKey: "ABC" }));
+const kd = require("../tools/intake.js").keptDefs("import math\n\n\ndef q1():\n    return 'B'\n\n\ndef q3():\n    return 'A'\n\n\ndef q4():\n    return 'A'\n", new Set([1, 4]));
+expect("the shipped verification script keeps only the kept questions' functions", /import math/.test(kd) && /def q1/.test(kd) && /def q4/.test(kd) && !/def q3/.test(kd), kd);
 vw(["import json", "A = json.load(open('questions.json'))", "def q1():", "    return 'B'"]);
 r = run("explain", id);
 expect("verify_work.py may not read the worksheet", r.code === 1 && /may not read the worksheet/.test(r.out), r.out);
