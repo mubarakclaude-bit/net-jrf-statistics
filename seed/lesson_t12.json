@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Size and power",
  "engine": "C",
  "engineName": "Testing — fixing one error rate and measuring the other",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 99,
  "objectives": [
@@ -169,7 +169,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -396,7 +396,92 @@
    "ask": {
     "q": "Why must a reasonable test have power at least as large as its size? Can you describe a test where the power is lower?",
     "nudge": "Consider a test that ignores the data completely and rejects with probability 0.05 no matter what. What are its size and its power?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "size-vs-power",
+     "kind": "chart",
+     "title": "One rejection region, two parameter values: five tosses, reject when X > 3",
+     "alt": "Bar chart of the number of heads from 0 to 5 under p = 1/2 and under p = 3/4. The region X of 4 or 5 holds 0.1875 of the first distribution, the size, and 0.6328 of the second, the power.",
+     "at": 3,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "series": [
+      {
+       "label": "under H₀: p = ½",
+       "y": [
+        0.03125,
+        0.15625,
+        0.3125,
+        0.3125,
+        0.15625,
+        0.03125
+       ],
+       "style": "main"
+      },
+      {
+       "label": "under H₁: p = ¾",
+       "y": [
+        0.000977,
+        0.014648,
+        0.087891,
+        0.263672,
+        0.395508,
+        0.237305
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlabels": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4 (reject)",
+      "5 (reject)"
+     ],
+     "xlab": "heads in 5 tosses",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.5,
+     "caption": "The same event, X = 4 or 5, under two parameters. Add the last two ½-bars for the size, 0.1875. Add the last two ¾-bars for the power, 0.6328. Mixing the two up is the common slip."
+    },
+    {
+     "id": "beta-conventions",
+     "kind": "compare",
+     "title": "Two conventions for β",
+     "alt": "Two columns. In many Indian textbooks beta is the Type II error probability and power is 1 minus beta. In Casella and Berger, beta of theta is the power function itself.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "β = Type II error",
+       "tone": "ac",
+       "items": [
+        "Power = 1 − β",
+        "Common in Indian textbooks",
+        "Check: power at the H₀ value is α"
+       ]
+      },
+      {
+       "h": "β(θ) = power function",
+       "tone": "och",
+       "items": [
+        "Power = β(θ)",
+        "Casella and Berger",
+        "Type II error = 1 − β(θ)"
+       ]
+      }
+     ],
+     "caption": "Define your symbol in the first line of the answer, or write 'power' and 'Type II error' in words."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -569,7 +654,132 @@
    "ask": {
     "q": "For a one-sided test of H₀: μ ≤ 100 that rejects for large x̄, is the size computed at μ = 100 or at μ = 95? Why does it matter which?",
     "nudge": "Which value of μ makes rejection most likely, among all the values the null allows?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "sup-at-boundary",
+     "kind": "chart",
+     "title": "H₀: μ ≤ 100: the false-alarm rate is largest at the boundary",
+     "alt": "Power curve of the one-sided z test with sigma 5 and n 25, against the true mean from 90 to 110. The region mu at most 100, H₀, is shaded. The curve climbs to its highest point in the shaded region, 0.05, exactly at 100.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      90.0,
+      90.5,
+      91.0,
+      91.5,
+      92.0,
+      92.5,
+      93.0,
+      93.5,
+      94.0,
+      94.5,
+      95.0,
+      95.5,
+      96.0,
+      96.5,
+      97.0,
+      97.5,
+      98.0,
+      98.5,
+      99.0,
+      99.5,
+      100.0,
+      100.5,
+      101.0,
+      101.5,
+      102.0,
+      102.5,
+      103.0,
+      103.5,
+      104.0,
+      104.5,
+      105.0,
+      105.5,
+      106.0,
+      106.5,
+      107.0,
+      107.5,
+      108.0,
+      108.5,
+      109.0,
+      109.5,
+      110.0
+     ],
+     "series": [
+      {
+       "label": "π(μ)",
+       "y": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2e-06,
+        1.7e-05,
+        0.000134,
+        0.000831,
+        0.004086,
+        0.015982,
+        0.05,
+        0.126135,
+        0.259511,
+        0.442413,
+        0.63876,
+        0.803765,
+        0.912315,
+        0.968212,
+        0.990742,
+        0.997849,
+        0.999603,
+        0.999942,
+        0.999993,
+        0.999999,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "true mean μ",
+     "ylab": "probability of rejecting",
+     "ymin": 0,
+     "ymax": 1,
+     "shade": {
+      "from": 90,
+      "to": 100,
+      "series": 0,
+      "label": "H₀: μ ≤ 100"
+     },
+     "hline": [
+      {
+       "y": 0.05,
+       "label": "α = 0.05"
+      }
+     ],
+     "marks": [
+      {
+       "x": 100,
+       "label": "boundary"
+      }
+     ],
+     "caption": "Inside H₀ the rejection probability climbs towards 100 and tops out at 0.05 there. Computing the size at 95 would give almost 0, and understate the test's false-alarm rate."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -721,7 +931,205 @@
    "ask": {
     "q": "A power curve passes through 0.05 at μ = 10 and rises to the right. What are the test's size, its null value, and the direction of its alternative?",
     "nudge": "The power function's value at the null parameter is always the size. The direction in which it rises tells you which alternative is being tested."
-   }
+   },
+   "visuals": [
+    {
+     "id": "power-shapes",
+     "kind": "chart",
+     "title": "Two power-curve shapes: one-sided climbs, two-sided is a valley (σ = 4, n = 16, μ₀ = 10)",
+     "alt": "Two power curves against the true mean from 5 to 15. The one-sided curve rises from near 0 through 0.05 at 10 to near 1. The two-sided curve has its minimum 0.05 at 10 and rises in both directions.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      5.0,
+      5.25,
+      5.5,
+      5.75,
+      6.0,
+      6.25,
+      6.5,
+      6.75,
+      7.0,
+      7.25,
+      7.5,
+      7.75,
+      8.0,
+      8.25,
+      8.5,
+      8.75,
+      9.0,
+      9.25,
+      9.5,
+      9.75,
+      10.0,
+      10.25,
+      10.5,
+      10.75,
+      11.0,
+      11.25,
+      11.5,
+      11.75,
+      12.0,
+      12.25,
+      12.5,
+      12.75,
+      13.0,
+      13.25,
+      13.5,
+      13.75,
+      14.0,
+      14.25,
+      14.5,
+      14.75,
+      15.0
+     ],
+     "series": [
+      {
+       "label": "one-sided, H₁: μ > 10",
+       "y": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2e-06,
+        6e-06,
+        1.7e-05,
+        4.9e-05,
+        0.000134,
+        0.000343,
+        0.000831,
+        0.001897,
+        0.004086,
+        0.008314,
+        0.015982,
+        0.029056,
+        0.05,
+        0.08153,
+        0.126135,
+        0.185433,
+        0.259511,
+        0.346475,
+        0.442413,
+        0.54187,
+        0.63876,
+        0.727459,
+        0.803765,
+        0.865452,
+        0.912315,
+        0.945769,
+        0.968212,
+        0.982361,
+        0.990742,
+        0.995408,
+        0.997849,
+        0.999049,
+        0.999603
+       ],
+       "style": "main"
+      },
+      {
+       "label": "two-sided, H₁: μ ≠ 10",
+       "y": [
+        0.998817,
+        0.997365,
+        0.994458,
+        0.98899,
+        0.979327,
+        0.963276,
+        0.938224,
+        0.901481,
+        0.850839,
+        0.785248,
+        0.705418,
+        0.614118,
+        0.516005,
+        0.416952,
+        0.323041,
+        0.239527,
+        0.170075,
+        0.116511,
+        0.079098,
+        0.05719,
+        0.05,
+        0.05719,
+        0.079098,
+        0.116511,
+        0.170075,
+        0.239527,
+        0.323041,
+        0.416952,
+        0.516005,
+        0.614118,
+        0.705418,
+        0.785248,
+        0.850839,
+        0.901481,
+        0.938224,
+        0.963276,
+        0.979327,
+        0.98899,
+        0.994458,
+        0.997365,
+        0.998817
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "true mean μ",
+     "ylab": "power",
+     "ymin": 0,
+     "ymax": 1,
+     "hline": [
+      {
+       "y": 0.05,
+       "label": "α = 0.05"
+      }
+     ],
+     "marks": [
+      {
+       "x": 10,
+       "label": "μ₀"
+      }
+     ],
+     "caption": "Both pass through 0.05 at μ₀. The one-sided curve is below 0.05 on the left; the two-sided one never goes below it."
+    },
+    {
+     "id": "sqrt-n",
+     "kind": "chart",
+     "title": "Smallest gap detected with 80% power against n (σ = 10, α = 0.05, one-sided)",
+     "alt": "Line chart of the smallest gap detected with 80 percent power against n at 4, 16, 36, 64 and 100. It falls from 12.4 at n = 4 to 6.2 at n = 16 and 3.1 at n = 64: each fourfold increase in n halves it.",
+     "at": 4,
+     "type": "line",
+     "x": [
+      4.0,
+      16.0,
+      36.0,
+      64.0,
+      100.0
+     ],
+     "series": [
+      {
+       "label": "gap = (z_α + z_β)σ/√n",
+       "y": [
+        12.432374,
+        6.216187,
+        4.144125,
+        3.108094,
+        2.486475
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "n",
+     "ylab": "gap detectable at 80% power",
+     "ymin": 0,
+     "caption": "From 4 to 16 to 64, n goes up fourfold each time and the gap halves each time: 12.4, 6.2, 3.1. To halve the gap you need four times the data."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -806,7 +1214,50 @@
    "ask": {
     "q": "Why would a statistician report 'level 0.05, size 0.031' rather than randomise to reach 0.05 exactly?",
     "nudge": "Two different people with the same data would reach different conclusions. Ask whether that is acceptable in a result someone has to defend."
-   }
+   },
+   "visuals": [
+    {
+     "id": "randomised-power",
+     "kind": "chart",
+     "title": "Power against size for five tosses: the straight lines between non-randomised tests are reachable by randomising",
+     "alt": "Line chart of power against size, rising through the points (0.031, 0.237), (0.1875, 0.633) and (0.5, 0.897). Randomising at size 0.05 lands on the straight line between the first two points at power 0.2848.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      0.0,
+      0.03125,
+      0.05,
+      0.1875,
+      0.5,
+      0.8125
+     ],
+     "series": [
+      {
+       "label": "best power at each size",
+       "y": [
+        0.0,
+        0.237305,
+        0.284766,
+        0.632812,
+        0.896484,
+        0.984375
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "size α",
+     "ylab": "power at p = ¾",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.05,
+       "label": "size 0.05, power 0.2848"
+      }
+     ],
+     "caption": "Without randomising, only the corner points are available. Randomising on the boundary joins them with straight lines, so size 0.05 gets power 0.2848, on the line, between 0.2373 and 0.6328."
+    }
+   ]
   },
   {
    "kind": "quiz",

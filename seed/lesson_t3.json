@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — sampling distributions, and the variance you remove by conditioning",
  "estMin": 58,
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
- "provenance": "Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass qualified an unrelated overclaim the review did not flag: MLE invariance was stated as holding 'always', which needs the existence of an MLE and the induced-likelihood convention. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Revision v1.4, November 2026: two gaps found when the source-intake trial compared a textbook chapter on unbiased estimation with this lesson, concept by concept. (1) Scene 3 now shows why unbiased estimators are never unique (aT₁ + (1 − a)T₂ is unbiased for every a) and why minimum variance is the rule that picks one; a new recall item in scene 5 retrieves it. (2) A new worked scene, s7b, derives E(s) = cₙσ for a normal sample from the chi-square distribution of (n − 1)s²/σ², evaluates c₅ = 3√(2π)/8 ≈ 0.9400, and corrects s = 2 to s/c₅ ≈ 2.128 on five readings. Pool item inf-t3-m-14, which repeated inf-t3-m-09, now asks for s/c₅ with s = 3 (same id, difficulty and key). Prose written fresh for this platform; nothing is copied from the source. Every figure is computed in verify_inference_t3_unbiased.py: c₅ by the closed form, by numerical integration of E(√W) for W ~ χ²₄, and by simulating 2,000,000 normal samples of size 5 (average s within two standard errors of c₅σ); c₂, c₁₀ and c₃₀; the variance factors 1, 1/2 and 13 for a = 1, 1/2 and 3; the example's s = 2; and the pool item's four options.",
+ "provenance": "v1.5, November 2026: visuals added (visuals_t3.py) — the Rao–Blackwellised Poisson estimator, the variance-split anatomy, the blend variance curve, the alternating UMVUE of e^(−2λ), the MSE of three divisors and the MLE-versus-UMVUE invariance comparison. Asserts that the conditional (4/5)^t does not depend on λ, that Σ(−1)^x P(x) = e^(−2λ), the minimum ½ at a = ½, and the MSE ordering for n = 3 to 20. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass qualified an unrelated overclaim the review did not flag: MLE invariance was stated as holding 'always', which needs the existence of an MLE and the induced-likelihood convention. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Revision v1.4, November 2026: two gaps found when the source-intake trial compared a textbook chapter on unbiased estimation with this lesson, concept by concept. (1) Scene 3 now shows why unbiased estimators are never unique (aT₁ + (1 − a)T₂ is unbiased for every a) and why minimum variance is the rule that picks one; a new recall item in scene 5 retrieves it. (2) A new worked scene, s7b, derives E(s) = cₙσ for a normal sample from the chi-square distribution of (n − 1)s²/σ², evaluates c₅ = 3√(2π)/8 ≈ 0.9400, and corrects s = 2 to s/c₅ ≈ 2.128 on five readings. Pool item inf-t3-m-14, which repeated inf-t3-m-09, now asks for s/c₅ with s = 3 (same id, difficulty and key). Prose written fresh for this platform; nothing is copied from the source. Every figure is computed in verify_inference_t3_unbiased.py: c₅ by the closed form, by numerical integration of E(√W) for W ~ χ²₄, and by simulating 2,000,000 normal samples of size 5 (average s within two standard errors of c₅σ); c₂, c₁₀ and c₃₀; the variance factors 1, 1/2 and 13 for a = 1, 1/2 and 3; the example's s = 2; and the pool item's four options.",
  "objectives": [
   "State Rao–Blackwell and say why the statistic conditioned on must be sufficient.",
   "Compute E[δ(X) | T = t] in the standard cases, using the conditional distribution of the sample given its total.",
@@ -270,7 +270,58 @@
     "q": "The actuary points out that the maximum likelihood estimate is simply e^(−x̄), which is easier to compute. Why not use that?",
     "answer": "Because it is biased. By Jensen's inequality E[e^(−X̄)] > e^(−λ), so the MLE systematically overstates the claim-free probability — which in this application means systematically over-discounting renewals. ((n−1)/n)^T is unbiased at every portfolio size. The two agree as n grows, so for a large book the difference is immaterial; for a small segment it is not, and that is exactly where the discount decision is riskiest.",
     "link": "The same machinery produces the UMVUE of a reliability function R(t) = e^(−λt) in engineering — the quantity a maintenance interval is built on."
-   }
+   },
+   "visuals": [
+    {
+     "id": "rb-poisson",
+     "kind": "chart",
+     "title": "Conditioning 1{X₁ = 0} on the total, n = 5 Poisson observations",
+     "alt": "Bar chart of the improved estimator, four fifths to the power t, for totals t from 0 to 12. It falls smoothly from 1 at t = 0, to about 0.21 at t = 7, to about 0.07 at t = 12. The original estimator could only return 0 or 1.",
+     "at": 3,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "series": [
+      {
+       "label": "E[δ | ΣXᵢ = t] = (4/5)ᵗ",
+       "y": [
+        1.0,
+        0.8,
+        0.64,
+        0.512,
+        0.4096,
+        0.32768,
+        0.262144,
+        0.209715,
+        0.167772,
+        0.134218,
+        0.107374,
+        0.085899,
+        0.068719
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "observed total t = ΣXᵢ",
+     "ylab": "estimate of exp(−λ)",
+     "ymin": 0,
+     "ymax": 1,
+     "caption": "The all-or-nothing 0 or 1 becomes a smooth guess that uses all five observations. Total 7 gives (4/5)⁷ ≈ 0.21, and the λ drops out of the answer, as sufficiency promised."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -451,7 +502,136 @@
    "ask": {
     "q": "Which inequality in the Rao–Blackwell argument guarantees that conditioning cannot increase variance, and what conditions do you need?",
     "nudge": "Use Var(E[U|T]) ≤ Var(U); the estimator must have finite variance, and conditioning is on a sufficient statistic."
-   }
+   },
+   "visuals": [
+    {
+     "id": "rb-variance",
+     "kind": "anatomy",
+     "title": "The variance split that proves Rao–Blackwell",
+     "alt": "Var of delta equals E of Var of delta given T plus Var of E of delta given T. The first term is an expectation of a variance, so it is at least zero, and the second term is the variance of the improved estimator.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "Var(δ)",
+       "label": "the original estimator",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "E[Var(δ | T)]",
+       "label": "the part T does not explain: ≥ 0",
+       "tone": "bad"
+      },
+      {
+       "text": "+"
+      },
+      {
+       "text": "Var(η(T))",
+       "label": "the improved estimator: what is left",
+       "tone": "ok"
+      }
+     ],
+     "caption": "Throwing away the red term can only lower the variance. It is zero only when δ was already a function of T."
+    },
+    {
+     "id": "blend-variance",
+     "kind": "chart",
+     "title": "Every blend aX₁ + (1 − a)X₂ is unbiased; the variance picks one",
+     "alt": "Parabola of variance over sigma squared against a. Minimum 1/2 at a = 1/2. Equals 1 at a = 1, which is X₁ alone, and 13 at a = 3.",
+     "at": 6,
+     "type": "line",
+     "x": [
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "Var(aX₁ + (1−a)X₂)/σ² = a² + (1−a)²",
+       "y": [
+        5.0,
+        4.42,
+        3.88,
+        3.38,
+        2.92,
+        2.5,
+        2.12,
+        1.78,
+        1.48,
+        1.22,
+        1.0,
+        0.82,
+        0.68,
+        0.58,
+        0.52,
+        0.5,
+        0.52,
+        0.58,
+        0.68,
+        0.82,
+        1.0,
+        1.22,
+        1.48,
+        1.78,
+        2.12,
+        2.5,
+        2.92,
+        3.38,
+        3.88,
+        4.42,
+        5.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "weight a",
+     "ylab": "variance / σ²",
+     "ymin": 0,
+     "ymax": 6,
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "average: ½"
+      },
+      {
+       "x": 1,
+       "label": "X₁ alone: 1",
+       "style": "alt"
+      }
+     ],
+     "caption": "All points on this curve are unbiased. The bottom of the bowl, at a = ½, is the one with smallest variance."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -660,7 +840,189 @@
    "ask": {
     "q": "What two conditions must be combined to use Lehmann–Scheffé to identify a UMVUE?",
     "nudge": "The estimator must be unbiased and be a function of a complete sufficient statistic."
-   }
+   },
+   "visuals": [
+    {
+     "id": "absurd-umvue",
+     "kind": "chart",
+     "title": "The UMVUE of e^(−2λ) from one Poisson observation",
+     "alt": "Bar chart of h of x equals minus one to the power x, for x from 0 to 8. The bars alternate between plus 1 and minus 1. A dashed line shows the target e to the minus 2 lambda, about 0.37 at lambda 0.5.",
+     "at": 3,
+     "type": "bar",
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0
+     ],
+     "series": [
+      {
+       "label": "h(x) = (−1)ˣ",
+       "y": [
+        1.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "the one observation x",
+     "ylab": "estimate",
+     "ymin": -1.2,
+     "ymax": 1.2,
+     "hline": [
+      {
+       "y": 0.368,
+       "label": "target exp(−2λ), λ = 0.5"
+      }
+     ],
+     "caption": "Its average over x is exactly the target, so it is unbiased. But every single value it returns is +1 or −1, and the target is between 0 and 1."
+    },
+    {
+     "id": "mse-divisors",
+     "kind": "chart",
+     "title": "Mean squared error of S/c for σ²: unbiased is not the most accurate",
+     "alt": "Line chart of mean squared error over sigma to the fourth against n for three divisors: n minus 1, n and n plus 1. The divisor n plus 1 is lowest at every n, the divisor n minus 1 is highest.",
+     "at": 6,
+     "type": "line",
+     "x": [
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "series": [
+      {
+       "label": "divisor n − 1 (UMVUE) : 2/(n−1)",
+       "y": [
+        1.0,
+        0.666667,
+        0.5,
+        0.4,
+        0.333333,
+        0.285714,
+        0.25,
+        0.222222,
+        0.2,
+        0.181818,
+        0.166667,
+        0.153846,
+        0.142857,
+        0.133333,
+        0.125,
+        0.117647,
+        0.111111,
+        0.105263
+       ],
+       "style": "main"
+      },
+      {
+       "label": "divisor n (MLE)",
+       "y": [
+        0.555556,
+        0.4375,
+        0.36,
+        0.305556,
+        0.265306,
+        0.234375,
+        0.209877,
+        0.19,
+        0.173554,
+        0.159722,
+        0.147929,
+        0.137755,
+        0.128889,
+        0.121094,
+        0.114187,
+        0.108025,
+        0.102493,
+        0.0975
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "divisor n + 1",
+       "y": [
+        0.5,
+        0.4,
+        0.333333,
+        0.285714,
+        0.25,
+        0.222222,
+        0.2,
+        0.181818,
+        0.166667,
+        0.153846,
+        0.142857,
+        0.133333,
+        0.125,
+        0.117647,
+        0.111111,
+        0.105263,
+        0.1,
+        0.095238
+       ],
+       "style": "aux"
+      }
+     ],
+     "xlab": "n",
+     "ylab": "MSE / σ⁴",
+     "caption": "The UMVUE is the top line. Letting the estimator be a little biased lowers the MSE at every n. The gap fades as n grows."
+    },
+    {
+     "id": "not-invariant",
+     "kind": "compare",
+     "title": "The MLE is invariant under g; the UMVUE is not",
+     "alt": "Two columns for the uniform on 0 to theta. The MLE of theta squared is the square of the maximum. The UMVUE of theta squared, n plus 2 over n times the squared maximum, is not the square of the UMVUE of theta.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "MLE, U(0, θ)",
+       "tone": "ac",
+       "items": [
+        "MLE of θ: X₍ₙ₎",
+        "MLE of θ²: X₍ₙ₎², the square of the first",
+        "Holds for any g"
+       ]
+      },
+      {
+       "h": "UMVUE, U(0, θ)",
+       "tone": "och",
+       "items": [
+        "UMVUE of θ: (n+1)/n · X₍ₙ₎",
+        "UMVUE of θ²: (n+2)/n · X₍ₙ₎²",
+        "Square of the first: ((n+1)/n)² X₍ₙ₎², a different number"
+       ]
+      }
+     ],
+     "caption": "Unbiasedness is not preserved by squaring, so the UMVUE of a function is not that function of the UMVUE."
+    }
+   ]
   },
   {
    "kind": "worked",

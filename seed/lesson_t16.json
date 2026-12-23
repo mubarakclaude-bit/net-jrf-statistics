@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Contingency tables",
  "engine": "C",
  "engineName": "Testing — whether two classifications of the same data are related",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -208,7 +208,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is the thinnest of the six lessons built in this run, and is stated plainly: the June 2026 paper has no question whose whole subject is a contingency table. Q33, a match-the-test item, includes 'testing equality of several population proportions → chi-square test' and was answered correctly. Two practice variants are directly on this topic — the degrees of freedom of a 3 by 4 table tested for homogeneity, tagged to Q33, and the degrees of freedom of a 4 by 3 table, tagged to Q29 — and both are taught in named sections and appear in the pool. The catalog gives the topic 1.8 marks, about 0.92 expected questions per paper. It was built to complete the chi-square machinery of topic 4.14 and because (r − 1)(c − 1) is the one degrees-of-freedom form in the module that does not follow the k − 1 − m pattern. Every numerical value was computed rather than recalled: the 2 by 3 centre table giving expected counts 33.333 and 26.667, terms 4.0833, 0.0033, 3.8533, 5.1042, 0.0042 and 4.8167, total 17.865 on 2 degrees of freedom; the 2 by 2 table giving expected counts 17 and 13, uncorrected 6.7873, Yates-corrected 5.4977, two-proportion z of −2.6053 whose square is 6.7873; the 3 by 4 brand table giving expected counts 25, 25, 26.667 and 23.333 and a statistic of 5.3393 on 6 degrees of freedom; and the association measures φ = 0.3363, C = 0.3188 and V = 0.3150, with φ unchanged at 0.3363 when every count is doubled and the statistic rises to 13.5746. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.1, November 2026: visuals added (visuals_t16.py) — the expected-count formula with its numbers, observed against expected for section 4's table, wrong and right degrees of freedom for a 4 by 3 table, the three designs compared, χ² against φ as counts double, and the dimension derivation. Asserts E = 100/3, χ² = 17.865, 6.787 and 13.575 on doubling, φ = 0.336 at every scale, and (rc − 1) − (r − 1) − (c − 1) = (r − 1)(c − 1) for r, c up to 7. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is the thinnest of the six lessons built in this run, and is stated plainly: the June 2026 paper has no question whose whole subject is a contingency table. Q33, a match-the-test item, includes 'testing equality of several population proportions → chi-square test' and was answered correctly. Two practice variants are directly on this topic — the degrees of freedom of a 3 by 4 table tested for homogeneity, tagged to Q33, and the degrees of freedom of a 4 by 3 table, tagged to Q29 — and both are taught in named sections and appear in the pool. The catalog gives the topic 1.8 marks, about 0.92 expected questions per paper. It was built to complete the chi-square machinery of topic 4.14 and because (r − 1)(c − 1) is the one degrees-of-freedom form in the module that does not follow the k − 1 − m pattern. Every numerical value was computed rather than recalled: the 2 by 3 centre table giving expected counts 33.333 and 26.667, terms 4.0833, 0.0033, 3.8533, 5.1042, 0.0042 and 4.8167, total 17.865 on 2 degrees of freedom; the 2 by 2 table giving expected counts 17 and 13, uncorrected 6.7873, Yates-corrected 5.4977, two-proportion z of −2.6053 whose square is 6.7873; the 3 by 4 brand table giving expected counts 25, 25, 26.667 and 23.333 and a statistic of 5.3393 on 6 degrees of freedom; and the association measures φ = 0.3363, C = 0.3188 and V = 0.3150, with φ unchanged at 0.3363 when every count is doubled and the statistic rises to 13.5746. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -503,7 +503,123 @@
    "ask": {
     "q": "The expected counts have the same row and column totals as the observed counts. Why does that follow from the formula Eᵢⱼ = RᵢCⱼ/n?",
     "nudge": "Add the expected counts along row i. What does Σⱼ Cⱼ equal?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "expected-count",
+     "kind": "anatomy",
+     "title": "Where one expected count comes from: first centre, improved",
+     "alt": "The formula E of 1,1 equals R one times C one over n, which is 60 times 100 over 180, which is 33.33. The row total, the column total and the grand total all come from the table.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "E₁₁",
+       "label": "expected improved at centre 1",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "R₁",
+       "label": "row total: 60 patients",
+       "tone": "ac"
+      },
+      {
+       "text": "×"
+      },
+      {
+       "text": "C₁ / n",
+       "label": "overall improved rate: 100/180",
+       "tone": "ok"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "33.33",
+       "tone": "dim"
+      }
+     ],
+     "caption": "If centre made no difference, every centre would improve at the overall rate of 100 in 180, so each centre of 60 would expect 33.33."
+    },
+    {
+     "id": "observed-expected",
+     "kind": "chart",
+     "title": "Section 4's table: improved patients observed against expected under independence",
+     "alt": "Bar chart over three centres. Observed improved: 45, 33, 22. Expected improved if centre made no difference: 33.33 at each centre. The statistic over the whole table is 17.865.",
+     "at": 2,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "series": [
+      {
+       "label": "observed improved",
+       "y": [
+        45.0,
+        33.0,
+        22.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "expected improved",
+       "y": [
+        33.333333,
+        33.333333,
+        33.333333
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlabels": [
+      "centre 1",
+      "centre 2",
+      "centre 3"
+     ],
+     "xlab": "centre",
+     "ylab": "patients improved",
+     "ymin": 0,
+     "ymax": 60,
+     "caption": "Expected counts are flat because independence says every centre improves alike. Centres 1 and 3 sit far from the line, and they carry most of χ² = 17.865."
+    },
+    {
+     "id": "wrong-df",
+     "kind": "chart",
+     "title": "Degrees of freedom for a 4 by 3 table: the right answer and the two common wrong ones",
+     "alt": "Bar chart with three bars: rc equals 12 labelled the number of cells, rc minus 1 equals 11 labelled the goodness of fit rule, and the correct r minus 1 times c minus 1 equals 6.",
+     "at": 4,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "series": [
+      {
+       "label": "df",
+       "y": [
+        12.0,
+        11.0,
+        6.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlabels": [
+      "rc = 12 (cells)",
+      "rc − 1 = 11 (fully specified)",
+      "(r − 1)(c − 1) = 6"
+     ],
+     "ylab": "degrees of freedom",
+     "ymin": 0,
+     "ymax": 14,
+     "caption": "12 and 11 forget that the margins were estimated from the data. Only 6 cells are free once the row and column totals are fixed."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -700,7 +816,49 @@
    "ask": {
     "q": "A survey takes exactly 150 men and 150 women and asks each a yes-or-no question. Independence or homogeneity?",
     "nudge": "Were the 150s outcomes of the sampling, or decisions by the investigator?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "three-designs",
+     "kind": "compare",
+     "title": "Independence, homogeneity and goodness of fit",
+     "alt": "Three columns comparing the three tests by how many samples and classifications there are, what is fixed in advance, and the degrees of freedom.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Independence",
+       "tone": "ac",
+       "items": [
+        "One sample, two attributes",
+        "No margin fixed",
+        "df = (r − 1)(c − 1)",
+        "'300 people classified by city and brand'"
+       ]
+      },
+      {
+       "h": "Homogeneity",
+       "tone": "ok",
+       "items": [
+        "Several samples, one attribute",
+        "One margin fixed by design",
+        "df = (r − 1)(c − 1)",
+        "'100 from each of three cities'"
+       ]
+      },
+      {
+       "h": "Goodness of fit",
+       "tone": "och",
+       "items": [
+        "One sample, one attribute",
+        "Compared with a claimed distribution",
+        "df = k − 1 − m",
+        "'Does it fit a Poisson?'"
+       ]
+      }
+     ],
+     "caption": "The first two use the same arithmetic and differ only in the sentence at the end. Goodness of fit has a different degrees-of-freedom rule."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -865,7 +1023,50 @@
    "ask": {
     "q": "A table with n = 2000 gives χ² = 40 on 1 degree of freedom, hugely significant. What is phi, and what does it say?",
     "nudge": "φ = √(χ²/n). Compute it, and ask whether a value that small describes a strong relationship."
-   }
+   },
+   "visuals": [
+    {
+     "id": "double-counts",
+     "kind": "chart",
+     "title": "Multiply every count in the 2 by 2 table: χ² grows, φ does not",
+     "alt": "Line chart over a multiplier of 1 to 4 on every count. The chi-square statistic rises from 6.787 to 13.575, 20.362 and 27.150. Phi stays flat at 0.336.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "χ²",
+       "y": [
+        6.78733,
+        13.574661,
+        20.361991,
+        27.149321
+       ],
+       "style": "main"
+      },
+      {
+       "label": "φ = √(χ²/n)",
+       "y": [
+        0.336336,
+        0.336336,
+        0.336336,
+        0.336336
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "every count multiplied by",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 30,
+     "caption": "The pattern of association is identical at every point, but χ² is proportional to n. φ divides n out, so it stays at 0.336."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -954,7 +1155,39 @@
    "ask": {
     "q": "Use the same counting to get the degrees of freedom for a three-way r by c by d table under complete independence.",
     "nudge": "dim(Θ) = rcd − 1. What does complete independence contribute: (r − 1) + (c − 1) + (d − 1). Subtract."
-   }
+   },
+   "visuals": [
+    {
+     "id": "df-derivation",
+     "kind": "steps",
+     "title": "Counting the dimension: the (r − 1)(c − 1) derivation",
+     "alt": "Four steps: the unrestricted multinomial has rc minus 1 free parameters, independence has r minus 1 plus c minus 1, subtracting gives rc minus r minus c plus 1, which factors as r minus 1 times c minus 1.",
+     "at": 2,
+     "items": [
+      {
+       "h": "Unrestricted model",
+       "body": "One multinomial over rc cells; probabilities sum to 1.",
+       "math": "dim Θ = rc − 1"
+      },
+      {
+       "h": "Under independence",
+       "body": "pᵢⱼ = αᵢβⱼ. The αᵢ sum to 1 and so do the βⱼ.",
+       "math": "dim Θ₀ = (r − 1) + (c − 1)"
+      },
+      {
+       "h": "Subtract",
+       "body": "Wilks: df = dim Θ − dim Θ₀.",
+       "math": "(rc − 1) − (r − 1) − (c − 1) = rc − r − c + 1"
+      },
+      {
+       "h": "Factor",
+       "body": "It is the same count as free cells once the margins are fixed.",
+       "math": "= (r − 1)(c − 1)"
+      }
+     ],
+     "caption": "Same principle as k − 1 − m: here k = rc and m = (r − 1) + (c − 1)."
+    }
+   ]
   },
   {
    "kind": "quiz",
