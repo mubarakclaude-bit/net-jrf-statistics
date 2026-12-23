@@ -43,7 +43,7 @@ function flowSVG(d){
       ?'<path class="fn fd" d="M'+b.cx+' '+b.y+' L'+(b.x+b.w)+' '+b.cy+' L'+b.cx+' '+(b.y+b.h)+' L'+b.x+' '+b.cy+' Z"/>'
       :'<rect class="fn f-'+k+'" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="'+(k==="start"||k==="end"?FW.rowh/2:9)+'"/>';
     return shape+lines.map((t,i)=>
-      '<text class="fnt" x="'+b.cx+'" y="'+(y0+i*16)+'" text-anchor="middle" dominant-baseline="middle">'+esc(t)+'</text>').join("");
+      '<text class="fnt" x="'+b.cx+'" y="'+(y0+i*16)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(t)+'</text>').join("");
   }).join("");
   return'<svg class="flow" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(d.alt||d.title||"flow diagram")+'">'+
     '<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+

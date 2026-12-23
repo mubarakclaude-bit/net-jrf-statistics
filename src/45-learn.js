@@ -466,7 +466,7 @@ function scenePane(){
     '<div class="schead"><span class="chip och">'+SCENEKIND[sc.kind].i+' '+SCENEKIND[sc.kind].n+'</span>'+
       (sc.mins?'<span class="chip dim">'+sc.mins+' min</span>':"")+
       (sc.ext?'<span class="chip ext">✦ JRF extension · optional</span>':"")+'</div>'+
-    '<h1>'+esc(sc.title)+'</h1>'+
+    '<h1>'+richText(sc.title)+'</h1>'+
     (sc.objective?'<p class="lead">'+richText(sc.objective)+'</p>':"")+
     (sc.ext?'<div class="expl och"><h4>Optional — come back to this</h4>'+
        'This section is beyond what a pass requires. It is here because JRF is decided by the '+
@@ -501,7 +501,7 @@ function overviewPane(les){
     '<h1>'+nTag(topNo(tid),"h")+esc(les.title)+'</h1>'+
     '<p class="lead">'+tot+' sections, about '+les.estMin+' minutes. '+esc(les.engineName)+'.</p>'+
     extNote(les)+
-    (les.howto?'<div class="expl"><h4>How to use this lesson</h4>'+esc(les.howto)+'</div>':"")+
+    (les.howto?'<div class="expl"><h4>How to use this lesson</h4>'+richText(les.howto)+'</div>':"")+
     // the start action sits above everything else on the page — it is what the page is for
     startBlock(les,tid,seen,tot)+
     '<div class="grid g2" style="margin:14px 0">'+
@@ -549,7 +549,7 @@ function overviewPane(les){
              :'<b>'+esc(r.title)+'</b>')+
         '<div class="note">'+esc(r.site)+' · '+esc(r.where)+' · '+esc(r.type)+(r.free?" · free":"")+
           (r.url?' · link checked '+esc(r.checked):(r.isbn?' · ISBN '+esc(r.isbn):''))+'</div>'+
-        '<div class="note" style="color:var(--fg2)">'+esc(r.why)+'</div></div>').join("")+
+        '<div class="note" style="color:var(--fg2)">'+richText(r.why)+'</div></div>').join("")+
       '<p class="note" style="margin-top:8px">'+richText(les.provenance)+'</p></div>'+
   '</div>';
 }
@@ -587,7 +587,7 @@ function saveNote(tid,sid,text){
 function notePane(les,sc){
   const tid=les.topicId,sid=sc?sc.id:null;
   const n=noteOf(tid,sid)||{},open=(S.noteUI||{})[noteKey(tid,sid)];
-  const where=sc?esc(sc.title):"this lesson";
+  const where=sc?richText(sc.title):"this lesson";
   return '<div class="sep"></div>'+
     '<div class="row tight" style="justify-content:space-between"><span class="lbl">My notes</span>'+
       '<span class="chip '+(notesForTopic(tid)?"ac":"dim")+' num">'+notesForTopic(tid)+' in this lesson</span></div>'+
@@ -699,7 +699,7 @@ function scFoundation(sc,les){
 function scIntuition(sc){
   return '<div class="prose">'+parasV(sc,sc.body)+'</div>'+
     (sc.flow?flowBlock(sc.flow):"")+
-    (sc.aside?'<div class="expl och"><h4>'+esc(sc.aside.h)+'</h4>'+richText(sc.aside.body)+'</div>':"");
+    (sc.aside?'<div class="expl och"><h4>'+richText(sc.aside.h)+'</h4>'+richText(sc.aside.body)+'</div>':"");
 }
 /* The legacy ask shape: a question worth putting to Claude, authored with the scene.
    Rendered as a button that opens the Ask panel already carrying the prompt. */
@@ -728,16 +728,16 @@ function scenarioHTML(sc){
   const open=(S.learn.scen||{})[sc.id];
   if(!open)return '<button class="scenbtn" data-scen="'+sc.id+'">'+
     '<span class="si">◉</span><span class="sb2"><b>Where this shows up in the real world</b>'+
-    '<span>'+esc(sn.teaser||sn.title||"A worked case from practice")+'</span></span>'+
+    '<span>'+richText(sn.teaser||sn.title||"A worked case from practice")+'</span></span>'+
     '<span class="note">open ›</span></button>';
   return '<div class="scenwrap"><div class="scenhd"><span class="si">◉</span>'+
-      '<b>'+esc(sn.title||"In the real world")+'</b>'+
+      '<b>'+richText(sn.title||"In the real world")+'</b>'+
       '<button class="btn sm" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
     '<div class="scenbody">'+paras(sn.body)+
       (sn.flow?flowBlock(sn.flow):"")+
       (sn.q?'<div class="scenq"><b>Have a go at this:</b> '+richText(sn.q)+'</div>':"")+
       (sn.answer?'<div class="expl ok"><h4>What the statistics tells us</h4>'+richText(sn.answer)+'</div>':"")+
-      (sn.link?'<p class="note">'+esc(sn.link)+'</p>':"")+
+      (sn.link?'<p class="note">'+richText(sn.link)+'</p>':"")+
       '<div class="row" style="margin-top:12px"><button class="btn" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
     '</div></div>';
 }
@@ -766,10 +766,10 @@ function scTheory(sc){
   return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
     const after=sc.visuals?visualsAt(sc,i):"";
     if(b.t==="formula"||b.t==="step")
-      return '<div class="fblock"><div class="fh">'+esc(b.h)+'</div>'+
+      return '<div class="fblock"><div class="fh">'+richText(b.h)+'</div>'+
         '<div class="fbody">'+richText(b.body)+'</div></div>'+after;
     return '<div class="expl '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+
-      '<h4>'+esc(b.h)+'</h4>'+richText(b.body)+'</div>'+after}).join("");
+      '<h4>'+richText(b.h)+'</h4>'+richText(b.body)+'</div>'+after}).join("");
 }
 function scWorked(sc){
   const L=S.learn,shown=(L.steps||{})[sc.id]||1;
@@ -778,14 +778,14 @@ function scWorked(sc){
       '<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
         '<div class="ws1">'+richText(s.say)+'</div>'+
         formulaHTML(s.math)+
-        '<div class="wy">'+esc(s.why)+'</div></div></div>').join("")+
+        '<div class="wy">'+richText(s.why)+'</div></div></div>').join("")+
     (shown<sc.steps.length
       ?'<button class="btn p" data-step="'+sc.id+'">Next step ('+shown+' of '+sc.steps.length+')</button>'
       :(sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+richText(sc.after)+'</div>':""));
 }
 function scRecall(sc){
   const L=S.learn,rv=(L.reveal||{})[sc.id]||{};
-  return '<p class="lead">'+esc(sc.intro)+'</p>'+
+  return '<p class="lead">'+richText(sc.intro)+'</p>'+
     sc.items.map((it,k)=>'<div class="rcard">'+
       '<div class="rq">'+richText(it.q)+'</div>'+
       (rv[k]?'<div class="ra">'+richText(it.a)+'</div>'
@@ -805,10 +805,10 @@ function scCompletion(sc){
               '<div class="row tight" style="margin-top:6px"><button class="btn p sm" data-bchk="'+sc.id+'|'+k+'">Check</button>'+
               '<button class="btn sm" data-bhint="'+sc.id+'|'+k+'">Hint</button>'+
               '<button class="btn sm" data-bshow="'+sc.id+'|'+k+'">Show me</button></div>'+
-              (v.hint?'<p class="note" style="margin-top:6px;color:var(--ochre)">'+esc(b.hint)+'</p>':"")+
+              (v.hint?'<p class="note" style="margin-top:6px;color:var(--ochre)">'+richText(b.hint)+'</p>':"")+
               (v.wrong?'<p class="note" style="margin-top:6px;color:var(--bad)">Not a match. Check the signs and the brackets, then try once more — or take the hint.</p>':"")+
               '</div>'
-            :'<div class="fm'+(v.ok?" ok":"")+'">'+esc(b.answer)+'</div>'+
+            :'<div class="fm'+(v.ok?" ok":"")+'">'+richText(b.answer)+'</div>'+
              '<div class="note">'+(v.ok?"✓ you had it":"shown — count this as assisted")+'</div>')
           :formulaHTML(s.math))+
         ((b&&v.ok===undefined)?"":'<div class="wy">'+richText(s.why)+'</div>')+
@@ -838,12 +838,12 @@ function scGuided(sc){
 }
 function scTrapcheck(sc){
   const L=S.learn,v=(L.verd||{})[sc.id]||{},all=Object.keys(v).length>=sc.items.length;
-  return '<p class="lead">'+esc(sc.intro)+'</p>'+
+  return '<p class="lead">'+richText(sc.intro)+'</p>'+
     sc.items.map((it,k)=>{
       const got=v[k],truth=it.tf?"T":"F",right=got===truth;
       return '<div class="stmt'+(all?(right?" v-t":" v-f"):(got?" v-sel":""))+'">'+
         '<span class="sl">'+String.fromCharCode(65+k)+'</span>'+
-        '<span class="sb">'+esc(it.claim)+
+        '<span class="sb">'+richText(it.claim)+
           (all?'<div class="note" style="margin-top:5px"><b>'+(it.tf?"TRUE":"FALSE")+'</b> — '+richText(it.why)+
                (right?' <b style="color:var(--ok)">✓ you had it</b>':' <b style="color:var(--bad)">✗ you said '+(got==="T"?"true":"false")+'</b>')+'</div>':"")+
         '</span>'+
@@ -896,10 +896,10 @@ function quizPane(){
     '<div class="schead"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{n:q.format}).n)+'</span></div>'+
     '<div class="stem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
     ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>
-      '<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+esc(s)+'</span></div>').join("")+'</div>':"")+
+      '<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+richText(s)+'</span></div>').join("")+'</div>':"")+
     (matchLists(q)?matchHTML(q,{map:Q.ans[Q.i]?mtMap((q.options||[])[Q.ans[Q.i].charCodeAt(0)-65]):{}})+
       (matchLists(q).tail?'<p class="mx-tail">'+richText(matchLists(q).tail)+'</p>':""):"")+
-    ((q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map(it=>'<span class="chip dim">'+esc(it)+'</span>').join("")+'</div>':"")+
+    ((q.items||[]).length?'<div class="row tight" style="margin-bottom:10px">'+q.items.map(it=>'<span class="chip dim">'+richText(it)+'</span>').join("")+'</div>':"")+
     (free?'<textarea id="qFree" placeholder="Write your answer out.">'+esc(Q.free[Q.i]||"")+'</textarea>'
          :(q.options||[]).map((o,k)=>{const Lt=String.fromCharCode(65+k);
             return '<button class="opt" data-qopt="'+Lt+'" aria-pressed="'+(Q.ans[Q.i]===Lt)+'"><span class="ol">'+Lt+'</span><span>'+richText(o)+'</span></button>'}).join(""))+
@@ -983,18 +983,18 @@ function quizResult(Q,les){
       remediation(missed,les)+'</div>':"")+
     '<div class="card" style="margin-bottom:12px"><div class="lbl">Every question</div>'+
       Q.rows.map((r,k)=>'<details class="sp"><summary><span class="chip '+(r.ok?"ok":"bad")+'">'+(r.ok?"✓":"✗")+'</span>'+
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+esc(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
-        '<div><div class="stem" style="font-size:.92rem">'+esc(matchLists(r.q)?matchLists(r.q).lead:r.q.stem)+'</div>'+
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+escSub(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
+        '<div><div class="stem" style="font-size:.92rem">'+richText(matchLists(r.q)?matchLists(r.q).lead:r.q.stem)+'</div>'+
         (matchLists(r.q)?matchHTML(r.q)+matchKeyHTML(r.q,r.picked):"")+
-        ((r.q.statements||[]).length?r.q.statements.map((s,j)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+j)+'</span><span class="sb">'+esc(s)+'</span></div>').join(""):"")+
-        (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+esc(r.q.answer)+'</b><br>'+explainQ(r.q)+'</div>'
+        ((r.q.statements||[]).length?r.q.statements.map((s,j)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+j)+'</span><span class="sb">'+richText(s)+'</span></div>').join(""):"")+
+        (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+richText(r.q.answer)+'</b><br>'+explainQ(r.q)+'</div>'
           :(r.q.options||[]).map((o,j)=>{const Lt=String.fromCharCode(65+j);
              return '<div class="opt'+(Lt===r.q.answer?" right":Lt===r.picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+Lt+'</span><span>'+richText(o)+'</span></div>'}).join("")+
             '<div class="expl"><h4>Why '+esc(r.q.answer)+'</h4>'+explainQ(r.q)+'</div>')+
-        (r.q.check?'<div class="expl och"><h4>Terminal check</h4>'+esc(r.q.check)+'</div>':"")+
+        (r.q.check?'<div class="expl och"><h4>Terminal check</h4>'+richText(r.q.check)+'</div>':"")+
         (r.q.verdicts?'<div class="vlist">'+Object.keys(r.q.verdicts).sort().map(Lt=>{const v=r.q.verdicts[Lt];
           const tf=(v.tf===true||v.tf==="T")?"T":"F";
-          return '<div class="vitem"><b>'+Lt+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+esc(v.why)+'</span></div>'}).join("")+'</div>':"")+
+          return '<div class="vitem"><b>'+Lt+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why)+'</span></div>'}).join("")+'</div>':"")+
         '</div></details>').join("")+'</div>'+
     '<div class="row">'+(Q.pass?'<button class="btn p" data-sc="-99">Back to the topic</button>'
       :'<button class="btn p" data-startquiz="'+les.id+'">Retake the test</button><button class="btn" data-sc="0">Restart the lesson</button>')+
@@ -1017,7 +1017,7 @@ function remediation(missed,les){
     return {k:k,sc:sc,s:s}}).filter(x=>x.sc.kind!=="quiz").sort((a,b)=>b.s-a.s).slice(0,3);
   return scored.map(x=>'<button class="scrow" data-sc="'+x.k+'">'+
     '<span class="scn">'+(x.k+1)+'</span><span class="sck">'+SCENEKIND[x.sc.kind].i+'</span>'+
-    '<span class="sct"><b>'+esc(x.sc.title)+'</b><span class="note">'+esc(x.sc.objective||SCENEKIND[x.sc.kind].n)+'</span></span></button>').join("")+
+    '<span class="sct"><b>'+richText(x.sc.title)+'</b><span class="note">'+richText(x.sc.objective||SCENEKIND[x.sc.kind].n)+'</span></span></button>').join("")+
     '<p class="note" style="margin-top:8px">Chosen by overlap between what you missed and what each scene teaches — a keyword match, not a diagnosis. Trust your own reading of the explanations above it.</p>';
 }
 

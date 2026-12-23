@@ -25,23 +25,24 @@ const esc = s => String(s == null ? "" : s)
 
 const ctx = {};
 new Function("ctx", "const esc=ctx.esc;" + fs.readFileSync("src/32-math.js", "utf8") +
-  ";ctx.mathTree=mathTree;ctx.mathBare=mathBare;ctx.mathVis=mathVis;ctx.MOPEN=MOPEN;ctx.richText=richText;")(
+  ";ctx.mathTree=mathTree;ctx.mathBare=mathBare;ctx.mathVis=mathVis;ctx.MOPEN=MOPEN;ctx.richText=richText;ctx.escSub=escSub;ctx.subHTML=subHTML;ctx.subText=subText;ctx.raisedNext=raisedNext;")(
   Object.assign(ctx, { esc }));
-const { mathTree, mathBare, mathVis, MOPEN } = ctx;
+const { mathTree, mathBare, mathVis, MOPEN, escSub, subHTML, subText, raisedNext } = ctx;
 
 /* ---- print HTML: inline-table fractions, which WeasyPrint stacks correctly ---- */
 function printHTML(nodes) {
-  return nodes.map(n => {
+  return nodes.map((n, i) => {
     if (n.t === "id" || n.t === "op") return esc(n.v);
     if (n.t === "app") return printHTML(n.kids);
+    if (n.t === "sub") return esc(n.base) + subHTML(n.sub);
     if (n.t === "grp") {
       const inner = printHTML(n.kids);
-      return (n.kids.length === 1 && n.kids[0].t === "frac") ? inner
+      return (n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow) ? inner
         : esc(n.open) + inner + esc(n.close);
     }
     if (n.t === "sup") {
       const e = n.sup;
-      return printHTML([n.base]) + "<sup>" + (e.t === "grp" ? printHTML(e.kids) : printHTML([e])) + "</sup>";
+      return printHTML([n.base.t === "grp" ? Object.assign({ pow: 1 }, n.base) : n.base]) + "<sup>" + (e.t === "grp" ? printHTML(e.kids) : printHTML([e])) + "</sup>";
     }
     if (n.t === "frac")
       return '<span class="pfrac"><span class="pnum">' + printHTML([n.num]) +
@@ -52,16 +53,17 @@ function printHTML(nodes) {
 
 /* ---- LaTeX ---- */
 function latex(nodes) {
-  return nodes.map(n => {
+  return nodes.map((n, i) => {
     if (n.t === "id" || n.t === "op") return n.v;
     if (n.t === "app") return latex(n.kids);
+    if (n.t === "sub") return n.base + "_{" + subText(n.sub) + "}";
     if (n.t === "grp") {
       const inner = latex(n.kids);
-      return (n.kids.length === 1 && n.kids[0].t === "frac") ? inner : n.open + inner + n.close;
+      return (n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow) ? inner : n.open + inner + n.close;
     }
     if (n.t === "sup") {
       const e = n.sup;
-      return latex([n.base]) + "^{" + (e.t === "grp" ? latex(e.kids) : latex([e])) + "}";
+      return latex([n.base.t === "grp" ? Object.assign({ pow: 1 }, n.base) : n.base]) + "^{" + (e.t === "grp" ? latex(e.kids) : latex([e])) + "}";
     }
     if (n.t === "frac") return "\\frac{" + latex([n.num]) + "}{" + latex([n.den]) + "}";
     return "";
@@ -69,7 +71,7 @@ function latex(nodes) {
 }
 
 const visText = h => mathVis(h);
-const latexBare = t => String(t).replace(/\\frac|[{}()[\]\s^/\\]/g, "");
+const latexBare = t => String(t).replace(/\\frac|[{}()[\]\s^/\\_]/g, "");
 
 /* a spaced slash at bracket depth zero, exactly one of them: whole-side fraction */
 function splitSeg(seg) {
@@ -90,7 +92,7 @@ function splitSeg(seg) {
 
 function piece(seg, mode) {
   const t = mathTree(seg);
-  if (!t) return mode === "print" ? esc(seg) : seg;
+  if (!t) return mode === "print" ? escSub(seg) : seg;
   const out = mode === "print" ? printHTML(t) : latex(t);
   const bare = mode === "print" ? mathBare(visText(out)) : latexBare(out);
   return bare === mathBare(seg) ? out : (mode === "print" ? esc(seg) : seg);

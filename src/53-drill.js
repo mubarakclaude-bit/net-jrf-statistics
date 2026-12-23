@@ -26,7 +26,7 @@ function drillHTML(){
     return '<button class="opt'+cls+'" data-opt="'+L+'" aria-pressed="'+(D.pick===L)+'"'+(D.shown?" disabled":"")+'><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("");
   const stmts=(q.statements||[]).map((s,k)=>{
     const L=String.fromCharCode(65+k),v=D.verd[L];
-    return '<div class="stmt'+(v==="T"?" v-t":v==="F"?" v-f":"")+'"><span class="sl">'+L+'</span><span class="sb">'+esc(s)+'</span>'+
+    return '<div class="stmt'+(v==="T"?" v-t":v==="F"?" v-f":"")+'"><span class="sl">'+L+'</span><span class="sb">'+richText(s)+'</span>'+
       '<span class="sv"><button class="vb t" data-v="'+L+'|T" aria-pressed="'+(v==="T")+'"'+(D.shown?" disabled":"")+'>T</button>'+
       '<button class="vb f" data-v="'+L+'|F" aria-pressed="'+(v==="F")+'"'+(D.shown?" disabled":"")+'>F</button></span></div>'}).join("");
   // match the following: two columns; tap a List I row then its partner to pair them. Colours follow the key once
@@ -39,7 +39,7 @@ function drillHTML(){
   if(D.shown&&q.verdicts){
     verd='<div class="vlist">'+Object.keys(q.verdicts).sort().map(L=>{const v=q.verdicts[L];
       const got=D.verd[L],tf=(v.tf===true||v.tf==="T")?"T":"F";
-      return '<div class="vitem"><b>'+L+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+esc(v.why||"")+
+      return '<div class="vitem"><b>'+L+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why||"")+
         (got&&got!==tf?' <b style="color:var(--bad)">— you said '+got+'</b>':got===tf?' <b style="color:var(--ok)">✓</b>':"")+'</span></div>'}).join("")+'</div>';
   }
   const ok=D.shown&&(free?D.self===true:D.pick===q.answer);
@@ -54,7 +54,7 @@ function drillHTML(){
   '<div class="card">'+
     '<p class="note" style="margin-bottom:8px">'+esc(F.hint)+'</p>'+
     '<div class="stem">'+richText(ML?ML.lead:q.stem)+'</div>'+
-    (q.needsReview?'<div class="expl bad"><h4>Options need repair</h4>'+esc(q.reviewNote||'')+'</div>':"")+
+    (q.needsReview?'<div class="expl bad"><h4>Options need repair</h4>'+richText(q.reviewNote||'')+'</div>':"")+
     pairs+seq+
     (stmts?'<div style="margin-bottom:12px">'+stmts+'</div>':"")+
     (q.format==="numeric"?'<div class="row tight" style="margin:0 0 12px">'+
@@ -77,7 +77,7 @@ function drillHTML(){
     (D.shown?
       (q.check?'<div class="expl och"><h4>Check your arithmetic</h4>'+richText(q.check)+'</div>':"")+
       '<div class="expl'+(ok?" ok":"")+'"><h4>'+(free?"Answer":"Why "+esc(q.answer))+'</h4>'+
-        (free?'<b>'+esc(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+(ML?matchKeyHTML(q,free?null:D.pick):"")+verd+learnRow(q)+
+        (free?'<b>'+richText(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+(ML?matchKeyHTML(q,free?null:D.pick):"")+verd+learnRow(q)+
       (wrong?'<div style="margin-top:10px"><div class="lbl" style="margin-bottom:5px">Log what went wrong — this builds your error profile</div><div class="row tight">'+
         ERRT.map(e=>'<button class="tog" data-err="'+e[0]+'" aria-pressed="'+(D.err===e[0])+'" title="'+esc(e[1])+'">'+esc(e[1])+'</button>').join("")+'</div></div>':"")+
       askBox("ask-q","Explain it another way",

@@ -97,7 +97,7 @@ function mockRun(){
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
     bar(pc(Object.keys(M.ans).length,total),"ac",true)+'</div>'+
   '<div class="card"><div class="stem">'+(M.i+1)+'. '+richText(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
-    ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+esc(s)+'</span></div>').join("")+'</div>':"")+
+    ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+richText(s)+'</span></div>').join("")+'</div>':"")+
     (q.options||[]).map((o,k)=>{const L=String.fromCharCode(65+k);
       return '<button class="opt" data-mopt="'+L+'" aria-pressed="'+(M.ans[M.i]===L)+'"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("")+
     '<div class="row" style="margin-top:12px">'+
@@ -148,7 +148,7 @@ function mockResult(){
   '</div>'+
   '<div class="card"><h3 style="margin-bottom:8px">Review every question</h3>'+
     M.list.map((q,k)=>{const picked=M.ans[k],ok=picked===q.answer;
-      return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+esc(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
+      return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+escSub(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
       '<div><div class="stem" style="font-size:.92rem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
       (matchLists(q)?matchHTML(q):"")+
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);

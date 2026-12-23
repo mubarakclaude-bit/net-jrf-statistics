@@ -36,14 +36,14 @@ function axes(p,xlab,ylab,xticks){
   (xticks||[]).forEach(t=>{const x=p.X(t);if(x<VP.l-1||x>W+1)return;
     s+='<line x1="'+x.toFixed(1)+'" y1="'+H+'" x2="'+x.toFixed(1)+'" y2="'+(H+4)+'" stroke="var(--line2)"/>'+
        '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(+t.toFixed(2))+'</text>'});
-  s+='<text x="'+((VP.l+W)/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+esc(xlab)+'</text>';
-  s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+esc(ylab)+'</text>';
+  s+='<text x="'+((VP.l+W)/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+svgText(xlab)+'</text>';
+  s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+svgText(ylab)+'</text>';
   return s;
 }
 function vline(p,x,cls,label,dy){
   const px=p.X(x);if(px<VP.l-1||px>VW-VP.r+1)return"";
   return '<line x1="'+px.toFixed(1)+'" y1="'+VP.t+'" x2="'+px.toFixed(1)+'" y2="'+(VH-VP.b)+'" class="'+cls+'"/>'+
-    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10+(dy||0))+'" text-anchor="middle" class="vt vl">'+esc(label)+'</text>':"");
+    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10+(dy||0))+'" text-anchor="middle" class="vt vl">'+svgText(label)+'</text>':"");
 }
 function ticks(a,b,k){const o=[];for(let i=0;i<=k;i++)o.push(a+(b-a)*i/k);return o}
 
@@ -392,7 +392,7 @@ VIZ["sprt"]={
    const p=plot(path,0,nmax,{ymin:Math.min(B,0)*1.35-0.2,ymax:Math.max(A,0)*1.35+0.2});
    const hline=(y,cls,lab)=>{const py=p.Y(y);
      return '<line x1="'+VP.l+'" y1="'+py.toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+py.toFixed(1)+'" class="'+cls+'"/>'+
-            '<text x="'+(VW-VP.r-4)+'" y="'+(py-4).toFixed(1)+'" text-anchor="end" class="vt vl">'+esc(lab)+'</text>'};
+            '<text x="'+(VW-VP.r-4)+'" y="'+(py-4).toFixed(1)+'" text-anchor="end" class="vt vl">'+svgText(lab)+'</text>'};
    const hit=Math.abs(drift)<1e-9?null:(drift>0?A/drift:B/drift);
    const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Cumulative log likelihood ratio against sample size, with the SPRT acceptance and rejection boundaries">'+
      axes(p,"observations n","cumulative log likelihood ratio",ticks(0,nmax,5))+
@@ -484,7 +484,7 @@ VIZ["ar-acf"]={
        frame+zero+
        '<text x="'+(VP.l+W/2)+'" y="'+(VP.t+H/2-6)+'" text-anchor="middle" class="vt vl" style="font-size:13px">'+
          'not stationary — no ACF exists</text>'+
-       '<text x="'+(VP.l+W/2)+'" y="'+(VP.t+H/2+12)+'" text-anchor="middle" class="vt">'+esc(fail)+'</text>'+
+       '<text x="'+(VP.l+W/2)+'" y="'+(VP.t+H/2+12)+'" text-anchor="middle" class="vt">'+svgText(fail)+'</text>'+
        '</svg>';
      return {svg:svg,
        read:[["φ₁",p1.toFixed(2)],["φ₂",p2.toFixed(2)],["φ₁ + φ₂",sum.toFixed(2)],
@@ -1053,11 +1053,11 @@ VIZ["markov"]={
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!(P[i][j]>0))continue;const col=C[info.of[i]%4];
      if(i===j){const [x,y]=pos[i],up=y<TH/2?-1:1,cy=y+up*(R+16);
        sl+='<path d="M'+(x-12)+' '+(y+up*R*0.8)+' C'+(x-34)+' '+(cy+up*20)+' '+(x+34)+' '+(cy+up*20)+' '+(x+12)+' '+(y+up*R*0.8)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
-         '<text x="'+x+'" y="'+(cy+up*24+(up>0?12:0))+'" text-anchor="middle" class="vt" style="font-weight:700">'+esc(lab(i,j))+'</text>';continue}
+         '<text x="'+x+'" y="'+(cy+up*24+(up>0?12:0))+'" text-anchor="middle" class="vt" style="font-weight:700">'+svgText(lab(i,j))+'</text>';continue}
      const [x1,y1]=pos[i],[x2,y2]=pos[j],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,off=P[j][i]>0?22:0;
      const sx=x1+ux*R+nx*off*0.4,sy=y1+uy*R+ny*off*0.4,ex=x2-ux*(R+6)+nx*off*0.4,ey=y2-uy*(R+6)+ny*off*0.4,mx=(x1+x2)/2+nx*off,my=(y1+y2)/2+ny*off;
      e+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
-       '<text x="'+(mx+nx*14).toFixed(1)+'" y="'+(my+ny*14+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+esc(lab(i,j))+'</text>'}
+       '<text x="'+(mx+nx*14).toFixed(1)+'" y="'+(my+ny*14+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+svgText(lab(i,j))+'</text>'}
    let nodes="";for(let i=0;i<n;i++){const [x,y]=pos[i],col=C[info.of[i]%4];
      nodes+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="var(--surface)" stroke="'+col+'" stroke-width="3"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" class="vt vl" style="font-size:24px;fill:'+col+'">'+(i+1)+'</text>'}
    const xs=pos.map(v=>v[0]),bx=Math.min(...xs)-100,bw=Math.max(...xs)-Math.min(...xs)+200;
@@ -1184,7 +1184,7 @@ VIZ["sprt-bounds"]={
  draw(st){
    const a=st.alpha,b=st.beta,A=(1-b)/a,B=b/(1-a),lo=Math.log(B/3),hi=Math.log(A*3),TW=620,TH=170,L=30,R=TW-30;
    const X=v=>L+(R-L)*(Math.log(v)-lo)/(hi-lo),y=95;
-   const mark=(v,lab,cls)=>'<line x1="'+X(v).toFixed(1)+'" y1="'+(y-26)+'" x2="'+X(v).toFixed(1)+'" y2="'+(y+26)+'" class="'+cls+'"/><text x="'+X(v).toFixed(1)+'" y="'+(y+52)+'" text-anchor="middle" class="vt vl">'+esc(lab)+'</text>';
+   const mark=(v,lab,cls)=>'<line x1="'+X(v).toFixed(1)+'" y1="'+(y-26)+'" x2="'+X(v).toFixed(1)+'" y2="'+(y+26)+'" class="'+cls+'"/><text x="'+X(v).toFixed(1)+'" y="'+(y+52)+'" text-anchor="middle" class="vt vl">'+svgText(lab)+'</text>';
    const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Likelihood ratio axis with the two SPRT boundaries">'+
      '<rect x="'+X(B).toFixed(1)+'" y="'+(y-18)+'" width="'+(X(A)-X(B)).toFixed(1)+'" height="36" fill="var(--accent)" fill-opacity=".12"/>'+
      '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line2)" stroke-width="2"/>'+

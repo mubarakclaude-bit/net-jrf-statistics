@@ -20,15 +20,102 @@ const MATHCACHE = {};
 
 /* identifier characters: letters, digits, Greek, the operators that bind to a symbol
    rather than separate it, Unicode sub/superscripts, primes and accents */
-const MIDENT = /[A-Za-z0-9α-ωΑ-Ω∂ℓΣ∏√θλμσπβγδεζηικνξορτυφχψ₀-₉ᵢⱼₙₖₜ⁰-⁹¹²³ⁿ̄̂'′!]/;
+const MIDENT = /[A-Za-z0-9α-ωΑ-Ω∂ℓΣ∑∏√ℝȳȲŷŶθλμσπβγδεζηικνξορτυφχψ₀-₉ᵢⱼₙₖₜ⁰-ₜᴬ-ᵪʰ-ˣ¹²³ⁿ̄̂'′!]/;
+/* any raised character. ⁿ⁺¹ is one exponent, so "Σ(−1)ⁿ⁺¹/n" is never "ⁿ⁺ and then 1 over n"; and ⁻¹/² is one exponent too */
+const MRAISED = /[²³¹\u2070-\u207f\u1d2c-\u1d61\u02b0-\u02e3]/;
 const MOPEN = { "(": ")", "[": "]", "{": "}" };
+
+/* ---- subscripts typed with an underscore ----
+   z_α, X_(1), t_{n−1,α/2}, SS_Total. Where the subscript ENDS is the hard part: z_ασ is z_α times σ, N_hS_h is N_h times
+   S_h, and P_ZX is P_Z times X, yet S_XY and SS_Total are single symbols. So a subscript is a bracketed group, a number, one
+   letter, or a word or pair on the list below. Anything else (seq_len, a file name, a web address, a blank to fill in) is
+   left exactly as typed. */
+const SUBWORD = new Set(("ij ik jk ijk ii jj kk xy yx xx yy 0j 1j st cl reg eff adj aux pop sys sr ss qB " +
+  "max min old new sum full restricted fitted saturated naive true low high unit stage target design single complete corrected " +
+  "circ rank bayes system effect error treatment Tr Tot Treat Total Treatment Error Block Row Column " +
+  "OLS GLS 2SLS IV ML MLE MM MOM UMVU HT HH SYG SRS WR WOR ES LC AB").split(" "));
+const SUBPAIR = /^[TXYZ]{2}$/;                                // S_XY, σ_YX, b_XZ; but P_ZX and M_ZX are products
+const SUBBASE = /^(sup|inf|lim|max|min|log|plim|argmax|argmin|Var|Cov|Corr|Bias|bias|power|df)$/;
+const SMARK = /[̀-ͯ²³¹⁻′'*]/;
+
+/* Every subscript in s, as {at: the underscore, from: where its base starts, end, text, open}. */
+function mathSubs(s) {
+  const out = [];
+  if (s.indexOf("_") < 0) return out;
+  let floor = 0;                                              // a base never reaches back into the previous subscript
+  for (let i = s.indexOf("_"); i >= 0; i = s.indexOf("_", i + 1)) {
+    if (i < floor) continue;
+    let b = i;
+    while (b > floor && SMARK.test(s[b - 1])) b--;
+    if (b <= floor || !/[\p{L}∑∏∫∬∭]/u.test(s[b - 1])) continue;
+    let run = b;
+    while (run > floor && /[A-Za-z]/.test(s[run - 1])) run--;
+    const word = s.slice(run, b), rest = s.slice(i + 1);
+    let from = b - 1, text = null, open = "", len = 0;
+    if (MOPEN[rest[0]] && (rest[0] !== "[" || /[∫∬∭]/.test(s[b - 1]))) {
+      let d = 0, j = 0;
+      for (; j < rest.length; j++) { if (MOPEN[rest[j]]) d++; else if (/[)\]}]/.test(rest[j]) && !--d) break }
+      if (j > 1 && j < rest.length && j <= 40) { text = rest.slice(1, j); open = rest[0]; len = j + 1 }
+    } else {
+      let m = /^\d*[A-Za-z]+/.exec(rest);
+      if (m && SMARK.test(rest[m[0].length] || "") && /[̀-ͯ]/.test(rest[m[0].length])) m = [m[0].slice(0, -1)];   // N_hx̄: x̄ is the next symbol
+      let w = m ? m[0] : "";
+      if (w.length > 1 && rest[m[0].length] === "_" && w === m[0]) w = w.slice(0, -1);   // N_hS_h: S is the next base
+      if (w.length === 1 || SUBWORD.has(w) || (SUBPAIR.test(w) && !/[PM]$/.test(word))) text = w;
+      else if (SUBPAIR.test(w)) text = w[0];
+      else if (!w || /^\d/.test(w)) { const g = /^(\d+|[α-ωΑ-Ωℝ₀-₉][̀-ͯ]?|·[a-z]|[∞+](?![\p{L}\d]))/u.exec(rest); if (g) text = g[0] }
+      if (text) len = text.length;
+    }
+    if (!text) continue;
+    // what the base may be: one symbol; a product of two ("pu_i"); capitals (MS_E); or a known name (sup_θ, Var_θ, df_Error)
+    if (word.length > 1) {
+      if (SUBBASE.test(word) || /^[A-Z]+$/.test(word)) from = run;
+      else if (word.length > 2 || (text.length > 1 && !open && !/[A-Z]$/.test(word))) continue;
+    }
+    const tok = s.slice(0, i).split(/\s/).pop() + s.slice(i).split(/\s/)[0];
+    if (/:\/\/|www\.|\.(py|js|json|pdf|csv|html?)\b/.test(tok)) continue;
+    floor = i + 1 + len;
+    out.push({ at: i, from: from, end: floor, text: text, open: open });
+  }
+  return out;
+}
+// X_(1) keeps its brackets, which mean "ordered"; z_(α/2) needs them only on one line
+const subText = x => x.open === "[" ? "[" + x.text + "]" : x.open === "(" && !/^α\//.test(x.text) ? "(" + x.text + ")" : x.text;
+const subHTML = x => "<sub>" + escSub(subText(x)) + "</sub>";
+/* Plain text with its subscripts lowered and everything else untouched. */
+function escSub(s) {
+  s = String(s);
+  let out = "", at = 0;
+  for (const x of mathSubs(s)) { out += esc(s.slice(at, x.at)) + subHTML(x); at = x.end }
+  return out + esc(s.slice(at));
+}
+/* The same for a label drawn inside an SVG, where <sub> does not exist: step down, then back up for whatever follows. */
+function svgText(s) {
+  s = String(s == null ? "" : s);
+  let out = "", at = 0, low = false;
+  const plain = t => { if (!t) return; out += low ? '<tspan dy="-3">' + esc(t) + "</tspan>" : esc(t); low = false };
+  for (const x of mathSubs(s)) {
+    plain(s.slice(at, x.at));
+    out += '<tspan font-size="75%"' + (low ? "" : ' dy="3"') + ">" + esc(subText(x)) + "</tspan>";
+    low = true; at = x.end;
+  }
+  plain(s.slice(at));
+  return out;
+}
+const mathNoSubs = s => { let out = "", at = 0; for (const x of mathSubs(s)) { out += s.slice(at, x.at) + "₁"; at = x.end } return out + s.slice(at) };
 
 function mathLex(s) {
   const out = [];
+  const subs = mathSubs(s);
   let i = 0;
   while (i < s.length) {
     const c = s[i];
-    if (MOPEN[c]) {
+    while (subs.length && subs[0].from < i) subs.shift();      // those inside a bracket were read by the call for that bracket
+    const x = subs.length && subs[0].from === i ? subs.shift() : null;
+    if (x) {
+      out.push({ t: "sub", base: s.slice(x.from, x.at), sub: x });
+      i = x.end;
+    } else if (MOPEN[c]) {
       let d = 0, j = i;
       for (; j < s.length; j++) {
         if (MOPEN[s[j]]) d++;
@@ -44,17 +131,22 @@ function mathLex(s) {
     } else if (MIDENT.test(c)) {
       let v = "";
       // a decimal point between two digits belongs to the number: 16/0.64 is 16 over 0.64, not (16/0).64
-      while (i < s.length && (MIDENT.test(s[i]) || (s[i] === "." && /\d/.test(s[i - 1]) && /\d/.test(s[i + 1] || "")))) { v += s[i]; i++ }
+      while (i < s.length && !(v && subs.length && subs[0].from === i) && (MIDENT.test(s[i]) || (s[i] === "." && /\d/.test(s[i - 1]) && /\d/.test(s[i + 1] || "")) ||
+             (s[i] === "/" && (/[¹²³\u2070-\u2079]{2}/.test(s[i - 1] + s[i + 1]) || /[\u2080-\u209c]{2}/.test(s[i - 1] + s[i + 1]))))) { v += s[i]; i++ }
       out.push({ t: "id", v: v });
     } else {
-      out.push({ t: "op", v: c });
+      let v = c;
       i++;
+      if (/[∫∬∭]/.test(c)) while (i < s.length && (/[²³¹\u2070-\u209c\u1d2c-\u1d6a\u02b0-\u02e3]/.test(s[i]) || (s[i] === "/" && /[\u2080-\u2089]{2}/.test(s[i - 1] + s[i + 1])))) v += s[i++];    // its limits
+      out.push({ t: "op", v: v });
     }
   }
   return out;
 }
 
-const isAtom = n => n && (n.t === "grp" || n.t === "id" || n.t === "sup" ||
+/* an integral sign with its limits applies to what follows; it is not a factor in a numerator */
+const isIntegral = n => !!n && /^[∫∬∭]/.test(n.t === "op" ? n.v : n.t === "sub" ? n.base : "") || (!!n && n.t === "sup" && isIntegral(n.base));
+const isAtom = n => n && !isIntegral(n) && (n.t === "grp" || n.t === "id" || n.t === "sup" || n.t === "sub" ||
                           n.t === "frac" || n.t === "app");
 
 function mathFold(toks) {
@@ -65,7 +157,7 @@ function mathFold(toks) {
     const t = toks[i];
     if (t.t === "op" && t.v === "^") {
       const base = a[a.length - 1], nxt = toks[i + 1];
-      if (!isAtom(base) || !isAtom(nxt)) return null;
+      if (!(isAtom(base) || isIntegral(base)) || !isAtom(nxt)) return null;
       a.pop();
       a.push({ t: "sup", base: base, sup: nxt });
       i++;
@@ -88,6 +180,10 @@ function mathFold(toks) {
     if (t.t === "op" && t.v === "/") {
       const num = b[b.length - 1], den = j[i + 1];
       if (!isAtom(num) || !isAtom(den)) return null;
+      const first = num.t === "app" ? num.kids[0] : num;
+      const half = n => n.t === "id" && (n.v.split("₍").length !== n.v.split("₎").length);
+      if ((num.kids || [num]).concat(den.kids && den.t === "app" ? den.kids : [den]).some(half)) { b.push(t); continue }   // X₍(n+1)/2₎
+      if (first.t === "id" && MRAISED.test(first.v[0])) { b.push(t); continue }    // |x−a|ⁿ⁺¹/2: that exponent belongs to something further left
       b.pop();
       b.push({ t: "frac", num: num, den: den });
       i++;
@@ -96,20 +192,23 @@ function mathFold(toks) {
   return b;
 }
 
+/* (1/n)² keeps its brackets: without them the power looks as if it belonged to the n */
+const raisedNext = n => !!n && n.t === "id" && MRAISED.test(n.v[0]);
 function mathRender(nodes) {
-  return nodes.map(n => {
+  return nodes.map((n, i) => {
     if (n.t === "id" || n.t === "op") return esc(n.v);
     if (n.t === "grp") {
       const inner = mathRender(n.kids);
       // brackets whose only job was to delimit a fraction can go
-      return (n.kids.length === 1 && n.kids[0].t === "frac")
+      return (n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
         ? inner : esc(n.open) + inner + esc(n.close);
     }
     if (n.t === "app") return mathRender(n.kids);
+    if (n.t === "sub") return esc(n.base) + subHTML(n.sub);
     if (n.t === "sup") {
       const e = n.sup;
       const inner = (e.t === "grp") ? mathRender(e.kids) : mathRender([e]);
-      return mathRender([n.base]) + "<sup>" + inner + "</sup>";
+      return mathRender([n.base.t === "grp" ? Object.assign({ pow: 1 }, n.base) : n.base]) + "<sup>" + inner + "</sup>";
     }
     if (n.t === "frac")
       return '<span class="frac"><span class="fnum">' + mathRender([n.num]) +
@@ -126,7 +225,7 @@ function mathWalk(nodes) {                 // fold inside groups too
   });
 }
 
-const mathBare = t => String(t).replace(/[()[\]{}\s^/]/g, "");
+const mathBare = t => String(t).replace(/[()[\]{}\s^/_]/g, "");
 const mathVis = h => h.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
@@ -144,7 +243,7 @@ function mathTree(src) {
 function mathHTML(src) {
   const key = String(src);
   if (MATHCACHE[key] !== undefined) return MATHCACHE[key];
-  let html = '<span class="mplain">' + esc(key) + "</span>";
+  let html = '<span class="mplain">' + escSub(key) + "</span>";
   if (/[\^/]/.test(key)) {
     const tree = mathTree(key);
     if (tree) {
@@ -228,7 +327,9 @@ function proseMath(run) {
   // A word of three letters or more is prose unless it is a known function, is applied to
   // brackets — Multinomial(t, 1/n), Var(T) — or is a short all-capitals symbol such as
   // CRLB. Without this "and/or" and "yes/no" would be set as fractions.
-  const re = /[A-Za-z]{3,}/g;
+  const re = /[A-Za-z]{3,}/g, whole = run;
+  run = mathNoSubs(run);                                      // SS_Total/n is mathematics although Total is a word
+  if (!/[\^/]/.test(run)) return null;                        // z_(α/2): the slash belongs to the subscript
   let w;
   while ((w = re.exec(run))) {
     const word = w[0], after = run[w.index + word.length];
@@ -251,15 +352,16 @@ function proseMath(run) {
           Math.max(left.length, right.length) >= 3) return null;
     }
   }
-  const tree = mathTree(run);
+  const tree = mathTree(whole);
   if (!tree) return null;
   const html = mathRender(tree);
-  return mathBare(mathVis(html)) === mathBare(run) ? html : null;
+  return mathBare(mathVis(html)) === mathBare(whole) ? html : null;
 }
 
 function richText(src) {
   const s = String(src == null ? "" : src);
-  if (!/[\^/]/.test(s)) return esc(s);
+  if (/\\[a-z]+[_{]/.test(s)) return esc(s);                    // LaTeX source is shown as source
+  if (!/[\^/]/.test(s)) return escSub(s);
   // Split on whitespace, but only whitespace OUTSIDE brackets: "f(x | θ)/f(y | θ)" is one
   // fragment even though it contains spaces, because they are inside the brackets.
   const parts = [];
@@ -274,7 +376,7 @@ function richText(src) {
   parts.push(cur);
   let out = "";
   for (const part of parts) {
-    if (!part || /^\s*$/.test(part) || !/[\^/]/.test(part)) { out += esc(part); continue }
+    if (!part || /^\s*$/.test(part) || !/[\^/]/.test(part)) { out += escSub(part); continue }
     const m = proseMath(part);
     if (m) { out += '<span class="imath">' + m + "</span>"; continue }
     if (MOPEN[part[0]]) {
@@ -293,7 +395,7 @@ function richText(src) {
         continue;
       }
     }
-    out += esc(part);
+    out += escSub(part);
   }
-  return mathBare(mathVis(out)) === mathBare(s) ? out : esc(s);
+  return mathBare(mathVis(out)) === mathBare(s) ? out : escSub(s);
 }
