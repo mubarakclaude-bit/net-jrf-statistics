@@ -24,7 +24,7 @@ const ctx = {};
 // "X is not defined" at validation time. Adding a helper call inside vScene in
 // src/62-gen.js without adding it here breaks addlesson.sh — which is exactly what
 // happened when the fabricated-evidence check was introduced.
-const NEEDED = [["VIZ_OK", null], ["vScene", "fn"]];
+const NEEDED = [["VIZ_OK", null], ["VIS_KINDS", null], ["vVisuals", "fn"], ["vScene", "fn"]];
 try {
   new Function("ctx", NEEDED.map(([n, k]) => grab(n, k)).join("\n") +
     "ctx.vScene=vScene;ctx.VIZ_OK=VIZ_OK;")(ctx);
