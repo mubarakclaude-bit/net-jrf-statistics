@@ -116,7 +116,7 @@ VIS["s7"].append(chart("cumulative-periodogram", "line", "The cumulative periodo
     [float(x) for x in lin], [series("white noise", cw), series("AR(1), φ = 0.8", ca, "alt"), series("straight line: flat spectrum", lin, "aux")], at=5, xlab="fraction of the frequency range 0 to π", ylab="cumulative share of the periodogram", ymin=0, ymax=1,
     caption="Largest gap from the line: %.2f for white noise, %.2f for the AR(1). The test bound is about ±%.2f. The AR(1) piles its variance at low frequencies, so its curve starts steeply." % (dw, da, bound)))
 
-write("seed/lesson_ts7.json", VIS, "1.1",
+write("seed/lesson_ts7.json", VIS, "1.2",
       "visuals added (visuals_ts7.py) — a seeded 12-period cycle in noise as an ACF and as a periodogram, the MA(1) spectrum under both sign conventions, "
       "the periodogram's non-shrinking spread, the 1/sqrt(m) smoothing, and the cumulative periodogram. All simulations use a fixed numpy seed. "
       "Asserts the periodogram peak at j = 20 (omega = 2 pi/12), 0.09 and 2.89 for the MA(1) density x 2 pi, area 1.49, mean near 1/(2 pi) and sd in 0.13-0.19 for each n, "
