@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Test selection → Match test to design",
  "engine": "B",
  "engineName": "Design first, target second, test last.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
+ "provenance": "v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
  "scenes": [
   {
    "kind": "foundation",
@@ -233,6 +233,43 @@
    "body": [
     "If groups are independent, use Mann–Whitney for two groups or Kruskal–Wallis for several groups. If conditions are related, use sign or signed-rank for two conditions, or Friedman for several treatments.",
     "For monotonic association use Spearman or Kendall. For a distributional comparison use Kolmogorov–Smirnov. For randomness in a binary sequence use the runs test."
+   ],
+   "visuals": [
+    {
+     "id": "design-map",
+     "kind": "compare",
+     "title": "The design map in three columns",
+     "alt": "Three columns. Independent groups: Mann–Whitney for two groups, Kruskal–Wallis for several. Related conditions: sign or signed-rank for two, Friedman for several. Other targets: Spearman or Kendall for association, Kolmogorov–Smirnov for distribution, the runs test for sequence randomness.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "Independent groups",
+       "tone": "ac",
+       "items": [
+        "Two groups: Mann–Whitney",
+        "Several groups: Kruskal–Wallis"
+       ]
+      },
+      {
+       "h": "Related conditions",
+       "tone": "och",
+       "items": [
+        "Two conditions: sign or signed-rank",
+        "Several treatments: Friedman"
+       ]
+      },
+      {
+       "h": "Other targets",
+       "tone": "ok",
+       "items": [
+        "Monotonic association: Spearman or Kendall",
+        "Distribution: Kolmogorov–Smirnov",
+        "Binary sequence order: runs test"
+       ]
+      }
+     ],
+     "caption": "Read the design words first to choose a column, then the number of groups to choose the row. The third column does not depend on the design."
+    }
    ]
   },
   {
@@ -498,6 +535,99 @@
      "h": "Do not interchange the targets",
      "body": "KS concerns distributional shape or fit. Runs concerns order and randomness. Neither is a substitute for Mann–Whitney or Friedman when the target is a group or treatment comparison."
     }
+   ],
+   "visuals": [
+    {
+     "id": "run-count",
+     "kind": "grid",
+     "title": "Counting runs in a sequence",
+     "alt": "A single row of eight symbols, P P P F F P F F, coloured by run. The first run is PPP, the second FF, the third a single P and the fourth FF, so there are four runs.",
+     "at": 2,
+     "rows": [
+      [
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "P",
+        "tone": "ac"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       },
+       {
+        "t": "F",
+        "tone": "och"
+       }
+      ]
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "runs 1 and 3"
+      },
+      {
+       "tone": "och",
+       "label": "runs 2 and 4"
+      }
+     ],
+     "caption": "A run ends when the label changes: PPP, FF, P, FF. Eight symbols, four runs. The count ignores everything except order."
+    },
+    {
+     "id": "targets",
+     "kind": "compare",
+     "title": "Three targets, three tests",
+     "alt": "Three columns. Kolmogorov–Smirnov asks whether values follow a distribution, using the largest CDF gap. Runs asks whether the order of two labels is random, using the number of runs. Mann–Whitney or Friedman asks whether groups or treatments differ.",
+     "at": 3,
+     "cols": [
+      {
+       "h": "Kolmogorov–Smirnov",
+       "tone": "ac",
+       "items": [
+        "Question: does a sample follow F₀, or do two samples share a distribution?",
+        "Looks at: the values",
+        "Statistic: the largest vertical gap between CDFs"
+       ]
+      },
+      {
+       "h": "Runs",
+       "tone": "och",
+       "items": [
+        "Question: is the order of two labels random?",
+        "Looks at: the sequence of labels",
+        "Statistic: the number of runs"
+       ]
+      },
+      {
+       "h": "Mann–Whitney or Friedman",
+       "tone": "ok",
+       "items": [
+        "Question: do groups or treatments differ?",
+        "Looks at: ranks across groups or within blocks",
+        "Statistic: rank sums"
+       ]
+      }
+     ],
+     "caption": "Match the question to the statistic. These are not substitutes for one another."
+    }
    ]
   },
   {
@@ -646,6 +776,34 @@
      "t": "def",
      "h": "Omnibus caution",
      "body": "Kruskal–Wallis and Friedman are omnibus tests. A significant result says a difference exists somewhere; follow-up comparisons are needed to locate it."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "four-checks",
+     "kind": "steps",
+     "title": "The checklist, one check at a time",
+     "alt": "Four checks in order: the observational unit, independent paired or blocked, how many groups or treatments, and whether the target is a group difference, association, distributional fit or sequence randomness.",
+     "at": 0,
+     "items": [
+      {
+       "h": "Identify the unit",
+       "body": "What is one observation, and who or what contributes it?"
+      },
+      {
+       "h": "Independent, paired or blocked",
+       "body": "Do values link to each other, as the same person twice or matched pairs?"
+      },
+      {
+       "h": "Count groups or treatments",
+       "body": "Two points to a two-sample test, several to an omnibus test."
+      },
+      {
+       "h": "State the target",
+       "body": "Group difference, association, distributional fit or sequence randomness."
+      }
+     ],
+     "caption": "Each answer removes some tests from the table above, until one is left."
     }
    ]
   },
