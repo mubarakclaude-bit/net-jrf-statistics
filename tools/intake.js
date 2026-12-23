@@ -374,7 +374,8 @@ function actor(id, S) {
     if (items.length) { const P = check(id, S); if (P.length) return Object.assign({ who: "model", task: "fix", problems: P.slice(0, 12) }, at); }
     else return Object.assign({ who: "model", task: "fix", problems: ["every page is accounted for but no concept is recorded"] }, at);
     const act = items.filter(c => c.status === "partial" || c.status === "missing");
-    return Object.assign(act.length ? { who: "model", task: "edit-lessons", concepts: act.length } : { who: "code", task: "finish" }, at);
+    const uniq = k => [...new Set(act.map(c => c[k]).filter(isStr))];
+    return Object.assign(act.length ? { who: "model", task: "edit-lessons", concepts: act.length, topics: uniq("topic"), lessons: uniq("lesson") } : { who: "code", task: "finish" }, at);
   }
   const nb = nextBatch(id, {}), items = (sheet && sheet.items) || [], cov = (sheet && sheet.covers) || {};
   const at = { done: items.length, total: Number.isInteger(cov.to) ? Math.max(items.length, cov.to - (cov.from || 1) + 1) : Math.max(items.length + 1, src.pages * 2) };
@@ -801,8 +802,11 @@ function explainStatus(sheet, verifySrc, batch) {
   const lost = kept.filter(mangled).map(q => q.n);
   if (lost.length) problems.push("maths symbols were lost as '?' (the worksheet was not written as UTF-8) in the explanation of Q" + lost.join(", Q") +
     ": write them again and save the worksheet with Python, encoding='utf-8', never a PowerShell redirect or Set-Content");
-  const extra = [...fns].filter(n => !kept.some(q => q.n === n));
-  if (extra.length) problems.push("q" + extra.join("(), q") + "() in " + VERIFY_WORK + " match no kept question");
+  /* A function left over for a question later marked repeat or left out is harmless: the build keeps only the kept
+     questions' functions (keptDefs). On 29 Nov 2026 two quiz worksheets were set aside for exactly that, because `put`
+     can add a function but not remove one. A function for a number that is not in the worksheet at all is still an error. */
+  const extra = [...fns].filter(n => !(sheet.items || []).some(q => q.n === n));
+  if (extra.length) problems.push("q" + extra.join("(), q") + "() in " + VERIFY_WORK + " match no question in the worksheet");
   return { kept: kept.length, done: done.map(q => q.n), next: todo.slice(0, batch || 30).map(q => q.n), left: todo.length, problems };
 }
 /* Agreement between a recomputed value and the worksheet's answer: letters exactly (multi as a set), numbers to 1e-9. */
@@ -921,6 +925,31 @@ function splitVerify(src) {
   }
   return { head: head.join("\n").trim(), defs };
 }
+/* Does a computed answer agree with the source's own printed key? A numeric key may be printed as a range ("0.91 to
+   0.93") or rounded to fewer decimal places than the answer; an integer key must match exactly (GATE 2022 Q65 printed 6
+   for 35/6). The register entry records keyAgreed when every kept answer agrees: with "mergeKeyAgreed" the watcher may
+   then merge that bank without a reader, since each answer was also recomputed by an independent q<n>(). */
+function keyAgrees(q) {
+  if (q.printedKey == null || q.answer == null) return false;
+  const a = String(q.answer).trim(), k = String(q.printedKey).trim();
+  if (q.format === "multi") return a.length > 0 && [...a.toUpperCase()].sort().join("") === [...k.toUpperCase()].sort().join("");
+  if (q.format !== "numeric") return a.length > 0 && a.toUpperCase() === k.toUpperCase();
+  const num = x => { const f = x.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/); return f ? +f[1] / +f[2] : (x === "" ? NaN : Number(x)); };
+  const x = num(a);
+  if (isNaN(x)) return false;
+  const r = k.match(/^(-?\d*\.?\d+)(?:\s+to\s+|\s*[–—]\s*|\s+-\s+)(-?\d*\.?\d+)$/i);
+  if (r) { const lo = Math.min(+r[1], +r[2]), hi = Math.max(+r[1], +r[2]); return x >= lo - 1e-9 && x <= hi + 1e-9; }
+  const y = num(k);
+  if (isNaN(y)) return false;
+  if (Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y))) return true;
+  const places = /^-?\d*\.(\d+)$/.test(k) ? k.split(".")[1].length : 0;
+  return places > 0 && Math.abs(Math.round(x * Math.pow(10, places)) - Math.round(y * Math.pow(10, places))) === 0;
+}
+/* verify_work.py with only the functions of the given question numbers, for the shipped verification script */
+function keptDefs(src, keep) {
+  const v = splitVerify(src);
+  return [v.head, ...[...v.defs.keys()].filter(n => keep.has(n)).sort((x, y) => x - y).map(n => v.defs.get(n).join("\n").trimEnd())].filter(Boolean).join("\n\n\n") + "\n";
+}
 function put(id, file, opts) {
   const { src, sheet, sheetFile } = openWorkspace(id);
   // question worksheets are keyed by the printed number n; learning worksheets (concepts.json) by the concept's name.
@@ -999,6 +1028,7 @@ function build(id, opts, S) {
   const vwork = fs.readFileSync(path.join(wsDir(id), VERIFY_WORK), "utf8");
   const title = isStr(opts.title) ? opts.title : src.title, prefix = name.replace(/_/g, "-");
   const kept = sheet.items.filter(q => q.decision === "keep").sort((a, b) => a.n - b.n);
+  const vkept = keptDefs(vwork, new Set(kept.map(q => q.n)));
   const outs = {};
   kept.forEach(q => { const m = S.topics[q.topic].module; outs[m] = "seed/" + m + "_" + name + ".json"; });
   const data = kept.map(q => {
@@ -1061,7 +1091,7 @@ function build(id, opts, S) {
     "",
     "Each q<n>() below was written while solving question n, by a route of its own (it never reads the bank). The generated",
     "check at the end runs them all against the written seed files.\"\"\"",
-    vwork.replace(/^# -\*- coding: utf-8 -\*-\s*\n/, "").trimEnd(), "",
+    vkept.replace(/^# -\*- coding: utf-8 -\*-\s*\n/, "").trimEnd(), "",
     "",
     "# ---- generated by `node tools/intake.js build`: compare every q<n>() with the bank as written",
     "def _same(fmt, want, got):",
@@ -1102,7 +1132,8 @@ function build(id, opts, S) {
   // register the source in a file of its own (see loadRegister), so open content PRs never touch the same file
   const regRel = "tools/intake-sources/" + id + ".json";
   fs.mkdirSync(REGISTER_DIR, { recursive: true });
-  writeJSON(path.join(ROOT, regRel), { title, kind: "questions", status: "banked", outputs: Object.values(outs), sha256: [src.sha256], files: [src.file] });
+  writeJSON(path.join(ROOT, regRel), { title, kind: "questions", status: "banked", outputs: Object.values(outs), sha256: [src.sha256], files: [src.file],
+    keyAgreed: kept.length > 0 && kept.every(keyAgrees) });
   // a PR description the run can use as it is
   const byTopic = {}; kept.forEach(q => { const t = S.topics[q.topic]; byTopic[t.name] = (byTopic[t.name] || 0) + 1; });
   const notes = sheet.items.filter(q => q.keyNote || q.decision !== "keep");
@@ -1256,4 +1287,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

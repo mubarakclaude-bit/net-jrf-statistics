@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Forecasting → The optimal forecast and its uncertainty",
  "engine": "B",
  "engineName": "Time series — split the weight sequence at the horizon",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -75,7 +75,10 @@
    "Intervals still UNDERSTATE: parameters and σ² are estimated, and model uncertainty is unreflected.",
    "RANDOM WALK (topic 7.6): ŷₜ(k) = yₜ at every k, Var = kσ² — unbounded. Neither limit holds.",
    "EVALUATION: estimate on data preceding each forecast; at long horizons the mean is the right benchmark,",
-   "  and MATCHING it is the expected result. Beating it suggests a trend or leaked information."
+   "  and MATCHING it is the expected result. Beating it suggests a trend or leaked information.",
+   "Finite past: solve Γa = c; MSE = Var(Y) − aᵀc. The error is orthogonal to every predictor (projection theorem).",
+   "AR(1) missing value between neighbours: φ(y₋ + y₊)/(1 + φ²), MSE σ²/(1 + φ²).",
+   "Innovations algorithm writes ŷₙ₊₁ on past one-step errors. MA(1) minus convention: θₙ₁ = −θ/rₙ₋₁, rₙ = 1+θ² − θ²/rₙ₋₁ → 1."
   ],
   "cards": [
    [
@@ -206,7 +209,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the eleventh and final lesson of the time-series module. No PYQ anchor of its own; it is where every earlier topic is used — the admissible regions of 7.1, the identification of 7.2, the autocovariances of 7.4, the weight representation of 7.10. Scope was set so that nothing is re-derived: 7.1 owns the invertibility condition and this lesson shows why forecasting needs it, 7.10 owns the ψ weights and this lesson splits them at the horizon, 7.8 owns exponential smoothing as a method, and 7.6 owns the random walk whose forecast variance grows without bound. Every figure was verified by simulation over 400,000 observations. For an AR(1) with φ = 0.7 and σ² = 1, the k-step forecast φᵏyₜ had error variance (1 − φ^(2k))/(1 − φ²) exactly 1.00000, 1.49000, 1.73010, 1.90540, 1.95922 and 1.96078 at k = 1, 2, 3, 5, 10 and 30, against simulated 0.99897, 1.48388, 1.71927, 1.88749, 1.93759 and 1.93893 — the limit being γ₀ = 1.96078, which topic 7.4 computed independently. For an MA(1) with θ = 0.6 under the minus convention, the one-step forecast −θεₜ had error variance exactly σ² = 1 against simulated 0.99801, and the two-step forecast of zero had error variance γ₀ = 1 + θ² = 1.36 against simulated 1.35464 — confirming that an MA(q) is forecastable for exactly q steps and that its limiting variance is attained rather than approached. Two practical points are given scenarios rather than footnotes, because both are examinable and both are commonly got wrong in applied work. The first is that a long-horizon forecast MATCHING the unconditional mean confirms a stationary model rather than refuting it, since the model's own optimal forecast converges to the mean — so an evaluation that compares them at a long horizon tests nothing, and a forecast that beats the mean is a warning of a mishandled trend or leaked information. The second is that a prediction interval must widen with the horizon, by a factor of up to 1/√(1 − φ²) — 1.40 at φ = 0.7 and 2.29 at φ = 0.9 — so a constant-width band is a reporting error for any process but white noise. The lesson also records the decomposition of that widening: 51% of the limiting variance at one step, 76% at two, 97% at five, which both explains why the band flattens and gives a principled basis for choosing an evaluation horizon from the partial sums of ψⱼ². Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the eleventh and final lesson of the time-series module. No PYQ anchor of its own; it is where every earlier topic is used — the admissible regions of 7.1, the identification of 7.2, the autocovariances of 7.4, the weight representation of 7.10. Scope was set so that nothing is re-derived: 7.1 owns the invertibility condition and this lesson shows why forecasting needs it, 7.10 owns the ψ weights and this lesson splits them at the horizon, 7.8 owns exponential smoothing as a method, and 7.6 owns the random walk whose forecast variance grows without bound. Every figure was verified by simulation over 400,000 observations. For an AR(1) with φ = 0.7 and σ² = 1, the k-step forecast φᵏyₜ had error variance (1 − φ^(2k))/(1 − φ²) exactly 1.00000, 1.49000, 1.73010, 1.90540, 1.95922 and 1.96078 at k = 1, 2, 3, 5, 10 and 30, against simulated 0.99897, 1.48388, 1.71927, 1.88749, 1.93759 and 1.93893 — the limit being γ₀ = 1.96078, which topic 7.4 computed independently. For an MA(1) with θ = 0.6 under the minus convention, the one-step forecast −θεₜ had error variance exactly σ² = 1 against simulated 0.99801, and the two-step forecast of zero had error variance γ₀ = 1 + θ² = 1.36 against simulated 1.35464 — confirming that an MA(q) is forecastable for exactly q steps and that its limiting variance is attained rather than approached. Two practical points are given scenarios rather than footnotes, because both are examinable and both are commonly got wrong in applied work. The first is that a long-horizon forecast MATCHING the unconditional mean confirms a stationary model rather than refuting it, since the model's own optimal forecast converges to the mean — so an evaluation that compares them at a long horizon tests nothing, and a forecast that beats the mean is a warning of a mishandled trend or leaked information. The second is that a prediction interval must widen with the horizon, by a factor of up to 1/√(1 − φ²) — 1.40 at φ = 0.7 and 2.29 at φ = 0.9 — so a constant-width band is a reporting error for any process but white noise. The lesson also records the decomposition of that widening: 51% of the limiting variance at one step, 76% at two, 97% at five, which both explains why the band flattens and gives a principled basis for choosing an evaluation horizon from the partial sums of ψⱼ². Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 67-73 and 79-89): added finite-past prediction equations, the projection theorem, missing-value prediction and the innovations algorithm. Written fresh; every new number is computed in verify_timeseries_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -929,6 +932,99 @@
    "ask": {
     "q": "The AR(2) forecast function satisfies the same recursion as its ACF. Does that mean the two sequences are equal?",
     "nudge": "Compare their starting values."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 9,
+   "ext": true,
+   "title": "Prediction from a finite past",
+   "objective": "Set up and solve the prediction equations, including with gaps in the data.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "What changes",
+     "body": "The forecasts so far assume the whole past is known. With only a few observations, find the best LINEAR predictor of a target Y from Z₁, …, Zₙ: the combination with the smallest mean squared error. Take all means as zero; otherwise apply the result to deviations from the means."
+    },
+    {
+     "t": "formula",
+     "h": "Prediction equations",
+     "body": "P(Y | Z) = aᵀZ,  where  Γa = c,\n    Γ = [Cov(Zᵢ, Zⱼ)],   c = [Cov(Y, Zᵢ)]\nmean squared error = Var(Y) − aᵀc.\nFor h steps ahead from yₙ, …, y₁: Γ = [γ(i − j)] and c = (γ(h), …, γ(h + n − 1)). If γ(0) > 0 and γ(h) → 0, then Γ is positive definite for every n, so a is unique."
+    },
+    {
+     "t": "step",
+     "h": "The geometry: projection",
+     "body": "Among random variables with finite second moment, use the inner product E(UV). The best linear predictor is the projection of Y on the space spanned by the predictors. Projection theorem: for a closed subspace, the closest point exists, is unique, and is the one whose error is ORTHOGONAL to the subspace: E[(Y − aᵀZ)Zⱼ] = 0 for every j. Those orthogonality conditions are the prediction equations. The projection is also linear in Y."
+    },
+    {
+     "t": "step",
+     "h": "Linear versus optimal",
+     "body": "The conditional expectation is the best predictor of any form. The projection is the best LINEAR one. They coincide for a Gaussian process."
+    },
+    {
+     "t": "step",
+     "h": "A gap in an AR(1): estimate a missing y₂ from y₁ and y₃",
+     "body": "With φ = 0.6 and σ² = 1, the equations give P(y₂ | y₁, y₃) = (φ/(1 + φ²))(y₁ + y₃), weight 0.4412 on each, with mean squared error σ²/(1 + φ²) = 0.7353. That is smaller than the one-step σ² = 1 because information from both sides is used."
+    },
+    {
+     "t": "step",
+     "h": "Non-adjacent observations",
+     "body": "AR(1), predicting y₄ from y₂ and y₁: the weights are φ² = 0.36 on y₂ and 0 on y₁, and the error is σ²(1 + φ²) = 1.36. Only the nearest earlier value matters. Predicting y₁ from y₂, …, yₙ gives φy₂, the mirror image of forecasting forwards."
+    },
+    {
+     "t": "step",
+     "h": "An MA(1) has no such shortcut",
+     "body": "For yₜ = εₜ + 0.5εₜ₋₁ with σ² = 1, predicting y₃ from y₂ and y₁ gives weights 10/21 and −4/21, with error 85/84. The older value y₁ gets a non-zero weight although γ(2) = 0."
+    }
+   ],
+   "ask": {
+    "q": "In the MA(1) case y₁ is uncorrelated with y₃. Why does it still get weight?",
+    "nudge": "y₁ is correlated with y₂, which is itself a predictor."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 10,
+   "ext": true,
+   "title": "The innovations algorithm",
+   "objective": "Compute one-step predictors recursively from past prediction errors.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "The idea",
+     "body": "The one-step errors yⱼ − ŷⱼ (ŷ₁ = 0) are mutually uncorrelated and carry the same linear information as y₁, …, yⱼ. So write the next predictor on the errors: ŷₙ₊₁ = Σ(j=1..n) θₙⱼ (yₙ₊₁₋ⱼ − ŷₙ₊₁₋ⱼ). It needs only a mean-zero series with covariances κ(i, j) = E(yᵢyⱼ) and non-singular covariance matrices; stationarity is NOT required."
+    },
+    {
+     "t": "formula",
+     "h": "The recursion",
+     "body": "v₀ = κ(1, 1). For n = 1, 2, … and k = 0, 1, …, n−1 in turn:\n    θₙ,ₙ₋ₖ = (κ(n+1, k+1) − Σ(j=0..k−1) θₖ,ₖ₋ⱼ θₙ,ₙ₋ⱼ vⱼ) / vₖ\n    vₙ = κ(n+1, n+1) − Σ(j=0..n−1) θₙ,ₙ₋ⱼ² vⱼ\nvₙ is the mean squared error of ŷₙ₊₁. Contrast Durbin–Levinson (lesson 7.2), which gives the weights on the observations themselves and uses stationarity."
+    },
+    {
+     "t": "formula",
+     "h": "MA(1), minus convention: yₜ = εₜ − θεₜ₋₁",
+     "body": "Only θₙ₁ is non-zero. With vₙ = σ² rₙ:\n    r₀ = 1 + θ²,   θₙ₁ = −θ/rₙ₋₁,   rₙ = 1 + θ² − θ²/rₙ₋₁\n    ŷₙ₊₁ = θₙ₁ (yₙ − ŷₙ)\nFor |θ| < 1, rₙ → 1 and θₙ₁ → −θ."
+    },
+    {
+     "t": "step",
+     "h": "Worked: θ = 0.5, σ² = 1",
+     "body": "v₀ = 1.25. Then θ₁₁ = −0.4000, v₁ = 1.0500; θ₂₁ = −0.4762, v₂ = 1.0119; θ₃₁ = −0.4941, v₃ = 1.0029. With observations 1, −0.5, 0.8 the predictions are ŷ₂ = −0.4000, ŷ₃ = 0.0476 and ŷ₄ = −0.3718. Solving the 3 × 3 prediction equations directly gives the same ŷ₄."
+    },
+    {
+     "t": "formula",
+     "h": "ARMA(p, q), from time m = max(p, q) on",
+     "body": "For n ≥ m and a causal ARMA:\n    ŷₙ₊₁ = φ₁yₙ + ⋯ + φₚyₙ₊₁₋ₚ + Σ(j=1..q) θₙⱼ (yₙ₊₁₋ⱼ − ŷₙ₊₁₋ⱼ),   MSE = σ² rₙ.\nThe θₙⱼ come from running the recursion on the series after its AR part is applied (for t > m), scaled by 1/σ. They depend on φ and θ but not on σ². Only p observations and q errors need to be kept."
+    },
+    {
+     "t": "formula",
+     "h": "h steps ahead",
+     "body": "For a general mean-zero series, with Pₙ the projection on y₁, …, yₙ:\n    Pₙyₙ₊ₕ = Σ(j=h..n+h−1) θₙ₊ₕ₋₁,ⱼ (yₙ₊ₕ₋ⱼ − ŷₙ₊ₕ₋ⱼ)\nFor an ARMA with n ≥ m this becomes\n    Pₙyₙ₊ₕ = Σ(i=1..p) φᵢ Pₙyₙ₊ₕ₋ᵢ + Σ(j=h..q) θₙ₊ₕ₋₁,ⱼ (yₙ₊ₕ₋ⱼ − ŷₙ₊ₕ₋ⱼ)\nwhere Pₙyₜ = yₜ for t ≤ n. When h > q the second sum is empty and the AR recursion alone continues."
+    }
+   ],
+   "ask": {
+    "q": "Why does a pure AR(p), with n ≥ p, need neither this algorithm nor Durbin–Levinson to forecast?",
+    "nudge": "Set q = 0 in the ARMA predictor."
    }
   },
   {
