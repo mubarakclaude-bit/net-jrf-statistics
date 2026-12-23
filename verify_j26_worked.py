@@ -999,10 +999,35 @@ add("j26-q50", ["Dependencies: B creates x; A copies it into y; D squares y.",
                 "Output: C, [1] 1.00 1.00 12.25 4.00, is what D prints, so it comes last.",
                 "Order: B, A, D, C (read the paper's C( as c(, since R is case-sensitive)."], key="B, A, D, C")
 
+# ===================== page numbers left by the PDF text extraction =====================
+# Five June 2026 strings end in the PDF's page number ("A-III, B-I, C-IV, D-II  2", "… given below:  5"): two spaces,
+# then the number of the page the question sat on. They are not part of the question. Idempotent: once written, nothing
+# matches, and the expected set is then empty.
+PAGENO = re.compile(r"\s{2,}(\d{1,2})\s*$")
+PAGE_SEEN = []
+for q in DOCS["seed/pyq_j26_full.json"]["items"]:
+    for k, o in enumerate(q.get("options") or []):
+        m = PAGENO.search(o)
+        if m:
+            PAGE_SEEN.append((q["id"], "option " + "ABCD"[k], m.group(1)))
+            q["options"][k] = o[:m.start()]
+    m = PAGENO.search(q["stem"])
+    if m and q["stem"][:m.start()].rstrip().endswith((":", "?", ".")):
+        PAGE_SEEN.append((q["id"], "stem", m.group(1)))
+        q["stem"] = q["stem"][:m.start()]
+check("page numbers: exactly the five known strings, or none once written",
+      sorted(PAGE_SEEN) in ([], sorted([("j26-q06", "option C", "2"), ("j26-q16", "stem", "5"), ("j26-q33", "option D", "1"),
+                                         ("j26-q40", "stem", "13"), ("j26-q46", "option A", "15")])))
+for i, _, _ in PAGE_SEEN:
+    q = ITEM[i][0]
+    check(i + " options still distinct after the page number goes", len(set(q["options"])) == len(q["options"]))
+if PAGE_SEEN:
+    print("page numbers removed:", ", ".join(f"{i} {w} ({n})" for i, w, n in PAGE_SEEN))
+
 print(f"all {ok} checks passed ({len(W)} questions; R confirmed {R_RAN} outputs)")
 
 if "--write" in sys.argv:
-    touched = {}
+    touched = {"seed/pyq_j26_full.json": 0} if PAGE_SEEN else {}
     for i, o in W.items():
         q, path = ITEM[i]
         q["work"] = o["work"]
