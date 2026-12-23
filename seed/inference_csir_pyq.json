@@ -18,7 +18,27 @@
    ],
    "answer": "A",
    "explanation": "A Beta(a,b) prior with a binomial likelihood gives a Beta(a+heads, b+tails) posterior. Here that is Beta(5+10, 5+15) = Beta(15,20). Under squared error loss the Bayes estimate is the posterior mean, a/(a+b) = 15/35 = 3/7. The sample proportion 10/25 = 2/5 and the prior mean 1/2 are the two values the posterior mean sits between.",
-   "ref": "Probability PDF Q1"
+   "ref": "Probability PDF Q1",
+   "work": [
+    "Posterior: Beta(5 + 10, 5 + 15) = Beta(15, 20).",
+    "Squared-error loss: the Bayes estimate is the posterior mean 15/35 = 3/7.",
+    "Check: 3/7 = 2/7 × 1/2 + 5/7 × 2/5, a weighted average of the prior mean and x/n that lies between them."
+   ],
+   "viz": {
+    "type": "beta-posterior",
+    "a": 5,
+    "b": 5,
+    "n": 25,
+    "x": 10,
+    "show": [
+     "posterior",
+     "prior mean a/(a+b)",
+     "MLE x/n",
+     "posterior mean A/(A+B)",
+     "weight on the prior mean"
+    ],
+    "cap": "The posterior sits between the prior mean 1/2 and the sample proportion 2/5, nearer the data."
+   }
   },
   {
    "id": "csir-std-17",
@@ -35,7 +55,12 @@
    "answer": "B",
    "explanation": "A normal prior for a normal mean with known variance is conjugate, so A is false. Precisions add: posterior precision = 1/(1/2) + 4/2 = 4, posterior variance 1/4 (D is false). The posterior mean is (n x̄/σ² + μ₀/τ²)/4 = (4x̄/2 + 0)/4 = x̄/2 = ΣXᵢ/8, and a normal posterior has mode = median = mean = ΣXᵢ/8, so B is true and C (ΣXᵢ/4) is false.",
    "ref": "Standard Univariate PDF Q17",
-   "year": "Dec-2015"
+   "year": "Dec-2015",
+   "work": [
+    "Precisions add: 1/(1/2) + n/σ² = 2 + 4/2 = 4, so the posterior variance is 1/4.",
+    "Mean: (nx̄/σ² + μ₀/τ²)/4 = (4x̄/2 + 0)/4 = x̄/2 = ΣXᵢ/8.",
+    "Normal posterior: mode = median = mean = ΣXᵢ/8, so B. The prior is conjugate (A false) and the variance 1/4 is not random (D false)."
+   ]
   },
   {
    "id": "csir-std-23",
@@ -52,7 +77,12 @@
    "answer": "C",
    "explanation": "The likelihood at X = 0 is e^{−λ}, so the posterior density on (0,1) is proportional to e^{−λ}. P(λ ≤ 1/2 | X = 0) = ∫₀^{1/2} e^{−λ} dλ / ∫₀¹ e^{−λ} dλ = (1 − e^{−1/2})/(1 − e^{−1}). Multiplying numerator and denominator by e gives (e − √e)/(e − 1) ≈ 0.622.",
    "ref": "Standard Univariate PDF Q23",
-   "year": "Dec-2014"
+   "year": "Dec-2014",
+   "work": [
+    "Posterior: the likelihood at X = 0 is e^(−λ), and the U(0, 1) prior is flat, so the posterior on (0, 1) is ∝ e^(−λ).",
+    "Probability: ∫₀^½ e^(−λ)dλ / ∫₀¹ e^(−λ)dλ = (1 − e^(−1/2))/(1 − e^(−1)).",
+    "Tidy: multiply top and bottom by e: (e − √e)/(e − 1) ≈ 0.6225, a little above 1/2 because small λ fits X = 0 better."
+   ]
   },
   {
    "id": "csir-mv-32",
@@ -93,7 +123,13 @@
     }
    },
    "ref": "Multivariate PDF Q32",
-   "year": "Dec-2018"
+   "year": "Dec-2018",
+   "work": [
+    "Tool: posterior ∝ e^(−θ)θʸ × e^(−αθ)θ^(β−1) = e^(−(α+1)θ)θ^(β+y−1), a Gamma(β + y, α + 1) kernel.",
+    "Settle statement B (true: Gamma kernel): options A, C, D remain.",
+    "Then statement C (true: prior and posterior are both Gamma): options A, D remain.",
+    "Then statement D (true: the Gamma mean is (β + y)/(α + 1)): only option A is left."
+   ]
   },
   {
    "id": "csir-mv-48",
@@ -110,7 +146,12 @@
    "answer": "A",
    "explanation": "Write Xᵢ = θᵢ + εᵢ with εᵢ ~ N(0, σ²) independent of θᵢ: Xᵢ ~ N(μ, τ² + σ²). The pairs (θ₁, ε₁) and (θ₂, ε₂) are independent, so X₁ and X₂ are independent; with the same law they are i.i.d.",
    "ref": "Multivariate PDF Q48",
-   "year": "June-2015"
+   "year": "June-2015",
+   "work": [
+    "Write Xᵢ = θᵢ + εᵢ with θᵢ ~ N(μ, τ²) and εᵢ ~ N(0, σ²) independent.",
+    "Margin: a sum of independent normals, so Xᵢ ~ N(μ, τ² + σ²).",
+    "Independence: X₁ uses only (θ₁, ε₁) and X₂ only (θ₂, ε₂), which are independent; so X₁ and X₂ are i.i.d."
+   ]
   },
   {
    "id": "csir-mv-59",
@@ -127,7 +168,12 @@
    "answer": "C",
    "explanation": "The posterior density is proportional to exp(−n(θ − x̄)²/(2σ²)) × (1 + ((θ − μ)/τ)²)⁻¹. The Gaussian factor from the likelihood decays faster than any power, and the Cauchy factor is bounded, so every posterior moment is finite. The heavy tails of the prior do not survive multiplication by a normal likelihood.",
    "ref": "Multivariate PDF Q59",
-   "year": "Dec-2013"
+   "year": "Dec-2013",
+   "work": [
+    "Posterior ∝ exp(−n(θ − x̄)²/(2σ²)) × [1 + ((θ − μ)/τ)²]⁻¹, and the Cauchy factor is at most 1.",
+    "So the posterior is bounded by a constant times a normal density: its tails are normal, and every moment is finite.",
+    "Trap: the prior has no mean, but the posterior takes its tails from the likelihood, not from the prior."
+   ]
   }
  ]
 }

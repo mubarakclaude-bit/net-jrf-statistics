@@ -40,10 +40,10 @@ function axes(p,xlab,ylab,xticks){
   s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+esc(ylab)+'</text>';
   return s;
 }
-function vline(p,x,cls,label){
+function vline(p,x,cls,label,dy){
   const px=p.X(x);if(px<VP.l-1||px>VW-VP.r+1)return"";
   return '<line x1="'+px.toFixed(1)+'" y1="'+VP.t+'" x2="'+px.toFixed(1)+'" y2="'+(VH-VP.b)+'" class="'+cls+'"/>'+
-    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10)+'" text-anchor="middle" class="vt vl">'+esc(label)+'</text>':"");
+    (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10+(dy||0))+'" text-anchor="middle" class="vt vl">'+esc(label)+'</text>':"");
 }
 function ticks(a,b,k){const o=[];for(let i=0;i<=k;i++)o.push(a+(b-a)*i/k);return o}
 
@@ -264,14 +264,16 @@ VIZ["beta-posterior"]={
    const pr=plot(prior,0,1,{ymin:0,ymax:pp.ymax});
    const pl=plot(p=>lmax?lik(p)/lmax*pp.ymax*0.92:0,0,1,{ymin:0,ymax:pp.ymax});
    const w=(a+b)/(a+b+n);                      // weight the posterior mean puts on the prior mean
+   // the three means often sit close together: a label that would overlap its left neighbour drops a row
+   // (widths are sized for the phone font, 23 units, the larger of the two)
+   const ends=[],marks=[[pm,"vmark alt","prior mean"],[mle,"vmark aux","MLE"],[postm,"vmark","posterior mean"]].sort((u,v)=>u[0]-v[0])
+     .map(([x,c,l])=>{const px=pp.X(x),hw=l.length*6.5;let r=0;while(ends[r]!==undefined&&ends[r]>px-hw)r++;ends[r]=px+hw;return vline(pp,x,c,l,r*26)}).join("");
    const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Beta prior, rescaled binomial likelihood and Beta posterior densities on the unit interval">'+
      axes(pp,"θ","density",ticks(0,1,5))+
      '<path d="'+pr.d+'" class="vcurve alt"/>'+
      '<path d="'+pl.d+'" class="vcurve aux"/>'+
      '<path d="'+pp.d+'" class="vcurve"/>'+
-     vline(pp,pm,"vmark alt","prior mean")+
-     vline(pp,mle,"vmark aux","MLE")+
-     vline(pp,postm,"vmark","posterior mean")+
+     marks+
      '</svg>';
    return {svg:svg,
      read:[["posterior","Beta("+A.toFixed(1)+", "+B.toFixed(1)+")"],
@@ -929,4 +931,450 @@ VIZ["rank-null"]={
           ") each having probability 1/"+total+". The teal curve is the normal approximation ρ ≈ N(0, 1/(n−1)), scaled to the same height; at n = "+n+" its standard deviation is "+sd.toFixed(4)+
           ". The approximation is poor at these sample sizes and is the reason exact tables are used for small n — raise n to 8 and watch it improve. The exact one-sided p-value shown is P(Σd² ≤ "+obs+
           ") = "+pv.toFixed(4)+", obtained by counting permutations, which is what a permutation test is. Note also that ρ = 1 − 2(Σd²/"+mx+"), so Σd² at exactly half its maximum gives ρ = 0."};
+ }};
+
+/* ARMA(2, 2) with the minus convention used by the answer keys: yₜ − φ₁yₜ₋₁ − φ₂yₜ₋₂ = εₜ − θ₁εₜ₋₁ − θ₂εₜ₋₂.
+   A polynomial 1 − a₁B − a₂B² has both roots outside the unit circle exactly when a₁ + a₂ < 1, a₂ − a₁ < 1 and |a₂| < 1:
+   the same triangle decides stationarity (for the φs) and invertibility (for the θs). A point ON an edge is outside. */
+function inTri(a1,a2){const r=x=>Math.round(x*1e9)/1e9;return r(a1+a2)<1&&r(a2-a1)<1&&r(Math.abs(a2))<1}
+function armaAcf(p1,p2,t1,t2,K){
+  // psi weights, then gamma(h) = sum psi_j psi_{j+h} (sigma^2 = 1); PACF by Durbin-Levinson
+  const N=600,psi=[1];
+  for(let j=1;j<N+K;j++)psi.push((p1*psi[j-1])+(j>=2?p2*psi[j-2]:0)-(j===1?t1:j===2?t2:0));
+  const g=[];for(let h=0;h<=K;h++){let s=0;for(let j=0;j<N;j++)s+=psi[j]*psi[j+h];g.push(s)}
+  const r=g.map(x=>x/g[0]),pac=[];let prev=[];
+  for(let k=1;k<=K;k++){let num=r[k],den=1;
+    for(let j=1;j<k;j++){num-=prev[j-1]*r[k-j];den-=prev[j-1]*r[j]}
+    const pkk=Math.abs(den)>1e-12?num/den:0,cur=new Array(k).fill(0);cur[k-1]=pkk;
+    for(let j=1;j<k;j++)cur[j-1]=prev[j-1]-pkk*prev[k-j-1];prev=cur;pac.push(pkk)}
+  return {g:g,r:r,pac:pac};
+}
+VIZ["ar2-triangle"]={
+ title:"The stationarity triangle: where (φ₁, φ₂) must sit, and the same test for (θ₁, θ₂)",
+ init:c=>({p1:c.p1===undefined?0.5:c.p1,p2:c.p2===undefined?0.2:c.p2,t1:c.t1===undefined?0:c.t1,t2:c.t2===undefined?0:c.t2,
+           ma:(c.t1!==undefined||c.t2!==undefined)?1:0}),
+ controls:st=>[
+   {k:"p1",label:"φ₁",min:-2.2,max:2.2,step:0.05,val:st.p1,fmt:v=>v.toFixed(2)},
+   {k:"p2",label:"φ₂",min:-1.2,max:1.2,step:0.05,val:st.p2,fmt:v=>v.toFixed(2)},
+   {k:"t1",label:"θ₁ (MA, minus convention)",min:-2.2,max:2.2,step:0.05,val:st.t1,fmt:v=>v.toFixed(2)},
+   {k:"t2",label:"θ₂",min:-1.2,max:1.2,step:0.05,val:st.t2,fmt:v=>v.toFixed(2)}],
+ draw(st){
+   // its own canvas: the triangle needs height to read, and labels sit in a legend so close points never collide
+   const TW=620,TH=330,L=50,R=14,T=58,B=40,W=TW-L-R,H=TH-T-B,x0=-2.5,x1=2.5,y0=-1.35,y1=1.35;
+   const X=x=>L+W*(Math.max(x0,Math.min(x1,x))-x0)/(x1-x0),Y=y=>T+H*(1-(Math.max(y0,Math.min(y1,y))-y0)/(y1-y0));
+   const tri='<polygon points="'+[[-2,-1],[2,-1],[0,1]].map(v=>X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)).join(" ")+
+     '" fill="var(--accent)" fill-opacity=".09" stroke="var(--accent)" stroke-width="2"/>';
+   let par="";for(let i=0;i<=60;i++){const a=-2+4*i/60;par+=(i?"L":"M")+X(a).toFixed(1)+" "+Y(-a*a/4).toFixed(1)+" "}
+   let ax='<line x1="'+X(0).toFixed(1)+'" y1="'+T+'" x2="'+X(0).toFixed(1)+'" y2="'+(T+H)+'" stroke="var(--line2)"/>'+
+          '<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+(L+W)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--line2)"/>';
+   [-2,-1,0,1,2].forEach(v=>{ax+='<text x="'+X(v).toFixed(1)+'" y="'+(T+H+20)+'" text-anchor="middle" class="vt">'+v+'</text>'});
+   [-1,1].forEach(v=>{ax+='<text x="'+(L-8)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" class="vt">'+v+'</text>'});
+   ax+='<text x="'+(L+W/2)+'" y="'+(TH-2)+'" text-anchor="middle" class="vt">first coefficient (φ₁ or θ₁)</text>';
+   const st1=inTri(st.p1,st.p2),iv=inTri(st.t1,st.t2),f=x=>+x.toFixed(2);
+   const ar='<circle cx="'+X(st.p1).toFixed(1)+'" cy="'+Y(st.p2).toFixed(1)+'" r="6" class="vdot"/>';
+   const ma=st.ma?'<circle cx="'+X(st.t1).toFixed(1)+'" cy="'+Y(st.t2).toFixed(1)+'" r="7" fill="none" stroke="var(--ok)" stroke-width="2.6"/>':"";
+   const leg='<circle cx="'+(L+8)+'" cy="16" r="6" class="vdot"/><text x="'+(L+20)+'" y="21" class="vt vl">AR (φ₁, φ₂) = ('+f(st.p1)+', '+f(st.p2)+'): '+(st1?'stationary':'not stationary')+'</text>'+
+     (st.ma?'<circle cx="'+(L+8)+'" cy="42" r="6" fill="none" stroke="var(--ok)" stroke-width="2.4"/><text x="'+(L+20)+'" y="47" class="vt" style="fill:var(--ok);font-weight:700">MA (θ₁, θ₂) = ('+f(st.t1)+', '+f(st.t2)+'): '+(iv?'invertible':'not invertible')+'</text>':"");
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The triangle of stationary AR(2) coefficients, with the process AR point'+(st.ma?' and MA point':'')+' marked">'+
+     leg+ax+tri+'<path d="'+par.trim()+'" class="vcurve aux"/>'+ar+ma+'</svg>';
+   const read=[["AR: φ₁ + φ₂",f(st.p1+st.p2)],["AR: φ₂ − φ₁",f(st.p2-st.p1)],["AR: |φ₂|",f(Math.abs(st.p2))],["stationary",st1?"yes":"no"]];
+   if(st.ma)read.push(["MA: θ₁ + θ₂",f(st.t1+st.t2)],["MA: θ₂ − θ₁",f(st.t2-st.t1)],["MA: |θ₂|",f(Math.abs(st.t2))],["invertible",iv?"yes":"no"]);
+   return {svg:svg,read:read,
+     note:"Inside the triangle every condition holds strictly; on an edge one of them equals 1, which is a root on the unit circle. The dotted parabola φ₂ = −φ₁²/4 separates real roots (above) from complex roots (below), where the ACF oscillates like a damped wave."};
+ }};
+VIZ["arma-acf"]={
+ title:"Theoretical ACF and PACF: which one cuts off identifies the order",
+ init:c=>({p1:c.p1||0,p2:c.p2||0,t1:c.t1||0,t2:c.t2||0,K:c.K||10}),
+ controls:st=>[
+   {k:"p1",label:"φ₁",min:-1.9,max:1.9,step:0.05,val:st.p1,fmt:v=>v.toFixed(2)},
+   {k:"p2",label:"φ₂",min:-0.95,max:0.95,step:0.05,val:st.p2,fmt:v=>v.toFixed(2)},
+   {k:"t1",label:"θ₁ (minus convention)",min:-1.5,max:1.5,step:0.05,val:st.t1,fmt:v=>v.toFixed(2)},
+   {k:"t2",label:"θ₂",min:-0.95,max:0.95,step:0.05,val:st.t2,fmt:v=>v.toFixed(2)}],
+ draw(st){
+   // ACF above PACF, each the full width: side by side, the lag labels collide on a phone
+   const K=Math.round(st.K),TW=620,TH=360,L=46,R=14,PH=128,G=52,T0=16,ymin=-1.1,ymax=1.1,PW=TW-L-R;
+   if(!inTri(st.p1,st.p2)){
+     return {svg:'<svg viewBox="0 0 '+TW+' 120" class="viz" role="img" aria-label="No autocorrelation function: the process is not stationary">'+
+       '<text x="'+(TW/2)+'" y="64" text-anchor="middle" class="vt vl">not stationary — no ACF or PACF exists</text></svg>',
+       read:[["stationary","no"]],note:"The AR coefficients sit outside the stationarity triangle."};
+   }
+   const a=armaAcf(st.p1,st.p2,st.t1,st.t2,K);
+   const panel=(top,vals,from,lab)=>{
+     const Y=y=>top+PH*(1-(y-ymin)/(ymax-ymin)),X=k=>L+PW*(k-from+0.5)/(K-from+1);let s="",d="";
+     s+='<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+(L+PW)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--line2)"/>'+
+        '<line x1="'+L+'" y1="'+top+'" x2="'+L+'" y2="'+(top+PH)+'" stroke="var(--line2)"/>'+
+        [-1,0,1].map(v=>'<text x="'+(L-8)+'" y="'+(Y(v)+5).toFixed(1)+'" text-anchor="end" class="vt">'+v+'</text>').join("")+
+        '<text x="'+(L+6)+'" y="'+(top+2)+'" class="vt vl">'+lab+'</text>';
+     for(let k=from;k<=K;k++){const v=vals[k-from],x=X(k).toFixed(1);
+       d+="M"+x+" "+Y(0).toFixed(1)+"L"+x+" "+Y(v).toFixed(1)+" ";
+       s+='<circle cx="'+x+'" cy="'+Y(v).toFixed(1)+'" r="3.5" class="vdot"/>'+
+          '<text x="'+x+'" y="'+(top+PH+20)+'" text-anchor="middle" class="vt">'+k+'</text>'}
+     return '<path d="'+d.trim()+'" class="vcurve"/>'+s};
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Theoretical autocorrelation function above, partial autocorrelation function below, drawn as stems by lag">'+
+     panel(T0,a.r,0,"ACF ρ(k)")+panel(T0+PH+G,a.pac,1,"PACF α(k)")+
+     '<text x="'+(L+PW/2)+'" y="'+(TH-2)+'" text-anchor="middle" class="vt">lag k</text></svg>';
+   const cut=v=>{for(let k=v.length;k>=1;k--)if(Math.abs(v[k-1])>1e-9)return k===v.length?"does not cut off":"after lag "+k;return "zero at every lag"};
+   const f=x=>Math.abs(x)<5e-5?"0":x.toFixed(4);
+   return {svg:svg,
+     read:[["ρ(1)",f(a.r[1])],["ρ(2)",f(a.r[2])],["ρ(3)",f(a.r[3])],["α(1)",f(a.pac[0])],["α(2)",f(a.pac[1])],["α(3)",f(a.pac[2])],
+           ["ACF cuts off",cut(a.r.slice(1))],["PACF cuts off",cut(a.pac)],["γ(0) / σ²",a.g[0].toFixed(4)]],
+     note:"An AR(p) has a PACF that is exactly zero after lag p while its ACF tails off; an MA(q) is the mirror image. A mixed ARMA tails off in both."};
+ }};
+
+/* ---------- charts drawn for worked bank explanations (stochastic processes and probability) ---------- */
+// a probability as a short fraction where one exists (1/3, 2/9), else two decimals
+function vfrac(x){if(Math.abs(x-Math.round(x))<1e-9)return String(Math.round(x));
+  const sg=x<0?"−":"";x=Math.abs(x);
+  for(let d=2;d<=1000;d++){const n=Math.round(x*d);if(n&&Math.abs(n/d-x)<1e-9){let a=n,b=d;const g=(u,v)=>v?g(v,u%v):u;const k=g(a,b);return sg+(a/k)+"/"+(b/k)}}
+  return sg+(+x.toFixed(4)).toString()}
+function mcInfo(P){
+  const n=P.length,R=[];for(let i=0;i<n;i++){R.push(P[i].map((v,j)=>v>0||i===j))}
+  for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(R[i][k]&&R[k][j])R[i][j]=true;
+  const cls=[],of=new Array(n).fill(-1);
+  for(let i=0;i<n;i++){if(of[i]>=0)continue;const c=[];for(let j=0;j<n;j++)if(R[i][j]&&R[j][i]){c.push(j);of[j]=cls.length}cls.push(c)}
+  // period of each class: gcd of the n <= 4N at which a return has positive probability
+  const per=cls.map(c=>{const i=c[0];let M=P.map(r=>r.slice()),g=0;const gcd=(a,b)=>b?gcd(b,a%b):a;
+    for(let s=1;s<=4*n;s++){if(M[i][i]>1e-12)g=gcd(g,s);M=M.map(r=>P[0].map((_,j)=>r.reduce((t,v,k)=>t+v*P[k][j],0)))}return g});
+  let pi=null;
+  if(cls.length===1){let v=new Array(n).fill(1/n);for(let s=0;s<4000;s++){const w=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=0;j<n;j++)w[j]+=v[i]*(0.5*P[i][j]+(i===j?0.5:0));v=w}pi=v}
+  return {cls:cls,of:of,per:per,pi:pi};
+}
+VIZ["markov"]={
+ title:"State diagram of a Markov chain, states coloured by communicating class",
+ init:c=>{const qp=c.qp===1,p=c.p===undefined?0.4:c.p,n=c.n||(qp?3:Math.round(Math.sqrt((c.m||[]).length)));
+   const P=qp?[[1-p,p,0],[1-p,0,p],[0,1-p,p]]:Array.from({length:n},(_,i)=>(c.m||[]).slice(i*n,i*n+n));
+   return {P:P,n:n,qp:qp,sym:c.sym===1,p:p}},
+ controls:()=>[],
+ draw(st){
+   const P=st.P,n=st.n,TW=620,TH=n===4?330:n===3?330:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
+   const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,235],[310,95],[460,235]]:[[200,150],[420,150]];
+   const lab=(i,j)=>{const v=P[i][j];if(!st.sym)return vfrac(v);if(Math.abs(v-st.p)<1e-12&&Math.abs(v-(1-st.p))>1e-12)return "p";return Math.abs(v-(1-st.p))<1e-12?"q":vfrac(v)};
+   let e="",sl="";const R=26;
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!(P[i][j]>0))continue;const col=C[info.of[i]%4];
+     if(i===j){const [x,y]=pos[i],up=y<TH/2?-1:1,cy=y+up*(R+16);
+       sl+='<path d="M'+(x-12)+' '+(y+up*R*0.8)+' C'+(x-34)+' '+(cy+up*20)+' '+(x+34)+' '+(cy+up*20)+' '+(x+12)+' '+(y+up*R*0.8)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
+         '<text x="'+x+'" y="'+(cy+up*24+(up>0?12:0))+'" text-anchor="middle" class="vt" style="font-weight:700">'+esc(lab(i,j))+'</text>';continue}
+     const [x1,y1]=pos[i],[x2,y2]=pos[j],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,off=P[j][i]>0?22:0;
+     const sx=x1+ux*R+nx*off*0.4,sy=y1+uy*R+ny*off*0.4,ex=x2-ux*(R+6)+nx*off*0.4,ey=y2-uy*(R+6)+ny*off*0.4,mx=(x1+x2)/2+nx*off,my=(y1+y2)/2+ny*off;
+     e+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
+       '<text x="'+(mx+nx*14).toFixed(1)+'" y="'+(my+ny*14+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+esc(lab(i,j))+'</text>'}
+   let nodes="";for(let i=0;i<n;i++){const [x,y]=pos[i],col=C[info.of[i]%4];
+     nodes+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="var(--surface)" stroke="'+col+'" stroke-width="3"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" class="vt vl" style="font-size:24px;fill:'+col+'">'+(i+1)+'</text>'}
+   const xs=pos.map(v=>v[0]),bx=Math.min(...xs)-100,bw=Math.max(...xs)-Math.min(...xs)+200;
+   const svg='<svg viewBox="'+bx+' 0 '+bw+' '+TH+'" class="viz" role="img" aria-label="State diagram of the Markov chain with its transition probabilities">'+
+     '<defs><marker id="mkarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg3)"/></marker></defs>'+e+sl+nodes+'</svg>';
+   const set=c=>"{"+c.map(k=>k+1).join(", ")+"}";
+   const read=[["communicating classes",info.cls.map(set).join(", ")],["irreducible",info.cls.length===1?"yes":"no"],
+     ["period",info.cls.map((c,k)=>(info.cls.length>1?set(c)+": ":"")+info.per[k]).join("; ")]];
+   if(info.pi&&!st.sym)read.push(["stationary π","("+info.pi.map(vfrac).join(", ")+")"]);
+   return {svg:svg,read:read,note:"An arrow is a one-step transition with positive probability; states of one colour communicate."};
+ }};
+VIZ["exp-tail"]={
+ title:"Memorylessness: the exponential tail beyond t, relative to the tail beyond s",
+ init:c=>({lam:c.lam||1,s:c.s||1,t:c.t||2}),
+ controls:st=>[{k:"lam",label:"rate λ",min:0.1,max:5,step:0.1,val:st.lam,fmt:v=>v.toFixed(1)}],
+ draw(st){
+   const l=st.lam,f=x=>l*Math.exp(-l*x),x1=st.t+Math.max(st.t-st.s,1/l)*1.2;
+   const p=plot(f,0,x1,{ymin:0,pad:1.12});
+   const area=(a)=>{let d="M"+p.X(a).toFixed(1)+" "+p.Y(0).toFixed(1);for(let i=0;i<=80;i++){const x=a+(x1-a)*i/80;d+=" L"+p.X(x).toFixed(1)+" "+p.Y(f(x)).toFixed(1)}return d+" L"+p.X(x1).toFixed(1)+" "+p.Y(0).toFixed(1)+"Z"};
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Exponential density with the tails beyond s and beyond t shaded">'+
+     '<path d="'+area(st.s)+'" fill="var(--accent)" fill-opacity=".12"/><path d="'+area(st.t)+'" fill="var(--accent)" fill-opacity=".35"/>'+
+     axes(p,"waiting time","density",[0,st.s,st.t])+'<path d="'+p.d+'" class="vcurve"/>'+vline(p,st.s,"vmark","s = "+(+st.s.toFixed(3)))+vline(p,st.t,"vmark3","t = "+(+st.t.toFixed(3)))+'</svg>';
+   const e=x=>"e^(−"+vfrac(x)+")";
+   return {svg:svg,read:[["P(T > s)",e(l*st.s)],["P(T > t)",e(l*st.t)],["P(T > t | T > s)",e(l*(st.t-st.s))]],
+     note:"The conditional probability is the dark area divided by the whole shaded area, and that ratio depends only on t − s."};
+ }};
+VIZ["ruin"]={
+ title:"Gambler's ruin against an infinitely rich adversary: ruin probability by starting capital",
+ init:c=>({p:c.p===undefined?0.6:c.p,i:c.i||10}),
+ controls:st=>[{k:"p",label:"win probability p",min:0.05,max:0.95,step:0.01,val:st.p,fmt:v=>v.toFixed(2)}],
+ draw(st){
+   const p=st.p,q=1-p,K=Math.min(Math.max(st.i,10),40),r=k=>p>q?Math.pow(q/p,k):1;
+   const pl=plot(r,0,K,{ymin:0,ymax:1.08});
+   let dots="";for(let k=0;k<=K;k++)dots+='<circle cx="'+pl.X(k).toFixed(1)+'" cy="'+pl.Y(r(k)).toFixed(1)+'" r="2.6" class="vdot"/>';
+   const fair=plot(()=>1,0,K,{ymin:0,ymax:1.08});
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Probability of ultimate ruin plotted against starting capital">'+
+     axes(pl,"starting capital (Rs.)","P(ruin)",ticks(0,K,Math.min(K,8)))+'<path d="'+fair.d+'" class="vcurve aux"/>'+dots+
+     (st.i<=K?vline(pl,st.i,"vmark","start "+st.i):"")+'</svg>';
+   return {svg:svg,read:[["q/p",p>q?vfrac(q/p):"≥ 1"],["P(ruin) from "+st.i,p>q?"("+vfrac(q/p)+")^"+st.i:"1"]],
+     note:"The dotted line at 1 is any game with p ≤ 1/2: ruin is certain. A favourable game makes ruin fall geometrically with capital."};
+ }};
+VIZ["binom-k"]={
+ title:"Binomial probabilities, with the one asked for highlighted",
+ init:c=>({n:c.n||4,p:c.p===undefined?0.5:c.p,k:c.k===undefined?1:c.k}),
+ controls:()=>[],
+ draw(st){
+   const n=st.n,p=st.p,C=(a,b)=>{let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return r},f=k=>C(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);
+   const W=VW-VP.l-VP.r,H=VH-VP.t-VP.b,ym=Math.max(...Array.from({length:n+1},(_,k)=>f(k)))*1.15;
+   const X=k=>VP.l+W*(k+0.5)/(n+1),Y=y=>VP.t+H*(1-y/ym);let s="";
+   for(let k=0;k<=n;k++){const hi=k===st.k,w=Math.min(46,W/(n+1)*0.6);
+     s+='<rect x="'+(X(k)-w/2).toFixed(1)+'" y="'+Y(f(k)).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(f(k))).toFixed(1)+'" fill="'+(hi?"var(--accent)":"var(--line2)")+'"/>'+
+        '<text x="'+X(k).toFixed(1)+'" y="'+(Y(0)+18)+'" text-anchor="middle" class="vt">'+k+'</text>'+
+        (hi?'<text x="'+X(k).toFixed(1)+'" y="'+(Y(f(k))-6).toFixed(1)+'" text-anchor="middle" class="vt vl">'+vfrac(f(k))+'</text>':"")}
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Binomial probability bars with the requested value highlighted">'+
+     '<line x1="'+VP.l+'" y1="'+Y(0)+'" x2="'+(VP.l+W)+'" y2="'+Y(0)+'" stroke="var(--line2)"/>'+s+
+     '<text x="'+(VP.l+W/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">count from the first process</text></svg>';
+   return {svg:svg,read:[["n",n],["p",vfrac(p)],["P(k = "+st.k+")",vfrac(f(st.k))]],note:"Given the total, the split between the two processes is binomial."};
+ }};
+VIZ["laplace"]={
+ title:"The Laplace density and the exponential density of |X|",
+ init:c=>({lam:c.lam||1}),
+ controls:st=>[{k:"lam",label:"rate λ",min:0.2,max:6,step:0.1,val:st.lam,fmt:v=>v.toFixed(1)}],
+ draw(st){
+   const l=st.lam,R=4/l,f=x=>l/2*Math.exp(-l*Math.abs(x)),g=x=>x<0?null:l*Math.exp(-l*x);
+   const p=plot(f,-R,R,{ymin:0,ymax:l*1.12}),p2=plot(g,-R,R,{ymin:0,ymax:l*1.12});
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Laplace density, symmetric about zero, with the exponential density of the absolute value">'+
+     axes(p,"x","density",ticks(-R,R,4))+'<path d="'+p2.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
+     '<text x="'+(p.X(R*0.45)).toFixed(1)+'" y="'+(p.Y(l*0.85)).toFixed(1)+'" class="vt vl aux">|X|: λe^(−λy)</text></svg>';
+   return {svg:svg,read:[["E(X)","0"],["Var(X) = 2/λ²",vfrac(2/l/l)],["E|X| = 1/λ",vfrac(1/l)],["Var|X| = 1/λ²",vfrac(1/l/l)]],
+     note:"Folding the left half onto the right doubles the height: |X| is exponential with rate λ."};
+ }};
+VIZ["normal-mom"]={
+ title:"The normal density read off its MGF",
+ init:c=>({mu:c.mu||0,s2:c.s2||1}),
+ controls:()=>[],
+ draw(st){
+   const m=st.mu,s=Math.sqrt(st.s2),f=x=>Math.exp(-(x-m)*(x-m)/(2*st.s2))/(s*Math.sqrt(2*Math.PI));
+   const p=plot(f,m-3.6*s,m+3.6*s,{ymin:0,pad:1.15});
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Normal density with the mean and one standard deviation either side marked">'+
+     axes(p,"x","density",[m-2*s,m-s,m,m+s,m+2*s])+'<path d="'+p.d+'" class="vcurve"/>'+vline(p,m,"vmark","μ = "+vfrac(m))+vline(p,m-s,"vmark3","")+vline(p,m+s,"vmark3","")+'</svg>';
+   return {svg:svg,read:[["μ",vfrac(m)],["σ²",vfrac(st.s2)],["μ₃",0],["μ₄ = 3σ⁴",vfrac(3*st.s2*st.s2)],["E(X²) = σ² + μ²",vfrac(st.s2+m*m)]],
+     note:"Symmetry about μ makes every odd central moment zero."};
+ }};
+VIZ["support2d"]={
+ title:"Where the joint density is positive",
+ init:c=>({shape:c.shape||0}),
+ controls:()=>[],
+ draw(st){
+   // 0: −1<x,y<1  1: 0<x,y<1  2: 0<x<y<1  3: |x|+|y|<1  4: x,y>0 (drawn to 3)
+   const k=Math.round(st.shape),sq=k===0||k===3,lo=sq?-1.25:-0.15,hi=k===4?3.2:(sq?1.25:1.2);
+   const TW=420,TH=330,cx=TW/2,S=(TH-60)/(hi-lo),X=x=>cx+(x-(lo+hi)/2)*S,Y=y=>TH-30-(y-lo)*S;
+   const poly={0:[[-1,-1],[1,-1],[1,1],[-1,1]],1:[[0,0],[1,0],[1,1],[0,1]],2:[[0,0],[1,1],[0,1]],3:[[1,0],[0,1],[-1,0],[0,-1]],4:[[0,0],[3.1,0],[3.1,3.1],[0,3.1]]}[k];
+   const rect=k===0||k===1||k===4;
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The region of the plane where the joint density is positive">'+
+     '<line x1="'+X(lo)+'" y1="'+Y(0)+'" x2="'+X(hi)+'" y2="'+Y(0)+'" stroke="var(--line2)"/><line x1="'+X(0)+'" y1="'+Y(lo)+'" x2="'+X(0)+'" y2="'+Y(hi)+'" stroke="var(--line2)"/>'+
+     '<polygon points="'+poly.map(v=>X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)).join(" ")+'" fill="var(--accent)" fill-opacity=".16" stroke="var(--accent)" stroke-width="2.4"'+(k===4?' stroke-dasharray="6 4"':'')+'/>'+
+     '<text x="'+(X(hi)-4)+'" y="'+(Y(0)-8)+'" text-anchor="end" class="vt">x</text><text x="'+(X(0)+10)+'" y="'+(Y(hi)+16)+'" class="vt">y</text>'+
+     (sq?'<text x="'+X(1)+'" y="'+(Y(0)+22)+'" text-anchor="middle" class="vt">1</text><text x="'+X(-1)+'" y="'+(Y(0)+22)+'" text-anchor="middle" class="vt">−1</text>':
+         '<text x="'+X(1)+'" y="'+(Y(0)+22)+'" text-anchor="middle" class="vt">1</text>')+'</svg>';
+   return {svg:svg,read:[["support is a product set",rect?"yes":"no"]],
+     note:rect?"A rectangular support allows independence; it still needs the density to factorise.":"A support that is not a rectangle rules out independence at once."};
+ }};
+
+/* ---- charts for the worked inference and regression questions (drawn at each question's own numbers) ---- */
+// "1/(4n)", "4/n", "θ + 1/3": a rate written with the symbol n or θ
+function vfracN(r){const f=vfrac(r),m=f.match(/^(\d+)\/(\d+)$/);return m?m[1]+"/("+m[2]+"n)":f+"/n"}
+VIZ["shift-exp"]={
+ title:"A shifted exponential and its sample minimum",
+ init:c=>({lam:c.lam||1,n:c.n||5}),
+ controls:()=>[],
+ draw(st){
+   const l=st.lam,n=st.n,x1=4/l,top=l*1.7,fX=x=>l*Math.exp(-l*x),fM=x=>Math.min(n*l*Math.exp(-n*l*x),top);
+   const p=plot(fX,0,x1,{ymin:0,ymax:top}),q=plot(fM,0,x1,{ymin:0,ymax:top});
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of one observation and of the sample minimum, both starting at theta">'+
+     axes(p,"x − θ","density",ticks(0,x1,4))+'<path d="'+q.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
+     vline(p,1/l,"vmark","E(X)")+vline(p,1/(n*l),"vmark3","E(min)")+'</svg>';
+   return {svg:svg,read:[["E(X)","θ + "+vfrac(1/l)],["Var(X)",vfrac(1/(l*l))],["Var(X̄ₙ)",vfracN(1/(l*l))],["E(min)","θ + "+vfracN(1/l)]],
+     note:"Solid: one observation, θ plus an exponential with rate λ. Dotted: the minimum of n = "+n+", θ plus an exponential with rate nλ, squeezed against θ."};
+ }};
+VIZ["sprt-bounds"]={
+ title:"Wald's SPRT boundaries on the likelihood-ratio scale",
+ init:c=>({alpha:c.alpha||0.05,beta:c.beta||0.1}),
+ controls:()=>[],
+ draw(st){
+   const a=st.alpha,b=st.beta,A=(1-b)/a,B=b/(1-a),lo=Math.log(B/3),hi=Math.log(A*3),TW=620,TH=170,L=30,R=TW-30;
+   const X=v=>L+(R-L)*(Math.log(v)-lo)/(hi-lo),y=95;
+   const mark=(v,lab,cls)=>'<line x1="'+X(v).toFixed(1)+'" y1="'+(y-26)+'" x2="'+X(v).toFixed(1)+'" y2="'+(y+26)+'" class="'+cls+'"/><text x="'+X(v).toFixed(1)+'" y="'+(y+52)+'" text-anchor="middle" class="vt vl">'+esc(lab)+'</text>';
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Likelihood ratio axis with the two SPRT boundaries">'+
+     '<rect x="'+X(B).toFixed(1)+'" y="'+(y-18)+'" width="'+(X(A)-X(B)).toFixed(1)+'" height="36" fill="var(--accent)" fill-opacity=".12"/>'+
+     '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line2)" stroke-width="2"/>'+
+     mark(B,"B","vhline alt")+mark(1,"1","vmark3")+mark(A,"A","vhline")+
+     '<text x="'+((X(B)+X(A))/2).toFixed(1)+'" y="'+(y-34)+'" text-anchor="middle" class="vt">continue</text>'+
+     '<text x="'+L+'" y="'+(y-34)+'" class="vt">accept H₀</text><text x="'+R+'" y="'+(y-34)+'" text-anchor="end" class="vt">accept H₁</text></svg>';
+   return {svg:svg,read:[["A ≈ (1 − β)/α",vfrac(A)],["B ≈ β/(1 − α)",vfrac(B)]],
+     note:"The likelihood ratio L₁/L₀ is recomputed after every observation; sampling stops the first time it leaves the shaded band. The scale is logarithmic."};
+ }};
+VIZ["dw"]={
+ title:"The Durbin–Watson statistic and the residual autocorrelation",
+ init:c=>({rho:c.rho===undefined?0.25:c.rho}),
+ controls:()=>[],
+ draw(st){
+   const r=st.rho,d=2*(1-r),TW=620,TH=170,L=40,R=TW-40,X=v=>L+(R-L)*v/4,y=90;
+   let s='<rect x="'+L+'" y="'+(y-14)+'" width="'+(X(1.5)-L).toFixed(1)+'" height="28" fill="var(--accent)" fill-opacity=".14"/>'+
+     '<rect x="'+X(2.5).toFixed(1)+'" y="'+(y-14)+'" width="'+(R-X(2.5)).toFixed(1)+'" height="28" fill="var(--ochre)" fill-opacity=".18"/>'+
+     '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line2)" stroke-width="2"/>';
+   [0,1,2,3,4].forEach(t=>{s+='<line x1="'+X(t)+'" y1="'+(y+14)+'" x2="'+X(t)+'" y2="'+(y+22)+'" stroke="var(--line2)"/><text x="'+X(t)+'" y="'+(y+46)+'" text-anchor="middle" class="vt">'+t+'</text>'});
+   s+='<line x1="'+X(d).toFixed(1)+'" y1="'+(y-30)+'" x2="'+X(d).toFixed(1)+'" y2="'+(y+14)+'" class="vmark"/><circle cx="'+X(d).toFixed(1)+'" cy="'+y+'" r="7" class="vdot"/>'+
+     '<text x="'+X(d).toFixed(1)+'" y="'+(y-38)+'" text-anchor="middle" class="vt vl">d</text>'+
+     '<text x="'+L+'" y="'+(y-38)+'" class="vt">ρ &gt; 0</text><text x="'+R+'" y="'+(y-38)+'" text-anchor="end" class="vt">ρ &lt; 0</text>';
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Number line from 0 to 4 with the Durbin-Watson statistic marked">'+s+'</svg>',
+     read:[["ρ̂",(r<0?"−":"")+Math.abs(r).toFixed(2)],["d ≈ 2(1 − ρ̂)",d.toFixed(2)]],
+     note:"d runs from 0 to 4: near 2 means no first-order autocorrelation, towards 0 positive, towards 4 negative."};
+ }};
+VIZ["projection"]={
+ title:"Least squares as a projection: fitted values and residuals",
+ init:c=>({n:c.n||20,k:c.k||3}),
+ controls:()=>[],
+ draw(st){
+   const TW=620,TH=300,O=[150,235],Y=[400,40],H=[430,205];
+   const pl='<polygon points="40,270 330,270 590,160 300,160" fill="var(--accent)" fill-opacity=".10" stroke="var(--accent)" stroke-opacity=".5"/>';
+   const arr=(a,b,cls,col)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="3" '+cls+' marker-end="url(#prarr)"/>';
+   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The data vector, its projection onto the column space of X, and the perpendicular residual">'+
+     '<defs><marker id="prarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg3)"/></marker></defs>'+pl+
+     arr(O,Y,"","var(--fg2)")+arr(O,H,"","var(--accent)")+arr(H,Y,'stroke-dasharray="7 4"',"var(--ochre)")+
+     '<path d="M'+(H[0]-2)+' '+(H[1]-22)+' L'+(H[0]-22)+' '+(H[1]-24)+' L'+(H[0]-20)+' '+(H[1]-2)+'" fill="none" stroke="var(--fg3)" stroke-width="2"/>'+
+     '<text x="'+(Y[0]-14)+'" y="'+(Y[1]+8)+'" text-anchor="end" class="vt vl">y</text>'+
+     '<text x="'+(H[0]+12)+'" y="'+(H[1]+30)+'" class="vt vl">ŷ = Py</text>'+
+     '<text x="'+(Y[0]+40)+'" y="'+((Y[1]+H[1])/2)+'" class="vt vl">e = (Iₙ − P)y</text>'+
+     '<text x="60" y="292" class="vt">column space of X</text></svg>';
+   return {svg:svg,read:[["tr(P) = rank(P) = k",String(st.k)],["tr(Iₙ − P) = n − k",String(st.n-st.k)]],
+     note:"P drops y onto the column space of X; Iₙ − P keeps the perpendicular part. The two pieces are orthogonal, and Iₙ − P removes Xβ entirely, so e = (Iₙ − P)u."};
+ }};
+VIZ["adj-r2"]={
+ title:"Adjusted R² falls as more columns are fitted",
+ init:c=>({r2:c.r2===undefined?0.55:c.r2,n:c.n||50,k:c.k||5}),
+ controls:()=>[],
+ draw(st){
+   const r=st.r2,n=st.n,k=st.k,km=Math.min(n-2,Math.max(2*k,10)),f=x=>1-(1-r)*(n-1)/(n-x);
+   const p=plot(f,1,km,{ymax:1,ymin:Math.max(-0.2,Math.min(f(km),r)-0.1)});
+   const py=p.Y(r).toFixed(1);
+   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Adjusted R squared against the number of columns of X">'+
+     axes(p,"columns of X (k)","adjusted R²",ticks(1,km,Math.min(km-1,6)).map(Math.round))+
+     '<line x1="'+VP.l+'" y1="'+py+'" x2="'+(VW-VP.r)+'" y2="'+py+'" class="vhline"/><path d="'+p.d+'" class="vcurve"/>'+
+     '<circle cx="'+p.X(k).toFixed(1)+'" cy="'+p.Y(f(k)).toFixed(1)+'" r="4" class="vdot"/>'+vline(p,k,"vmark","k = "+k)+'</svg>';
+   return {svg:svg,read:[["R²",r.toFixed(2)],["(n − 1)/(n − k)",vfrac((n-1)/(n-k))],["1 − R²",(1-r).toFixed(2)],["adjusted R²",f(k).toFixed(3)]],
+     note:"The dashed line is R² itself. With R² held fixed, every extra column of X lowers the adjusted value, by more as k approaches n."};
+ }};
+
+/* ---- charts for the worked maths, design and sampling questions (drawn at each question's own numbers) ---- */
+// 0.4 stays 0.4; 1/3 stays a fraction
+function vdec(x){const r=Math.round(x*1e4);return Math.abs(r-x*1e4)<1e-6?(x<0?"−":"")+String(+Math.abs(x).toFixed(4)):vfrac(x)}
+VIZ["fcurve"]={
+ title:"The function on its interval",
+ init:c=>({c:c.c||[0,1],c2:c.c2||null,j:c.j===undefined?null:c.j,a:c.a===undefined?0:c.a,b:c.b===undefined?1:c.b,base:c.base||0,pts:c.pts||[],level:c.level||0}),
+ controls:()=>[],
+ draw(st){
+   const vm=x=>vfrac(x).replace(/^-/,"−");
+   const P=(k,x)=>k.reduce((s,v,i)=>s+v*Math.pow(x,i),0),D=(k,x)=>k.reduce((s,v,i)=>i?s+i*v*Math.pow(x,i-1):s,0),
+     D2=(k,x)=>k.reduce((s,v,i)=>i>1?s+i*(i-1)*v*Math.pow(x,i-2):s,0),pw=st.c2&&st.j!==null;
+   const g=x=>pw&&x>st.j?P(st.c2,x):P(st.c,x),f=x=>st.base?Math.pow(st.base,g(x)):g(x),a=st.a,b=st.b;
+   const p0=plot(f,a,b),sp=(p0.ymax-p0.ymin)||1,o={ymin:p0.ymin-0.12*sp,ymax:p0.ymax+0.18*sp};
+   const lab=x=>vm(x),fx=x=>st.base?(Math.abs(g(x)-Math.round(g(x)))<1e-9?vm(Math.pow(st.base,g(x))):st.base+"^("+vm(g(x))+")"):vm(f(x));
+   let s,read=[];
+   if(pw){const L=plot(x=>x<=st.j?f(x):null,a,b,o),R=plot(x=>x>st.j+1e-9?f(x):null,a,b,o);
+     s=axes(L,"x","f(x)",ticks(a,b,4))+'<path d="'+L.d+'" class="vcurve"/><path d="'+R.d+'" class="vcurve"/>';
+     const yl=P(st.c,st.j),yr=P(st.c2,st.j);
+     s+='<circle cx="'+L.X(st.j).toFixed(1)+'" cy="'+L.Y(yl).toFixed(1)+'" r="4" class="vdot"/>';
+     if(Math.abs(yl-yr)>1e-9)s+='<circle cx="'+L.X(st.j).toFixed(1)+'" cy="'+L.Y(yr).toFixed(1)+'" r="4" fill="var(--surface)" stroke="var(--ochre)" stroke-width="2"/>';
+     s+=vline(L,st.j,"vmark","x = "+lab(st.j));
+     if(st.level)s+='<line x1="'+L.X(a).toFixed(1)+'" y1="'+L.Y(f(a)).toFixed(1)+'" x2="'+L.X(b).toFixed(1)+'" y2="'+L.Y(f(b)).toFixed(1)+'" class="vhline"/>';
+     const J=lab(st.j);
+     read=[["f("+lab(a)+")",vm(f(a))],["f("+lab(b)+")",vm(f(b))],["left value at "+J,vm(yl)],["right value at "+J,vm(yr)],
+       ["left slope at "+J,vm(D(st.c,st.j))],["right slope at "+J,vm(D(st.c2,st.j))]];
+   }else{const p=plot(f,a,b,o);
+     s=axes(p,"x","f(x)",ticks(a,b,4))+'<path d="'+p.d+'" class="vcurve"/>';
+     if(st.level)s+='<line x1="'+p.X(a).toFixed(1)+'" y1="'+p.Y(f(a)).toFixed(1)+'" x2="'+p.X(b).toFixed(1)+'" y2="'+p.Y(f(b)).toFixed(1)+'" class="vhline"/>';
+     read=[["f("+lab(a)+")",fx(a)],["f("+lab(b)+")",fx(b)]];
+     st.pts.forEach(x=>{s+=vline(p,x,"vmark","x = "+lab(x))+'<circle cx="'+p.X(x).toFixed(1)+'" cy="'+p.Y(f(x)).toFixed(1)+'" r="5" class="vdot"/>';
+       read.push(["f("+lab(x)+")",fx(x)]);
+       if(st.base)read.push(["exponent at x = "+lab(x),vm(g(x))]);
+       else read.push(["f′("+lab(x)+")",vm(D(st.c,x))],["f″("+lab(x)+")",vm(D2(st.c,x))]);});
+   }
+   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Graph of the function on its interval with the key points marked">'+s+'</svg>',read:read,
+     note:pw?"The two pieces meet at x = "+lab(st.j)+(st.level?". The dashed line joins the two end values.":".")+" A jump shows as an open circle; a corner shows as a sudden change of slope.":
+       st.base?"The base is above 1, so the curve rises and falls with its exponent.":st.level?"The dashed line joins the two end values. Where the tangent is flat inside the interval, f′ = 0.":"Marked: the points where the tangent is flat."};
+ }};
+VIZ["anova-split"]={
+ title:"How the total splits into its sources",
+ init:c=>({ss:c.ss||null,df:c.df||[3,16]}),
+ controls:()=>[],
+ draw(st){
+   const names=st.df.length===3?["Treatments","Blocks","Error"]:["Treatments","Error"],cols=["var(--accent)","var(--ochre)","var(--fg3)"],
+     cl=names.length===3?cols:[cols[0],cols[2]],TW=620,L=70,R=TW-14,rows=[];
+   if(st.ss)rows.push(["SS",st.ss]);rows.push(["df",st.df]);
+   const TH=44*rows.length+64;let s="";
+   rows.forEach(([lb,v],r)=>{const y=14+r*44,tot=v.reduce((u,w)=>u+w,0);let x=L;
+     s+='<text x="'+(L-10)+'" y="'+(y+24)+'" text-anchor="end" class="vt">'+lb+'</text>';
+     v.forEach((w,i)=>{const wd=(R-L)*w/tot;s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(wd-2,1).toFixed(1)+'" height="34" fill="'+cl[i]+'" fill-opacity="'+(i===v.length-1?.28:.55)+'"/>';
+       const t=vdec(w);if(wd>t.length*14+8)s+='<text x="'+(x+wd/2).toFixed(1)+'" y="'+(y+24)+'" text-anchor="middle" class="vt">'+t+'</text>';x+=wd;});});
+   let lx=L;const ly=TH-16;
+   names.forEach((n,i)=>{s+='<rect x="'+lx+'" y="'+(ly-13)+'" width="14" height="14" fill="'+cl[i]+'" fill-opacity="'+(i===names.length-1?.28:.55)+'"/><text x="'+(lx+20)+'" y="'+ly+'" class="vt">'+n+'</text>';lx+=n.length*12+56;});
+   const d=st.df,read=[["total df",String(d.reduce((u,w)=>u+w,0))],["error df",String(d[d.length-1])]];
+   if(st.ss){const ms=st.ss.map((v,i)=>v/d[i]);read.push(["MS treatments",vdec(ms[0])]);if(ms.length===3)read.push(["MS blocks",vdec(ms[1])]);
+     read.push(["MS error",vdec(ms[ms.length-1])],["F = MS treatments / MS error",(ms[0]/ms[ms.length-1]).toFixed(4)]);}
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Bars showing how the total sum of squares and degrees of freedom split into their sources">'+s+'</svg>',read:read,
+     note:"Each mean square is its slice of SS divided by its slice of df; the error slice is whatever is left of the total."};
+ }};
+VIZ["alloc"]={
+ title:"Proportional against Neyman allocation",
+ init:c=>({N:c.N||[150,350],S:c.S||[2,2],n:c.n||50}),
+ controls:()=>[],
+ draw(st){
+   const N=st.N,S=st.S,n=st.n,NS=N.map((v,i)=>v*S[i]),sN=N.reduce((u,v)=>u+v,0),sNS=NS.reduce((u,v)=>u+v,0),
+     prop=N.map(v=>n*v/sN),ney=NS.map(v=>n*v/sNS),TW=620,L=180,R=TW-14,TH=170,cl=["var(--accent)","var(--ochre)"];
+   let s="";
+   [["Proportional",prop],["Neyman",ney]].forEach(([lb,v],r)=>{const y=14+r*50;let x=L;
+     s+='<text x="'+(L-10)+'" y="'+(y+25)+'" text-anchor="end" class="vt">'+lb+'</text>';
+     v.forEach((w,i)=>{const wd=(R-L)*w/n;s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(wd-2,1).toFixed(1)+'" height="36" fill="'+cl[i]+'" fill-opacity=".45"/>';
+       const t=vdec(w);if(wd>t.length*14+8)s+='<text x="'+(x+wd/2).toFixed(1)+'" y="'+(y+25)+'" text-anchor="middle" class="vt">'+t+'</text>';x+=wd;});});
+   s+='<rect x="'+L+'" y="'+(TH-29)+'" width="14" height="14" fill="'+cl[0]+'" fill-opacity=".45"/><text x="'+(L+20)+'" y="'+(TH-16)+'" class="vt">stratum 1</text>'+
+     '<rect x="'+(L+170)+'" y="'+(TH-29)+'" width="14" height="14" fill="'+cl[1]+'" fill-opacity=".45"/><text x="'+(L+190)+'" y="'+(TH-16)+'" class="vt">stratum 2</text>';
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Two bars splitting the sample between the strata, by proportional and by Neyman allocation">'+s+'</svg>',
+     read:[["N₁S₁",vdec(NS[0])],["N₂S₂",vdec(NS[1])],["n₁ Neyman",vdec(ney[0])],["n₂ Neyman",vdec(ney[1])],["n₁ proportional",vdec(prop[0])],["n₂ proportional",vdec(prop[1])]],
+     note:"Proportional allocation splits n by Nₕ; Neyman splits it by NₕSₕ, so the more variable stratum gets more units. With equal Sₕ the two bars coincide."};
+ }};
+VIZ["lahiri"]={
+ title:"Lahiri's accept–reject grid",
+ init:c=>({X:c.X||[2,5,3,8,2],i:c.i||1}),
+ controls:()=>[],
+ draw(st){
+   const X=st.X,N=X.length,M=Math.max(...X),k=st.i-1,TW=620,TH=250,L=60,R=TW-20,T=14,B=TH-44,cw=(R-L)/N,ch=(B-T)/M;let s="";
+   for(let j=0;j<N;j++)for(let m=1;m<=M;m++){const acc=m<=X[j],y=B-m*ch;
+     s+='<rect x="'+(L+j*cw+1).toFixed(1)+'" y="'+(y+1).toFixed(1)+'" width="'+(cw-2).toFixed(1)+'" height="'+Math.max(ch-2,1).toFixed(1)+'" fill="'+(acc?(j===k?"var(--ochre)":"var(--accent)"):"var(--line2)")+'" fill-opacity="'+(acc?(j===k?.75:.35):.25)+'"/>';}
+   for(let j=0;j<N;j++)s+='<text x="'+(L+(j+.5)*cw).toFixed(1)+'" y="'+(B+24)+'" text-anchor="middle" class="vt">'+(j+1)+'</text>';
+   s+='<text x="'+((L+R)/2)+'" y="'+(TH-2)+'" text-anchor="middle" class="vt">unit</text>'+
+     '<text x="'+(L-10)+'" y="'+(B-ch*M+16)+'" text-anchor="end" class="vt">M = '+M+'</text><text x="'+(L-10)+'" y="'+B+'" text-anchor="end" class="vt">1</text>';
+   const sum=X.reduce((u,v)=>u+v,0);
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Grid of N units by M numbers; a pair is accepted when the number is at most the unit size">'+s+'</svg>',
+     read:[["Xᵢ",String(X[k])],["N × M",String(N*M)],["ΣXⱼ",String(sum)],["one trial accepts unit i",vfrac(X[k]/(N*M))],["a trial accepts some unit",vfrac(sum/(N*M))],["P(unit i on a draw)",vdec(X[k]/sum)]],
+     note:"Each trial picks one of the N × M cells at random; shaded cells are accepted. Rejected trials are repeated, so a completed draw lands on unit i with probability Xᵢ/ΣXⱼ."};
+ }};
+
+/* ---- charts for the worked June 2026 paper questions ---- */
+VIZ["scree"]={
+ title:"Eigenvalues and the share of variance each carries",
+ init:c=>({ev:c.ev||[2,0.5,0.5]}),
+ controls:()=>[],
+ draw(st){
+   const ev=st.ev,p=ev.length,tot=ev.reduce((u,v)=>u+v,0),TW=620,TH=230,L=50,R=TW-20,T=40,B=TH-40,mx=Math.max(...ev),bw=(R-L)/p;let s="";
+   s+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--line2)"/>';
+   ev.forEach((v,i)=>{const h=(B-T)*v/mx,x=L+i*bw+bw*0.18,w=bw*0.64;
+     s+='<rect x="'+x.toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(i?"var(--accent)":"var(--ochre)")+'" fill-opacity="'+(i?.35:.7)+'"/>'+
+       '<text x="'+(x+w/2).toFixed(1)+'" y="'+(B-h-8).toFixed(1)+'" text-anchor="middle" class="vt">'+vdec(v)+'</text>'+
+       '<text x="'+(x+w/2).toFixed(1)+'" y="'+(B+24)+'" text-anchor="middle" class="vt">λ'+"₁₂₃₄₅₆₇₈₉"[i]+'</text>';});
+   const pc=x=>(+(100*x).toFixed(1))+"%";
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Bar chart of the eigenvalues in decreasing order">'+s+'</svg>',
+     read:[["λ₁",vdec(ev[0])],["trace = sum of eigenvalues",vdec(tot)],["share of λ₁",pc(ev[0]/tot)],["share of λ₁ + λ₂",pc((ev[0]+(ev[1]||0))/tot)]],
+     note:"Each principal component's variance is its eigenvalue; its share of the total variability is that eigenvalue over the trace."};
+ }};
+VIZ["binom-test"]={
+ title:"Size and power of a binomial test",
+ init:c=>({n:c.n||5,p0:c.p0===undefined?0.5:c.p0,p1:c.p1===undefined?0.75:c.p1,c:c.c===undefined?4:c.c}),
+ controls:()=>[],
+ draw(st){
+   const n=st.n,lg=k=>{let s=0;for(let i=2;i<=k;i++)s+=Math.log(i);return s},pmf=(k,p)=>Math.exp(lg(n)-lg(k)-lg(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p));
+   const P0=[],P1=[];for(let k=0;k<=n;k++){P0.push(pmf(k,st.p0));P1.push(pmf(k,st.p1))}
+   const TW=620,TH=270,L=50,R=TW-20,T=44,B=TH-70,mx=Math.max(...P0,...P1),cw=(R-L)/(n+1);let s="";
+   s+='<rect x="'+(L+st.c*cw).toFixed(1)+'" y="'+T+'" width="'+(R-L-st.c*cw).toFixed(1)+'" height="'+(B-T)+'" fill="var(--bad)" fill-opacity=".07"/>';
+   for(let k=0;k<=n;k++){const x=L+k*cw,w=cw*0.36,h0=(B-T)*P0[k]/mx,h1=(B-T)*P1[k]/mx;
+     s+='<rect x="'+(x+cw*0.12).toFixed(1)+'" y="'+(B-h0).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h0.toFixed(1)+'" fill="var(--accent)" fill-opacity=".55"/>'+
+       '<rect x="'+(x+cw*0.52).toFixed(1)+'" y="'+(B-h1).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h1.toFixed(1)+'" fill="var(--ochre)" fill-opacity=".75"/>'+
+       '<text x="'+(x+cw/2).toFixed(1)+'" y="'+(B+26)+'" text-anchor="middle" class="vt">'+k+'</text>';}
+   s+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--line2)"/><text x="'+(R-4)+'" y="'+(T-14)+'" text-anchor="end" class="vt">reject H₀</text>'+
+     '<text x="'+((L+R)/2)+'" y="'+(TH-8)+'" text-anchor="middle" class="vt">number of successes</text>';
+   let a=0,b=0;for(let k=st.c;k<=n;k++){a+=P0[k];b+=P1[k]}
+   const both=x=>{const f=vfrac(x),d=vdec(x);return f===d||d.indexOf("/")>=0?f:f+" = "+d};
+   return {svg:'<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Binomial probabilities under the null and the alternative, with the rejection region shaded">'+s+'</svg>',
+     read:[["p under H₀",vdec(st.p0)],["p under H₁",vdec(st.p1)],["size = P(reject | H₀)",both(a)],["power = P(reject | H₁)",both(b)]],
+     note:"Left bar of each pair: H₀; right bar: H₁. Size adds the H₀ bars in the shaded region, power adds the H₁ bars there."};
  }};

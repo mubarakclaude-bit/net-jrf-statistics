@@ -6,228 +6,379 @@
  "items": [
   {
    "id": "w1n1",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 10 from Bernoulli(p), with Σxᵢ = 3. Find the MLE of p.",
    "answer": "0.3",
-   "explanation": "p̂ = x̄ = 3/10",
+   "explanation": "The log-likelihood is (Σxᵢ)log p + (n − Σxᵢ)log(1 − p). Setting its derivative to zero gives p̂ = Σxᵢ/n = x̄ = 3/10 = 0.3.",
    "check": "a probability must lie in [0, 1].",
-   "options": []
+   "options": [],
+   "work": [
+    "Log-likelihood: 3 log p + 7 log(1 − p).",
+    "Score: 3/p − 7/(1 − p) = 0, so 3(1 − p) = 7p.",
+    "p̂ = 3/10 = 0.3."
+   ]
   },
   {
    "id": "w1n2",
+   "topic": "inference-t3",
    "format": "numeric",
-   "stem": "Same data. Find the UMVUE of p.",
+   "stem": "n = 10 from Bernoulli(p), with Σxᵢ = 3. Find the UMVUE of p.",
    "answer": "0.3",
-   "explanation": "X̄ is unbiased and a function of the complete sufficient statistic, so MLE and UMVUE coincide here",
+   "explanation": "T = ΣXᵢ is complete sufficient and E(X̄) = p, so by Lehmann–Scheffé X̄ is the UMVUE: 3/10 = 0.3. Here it coincides with the MLE.",
    "check": "ask whether the parameter sits in a denominator — if not, the two usually agree.",
-   "options": []
+   "options": [],
+   "work": [
+    "T = ΣXᵢ is complete and sufficient for p.",
+    "E(T/n) = p, so T/n is an unbiased function of T.",
+    "Lehmann–Scheffé: UMVUE = 3/10 = 0.3."
+   ]
   },
   {
    "id": "w1n3",
+   "topic": "inference-t3",
    "format": "numeric",
-   "stem": "Same data. Find the UMVUE of p².",
+   "stem": "n = 10 from Bernoulli(p), with Σxᵢ = 3. Find the UMVUE of p².",
    "answer": "0.0667",
-   "explanation": "T(T−1)/[n(n−1)] = (3)(2)/[(10)(9)] = 6/90",
+   "explanation": "T = ΣXᵢ ~ Binomial(n, p) and E[T(T − 1)] = n(n − 1)p², so T(T − 1)/[n(n − 1)] is unbiased for p² and, being a function of T, is the UMVUE. With T = 3, n = 10: (3 × 2)/(10 × 9) = 6/90 = 0.0667. Trap: p̂² = 0.09 is biased.",
    "check": "compare with p̂² = 0.09. They differ, and must — the UMVUE of p² is not the square of the UMVUE of p.",
-   "options": []
+   "options": [],
+   "work": [
+    "T = ΣXᵢ ~ Binomial(10, p), so E[T(T − 1)] = n(n − 1)p².",
+    "Unbiased for p²: T(T − 1)/[n(n − 1)], a function of T, so it is the UMVUE.",
+    "T = 3: (3 × 2)/(10 × 9) = 6/90 = 0.0667."
+   ]
   },
   {
    "id": "w1n4",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "n = 5 from Poisson(λ) with Σxᵢ = 12. Find the MLE of λ, the total Fisher information, and the CRLB for unbiased estimators of λ.",
    "answer": "λ̂ = 2.4; nI(λ) = 5/2.4 = 2.083; CRLB = λ/n = 0.48",
-   "explanation": "",
+   "explanation": "λ̂ = x̄ = 12/5 = 2.4. One Poisson observation has I(λ) = 1/λ, so the total is n/λ, which at λ̂ is 5/2.4 = 2.083. The bound is 1/(n/λ) = λ/n, about 2.4/5 = 0.48. Var(X̄) = λ/n equals it, so X̄ is efficient.",
    "check": "Var(X̄) = λ/n equals the bound exactly, so X̄ is efficient.",
-   "options": []
+   "options": [],
+   "work": [
+    "MLE: λ̂ = x̄ = 12/5 = 2.4.",
+    "One observation has I(λ) = 1/λ, so the total is n/λ = 5/2.4 = 2.083 at λ̂.",
+    "CRLB = λ/n = 2.4/5 = 0.48 at λ̂."
+   ]
   },
   {
    "id": "w1n5",
+   "topic": "inference-t3",
    "format": "numeric",
-   "stem": "Same Poisson data. Find the UMVUE of e^(−λ) and compare it with the MLE.",
+   "stem": "n = 5 from Poisson(λ) with Σxᵢ = 12. Find the UMVUE of e^(−λ) and compare it with the MLE.",
    "answer": "UMVUE = (4/5)¹² = 0.0687; MLE = exp(−2.4) = 0.0907",
-   "explanation": "",
+   "explanation": "UMVUE: Rao–Blackwellise I(X₁ = 0) given T = ΣXᵢ. X₁ | T ~ Binomial(T, 1/n), so the estimator is ((n − 1)/n)ᵀ = (4/5)¹² = 0.0687. MLE by invariance: exp(−λ̂) = exp(−2.4) = 0.0907. They differ because exp(−X̄) is biased.",
    "check": "both must lie in (0, 1), and they must differ — the MLE of e^(−λ) is biased.",
-   "options": []
+   "options": [],
+   "work": [
+    "Start from I(X₁ = 0), which is unbiased for e^(−λ).",
+    "Given T = ΣXᵢ, X₁ ~ Binomial(T, 1/5), so P(X₁ = 0 | T) = (4/5)ᵀ.",
+    "UMVUE: (4/5)¹² = 0.0687.",
+    "MLE by invariance: e^(−12/5) = e^(−2.4) = 0.0907."
+   ]
   },
   {
    "id": "w1n6",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "n = 8 from exponential with rate θ, Σxᵢ = 20. Find the MLE and the UMVUE of θ, and the bias of the MLE.",
    "answer": "MLE = 8/20 = 0.4; UMVUE = 7/20 = 0.35; bias = θ/(n−1) = θ/7",
-   "explanation": "",
+   "explanation": "MLE: θ̂ = n/Σxᵢ = 8/20 = 0.4. UMVUE: (n − 1)/Σxᵢ = 7/20 = 0.35, since E(1/ΣXᵢ) = θ/(n − 1). Bias of the MLE: nθ/(n − 1) − θ = θ/(n − 1) = θ/7.",
    "check": "the MLE must exceed the UMVUE, since E(MLE) = nθ/(n−1) > θ.",
-   "options": []
+   "options": [],
+   "work": [
+    "MLE of a rate: n/Σxᵢ = 8/20 = 0.4.",
+    "ΣXᵢ ~ Gamma(n, θ) gives E(1/ΣXᵢ) = θ/(n − 1), so the UMVUE is (n − 1)/Σxᵢ = 7/20 = 0.35.",
+    "Bias of the MLE: nθ/(n − 1) − θ = θ/(n − 1) = θ/7."
+   ]
   },
   {
    "id": "w1n7",
+   "topic": "inference-t4",
    "format": "numeric",
-   "stem": "Same data, but now θ denotes the mean. Find the MLE and the UMVUE.",
+   "stem": "n = 8 from an exponential distribution with mean θ (density (1/θ)e^(−x/θ)), Σxᵢ = 20. Find the MLE and the UMVUE of θ.",
    "answer": "Both X̄ = 20/8 = 2.5",
-   "explanation": "",
+   "explanation": "With θ as the mean, the density is (1/θ)e^(−x/θ). The log-likelihood −n log θ − Σxᵢ/θ is maximised at θ̂ = x̄ = 20/8 = 2.5. E(X̄) = θ and ΣXᵢ is complete sufficient, so X̄ is also the UMVUE. Both are 2.5.",
    "check": "reread which parameterisation the question used. Rate and mean give different answers from identical data.",
-   "options": []
+   "options": [],
+   "work": [
+    "Read: θ is the mean here, not the rate.",
+    "Maximise −n log θ − Σxᵢ/θ: θ̂ = x̄ = 20/8 = 2.5.",
+    "E(X̄) = θ and ΣXᵢ is complete sufficient, so X̄ = 2.5 is also the UMVUE."
+   ]
   },
   {
    "id": "w1n8",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "n = 6 from U(0, θ) with x₍₆₎ = 9.2. Find the MLE and the UMVUE of θ.",
    "answer": "MLE = 9.2; UMVUE = (7/6)(9.2) = 10.733",
-   "explanation": "",
+   "explanation": "MLE: θ̂ = x₍₆₎ = 9.2, since the likelihood θ⁻ⁿ falls in θ and θ cannot be below the maximum. UMVUE: E(X₍ₙ₎) = nθ/(n + 1), so ((n + 1)/n)X₍ₙ₎ = (7/6)(9.2) = 10.733.",
    "check": "the UMVUE must exceed the observed maximum — θ cannot be smaller than a value you have already seen.",
-   "options": []
+   "options": [],
+   "work": [
+    "L(θ) = θ⁻⁶ for θ ≥ x₍₆₎, which falls as θ grows, so the MLE is x₍₆₎ = 9.2.",
+    "E(X₍ₙ₎) = nθ/(n + 1), so multiply by (n + 1)/n to remove the bias.",
+    "UMVUE = (7/6) × 9.2 = 10.733."
+   ]
   },
   {
    "id": "w1n9",
+   "topic": "inference-t3",
    "format": "numeric",
-   "stem": "In problem 8, write the variance of the UMVUE.",
+   "stem": "n = 6 from U(0, θ). Write the variance of the UMVUE ((n+1)/n)X₍ₙ₎ of θ.",
    "answer": "θ²/[n(n+2)] = θ²/48",
-   "explanation": "",
+   "explanation": "X₍ₙ₎/θ ~ Beta(n, 1), with variance n/[(n + 1)²(n + 2)]. Multiplying by ((n + 1)/n)² gives Var = θ²/[n(n + 2)] = θ²/(6 × 8) = θ²/48. It falls like 1/n², faster than the Cramér–Rao rate, because U(0, θ) breaks the regularity conditions.",
    "check": "this falls like 1/n², faster than any CRLB rate — correct, because the support depends on θ and the bound does not apply.",
-   "options": []
+   "options": [],
+   "work": [
+    "E(X₍ₙ₎) = nθ/(n + 1) and E(X₍ₙ₎²) = nθ²/(n + 2).",
+    "Var(X₍ₙ₎) = nθ²/[(n + 1)²(n + 2)].",
+    "Multiply by ((n + 1)/n)²: Var = θ²/[n(n + 2)].",
+    "n = 6: θ²/(6 × 8) = θ²/48."
+   ]
   },
   {
    "id": "w1n10",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 10 from N(μ, σ²), both unknown, with Σ(xᵢ − x̄)² = 36. Find the MLE and the UMVUE of σ².",
    "answer": "MLE = 36/10 = 3.6; UMVUE = 36/9 = 4",
-   "explanation": "",
+   "explanation": "MLE divides by n: 36/10 = 3.6. UMVUE divides by n − 1: 36/9 = 4. One degree of freedom is spent estimating μ by x̄.",
    "check": "divisor n versus n − 1. The MLE is always the smaller.",
-   "options": []
+   "options": [],
+   "work": [
+    "Read: μ is unknown, so the sum of squares is about x̄.",
+    "MLE divides by n: 36/10 = 3.6.",
+    "UMVUE divides by n − 1: 36/9 = 4."
+   ]
   },
   {
    "id": "w1n11",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "Compute Fisher information for a single Bernoulli observation at p = 0.25.",
    "answer": "I(p) = 1/[p(1−p)] = 1/0.1875 = 5.333",
-   "explanation": "",
+   "explanation": "For Bernoulli, I(p) = 1/[p(1 − p)]. At p = 0.25: 1/(0.25 × 0.75) = 1/0.1875 = 5.333.",
    "check": "information is largest near p = 0 or 1 and smallest at p = 0.5 — substitute p = 0.5 and confirm you get 4.",
-   "options": []
+   "options": [],
+   "work": [
+    "For Bernoulli, I(p) = 1/[p(1 − p)].",
+    "p(1 − p) = 0.25 × 0.75 = 0.1875.",
+    "I(0.25) = 1/0.1875 = 5.333."
+   ]
   },
   {
    "id": "w1n12",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "With n = 20 and p = 0.25, find the CRLB for unbiased estimators of p.",
    "answer": "p(1−p)/n = 0.1875/20 = 0.009375",
-   "explanation": "",
+   "explanation": "CRLB = 1/[nI(p)] = p(1 − p)/n = 0.1875/20 = 0.009375. Var(X̄) is the same, so X̄ attains it.",
    "check": "Var(X̄) = p(1−p)/n is identical, so X̄ attains the bound.",
-   "options": []
+   "options": [],
+   "work": [
+    "CRLB = 1/[nI(p)] = p(1 − p)/n.",
+    "= (0.25 × 0.75)/20 = 0.1875/20 = 0.009375."
+   ]
   },
   {
    "id": "w1n13",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "n = 25 from N(μ, 16). Find the CRLB for μ and state whether X̄ attains it.",
    "answer": "σ²/n = 16/25 = 0.64; yes, Var(X̄) = 0.64",
-   "explanation": "",
+   "explanation": "For N(μ, σ²) with σ² known, I(μ) = 1/σ², so the bound is σ²/n = 16/25 = 0.64. Var(X̄) = σ²/n = 0.64, so X̄ attains it: efficiency 1.",
    "check": "efficiency = CRLB/Var = 1.",
-   "options": []
+   "options": [],
+   "work": [
+    "Read: 16 is the variance σ², not σ.",
+    "I(μ) = 1/σ², so CRLB = σ²/n = 16/25 = 0.64.",
+    "Var(X̄) = σ²/n = 0.64, the same, so X̄ attains the bound."
+   ]
   },
   {
    "id": "w1n14",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "n = 10 from exponential with rate θ. Compare the variance of the UMVUE of θ with the CRLB.",
    "answer": "Var[(n−1)/ΣXᵢ] = θ²/(n−2) = θ²/8; CRLB = θ²/n = θ²/10",
-   "explanation": "",
+   "explanation": "With T ~ Gamma(n, θ), E(1/T²) = θ²/[(n − 1)(n − 2)], so Var[(n − 1)/T] = θ²/(n − 2) = θ²/8. The bound is θ²/n = θ²/10. The UMVUE's variance is larger: being the UMVUE does not require attaining the bound.",
    "check": "the UMVUE's variance is larger. This is legitimate — being UMVUE does not require attaining the bound.",
-   "options": []
+   "options": [],
+   "work": [
+    "T = ΣXᵢ ~ Gamma(n, θ), so E(1/T²) = θ²/[(n − 1)(n − 2)].",
+    "Var[(n − 1)/T] = (n − 1)θ²/(n − 2) − θ² = θ²/(n − 2) = θ²/8.",
+    "CRLB = θ²/n = θ²/10.",
+    "θ²/8 > θ²/10: the UMVUE does not attain the bound."
+   ]
   },
   {
    "id": "w1n15",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 12 from geometric(p), counting trials to the first success, with Σxᵢ = 40. Find the MLE of p.",
    "answer": "p̂ = 1/x̄ = 12/40 = 0.3",
-   "explanation": "",
+   "explanation": "Counting trials, f(x) = p(1 − p)^(x − 1), and the log-likelihood n log p + (Σxᵢ − n)log(1 − p) is maximised at p̂ = n/Σxᵢ = 1/x̄ = 12/40 = 0.3.",
    "check": "p must lie in (0, 1], and x̄ = 3.33 should be near 1/p = 3.33.",
-   "options": []
+   "options": [],
+   "work": [
+    "Counting trials, E(X) = 1/p.",
+    "Score: n/p − (Σxᵢ − n)/(1 − p) = 0 gives p̂ = n/Σxᵢ = 1/x̄.",
+    "p̂ = 12/40 = 0.3."
+   ]
   },
   {
    "id": "w1n16",
+   "topic": "inference-t5",
    "format": "numeric",
    "stem": "n = 10 from U(0, θ) with x̄ = 4.1 and x₍₁₀₎ = 9.2. Find the method-of-moments estimate and comment.",
    "answer": "2x̄ = 8.2",
-   "explanation": ", which is smaller than an observed value",
+   "explanation": "E(X) = θ/2, so the method-of-moments estimate is 2x̄ = 2 × 4.1 = 8.2. That is below the observed maximum 9.2, so it is impossible: θ must be at least 9.2. The method of moments ignores the sufficient statistic X₍ₙ₎.",
    "check": "any estimate of θ below x₍ₙ₎ is impossible. This is the standard demonstration that the method of moments can ignore a sufficient statistic.",
-   "options": []
+   "options": [],
+   "work": [
+    "E(X) = θ/2, so set θ/2 = x̄.",
+    "Estimate = 2 × 4.1 = 8.2.",
+    "8.2 < 9.2 = x₍₁₀₎, but θ cannot be below an observed value, so this estimate is impossible."
+   ]
   },
   {
    "id": "w1n17",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 5 from Gamma(α = 3 known, β) with Σxᵢ = 30. Find the MLE of β.",
    "answer": "β̂ = nα/Σxᵢ = 15/30 = 0.5",
-   "explanation": "",
+   "explanation": "The log-likelihood in β is nα log β − βΣxᵢ + (terms without β). Setting nα/β − Σxᵢ = 0 gives β̂ = nα/Σxᵢ = (5 × 3)/30 = 0.5. Check: the mean α/β = 6 matches x̄ = 30/5.",
    "check": "E(X) = α/β = 6, and x̄ = 6 ✓.",
-   "options": []
+   "options": [],
+   "work": [
+    "Log-likelihood in β: nα log β − βΣxᵢ.",
+    "Score: nα/β = Σxᵢ, so β̂ = nα/Σxᵢ.",
+    "β̂ = (5 × 3)/30 = 0.5."
+   ]
   },
   {
    "id": "w1n18",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 8 from N(5, σ²) with μ known to be 5 and Σ(xᵢ − 5)² = 40. Find the MLE and the UMVUE of σ².",
    "answer": "Both 40/8 = 5",
-   "explanation": "",
+   "explanation": "With μ known, Σ(xᵢ − μ)²/n is both the MLE and unbiased, since no degree of freedom is spent estimating μ. Both are 40/8 = 5.",
    "check": "when μ is known, no degree of freedom is spent, so the divisor is n for both.",
-   "options": []
+   "options": [],
+   "work": [
+    "Read: μ = 5 is known, so no degree of freedom is spent on it.",
+    "The MLE is Σ(xᵢ − 5)²/n, and its expectation is exactly σ².",
+    "Both estimates are 40/8 = 5."
+   ]
   },
   {
    "id": "w1n19",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "For n = 10, compare the MSE of the MLE of σ² with the MSE of S².",
    "answer": "MSE(MLE) = 0.19σ⁴; MSE(S²) = 2σ⁴/9 = 0.222σ⁴",
-   "explanation": "Working: Var(MLE) = 2(n−1)σ⁴/n² = 0.18σ⁴, bias = −σ²/n so bias² = 0.01σ⁴",
+   "explanation": "MLE σ̂² = SS/n: its variance is 2(n − 1)σ⁴/n² = 18/100σ⁴ = 0.18σ⁴, and its bias is −σ²/n, so bias² = 0.01σ⁴. MSE = 0.19σ⁴. S² is unbiased with variance 2σ⁴/(n − 1) = 2σ⁴/9 = 0.222σ⁴. The biased MLE has the smaller MSE.",
    "check": "the biased estimator wins on MSE — unbiasedness is a convention, not an optimum.",
-   "options": []
+   "options": [],
+   "work": [
+    "SS/σ² ~ χ²₉, so Var(SS) = 18σ⁴.",
+    "MLE = SS/10: variance 18σ⁴/100 = 0.18σ⁴, bias −σ²/10, bias² = 0.01σ⁴.",
+    "MSE(MLE) = 0.18σ⁴ + 0.01σ⁴ = 0.19σ⁴.",
+    "S² = SS/9 is unbiased: MSE = 18σ⁴/81 = 2σ⁴/9 = 0.222σ⁴, the larger."
+   ]
   },
   {
    "id": "w1n20",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "n = 20 from Bernoulli with Σxᵢ = 5. State the efficiency of X̄ as an estimator of p.",
    "answer": "1",
-   "explanation": "Var(X̄) = p(1−p)/n equals the CRLB",
+   "explanation": "Var(X̄) = p(1 − p)/n, which is exactly the Cramér–Rao bound 1/[nI(p)]. Efficiency = bound/variance = 1, whatever Σxᵢ is.",
    "check": "efficiency can never exceed 1 under the regularity conditions.",
-   "options": []
+   "options": [],
+   "work": [
+    "Var(X̄) = p(1 − p)/n.",
+    "CRLB = 1/[nI(p)] = p(1 − p)/n, the same.",
+    "Efficiency = CRLB/Var = 1; the data Σxᵢ = 5 are not needed."
+   ]
   },
   {
    "id": "w1n21",
+   "topic": "inference-t4",
    "format": "numeric",
    "stem": "n = 6 from exponential with rate θ and Σxᵢ = 15. Estimate P(X > 2) by maximum likelihood.",
    "answer": "θ̂ = 6/15 = 0.4, so exp(−2θ̂) = exp(−0.8) = 0.449",
-   "explanation": "",
+   "explanation": "θ̂ = n/Σxᵢ = 6/15 = 0.4. P(X > 2) = e^(−2θ), so by invariance its MLE is e^(−2 × 0.4) = e^(−0.8) = 0.449.",
    "check": "a probability, so it must sit in (0, 1); and since the mean is 2.5, P(X > 2) should be a little under 0.5 ✓.",
-   "options": []
+   "options": [],
+   "work": [
+    "MLE of the rate: θ̂ = 6/15 = 0.4.",
+    "P(X > 2) = e^(−2θ), a function of θ, so invariance applies.",
+    "MLE = e^(−2 × 0.4) = e^(−0.8) = 0.449."
+   ]
   },
   {
    "id": "w1n22",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "n = 4 from Poisson with Σxᵢ = 6. Find the UMVUE of e^(−λ).",
    "answer": "(3/4)⁶ = 0.178",
-   "explanation": "",
+   "explanation": "UMVUE of e^(−λ) is ((n − 1)/n)^(Σxᵢ) = (3/4)⁶ = 0.178. Compare the MLE e^(−1.5) = 0.223.",
    "check": "compare the MLE exp(−1.5) = 0.223. The UMVUE is the smaller here.",
-   "options": []
+   "options": [],
+   "work": [
+    "The UMVUE of e^(−λ) is ((n − 1)/n)^Σxᵢ.",
+    "n = 4, Σxᵢ = 6: (3/4)⁶ = 729/4096 = 0.178."
+   ]
   },
   {
    "id": "w1n23",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "n = 4 from U(0, θ) with x₍₄₎ = 10 and x̄ = 5.5. Give the MLE, the UMVUE and the MoM estimate.",
    "answer": "MLE = 10; UMVUE = (5/4)(10) = 12.5; MoM = 2(5.5) = 11",
-   "explanation": "",
+   "explanation": "MLE: x₍₄₎ = 10. UMVUE: ((n + 1)/n)x₍₄₎ = (5/4)(10) = 12.5. Method of moments: 2x̄ = 2 × 5.5 = 11. All three are at least 10, but only by luck for the method of moments.",
    "check": "all three must be at least 10. Here they are, but only by luck for MoM.",
-   "options": []
+   "options": [],
+   "work": [
+    "MLE: the sample maximum, 10.",
+    "UMVUE: ((n + 1)/n) × maximum = (5/4) × 10 = 12.5.",
+    "Method of moments: 2x̄ = 2 × 5.5 = 11."
+   ]
   },
   {
    "id": "w1n24",
+   "topic": "inference-t6",
    "format": "numeric",
    "stem": "n = 20 from Poisson(λ = 4). Find the total Fisher information and the CRLB for unbiased estimators of λ.",
    "answer": "nI(λ) = 20/4 = 5; CRLB = 1/5 = 0.2",
-   "explanation": "",
+   "explanation": "Total information nI(λ) = n/λ = 20/4 = 5. CRLB = 1/5 = 0.2, the same as λ/n = 4/20.",
    "check": "λ/n = 4/20 = 0.2 ✓, the two routes must agree.",
-   "options": []
+   "options": [],
+   "work": [
+    "I(λ) = 1/λ for one observation, so nI(λ) = 20/4 = 5.",
+    "CRLB = 1/5 = 0.2, which is λ/n = 4/20."
+   ]
   },
   {
    "id": "w1n25",
+   "topic": "inference-t3",
    "format": "numeric",
    "stem": "A sample of size n from exponential with mean θ. Write the distribution of ΣXᵢ, of 2ΣXᵢ/θ, and E(1/ΣXᵢ).",
    "answer": "Gamma(n, 1/θ); χ²₂ₙ; E(1/ΣXᵢ) = 1/[θ(n−1)]",
-   "explanation": "",
+   "explanation": "With mean θ each Xᵢ is Gamma(1, rate 1/θ), so ΣXᵢ ~ Gamma(n, rate 1/θ). Then 2ΣXᵢ/θ is a sum of n independent χ²₂ variables, which is χ²₂ₙ. E(1/ΣXᵢ) = (1/θ)/(n − 1) = 1/[θ(n − 1)].",
    "check": "the chi-square has 2n degrees of freedom, not n — this is what converts exponential problems onto chi-square tables.",
-   "options": []
+   "options": [],
+   "work": [
+    "Each Xᵢ is Gamma(1) with rate 1/θ, so ΣXᵢ ~ Gamma(n, rate 1/θ).",
+    "Each 2Xᵢ/θ is χ²₂, so 2ΣXᵢ/θ ~ χ² with 2n degrees of freedom.",
+    "For Gamma(n, rate r), E(1/T) = r/(n − 1); with r = 1/θ this is 1/[θ(n − 1)]."
+   ]
   }
  ]
 }

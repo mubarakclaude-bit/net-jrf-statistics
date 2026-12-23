@@ -43,7 +43,8 @@ function mathLex(s) {
       return null;                                           // stray close
     } else if (MIDENT.test(c)) {
       let v = "";
-      while (i < s.length && MIDENT.test(s[i])) { v += s[i]; i++ }
+      // a decimal point between two digits belongs to the number: 16/0.64 is 16 over 0.64, not (16/0).64
+      while (i < s.length && (MIDENT.test(s[i]) || (s[i] === "." && /\d/.test(s[i - 1]) && /\d/.test(s[i + 1] || "")))) { v += s[i]; i++ }
       out.push({ t: "id", v: v });
     } else {
       out.push({ t: "op", v: c });
@@ -57,6 +58,7 @@ const isAtom = n => n && (n.t === "grp" || n.t === "id" || n.t === "sup" ||
                           n.t === "frac" || n.t === "app");
 
 function mathFold(toks) {
+  if (toks.indexOf(null) >= 0) return null;                // an inner bracket did not parse, so neither does this
   // pass 1 — ^ binds to the single atom immediately before it
   let a = [];
   for (let i = 0; i < toks.length; i++) {

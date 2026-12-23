@@ -50,7 +50,8 @@ function lessonIndex(seeds) {
     if (byDoc[d.id]) problems.push("DUPLICATE store doc id " + d.id + " in " + byDoc[d.id] + " and " + l.file);
     byDoc[d.id] = l.file;
     topics[d.topicId] = { id: d.id, title: d.title, moduleId: d.moduleId, estMin: d.estMin, scenes: d.scenes.length,
-                          status: d.status, version: d.version, __file: l.file };
+                          status: d.status, version: d.version,
+                          anchors: (Array.isArray(d.anchors) ? d.anchors : []).map(a => (a.paper || "j26") + ":" + a.q), __file: l.file };
     for (const s of d.scenes) if (s.kind === "quiz" && !qsetStems.has(s.setId))
       warnings.push(l.file + ": quiz scene points at set '" + s.setId + "' but seed/" + s.setId + ".json is not a question set");
     if (catalogTopics && !catalogTopics.has(d.topicId)) warnings.push(l.file + ": topicId " + d.topicId + " is not in seed/catalog.json");
