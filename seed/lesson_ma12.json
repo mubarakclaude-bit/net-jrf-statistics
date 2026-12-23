@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Multiple integration and coordinate changes",
  "engine": "B",
  "engineName": "Mathematics — accumulation over regions and volumes",
- "version": "1.0",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact anchors include rectangular, triangular, polar and triple integrals. Not production-approved.",
+ "provenance": "v1.2, December 2026: visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy. v1.1, December 2026: visuals added: polar rings, order reversal, polar anatomy, Jacobian run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include rectangular, triangular, polar and triple integrals. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -214,6 +214,62 @@
    "body": [
     "A double integral over a region sums contributions from tiny area pieces. If f=1, the result is the area of the region. If f is a height, it gives volume under the surface.",
     "In polar coordinates, tiny sectors widen as r increases. The Jacobian r corrects the area of each transformed rectangle in (r,θ)-space."
+   ],
+   "visuals": [
+    {
+     "id": "polar-bands",
+     "kind": "chart",
+     "title": "Area of six rings of width 0.5 in a disk of radius 3",
+     "alt": "Bar chart for six rings of width 0.5 from the centre out to radius 3. The true areas are 0.785, 2.356, 3.927, 5.498, 7.069, 8.639, growing with r. Counting every ring as dr times dθ would give a constant 3.142 and a total of 18.85 instead of 9π = 28.27.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "true area (π(r₂² − r₁²))",
+       "y": [
+        0.785398,
+        2.356194,
+        3.926991,
+        5.497787,
+        7.068583,
+        8.63938
+       ],
+       "style": "main"
+      },
+      {
+       "label": "dr · dθ with no Jacobian",
+       "y": [
+        3.141593,
+        3.141593,
+        3.141593,
+        3.141593,
+        3.141593,
+        3.141593
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "xlabels": [
+      "0–0.5",
+      "0.5–1",
+      "1–1.5",
+      "1.5–2",
+      "2–2.5",
+      "2.5–3"
+     ],
+     "xlab": "ring (r)",
+     "ylab": "area",
+     "ymin": 0,
+     "caption": "Outer rings are bigger because the same angle spans more arc. The factor r in r dr dθ makes up that growth; without it the disk's area comes out as 18.85, not 9π = 28.27."
+    }
    ]
   },
   {
@@ -307,6 +363,251 @@
      "t": "step",
      "h": "Draw before integrating",
      "body": "Sketch the region, identify its left/right and lower/upper boundaries, then choose an order. Reversing order changes the bounds, not the region or integral value."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "two-orders",
+     "kind": "compare",
+     "title": "One triangle, two orders, the same answer: ∬ xy dA over 0 ≤ y ≤ x ≤ 1",
+     "alt": "Two columns for the triangle with corners (0,0), (1,0) and (1,1): integrating y first with y from 0 to x gives 1/8, and integrating x first with x from y to 1 also gives 1/8.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Type I: y first",
+       "tone": "ac",
+       "items": [
+        "0 ≤ x ≤ 1, 0 ≤ y ≤ x",
+        "Inner: ∫₀ˣ xy dy = x³/2",
+        "Outer: ∫₀¹ x³/2 dx = 1/8"
+       ]
+      },
+      {
+       "h": "Type II: x first",
+       "tone": "ok",
+       "items": [
+        "0 ≤ y ≤ 1, y ≤ x ≤ 1",
+        "Inner: ∫ᵧ¹ xy dx = y(1 − y²)/2",
+        "Outer: ∫₀¹ y(1 − y²)/2 dy = 1/8"
+       ]
+      }
+     ],
+     "caption": "Reversing the order changes the limits, not the region or the value. Both come to 1/8 = 0.125 (midpoint sums: 0.125000 and 0.125000)."
+    },
+    {
+     "id": "region-strips",
+     "kind": "chart",
+     "title": "One triangle, sliced two ways",
+     "alt": "Animated plane picture of the shaded triangle with corners (0,0), (1,0) and (1,1). First a thin vertical strip moves across it, running from y = 0 up to the line y = x; then the strip turns horizontal and runs from the line x = y across to x = 1.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "region 0 ≤ y ≤ x ≤ 1",
+       "x": [
+        0.0,
+        1.0,
+        1.0
+       ],
+       "y": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "style": "main",
+       "fill": true
+      },
+      {
+       "label": "the strip the inner integral adds up",
+       "x": [
+        0.27,
+        0.33,
+        0.33,
+        0.27
+       ],
+       "y": [
+        0.0,
+        0.0,
+        0.33,
+        0.27
+       ],
+       "style": "alt",
+       "fill": true
+      }
+     ],
+     "equal": true,
+     "xmin": -0.05,
+     "xmax": 1.05,
+     "ymin": -0.05,
+     "ymax": 1.05,
+     "xlab": "x",
+     "ylab": "y",
+     "frames": [
+      {
+       "label": "y first: strip at x = 0.3, y from 0 to 0.3",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.33,
+          0.27
+         ],
+         "x": [
+          0.27,
+          0.33,
+          0.33,
+          0.27
+         ]
+        }
+       ],
+       "note": "inner ∫₀ˣ xy dy = x³/2 = 0.0135"
+      },
+      {
+       "label": "y first: strip at x = 0.6, y from 0 to 0.6",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.63,
+          0.57
+         ],
+         "x": [
+          0.57,
+          0.63,
+          0.63,
+          0.57
+         ]
+        }
+       ],
+       "note": "inner ∫₀ˣ xy dy = x³/2 = 0.1080"
+      },
+      {
+       "label": "y first: strip at x = 0.9, y from 0 to 0.9",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.93,
+          0.87
+         ],
+         "x": [
+          0.87,
+          0.93,
+          0.93,
+          0.87
+         ]
+        }
+       ],
+       "note": "inner ∫₀ˣ xy dy = x³/2 = 0.3645"
+      },
+      {
+       "label": "x first: strip at y = 0.2, x from 0.2 to 1",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.17,
+          0.17,
+          0.23,
+          0.23
+         ],
+         "x": [
+          0.17,
+          1.0,
+          1.0,
+          0.23
+         ]
+        }
+       ],
+       "note": "inner ∫ᵧ¹ xy dx = y(1 − y²)/2 = 0.0960"
+      },
+      {
+       "label": "x first: strip at y = 0.5, x from 0.5 to 1",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.47,
+          0.47,
+          0.53,
+          0.53
+         ],
+         "x": [
+          0.47,
+          1.0,
+          1.0,
+          0.53
+         ]
+        }
+       ],
+       "note": "inner ∫ᵧ¹ xy dx = y(1 − y²)/2 = 0.1875"
+      },
+      {
+       "label": "x first: strip at y = 0.8, x from 0.8 to 1",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.77,
+          0.77,
+          0.83,
+          0.83
+         ],
+         "x": [
+          0.77,
+          1.0,
+          1.0,
+          0.83
+         ]
+        }
+       ],
+       "note": "inner ∫ᵧ¹ xy dx = y(1 − y²)/2 = 0.1440"
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. A vertical strip runs from the bottom edge y = 0 to the slanted edge y = x, so the inner limits depend on x. A horizontal strip runs from the slanted edge x = y to the right edge x = 1. Same triangle, same total 1/8."
     }
    ]
   },
@@ -435,7 +736,75 @@
       "to": "f"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "polar-anatomy",
+     "kind": "anatomy",
+     "title": "Every piece of the polar double integral",
+     "alt": "The integral over the region of f(x,y) dA becomes the integral over r and theta of f(r cos theta, r sin theta) times r dr dtheta: the integrand is rewritten, the region is rewritten, and the extra factor r is the Jacobian.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "∬ f(x, y) dx dy",
+       "label": "in Cartesian form",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "∬ f(r cosθ, r sinθ)",
+       "label": "rewrite the integrand",
+       "tone": "ac"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "r",
+       "label": "the Jacobian: extra area of wider sectors",
+       "tone": "ok"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "dr dθ over the new region",
+       "label": "rewrite the limits too",
+       "tone": "och"
+      }
+     ],
+     "caption": "Three things change together: the integrand, the region and the area element. Missing any one gives a wrong answer. A numerical Jacobian at r = 1.7 comes to 1.7000."
+    },
+    {
+     "id": "jacobian-run",
+     "kind": "steps",
+     "title": "Finding a Jacobian: x = (u + v)/2, y = (u − v)/2",
+     "alt": "Four steps: write the four partial derivatives, form the determinant, take its absolute value 1/2, and use dx dy = (1/2) du dv.",
+     "at": 0,
+     "items": [
+      {
+       "h": "The four partials",
+       "math": "∂x/∂u = 1/2, ∂x/∂v = 1/2, ∂y/∂u = 1/2, ∂y/∂v = −1/2"
+      },
+      {
+       "h": "Determinant",
+       "math": "(1/2)(−1/2) − (1/2)(1/2) = -0.5"
+      },
+      {
+       "h": "Absolute value",
+       "body": "Area is never negative.",
+       "math": "|J| = 0.5"
+      },
+      {
+       "h": "Area element",
+       "body": "A small square in (u, v) maps to a parallelogram half the size.",
+       "math": "dx dy = (1/2) du dv"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "guided",

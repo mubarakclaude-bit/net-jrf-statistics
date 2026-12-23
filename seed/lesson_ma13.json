@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Vector spaces and dimension",
  "engine": "B",
  "engineName": "Mathematics — independent directions and coordinate systems",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact anchors include subspace tests, polynomial-space dimension, basis extraction and the dimension formula. Not production-approved.",
+ "provenance": "v1.1, December 2026: visuals added: span vs independence, origin test, dimensions, Grassmann count, matrix test; computed with numpy and exact RREF. GPT-authored draft, 12 November 2026. Exact anchors include subspace tests, polynomial-space dimension, basis extraction and the dimension formula. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -214,6 +214,45 @@
    "body": [
     "Spanning means there are enough vectors to reach every point in the space. Independence means none of the vectors is redundant.",
     "A basis satisfies both. In R², two non-parallel vectors form a basis; three vectors may span R² but cannot be independent."
+   ],
+   "visuals": [
+    {
+     "id": "span-indep",
+     "kind": "compare",
+     "title": "Spanning and independence are separate questions, in R²",
+     "alt": "Three columns: (1,0),(0,1) spans R² and is independent so it is a basis; (1,2),(2,4) is dependent and spans only a line; (1,0),(0,1),(1,1) spans R² but is dependent.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "(1,0), (0,1)",
+       "tone": "ok",
+       "items": [
+        "Rank 2 of 2 vectors: independent",
+        "Rank 2 = dim R²: spans",
+        "A basis"
+       ]
+      },
+      {
+       "h": "(1,2), (2,4)",
+       "tone": "bad",
+       "items": [
+        "Rank 1 of 2 vectors: dependent (second = 2 × first)",
+        "Rank 1 < 2: spans only a line",
+        "Not a basis"
+       ]
+      },
+      {
+       "h": "(1,0), (0,1), (1,1)",
+       "tone": "och",
+       "items": [
+        "Rank 2 of 3 vectors: dependent",
+        "Rank 2 = dim R²: spans",
+        "Not a basis: one vector too many"
+       ]
+      }
+     ],
+     "caption": "Rank is the number of independent vectors. It must equal the number of vectors (independent) and the dimension of the space (spanning) for a basis."
+    }
    ]
   },
   {
@@ -314,7 +353,165 @@
       "to": "f"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "origin-test",
+     "kind": "chart",
+     "title": "A line through the origin and one that misses it",
+     "alt": "Two parallel lines of slope 2 for x from -2 to 2. The line y = 2x passes through the origin, so it can be a subspace. The line y = 2x + 1 does not contain (0,0), so it cannot be.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "y = 2x (through the origin)",
+       "y": [
+        -4.0,
+        -3.8,
+        -3.6,
+        -3.4,
+        -3.2,
+        -3.0,
+        -2.8,
+        -2.6,
+        -2.4,
+        -2.2,
+        -2.0,
+        -1.8,
+        -1.6,
+        -1.4,
+        -1.2,
+        -1.0,
+        -0.8,
+        -0.6,
+        -0.4,
+        -0.2,
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0,
+        2.2,
+        2.4,
+        2.6,
+        2.8,
+        3.0,
+        3.2,
+        3.4,
+        3.6,
+        3.8,
+        4.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "y = 2x + 1 (misses the origin)",
+       "y": [
+        -3.0,
+        -2.8,
+        -2.6,
+        -2.4,
+        -2.2,
+        -2.0,
+        -1.8,
+        -1.6,
+        -1.4,
+        -1.2,
+        -1.0,
+        -0.8,
+        -0.6,
+        -0.4,
+        -0.2,
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0,
+        2.2,
+        2.4,
+        2.6,
+        2.8,
+        3.0,
+        3.2,
+        3.4,
+        3.6,
+        3.8,
+        4.0,
+        4.2,
+        4.4,
+        4.6,
+        4.8,
+        5.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "y",
+     "marks": [
+      {
+       "x": 0,
+       "label": "origin"
+      }
+     ],
+     "caption": "Test the zero vector first. y = 2x passes, and closure then holds: (1,2) + (2,4) = (3,6) is on it. y = 2x + 1 fails at once: (0,1) + (1,3) = (1,4) is not on it, and 0 is not on it."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -380,6 +577,35 @@
      "h": "Matrix test",
      "body": "Place the vectors as columns of a matrix. They are independent iff the matrix has full column rank; row reduction identifies pivot columns."
     }
+   ],
+   "visuals": [
+    {
+     "id": "matrix-test",
+     "kind": "steps",
+     "title": "The matrix test: are (1,2,0), (2,4,1), (3,6,1) independent?",
+     "alt": "Place the vectors as columns, row-reduce, count the pivots: two pivots for three columns, so they are dependent and the third column is the sum of the first two.",
+     "at": 2,
+     "items": [
+      {
+       "h": "Vectors as columns",
+       "math": "M = [[1, 2, 3], [2, 4, 6], [0, 1, 1]]"
+      },
+      {
+       "h": "Row-reduce",
+       "body": "Row operations do not change the column relations.",
+       "math": "RREF = [[1, 0, 1], [0, 1, 1], [0, 0, 0]]"
+      },
+      {
+       "h": "Count pivots",
+       "body": "Pivots sit in columns [1, 2], so rank = 2, less than the 3 vectors."
+      },
+      {
+       "h": "Read the dependence",
+       "body": "The third column of the RREF is 1 times column 1 plus 1 times column 2.",
+       "math": "v₃ = v₁ + v₂ (check: [3, 6, 1])"
+      }
+     ]
+    }
    ]
   },
   {
@@ -430,6 +656,50 @@
      "t": "step",
      "h": "Coordinates",
      "body": "Relative to an ordered basis, every vector has a unique coordinate vector. Changing the basis changes coordinates, not the vector or the dimension."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "dims",
+     "kind": "chart",
+     "title": "Dimensions of six familiar spaces",
+     "alt": "Bar chart: R² has dimension 2, R³ has 3, polynomials of degree at most 2 have 3, degree at most 3 have 4, all 2 by 2 matrices have 4, symmetric 2 by 2 matrices have 3.",
+     "at": 1,
+     "type": "bar",
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0
+     ],
+     "series": [
+      {
+       "label": "dimension",
+       "y": [
+        2.0,
+        3.0,
+        3.0,
+        4.0,
+        4.0,
+        3.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlabels": [
+      "R²",
+      "R³",
+      "P₂ (degree ≤ 2)",
+      "P₃ (degree ≤ 3)",
+      "2×2 matrices",
+      "symmetric 2×2"
+     ],
+     "ylab": "dimension",
+     "ymin": 0,
+     "ymax": 5,
+     "caption": "Count the free choices. P₂ has three (the coefficients of 1, x, x²). A symmetric 2×2 matrix has three (a, b, c in [[a,b],[b,c]]), not four, because the off-diagonal entries must match."
     }
    ]
   },
@@ -562,7 +832,48 @@
      "A basis selects independent columns that still span the same column space. The number of selected columns is the dimension of that space.",
      "This is the geometric meaning of redundancy in a design matrix: the ambient number of variables can exceed the number of independent directions represented by the data."
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "grassmann",
+     "kind": "anatomy",
+     "title": "Dimension of a sum: count the overlap once",
+     "alt": "dim of U plus W equals dim U plus dim W minus dim of the intersection; for U = span of e1,e2 and W = span of e2,e3 in R³ this is 2 + 2 − 1 = 3.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "dim(U + W)",
+       "label": "= 3 here",
+       "tone": "dim"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "dim U",
+       "label": "= 2",
+       "tone": "ac"
+      },
+      {
+       "text": "+"
+      },
+      {
+       "text": "dim W",
+       "label": "= 2",
+       "tone": "ac"
+      },
+      {
+       "text": "−"
+      },
+      {
+       "text": "dim(U ∩ W)",
+       "label": "= 1: the shared direction e₂",
+       "tone": "ok"
+      }
+     ],
+     "caption": "Adding the dimensions counts the shared direction twice, so subtract it once. U = span{e₁, e₂} and W = span{e₂, e₃} share exactly the e₂ axis."
+    }
+   ]
   },
   {
    "kind": "worked",
