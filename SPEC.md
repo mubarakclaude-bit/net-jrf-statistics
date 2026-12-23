@@ -141,6 +141,14 @@ A naive version that only handled `option C` once left an item ruling out its ow
 
 ## 5. Visualisations
 
+Two kinds. An **explore** scene carries one slider visualisation, below, which needs code per type. **Any**
+scene may also carry `visuals`: charts (animated if they have frames), step-by-step builds, probability trees,
+formula anatomies, comparisons and flow diagrams, each placed after the paragraph it explains and needing
+only data. `docs/VISUALS.md` is the method and the field reference; `npm run visuals -- check <topicId>`
+validates them.
+
+### Explore visualisations
+
 Registered in `VIZ_OK` in `src/62-gen.js`, defined in `src/30-viz.js`. **A name outside this list
 is rejected by the validator.** Eighteen exist:
 

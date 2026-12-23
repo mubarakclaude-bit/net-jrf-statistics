@@ -1,681 +1,2088 @@
 {
-  "id": "probabilityt2",
-  "topicId": "probability-t2",
-  "moduleId": "probability",
-  "title": "Conditional Distributions",
-  "breadcrumb": "Probability → Conditional distributions",
-  "engine": "B",
-  "engineName": "Probability — conditional laws after observing a variable",
-  "version": "1.0",
-  "status": "approved",
-  "estMin": 95,
-  "objectives": [
+ "id": "probabilityt2",
+ "topicId": "probability-t2",
+ "moduleId": "probability",
+ "title": "Conditional Distributions",
+ "breadcrumb": "Probability → Conditional distributions",
+ "engine": "B",
+ "engineName": "Probability — conditional laws after observing a variable",
+ "version": "1.1",
+ "status": "approved",
+ "estMin": 95,
+ "objectives": [
+  "Derive conditional pmfs and densities from joint and marginal distributions.",
+  "Determine conditional support from the joint support.",
+  "Recognise independence through conditional and marginal laws.",
+  "Compute conditional expectations and variances.",
+  "Use the conditional bivariate normal distribution."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Joint pmfs and joint densities",
+   "why": "Specify the joint model before conditioning."
+  },
+  {
+   "id": "p2",
+   "name": "Marginalisation by summation and integration",
+   "why": "Obtain the denominator by marginalisation."
+  },
+  {
+   "id": "p3",
+   "name": "Conditional probability and expectation",
+   "why": "Interpret conditional laws and moments."
+  }
+ ],
+ "traps": [
+  "Use the marginal of the variable being conditioned on.",
+  "Write the conditional support before dividing.",
+  "A conditional density must integrate to one on its support.",
+  "f(X|Y) and f(Y|X) are directional and generally differ.",
+  "For a bivariate normal pair, conditional variance is independent of y.",
+  "Independence requires conditional law to equal marginal law almost everywhere."
+ ],
+ "revision": {
+  "sheet": [
+   "p(X|Y)=p(X,Y)/p_Y(Y); f(X|Y)=f(X,Y)/f_Y(Y).",
+   "The conditional support is the joint support sliced at the observed value.",
+   "For each y, the conditional pmf sums or density integrates to one.",
+   "Independence iff conditional law equals marginal law almost everywhere.",
+   "E[g(X)|Y=y]=∫g(x)f(x|y)dx.",
+   "Var(X|Y)=E(X²|Y)−E(X|Y)².",
+   "For bivariate normal, conditional mean is linear in y.",
+   "For bivariate normal, Var(X|Y)=σ_X²(1−ρ²)."
+  ],
+  "cards": [
+   [
+    "Conditional law",
+    "Joint ÷ marginal of observed variable"
+   ],
+   [
+    "Conditional support",
+    "Slice the joint support"
+   ],
+   [
+    "Normalisation",
+    "Conditional law totals one"
+   ],
+   [
+    "Independence",
+    "Conditional law equals marginal"
+   ],
+   [
+    "Conditional mean",
+    "Integrate x against conditional density"
+   ],
+   [
+    "Normal conditional mean",
+    "μ_X+ρ(σ_X/σ_Y)(y−μ_Y)"
+   ],
+   [
+    "Normal conditional variance",
+    "σ_X²(1−ρ²)"
+   ]
+  ],
+  "tricks": [
+   "Write support before integrating.",
+   "Check the conditional density integrates to one.",
+   "Use the marginal of the observed variable."
+  ],
+  "shortcuts": [
+   "Constant density on a slice gives a uniform conditional law.",
+   "Bivariate normal variance is constant in the conditioning value.",
+   "Reverse conditioning requires a new marginal."
+  ],
+  "remember": [
+   "Conditioning changes both denominator and support.",
+   "Conditional distributions are directional."
+  ]
+ },
+ "howto": "Work through the triangular-support derivation first. In every question write the joint support, fix the observed coordinate, compute the marginal of that coordinate, divide, and check normalisation. Finish with the bivariate normal formulas and the transfer exercise.",
+ "refs": [
+  {
+   "title": "Statistical Inference",
+   "where": "Conditional distributions",
+   "site": "Casella and Berger",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Formal conditional laws and joint-density derivations."
+  },
+  {
+   "title": "A First Course in Probability",
+   "where": "Conditional distributions and expectation",
+   "site": "Sheldon Ross",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Discrete and continuous conditional examples."
+  },
+  {
+   "title": "Introduction to Mathematical Statistics",
+   "where": "Joint and conditional distributions",
+   "site": "Hogg, McKean and Craig",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Conditional normal distributions and joint-density methods."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Proposed platform settings, not an NTA rule."
+ },
+ "provenance": "v1.1, December 2026: visuals added (visuals_pr2.py): the moving slice of the triangle played over x, and the conditional normal's line, band and shrinking spread. Asserts that every slice has area 1 and the factors 0.866 at rho 0.5 and 0.436 at rho 0.9. Original syllabus-aligned lesson authored 12 November 2026. The triangular-support densities and conditional means were derived by direct integration. Bivariate-normal values were checked algebraically. No PYQ attribution is claimed.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 6,
+   "title": "Before the lesson — four foundations",
+   "objective": "Retrieve joint laws, marginals and conditional expectation.",
+   "body": [
+    "A conditional distribution is the law of one random variable after another has been observed. The denominator is the marginal law of the observed variable; the support is the original joint support sliced at that value. Most errors are support errors, not integration errors.",
+    "A conditional distribution is a complete probability law. Its support and normalisation are part of the answer."
+   ],
+   "ask": {
+    "q": "Which marginal belongs in the denominator of f(X|Y=y)?",
+    "nudge": "Use the marginal of the variable whose value is observed."
+   },
+   "items": [
+    {
+     "ask": "How is f_Y(y) obtained?",
+     "recall": "Integrate the joint density over x on the joint support.",
+     "refresh": [
+      "To obtain f_Y(y), integrate the joint density over every x value allowed by the joint support while holding y fixed. First read the lower and upper x limits from the support region; do not automatically integrate from zero to one. Then simplify the resulting expression and check that the marginal density is non-negative and integrates to one over the admissible y range. This marginal is the denominator in f(X|Y=y)."
+     ]
+    },
+    {
+     "ask": "Define P(A|B).",
+     "recall": "P(A∩B)/P(B), when P(B)>0.",
+     "refresh": [
+      "Conditional probability is P(A|B)=P(A∩B)/P(B), provided P(B)>0. The event B is the information already known, so it belongs in the denominator. The intersection in the numerator enforces both the event of interest and the observed information. For random variables, the same direction matters: f(X|Y=y) divides by f_Y(y), not by f_X(x)."
+     ]
+    },
+    {
+     "ask": "How is E[g(X)|Y=y] computed?",
+     "recall": "Integrate g(x) against f_{X|Y}(x|y).",
+     "refresh": [
+      "First construct f_{X|Y}(x|y) by dividing the joint density by f_Y(y), and state the conditional support. Then evaluate the integral of g(x) over that support, weighted by the conditional density. For a conditional mean choose g(x)=x; for a second moment choose g(x)=x². Finally use Var(X|Y=y)=E(X²|Y=y)−[E(X|Y=y)]²."
+     ]
+    },
+    {
+     "ask": "What characterises independence?",
+     "recall": "The conditional law equals the marginal law almost everywhere.",
+     "refresh": [
+      "Independence means learning Y does not change the distribution of X. Formally, the conditional pmf or density of X given Y=y equals the marginal pmf or density of X for almost every admissible y. Equivalently, the joint law factors into the product of its marginals. A single matching conditional value is not enough; the equality must hold almost everywhere."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "The support is a moving slice",
+   "objective": "Understand why conditioning changes support.",
+   "body": [
+    "A joint density lives on a region in the plane. Conditioning fixes one coordinate and leaves a one-dimensional slice.",
+    "The joint density is divided by the marginal density of the fixed coordinate. This rescales the slice so its total probability is one.",
+    "When the support is triangular, the slice changes with the observed value. That is why support must be written explicitly."
+   ],
+   "scenario": {
+    "teaser": "A technician observes a batch score and updates an individual measurement.",
+    "title": "Conditioning changes the range",
+    "body": [
+     "The joint model has density 2 on 0<y<x<1. Observing X=x cuts the triangle to 0<Y<x.",
+     "The marginal is f_X(x)=2x, so the conditional density is 1/x on (0,x). It is uniform, with mean x/2.",
+     "Reversing the condition gives X|Y=y uniform on (y,1), with mean (1+y)/2. The direction matters: the two laws are not interchangeable.",
+     "The lesson is operational: identify the observed variable, slice the joint support, compute its marginal and only then divide."
+    ],
+    "q": "Why are the two conditional supports different?",
+    "answer": "Fixing X=x leaves 0<Y<x; fixing Y=y leaves y<X<1. Each condition slices the triangle in a different direction."
+   },
+   "ask": {
+    "q": "What is the most common source of error in a conditional-density derivation?",
+    "nudge": "The ratio is short; the support limits are where the problem changes."
+   },
+   "visuals": [
+    {
+     "id": "moving-slice",
+     "kind": "chart",
+     "title": "The slice of the triangle shrinks and rises as x changes",
+     "alt": "Line chart of the conditional density of Y given X = x for the triangle 0 < y < x < 1, animated over x = 0.25, 0.5, 0.75 and 1. The density is flat at height 1/x on 0 to x and zero beyond, so it is 4 at x = 0.25 and 1 at x = 1.",
+     "at": 2,
+     "type": "line",
+     "x": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98,
+      0.99,
+      1.0
+     ],
+     "series": [
+      {
+       "label": "f(y | x)",
+       "y": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "y",
+     "ylab": "conditional density",
+     "ymin": 0,
+     "ymax": 4.5,
+     "frames": [
+      {
+       "label": "X = 0.25",
+       "series": [
+        {
+         "y": [
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "X = 0.25: the slice is 0 < Y < 0.25, flat at height 1/0.25 = 4.0, and zero above.",
+       "marks": [
+        {
+         "x": 0.125,
+         "label": "mean x/2 = 0.125"
+        }
+       ]
+      },
+      {
+       "label": "X = 0.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "X = 0.5: the slice is 0 < Y < 0.5, flat at height 1/0.5 = 2.0, and zero above.",
+       "marks": [
+        {
+         "x": 0.25,
+         "label": "mean x/2 = 0.25"
+        }
+       ]
+      },
+      {
+       "label": "X = 0.75",
+       "series": [
+        {
+         "y": [
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          1.333333,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "X = 0.75: the slice is 0 < Y < 0.75, flat at height 1/0.75 = 1.33, and zero above.",
+       "marks": [
+        {
+         "x": 0.375,
+         "label": "mean x/2 = 0.375"
+        }
+       ]
+      },
+      {
+       "label": "X = 1.0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "X = 1.0: the slice is 0 < Y < 1.0, flat at height 1/1.0 = 1.0, and zero above.",
+       "marks": [
+        {
+         "x": 0.5,
+         "label": "mean x/2 = 0.5"
+        }
+       ]
+      }
+     ],
+     "ms": 1400,
+     "caption": "Press play. Every slice has area 1: a shorter support means a taller bar. The support moves with x, which is why it has to be written in the answer."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 10,
+   "title": "The construction, support and moments",
+   "objective": "Derive and verify conditional laws.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Conditional law",
+     "body": "p_{X|Y}(x|y)=p(x,y)/p_Y(y); f_{X|Y}(x|y)=f(x,y)/f_Y(y). Divide by the marginal of the variable being conditioned on."
+    },
+    {
+     "t": "def",
+     "h": "Support slice",
+     "body": "For 0<y<x<1, fixing X=x leaves 0<Y<x; fixing Y=y leaves y<X<1. The two conditional laws are directional."
+    },
+    {
+     "t": "step",
+     "h": "Normalisation",
+     "body": "For every admissible y, ∫f_{X|Y}(x|y)dx=1 over the conditional support. This is the fastest check for an algebra or support error."
+    },
+    {
+     "t": "step",
+     "h": "Independence",
+     "body": "X and Y are independent iff f_{X|Y}(x|y)=f_X(x) almost everywhere (or the pmf analogue). A conditional law that changes with y signals dependence."
+    },
+    {
+     "t": "step",
+     "h": "Conditional moments",
+     "body": "E[g(X)|Y=y]=∫g(x)f_{X|Y}(x|y)dx; Var(X|Y)=E(X²|Y)−E(X|Y)²."
+    },
+    {
+     "t": "step",
+     "h": "Bivariate normal",
+     "body": "X|Y=y is normal with mean μ_X+ρ(σ_X/σ_Y)(y−μ_Y) and variance σ_X²(1−ρ²). The variance does not depend on y."
+    }
+   ],
+   "table": {
+    "caption": "Conditional support is the slice of the joint support",
+    "head": [
+     "Joint support",
+     "Condition",
+     "Conditional support",
+     "Law"
+    ],
+    "rows": [
+     [
+      "0<y<x<1",
+      "X=x",
+      "0<y<x",
+      "Y|X=x ~ U(0,x)"
+     ],
+     [
+      "0<y<x<1",
+      "Y=y",
+      "y<x<1",
+      "X|Y=y ~ U(y,1)"
+     ],
+     [
+      "Bivariate normal",
+      "Y=y",
+      "x∈R",
+      "Normal conditional law"
+     ]
+    ]
+   },
+   "flow": {
+    "title": "Construct the conditional law",
+    "alt": "Conditional distribution derivation",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Joint pmf / density",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Marginal of observed variable",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Fix value and slice support",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Divide joint by marginal",
+      "kind": "step"
+     },
+     {
+      "id": "e",
+      "r": 4,
+      "c": 1,
+      "label": "Check integral / sum = 1",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e"
+     }
+    ],
+    "note": "The conditioning variable determines both the denominator and the support slice."
+   },
+   "ask": {
+    "q": "Why integrate over the slice rather than the entire marginal support?",
+    "nudge": "Some points in the original support are impossible after fixing the conditioning value."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s3",
+   "mins": 8,
+   "title": "Worked example — condition on X",
+   "objective": "Derive a conditional uniform law and its mean.",
+   "problem": "Let f(x,y)=2 on 0<y<x<1. Find f_{Y|X}(y|x) and E(Y|X=x).",
+   "steps": [
+    {
+     "say": "Marginalise X",
+     "math": "f_X(x)=∫₀ˣ2dy=2x, 0<x<1.",
+     "why": "The joint support gives 0<y<x."
+    },
+    {
+     "say": "Divide by the marginal",
+     "math": "f_{Y|X}(y|x)=2/(2x)=1/x, 0<y<x.",
+     "why": "The integral over (0,x) is one."
+    },
+    {
+     "say": "Compute the mean",
+     "math": "E(Y|X=x)=∫₀ˣy/x dy=x/2.",
+     "why": "The conditional law is Uniform(0,x)."
+    }
+   ],
+   "after": "Check normalisation on the conditional support before computing a conditional moment.",
+   "ask": {
+    "q": "What check confirms that the conditional density is valid?",
+    "nudge": "Integrate it over the support after fixing the conditioning variable."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s4",
+   "mins": 3,
+   "title": "Pause and retrieve",
+   "objective": "Recall the construction.",
+   "intro": "Answer before revealing.",
+   "items": [
+    {
+     "q": "What is f(X|Y=y)?",
+     "a": "f(X,Y)/f_Y(y)."
+    },
+    {
+     "q": "How do you find f_Y(y)?",
+     "a": "Integrate the joint density over x on its support."
+    },
+    {
+     "q": "What is the independence criterion?",
+     "a": "The conditional law equals the marginal law almost everywhere."
+    },
+    {
+     "q": "How do you compute E(X|Y=y)?",
+     "a": "Integrate x against the conditional density over its support."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s5",
+   "mins": 7,
+   "title": "Your turn — complete the derivation",
+   "objective": "Fill the steps in the reverse conditional law.",
+   "problem": "For f(x,y)=2 on 0<y<x<1, derive f(X|Y=y).",
+   "steps": [
+    {
+     "say": "Find the marginal of Y.",
+     "blank": {
+      "prompt": "f_Y(y)=?",
+      "answer": "2(1−y)",
+      "accept": [
+       "2(1-y)",
+       "2 - 2y"
+      ],
+      "hint": "Integrate 2 over x from y to 1."
+     },
+     "why": "The x-slice runs from y to 1."
+    },
+    {
+     "say": "Divide by the marginal.",
+     "blank": {
+      "prompt": "f(X|Y=y)=?",
+      "answer": "1/(1−y)",
+      "accept": [
+       "1/(1-y)"
+      ],
+      "hint": "Divide 2 by 2(1−y)."
+     },
+     "why": "The conditional density is constant on y<x<1."
+    },
+    {
+     "say": "Name the conditional law.",
+     "blank": {
+      "prompt": "X|Y=y follows?",
+      "answer": "Uniform(y,1)",
+      "accept": [
+       "uniform(y,1)",
+       "u(y,1)"
+      ],
+      "hint": "A constant density on an interval is uniform."
+     },
+     "why": "Its support is (y,1)."
+    }
+   ],
+   "after": "The direction of conditioning determines the slice and denominator."
+  },
+  {
+   "kind": "theory",
+   "id": "s6",
+   "mins": 8,
+   "title": "Conditional normal distributions",
+   "objective": "Use the bivariate normal conditional formulas.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Conditional mean",
+     "body": "E(X|Y=y)=μ_X+ρ(σ_X/σ_Y)(y−μ_Y). The conditional mean shifts linearly with y."
+    },
+    {
+     "t": "formula",
+     "h": "Conditional variance",
+     "body": "Var(X|Y=y)=σ_X²(1−ρ²). It does not depend on y."
+    },
+    {
+     "t": "def",
+     "h": "Conditional law",
+     "body": "For a jointly normal pair, X|Y=y is normal with the mean and variance above. Zero correlation implies independence within the bivariate normal family."
+    }
+   ],
+   "table": {
+    "caption": "Bivariate normal conditional law",
+    "head": [
+     "Quantity",
+     "Formula"
+    ],
+    "rows": [
+     [
+      "Mean X|Y=y",
+      "μ_X+ρ(σ_X/σ_Y)(y−μ_Y)"
+     ],
+     [
+      "Variance X|Y=y",
+      "σ_X²(1−ρ²)"
+     ],
+     [
+      "Mean Y|X=x",
+      "μ_Y+ρ(σ_Y/σ_X)(x−μ_X)"
+     ],
+     [
+      "Variance Y|X=x",
+      "σ_Y²(1−ρ²)"
+     ]
+    ]
+   },
+   "ask": {
+    "q": "Which parameter changes with y?",
+    "nudge": "Compare the conditional mean and variance."
+   },
+   "visuals": [
+    {
+     "id": "cond-normal-band",
+     "kind": "chart",
+     "title": "X given Y = y: the centre follows y, the width does not",
+     "alt": "Line chart of the conditional mean of X given Y = y and a 95 percent band around it, for standard normals, animated over rho = 0, 0.5, 0.8 and 0.95. The centre is a line of slope rho. The band keeps the same width at every y and narrows as rho grows.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      -3.0,
+      -2.8,
+      -2.6,
+      -2.4,
+      -2.2,
+      -2.0,
+      -1.8,
+      -1.6,
+      -1.4,
+      -1.2,
+      -1.0,
+      -0.8,
+      -0.6,
+      -0.4,
+      -0.2,
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0,
+      1.2,
+      1.4,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4,
+      2.6,
+      2.8,
+      3.0
+     ],
+     "series": [
+      {
+       "label": "E(X | Y = y)",
+       "y": [
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "upper 95% limit",
+       "y": [
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96,
+        1.96
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "lower 95% limit",
+       "y": [
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96,
+        -1.96
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "y, the value observed",
+     "ylab": "X",
+     "ymin": -6,
+     "ymax": 6,
+     "frames": [
+      {
+       "label": "ρ = 0",
+       "series": [
+        {
+         "y": [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        {
+         "y": [
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96,
+          1.96
+         ]
+        },
+        {
+         "y": [
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96,
+          -1.96
+         ]
+        }
+       ],
+       "note": "ρ = 0: the centre is ρy, and the band half-width is 1.96 × 1.0 = 1.96 at every y."
+      },
+      {
+       "label": "ρ = 0.5",
+       "series": [
+        {
+         "y": [
+          -1.5,
+          -1.4,
+          -1.3,
+          -1.2,
+          -1.1,
+          -1.0,
+          -0.9,
+          -0.8,
+          -0.7,
+          -0.6,
+          -0.5,
+          -0.4,
+          -0.3,
+          -0.2,
+          -0.1,
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0,
+          1.1,
+          1.2,
+          1.3,
+          1.4,
+          1.5
+         ]
+        },
+        {
+         "y": [
+          0.19741,
+          0.29741,
+          0.39741,
+          0.49741,
+          0.59741,
+          0.69741,
+          0.79741,
+          0.89741,
+          0.99741,
+          1.09741,
+          1.19741,
+          1.29741,
+          1.39741,
+          1.49741,
+          1.59741,
+          1.69741,
+          1.79741,
+          1.89741,
+          1.99741,
+          2.09741,
+          2.19741,
+          2.29741,
+          2.39741,
+          2.49741,
+          2.59741,
+          2.69741,
+          2.79741,
+          2.89741,
+          2.99741,
+          3.09741,
+          3.19741
+         ]
+        },
+        {
+         "y": [
+          -3.19741,
+          -3.09741,
+          -2.99741,
+          -2.89741,
+          -2.79741,
+          -2.69741,
+          -2.59741,
+          -2.49741,
+          -2.39741,
+          -2.29741,
+          -2.19741,
+          -2.09741,
+          -1.99741,
+          -1.89741,
+          -1.79741,
+          -1.69741,
+          -1.59741,
+          -1.49741,
+          -1.39741,
+          -1.29741,
+          -1.19741,
+          -1.09741,
+          -0.99741,
+          -0.89741,
+          -0.79741,
+          -0.69741,
+          -0.59741,
+          -0.49741,
+          -0.39741,
+          -0.29741,
+          -0.19741
+         ]
+        }
+       ],
+       "note": "ρ = 0.5: the centre is ρy, and the band half-width is 1.96 × 0.866 = 1.697 at every y."
+      },
+      {
+       "label": "ρ = 0.8",
+       "series": [
+        {
+         "y": [
+          -2.4,
+          -2.24,
+          -2.08,
+          -1.92,
+          -1.76,
+          -1.6,
+          -1.44,
+          -1.28,
+          -1.12,
+          -0.96,
+          -0.8,
+          -0.64,
+          -0.48,
+          -0.32,
+          -0.16,
+          0.0,
+          0.16,
+          0.32,
+          0.48,
+          0.64,
+          0.8,
+          0.96,
+          1.12,
+          1.28,
+          1.44,
+          1.6,
+          1.76,
+          1.92,
+          2.08,
+          2.24,
+          2.4
+         ]
+        },
+        {
+         "y": [
+          -1.224,
+          -1.064,
+          -0.904,
+          -0.744,
+          -0.584,
+          -0.424,
+          -0.264,
+          -0.104,
+          0.056,
+          0.216,
+          0.376,
+          0.536,
+          0.696,
+          0.856,
+          1.016,
+          1.176,
+          1.336,
+          1.496,
+          1.656,
+          1.816,
+          1.976,
+          2.136,
+          2.296,
+          2.456,
+          2.616,
+          2.776,
+          2.936,
+          3.096,
+          3.256,
+          3.416,
+          3.576
+         ]
+        },
+        {
+         "y": [
+          -3.576,
+          -3.416,
+          -3.256,
+          -3.096,
+          -2.936,
+          -2.776,
+          -2.616,
+          -2.456,
+          -2.296,
+          -2.136,
+          -1.976,
+          -1.816,
+          -1.656,
+          -1.496,
+          -1.336,
+          -1.176,
+          -1.016,
+          -0.856,
+          -0.696,
+          -0.536,
+          -0.376,
+          -0.216,
+          -0.056,
+          0.104,
+          0.264,
+          0.424,
+          0.584,
+          0.744,
+          0.904,
+          1.064,
+          1.224
+         ]
+        }
+       ],
+       "note": "ρ = 0.8: the centre is ρy, and the band half-width is 1.96 × 0.6 = 1.176 at every y."
+      },
+      {
+       "label": "ρ = 0.95",
+       "series": [
+        {
+         "y": [
+          -2.85,
+          -2.66,
+          -2.47,
+          -2.28,
+          -2.09,
+          -1.9,
+          -1.71,
+          -1.52,
+          -1.33,
+          -1.14,
+          -0.95,
+          -0.76,
+          -0.57,
+          -0.38,
+          -0.19,
+          0.0,
+          0.19,
+          0.38,
+          0.57,
+          0.76,
+          0.95,
+          1.14,
+          1.33,
+          1.52,
+          1.71,
+          1.9,
+          2.09,
+          2.28,
+          2.47,
+          2.66,
+          2.85
+         ]
+        },
+        {
+         "y": [
+          -2.23799,
+          -2.04799,
+          -1.85799,
+          -1.66799,
+          -1.47799,
+          -1.28799,
+          -1.09799,
+          -0.90799,
+          -0.71799,
+          -0.52799,
+          -0.33799,
+          -0.14799,
+          0.04201,
+          0.23201,
+          0.42201,
+          0.61201,
+          0.80201,
+          0.99201,
+          1.18201,
+          1.37201,
+          1.56201,
+          1.75201,
+          1.94201,
+          2.13201,
+          2.32201,
+          2.51201,
+          2.70201,
+          2.89201,
+          3.08201,
+          3.27201,
+          3.46201
+         ]
+        },
+        {
+         "y": [
+          -3.46201,
+          -3.27201,
+          -3.08201,
+          -2.89201,
+          -2.70201,
+          -2.51201,
+          -2.32201,
+          -2.13201,
+          -1.94201,
+          -1.75201,
+          -1.56201,
+          -1.37201,
+          -1.18201,
+          -0.99201,
+          -0.80201,
+          -0.61201,
+          -0.42201,
+          -0.23201,
+          -0.04201,
+          0.14799,
+          0.33799,
+          0.52799,
+          0.71799,
+          0.90799,
+          1.09799,
+          1.28799,
+          1.47799,
+          1.66799,
+          1.85799,
+          2.04799,
+          2.23799
+         ]
+        }
+       ],
+       "note": "ρ = 0.95: the centre is ρy, and the band half-width is 1.96 × 0.312 = 0.612 at every y."
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. The centre tilts with ρ. The band is a parallel strip, because Var(X | Y) = 1 − ρ² does not depend on y."
+    },
+    {
+     "id": "sd-shrink",
+     "kind": "chart",
+     "title": "How much knowing Y narrows X",
+     "alt": "Line chart of the conditional standard deviation as a fraction of the original, the square root of 1 minus rho squared, for rho from 0 to 0.99. It is 1 at rho = 0, 0.866 at rho = 0.5 and 0.436 at rho = 0.9.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.0,
+      0.03,
+      0.06,
+      0.09,
+      0.12,
+      0.15,
+      0.18,
+      0.21,
+      0.24,
+      0.27,
+      0.3,
+      0.33,
+      0.36,
+      0.39,
+      0.42,
+      0.45,
+      0.48,
+      0.51,
+      0.54,
+      0.57,
+      0.6,
+      0.63,
+      0.66,
+      0.69,
+      0.72,
+      0.75,
+      0.78,
+      0.81,
+      0.84,
+      0.87,
+      0.9,
+      0.93,
+      0.96,
+      0.99
+     ],
+     "series": [
+      {
+       "label": "sd(X | Y) ÷ sd(X) = √(1 − ρ²)",
+       "y": [
+        1.0,
+        0.99955,
+        0.998198,
+        0.995942,
+        0.992774,
+        0.988686,
+        0.983667,
+        0.977701,
+        0.970773,
+        0.96286,
+        0.953939,
+        0.943981,
+        0.932952,
+        0.920815,
+        0.907524,
+        0.893029,
+        0.877268,
+        0.860174,
+        0.841665,
+        0.821645,
+        0.8,
+        0.776595,
+        0.751266,
+        0.723809,
+        0.693974,
+        0.661438,
+        0.62578,
+        0.58643,
+        0.542586,
+        0.493052,
+        0.43589,
+        0.36756,
+        0.28,
+        0.141067
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "ρ",
+     "ylab": "fraction of the spread left",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "ρ = 0.5: 0.866"
+      },
+      {
+       "x": 0.9,
+       "label": "ρ = 0.9: 0.436"
+      }
+     ],
+     "caption": "A correlation of 0.5 removes only 13% of the spread. It takes ρ near 0.9 to remove more than half."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s7",
+   "mins": 9,
+   "title": "On your own — bivariate normal conditioning",
+   "objective": "Compute a conditional probability.",
+   "problem": "For a bivariate normal pair with μ_X=10, μ_Y=20, σ_X=4, σ_Y=5, ρ=0.6, find X|Y=15 and P(X≤10|Y=15).",
+   "hints": [
+    "Conditional mean is μ_X+ρ(σ_X/σ_Y)(y−μ_Y).",
+    "Conditional variance is σ_X²(1−ρ²).",
+    "Standardise with the conditional SD."
+   ],
+   "answer": "Mean=7.6; variance=10.24; SD=3.2; probability=Φ(0.75)≈0.7734.",
+   "check": "The conditional mean is 7.6, not the marginal mean 10. The conditional variance remains 10.24.",
+   "scenario": {
+    "teaser": "A researcher inserts the observed value into the conditional variance formula.",
+    "title": "Conditional normal distribution",
+    "body": [
+     "For a bivariate normal pair, the conditional mean shifts linearly with the observed value.",
+     "With the stated parameters and Y=15, the mean is 7.6. The variance is 16(1−0.36)=10.24 and is constant in y.",
+     "Thus X|Y=15 is N(7.6,10.24), and P(X≤10|Y=15)=Φ(0.75)≈0.7734.",
+     "This is a special property of the bivariate normal family; do not generalise constant conditional variance to arbitrary joint distributions."
+    ],
+    "q": "What changes with y in the bivariate normal conditional law?",
+    "answer": "The conditional mean changes linearly with y; the conditional variance is constant in y."
+   },
+   "solution": [
+    {
+     "say": "Find the conditional mean.",
+     "math": "10+0.6(4/5)(15−20)=7.6",
+     "why": "The conditional mean changes with observed Y."
+    },
+    {
+     "say": "Find variance and SD.",
+     "math": "16(1−0.36)=10.24; SD=3.2",
+     "why": "The conditional variance is constant in y."
+    },
+    {
+     "say": "Standardise.",
+     "math": "P(X≤10|Y=15)=Φ((10−7.6)/3.2)=Φ(0.75)≈0.7734",
+     "why": "Use conditional, not marginal, parameters."
+    }
+   ]
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s8",
+   "mins": 6,
+   "title": "Six claims — decide before revealing",
+   "objective": "Catch support, denominator and independence errors.",
+   "intro": "Decide true or false.",
+   "items": [
+    {
+     "claim": "The denominator of f(X|Y=y) is f_X(x).",
+     "tf": false,
+     "why": "False: it is f_Y(y), the marginal of the conditioning variable."
+    },
+    {
+     "claim": "Conditional support is the joint support sliced at the observed value.",
+     "tf": true,
+     "why": "True: fixing Y=y leaves only compatible x-values."
+    },
+    {
+     "claim": "A conditional density integrates to one over its conditional support.",
+     "tf": true,
+     "why": "True: this is its normalisation."
+    },
+    {
+     "claim": "f(X|Y) and f(Y|X) are interchangeable.",
+     "tf": false,
+     "why": "False: the conditioning variables and supports differ."
+    },
+    {
+     "claim": "For a bivariate normal pair, Var(X|Y=y) depends on y.",
+     "tf": false,
+     "why": "False: it is σ_X²(1−ρ²), independent of y."
+    },
+    {
+     "claim": "Independence is equivalent to conditional law equalling marginal law almost everywhere.",
+     "tf": true,
+     "why": "True: this characterises independence."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s9",
+   "mins": 8,
+   "title": "Transfer problem — reverse the conditioning",
+   "objective": "Apply marginalisation and normalisation to a new slice.",
+   "problem": "For f(x,y)=2 on 0<y<x<1, find f_{X|Y}(x|y) and E(X|Y=y).",
+   "hints": [
+    "Integrate over x from y to 1 to obtain f_Y(y).",
+    "At fixed y, x ranges from y to 1.",
+    "Integrate x times the conditional density."
+   ],
+   "answer": "f_Y(y)=2(1−y); f_{X|Y}=1/(1−y) on y<x<1; X|Y=y~Uniform(y,1), so E(X|Y=y)=(1+y)/2.",
+   "check": "The density integrates to one over an interval of length 1−y. Do not use support 0<x<y.",
+   "solution": [
+    {
+     "say": "Marginalise Y.",
+     "math": "f_Y(y)=∫_y^1 2dx=2(1−y)",
+     "why": "The support is y<x<1."
+    },
+    {
+     "say": "Construct conditional density.",
+     "math": "f(X|Y=y)=2/[2(1−y)]=1/(1−y)",
+     "why": "It integrates to one over length 1−y."
+    },
+    {
+     "say": "Compute the mean.",
+     "math": "E(X|Y=y)=(1+y)/2",
+     "why": "The mean of a uniform law is its interval midpoint."
+    }
+   ]
+  },
+  {
+   "kind": "recall",
+   "id": "s10",
+   "mins": 3,
+   "title": "Second recall — exam-critical distinctions",
+   "objective": "Retrieve the key identities.",
+   "intro": "State each in one line.",
+   "items": [
+    {
+     "q": "What is the denominator of f(X|Y)?",
+     "a": "f_Y(y)."
+    },
+    {
+     "q": "What is the conditional support?",
+     "a": "The x-values compatible with the joint support when Y=y."
+    },
+    {
+     "q": "When are X and Y independent?",
+     "a": "When the conditional law equals the marginal law almost everywhere."
+    },
+    {
+     "q": "What is Var(X|Y=y) for a bivariate normal pair?",
+     "a": "σ_X²(1−ρ²), independent of y."
+    }
+   ]
+  },
+  {
+   "kind": "summary",
+   "id": "s11",
+   "mins": 3,
+   "title": "What you should now do unaided",
+   "objective": "Summarise the workflow.",
+   "body": [
     "Derive conditional pmfs and densities from joint and marginal distributions.",
     "Determine conditional support from the joint support.",
     "Recognise independence through conditional and marginal laws.",
     "Compute conditional expectations and variances.",
-    "Use the conditional bivariate normal distribution."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Joint pmfs and joint densities",
-      "why": "Specify the joint model before conditioning."
-    },
-    {
-      "id": "p2",
-      "name": "Marginalisation by summation and integration",
-      "why": "Obtain the denominator by marginalisation."
-    },
-    {
-      "id": "p3",
-      "name": "Conditional probability and expectation",
-      "why": "Interpret conditional laws and moments."
-    }
-  ],
-  "traps": [
-    "Use the marginal of the variable being conditioned on.",
-    "Write the conditional support before dividing.",
-    "A conditional density must integrate to one on its support.",
-    "f(X|Y) and f(Y|X) are directional and generally differ.",
-    "For a bivariate normal pair, conditional variance is independent of y.",
-    "Independence requires conditional law to equal marginal law almost everywhere."
-  ],
-  "revision": {
-    "sheet": [
-      "p(X|Y)=p(X,Y)/p_Y(Y); f(X|Y)=f(X,Y)/f_Y(Y).",
-      "The conditional support is the joint support sliced at the observed value.",
-      "For each y, the conditional pmf sums or density integrates to one.",
-      "Independence iff conditional law equals marginal law almost everywhere.",
-      "E[g(X)|Y=y]=∫g(x)f(x|y)dx.",
-      "Var(X|Y)=E(X²|Y)−E(X|Y)².",
-      "For bivariate normal, conditional mean is linear in y.",
-      "For bivariate normal, Var(X|Y)=σ_X²(1−ρ²)."
-    ],
-    "cards": [
-      [
-        "Conditional law",
-        "Joint ÷ marginal of observed variable"
-      ],
-      [
-        "Conditional support",
-        "Slice the joint support"
-      ],
-      [
-        "Normalisation",
-        "Conditional law totals one"
-      ],
-      [
-        "Independence",
-        "Conditional law equals marginal"
-      ],
-      [
-        "Conditional mean",
-        "Integrate x against conditional density"
-      ],
-      [
-        "Normal conditional mean",
-        "μ_X+ρ(σ_X/σ_Y)(y−μ_Y)"
-      ],
-      [
-        "Normal conditional variance",
-        "σ_X²(1−ρ²)"
-      ]
-    ],
-    "tricks": [
-      "Write support before integrating.",
-      "Check the conditional density integrates to one.",
-      "Use the marginal of the observed variable."
-    ],
-    "shortcuts": [
-      "Constant density on a slice gives a uniform conditional law.",
-      "Bivariate normal variance is constant in the conditioning value.",
-      "Reverse conditioning requires a new marginal."
-    ],
-    "remember": [
-      "Conditioning changes both denominator and support.",
-      "Conditional distributions are directional."
-    ]
+    "Use the conditional bivariate normal distribution.",
+    "State the conditional support and verify normalisation."
+   ]
   },
-  "howto": "Work through the triangular-support derivation first. In every question write the joint support, fix the observed coordinate, compute the marginal of that coordinate, divide, and check normalisation. Finish with the bivariate normal formulas and the transfer exercise.",
-  "refs": [
-    {
-      "title": "Statistical Inference",
-      "where": "Conditional distributions",
-      "site": "Casella and Berger",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Formal conditional laws and joint-density derivations."
-    },
-    {
-      "title": "A First Course in Probability",
-      "where": "Conditional distributions and expectation",
-      "site": "Sheldon Ross",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Discrete and continuous conditional examples."
-    },
-    {
-      "title": "Introduction to Mathematical Statistics",
-      "where": "Joint and conditional distributions",
-      "site": "Hogg, McKean and Craig",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Conditional normal distributions and joint-density methods."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Proposed platform settings, not an NTA rule."
-  },
-  "provenance": "Original syllabus-aligned lesson authored 12 November 2026. The triangular-support densities and conditional means were derived by direct integration. Bivariate-normal values were checked algebraically. No PYQ attribution is claimed.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 6,
-      "title": "Before the lesson — four foundations",
-      "objective": "Retrieve joint laws, marginals and conditional expectation.",
-      "body": [
-        "A conditional distribution is the law of one random variable after another has been observed. The denominator is the marginal law of the observed variable; the support is the original joint support sliced at that value. Most errors are support errors, not integration errors.",
-        "A conditional distribution is a complete probability law. Its support and normalisation are part of the answer."
-      ],
-      "ask": {
-        "q": "Which marginal belongs in the denominator of f(X|Y=y)?",
-        "nudge": "Use the marginal of the variable whose value is observed."
-      },
-      "items": [
-        {
-          "ask": "How is f_Y(y) obtained?",
-          "recall": "Integrate the joint density over x on the joint support.",
-          "refresh": [
-            "To obtain f_Y(y), integrate the joint density over every x value allowed by the joint support while holding y fixed. First read the lower and upper x limits from the support region; do not automatically integrate from zero to one. Then simplify the resulting expression and check that the marginal density is non-negative and integrates to one over the admissible y range. This marginal is the denominator in f(X|Y=y)."
-          ]
-        },
-        {
-          "ask": "Define P(A|B).",
-          "recall": "P(A∩B)/P(B), when P(B)>0.",
-          "refresh": [
-            "Conditional probability is P(A|B)=P(A∩B)/P(B), provided P(B)>0. The event B is the information already known, so it belongs in the denominator. The intersection in the numerator enforces both the event of interest and the observed information. For random variables, the same direction matters: f(X|Y=y) divides by f_Y(y), not by f_X(x)."
-          ]
-        },
-        {
-          "ask": "How is E[g(X)|Y=y] computed?",
-          "recall": "Integrate g(x) against f_{X|Y}(x|y).",
-          "refresh": [
-            "First construct f_{X|Y}(x|y) by dividing the joint density by f_Y(y), and state the conditional support. Then evaluate the integral of g(x) over that support, weighted by the conditional density. For a conditional mean choose g(x)=x; for a second moment choose g(x)=x². Finally use Var(X|Y=y)=E(X²|Y=y)−[E(X|Y=y)]²."
-          ]
-        },
-        {
-          "ask": "What characterises independence?",
-          "recall": "The conditional law equals the marginal law almost everywhere.",
-          "refresh": [
-            "Independence means learning Y does not change the distribution of X. Formally, the conditional pmf or density of X given Y=y equals the marginal pmf or density of X for almost every admissible y. Equivalently, the joint law factors into the product of its marginals. A single matching conditional value is not enough; the equality must hold almost everywhere."
-          ]
-        }
-      ]
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "The support is a moving slice",
-      "objective": "Understand why conditioning changes support.",
-      "body": [
-        "A joint density lives on a region in the plane. Conditioning fixes one coordinate and leaves a one-dimensional slice.",
-        "The joint density is divided by the marginal density of the fixed coordinate. This rescales the slice so its total probability is one.",
-        "When the support is triangular, the slice changes with the observed value. That is why support must be written explicitly."
-      ],
-      "scenario": {
-        "teaser": "A technician observes a batch score and updates an individual measurement.",
-        "title": "Conditioning changes the range",
-        "body": [
-          "The joint model has density 2 on 0<y<x<1. Observing X=x cuts the triangle to 0<Y<x.",
-          "The marginal is f_X(x)=2x, so the conditional density is 1/x on (0,x). It is uniform, with mean x/2.",
-          "Reversing the condition gives X|Y=y uniform on (y,1), with mean (1+y)/2. The direction matters: the two laws are not interchangeable.",
-          "The lesson is operational: identify the observed variable, slice the joint support, compute its marginal and only then divide."
-        ],
-        "q": "Why are the two conditional supports different?",
-        "answer": "Fixing X=x leaves 0<Y<x; fixing Y=y leaves y<X<1. Each condition slices the triangle in a different direction."
-      },
-      "ask": {
-        "q": "What is the most common source of error in a conditional-density derivation?",
-        "nudge": "The ratio is short; the support limits are where the problem changes."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 10,
-      "title": "The construction, support and moments",
-      "objective": "Derive and verify conditional laws.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Conditional law",
-          "body": "p_{X|Y}(x|y)=p(x,y)/p_Y(y); f_{X|Y}(x|y)=f(x,y)/f_Y(y). Divide by the marginal of the variable being conditioned on."
-        },
-        {
-          "t": "def",
-          "h": "Support slice",
-          "body": "For 0<y<x<1, fixing X=x leaves 0<Y<x; fixing Y=y leaves y<X<1. The two conditional laws are directional."
-        },
-        {
-          "t": "step",
-          "h": "Normalisation",
-          "body": "For every admissible y, ∫f_{X|Y}(x|y)dx=1 over the conditional support. This is the fastest check for an algebra or support error."
-        },
-        {
-          "t": "step",
-          "h": "Independence",
-          "body": "X and Y are independent iff f_{X|Y}(x|y)=f_X(x) almost everywhere (or the pmf analogue). A conditional law that changes with y signals dependence."
-        },
-        {
-          "t": "step",
-          "h": "Conditional moments",
-          "body": "E[g(X)|Y=y]=∫g(x)f_{X|Y}(x|y)dx; Var(X|Y)=E(X²|Y)−E(X|Y)²."
-        },
-        {
-          "t": "step",
-          "h": "Bivariate normal",
-          "body": "X|Y=y is normal with mean μ_X+ρ(σ_X/σ_Y)(y−μ_Y) and variance σ_X²(1−ρ²). The variance does not depend on y."
-        }
-      ],
-      "table": {
-        "caption": "Conditional support is the slice of the joint support",
-        "head": [
-          "Joint support",
-          "Condition",
-          "Conditional support",
-          "Law"
-        ],
-        "rows": [
-          [
-            "0<y<x<1",
-            "X=x",
-            "0<y<x",
-            "Y|X=x ~ U(0,x)"
-          ],
-          [
-            "0<y<x<1",
-            "Y=y",
-            "y<x<1",
-            "X|Y=y ~ U(y,1)"
-          ],
-          [
-            "Bivariate normal",
-            "Y=y",
-            "x∈R",
-            "Normal conditional law"
-          ]
-        ]
-      },
-      "flow": {
-        "title": "Construct the conditional law",
-        "alt": "Conditional distribution derivation",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Joint pmf / density",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Marginal of observed variable",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Fix value and slice support",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Divide joint by marginal",
-            "kind": "step"
-          },
-          {
-            "id": "e",
-            "r": 4,
-            "c": 1,
-            "label": "Check integral / sum = 1",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          },
-          {
-            "from": "d",
-            "to": "e"
-          }
-        ],
-        "note": "The conditioning variable determines both the denominator and the support slice."
-      },
-      "ask": {
-        "q": "Why integrate over the slice rather than the entire marginal support?",
-        "nudge": "Some points in the original support are impossible after fixing the conditioning value."
-      }
-    },
-    {
-      "kind": "worked",
-      "id": "s3",
-      "mins": 8,
-      "title": "Worked example — condition on X",
-      "objective": "Derive a conditional uniform law and its mean.",
-      "problem": "Let f(x,y)=2 on 0<y<x<1. Find f_{Y|X}(y|x) and E(Y|X=x).",
-      "steps": [
-        {
-          "say": "Marginalise X",
-          "math": "f_X(x)=∫₀ˣ2dy=2x, 0<x<1.",
-          "why": "The joint support gives 0<y<x."
-        },
-        {
-          "say": "Divide by the marginal",
-          "math": "f_{Y|X}(y|x)=2/(2x)=1/x, 0<y<x.",
-          "why": "The integral over (0,x) is one."
-        },
-        {
-          "say": "Compute the mean",
-          "math": "E(Y|X=x)=∫₀ˣy/x dy=x/2.",
-          "why": "The conditional law is Uniform(0,x)."
-        }
-      ],
-      "after": "Check normalisation on the conditional support before computing a conditional moment.",
-      "ask": {
-        "q": "What check confirms that the conditional density is valid?",
-        "nudge": "Integrate it over the support after fixing the conditioning variable."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s4",
-      "mins": 3,
-      "title": "Pause and retrieve",
-      "objective": "Recall the construction.",
-      "intro": "Answer before revealing.",
-      "items": [
-        {
-          "q": "What is f(X|Y=y)?",
-          "a": "f(X,Y)/f_Y(y)."
-        },
-        {
-          "q": "How do you find f_Y(y)?",
-          "a": "Integrate the joint density over x on its support."
-        },
-        {
-          "q": "What is the independence criterion?",
-          "a": "The conditional law equals the marginal law almost everywhere."
-        },
-        {
-          "q": "How do you compute E(X|Y=y)?",
-          "a": "Integrate x against the conditional density over its support."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s5",
-      "mins": 7,
-      "title": "Your turn — complete the derivation",
-      "objective": "Fill the steps in the reverse conditional law.",
-      "problem": "For f(x,y)=2 on 0<y<x<1, derive f(X|Y=y).",
-      "steps": [
-        {
-          "say": "Find the marginal of Y.",
-          "blank": {
-            "prompt": "f_Y(y)=?",
-            "answer": "2(1−y)",
-            "accept": [
-              "2(1-y)",
-              "2 - 2y"
-            ],
-            "hint": "Integrate 2 over x from y to 1."
-          },
-          "why": "The x-slice runs from y to 1."
-        },
-        {
-          "say": "Divide by the marginal.",
-          "blank": {
-            "prompt": "f(X|Y=y)=?",
-            "answer": "1/(1−y)",
-            "accept": [
-              "1/(1-y)"
-            ],
-            "hint": "Divide 2 by 2(1−y)."
-          },
-          "why": "The conditional density is constant on y<x<1."
-        },
-        {
-          "say": "Name the conditional law.",
-          "blank": {
-            "prompt": "X|Y=y follows?",
-            "answer": "Uniform(y,1)",
-            "accept": [
-              "uniform(y,1)",
-              "u(y,1)"
-            ],
-            "hint": "A constant density on an interval is uniform."
-          },
-          "why": "Its support is (y,1)."
-        }
-      ],
-      "after": "The direction of conditioning determines the slice and denominator."
-    },
-    {
-      "kind": "theory",
-      "id": "s6",
-      "mins": 8,
-      "title": "Conditional normal distributions",
-      "objective": "Use the bivariate normal conditional formulas.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Conditional mean",
-          "body": "E(X|Y=y)=μ_X+ρ(σ_X/σ_Y)(y−μ_Y). The conditional mean shifts linearly with y."
-        },
-        {
-          "t": "formula",
-          "h": "Conditional variance",
-          "body": "Var(X|Y=y)=σ_X²(1−ρ²). It does not depend on y."
-        },
-        {
-          "t": "def",
-          "h": "Conditional law",
-          "body": "For a jointly normal pair, X|Y=y is normal with the mean and variance above. Zero correlation implies independence within the bivariate normal family."
-        }
-      ],
-      "table": {
-        "caption": "Bivariate normal conditional law",
-        "head": [
-          "Quantity",
-          "Formula"
-        ],
-        "rows": [
-          [
-            "Mean X|Y=y",
-            "μ_X+ρ(σ_X/σ_Y)(y−μ_Y)"
-          ],
-          [
-            "Variance X|Y=y",
-            "σ_X²(1−ρ²)"
-          ],
-          [
-            "Mean Y|X=x",
-            "μ_Y+ρ(σ_Y/σ_X)(x−μ_X)"
-          ],
-          [
-            "Variance Y|X=x",
-            "σ_Y²(1−ρ²)"
-          ]
-        ]
-      },
-      "ask": {
-        "q": "Which parameter changes with y?",
-        "nudge": "Compare the conditional mean and variance."
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s7",
-      "mins": 9,
-      "title": "On your own — bivariate normal conditioning",
-      "objective": "Compute a conditional probability.",
-      "problem": "For a bivariate normal pair with μ_X=10, μ_Y=20, σ_X=4, σ_Y=5, ρ=0.6, find X|Y=15 and P(X≤10|Y=15).",
-      "hints": [
-        "Conditional mean is μ_X+ρ(σ_X/σ_Y)(y−μ_Y).",
-        "Conditional variance is σ_X²(1−ρ²).",
-        "Standardise with the conditional SD."
-      ],
-      "answer": "Mean=7.6; variance=10.24; SD=3.2; probability=Φ(0.75)≈0.7734.",
-      "check": "The conditional mean is 7.6, not the marginal mean 10. The conditional variance remains 10.24.",
-      "scenario": {
-        "teaser": "A researcher inserts the observed value into the conditional variance formula.",
-        "title": "Conditional normal distribution",
-        "body": [
-          "For a bivariate normal pair, the conditional mean shifts linearly with the observed value.",
-          "With the stated parameters and Y=15, the mean is 7.6. The variance is 16(1−0.36)=10.24 and is constant in y.",
-          "Thus X|Y=15 is N(7.6,10.24), and P(X≤10|Y=15)=Φ(0.75)≈0.7734.",
-          "This is a special property of the bivariate normal family; do not generalise constant conditional variance to arbitrary joint distributions."
-        ],
-        "q": "What changes with y in the bivariate normal conditional law?",
-        "answer": "The conditional mean changes linearly with y; the conditional variance is constant in y."
-      },
-      "solution": [
-        {
-          "say": "Find the conditional mean.",
-          "math": "10+0.6(4/5)(15−20)=7.6",
-          "why": "The conditional mean changes with observed Y."
-        },
-        {
-          "say": "Find variance and SD.",
-          "math": "16(1−0.36)=10.24; SD=3.2",
-          "why": "The conditional variance is constant in y."
-        },
-        {
-          "say": "Standardise.",
-          "math": "P(X≤10|Y=15)=Φ((10−7.6)/3.2)=Φ(0.75)≈0.7734",
-          "why": "Use conditional, not marginal, parameters."
-        }
-      ]
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s8",
-      "mins": 6,
-      "title": "Six claims — decide before revealing",
-      "objective": "Catch support, denominator and independence errors.",
-      "intro": "Decide true or false.",
-      "items": [
-        {
-          "claim": "The denominator of f(X|Y=y) is f_X(x).",
-          "tf": false,
-          "why": "False: it is f_Y(y), the marginal of the conditioning variable."
-        },
-        {
-          "claim": "Conditional support is the joint support sliced at the observed value.",
-          "tf": true,
-          "why": "True: fixing Y=y leaves only compatible x-values."
-        },
-        {
-          "claim": "A conditional density integrates to one over its conditional support.",
-          "tf": true,
-          "why": "True: this is its normalisation."
-        },
-        {
-          "claim": "f(X|Y) and f(Y|X) are interchangeable.",
-          "tf": false,
-          "why": "False: the conditioning variables and supports differ."
-        },
-        {
-          "claim": "For a bivariate normal pair, Var(X|Y=y) depends on y.",
-          "tf": false,
-          "why": "False: it is σ_X²(1−ρ²), independent of y."
-        },
-        {
-          "claim": "Independence is equivalent to conditional law equalling marginal law almost everywhere.",
-          "tf": true,
-          "why": "True: this characterises independence."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s9",
-      "mins": 8,
-      "title": "Transfer problem — reverse the conditioning",
-      "objective": "Apply marginalisation and normalisation to a new slice.",
-      "problem": "For f(x,y)=2 on 0<y<x<1, find f_{X|Y}(x|y) and E(X|Y=y).",
-      "hints": [
-        "Integrate over x from y to 1 to obtain f_Y(y).",
-        "At fixed y, x ranges from y to 1.",
-        "Integrate x times the conditional density."
-      ],
-      "answer": "f_Y(y)=2(1−y); f_{X|Y}=1/(1−y) on y<x<1; X|Y=y~Uniform(y,1), so E(X|Y=y)=(1+y)/2.",
-      "check": "The density integrates to one over an interval of length 1−y. Do not use support 0<x<y.",
-      "solution": [
-        {
-          "say": "Marginalise Y.",
-          "math": "f_Y(y)=∫_y^1 2dx=2(1−y)",
-          "why": "The support is y<x<1."
-        },
-        {
-          "say": "Construct conditional density.",
-          "math": "f(X|Y=y)=2/[2(1−y)]=1/(1−y)",
-          "why": "It integrates to one over length 1−y."
-        },
-        {
-          "say": "Compute the mean.",
-          "math": "E(X|Y=y)=(1+y)/2",
-          "why": "The mean of a uniform law is its interval midpoint."
-        }
-      ]
-    },
-    {
-      "kind": "recall",
-      "id": "s10",
-      "mins": 3,
-      "title": "Second recall — exam-critical distinctions",
-      "objective": "Retrieve the key identities.",
-      "intro": "State each in one line.",
-      "items": [
-        {
-          "q": "What is the denominator of f(X|Y)?",
-          "a": "f_Y(y)."
-        },
-        {
-          "q": "What is the conditional support?",
-          "a": "The x-values compatible with the joint support when Y=y."
-        },
-        {
-          "q": "When are X and Y independent?",
-          "a": "When the conditional law equals the marginal law almost everywhere."
-        },
-        {
-          "q": "What is Var(X|Y=y) for a bivariate normal pair?",
-          "a": "σ_X²(1−ρ²), independent of y."
-        }
-      ]
-    },
-    {
-      "kind": "summary",
-      "id": "s11",
-      "mins": 3,
-      "title": "What you should now do unaided",
-      "objective": "Summarise the workflow.",
-      "body": [
-        "Derive conditional pmfs and densities from joint and marginal distributions.",
-        "Determine conditional support from the joint support.",
-        "Recognise independence through conditional and marginal laws.",
-        "Compute conditional expectations and variances.",
-        "Use the conditional bivariate normal distribution.",
-        "State the conditional support and verify normalisation."
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s12",
-      "mins": 12,
-      "title": "Mastery test",
-      "objective": "Demonstrate independent understanding.",
-      "setId": "probability_t2_mastery"
-    }
-  ]
+  {
+   "kind": "quiz",
+   "id": "s12",
+   "mins": 12,
+   "title": "Mastery test",
+   "objective": "Demonstrate independent understanding.",
+   "setId": "probability_t2_mastery"
+  }
+ ]
 }

@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Several samples → Kruskal–Wallis and Friedman",
  "engine": "B",
  "engineName": "Independent groups: pool ranks. Related treatments: rank within blocks.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -157,7 +157,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "No direct June 2026 anchor for the Kruskal–Wallis or Friedman calculations. This lesson is syllabus-driven: it distinguishes independent multi-group comparisons (Kruskal–Wallis) from blocked/repeated comparisons (Friedman). Worked examples use constructed rank sums and block ranks; the verifier recomputes both statistics, degrees of freedom, rank totals and tie factors.",
+ "provenance": "v1.1, December 2026: visuals added: ranking-design compare, within-block ranks grid, chi-square reference, rank-sum bars, Friedman steps; verified grid totals add to 24, 5% point of chi-square(2) is 5.99, H = 9.846 for rank sums 10, 26, 42 (p about 0.0073). No direct June 2026 anchor for the Kruskal–Wallis or Friedman calculations. This lesson is syllabus-driven: it distinguishes independent multi-group comparisons (Kruskal–Wallis) from blocked/repeated comparisons (Friedman). Worked examples use constructed rank sums and block ranks; the verifier recomputes both statistics, degrees of freedom, rank totals and tie factors.",
  "scenes": [
   {
    "kind": "foundation",
@@ -222,7 +222,39 @@
     ],
     "q": "Which feature makes Kruskal–Wallis suitable?",
     "answer": "The three district samples are independent, and the response can be ordered."
-   }
+   },
+   "visuals": [
+    {
+     "id": "two-rankings",
+     "kind": "compare",
+     "title": "Two designs, two ways of ranking",
+     "alt": "Two columns. Kruskal–Wallis: independent groups, one pooled ranking of all observations, group rank sums, H on k−1 degrees of freedom. Friedman: the same units under every treatment, ranks 1 to k inside each block, treatment rank totals, Q.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "Kruskal–Wallis",
+       "tone": "ac",
+       "items": [
+        "Design: different units in each group",
+        "Rank: all N observations in one list",
+        "Add: ranks by group, giving R_j",
+        "Compare: R_j with n_j(N+1)/2"
+       ]
+      },
+      {
+       "h": "Friedman",
+       "tone": "och",
+       "items": [
+        "Design: the same unit under every treatment",
+        "Rank: 1 to k inside each block",
+        "Add: ranks by treatment, down the blocks, giving R_j",
+        "Compare: R_j with b(k+1)/2"
+       ]
+      }
+     ],
+     "caption": "The only difference is where the ranking happens: across everyone, or inside each block."
+    }
+   ]
   },
   {
    "kind": "intuition",
@@ -237,6 +269,114 @@
    "body": [
     "For three treatments in one patient, suppose A scores highest, C is in the middle and B is lowest. The within-patient ranks are A=3, B=1, C=2.",
     "With four patients, each treatment receives four ranks. Add those ranks by treatment. The sum of all treatment rank totals must equal 4×(1+2+3)=24."
+   ],
+   "visuals": [
+    {
+     "id": "block-ranks",
+     "kind": "grid",
+     "title": "Ranks inside each patient, then totals by treatment",
+     "alt": "A table with four patients as rows and treatments A, B and C as columns. Each row holds the ranks 1, 2 and 3 once. Patient 1 has A = 3, B = 1, C = 2. A last row gives the treatment totals 9, 5 and 10, which add to 24.",
+     "at": 1,
+     "rows": [
+      [
+       {
+        "t": 3,
+        "tone": "ac"
+       },
+       {
+        "t": 1,
+        "tone": "och"
+       },
+       {
+        "t": 2,
+        "tone": "ok"
+       }
+      ],
+      [
+       {
+        "t": 2,
+        "tone": "ac"
+       },
+       {
+        "t": 1,
+        "tone": "och"
+       },
+       {
+        "t": 3,
+        "tone": "ok"
+       }
+      ],
+      [
+       {
+        "t": 1,
+        "tone": "ac"
+       },
+       {
+        "t": 2,
+        "tone": "och"
+       },
+       {
+        "t": 3,
+        "tone": "ok"
+       }
+      ],
+      [
+       {
+        "t": 3,
+        "tone": "ac"
+       },
+       {
+        "t": 1,
+        "tone": "och"
+       },
+       {
+        "t": 2,
+        "tone": "ok"
+       }
+      ],
+      [
+       {
+        "t": "R = 9",
+        "tone": "ac"
+       },
+       {
+        "t": "R = 5",
+        "tone": "och"
+       },
+       {
+        "t": "R = 10",
+        "tone": "ok"
+       }
+      ]
+     ],
+     "rowh": [
+      "Patient 1",
+      "Patient 2",
+      "Patient 3",
+      "Patient 4",
+      "Total"
+     ],
+     "colh": [
+      "A",
+      "B",
+      "C"
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "A"
+      },
+      {
+       "tone": "och",
+       "label": "B"
+      },
+      {
+       "tone": "ok",
+       "label": "C"
+      }
+     ],
+     "caption": "An illustration with made-up ranks for patients 2 to 4. Every row uses 1, 2, 3 once, so the totals must add to 4 × 6 = 24. Here A has the highest ranks overall and B the lowest."
+    }
    ]
   },
   {
@@ -345,7 +485,166 @@
      }
     ],
     "note": "Design determines whether ranks are pooled across groups or assigned within blocks."
-   }
+   },
+   "visuals": [
+    {
+     "id": "chi2-ref",
+     "kind": "chart",
+     "title": "What H is compared with: chi-square, k − 1 = 2 degrees of freedom",
+     "alt": "A decreasing curve starting at 0.5 when H is 0 and falling toward 0 by H = 12. A mark at 5.99 and shading to the right of it show the upper 5% tail, the rejection region for three groups.",
+     "at": 1,
+     "type": "line",
+     "series": [
+      {
+       "label": "χ² density, 2 df",
+       "y": [
+        0.5,
+        0.452419,
+        0.409365,
+        0.370409,
+        0.33516,
+        0.303265,
+        0.274406,
+        0.248293,
+        0.224664,
+        0.203285,
+        0.18394,
+        0.166436,
+        0.150597,
+        0.136266,
+        0.123298,
+        0.111565,
+        0.100948,
+        0.091342,
+        0.082649,
+        0.074784,
+        0.067668,
+        0.061228,
+        0.055402,
+        0.050129,
+        0.045359,
+        0.041042,
+        0.037137,
+        0.033603,
+        0.030405,
+        0.027512,
+        0.024894,
+        0.022525,
+        0.020381,
+        0.018442,
+        0.016687,
+        0.015099,
+        0.013662,
+        0.012362,
+        0.011185,
+        0.010121,
+        0.009158,
+        0.008286,
+        0.007498,
+        0.006784,
+        0.006139,
+        0.005554,
+        0.005026,
+        0.004548,
+        0.004115,
+        0.003723,
+        0.003369,
+        0.003048,
+        0.002758,
+        0.002496,
+        0.002258,
+        0.002043,
+        0.001849,
+        0.001673,
+        0.001514,
+        0.00137,
+        0.001239
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0,
+      1.2,
+      1.4,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4,
+      2.6,
+      2.8,
+      3.0,
+      3.2,
+      3.4,
+      3.6,
+      3.8,
+      4.0,
+      4.2,
+      4.4,
+      4.6,
+      4.8,
+      5.0,
+      5.2,
+      5.4,
+      5.6,
+      5.8,
+      6.0,
+      6.2,
+      6.4,
+      6.6,
+      6.8,
+      7.0,
+      7.2,
+      7.4,
+      7.6,
+      7.8,
+      8.0,
+      8.2,
+      8.4,
+      8.6,
+      8.8,
+      9.0,
+      9.2,
+      9.4,
+      9.6,
+      9.8,
+      10.0,
+      10.2,
+      10.4,
+      10.6,
+      10.8,
+      11.0,
+      11.2,
+      11.4,
+      11.6,
+      11.8,
+      12.0
+     ],
+     "xlab": "H",
+     "ylab": "density",
+     "marks": [
+      {
+       "x": 5.991,
+       "label": "5.99",
+       "style": "alt"
+      }
+     ],
+     "shade": {
+      "from": 5.991,
+      "to": 12,
+      "series": 0,
+      "label": "5%"
+     },
+     "ymin": 0,
+     "caption": "For three groups H is judged against this curve. A value beyond 5.99 puts it in the top 5%. A small H means the group rank sums sit close to what chance would give."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -385,7 +684,48 @@
      "why": "The large-sample reference distribution is χ²₂, subject to the usual conditions."
     }
    ],
-   "after": "No ties were specified, so no tie correction is needed. H≈9.8462 with 2 degrees of freedom."
+   "after": "No ties were specified, so no tie correction is needed. H≈9.8462 with 2 degrees of freedom.",
+   "visuals": [
+    {
+     "id": "rank-sums",
+     "kind": "chart",
+     "title": "Rank sums against what chance would give",
+     "alt": "Bar chart of three group rank sums, 10, 26 and 42, for groups 1, 2 and 3. A dashed line at 26 marks the rank sum each group would have on average if the groups did not differ. Group 2 sits on the line, group 1 well below it and group 3 well above.",
+     "type": "bar",
+     "series": [
+      {
+       "label": "R_j",
+       "y": [
+        10.0,
+        26.0,
+        42.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "xlab": "group",
+     "ylab": "rank sum",
+     "ymin": 0,
+     "ymax": 48,
+     "hline": [
+      {
+       "y": 26,
+       "label": "expected, 26"
+      }
+     ],
+     "xlabels": [
+      "Group 1",
+      "Group 2",
+      "Group 3"
+     ],
+     "caption": "H adds up how far these bars sit from the line, squared and scaled: H = 9.846. That is past 5.99, with p ≈ 0.0073. The ranks total 78 = 12·13/2, so the bars always balance around the line."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -503,6 +843,37 @@
      "t": "def",
      "h": "Interpretation",
      "body": "A significant result indicates that at least one treatment condition differs in rank distribution. It does not identify which treatment pairs differ."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "friedman-steps",
+     "kind": "steps",
+     "title": "Friedman, one move at a time",
+     "alt": "Four steps for the Friedman test: rank within each block, add ranks down each treatment, check the total, then compute Q and compare with chi-square on k minus 1 degrees of freedom.",
+     "at": 1,
+     "items": [
+      {
+       "h": "Rank inside each block",
+       "body": "Give 1 to k to the k treatments of one block. Ties share an average rank.",
+       "math": "ranks 1, …, k per block"
+      },
+      {
+       "h": "Add down each treatment",
+       "body": "Sum each treatment's ranks over the b blocks.",
+       "math": "R_j = Σ ranks of treatment j"
+      },
+      {
+       "h": "Check the total",
+       "body": "Every block uses 1 + … + k, so the totals must add to b·k(k+1)/2.",
+       "math": "b = 4, k = 3: 4 × 6 = 24"
+      },
+      {
+       "h": "Form Q and compare",
+       "body": "Large spread in the R_j gives large Q.",
+       "math": "Q = 12/{bk(k+1)} ΣR_j² − 3b(k+1), on k − 1 df"
+      }
+     ]
     }
    ]
   },

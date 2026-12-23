@@ -59,6 +59,9 @@ const server = http.createServer((q, r) => {
   // from here, so the CI step that runs this file runs them too.
   const pk = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "progress-keys.test.js")], { stdio: "inherit" });
   check("progress keys and the stored-progress migration (tests/progress-keys.test.js)", pk.status === 0, "exit " + pk.status);
+  // Ask Claude on the hosted site (api/ask.js and the shim's sample function), with a fake Claude.
+  const ask = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "ask-endpoint.test.js")], { stdio: "inherit" });
+  check("Ask Claude endpoint and shim (tests/ask-endpoint.test.js)", ask.status === 0, "exit " + ask.status);
   const fails = results.filter(x => !x).length;
   console.log("\n" + results.length + " checks, " + fails + " failed");
   process.exit(fails ? 1 : 0);

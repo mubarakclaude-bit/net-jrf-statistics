@@ -6,7 +6,7 @@
  "breadcrumb": "Sampling theory → Cluster sampling → One-stage estimators and design effect",
  "engine": "B",
  "engineName": "Select groups as primary sampling units and estimate using cluster totals.",
- "version": "1.1",
+ "version": "1.2",
  "status": "review",
  "estMin": 95,
  "objectives": [
@@ -105,7 +105,42 @@
    "ask": {
     "q": "Why can many interviews in a few villages reduce precision?",
     "nudge": "Outcomes within a village may be correlated and partly redundant."
-   }
+   },
+   "visuals": [
+    {
+     "id": "cluster-vs-srs",
+     "kind": "chart",
+     "title": "Same 6 interviews, three designs",
+     "alt": "Bar chart of the exact variance of the sample mean for 6 interviewed elements from 12. Left bar: simple random sample of 6, 1.083. Middle bar: 2 of 4 clusters when clusters hold similar values, 3.75. Right bar: 2 of 4 clusters when each cluster spans the whole range, 0.046.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "variance of the sample mean",
+       "y": [
+        1.083333,
+        3.75,
+        0.046296
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "xlabels": [
+      "SRS of 6 elements",
+      "2 clusters, alike inside",
+      "2 clusters, mixed inside"
+     ],
+     "ymin": 0,
+     "ymax": 4.125,
+     "ylab": "variance of the mean",
+     "caption": "Computed by listing every possible sample. When elements in a cluster resemble each other (middle) the variance is 3.5 times that of the SRS, so the standard error is 1.86 times larger. When each cluster already contains the whole range (right), clustering does better than the SRS (variance 0.04 times as large), because each cluster already averages out the range."
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -223,7 +258,38 @@
    "ask": {
     "q": "Which finite-population variance is used?",
     "nudge": "The variance among cluster totals."
-   }
+   },
+   "visuals": [
+    {
+     "id": "cl-steps",
+     "kind": "steps",
+     "title": "The cluster estimate, one move at a time (M = 8, n = 2, totals 10 and 14)",
+     "alt": "Four steps: average the sampled cluster totals to get 12, multiply by M = 8 to get 96, find the variance among sampled totals, 8, and plug into M squared times one minus n over M, times s squared over n to get 192.",
+     "at": 2,
+     "items": [
+      {
+       "h": "Average the sampled cluster totals",
+       "body": "Whole clusters are observed, so the totals are the data.",
+       "math": "t̄ = (10 + 14)/2 = 12"
+      },
+      {
+       "h": "Expand by the number of clusters",
+       "body": "Each sampled cluster stands for M/n = 4 clusters.",
+       "math": "Ŷ = 8 × 12 = 96"
+      },
+      {
+       "h": "Measure how the totals differ",
+       "body": "Between-cluster spread is the only source of variance.",
+       "math": "s_t² = (4 + 4)/1 = 8"
+      },
+      {
+       "h": "Plug into the variance formula",
+       "body": "Use 1 − n/M = 3/4 as the correction.",
+       "math": "v = 64 × (3/4) × 8 / 2 = 192"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -374,7 +440,257 @@
    "ask": {
     "q": "If ρ=0, what does the approximation give?",
     "nudge": "DEFF=1."
-   }
+   },
+   "visuals": [
+    {
+     "id": "deff-rho",
+     "kind": "chart",
+     "title": "The design effect grows with cluster size and with similarity",
+     "alt": "Line chart of the design effect 1 + (m − 1)ρ against the intraclass correlation ρ from 0 to 0.5, for cluster sizes m = 5 (solid), m = 10 (dashed) and m = 20 (dotted). All start at 1 when ρ = 0 and rise in straight lines; the larger m, the steeper.",
+     "at": 1,
+     "type": "line",
+     "series": [
+      {
+       "label": "m = 5",
+       "y": [
+        1.0,
+        1.08,
+        1.16,
+        1.24,
+        1.32,
+        1.4,
+        1.48,
+        1.56,
+        1.64,
+        1.72,
+        1.8,
+        1.88,
+        1.96,
+        2.04,
+        2.12,
+        2.2,
+        2.28,
+        2.36,
+        2.44,
+        2.52,
+        2.6,
+        2.68,
+        2.76,
+        2.84,
+        2.92,
+        3.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "m = 10",
+       "y": [
+        1.0,
+        1.18,
+        1.36,
+        1.54,
+        1.72,
+        1.9,
+        2.08,
+        2.26,
+        2.44,
+        2.62,
+        2.8,
+        2.98,
+        3.16,
+        3.34,
+        3.52,
+        3.7,
+        3.88,
+        4.06,
+        4.24,
+        4.42,
+        4.6,
+        4.78,
+        4.96,
+        5.14,
+        5.32,
+        5.5
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "m = 20",
+       "y": [
+        1.0,
+        1.38,
+        1.76,
+        2.14,
+        2.52,
+        2.9,
+        3.28,
+        3.66,
+        4.04,
+        4.42,
+        4.8,
+        5.18,
+        5.56,
+        5.94,
+        6.32,
+        6.7,
+        7.08,
+        7.46,
+        7.84,
+        8.22,
+        8.6,
+        8.98,
+        9.36,
+        9.74,
+        10.12,
+        10.5
+       ],
+       "style": "aux"
+      }
+     ],
+     "x": [
+      0.0,
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2,
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.3,
+      0.32,
+      0.34,
+      0.36,
+      0.38,
+      0.4,
+      0.42,
+      0.44,
+      0.46,
+      0.48,
+      0.5
+     ],
+     "xlab": "intraclass correlation ρ",
+     "ylab": "design effect",
+     "ymin": 0,
+     "ymax": 11,
+     "hline": [
+      {
+       "y": 1,
+       "label": "SRS: 1"
+      }
+     ],
+     "caption": "At ρ = 0.1 the design effect is 1.4, 1.9 and 2.9 for m = 5, 10 and 20. Even a small ρ costs a lot when clusters are large."
+    },
+    {
+     "id": "neff-m",
+     "kind": "chart",
+     "title": "Interview 200 people: how many are they worth?",
+     "alt": "Line chart of the effective sample size 200 divided by 1 + (m − 1) times 0.1, against cluster size m from 1 to 40. It falls from 200 at m = 1 to about 41 at m = 40, a solid curve that flattens out.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "effective sample size, ρ = 0.1",
+       "y": [
+        200.0,
+        181.818182,
+        166.666667,
+        153.846154,
+        142.857143,
+        133.333333,
+        125.0,
+        117.647059,
+        111.111111,
+        105.263158,
+        100.0,
+        95.238095,
+        90.909091,
+        86.956522,
+        83.333333,
+        80.0,
+        76.923077,
+        74.074074,
+        71.428571,
+        68.965517,
+        66.666667,
+        64.516129,
+        62.5,
+        60.606061,
+        58.823529,
+        57.142857,
+        55.555556,
+        54.054054,
+        52.631579,
+        51.282051,
+        50.0,
+        48.780488,
+        47.619048,
+        46.511628,
+        45.454545,
+        44.444444,
+        43.478261,
+        42.553191,
+        41.666667,
+        40.816327
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0
+     ],
+     "xlab": "interviews per cluster, m",
+     "ylab": "effective sample size",
+     "ymin": 0,
+     "ymax": 210,
+     "caption": "With ρ = 0.1 and 200 interviews, the effective sample size is 200 when m = 1 and drops to about 41 when 40 people are interviewed in each cluster. More people per cluster buys less and less."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -617,7 +933,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA rule."
  },
- "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t4. Practice items are original and are not represented as official PYQs. Worked cluster expansion and design-effect examples are independently recomputed in verify_sampling_t4.py. The total variance assumes SRSWOR of clusters; the design-effect expression is an equal-cluster-size approximation.",
+ "provenance": "v1.2, December 2026: visuals added: cluster vs SRS exact enumeration, estimator steps, design-effect curves; verified by listing all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t4. Practice items are original and are not represented as official PYQs. Worked cluster expansion and design-effect examples are independently recomputed in verify_sampling_t4.py. The total variance assumes SRSWOR of clusters; the design-effect expression is an equal-cluster-size approximation.",
  "anchors": [
   {
    "paper": "j26",

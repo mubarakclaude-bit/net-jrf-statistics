@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Stratified sampling → Estimation and allocation",
   "engine": "B",
   "engineName": "Stratification divides the population into non-overlapping groups and samples each group separately.",
-  "version": "1.0",
+  "version": "1.1",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -112,7 +112,101 @@
       "ask": {
         "q": "What determines the estimator weights?",
         "nudge": "The population sizes of the strata."
-      }
+      },
+      "visuals": [
+        {
+          "id": "gap-gain",
+          "kind": "chart",
+          "title": "Stratifying pays when stratum means differ",
+          "alt": "Line chart against the gap between the two stratum means, from 0 to 20. The solid line is the variance of the sample mean under simple random sampling of 30 from 300 and rises steeply with the gap. The dashed line is the variance under proportional stratified sampling with the same 30 units and is flat.",
+          "at": 2,
+          "type": "line",
+          "series": [
+            {
+              "label": "simple random sample, n = 30",
+              "y": [
+                0.877726,
+                0.884415,
+                0.904482,
+                0.937926,
+                0.984749,
+                1.04495,
+                1.118528,
+                1.205485,
+                1.305819,
+                1.419532,
+                1.546622,
+                1.68709,
+                1.840936,
+                2.008161,
+                2.188763,
+                2.382742,
+                2.5901,
+                2.810836,
+                3.04495,
+                3.292441,
+                3.553311
+              ],
+              "style": "main"
+            },
+            {
+              "label": "proportional stratified, n = 30",
+              "y": [
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88,
+                0.88
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0
+          ],
+          "xlab": "gap between the two stratum means",
+          "ylab": "variance of the sample mean",
+          "ymin": 0,
+          "ymax": 3.7309765886287627,
+          "caption": "The stratified variance depends only on the within-stratum spread, so it does not move. The simple-random-sample variance also absorbs the gap between the groups. With no gap the two are essentially equal (within 0.3%); the gain grows as the means separate."
+        }
+      ]
     },
     {
       "kind": "explore",
@@ -214,7 +308,49 @@
       "ask": {
         "q": "Why are the weights W_h and not n_h/n?",
         "nudge": "The target is the population mean, so weights represent population shares."
-      }
+      },
+      "visuals": [
+        {
+          "id": "vst-anatomy",
+          "kind": "anatomy",
+          "title": "The variance of the stratified mean, term by term",
+          "alt": "The formula V of y-bar-st equals the sum over strata of W sub h squared times one minus f sub h times S sub h squared over n sub h, with each factor labelled.",
+          "at": 2,
+          "parts": [
+            {
+              "text": "V(ȳ_st)",
+              "label": "variance of the combined mean",
+              "tone": "dim"
+            },
+            {
+              "text": "= Σ_h",
+              "label": "add the strata: they are sampled independently",
+              "tone": "ac"
+            },
+            {
+              "text": "W_h²",
+              "label": "share of the population, squared",
+              "tone": "ok"
+            },
+            {
+              "text": "(1 − f_h)",
+              "label": "finite-population correction",
+              "tone": "och"
+            },
+            {
+              "text": "S_h²",
+              "label": "spread inside the stratum",
+              "tone": "bad"
+            },
+            {
+              "text": "/ n_h",
+              "label": "sample size in the stratum",
+              "tone": "ac"
+            }
+          ],
+          "caption": "Spread between strata does not appear anywhere. Only the spread inside each stratum, its size share and its sample size matter."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -389,7 +525,144 @@
       "ask": {
         "q": "Which allocation uses within-stratum standard deviations?",
         "nudge": "Neyman allocation."
-      }
+      },
+      "visuals": [
+        {
+          "id": "alloc-bars",
+          "kind": "chart",
+          "title": "Where the 30 units go under each rule",
+          "alt": "Grouped bars for three allocation rules: equal gives 15 and 15, proportional gives 10 and 20, Neyman gives 7.5 and 22.5. Solid bars are stratum 1 (N = 100, S = 4); dashed bars are stratum 2 (N = 200, S = 6).",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "stratum 1",
+              "y": [
+                15.0,
+                10.0,
+                7.5
+              ],
+              "style": "main"
+            },
+            {
+              "label": "stratum 2",
+              "y": [
+                15.0,
+                20.0,
+                22.5
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "xlabels": [
+            "equal",
+            "proportional",
+            "Neyman"
+          ],
+          "ymin": 0,
+          "ymax": 26,
+          "ylab": "sample size n_h",
+          "caption": "Proportional follows size alone. Neyman also follows spread, so the larger, more variable stratum 2 gets even more (22.5 of 30). Fractional sizes are the continuous solution; round for a real survey."
+        },
+        {
+          "id": "alloc-curve",
+          "kind": "chart",
+          "title": "Variance as the sample moves between strata",
+          "alt": "Line chart of the variance of the stratified mean against n₁, the units given to stratum 1, with n₁ + n₂ = 30. The solid curve falls to its minimum at n₁ = 7.5 (Neyman), with marks at n₁ = 10 (proportional) and 15 (equal), both higher.",
+          "at": 3,
+          "type": "line",
+          "series": [
+            {
+              "label": "V(ȳ_st) with n₁ + n₂ = 30",
+              "y": [
+                1.36254,
+                1.087407,
+                0.962051,
+                0.897778,
+                0.865185,
+                0.851843,
+                0.851717,
+                0.861658,
+                0.88,
+                0.905944,
+                0.939259,
+                0.980151,
+                1.029206,
+                1.087407,
+                1.15619,
+                1.237567,
+                1.334321,
+                1.450335,
+                1.591111,
+                1.764656,
+                1.98303,
+                2.265231,
+                2.642963,
+                3.173333,
+                3.970598,
+                5.301399,
+                7.965714
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0
+          ],
+          "xlab": "n₁ (units in stratum 1)",
+          "ylab": "variance",
+          "marks": [
+            {
+              "x": 7.5,
+              "label": "Neyman 7.5"
+            },
+            {
+              "x": 10,
+              "label": "proportional 10",
+              "style": "alt"
+            },
+            {
+              "x": 15,
+              "label": "equal 15",
+              "style": "aux"
+            }
+          ],
+          "ymin": 0,
+          "ymax": 8.364,
+          "caption": "The minimum sits at n₁ = 7.5. Moving to proportional costs little here; equal allocation costs more, because it gives too much to the small, less variable stratum."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -636,5 +909,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
+  "provenance": "v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
 }

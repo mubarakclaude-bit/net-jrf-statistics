@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Two independent samples → Mann–Whitney U",
  "engine": "B",
  "engineName": "Pool observations, rank together, compare rank sums.",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
+ "provenance": "v1.1, December 2026: visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70. June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
  "scenes": [
   {
    "kind": "foundation",
@@ -194,6 +194,38 @@
       "A rank is not a standardised score and it is not a percentile calculated separately within each group. It is the position in the combined ordered sample. Pooling puts every observation on the same scale, so a value from group 1 can receive a higher rank than a value from group 2. Separate rankings cannot express that cross-group comparison."
      ]
     }
+   ],
+   "visuals": [
+    {
+     "id": "design-compare",
+     "kind": "compare",
+     "title": "Independent groups or linked observations?",
+     "alt": "Two columns. Independent groups: different units in each group, compare the whole groups, Mann–Whitney U. Linked observations: the same or matched units, analyse the within-pair differences, a signed-rank or sign test.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "Independent groups",
+       "tone": "ac",
+       "items": [
+        "Different units in each group",
+        "Nothing ties one value to one value in the other group",
+        "Pool all values and rank them together",
+        "Mann–Whitney U"
+       ]
+      },
+      {
+       "h": "Linked observations",
+       "tone": "och",
+       "items": [
+        "The same unit twice, or matched pairs",
+        "Each value belongs with a partner",
+        "Take the difference within each pair",
+        "Signed-rank or sign test, not Mann–Whitney"
+       ]
+      }
+     ],
+     "caption": "Decide the design first. Only the left column is a Mann–Whitney problem."
+    }
    ]
   },
   {
@@ -232,6 +264,146 @@
    "body": [
     "Group 1 values are 4, 8 and 10. Group 2 values are 5, 8 and 12. Pool them: 4, 5, 8, 8, 10, 12. Positions are 1, 2, 3, 4, 5, 6. The tied values occupy positions 3 and 4, so each receives rank 3.5.",
     "Ranking each group separately would give each group ranks 1, 2 and 3 regardless of how high its values were. That destroys cross-group ordering."
+   ],
+   "visuals": [
+    {
+     "id": "pooled-ranks",
+     "kind": "grid",
+     "title": "The pooled sample, sorted, with ranks",
+     "alt": "A table of the six pooled values 4, 5, 8, 8, 10, 12 in order, each coloured by group. Below are the positions 1 to 6 and the ranks 1, 2, 3.5, 3.5, 5, 6: the two tied 8s share rank 3.5. Group 1 ranks add to 9.5 and group 2 ranks to 11.5.",
+     "at": 0,
+     "rows": [
+      [
+       {
+        "t": 4,
+        "tone": "ac"
+       },
+       {
+        "t": 5,
+        "tone": "och"
+       },
+       {
+        "t": 8,
+        "tone": "ac"
+       },
+       {
+        "t": 8,
+        "tone": "och"
+       },
+       {
+        "t": 10,
+        "tone": "ac"
+       },
+       {
+        "t": 12,
+        "tone": "och"
+       }
+      ],
+      [
+       {
+        "t": "G1",
+        "tone": "ac"
+       },
+       {
+        "t": "G2",
+        "tone": "och"
+       },
+       {
+        "t": "G1",
+        "tone": "ac"
+       },
+       {
+        "t": "G2",
+        "tone": "och"
+       },
+       {
+        "t": "G1",
+        "tone": "ac"
+       },
+       {
+        "t": "G2",
+        "tone": "och"
+       }
+      ],
+      [
+       {
+        "t": 1,
+        "tone": "dim"
+       },
+       {
+        "t": 2,
+        "tone": "dim"
+       },
+       {
+        "t": 3,
+        "tone": "dim"
+       },
+       {
+        "t": 4,
+        "tone": "dim"
+       },
+       {
+        "t": 5,
+        "tone": "dim"
+       },
+       {
+        "t": 6,
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "ac"
+       },
+       {
+        "t": "2",
+        "tone": "och"
+       },
+       {
+        "t": "3.5",
+        "tone": "ac"
+       },
+       {
+        "t": "3.5",
+        "tone": "och"
+       },
+       {
+        "t": "5",
+        "tone": "ac"
+       },
+       {
+        "t": "6",
+        "tone": "och"
+       }
+      ]
+     ],
+     "rowh": [
+      "value",
+      "group",
+      "position",
+      "rank"
+     ],
+     "colh": [
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "5th",
+      "6th"
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "Group 1"
+      },
+      {
+       "tone": "och",
+       "label": "Group 2"
+      }
+     ],
+     "caption": "The tied 8s hold positions 3 and 4, so each gets the average, 3.5. Group 1's ranks add to 9.5 and group 2's to 11.5; together 21 = 1 + 2 + … + 6."
+    }
    ]
   },
   {
@@ -361,7 +533,85 @@
      }
     ],
     "note": "Check the pooled rank total and U₁+U₂=n₁n₂."
-   }
+   },
+   "visuals": [
+    {
+     "id": "pair-count",
+     "kind": "grid",
+     "title": "U₁ counts the pairs where group 1 is higher",
+     "alt": "A three by three table comparing each group 1 value (4, 8, 10) with each group 2 value (5, 8, 12). A cell is 1 when the group 1 value is larger, 0.5 for a tie and 0 otherwise. The cells add to 3.5, which is U₁. The other 5.5 of the nine pairs belong to U₂.",
+     "at": 3,
+     "rows": [
+      [
+       {
+        "t": "0",
+        "tone": "dim"
+       },
+       {
+        "t": "0",
+        "tone": "dim"
+       },
+       {
+        "t": "0",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "ac"
+       },
+       {
+        "t": "0.5",
+        "tone": "och"
+       },
+       {
+        "t": "0",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "ac"
+       },
+       {
+        "t": "0",
+        "tone": "dim"
+       }
+      ]
+     ],
+     "rowh": [
+      "x = 4",
+      "x = 8",
+      "x = 10"
+     ],
+     "colh": [
+      "y = 5",
+      "y = 8",
+      "y = 12"
+     ],
+     "key": [
+      {
+       "tone": "ac",
+       "label": "group 1 higher: 1"
+      },
+      {
+       "tone": "och",
+       "label": "tie: 0.5"
+      },
+      {
+       "tone": "dim",
+       "label": "group 2 higher: 0"
+      }
+     ],
+     "caption": "U₁ is a count of pairs, and the nine pairs are shared between the two groups: U₁ = 3.5 here, U₂ = 5.5, and 3.5 + 5.5 = 9 = n₁n₂. The rank-sum route, 9.5 − 6 = 3.5, gives the same number."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -401,7 +651,101 @@
      "why": "This matches the 32.5 option in June 2026 Q42. ES has the lower rank sum."
     }
    ],
-   "after": "Checks: pooled ranks sum to 30×31/2=465, and U values sum to 225."
+   "after": "Checks: pooled ranks sum to 30×31/2=465, and U values sum to 225.",
+   "visuals": [
+    {
+     "id": "exam-strip",
+     "kind": "chart",
+     "title": "June 2026 Q42: where each group sits on the score line",
+     "alt": "Two rows of dots on a common score axis from 39 to 98. The lower row, ES, has 15 scores mostly between 39 and 88. The upper row, LC, has 15 scores mostly between 60 and 98. The LC dots sit clearly to the right.",
+     "type": "scatter",
+     "series": [
+      {
+       "label": "ES (lower row)",
+       "x": [
+        65.0,
+        57.0,
+        74.0,
+        43.0,
+        39.0,
+        88.0,
+        62.0,
+        69.0,
+        70.0,
+        72.0,
+        59.0,
+        60.0,
+        80.0,
+        83.0,
+        50.0
+       ],
+       "y": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "LC (upper row)",
+       "x": [
+        85.0,
+        87.0,
+        92.0,
+        98.0,
+        90.0,
+        88.0,
+        75.0,
+        72.0,
+        60.0,
+        93.0,
+        88.0,
+        89.0,
+        96.0,
+        73.0,
+        62.0
+       ],
+       "y": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "score",
+     "ylab": "group (1 = ES, 2 = LC)",
+     "ymin": 0.4,
+     "ymax": 2.6,
+     "xmin": 35,
+     "xmax": 100,
+     "caption": "Pooling the 30 scores and ranking them is what turns this picture into a number. The LC row sits to the right, so it takes the higher ranks: rank sums R_ES = 152.5 and R_LC = 312.5, giving U_ES = 32.5 and U_LC = 192.5."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -519,6 +863,106 @@
      "t": "def",
      "h": "Interpretation",
      "body": "The general null compares the two distributions. A pure location or median interpretation requires similarly shaped distributions differing only by a location shift."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "mean-steps",
+     "kind": "steps",
+     "title": "Why E(U) = n₁n₂/2",
+     "alt": "Four steps: U counts pairs where group 1 is higher, there are n₁n₂ pairs, each pair is equally likely to go either way under the null, so the expected count is half of n₁n₂.",
+     "at": 0,
+     "items": [
+      {
+       "h": "U₁ is a pair count",
+       "body": "U₁ adds 1 for every pair (x, y) with x above y, and 0.5 for a tie."
+      },
+      {
+       "h": "There are n₁n₂ pairs",
+       "body": "Every group 1 value meets every group 2 value once. With 4 and 4 that is 16 pairs.",
+       "math": "n₁n₂ = 4 × 4 = 16"
+      },
+      {
+       "h": "Under H₀ each pair is a fair coin",
+       "body": "If the groups come from one distribution, either value is equally likely to be the larger.",
+       "math": "P(x above y) = 1/2"
+      },
+      {
+       "h": "Add the expectations",
+       "body": "The mean of a sum is the sum of the means.",
+       "math": "E(U₁) = n₁n₂ × 1/2 = 8"
+      }
+     ],
+     "caption": "This is the mean of the bar chart below: with 4 and 4, E(U) = 8."
+    },
+    {
+     "id": "u-null",
+     "kind": "chart",
+     "title": "Exact null distribution of U for 4 and 4 observations",
+     "alt": "Bar chart of the 70 equally likely rank arrangements of 4 and 4 observations. U runs from 0 to 16, symmetric, tallest at 8 with probability 8/70. A mark at 8 shows the mean, and the two lowest bars, U = 0 and U = 1, are shaded.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "P(U = u)",
+       "y": [
+        0.014286,
+        0.014286,
+        0.028571,
+        0.042857,
+        0.071429,
+        0.071429,
+        0.1,
+        0.1,
+        0.114286,
+        0.1,
+        0.1,
+        0.071429,
+        0.071429,
+        0.042857,
+        0.028571,
+        0.014286,
+        0.014286
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0
+     ],
+     "xlab": "U",
+     "ylab": "probability",
+     "marks": [
+      {
+       "x": 8,
+       "label": "E(U) = 8",
+       "style": "alt"
+      }
+     ],
+     "shade": {
+      "from": 0,
+      "to": 1,
+      "series": 0,
+      "label": "2/70"
+     },
+     "ymin": 0,
+     "caption": "Counting all 70 ways to place the 4 ranks of group 1 among 8 gives mean 8 and variance 12 = 4·4·9/12, exactly the formulas. The shaded tail P(U ≤ 1) = 2/70 ≈ 0.0286, so a two-sided p-value for U = 1 is about 0.057."
     }
    ]
   },

@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Trace, determinant and inverse",
  "engine": "B",
  "engineName": "Mathematics — matrix invariants and invertibility",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
  "estMin": 120,
  "objectives": [
@@ -154,7 +154,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
+ "provenance": "v1.1, December 2026: visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
  "scenes": [
   {
    "kind": "foundation",
@@ -369,7 +369,159 @@
       "to": "f"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "det-scaling",
+     "kind": "chart",
+     "title": "det(cA) against c: c² for a 2 × 2 matrix, c³ for a 3 × 3",
+     "alt": "Two curves for c from -2 to 2. For the 2 by 2 matrix [[2,1],[1,3]] with determinant 5 the determinant of cA is 5c squared, always at least zero. For the 3 by 3 matrix with determinant 18 it is 18 c cubed, which changes sign with c.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      -2.0,
+      -1.9,
+      -1.8,
+      -1.7,
+      -1.6,
+      -1.5,
+      -1.4,
+      -1.3,
+      -1.2,
+      -1.1,
+      -1.0,
+      -0.9,
+      -0.8,
+      -0.7,
+      -0.6,
+      -0.5,
+      -0.4,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0
+     ],
+     "series": [
+      {
+       "label": "n = 2: det(cA) = c²·det A, det A = 5",
+       "y": [
+        20.0,
+        18.05,
+        16.2,
+        14.45,
+        12.8,
+        11.25,
+        9.8,
+        8.45,
+        7.2,
+        6.05,
+        5.0,
+        4.05,
+        3.2,
+        2.45,
+        1.8,
+        1.25,
+        0.8,
+        0.45,
+        0.2,
+        0.05,
+        0.0,
+        0.05,
+        0.2,
+        0.45,
+        0.8,
+        1.25,
+        1.8,
+        2.45,
+        3.2,
+        4.05,
+        5.0,
+        6.05,
+        7.2,
+        8.45,
+        9.8,
+        11.25,
+        12.8,
+        14.45,
+        16.2,
+        18.05,
+        20.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "n = 3: det(cA) = c³·det A, det A = 18",
+       "y": [
+        -144.0,
+        -123.462,
+        -104.976,
+        -88.434,
+        -73.728,
+        -60.75,
+        -49.392,
+        -39.546,
+        -31.104,
+        -23.958,
+        -18.0,
+        -13.122,
+        -9.216,
+        -6.174,
+        -3.888,
+        -2.25,
+        -1.152,
+        -0.486,
+        -0.144,
+        -0.018,
+        0.0,
+        0.018,
+        0.144,
+        0.486,
+        1.152,
+        2.25,
+        3.888,
+        6.174,
+        9.216,
+        13.122,
+        18.0,
+        23.958,
+        31.104,
+        39.546,
+        49.392,
+        60.75,
+        73.728,
+        88.434,
+        104.976,
+        123.462,
+        144.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "c",
+     "ylab": "det(cA)",
+     "caption": "The exponent is the size n, not 1. Doubling a 3 × 3 matrix multiplies its determinant by 8: here 18 becomes 144."
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -420,7 +572,37 @@
    "ask": {
     "q": "What is the inverse of AB?",
     "nudge": "Reverse the order and invert each factor."
-   }
+   },
+   "visuals": [
+    {
+     "id": "inverse-order",
+     "kind": "compare",
+     "title": "(AB)⁻¹ = B⁻¹A⁻¹, not A⁻¹B⁻¹, for A = [[1,2],[3,5]], B = [[2,1],[1,1]]",
+     "alt": "Two columns for A = [[1,2],[3,5]] and B = [[2,1],[1,1]]. B inverse times A inverse equals the inverse of AB; A inverse times B inverse is a different matrix.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "B⁻¹A⁻¹",
+       "tone": "ok",
+       "items": [
+        "= [[-8, 3], [11, -4]]",
+        "(AB)⁻¹ = [[-8, 3], [11, -4]]",
+        "Equal: correct"
+       ]
+      },
+      {
+       "h": "A⁻¹B⁻¹",
+       "tone": "bad",
+       "items": [
+        "= [[-7, 9], [4, -5]]",
+        "(AB)⁻¹ = [[-8, 3], [11, -4]]",
+        "Not equal: wrong order"
+       ]
+      }
+     ],
+     "caption": "Undo the last step first: put on socks, then shoes; take off shoes, then socks."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -486,7 +668,41 @@
    "ask": {
     "q": "For a nonsingular matrix, what is A adj(A)?",
     "nudge": "It is a scalar multiple of the identity."
-   }
+   },
+   "visuals": [
+    {
+     "id": "adjugate-run",
+     "kind": "steps",
+     "title": "Inverse by adjugate: A = [[2,0,1],[1,3,2],[1,1,2]]",
+     "alt": "Four steps: compute det(A), compute the nine cofactors with checkerboard signs, transpose to get the adjugate, divide by the determinant, and check A times the result is I.",
+     "at": 0,
+     "items": [
+      {
+       "h": "Determinant first",
+       "body": "If it is zero, stop: no inverse.",
+       "math": "det(A) = 6"
+      },
+      {
+       "h": "Nine cofactors",
+       "body": "Each is a 2 × 2 minor with the sign (−1)^(i+j).",
+       "math": "C = [[4, 0, -2], [1, 3, -2], [-3, -3, 6]]"
+      },
+      {
+       "h": "Transpose to get the adjugate",
+       "math": "adj(A) = Cᵀ = [[4, 1, -3], [0, 3, -3], [-2, -2, 6]]"
+      },
+      {
+       "h": "Divide by the determinant",
+       "math": "A⁻¹ = [[2/3, 1/6, -1/2], [0, 1/2, -1/2], [-1/3, -1/3, 1]]"
+      },
+      {
+       "h": "Check",
+       "body": "A·A⁻¹ should be the identity.",
+       "math": "A·A⁻¹ = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]"
+      }
+     ]
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -509,7 +725,48 @@
    "ask": {
     "q": "A 2×2 matrix has eigenvalues 2 and −3. Find its trace and determinant.",
     "nudge": "Use sum and product."
-   }
+   },
+   "visuals": [
+    {
+     "id": "eig-identities",
+     "kind": "anatomy",
+     "title": "Trace and determinant from the eigenvalues, A = [[4,1],[2,3]]",
+     "alt": "For A = [[4,1],[2,3]] the eigenvalues are 5 and 2: their sum 7 is the trace, and their product 10 is the determinant.",
+     "at": 0,
+     "parts": [
+      {
+       "text": "λ₁ + λ₂",
+       "label": "5 + 2 = 7",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "tr(A)",
+       "label": "4 + 3 = 7",
+       "tone": "ok"
+      },
+      {
+       "text": "   and   "
+      },
+      {
+       "text": "λ₁ · λ₂",
+       "label": "5 × 2 = 10",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "det(A)",
+       "label": "4·3 − 1·2 = 10",
+       "tone": "ok"
+      }
+     ],
+     "caption": "Two numbers from the matrix are enough to find both eigenvalues of a 2 × 2: they are the roots of λ² − tr(A)λ + det(A)."
+    }
+   ]
   },
   {
    "kind": "recall",
@@ -623,6 +880,36 @@
    "body": [
     "Trace has a special cyclic property: tr(ABC)=tr(BCA)=tr(CAB), provided the products are defined. This is not the same as saying matrix multiplication is commutative.",
     "The matrices AB and BA can be different even though their traces agree. When simplifying longer products, rotate the entire product without changing the order of the factors."
+   ],
+   "visuals": [
+    {
+     "id": "trace-cyclic",
+     "kind": "compare",
+     "title": "tr(AB) = tr(BA), while AB ≠ BA",
+     "alt": "Two columns for A = [[1,2],[0,1]] and B = [[1,0],[3,1]]. AB = [[7,2],[3,1]] and BA = [[1,2],[3,7]] are different matrices but both have trace 8.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "AB",
+       "tone": "ac",
+       "items": [
+        "[[7, 2], [3, 1]]",
+        "trace = 8",
+        "diagonal: [7, 1]"
+       ]
+      },
+      {
+       "h": "BA",
+       "tone": "och",
+       "items": [
+        "[[1, 2], [3, 7]]",
+        "trace = 8",
+        "diagonal: [1, 7]"
+       ]
+      }
+     ],
+     "caption": "The traces agree because both are the sum of all aᵢⱼbⱼᵢ. The matrices differ, so trace equality never means matrix equality."
+    }
    ]
   },
   {

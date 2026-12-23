@@ -128,6 +128,158 @@ function vLessonPlan(p){
   }
   return e;
 }
+const VIS_KINDS = ["chart","steps","tree","anatomy","compare","flow","states","grid"];
+/* The visuals a scene carries (src/33-visuals.js). Every field the renderer reads is
+   checked here, and every number must be finite: a NaN reaches the learner as a blank chart. */
+function vVisuals(s,at){
+  const e=[],vs=s.visuals;
+  if(vs===undefined)return e;
+  if(!Array.isArray(vs))return [at+" visuals is not a list"];
+  const fin=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==="number"&&isFinite(x));
+  // where the renderer places them: a theory scene shows its blocks (not its body); the others show their body
+  const units=s.kind==="theory"?s.blocks:(s.body||s.blocks),span=Array.isArray(units)?units.length:0,seen={};
+  vs.forEach((v,k)=>{
+    const w=at+" visual "+(k+1)+(v&&v.id?" ("+v.id+")":"");
+    if(!v||typeof v!=="object"){e.push(w+" is not an object");return}
+    if(VIS_KINDS.indexOf(v.kind)<0){e.push(w+" has an unknown kind: "+v.kind+" (one of "+VIS_KINDS.join(", ")+")");return}
+    if(!v.id)e.push(w+" has no id");else if(seen[v.id])e.push(w+" repeats the id "+v.id);else seen[v.id]=1;
+    if(!v.title)e.push(w+" has no title");
+    if(!v.alt||String(v.alt).length<20)e.push(w+" needs an alt text of 20+ characters, for a screen reader");
+    if(v.at!==undefined&&!(Number.isInteger(v.at)&&v.at>=0&&v.at<span))
+      e.push(w+" is placed at "+v.at+", but the scene has "+span+" paragraphs or blocks");
+    if(v.kind==="chart"){
+      if(["line","bar","area","scatter"].indexOf(v.type)<0)e.push(w+" chart type must be line, bar, area or scatter");
+      const ser=v.series||[],own=ser.length>0&&ser.every(sr=>sr&&sr.x!==undefined);
+      // a curve or region gives each series its own x; then the chart-level x may be left out
+      if(!(own&&v.x===undefined)&&!fin(v.x))e.push(w+" x is not a list of finite numbers");
+      const n=(v.x||[]).length,nOf=sr=>sr&&sr.x!==undefined?sr.x.length:n;
+      ser.forEach((sr,j)=>{if(sr&&sr.x!==undefined){
+        if(v.type!=="line"&&v.type!=="scatter")e.push(w+" series "+(j+1)+" has its own x, which only a line or scatter chart can use");
+        if(!fin(sr.x))e.push(w+" series "+(j+1)+" x is not a list of finite numbers")}
+        if(sr&&sr.fill!==undefined&&!(sr.fill===true&&v.type==="line"))e.push(w+" series "+(j+1)+" fill must be true, on a line chart");
+        if(sr&&sr.dots!==undefined&&!(sr.dots===true&&v.type==="line"&&!sr.fill))e.push(w+" series "+(j+1)+" dots must be true, on a line chart, without fill")});
+      ["xmin","xmax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
+      if(v.equal!==undefined&&!(v.equal===true&&v.type!=="bar"))e.push(w+" equal must be true, on a line or scatter chart");
+      if(v.xlabels!==undefined&&!(v.type==="bar"&&Array.isArray(v.xlabels)&&v.xlabels.length===n&&v.xlabels.every(t=>typeof t==="string")))
+        e.push(w+" xlabels must be one string per x, on a bar chart");
+      if(!ser.length||ser.length>3)e.push(w+" needs 1 to 3 series");
+      ser.forEach((sr,j)=>{if(!fin(sr.y)||sr.y.length!==nOf(sr))e.push(w+" series "+(j+1)+" y must be "+nOf(sr)+" finite numbers, one per x");
+        if(sr.style&&["main","alt","aux"].indexOf(sr.style)<0)e.push(w+" series "+(j+1)+" style must be main, alt or aux")});
+      if(ser.length>1&&ser.some(sr=>!sr.label))e.push(w+" has several series, so each needs a label for the legend");
+      (v.frames||[]).forEach((f,j)=>{
+        if(!f.label)e.push(w+" frame "+(j+1)+" has no label");
+        if(!Array.isArray(f.series)||f.series.length!==ser.length)e.push(w+" frame "+(j+1)+" must give one series per chart series");
+        else f.series.forEach((sr,m)=>{const nx=sr.x!==undefined?sr.x.length:nOf(ser[m]);
+          if(sr.x!==undefined&&!fin(sr.x))e.push(w+" frame "+(j+1)+" series "+(m+1)+" x is not a list of finite numbers");
+          if(!fin(sr.y)||sr.y.length!==nx)e.push(w+" frame "+(j+1)+" series "+(m+1)+" y must be "+nx+" finite numbers")});
+        (f.marks||[]).forEach(m=>{if(!(typeof m.x==="number"&&isFinite(m.x)))e.push(w+" frame "+(j+1)+" has a mark without a numeric x")})});
+      if(v.frames&&v.frames.length<2)e.push(w+" an animation needs at least 2 frames");
+      (v.marks||[]).forEach(m=>{if(!(typeof m.x==="number"&&isFinite(m.x)))e.push(w+" has a mark without a numeric x")});
+      (v.hline||[]).forEach(h=>{if(!(typeof h.y==="number"&&isFinite(h.y)))e.push(w+" has an hline without a numeric y")});
+      if(v.shade&&!(isFinite(v.shade.from)&&isFinite(v.shade.to)&&v.shade.from<v.shade.to))e.push(w+" shade needs numeric from < to");
+      // labels inside the SVG are plain text: the formula renderer does not reach them
+      [v.xlab,v.ylab].concat((v.marks||[]).map(m=>m.label),(v.hline||[]).map(h=>h.label),v.shade?[v.shade.label]:[],
+        [].concat(...(v.frames||[]).map(f=>(f.marks||[]).map(m=>m.label))))
+        .forEach(t=>{if(t&&/\^/.test(t))e.push(w+" has an axis or marker label with ^ notation, which the chart prints raw: '"+t+"'; write it in words or Unicode (e⁻ˣ, x²)")});
+      ["ymin","ymax"].forEach(k2=>{if(v[k2]!==undefined&&!(typeof v[k2]==="number"&&isFinite(v[k2])))e.push(w+" "+k2+" is not a number")});
+    }
+    if(v.kind==="steps"){
+      const it=v.items||[];
+      if(it.length<2||it.length>10)e.push(w+" has "+it.length+" steps, wanted 2-10");
+      it.forEach((x,j)=>{if(!x.h&&!x.body)e.push(w+" step "+(j+1)+" has neither a heading nor a body")});
+    }
+    if(v.kind==="tree"){
+      const walk=(ns,d)=>{
+        if(!Array.isArray(ns)||!ns.length){e.push(w+" has a branch with no children");return}
+        if(d>4){e.push(w+" is deeper than 4 levels, too wide to read");return}
+        const ps=ns.map(n=>n.p);
+        ns.forEach(n=>{if(!n.label)e.push(w+" has a node with no label");
+          if(n.p!==undefined&&!(typeof n.p==="number"&&n.p>=0&&n.p<=1))e.push(w+" node "+(n.label||"?")+" has p outside [0,1]");
+          if(n.children)walk(n.children,d+1)});
+        if(ps.every(p=>typeof p==="number")&&Math.abs(ps.reduce((a,b)=>a+b,0)-1)>1e-6)
+          e.push(w+" branches "+ns.map(n=>n.label).join("/")+" have probabilities summing to "+ps.reduce((a,b)=>a+b,0)+", not 1");
+      };
+      walk(v.branches,1);
+      if(v.leaf!==undefined&&v.leaf!=="product")e.push(w+" leaf must be \"product\" or absent");
+    }
+    if(v.kind==="anatomy"){
+      const ps=v.parts||[];
+      if(ps.length<2)e.push(w+" needs at least 2 parts");
+      if(!ps.some(p=>p.label))e.push(w+" labels none of its parts");
+      ps.forEach((p,j)=>{if(!p.text)e.push(w+" part "+(j+1)+" has no text")});
+    }
+    if(v.kind==="compare"){
+      const cs=v.cols||[];
+      if(cs.length<2||cs.length>3)e.push(w+" needs 2 or 3 columns");
+      cs.forEach((c,j)=>{if(!c.h||!(c.items||[]).length)e.push(w+" column "+(j+1)+" needs a heading and items")});
+    }
+    if(v.kind==="flow"){
+      const ids={};(v.nodes||[]).forEach(n=>{ids[n.id]=1;if(!(isFinite(n.r)&&isFinite(n.c)&&n.label))e.push(w+" node "+n.id+" needs r, c and label")});
+      if(!(v.nodes||[]).length)e.push(w+" has no nodes");
+      const rowOf={};(v.nodes||[]).forEach(n=>{rowOf[n.id]=n.r});
+      (v.edges||[]).forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has an edge to a node that does not exist: "+x.from+"→"+x.to);
+        // the layout routes every edge downward; an edge back up or sideways is drawn through the boxes
+        else if(!(rowOf[x.to]>rowOf[x.from]))e.push(w+" has an edge "+x.from+"→"+x.to+" that does not go down a row; write a loop as a note node instead")});
+    }
+    if(v.kind==="grid"){
+      const rs=v.rows,TONES=["ac","ok","och","bad","dim"],txt=c=>String(typeof c==="object"&&c?(c.t===undefined||c.t===null?"":c.t):c);
+      if(!Array.isArray(rs)||!rs.length||rs.length>12||rs.some(r=>!Array.isArray(r)||!r.length||r.length>12))e.push(w+" rows must be 1-12 lists of 1-12 cells");
+      else{
+        rs.forEach((r,i)=>r.forEach((c,j)=>{if(txt(c).length>12)e.push(w+" cell "+(i+1)+","+(j+1)+" is longer than 12 characters");
+          if(typeof c==="object"&&c&&c.tone!==undefined&&TONES.indexOf(c.tone)<0)e.push(w+" cell "+(i+1)+","+(j+1)+" has an unknown tone")}));
+        if(v.rowh!==undefined&&!(Array.isArray(v.rowh)&&v.rowh.length===rs.length))e.push(w+" rowh must give one heading per row");
+        if(v.colh!==undefined&&!(Array.isArray(v.colh)&&rs.every(r=>r.length===v.colh.length)))e.push(w+" colh must give one heading per column, and every row that many cells");
+        Object.keys(v.tones||{}).forEach(k=>{if(TONES.indexOf(v.tones[k])<0)e.push(w+" tones."+k+" must be one of "+TONES.join(", "))});
+        (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+        const T=rs.map(r=>r.map(txt));
+        if(v.check==="latin"){ // n x n, n symbols, each once in every row and every column
+          const n=T.length,sym=new Set([].concat(...T));
+          if(T.some(r=>r.length!==n))e.push(w+" is checked as a Latin square but is not square");
+          else if(sym.size!==n)e.push(w+" is checked as a Latin square of order "+n+" but uses "+sym.size+" symbols");
+          else{T.forEach((r,i)=>{if(new Set(r).size!==n)e.push(w+" row "+(i+1)+" repeats a symbol, so it is not a Latin square")});
+            for(let j=0;j<n;j++)if(new Set(T.map(r=>r[j])).size!==n)e.push(w+" column "+(j+1)+" repeats a symbol, so it is not a Latin square")}
+        }else if(v.check==="bibd"){ // rows are blocks; v, b, r, k, lambda as stated must all hold
+          const P=v.bibd||{},blocks=T.map(r=>r.filter(x=>x!=="")),tr=[...new Set([].concat(...blocks))].sort(),cnt={},pair={};
+          blocks.forEach(B=>{B.forEach(x=>cnt[x]=(cnt[x]||0)+1);for(let a=0;a<B.length;a++)for(let b=a+1;b<B.length;b++){const k=[B[a],B[b]].sort().join("|");pair[k]=(pair[k]||0)+1}});
+          const bad=(what,got,want)=>e.push(w+" is checked as a BIBD with "+what+" = "+want+", but the layout gives "+got);
+          if(!["v","b","r","k","lambda"].every(k=>Number.isInteger(P[k])))e.push(w+" check bibd needs bibd {v, b, r, k, lambda} as whole numbers");
+          else{
+            if(tr.length!==P.v)bad("v",tr.length,P.v);
+            if(blocks.length!==P.b)bad("b",blocks.length,P.b);
+            blocks.forEach((B,i)=>{if(B.length!==P.k)bad("k (block "+(i+1)+")",B.length,P.k);if(new Set(B).size!==B.length)e.push(w+" block "+(i+1)+" repeats a treatment")});
+            tr.forEach(x=>{if(cnt[x]!==P.r)bad("r (treatment "+x+")",cnt[x],P.r)});
+            for(let a=0;a<tr.length;a++)for(let b=a+1;b<tr.length;b++){const got=pair[tr[a]+"|"+tr[b]]||0;if(got!==P.lambda)bad("lambda (pair "+tr[a]+","+tr[b]+")",got,P.lambda)}
+          }
+        }else if(v.check!==undefined)e.push(w+" check must be latin or bibd");
+      }
+    }
+    if(v.kind==="states"){
+      const ns=v.nodes||[],es=v.edges||[],ids={},TONES=["ac","ok","och","bad","dim"];
+      if(ns.length<2||ns.length>8)e.push(w+" has "+ns.length+" states, wanted 2-8");
+      ns.forEach(n=>{if(!n||!n.id)e.push(w+" has a state with no id");else if(ids[n.id])e.push(w+" repeats the state "+n.id);else ids[n.id]=1;
+        if(n&&String(n.label||n.id).length>8)e.push(w+" state "+n.id+" has a label longer than 8 characters; it must fit in the circle");
+        if(n&&n.tone!==undefined&&TONES.indexOf(n.tone)<0)e.push(w+" state "+n.id+" tone must be one of "+TONES.join(", "))});
+      if(v.layout!==undefined&&["circle","row"].indexOf(v.layout)<0)e.push(w+" layout must be circle or row");
+      if(!es.length)e.push(w+" has no transitions");
+      const seenE={};
+      es.forEach(x=>{if(!ids[x.from]||!ids[x.to])e.push(w+" has a transition to a state that does not exist: "+x.from+"→"+x.to);
+        const k=x.from+"→"+x.to;if(seenE[k])e.push(w+" repeats the transition "+k);seenE[k]=1;
+        if(v.undirected===true&&x.from!==x.to&&seenE[x.to+"→"+x.from])e.push(w+" is undirected but gives the link "+x.from+"–"+x.to+" twice; give each pair once")});
+      if(v.undirected!==undefined&&v.undirected!==true)e.push(w+" undirected must be true or absent");
+      if(v.undirected===true&&v.stochastic===true)e.push(w+" cannot be both undirected and stochastic: transition probabilities have a direction");
+      (v.key||[]).forEach(k=>{if(!k.label||TONES.indexOf(k.tone)<0)e.push(w+" key entries need a label and a tone")});
+      // a transition diagram of a Markov chain: each state's outgoing probabilities must add to 1
+      if(v.stochastic===true){
+        const num=t=>{const m=String(t).trim().match(/^(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);return m?(m[2]?+m[1]/+m[2]:+m[1]):NaN};
+        ns.forEach(n=>{const out=es.filter(x=>x.from===n.id);if(!out.length){e.push(w+" state "+n.id+" has no outgoing transition; give an absorbing state a self-loop labelled 1");return}
+          const ps=out.map(x=>num(x.label));
+          if(ps.some(p=>!(p>0&&p<=1)))e.push(w+" state "+n.id+" has a transition label that is not a probability in (0, 1] (write 0.3 or 1/3)");
+          else{const t=ps.reduce((a,b)=>a+b,0);if(Math.abs(t-1)>1e-6)e.push(w+" state "+n.id+"'s outgoing probabilities add to "+(+t.toFixed(6))+", not 1")}});
+      }else if(v.stochastic!==undefined)e.push(w+" stochastic must be true or absent");
+    }
+  });
+  return e;
+}
 function vScene(s,i){
   const e=[],at="scene "+(i+1)+" ("+(s&&s.kind||"?")+")";
   if(!s||!s.kind)return [at+" has no kind"];
@@ -139,6 +291,7 @@ function vScene(s,i){
   need.forEach(f=>{if(!s[f])e.push(at+" is missing "+f)});
   if(s.kind==="explore"&&s.viz&&VIZ_OK.indexOf(s.viz.type)<0)
     e.push(at+" uses an unknown visual: "+s.viz.type);
+  vVisuals(s,at).forEach(x=>e.push(x));
   if(s.kind==="foundation"){
     const it=s.items||[];
     if(it.length<3||it.length>5)e.push(at+" has "+it.length+" prerequisite checks, wanted 3-5");
