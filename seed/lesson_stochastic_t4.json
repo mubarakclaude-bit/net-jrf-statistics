@@ -6,14 +6,15 @@
  "breadcrumb": "Stochastic processes → Markov chains → Classification of States: Communication, Recurrence and Periodicity",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.1",
+ "version": "4.2",
  "status": "approved",
- "estMin": 82,
+ "estMin": 98,
  "objectives": [
   "Determine whether two states communicate using directed reachability.",
   "Identify communicating classes and test whether each class is closed.",
   "Classify states as transient or recurrent in a finite chain.",
-  "Calculate the period from the set of possible positive return times."
+  "Calculate the period from the set of possible positive return times.",
+  "Test recurrence in infinite chains and separate positive from null recurrence."
  ],
  "prereq": [
   {
@@ -38,7 +39,9 @@
   "A hitting probability must lie in [0,1]; a mean time need not be an integer.",
   "Communication is mutual reachability; a one-way path is insufficient.",
   "A closed class has no outgoing transition.",
-  "Period is a gcd, not the smallest return time."
+  "Period is a gcd, not the smallest return time.",
+  "Certain return does not mean a finite mean return time: a state can be null recurrent.",
+  "A closed class is automatically recurrent only when it is finite."
  ],
  "howto": "Draw the transition graph first. Mark the target or communicating class, write the relevant definition, and then calculate. Try each scene's question before opening its explanation. Finish by checking the result against the original transition structure.",
  "refs": [
@@ -73,7 +76,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt.",
+ "provenance": "Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt. Version 4.2 adds the general recurrence tests, the bounded-solution transience test and positive and null recurrence in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 17 to 20, 31, 33 and 39. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "i communicates with j when each is reachable from the other.",
@@ -83,7 +86,11 @@
    "In a finite chain, states outside the closed classes are transient.",
    "The period is gcd{n≥1:pᵢᵢ⁽ⁿ⁾>0}.",
    "Communicating states have the same period.",
-   "An absorbing state has period one; an alternating two-state class has period two."
+   "An absorbing state has period one; an alternating two-state class has period two.",
+   "Recurrent ⇔ fᵢ=1 ⇔ Σₙpᵢᵢ⁽ⁿ⁾=∞; for a transient state the expected visits are 1/(1−fᵢ).",
+   "Positive recurrent: mᵢ finite. Null recurrent: recurrent with mᵢ infinite.",
+   "Irreducible: positive recurrent ⇔ a stationary distribution exists, and then mᵢ=1/πᵢ.",
+   "Transience test: a bounded nonzero y with yⱼ=Σₖpⱼₖyₖ over k≠i, for all j≠i."
   ],
   "cards": [
    [
@@ -109,6 +116,14 @@
    [
     "Period",
     "The gcd of all possible positive return times."
+   ],
+   [
+    "Series test",
+    "The sum of the n-step return probabilities diverges exactly for recurrent states."
+   ],
+   [
+    "Null recurrence",
+    "Return is certain but the mean return time is infinite."
    ]
   ],
   "tricks": [
@@ -504,6 +519,121 @@
    "ask": {
     "q": "Why is the period not six?",
     "nudge": "Identify the definition first, then use the transition structure to justify your answer."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s11",
+   "mins": 8,
+   "title": "Recurrence in any chain: return probability and visit counts",
+   "objective": "Apply the two equivalent tests for recurrence, valid for finite and infinite chains.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Return probability",
+     "body": "Let fᵢ be the probability, starting at i, of returning to i at some time n≥1. State i is recurrent when it is visited infinitely often with probability 1, and transient when that probability is 0."
+    },
+    {
+     "t": "formula",
+     "h": "Return test",
+     "body": "i recurrent ⇔ fᵢ=1; i transient ⇔ fᵢ<1"
+    },
+    {
+     "t": "formula",
+     "h": "Series test",
+     "body": "i recurrent ⇔ Σₙpᵢᵢ⁽ⁿ⁾=∞; i transient ⇔ Σₙpᵢᵢ⁽ⁿ⁾<∞"
+    },
+    {
+     "t": "step",
+     "h": "Why they agree",
+     "body": "By the strong Markov property, each visit is followed by another with probability fᵢ. The visits, counting time 0, are therefore geometric when fᵢ<1, with mean 1/(1−fᵢ). That mean also equals Σₙpᵢᵢ⁽ⁿ⁾ over n≥0. With fᵢ=1/4, the expected number of visits is 4/3."
+    },
+    {
+     "t": "step",
+     "h": "Class property",
+     "body": "All states of a communicating class are recurrent together or transient together, in finite and infinite chains. A recurrent class is closed. A closed finite class is recurrent, but a closed infinite class can be transient."
+    }
+   ],
+   "ask": {
+    "q": "If the expected number of visits to i, counting the start, is 5, what is fᵢ?",
+    "nudge": "Solve 1/(1−f)=5."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s12",
+   "mins": 8,
+   "title": "A transience test for infinite chains",
+   "objective": "Decide transience of an irreducible chain from a bounded solution of linear equations.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Criterion",
+     "body": "An irreducible chain is transient exactly when, for some state i, there is a bounded vector y, not identically zero, satisfying the equations below."
+    },
+    {
+     "t": "formula",
+     "h": "Equations",
+     "body": "yⱼ=Σₖpⱼₖyₖ for all j≠i, with the sum over k≠i only"
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "On 0, 1, 2, … let 0 step to 1, and each j≥1 step up with probability 2/3 and down with 1/3. Take i=0. Because k=0 is left out of the sum, set y₀=0 in the recurrence yⱼ=(2/3)yⱼ₊₁+(1/3)yⱼ₋₁."
+    },
+    {
+     "t": "step",
+     "h": "Solve",
+     "body": "yⱼ=1−(1/2)ʲ satisfies it, with y₁=1/2 and y₂=3/4. It lies between 0 and 1 and is not zero, so the chain is transient. Here yⱼ is the probability of never reaching 0 from j."
+    },
+    {
+     "t": "step",
+     "h": "Compare",
+     "body": "If the upward probability is at most 1/2, every nonzero solution with y₀=0 grows without bound, so the chain is recurrent."
+    }
+   ],
+   "ask": {
+    "q": "Why does boundedness matter in the criterion?",
+    "nudge": "With a downward drift the recurrence still has nonzero solutions."
+   },
+   "ext": true
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 8,
+   "title": "Positive and null recurrence",
+   "objective": "Distinguish positive from null recurrence and use mᵢ=1/πᵢ.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Mean return time",
+     "body": "mᵢ is the expected time of the first return to i. A recurrent state is positive recurrent if mᵢ is finite and null recurrent if mᵢ is infinite."
+    },
+    {
+     "t": "formula",
+     "h": "Return-time identity",
+     "body": "mᵢ=1/πᵢ, for an irreducible chain with stationary distribution π"
+    },
+    {
+     "t": "step",
+     "h": "Equivalent conditions",
+     "body": "For an irreducible chain these are equivalent: one state is positive recurrent; every state is positive recurrent; a stationary distribution exists. So the whole chain is exactly one of transient, null recurrent or positive recurrent."
+    },
+    {
+     "t": "step",
+     "h": "Finite example",
+     "body": "Let P=[[0,1,0],[1/2,0,1/2],[1,0,0]] on states 0, 1, 2. Solving πP=π gives π=(2/5,2/5,1/5), so m₀=5/2, m₁=5/2 and m₂=5. Every finite irreducible chain is positive recurrent."
+    },
+    {
+     "t": "step",
+     "h": "Null recurrent example",
+     "body": "The symmetric walk on the integers returns with probability 1. Its invariant measure is the same at every integer, with infinite total, so no stationary distribution exists and each mᵢ is infinite."
+    }
+   ],
+   "ask": {
+    "q": "An irreducible chain has π₃=0.125. What is the mean return time to state 3?",
+    "nudge": "Take the reciprocal."
    }
   },
   {
