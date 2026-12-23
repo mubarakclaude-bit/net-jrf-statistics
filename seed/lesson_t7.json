@@ -6,10 +6,10 @@
  "breadcrumb": "Statistical Inference → Estimation → Bayesian estimation and conjugate priors",
  "engine": "B",
  "engineName": "Estimation and inference — prior and likelihood pooled, and the loss that picks a number",
- "estMin": 93,
- "version": "1.2",
+ "estMin": 101,
+ "version": "1.3",
  "status": "approved",
- "provenance": "Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both.",
+ "provenance": "Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
  "objectives": [
   "Write a posterior as proportional to prior times likelihood and recognise the resulting kernel.",
   "State and apply the Beta–Binomial, Gamma–Poisson, Gamma–Exponential and Normal–Normal conjugate updates.",
@@ -131,7 +131,9 @@
    "Credible interval: P(θ ∈ C | x) = 0.95, a statement about θ. HPD is the shortest such set.",
    "Confidence interval: a statement about the procedure under repeated sampling, not about θ.",
    "A Bayes estimator is generally biased in the frequentist sense; it optimises a different criterion.",
-   "Posterior predictive averages the sampling distribution over the posterior, so it is wider than plug-in."
+   "Posterior predictive averages the sampling distribution over the posterior, so it is wider than plug-in.",
+   "Posterior odds on H₁ = Bayes factor B₁₀ = m₁(x)/m₀(x), times prior odds p₁/p₀. P(H₁ | x) = odds/(1 + odds).",
+   "m(x) = ∫ f(x|θ)π(θ)dθ averages over the prior; for two simple hypotheses B₁₀ is the likelihood ratio. Improper priors can leave B₁₀ undefined."
   ],
   "cards": [
    [
@@ -181,6 +183,10 @@
    [
     "Gamma(A,B) rate form: mean, mode, median",
     "A/B, (A−1)/B, ≈ (A−1/3)/B"
+   ],
+   [
+    "Bayes factor for H₁ against H₀",
+    "Ratio of marginal likelihoods m₁(x)/m₀(x); multiply by prior odds to get posterior odds"
    ]
   ],
   "tricks": [
@@ -241,7 +247,8 @@
   "The second Beta parameter takes the failures, n − x, not n.",
   "A credible interval is a probability statement about θ; a confidence interval is not.",
   "Mean, median and mode of a posterior differ unless it is symmetric, and the loss decides which to report.",
-  "'The Bayes estimator' is undefined until a loss function is named."
+  "'The Bayes estimator' is undefined until a loss function is named.",
+  "The Bayes factor equals the posterior odds only when the prior odds are 1."
  ],
  "scenes": [
   {
@@ -816,6 +823,49 @@
      "A last observation worth carrying: as n grows with the prior fixed, the weight on the prior goes to zero, the posterior variance approaches σ²/n, and the two intervals converge. The disagreement is a small-sample phenomenon, which is exactly when a prior is worth having and exactly when it is worth declaring."
     ],
     "close": "Same data, two intervals: one is a statement about the parameter, the other about the method, and only the prior makes the first available."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s14",
+   "mins": 8,
+   "title": "Testing the Bayesian way: posterior odds and the Bayes factor",
+   "objective": "Turn prior probabilities of two hypotheses into posterior odds, and separate the data's part, the Bayes factor.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Posterior probability of a hypothesis",
+     "body": "A Bayesian can give each hypothesis a probability. With H₀: θ in Θ₀ and H₁: θ in Θ₁, the quantity P(H₀ | x) is the posterior mass on Θ₀, and P(H₁ | x) the mass on Θ₁. Their ratio is the posterior odds. If the two kinds of wrong decision cost the same (0–1 loss), choose the hypothesis with the larger posterior probability. A point null such as θ = θ₀ must be given its own positive prior probability, because a continuous prior puts probability zero on a single point."
+    },
+    {
+     "t": "formula",
+     "h": "Posterior odds = Bayes factor × prior odds",
+     "body": "Let p₀ and p₁ = 1 − p₀ be the prior probabilities, and m₀(x) and m₁(x) the density of the data under each hypothesis. Bayes' theorem gives\n    P(H₁ | x) / P(H₀ | x) = [m₁(x)/m₀(x)] × [p₁/p₀].\nThe common denominator p₀ m₀(x) + p₁ m₁(x) cancels. The ratio B₁₀ = m₁(x)/m₀(x) is the Bayes factor for H₁ against H₀. When O is the posterior odds on H₁, P(H₁ | x) = O/(1 + O)."
+    },
+    {
+     "t": "step",
+     "h": "Two simple hypotheses, worked",
+     "body": "Four observations come from N(θ, 1) and have mean 0.8. Test H₀: θ = 0 against H₁: θ = 1. Each m is just the likelihood, and B₁₀ = exp{2[(0.8 − 0)² − (0.8 − 1)²]} = exp(1.2) = 3.320. With p₀ = p₁ = ½ the posterior odds are 3.320, so P(H₁ | x) = 0.769. With p₁ = 0.2 the prior odds are ¼, the posterior odds are 0.830 and P(H₁ | x) = 0.454. The data and the Bayes factor are unchanged, but the preferred hypothesis is different. For simple against simple, the Bayes factor is the Neyman–Pearson likelihood ratio."
+    },
+    {
+     "t": "formula",
+     "h": "Composite hypotheses: average, do not maximise",
+     "body": "When a hypothesis leaves θ unknown, its marginal likelihood averages over the prior that θ has under that hypothesis:\n    m(x) = ∫ f(x | θ) π(θ) dθ.\nThe same formula compares two different models, each with its own likelihood and prior. B₁₀ greater than 1 means the data favour model 1. The posterior odds also include the prior odds, so they favour model 1 only if the product exceeds 1."
+    },
+    {
+     "t": "step",
+     "h": "A point null against a uniform alternative",
+     "body": "There are 7 successes in 10 trials. H₀ says p = ½, and H₁ gives p the uniform prior on (0, 1). Then m₀ = C(10, 7)/2¹⁰ = 15/128, while m₁ = 1/11, since under a uniform prior all 11 counts are equally likely. So B₁₀ = 128/165 = 0.776: the data mildly favour H₀. With equal prior probabilities, P(H₀ | x) = 165/293 = 0.563. The maximised likelihood ratio, at p̂ = 0.7 against ½, is 2.277 in favour of the alternative. It can never be below 1, whereas the Bayes factor charges H₁ for the prior mass it spreads over values that fit poorly."
+    },
+    {
+     "t": "trap",
+     "h": "Three confusions",
+     "body": "First, the Bayes factor is not the posterior odds unless the prior odds equal 1. Second, P(H₀ | x) is not a p-value: a p-value is computed assuming H₀ is true and is not the probability of H₀. Third, an improper prior on a parameter that appears under only one hypothesis leaves the Bayes factor undefined, because the prior's arbitrary constant multiplies one marginal likelihood and does not cancel, even though the posterior of that parameter may be proper."
+    }
+   ],
+   "ask": {
+    "q": "Two analysts see the same data and use the same two simple hypotheses but different prior probabilities. What must they agree on, and what may differ?",
+    "nudge": "Which factor in posterior odds = Bayes factor × prior odds involves the data?"
    }
   },
   {

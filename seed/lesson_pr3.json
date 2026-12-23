@@ -6,9 +6,9 @@
  "breadcrumb": "Probability → Conditioning → Conditional expectation and total variance",
  "engine": "B",
  "engineName": "Probability — splitting variability into the part a variable explains and the rest",
- "version": "1.0",
+ "version": "1.1",
  "status": "approved",
- "estMin": 91,
+ "estMin": 100,
  "objectives": [
   "Say what E(Y | X) is and why it has a mean and a variance of its own.",
   "State and apply the tower property and the law of total variance.",
@@ -47,7 +47,8 @@
   "When Var(Y|X) depends on X, the within term needs E(X²), not [E(X)]².",
   "Mind the exponential's parameterisation: mean 1/λ means variance 1/λ².",
   "1/λ + 1/λ² = (λ + 1)/λ², not λ(λ + 1)/λ².",
-  "Independence makes the between term zero, not the within term."
+  "Independence makes the between term zero, not the within term.",
+  "For a random sum, E(N)Var(X) alone omits Var(N)[E(X)]²; the shortcut λE(X²) holds only for a Poisson N."
  ],
  "revision": {
   "sheet": [
@@ -63,7 +64,9 @@
    "Worked mixture: machines at Poisson rates 2 and 5 with weights 0.6 and 0.4 give E(Y) = 3.2, within 3.2, between 2.16, Var(Y) = 5.36 — confirmed against the marginal pmf.",
    "When Var(Y|X) is a non-constant function of X, the within term is its expectation: for Var(Y|X) = X², it is E(X²).",
    "The law is the variance-components decomposition of a random-effects model, the inequality behind Rao–Blackwell, and the reason a posterior predictive interval exceeds a confidence interval.",
-   "E(Y | X) is the minimum-mean-squared-error predictor of Y from X, and the orthogonal projection of Y onto the functions of X; the law of total variance is the resulting Pythagorean identity."
+   "E(Y | X) is the minimum-mean-squared-error predictor of Y from X, and the orthogonal projection of Y onto the functions of X; the law of total variance is the resulting Pythagorean identity.",
+   "Random sum T = X₁ + ⋯ + X_N, N independent of the iid Xᵢ: E(T) = E(N)E(X).",
+   "Var(T) = E(N)Var(X) + Var(N)[E(X)]²; for N ~ Poisson(λ) this is λE(X²)."
   ],
   "cards": [
    [
@@ -193,7 +196,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (answered wrongly), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the marked option was a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (answered wrongly), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the marked option was a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -864,6 +867,52 @@
    "ask": {
     "q": "Least squares projects onto linear functions of X; conditional expectation projects onto all functions of X. When do the two coincide?",
     "nudge": "A projection onto a subspace equals the projection onto a larger space exactly when the answer already lies in the smaller one."
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s15",
+   "mins": 9,
+   "ext": true,
+   "title": "Worked in full — a sum with a random number of terms",
+   "objective": "Find the mean and variance of a randomly stopped sum by conditioning on the number of terms.",
+   "problem": "T = X₁ + ⋯ + X_N, with T = 0 when N = 0. The claim sizes Xᵢ are independent and identically distributed, taking 1, 2 and 5 with probabilities 0.5, 0.3 and 0.2. The number of claims N is Poisson(6) and independent of the Xᵢ. Find E(T) and Var(T).",
+   "steps": [
+    {
+     "say": "Find the moments of one term.",
+     "math": "μ = E(X) = 0.5 + 0.6 + 1 = 2.1\nE(X²) = 0.5 + 1.2 + 5 = 6.7\nσ² = 6.7 − 2.1² = 2.29",
+     "why": "Both conditional moments of T are built from these two numbers."
+    },
+    {
+     "say": "Condition on N.",
+     "math": "E(T | N) = Nμ = 2.1N\nVar(T | N) = Nσ² = 2.29N",
+     "why": "Once N = n is fixed, T is a sum of n terms. Independence of N and the Xᵢ keeps their law unchanged, and the variance step also needs the Xᵢ to be independent of one another."
+    },
+    {
+     "say": "Apply the tower property.",
+     "math": "E(T) = E(2.1N) = μE(N) = 2.1 × 6 = 12.6",
+     "why": "This is the general result E(T) = E(N)E(X)."
+    },
+    {
+     "say": "Apply the law of total variance.",
+     "math": "Var(T) = E(2.29N) + Var(2.1N)\n= σ²E(N) + μ²Var(N)\n= 2.29 × 6 + 4.41 × 6 = 40.2",
+     "why": "The first term is the spread of the claim sizes; the second is the spread caused by not knowing how many there are."
+    },
+    {
+     "say": "Use the Poisson shortcut as a check.",
+     "math": "E(N) = Var(N) = λ ⟹ Var(T) = λ(σ² + μ²) = λE(X²) = 6 × 6.7 = 40.2",
+     "why": "For a compound Poisson sum the variance is λE(X²). This shortcut is special to a Poisson N."
+    },
+    {
+     "say": "Change the law of N.",
+     "math": "N ~ Binomial(10, 0.4): E(N) = 4, Var(N) = 2.4\nE(T) = 4 × 2.1 = 8.4\nVar(T) = 4 × 2.29 + 2.4 × 4.41 = 19.744",
+     "why": "The general formula still applies; λE(X²) does not."
+    }
+   ],
+   "after": "Remember E(T) = E(N)E(X) and Var(T) = E(N)Var(X) + Var(N)[E(X)]², for N independent of independent, identically distributed Xᵢ.",
+   "ask": {
+    "q": "What does Var(T) become when every Xᵢ equals the constant c?",
+    "nudge": "One of the two terms has Var(X) = 0."
    }
   },
   {
