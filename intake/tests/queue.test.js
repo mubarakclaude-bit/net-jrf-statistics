@@ -25,9 +25,9 @@ class DB {
                 db.job.dispatch_lease_until=until;db.job.dispatch_lease_token=token;db.job.updated_at=updated;changes=1;
               }
             } else if(sql.includes("SET status='processing',stage='extract'")) {
-              const [updated,id,token,status]=args;
+              const [activeAttemptId,updated,id,token,status]=args;
               if(id===db.job.id&&token===db.job.dispatch_lease_token&&status===db.job.status) {
-                db.job.status="processing";db.job.stage="extract";db.job.updated_at=updated;changes=1;
+                db.job.status="processing";db.job.stage="extract";db.job.active_attempt_id=activeAttemptId;db.job.updated_at=updated;changes=1;
               }
             } else if(sql.includes("SET status='completed'")) {
               const [manifestKey,updated,id]=args;
@@ -79,7 +79,7 @@ const env={JOBS_DB:db,ARTIFACT_BUCKET:artifactBucket,PROCESSOR_URL:"https://proc
 const workerFetch=globalThis.fetch;let callbackResult;
 globalThis.fetch=async()=>{
   // Simulate a completion callback arriving while the dispatch request is still in flight.
-  const callbackPayload={job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",fencing_token:1,manifest_key:"jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json",summary:{pages:1,segments:2,production_created:false},artifact_keys:["jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/extract.json","jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json"]};
+  const callbackPayload={job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:db.job.active_attempt_id,fencing_token:1,manifest_key:"jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json",summary:{pages:1,segments:2,production_created:false},artifact_keys:["jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/extract.json","jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json"]};
   callbackResult=await worker.fetch(new Request("https://intake/internal/processor-result",{method:"POST",headers:{authorization:"Bearer callback","content-type":"application/json"},body:JSON.stringify(callbackPayload)}),env);
   return new Response("ok",{status:200});
 };
@@ -92,7 +92,7 @@ assert.equal(retry,0);
 assert.ok(db.events.some(e=>e[1]==="processing_started"));
 assert.ok(db.events.some(e=>e[1]==="processor_result"));
 
-const invalid=await worker.fetch(new Request("https://intake/internal/processor-result",{method:"POST",headers:{authorization:"Bearer callback","content-type":"application/json"},body:JSON.stringify({job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",fencing_token:1,manifest_key:"jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json",artifact_keys:["outside-prefix"]})}),env);
+const invalid=await worker.fetch(new Request("https://intake/internal/processor-result",{method:"POST",headers:{authorization:"Bearer callback","content-type":"application/json"},body:JSON.stringify({job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:db.job.active_attempt_id,fencing_token:1,manifest_key:"jobs/12345678-1234-1234-1234-123456789abc/attempts/1-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/manifest.json",artifact_keys:["outside-prefix"]})}),env);
 assert.equal(invalid.status,400,"callback must reject artifact keys outside the job namespace");
 
 const failedDb=new DB();let failRetry=0,failAck=0;
@@ -110,7 +110,7 @@ assert.equal(blockedDb.job.status,"blocked_infrastructure");
 assert.equal(blockedAck,1);assert.equal(blockedRetry,0);
 console.log("queue callback-race, retry and blocker tests passed");
 
-const duplicatePayload={job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",fencing_token:1,manifest_key:manifestKey,artifact_keys:[extractKey,manifestKey]};
+const duplicatePayload={job_id:db.job.id,status:"completed",stage:"analysis",attempt_id:db.job.active_attempt_id,fencing_token:1,manifest_key:manifestKey,artifact_keys:[extractKey,manifestKey]};
 const duplicateCallback=await worker.fetch(new Request("https://intake/internal/processor-result",{method:"POST",headers:{authorization:"Bearer callback","content-type":"application/json"},body:JSON.stringify(duplicatePayload)}),env);
 assert.equal(duplicateCallback.status,200,"repeated completion callback should be accepted idempotently");
 assert.equal((await duplicateCallback.json()).duplicate,true,"duplicate callback should be marked as duplicate");
