@@ -44,7 +44,7 @@ function qrow(q){
   const m=modById(q.moduleId);
   return '<button class="qrow" data-q="'+esc(progressKeyOf(q))+'">'+
     '<span class="chip '+c+'" style="flex:0 0 auto">'+(st==="correct"?"✓":st==="wrong"?"✗":"·")+'</span>'+
-    '<span class="qs">'+esc(String(q.stem||"").replace(/\s+/g," "))+'</span>'+
+    '<span class="qs">'+escSub(String(q.stem||"").replace(/\s+/g," "))+'</span>'+
     '<span class="qm"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{s:q.format}).s)+'</span>'+
       (q.source==="pyq"?'<span class="chip och">PYQ'+(q.year?" "+esc(String(q.year)):"")+'</span>':'<span class="chip ac">variant</span>')+
       (a.f?'<span class="chip mid">flag</span>':'')+
@@ -85,7 +85,7 @@ const stepLabel=(l,rest)=>!/[=<>≤≥≠⇒→]|\([^)]*$|\b(is|are|has|have|giv
 function workHTML(q){
   if(!q||!Array.isArray(q.work)||!q.work.length)return "";
   return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
-    return '<li>'+(m&&stepLabel(m[1],m[2])?'<b>'+esc(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
+    return '<li>'+(m&&stepLabel(m[1],m[2])?'<b>'+richText(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
 }
 function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
 function vizHTML(q){

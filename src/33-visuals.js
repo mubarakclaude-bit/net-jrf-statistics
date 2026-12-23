@@ -77,22 +77,22 @@ function visChartSVG(v,frame){
   const xt=v.type==="bar"?(x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6)):visTicks(x0,x1,6);
   xt.forEach(t=>{const px=X(t).toFixed(1);
     s+='<line x1="'+px+'" y1="'+base+'" x2="'+px+'" y2="'+(base+4)+'" stroke="var(--line2)"/>'+
-       '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?esc(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>'});
+       '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?svgText(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>'});
   visTicks(y0,y1,4).forEach(t=>{const py=Y(t).toFixed(1);
     s+='<line x1="'+(VIS_P.l-4)+'" y1="'+py+'" x2="'+VIS_P.l+'" y2="'+py+'" stroke="var(--line2)"/>'+
        '<text x="'+(VIS_P.l-7)+'" y="'+py+'" text-anchor="end" dominant-baseline="middle" class="vt">'+visFmt(t)+'</text>'});
-  if(v.xlab)s+='<text x="'+((VIS_P.l+VW-VIS_P.r)/2)+'" y="'+(VH-3)+'" text-anchor="middle" class="vt">'+esc(v.xlab)+'</text>';
-  if(v.ylab)s+='<text x="11" y="'+((VIS_P.t+base)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 11 '+((VIS_P.t+base)/2)+')">'+esc(v.ylab)+'</text>';
+  if(v.xlab)s+='<text x="'+((VIS_P.l+VW-VIS_P.r)/2)+'" y="'+(VH-3)+'" text-anchor="middle" class="vt">'+svgText(v.xlab)+'</text>';
+  if(v.ylab)s+='<text x="11" y="'+((VIS_P.t+base)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 11 '+((VIS_P.t+base)/2)+')">'+svgText(v.ylab)+'</text>';
   if(v.shade){
     const sh=v.shade,sy=(series[sh.series||0]||{}).y||[];
     const pts=x.map((t,i)=>[t,sy[i]]).filter(p=>p[0]>=sh.from-1e-12&&p[0]<=sh.to+1e-12&&isFinite(p[1]));
     if(pts.length>1)s+='<path class="visshade" d="M'+X(pts[0][0]).toFixed(1)+' '+base+' '+
       pts.map(p=>'L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')+' L'+X(pts[pts.length-1][0]).toFixed(1)+' '+base+' Z"/>'+
-      (sh.label?'<text class="vt visl" x="'+X((pts[0][0]+pts[pts.length-1][0])/2).toFixed(1)+'" y="'+(base-8)+'" text-anchor="middle">'+esc(sh.label)+'</text>':"");
+      (sh.label?'<text class="vt visl" x="'+X((pts[0][0]+pts[pts.length-1][0])/2).toFixed(1)+'" y="'+(base-8)+'" text-anchor="middle">'+svgText(sh.label)+'</text>':"");
   }
   (v.hline||[]).forEach(h=>{const py=Y(h.y).toFixed(1);
     s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'+
-       (h.label?'<text class="vt visl" x="'+(VW-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+esc(h.label)+'</text>':"")});
+       (h.label?'<text class="vt visl" x="'+(VW-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+svgText(h.label)+'</text>':"")});
   const nb=series.length,bw=v.type==="bar"?Math.max(2,(W/(x.length||1))*0.72/nb):0;
   series.forEach((sr,si)=>{
     const cls=sr.style==="alt"?" alt":sr.style==="aux"?" aux":"",y=sr.y||[];
@@ -112,7 +112,7 @@ function visChartSVG(v,frame){
   });
   marks.forEach(m=>{const px=X(m.x);if(px<VIS_P.l-1||px>VW-VIS_P.r+1)return;
     s+='<line class="vmark'+(m.style==="alt"?" alt":m.style==="aux"?" aux":"")+'" x1="'+px.toFixed(1)+'" y1="'+VIS_P.t+'" x2="'+px.toFixed(1)+'" y2="'+base+'"/>'+
-      (m.label?'<text class="vt vl" x="'+px.toFixed(1)+'" y="'+(VIS_P.t+10)+'" text-anchor="middle">'+esc(m.label)+'</text>':"")});
+      (m.label?'<text class="vt vl" x="'+px.toFixed(1)+'" y="'+(VIS_P.t+10)+'" text-anchor="middle">'+svgText(m.label)+'</text>':"")});
   const legend=series.length>1?series.map((sr,i)=>'<span class="vislg'+(sr.style?" "+sr.style:"")+(sr.dots||v.type==="scatter"?" dots":"")+'"><i></i>'+richText(sr.label||"")+'</span>').join(""):"";
   const sz=VW<VIS_W?' style="width:'+(100*VW/VIS_W).toFixed(1)+'%;min-width:'+Math.round(480*VW/VIS_W)+'px;margin:0 auto"':"";
   return{svg:'<svg viewBox="0 0 '+VW+' '+VH+'"'+sz+' role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+'</svg>',legend:legend};
@@ -165,13 +165,13 @@ function visTree(v){
   rows.forEach(([a,b])=>{
     const x1=PX(a)+(a._root?14:70),y1=PY(a),x2=PX(b),y2=PY(b);
     s+='<path class="fe" d="M'+x1+' '+y1+' C'+(x1+40)+' '+y1+' '+(x2-40)+' '+y2+' '+x2+' '+y2+'"/>';
-    if(b.p!==undefined)s+='<text class="vt vistp" x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-5)+'" text-anchor="middle">'+esc(b.pl||visFmt(b.p))+'</text>';
+    if(b.p!==undefined)s+='<text class="vt vistp" x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-5)+'" text-anchor="middle">'+svgText(b.pl||visFmt(b.p))+'</text>';
   });
   cols.forEach(n=>{
     if(n._root){s+='<circle class="visroot" cx="'+(PX(n)+7)+'" cy="'+PY(n)+'" r="6"/>'+
-      (n.label?'<text class="vt" x="'+PX(n)+'" y="'+(PY(n)-12)+'">'+esc(n.label)+'</text>':"");return}
+      (n.label?'<text class="vt" x="'+PX(n)+'" y="'+(PY(n)-12)+'">'+svgText(n.label)+'</text>':"");return}
     s+='<rect class="fn f-'+(n.children&&n.children.length?"step":"end")+(n.tone?" vist-"+n.tone:"")+'" x="'+PX(n)+'" y="'+(PY(n)-13)+'" width="70" height="26" rx="7"/>'+
-       '<text class="fnt" x="'+(PX(n)+35)+'" y="'+PY(n)+'" text-anchor="middle" dominant-baseline="middle">'+esc(n.label)+'</text>';
+       '<text class="fnt" x="'+(PX(n)+35)+'" y="'+PY(n)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(n.label)+'</text>';
     if(n._leaf&&v.leaf==="product"&&isFinite(n._leaf.p))
       s+='<text class="vt visleaf" x="'+(PX(n)+80)+'" y="'+PY(n)+'" dominant-baseline="middle">= '+visFmt(n._leaf.p)+'</text>';
   });
@@ -212,7 +212,7 @@ function visStates(v,key){
   const mk=und?"":' marker-end="url(#'+id+')"';
   let s=und?"":'<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
         '<path d="M0 0L10 5L0 10z" class="vsarrow"/></marker></defs>';
-  const lab=(x,y,t)=>t===undefined||t===""?"":'<text class="vt vslab" x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="middle">'+esc(String(t))+'</text>';
+  const lab=(x,y,t)=>t===undefined||t===""?"":'<text class="vt vslab" x="'+f(x)+'" y="'+f(y)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(String(t))+'</text>';
   let labels="";
   E.forEach(e=>{
     const a=idx[e.from],b=idx[e.to],A=P[a],B=P[b],ra=rad(N[a]),rb=rad(N[b]);
@@ -233,7 +233,7 @@ function visStates(v,key){
     labels+=lab(q[0]+nx*off,q[1]+ny*off,e.label);
   });
   N.forEach((n,i)=>{s+='<circle class="vsnode'+(n.tone?" t-"+n.tone:"")+'" cx="'+f(P[i][0])+'" cy="'+f(P[i][1])+'" r="'+rad(n)+'"/>'+
-    '<text class="vt vsname" x="'+f(P[i][0])+'" y="'+f(P[i][1])+'" text-anchor="middle" dominant-baseline="central">'+esc(String(n.label||n.id))+'</text>'});
+    '<text class="vt vsname" x="'+f(P[i][0])+'" y="'+f(P[i][1])+'" text-anchor="middle" dominant-baseline="central">'+svgText(String(n.label||n.id))+'</text>'});
   const legend=(v.key||[]).map(k=>'<span class="vislg vskey'+(k.tone?" t-"+k.tone:"")+'"><i></i>'+richText(k.label||"")+'</span>').join("");
   return'<div class="vissvg"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.alt||v.title||"state diagram")+'">'+s+labels+'</svg></div>'+
     (legend?'<div class="vislegend">'+legend+'</div>':"");
