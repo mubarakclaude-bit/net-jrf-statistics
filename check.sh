@@ -12,6 +12,7 @@
 #                                    contracts/legacy-exceptions.json and reported on every run).
 # 3. tests/content.test.js           the content tool (tools/content.js) against a made-up content set with known answers
 #    tools/content.js check          the real seed files agree with each other (catalog, lessons, June 2026 paper, variant banks)
+# 4. tools/personal-text.js          no lesson or pool text says which option a candidate marked (AGENTS.md, A, rule 2)
 set -e
 cd "$(dirname "$0")"
 node tools/gen-index.js --check
@@ -19,6 +20,9 @@ node tools/validate-contracts.js
 out=$(node tests/content.test.js) || { echo "$out"; exit 1; }   # not a pipe: a pipe would hide a failure
 echo "$out" | tail -1
 node tools/content.js check
+node tools/personal-text.js   # no lesson or pool text says which option a candidate marked
+out=$(node tests/personal-text.test.js) || { echo "$out"; exit 1; }   # the marked-answer phrasing check itself
+echo "$out" | tail -1
 out=$(node tests/changed-topics.test.js) || { echo "$out"; exit 1; }   # which lessons a pull request must click-test
 echo "$out" | tail -1
 out=$(node tests/check-ids.test.js) || { echo "$out"; exit 1; }   # the id-stability tool, in a throwaway git repo
