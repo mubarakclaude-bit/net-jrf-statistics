@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Design-based estimation → Horvitz–Thompson",
   "engine": "B",
   "engineName": "The Horvitz–Thompson estimator weights each observed unit by the inverse of its chance of selection.",
-  "version": "1.0",
+  "version": "1.1",
   "status": "review",
   "estMin": 95,
   "anchors": [
@@ -116,7 +116,51 @@
       "ask": {
         "q": "What should happen to the weight when a unit's inclusion probability decreases?",
         "nudge": "The weight is the reciprocal of the inclusion probability."
-      }
+      },
+      "visuals": [
+        {
+          "id": "raw-vs-ht",
+          "kind": "chart",
+          "title": "Unequal chances: the raw sum falls short, the weighted sum does not",
+          "alt": "Bar chart for three units with values 10, 20 and 30, selected independently with probabilities 0.8, 0.5 and 0.2. Solid bars: each unit's average contribution to the raw sample sum, 8, 10 and 6. Dashed bars: its average contribution to the weighted sum, 10, 20 and 30, equal to its own value.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "average contribution to the raw sum",
+              "y": [
+                8.0,
+                10.0,
+                6.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "average contribution to the weighted sum",
+              "y": [
+                10.0,
+                20.0,
+                30.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "xlabels": [
+            "unit 1 (π = 0.8)",
+            "unit 2 (π = 0.5)",
+            "unit 3 (π = 0.2)"
+          ],
+          "ymin": 0,
+          "ymax": 35,
+          "ylab": "average over all samples",
+          "caption": "Averaged over all eight possible samples, the raw sum gives 24 against a true total of 60, because unit 3 is rarely in the sample. Weighting each selected value by 1/π restores each unit's full contribution, so the average is 60."
+        }
+      ]
     },
     {
       "kind": "explore",
@@ -218,7 +262,50 @@
       "ask": {
         "q": "Which quantity is divided by N to obtain the HT estimator of the population mean?",
         "nudge": "First construct the estimator of the total; then divide that total estimate by the known population size."
-      }
+      },
+      "visuals": [
+        {
+          "id": "ht-anatomy",
+          "kind": "anatomy",
+          "title": "The Horvitz–Thompson total, piece by piece",
+          "alt": "The formula Y-hat equals the sum over sampled units of y sub i divided by pi sub i, with labels: the sum runs over the sample only, y is the observed value, pi is the inclusion probability, and 1 over pi is the weight.",
+          "at": 1,
+          "parts": [
+            {
+              "text": "Ŷ_HT",
+              "label": "the estimate of the total Y",
+              "tone": "dim"
+            },
+            {
+              "text": "="
+            },
+            {
+              "text": "Σ_{i∈s}",
+              "label": "sampled units only",
+              "tone": "ac"
+            },
+            {
+              "text": "yᵢ",
+              "label": "observed value",
+              "tone": "ok"
+            },
+            {
+              "text": "/"
+            },
+            {
+              "text": "πᵢ",
+              "label": "chance unit i is in the sample",
+              "tone": "och"
+            },
+            {
+              "text": "(= yᵢ × 1/πᵢ)",
+              "label": "1/πᵢ is the weight: units it stands for",
+              "tone": "ac"
+            }
+          ],
+          "caption": "Only the sample enters the sum, but each term is inflated by 1/πᵢ. A unit with πᵢ = 1/4 stands for four units."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -391,7 +478,37 @@
       "ask": {
         "q": "What additional probability is needed to estimate the variance of the HT total?",
         "nudge": "It describes the event that two specified units are both included."
-      }
+      },
+      "visuals": [
+        {
+          "id": "pi-vs-pij",
+          "kind": "compare",
+          "title": "What each condition buys you",
+          "alt": "Two columns. First-order probabilities positive: the total can be estimated unbiasedly. Second-order probabilities positive: the usual unbiased variance estimator is defined for every pair.",
+          "at": 3,
+          "cols": [
+            {
+              "h": "πᵢ > 0 for every unit",
+              "tone": "ac",
+              "items": [
+                "Every unit can be selected.",
+                "Ŷ_HT is design-unbiased for the total.",
+                "Says nothing about pairs."
+              ]
+            },
+            {
+              "h": "πᵢⱼ > 0 for every pair",
+              "tone": "ok",
+              "items": [
+                "Every pair can be selected together.",
+                "The usual unbiased variance estimator can use every pair.",
+                "A pair with πᵢⱼ = 0 leaves its term unrecoverable."
+              ]
+            }
+          ],
+          "caption": "Estimating the total needs the first column; estimating its variance unbiasedly needs the second as well."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -656,5 +773,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
+  "provenance": "v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
 }

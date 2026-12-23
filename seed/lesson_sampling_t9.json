@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → PPSWOR → Variance estimation and ordered estimators",
   "engine": "B",
   "engineName": "Check pairwise variance coefficients and distinguish ordered from unordered estimators.",
-  "version": "1.2",
+  "version": "1.4",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -88,7 +88,7 @@
       "title": "A weighted squared-difference view",
       "objective": "Interpret the SYG estimator and its sign condition.",
       "body": [
-        "For a fixed-size design, define Δ_ij=π_iπ_j−π_ij. The SYG variance estimator for the total is one half the sum over sampled unordered pairs of (Δ_ij/π_ij)(y_i/π_i−y_j/π_j)².",
+        "For a fixed-size design, define Δ_ij=π_iπ_j−π_ij. The SYG variance estimator for the total is the sum over sampled unordered pairs (i<j) of (Δ_ij/π_ij)(y_i/π_i−y_j/π_j)².",
         "Every squared difference is nonnegative. If π_ij is positive and Δ_ij is nonnegative for every pair, every term is nonnegative and the estimator cannot be negative.",
         "If some Δ_ij is negative, a negative contribution is possible. This condition is sufficient for nonnegativity term by term; it is not a universal statement that every design has nonnegative SYG estimates."
       ],
@@ -125,7 +125,132 @@
       "ask": {
         "q": "For π_i=0.4, π_j=0.5 and π_ij=0.25, what is the coefficient?",
         "nudge": "(0.20−0.25)/0.25=−0.20."
-      }
+      },
+      "visuals": [
+        {
+          "id": "syg-coef",
+          "kind": "chart",
+          "title": "The SYG coefficient changes sign at π_ij = π_iπ_j",
+          "alt": "Line chart of the coefficient (0.20 − π_ij)/π_ij against π_ij from 0.02 to 0.40, for π_i = 0.4 and π_j = 0.5. It falls from large positive values, crosses zero at π_ij = 0.20, and is negative beyond. Marks at π_ij = 0.15 (coefficient 1/3) and at π_ij = 0.25 (coefficient −0.2).",
+          "at": 2,
+          "type": "line",
+          "series": [
+            {
+              "label": "(π_iπ_j − π_ij)/π_ij",
+              "y": [
+                9.0,
+                5.666667,
+                4.0,
+                3.0,
+                2.333333,
+                1.857143,
+                1.5,
+                1.222222,
+                1.0,
+                0.818182,
+                0.666667,
+                0.538462,
+                0.428571,
+                0.333333,
+                0.25,
+                0.176471,
+                0.111111,
+                0.052632,
+                0.0,
+                -0.047619,
+                -0.090909,
+                -0.130435,
+                -0.166667,
+                -0.2,
+                -0.230769,
+                -0.259259,
+                -0.285714,
+                -0.310345,
+                -0.333333,
+                -0.354839,
+                -0.375,
+                -0.393939,
+                -0.411765,
+                -0.428571,
+                -0.444444,
+                -0.459459,
+                -0.473684,
+                -0.487179,
+                -0.5
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            0.02,
+            0.03,
+            0.04,
+            0.05,
+            0.06,
+            0.07,
+            0.08,
+            0.09,
+            0.1,
+            0.11,
+            0.12,
+            0.13,
+            0.14,
+            0.15,
+            0.16,
+            0.17,
+            0.18,
+            0.19,
+            0.2,
+            0.21,
+            0.22,
+            0.23,
+            0.24,
+            0.25,
+            0.26,
+            0.27,
+            0.28,
+            0.29,
+            0.3,
+            0.31,
+            0.32,
+            0.33,
+            0.34,
+            0.35,
+            0.36,
+            0.37,
+            0.38,
+            0.39,
+            0.4
+          ],
+          "xlab": "joint inclusion probability π_ij",
+          "ylab": "SYG coefficient",
+          "ymin": -1.5,
+          "ymax": 10,
+          "hline": [
+            {
+              "y": 0,
+              "label": "0"
+            }
+          ],
+          "marks": [
+            {
+              "x": 0.15,
+              "label": "0.15: 1/3"
+            },
+            {
+              "x": 0.25,
+              "label": "0.25: −0.20",
+              "style": "alt"
+            },
+            {
+              "x": 0.2,
+              "label": "π_iπ_j = 0.20",
+              "style": "aux"
+            }
+          ],
+          "caption": "Pairs that are selected together less often than independence would give (π_ij below 0.20) get a positive coefficient. Pairs selected together more often get a negative one, and then the pair's contribution can be negative."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -223,7 +348,58 @@
       "ask": {
         "q": "Does the HT variance estimator share the same simple nonnegativity guarantee?",
         "nudge": "No. Its unbiased estimate can be negative."
-      }
+      },
+      "visuals": [
+        {
+          "id": "syg-negative",
+          "kind": "chart",
+          "title": "A design where the unbiased variance estimate goes negative",
+          "alt": "Bar chart of the Sen–Yates–Grundy variance estimate for each of the 6 possible samples of 2 units from 4, in a design that selects pairs (1,2) and (3,4) with probability 3/10 each and the other four pairs with probability 1/10 each. The estimate for sample (1,2) is negative, -2.67. A horizontal line marks the true variance 512.0, which is the probability-weighted average of the six estimates.",
+          "at": 3,
+          "type": "bar",
+          "series": [
+            {
+              "label": "SYG variance estimate",
+              "y": [
+                -2.666667,
+                -66.666667,
+                600.0,
+                2400.0,
+                384.0,
+                1944.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "xlabels": [
+            "(1,2)",
+            "(3,4)",
+            "(1,3)",
+            "(1,4)",
+            "(2,3)",
+            "(2,4)"
+          ],
+          "xlab": "the sample drawn",
+          "ylab": "variance estimate",
+          "ymin": -86.66666666666667,
+          "ymax": 2640.0,
+          "hline": [
+            {
+              "y": 512.0,
+              "label": "true variance 512.0"
+            }
+          ],
+          "caption": "Here π_12 = 3/10 exceeds π_1π_2 = 1/4, so the pair (1,2) has a negative coefficient. The estimator is still unbiased: weighting the six bars by their probabilities gives exactly the true variance 512.0. Unbiased does not mean nonnegative."
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -389,7 +565,112 @@
       "ask": {
         "q": "Why can reversing two selected units change the Des Raj estimate?",
         "nudge": "The first-draw probability enters the adjustment for the second draw."
-      }
+      },
+      "visuals": [
+        {
+          "id": "desraj-tree",
+          "kind": "tree",
+          "title": "Sequential draws with p = 0.1, 0.3, 0.6",
+          "alt": "Probability tree for two draws without replacement from three units with initial probabilities 0.1, 0.3 and 0.6. The second-draw probabilities are the initial ones divided by what is left after the first draw. Six leaves show each ordered pair's probability.",
+          "at": 1,
+          "root": "draw 1",
+          "branches": [
+            {
+              "label": "unit 1",
+              "p": 0.1,
+              "children": [
+                {
+                  "label": "unit 2",
+                  "p": 0.33333333
+                },
+                {
+                  "label": "unit 3",
+                  "p": 0.66666667
+                }
+              ]
+            },
+            {
+              "label": "unit 2",
+              "p": 0.3,
+              "children": [
+                {
+                  "label": "unit 1",
+                  "p": 0.14285714
+                },
+                {
+                  "label": "unit 3",
+                  "p": 0.85714286
+                }
+              ]
+            },
+            {
+              "label": "unit 3",
+              "p": 0.6,
+              "children": [
+                {
+                  "label": "unit 1",
+                  "p": 0.25
+                },
+                {
+                  "label": "unit 2",
+                  "p": 0.75
+                }
+              ]
+            }
+          ],
+          "leaf": "product",
+          "caption": "The Des Raj estimate depends on the order, because t₂ uses the first draw's p and the first unit's value. The tree gives each ordered sample its probability; the bars below give the estimate for each."
+        },
+        {
+          "id": "desraj-bars",
+          "kind": "chart",
+          "title": "Des Raj estimates for all six ordered samples",
+          "alt": "Bar chart of the Des Raj estimate of the total for each of the 6 ordered samples from three units with y = 10, 14, 30, sorted from smallest to largest. A horizontal line marks the true total 54. The probability-weighted average of the six estimates is exactly 54.",
+          "at": 4,
+          "type": "bar",
+          "series": [
+            {
+              "label": "Des Raj estimate",
+              "y": [
+                47.833333,
+                49.333333,
+                60.0,
+                65.333333,
+                76.0,
+                77.5
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ],
+          "xlabels": [
+            "2 then 3",
+            "3 then 2",
+            "3 then 1",
+            "2 then 1",
+            "1 then 2",
+            "1 then 3"
+          ],
+          "xlab": "order of selection",
+          "ylab": "estimate of the total",
+          "ymin": 0,
+          "ymax": 85.25,
+          "hline": [
+            {
+              "y": 54,
+              "label": "true total 54"
+            }
+          ],
+          "caption": "Samples (1,2) and (2,1) contain the same two units yet give 76.0 and 65.33. Order matters to this estimator, and averaging with weights equal to each order's probability recovers 54 exactly."
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -652,5 +933,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py."
+  "provenance": "v1.4, December 2026: corrected the SYG statement in s1 (intuition), which put one half in front of the sum over unordered pairs. That sum has no half, as the s3 formula already says; the half belongs to a sum over ordered pairs i≠j. Exact check on an N = 4, n = 2 design: the unordered-pair sum averages to the true variance 184/5; with the half it would average to 92/5. v1.3, December 2026: visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py."
 }
