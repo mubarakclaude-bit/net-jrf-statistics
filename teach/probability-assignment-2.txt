@@ -1,0 +1,389 @@
+// Probability assignment, questions 63 to 130. Steps in the seed are kept unless a W line replaces them.
+== probability_probability_assignment_315
+# probability-assignment-315-q063 probability-t8.arrangement
+Q Find the share of arrangements of UNIVERSITY in which the two I's are apart.
+= 1 - 2/10
+A ~ With 10 places, P(together) = 9/C(10, 2) = 1/5, which leaves 4/5, not 3/5.
+B ~ P(together) is 1/5; doubling it because there are two I's counts each arrangement twice.
+D [2/10] This is the probability that the I's are together.
+# probability-assignment-315-q064 probability-t8.independence
+Q Find the chance of a head on toss 5 when the first four results are already known.
+= 1/2
+B [1/2**5] This is the chance of one full sequence of five results, not of toss 5 alone.
+C [1 - 1/2**5] This is the chance of at least one head in five tosses, before any toss is made.
+D ~ The fifth toss is one toss with two equally likely results; the number of tosses does not enter.
+# probability-assignment-315-q065 probability-t8.classical
+Q Among all 2 × 2 determinants of 0s and 1s, find the share with ad − bc > 0.
+= total([0,1].flatMap(a => [0,1].flatMap(b => [0,1].flatMap(c => [0,1].map(d => a*d - b*c > 0 ? 1 : 0))))) / 16
+B [6/16] This counts every non-zero determinant, negative ones included.
+C [4/16] This counts all four cases with ad = 1, but bc = 1 as well makes the value 0.
+D 3 of the 16 determinants are positive, and 3/16 is listed.
+# probability-assignment-315-q066 probability-t8.classical
+Q Find the chance that a random pair from 5 women and 8 men has one woman or two.
+= 1 - C(8,2)/C(13,2)
+B [C(8,2)/C(13,2)] This is the chance of no woman, the complement.
+C [5/13] This is the chance that one single pick is a woman.
+D ~ Doubling 5/13 adds the two picks as if both could not be women.
+# probability-assignment-315-q067 probability-t8.classical
+Q Find the chance that at least one of two different numbers from 1 to 100 is a multiple of 3.
+= 1 - C(67,2)/C(100,2)
+B ~ (67 × 33)/4950 = 0.447 counts exactly one multiple of 3 and leaves out pairs with two.
+C ~ This is about (2/3)(1/3), one order only, and it leaves out pairs with two multiples.
+D [33/100] This is the chance that one single number is a multiple of 3.
+# probability-assignment-315-q068 probability-t8.arrangement
+Q Find the chance that the first and last digits are both even, digits not repeated.
+= (4/7)*(3/6)
+B [3/7] This is the share of odd digits, 3 out of 7.
+C [4/7] This makes one end even and leaves the other end free.
+D (4/7)(3/6) = 2/7 is listed.
+# probability-assignment-315-q069 probability-t8.arrangement
+Q Count the ordered results of three four-faced dice that add to 5.
+= total([1,2,3,4].flatMap(a => [1,2,3,4].flatMap(b => [1,2,3,4].map(c => a+b+c === 5 ? 1 : 0)))) / 64
+A ~ Three dice give 4³ = 64 results, not 24.
+B ~ There are six ordered results: 1, 1, 3 in three orders and 1, 2, 2 in three orders.
+D [12/64] This is twice the correct count of 6.
+# probability-assignment-315-q071 probability-t12.bayes
+Q Find P(girl | studies Mathematics) from the two rates and the share of girls.
+= 0.6*0.10/(0.6*0.10 + 0.4*0.25)
+A ~ The girls make up 6 of every 16 who study Mathematics, not 1 of 6.
+C [0.4*0.25/(0.6*0.10 + 0.4*0.25)] This is the chance that the student is a boy.
+D ~ Girls are the larger group but study Mathematics at the lower rate, so they are fewer than half here.
+# probability-assignment-315-q072 probability-t8.arrangement
+Q Find the chance that two random people out of m in a row are not neighbours.
+= [5, 8].every(m => near(1 - (m-1)/C(m,2), 1 - 2/m))
+A This is the chance that they are neighbours: (m − 1)/C(m, 2) = 2/m.
+C For m = 2 the two people must be neighbours, but this gives 1/6 instead of 0.
+D 1 − 2/m is listed.
+# probability-assignment-315-q073 probability-t8.arrangement
+Q Find how often 7ᵐ + 7ⁿ leaves remainder 0 on division by 5.
+= total([0,1,2,3].flatMap(a => [0,1,2,3].map(b => ([1,2,4,3][a] + [1,2,4,3][b]) % 5 === 0 ? 1 : 0))) / 16
+W The remainders of 7, 7², 7³, 7⁴ on division by 5 are 2, 4, 3, 1, and then they repeat.
+W Among 1 to 100 each remainder is equally common, 25 times.
+W Whatever m gives, exactly one of the four remainders of 7ⁿ brings the sum to a multiple of 5.
+W So the probability is 1/4.
+B ~ The cycle that matters is the remainders on division by 5, which has length 4; the base 7 does not set it.
+C ~ Of the 16 ordered pairs of remainders, four work: (1, 4), (4, 1), (2, 3), (3, 2). Counting unordered pairs gives only half.
+D ~ Squaring 1/7 uses the base 7, but the remainders repeat every 4 powers.
+# probability-assignment-315-q074 probability-t8.arrangement
+Q Find the chance that the second ace appears exactly on card n.
+= [2, 10, 50].every(n => near((n-1)*C(52-n, 2)/C(52,4), (n-1)*(52-n)*(51-n)/(50*49*17*13)))
+B This is twice the correct value, so over n = 2 to 50 it adds to 2.
+C This is three times the correct value, so over n = 2 to 50 it adds to 3.
+D This is four times the correct value, so over n = 2 to 50 it adds to 4.
+# probability-assignment-315-q075 probability-t8.arrangement
+Q Find the chance that the right code comes exactly on trial k.
+= why Without repeats every position is equally likely to hold the right code, so the chance is 1/1000 for each k. With repeats allowed it is (999/1000)ᵏ⁻¹(1/1000). Neither is listed.
+E There are 1000 codes. If the stranger never repeats a code, the right one is equally likely to stand at any of the 1000 positions, so the chance for trial k is 1/1000 whatever k is. If codes may be repeated, the chance is (999/1000)ᵏ⁻¹ × (1/1000). Neither value is listed, so the answer is "None of these".
+A The codes 000 to 999 number 1000, and the chance of success exactly at trial k does not grow with k.
+B This is the chance of success within the first k trials, not exactly at trial k.
+C This is the chance of success before trial k. At k = 1 it gives 0, but the first guess can be right.
+# probability-assignment-315-q076 probability-t8.arrangement
+Q Find the chance that 3 black balls among 7 white ones are all separated.
+= C(8,3)/C(10,3)
+A ~ The 8 gaps around the white balls give C(8, 3) = 56 of 120 arrangements, just under half.
+C ~ This is 16/120, but there are 56 ways to pick three different gaps.
+D ~ This is 40/120, but there are 56 ways to pick three different gaps.
+# probability-assignment-315-q077 probability-t8.arrangement
+Q Find the chance that the three who resign are one from each institution.
+= 2*3*4/C(9,3)
+A [1/9**3] This is the chance of one named ordered triple drawn with replacement.
+B ~ 24 is the number of favourable groups, 2 × 3 × 4; it belongs on top.
+C ~ There are 24 favourable groups out of 84, not 4.
+# probability-assignment-315-q078 probability-t8.classical
+Q Find the chance that the first two tests settle which two machines are faulty.
+E The source key reads the question as "the first two machines tested are both faulty", which has probability (2/4)(1/3) = 1/6. The wording says "identified", and two good machines in the first two tests would also identify the faulty pair, because only two machines are left. Read that way the probability is 1/6 + 1/6 = 1/3. The source key is kept here; the wording supports 1/3 at least as well.
+W Reading used by the key: both machines tested first are faulty.
+W (2/4)(1/3) = 1/6.
+W The other reading also counts two good machines first, another (2/4)(1/3) = 1/6, which gives 1/3.
+= (2/4)*(1/3)
+? The source key 1/6 counts only "both tested machines faulty". The word "identified" also allows "both good", which gives 1/3.
+A [2*(2/4)*(1/3)] This also counts two good machines first. It fits the word "identified", so it is a fair reading; the source key does not use it.
+C [2/4] This is the chance that the first machine tested is faulty.
+D [(1/2)*(1/2)] This treats the two tests as independent, but after one faulty machine only 1 of the 3 left is faulty.
+# probability-assignment-315-q079 probability-t8.arrangement
+Q Find the share of arrangements of 1, 2, 3, 4, 5 whose last two digits form a multiple of 4.
+= [12,24,32,52].length / 20
+A ~ Of the 20 possible endings only 12, 24, 32 and 52 work.
+B ~ This is more than 1, so it cannot be a probability.
+D ~ This is more than 1, so it cannot be a probability.
+# probability-assignment-315-q080 probability-t8.arrangement
+Q Find the chance that five people choose five different floors out of 7.
+= near(7*6*5*4*3/7**5, C(7,5)*fact(5)/7**5)
+A This is the correct ratio upside down, and it is more than 1.
+C 5! orders the people on five given floors but forgets to choose which 5 of the 7 floors.
+D ~ Two people can leave at the same floor, so the chance is below 1.
+# probability-assignment-315-q081 probability-t8.classical
+Q Compare the chance of a positive determinant with the chance of a negative one.
+E Of the 16 determinants, 3 are positive and 3 are negative, so P(A) = P(B) = 3/16. Both P(A) ≥ P(B) and P(A) ≤ P(B) are then true, and P(A) = P(B) = 1/2 is false. No single statement is the answer, so the source key gives "None of these".
+W Positive: a = d = 1 and bc = 0, 3 cases. Negative: b = c = 1 and ad = 0, 3 cases.
+W P(A) = P(B) = 3/16; the other 10 determinants are 0.
+W Both inequalities are true, so neither can be the single answer.
+= why 3 of the 16 determinants are positive and 3 are negative, so the chances are equal and the two inequalities hold together.
+? P(A) = P(B) makes both inequalities true. "None of these" is the source key, chosen because no single option is the only true one.
+A True, because the two are equal, but the opposite inequality is true for the same reason.
+B True, because the two are equal, but the opposite inequality is true for the same reason.
+C The two are equal, but at 3/16: ten of the 16 determinants are 0.
+# probability-assignment-315-q082 probability-t8.classical
+Q Count the groups of five in which x₂₀ is chosen with two below it and two above it.
+= near(C(19,2)*C(30,2)/C(50,5), 171*435/C(50,5))
+A Only 19 numbers lie below x₂₀; 20 counts x₂₀ itself.
+C This picks 2 below and 3 from the 31 numbers x₂₀ to x₅₀, so x₂₀ need not be chosen.
+D The correct count is listed.
+# probability-assignment-315-q083 probability-t5.binomial
+Q Find the chance of 2 hearts, 2 diamonds and 2 black cards in six draws with replacement.
+= near(fact(6)/(2*2*2) * (1/4)**2 * (1/4)**2 * (1/2)**2, 90/2**10)
+A This gives a black card chance 1/4, but half the pack is black.
+B This is about 7.1, more than 1, so it cannot be a probability.
+D 90/2¹⁰ is listed.
+# probability-assignment-315-q084 probability-t8.classical
+Q Among the non-empty groups of even size, find the share with equally many red and black cards.
+= near(sum(1, 26, j => C(26,j)**2) / 2**51, C(52,26) / 2**51, 1e-9)
+A C(52, 2) counts pairs of cards. The sum of C(26, j)² is C(52, 26).
+C C(52, 2) counts pairs of cards. The sum of C(26, j)² is C(52, 26).
+D C(52, 2) counts pairs of cards, and the empty group must be taken away, not added.
+# probability-assignment-315-q085 probability-t8.arrangement
+Q Find the chance that two different numbers from 1 to 3n have a² − b² divisible by 3.
+= [2, 5].every(n => near((C(n,2) + C(2*n,2)) / C(3*n,2), (5*n-3)/(3*(3*n-1))))
+W a² leaves remainder 0 when 3 divides a, and remainder 1 otherwise.
+W So both numbers are multiples of 3 or neither is: C(n, 2) + C(2n, 2) pairs.
+W That is n(n − 1)/2 + n(2n − 1) = n(5n − 3)/2, out of C(3n, 2) = 3n(3n − 1)/2.
+W The ratio is (5n − 3)/(3(3n − 1)).
+A For n = 1 this is −5, which is not a probability.
+B For n = 1 this is 10, which is not a probability.
+D (5n − 3)/(3(3n − 1)) is listed.
+# probability-assignment-315-q086 probability-t8.arrangement
+Q Find the chance that six birthdays use exactly two months, both of them.
+= near(C(12,2)*(2**6 - 2)/12**6, 341/12**5)
+A ~ The correct value is about 0.0014, far below 1/6.
+B This includes the cases where all six fall in just one of the two months.
+C This removes one of the two single-month cases, but there are two.
+# probability-assignment-315-q087 probability-t8.classical
+Q Find the chance that every drawn pair has one white and one red ball.
+= [1,2,3,4].every(n => near([...Array(n).keys()].reduce((p, i) => p * (n-i)**2 / C(2*(n-i), 2), 1), 2**n / C(2*n, n)))
+B This is half the correct value. For n = 1 it gives 1/2, but the only pair is certainly mixed.
+C C(2n − 1, n) is half of C(2n, n), so this is twice the correct value; for n = 1 it is 2.
+D ~ That holds only for n = 1. For n = 2 the chance is 2/3.
+# probability-assignment-315-q088 probability-t8.classical
+Q Find the chance that at least one of three tablets out of 15 is a narcotic.
+= 1 - C(9,3)/C(15,3)
+A ~ The denominator 63 does not come from C(15, 3) = 455; the complement 12/65 leaves 53/65.
+C ~ The complement is C(9, 3)/C(15, 3) = 12/65, which leaves 53/65, not 51/65.
+D ~ Three tablets out of 15 with 6 narcotics are more likely than not to include one.
+# probability-assignment-315-q089 probability-t8.classical
+Q Among the ways to fill three boxes with none empty, find the share with two balls in each.
+= (fact(6)/8) / (3**6 - 3*2**6 + 3)
+A ~ There are 90 equal arrangements out of 540, which is 1/6.
+C ~ There are 90 equal arrangements out of 540, which is 1/6.
+D 90/540 = 1/6 is listed.
+# probability-assignment-315-q090 probability-t8.independence
+Q Find the chance that both fail to be selected, taking the two selections as independent.
+= (1 - 1/4)*(1 - 1/3)
+B [1/4 * 1/3] This is the chance that both are selected.
+C ~ This is the chance that the man is selected; the question asks for neither.
+D (3/4)(2/3) = 1/2 is listed.
+# probability-assignment-315-q091 probability-t8.arrangement
+Q Find the chance that three dice show one pair and one different number.
+= 3*6*5/216
+A ~ There are 90 such results out of 216, not 117.
+C ~ There are 90 such results out of 216, not 165.
+D 90/216 = 5/12 is listed.
+# probability-assignment-315-q092 probability-t8.arrangement
+Q Find the chance that exactly two teachers, both used, check the four papers.
+= !near(C(7,2)*(2**4 - 2)/7**4, 2/7) && !near(6/49, 12/49) && !near(6/49, 32/343) && near(C(7,2)*14/7**4, 6/49)
+A [2/7] The correct value is 294/2401 = 6/49, less than half of this.
+B [2*C(7,2)*14/7**4] This is twice the correct value 6/49.
+C ~ The correct value is 21 × 14/7⁴ = 6/49 = 42/343.
+# probability-assignment-315-q098 probability-t8.classical
+Q Find the chance that A's number is less than or equal to B's.
+= 21/36
+A [6/36] This is the chance that the two numbers are equal.
+B [15/36] This is the chance that A's number is strictly smaller; ties also count here.
+C ~ The two strict orders share only the 30 results without a tie. "Not greater" also takes the 6 ties.
+# probability-assignment-315-q100 probability-t8.classical
+Q Find P(2, 3 or 5) for a die whose even faces weigh twice as much as its odd ones.
+= (2 + 1 + 1)/9
+A ~ The primes are 2, 3 and 5, with weights 2 + 1 + 1 = 4 out of 9.
+C [1/9] This is the chance of one odd face.
+D [6/9] This is the chance of an even face.
+# probability-assignment-315-q101 probability-t8.classical
+Q Count the ordered results of three throws that add to zero.
+= total([1,-1,2,-2,0,3].flatMap(a => [1,-1,2,-2,0,3].flatMap(b => [1,-1,2,-2,0,3].map(c => a+b+c === 0 ? 1 : 0)))) / 216
+W There are 6³ = 216 ordered results.
+W 0, 0, 0 gives 1. The sets {0, 1, −1} and {0, 2, −2} give 6 orders each, 12 in all.
+W {1, 1, −2} and {2, −1, −1} give 3 orders each, 6 in all. {3, −1, −2} gives 6.
+W Total 1 + 12 + 6 + 6 = 25, so the probability is 25/216.
+B ~ Three throws give 216 ordered results, so 217 cannot be the denominator, and a zero total is not nearly certain.
+C ~ There are 25 ordered results with total 0, not 11.
+D 25/216 is listed.
+# probability-assignment-315-q102 probability-t8.classical
+Q Count the groups of four squares lying on one diagonal line of the board, in either direction.
+= near((4*(C(4,4) + C(5,4) + C(6,4) + C(7,4)) + 2*C(8,4)) / C(64,4), 13/22692, 1e-9)
+B ~ The two directions give 364 groups in all: 2 × (2 × 56 + 70). That makes 13/22692.
+C ~ The two directions give 364 groups in all: 2 × (2 × 56 + 70). That makes 13/22692.
+D ~ There are 635376 groups of four squares and only 364 lie on a diagonal line, so the chance is tiny.
+# probability-assignment-315-q103 probability-t8.classical
+Q Find the chance that one letter from CHOICE and one from CHANCE are the same.
+= (2*2 + 1 + 1)/36
+B [4/36] This counts only the letter C and leaves out H and E.
+C ~ There are 4 matches with C, 1 with H and 1 with E: six out of 36, not five.
+D ~ There are 6 × 6 = 36 equally likely pairs, and six of them match.
+# probability-assignment-315-q104 probability-t8.classical
+Q Find the chance that two random subsets have equal size.
+= [1,2,5].every(n => near(sum(0, n, k => C(n,k)**2) / 4**n, C(2*n,n) / 2**(2*n)))
+E There are 2ⁿ × 2ⁿ = 2²ⁿ ordered pairs of subsets. For size k there are C(n, k) choices for A and C(n, k) for B, so the favourable pairs number Σ C(n, k)² = C(2n, n). The probability is C(2n, n)/2²ⁿ. The source also printed 1·3·5···(2n − 1)/(2ⁿ n!), which is the same quantity in another form; it was replaced by 1/(n + 1) so that only one option is correct.
+W Pairs of subsets: 2ⁿ × 2ⁿ = 2²ⁿ.
+W Same size k: C(n, k) × C(n, k). Add over k: Σ C(n, k)² = C(2n, n).
+W The probability is C(2n, n)/2²ⁿ. For n = 2 this is 6/16 = 3/8.
+B This turns the favourable count C(2n, n) upside down and leaves out the 2²ⁿ pairs.
+C This treats the n + 1 sizes as equally likely, but middle sizes have more subsets. For n = 2 it gives 1/3, not 3/8.
+D This is the chance that A is contained in B, where each element has 3 of its 4 choices.
+# probability-assignment-315-q105 probability-t8.arrangement
+Q Find the chance that 5 stands in the last place.
+= fact(3)/fact(4)
+A [1 - 1/4] This is the chance that the number is not divisible by 5.
+C ~ 5 is equally likely to stand in any of the 4 places.
+D 1/4 is listed.
+# probability-assignment-315-q106 probability-t8.arrangement
+Q Find the chance that m passengers choose m different floors out of n.
+= near(5*4*3/5**3, C(5,3)*fact(3)/5**3)
+A Each of the m passengers has n choices, so the total is nᵐ, not mⁿ.
+C The total is nᵐ, and the passengers are different people, so their order counts.
+D C(n, m) chooses the floors but forgets the m! ways to assign the passengers to them.
+# probability-assignment-315-q107 probability-t8.arrangement
+Q Find the chance that ten objects do not go one to each person.
+= why The complement is that everyone gets exactly one object, which happens in 10! of the 10¹⁰ equally likely ways.
+A The complement has 10! arrangements, not 10.
+C Everyone gets one object in 10! ways, not in one way.
+D (10¹⁰ − 10!)/10¹⁰ is listed.
+# probability-assignment-315-q108 probability-t8.classical
+Q Find the chance that the first ten cards are not aces and the eleventh is one.
+= C(48,10)/C(52,10) * 4/42
+A ~ The correct value is about 0.039; this is about 0.166.
+C ~ The correct value is about 0.039; this is above one half.
+D 164/4165 is listed.
+# probability-assignment-315-q109 probability-t8.arrangement
+Q Find the chance that no object of five is in its own place.
+= (1 - 1 + 1/2 - 1/6 + 1/24 - 1/120)
+A [1 - 1/120] This is the chance that not all five are in their own places; one or more still may be.
+B ~ There are 44 arrangements with no object in its place, out of 120.
+D 44/120 = 11/30 is listed.
+# probability-assignment-315-q110 probability-t8.arrangement
+Q Find the chance that men and women alternate round a table of eight.
+= fact(3)*fact(4)/fact(7)
+A ~ Seat the men in 3! ways round the table, then the ladies in 4! ways: 144 out of 5040, not 576.
+B [fact(4)*fact(4)/fact(8)] This is for a row that starts with a man. Round a table there is no first seat.
+C [2*fact(4)*fact(4)/fact(8) * 2] In a row the chance is 2 × 4! × 4!/8! = 1/35; doubling again counts the two patterns twice.
+# probability-assignment-315-q111 probability-t8.arrangement
+Q Find how often a power of 33 ends in 3.
+= [3, 9, 7, 1].filter(d => d === 3).length / 4
+B ~ The last digits run 3, 9, 7, 1; only one of the four is 3.
+C ~ The cycle of last digits has length 4, not 3.
+D 1/4 is listed.
+# probability-assignment-315-q112 probability-t8.arrangement
+Q Count the choices of 3 seats out of 7 that use the middle one and have no neighbours.
+= 2*2/C(7,3)
+A ~ With seat 4 used, one more comes from {1, 2} and one from {6, 7}: 4 choices out of 35.
+B [9/35] This lets the other two seats come from 1, 2, 3 and 5, 6, 7, but seats 3 and 5 touch the middle one.
+D 4/35 is listed.
+# probability-assignment-315-q114 probability-t8.arrangement
+Q Find the chance of a shared birthday among 10 people, all in a month of 30 days.
+= near(1 - [...Array(10).keys()].reduce((p, i) => p*(30-i)/30, 1), (30**10 - fact(30)/fact(20))/30**10)
+A This is the chance that all ten birthdays differ, the complement.
+B The total is 30¹⁰, because each person has 30 choices; 30! orders the days instead.
+D The correct value is listed.
+# probability-assignment-315-q115 probability-t8.arrangement
+Q Find the chance that four cards drawn from the pack all share one suit.
+= near(4*C(13,4)/C(52,4), 44/(85*49), 1e-9)
+B This is for one named suit; there are four suits.
+C The value is (12 × 11 × 10)/(51 × 50 × 49), about 0.0106; this gives about 0.0150.
+D 44/(85 × 49) is listed.
+# probability-assignment-315-q116 probability-t8.classical
+Q Count the groups of three numbers from 1 to 10 in which two multiply to the third.
+= [[2,3,6],[2,4,8],[2,5,10]].length / C(10,3)
+A ~ Only 2·3 = 6, 2·4 = 8 and 2·5 = 10 work, three groups out of 120.
+C ~ This needs 15 groups out of 120, but only 3 work.
+D 3/120 = 1/40 is listed.
+# probability-assignment-315-q117 probability-t8.classical
+Q Find the share of the circle's area that lies within half the radius.
+= (1/2)**2
+A [1 - 1/4] This is the chance of being closer to the boundary.
+B ~ This compares distances. A point chosen from the interior is spread over area, and area goes with the square of the radius.
+D 1/4 is listed.
+# probability-assignment-315-q118 probability-t8.independence
+Q Find P(A) from P(both) and P(neither) for independent events.
+= near(1/2*1/3, 1/6) && near((1-1/2)*(1-1/3), 1/3)
+A If P(A) were 0, then P(both) would be 0; if it were 1, then P(neither) would be 0.
+C 1/2 and 1/4 multiply to 1/8, not 1/6.
+D 1/3 and 1/4 multiply to 1/12, not 1/6.
+# probability-assignment-315-q119 probability-t8.classical
+Q Turn odds against of 6 : 5 into the chance that the event fails.
+= 6/(6+5)
+A [5/6] Odds compare failures with successes. The total is 6 + 5 = 11 parts.
+C [5/11] This is the chance that the event occurs.
+D ~ The total is 11 parts, and 6 of them are failures.
+# probability-assignment-315-q120 probability-t8.classical
+Q Turn odds in favour of 4 : 5 into the chance that the event occurs.
+= 4/(4+5)
+A ~ The total is 4 + 5 = 9 parts, and 4 of them are successes.
+B [4/5] This is the odds ratio itself. Divide by the total 9, not by 5.
+D [5/9] This is the chance that the event does not occur.
+# probability-assignment-315-q121 probability-t8.classical
+Q Find the odds against drawing a spade or an ace.
+= (52 - 16)/16 === 9/4
+A Odds compare losing cards with winning cards, not a count with the whole pack.
+B This compares the pack with 17 cards, which also counts the ace of spades twice.
+D These are the odds in favour, 16 : 36.
+# probability-assignment-315-q122 probability-t8.independence
+Q Find P(at least one) after turning both odds into probabilities.
+= 1 - (1 - 2/7)*(1 - 6/11)
+A ~ The complement is (5/7)(5/11) = 25/77, which leaves 52/77.
+B ~ The complement is (5/7)(5/11) = 25/77, which leaves 52/77.
+D ~ The complement is (5/7)(5/11) = 25/77, which leaves 52/77.
+# probability-assignment-315-q123 probability-t8.bounds
+Q Find the chance that one of three named horses wins the race.
+= 1/3 + 1/4 + 1/5
+A ~ The sum is 20/60 + 15/60 + 12/60 = 47/60.
+C [1/4 + 1/5] This leaves out the first horse.
+D ~ The sum is 20/60 + 15/60 + 12/60 = 47/60.
+# probability-assignment-315-q124 probability-t8.independence
+Q Find the chance that exactly one of the two is alive after 30 years.
+= (5/13)*(4/7) + (8/13)*(3/7)
+A [1 - (8/13)*(4/7)] This is the chance that at least one is alive; it also counts both.
+C ~ The two cases give 20/91 and 24/91, which add to 44/91.
+D [(8/13)*(4/7)] This is the chance that neither is alive.
+# probability-assignment-315-q125 probability-t8.classical
+Q Find the odds in favour of the more likely of two events, exactly one of which happens.
+= why Let the other have chance q. Then q + 2q/3 = 1, so q = 3/5 and the odds in favour are 3/5 : 2/5 = 3 : 2.
+A These are the odds in favour of the less likely event.
+B This would give the chance 1/4, but the two chances are 3/5 and 2/5.
+C This would give the chance 3/4, and then the first event would have chance 1/4, which is not 2/3 of it.
+# probability-assignment-315-q126 probability-t8.arrangement
+Q Find the odds against two named people sitting together round a table.
+= [4, 7, 10].every(n => near((1 - 2/(n-1)) / (2/(n-1)), (n-3)/2))
+A These are the odds in favour of sitting together.
+C This is for a row, where P(together) = 2/n. Round a table it is 2/(n − 1).
+D These are the odds in favour for a row.
+# probability-assignment-315-q127 probability-t8.independence
+Q Find the chance that exactly one of three students solves the question.
+= 1/3*5/7*5/8 + 2/3*2/7*5/8 + 2/3*5/7*3/8
+A ~ The three cases give 25/168, 20/168 and 30/168, which add to 75/168 = 25/56.
+B ~ The three cases give 25/168, 20/168 and 30/168, which add to 75/168 = 25/56.
+D 75/168 = 25/56 is listed.
+# probability-assignment-315-q128 probability-t8.bounds
+Q Find the smallest and largest P(B) allowed by P(A) = 2/3 and P(A ∪ B) = 3/4.
+= [3/4 - 2/3, 3/4]
+A B may be as small as the part outside A, 3/4 − 2/3 = 1/12, and as large as the whole union, 3/4.
+B B may be as small as the part outside A, 3/4 − 2/3 = 1/12, and as large as the whole union, 3/4.
+D 1/12 ≤ P(B) ≤ 3/4 is listed.
+# probability-assignment-315-q129 probability-t8.classical
+Q Find two chances p₁ = p₂² whose odds against satisfy the cube relation.
+= near((1 - 1/9)/(1/9), ((1 - 1/3)/(1/3))**3)
+B The odds against are 15 and 3, and 3³ = 27, not 15.
+C The odds against are 3 and 1, and 1³ = 1, not 3.
+D With 1/9 and 1/3 the odds against are 8 and 2, and 2³ = 8.
+# probability-assignment-315-q130 probability-t8.bounds
+Q Give P(A or B) when A and B cannot both happen.
+= why P(A ∩ B) = 0, so nothing is subtracted from P(A) + P(B).
+A This is the general rule and it also holds here, but P(AB) = 0 reduces it to P(A) + P(B), the form asked for.
+B A union is at least as likely as A, so nothing is taken away for B.
+D The overlap is subtracted in the general rule, never added; here it is 0.
