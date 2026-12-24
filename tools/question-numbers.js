@@ -38,7 +38,11 @@ if (require.main === module) {
   const { listSeeds, readSeed } = require("./seed-docs.js");
   const want = wanted(listSeeds().qsets, readSeed("catalog.json")), keys = read(), add = missing(want, keys), bad = [];
   if (new Set(keys).size !== keys.length) bad.push("a key is listed twice, so one question has two numbers");
-  let base = null; try { base = JSON.parse(execFileSync("git", ["show", "origin/main:" + REL], { cwd: path.dirname(FILE), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 })).keys; } catch (e) { /* no main here, or no list on it yet */ }
+  /* Compared with the main this branch started from: a branch that is only behind has moved nothing (PR #218 failed that way
+     on 25 Dec 2026). If both sides then add numbers, git reports the conflict at the merge. */
+  const git = (...a) => execFileSync("git", a, { cwd: path.dirname(FILE), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
+  let from = "origin/main"; try { from = git("merge-base", "HEAD", "origin/main").trim() || from; } catch (e) { /* a shallow clone */ }
+  let base = null; try { base = JSON.parse(git("show", from + ":" + REL)).keys; } catch (e) { /* no main here, or no list on it yet */ }
   if (base) { const i = base.findIndex((k, j) => keys[j] !== k); if (i >= 0) bad.push("number " + (i + 1) + " belongs to " + base[i] + " on main but to " + (keys[i] || "nothing") + " here. Take main's list, then run --write"); }
   const both = want.filter(w => w.shared && keys.includes(w.id)); if (both.length) bad.push("a new question reuses the id of a numbered one: " + both[0].scoped);
   if (bad.length) { console.log("FAILED question numbers: " + bad.join("; ")); process.exit(1); }
