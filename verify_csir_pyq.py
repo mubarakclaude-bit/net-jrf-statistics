@@ -190,9 +190,9 @@ def main() -> None:
     assert q24["year"] == 2018 and q24["session"] == "December" and q24["answer"] == "C"
     assert "θ₂+θ₃" in q24["explanation"]
     q26 = next(x for x in methods["items"] if x["id"] == "csir-meth-2018-dec-q26")
-    assert q26["year"] == 2018 and q26["session"] == "December" and q26["answer"] == "A"
-    assert "".join(sorted(k for k, value in q26["verdicts"].items() if value["tf"])) == "ABC"
-    assert "Printed-key discrepancy" in q26["explanation"]
+    assert q26["year"] == 2018 and q26["session"] == "December" and q26["answer"] == "D"
+    assert "".join(sorted(k for k, value in q26["verdicts"].items() if value["tf"])) == "ABCD"
+    assert "Xₙ is the last observation" in q26["explanation"] and "keyNote" not in q26
     q27 = next(x for x in methods["items"] if x["id"] == "csir-meth-2018-jun-q27")
     assert q27["year"] == 2018 and q27["session"] == "June" and q27["answer"] == "A"
     assert "".join(sorted(k for k, value in q27["verdicts"].items() if value["tf"])) == "ABC"
@@ -203,7 +203,7 @@ def main() -> None:
     q24 = next(x for x in sampling["items"] if x["id"] == "csir-samp-q24")
     assert q24["topic"].startswith("sampling-t10"), "CSIR Sampling Q24 must map to the SRSWR/SRSWOR lesson"
     assert q24["answer"] == "C", "CSIR Sampling Q24 answer key must remain statement 3 only"
-    assert "1<n<N" in q24["stem"] and "editorial clarification" in q24["stem"], "Q24 must disclose the added n>1 restriction"
+    assert "1<n<N" in q24["stem"] and "0 < n < N" in q24["keyNote"], "Q24 must disclose the added n>1 restriction"
     assert "not present in the original CSIR question" in q24["explanation"], "Q24 must disclose the source-stem difference"
     assert "Var(p₂)=P(1−P)/n" in q24["explanation"]
     assert "Var(p₁)=P(1−P)/n" in q24["explanation"]
@@ -297,17 +297,17 @@ def main() -> None:
     assert "".join(sorted(k for k, value in q41["verdicts"].items() if value["tf"])) == "BD"
     assert "−x log(x)/(1−x)" in q41["explanation"] and "2x/(1+x)" in q41["explanation"]
     q1 = next(x for x in estimation["items"] if x["id"] == "csir-est-q01")
-    assert q1["answer"] == "A" and "printed key discrepancy" in q1["explanation"]
+    assert q1["answer"] == "A" and "No answer is printed" in q1["keyNote"]
     q2 = next(x for x in estimation["items"] if x["id"] == "csir-est-q02")
-    assert "Dropped" in q2["explanation"] and "unscored practice" in q2["explanation"]
+    assert "No answer is printed" in q2["keyNote"]
     q7 = next(x for x in estimation["items"] if x["id"] == "csir-est-q07")
-    assert q7["answer"] == "C" and "source-key discrepancy" in q7["explanation"]
+    assert q7["answer"] == "C" and "keyNote" not in q7
     assert "Methods of Estimation PDF, printed Question 7" in q7["explanation"]
     q10 = next(x for x in estimation["items"] if x["id"] == "csir-est-q10")
     assert q10["type"] == "practice" and q10["year"] == 2022 and q10["session"] == "September"
     assert q10["answer"] == "A"
     assert "".join(sorted(k for k, v in q10["verdicts"].items() if v["tf"])) == "AC"
-    assert "Xᵢ²=Xᵢ" in q10["explanation"] and "converges to 0, not to p" in q10["explanation"]
+    assert "Xᵢⁱ=Xᵢ" in q10["explanation"] and "converges to p², not to p" in q10["explanation"]
     q13 = next(x for x in estimation["items"] if x["id"] == "csir-est-q13")
     assert q13["type"] == "practice" and q13["answer"] == "A"
     assert "".join(sorted(k for k, v in q13["verdicts"].items() if v["tf"])) == "AD"
@@ -323,9 +323,10 @@ def main() -> None:
     q12 = next(x for x in estimation["items"] if x["id"] == "csir-est-q12")
     assert "".join(sorted(k for k, v in q12["verdicts"].items() if v["tf"])) == "ABCD"
     q11 = next(x for x in estimation["items"] if x["id"] == "csir-est-q11")
-    assert q11["statements"][0].startswith("nσ̂²/σ²")
+    # The paper's statement 1 has the multiplier n-1, which is false for the MLE; the printed key is 3 and 4.
+    assert q11["statements"][0].startswith("(n−1)σ̂²/σ²")
+    assert "".join(sorted(k for k, v in q11["verdicts"].items() if v["tf"])) == "CD"
     assert "nσ̂²/σ² ~ χ²(n−1)" in q11["explanation"]
-    assert "((n−1)σ̂²)/σ²" not in q11["statements"][0]
     leverage_q13 = next(x for x in methods["items"] if x["id"] == "csir-meth-q13")
     assert leverage_q13["type"] == "practice" and leverage_q13["year"] == 2020
     assert leverage_q13["session"] == "30 November" and leverage_q13["answer"] == "C"
@@ -340,7 +341,7 @@ def main() -> None:
     assert "R→√ρ" in multcorr_q15["explanation"]
     unit_q34 = next(x for x in methods["items"] if x["id"] == "csir-meth-q34")
     assert unit_q34["year"] == 2016 and unit_q34["session"] == "December" and unit_q34["answer"] == "A"
-    assert "supplied answer-key sheet lists A and D" in unit_q34["explanation"]
+    assert "page 51) lists A." in unit_q34["explanation"] and "keyNote" not in unit_q34
     assert "α̂*=cα̂" in unit_q34["explanation"]
     regression_q01 = next(x for x in methods["items"] if x["id"] == "csir-meth-q01")
     assert regression_q01["type"] == "practice" and regression_q01["answer"] == "A"
@@ -358,7 +359,7 @@ def main() -> None:
     q09 = next(x for x in estimation["items"] if x["id"] == "csir-est-q09")
     assert q09["answer"] == "B"
     assert "Methods of Estimation PDF, printed Question 6" in q09["explanation"]
-    assert "does not exist" not in q09["explanation"].lower()
+    assert "does not exist" in q09["keyNote"]
     n, sum_sq = 3, 5.0
     theta_hat = (-1 + sqrt(1 + 4 * sum_sq / n)) / 2
     def loglik(theta: float) -> float:

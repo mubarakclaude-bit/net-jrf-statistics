@@ -1320,7 +1320,7 @@ add("csir-est-q74", ["Tool: the likelihood peaks at X̄ when X̄ ≥ 0 and at th
 add("csir-est-q103", ["Tool: L(θ) = θⁿ/∏Xᵢ² for θ ≤ X₍₁₎, increasing in θ: sufficient statistic and MLE are both X₍₁₎."]
     + elim("csir-est-q103", [("B", "the product cannot fix the support θ ≤ X₍₁₎")]), L="A")
 
-add("csir-est-q114", ["Tool: Tₙ → θ + 1 with E(Tₙ) = n(θ + 1)/(n + 1); so Tₙ − 1 → θ, and Tₙ itself aims at θ + 1."]
+add("csir-est-q114", ["Tool: Tₙ → θ + 1 with E(Tₙ) = θ + n/(n + 1); so Tₙ − 1 → θ, and Tₙ itself aims at θ + 1."]
     + elim("csir-est-q114", [("A", "Tₙ → θ + 1"), ("B", "E(Tₙ) → θ + 1")]), L="D")
 
 add("csir-est-q115", ["Tool: E(Tₙ) = θ + 1/(n + 1) → θ and Tₙ → θ; the maximum tends to θ + 1."]
@@ -1348,7 +1348,7 @@ add("csir-est-q12", ["Tool: squared error → posterior mean; absolute error →
     + elim("csir-est-q12", [("B", "median = mean here"), ("D", "mean = median here")]), L="D")
 
 add("csir-est-q11", ["Tool: nσ̂²/σ² = Σ(Xᵢ − X̄)²/σ² ~ χ²ₙ₋₁, so E(σ̂²) = (n − 1)σ²/n and Var(σ̂²) = 2(n − 1)σ⁴/n² → 0; E(σ̂⁴) = (n² − 1)σ⁴/n²."]
-    + elim("csir-est-q11", [("B", "E(σ̂²) = (n − 1)σ²/n")]), L="A")
+    + elim("csir-est-q11", [("A", "the multiplier must be n, not n − 1"), ("B", "E(σ̂²) = (n − 1)σ²/n")]), L="A")
 
 add("csir-est-q15", ["Factorisation: the likelihood θ⁻ⁿe^(−ΣXᵢ/θ) depends on the data through S = ΣXᵢ, so S and 1/S are sufficient, and (Xₙ, S − Xₙ) determines S.",
                      "C: Xₙ/(X₁ + ⋯ + Xₙ₋₁) is unchanged when θ rescales the data, so its law is free of θ: it is ancillary and carries no information.",
@@ -1405,7 +1405,7 @@ add("csir-est-q32", ["Tool: a U(0, 1) = Beta(1, 1) prior and X = n successes giv
 add("csir-est-q33", ["Tool: E(X) = θ, so the moment estimator is X̄; the likelihood peaks at X̄, cut back to ½ when X̄ > ½."]
     + elim("csir-est-q33", [("A", "the extra ½ is wrong"), ("B", "minᵢXᵢ is 0 whenever any failure occurs")]), L="B")
 
-add("csir-est-q10", ["Tool: consistency needs the estimator to settle at p as n grows; Xᵢ² = Xᵢ for 0/1 data, and differences of pairs have mean 0."]
+add("csir-est-q10", ["Tool: consistency needs the estimator to settle at p as n grows; Xᵢⁱ = Xᵢ for 0/1 data, and products of pairs have mean p²."]
     + elim("csir-est-q10", [("B", "only two observations, however large n is")]), L="A")
 
 add("csir-est-q13", ["Tool: for a proper prior, an unbiased Bayes estimator would have zero Bayes risk, impossible here; the flat improper prior gives δ(X) = X, which is unbiased."]
@@ -1549,7 +1549,8 @@ add("csir-est-q72", ["Means cancel: E(e₁) = E(e₂) = 0.",
                      "So E[(e₁² + e₂²)/2] = σ²: B. The others have means 0, σ²/2 and 2σ²."], L="B")
 
 add("csir-est-q73", ["Likelihood: (2/θ²)ⁿ when θ ≥ maxᵢ(Xᵢ + Yᵢ), zero otherwise.",
-                     "It falls as θ grows, so it peaks at the smallest admissible θ: maxᵢ(Xᵢ + Yᵢ)."], L="C")
+                     "It falls as θ grows, so it peaks at the smallest admissible θ: maxᵢ(Xᵢ + Yᵢ), option C.",
+                     "Trap: A fails because Xᵢ + Yᵢ ≤ θ ties the coordinates together; B and D ignore the slanted edge."], L="C")
 
 lam82 = 1.3
 ff5 = sum(math.exp(-lam82) * lam82 ** x / math.factorial(x) * x * (x - 1) * (x - 2) * (x - 3) * (x - 4) for x in range(5, 80))
@@ -1692,7 +1693,7 @@ add("csir-meth-q08", ["Shortcut: b(Y on X) × b(X on Y) = r², so the two slopes
                       "Screen: A and C mix signs; B multiplies to 1.25 > 1; D gives (−2)(−0.4) = 0.8 = r², so r = −√0.8 ≈ −0.894."], L="D")
 
 add("csir-meth-q09", ["Tool: the normal equations are Xᵀê = 0, one per column of X; Σêᵢ = 0 needs a column of ones (an intercept), which this model lacks."]
-    + elim("csir-meth-q09", [("A", "no intercept, so Σêᵢ need not vanish")]), L="B")
+    + elim("csir-meth-q09", [("A", "no intercept, so Σêᵢ need not vanish"), ("D", "Ŷᵀê = β̂ᵀXᵀê = 0")]), L="B")
 
 add("csir-meth-q34", ["Slope: β̂ = Sxy/Sxx; both pick up the factor c², which cancels.",
                       "Intercept: α̂* = cȲ − β̂(cX̄) = cα̂, so it rescales with the units.",
@@ -1715,7 +1716,7 @@ add("csir-meth-q14", ["Tool: Var(β̂₁) = σ²/Σ(Xᵢ − X̄)² and Var(β̂
 
 add("csir-meth-q03", ["Weight: Var(εᵢ) = xᵢ²σ², so divide by xᵢ: Yᵢ/xᵢ = β + εᵢ/xᵢ, with equal variances σ².",
                       "Estimate: the transformed model is a common mean β, so the BLUE is the average (1/n)Σ(Yᵢ/xᵢ).",
-                      "Trap: A is OLS, best only when the variances are equal; B weights by xᵢ instead of 1/xᵢ². D's Yᵢxᵢ/xᵢ² reduces to the same Yᵢ/xᵢ, so it is C left unsimplified; the key takes C."], L="C")
+                      "Trap: A is OLS, best only when the variances are equal; B weights by xᵢ instead of 1/xᵢ². D divides by xᵢ once too often: its mean is β × (1/n)Σ(1/xᵢ), not β."], L="C")
 
 check("meth-q13 bounds", F(1, 50) == F(2, 100))
 add("csir-meth-q13", ["Bounds: hᵢᵢ = 1/n + (xᵢ − x̄)²/Sxx, so 1/n = 0.02 ≤ hᵢᵢ ≤ 1.",
@@ -1744,8 +1745,9 @@ add("csir-meth-q75", ["Tool: every row of V⁻¹ sums to c + (n − 1)d, so the 
 X101 = np.array([[1, 0, -1], [1, 1, -1], [1, 0, -1], [1, -1, -1]], float)
 est = lambda l: np.linalg.matrix_rank(np.vstack([X101, l])) == np.linalg.matrix_rank(X101)
 check("meth-q101 estimability", not est([1, 0, 0]) and not est([1, 0, 1]) and est([1, 0, -1]) and est([0, 1, 0]))
+check("meth-q101 BLUE of theta1 - theta3 is the mean", np.allclose(np.array([1, 0, -1]) @ np.linalg.pinv(X101), 0.25))
 add("csir-meth-q101", ["Tool: ℓᵀθ is estimable when ℓ lies in the row space of X; rows are (1, 0, −1), (1, 1, −1), (1, −1, −1), rank 2, so only θ₂ and θ₁ − θ₃ (and their combinations) qualify.",
-                       "Note: θ₁ − θ₃ is estimable, but with no covariances given, (Y₁ + Y₃)/2 cannot be certified as its BLUE, so statement 3 is not guaranteed."]
+                       "Compare: every row averages to (1, 0, −1), so Ȳ is unbiased for θ₁ − θ₃ with variance σ²/4 (uncorrelated errors), while (Y₁ + Y₃)/2 has σ²/2. So statement 3 is false."]
     + elim("csir-meth-q101", [("D", "E[(Y₂ − Y₄)/2] = θ₂")]), L="D")
 
 th77 = F(50, 70)
@@ -1879,10 +1881,14 @@ add("csir-meth-2018-dec-q24", ["Identified: E(Y₁) = θ₁ + θ₂ and E(Y₃) 
                                "Screen: θ₁ + θ₃ needs b = −1 and a = 0 on θ₁, impossible; θ₂ − θ₃ and θ₁ + θ₂ + θ₃ fail the same way."], L="C")
 
 n26, al26 = 3, 0.1
-check("meth-2018-dec-q26", 2 * (al26 / 2) ** n26 <= al26 and 1 - (1 - al26) ** n26 > al26)
-add("csir-meth-2018-dec-q26", ["Tool: Uᵢ = Xᵢ − θ ~ U(0, 1), with P(U₍ₙ₎ ≤ t) = tⁿ and P(U₍₁₎ ≥ t) = (1 − t)ⁿ."]
-    + elim("csir-meth-2018-dec-q26", [("D", f"coverage P(U₍₁₎ > α) = (1 − α)ⁿ, e.g. {dec((1 - al26) ** n26, 3)} at α = 0.1, n = 3"),
-                                      ("C", f"misses with probability 2(α/2)ⁿ ≤ α ({dec(2 * (al26 / 2) ** n26, 5)} at n = 3)")]), L="A")
+u26 = rng.random((400000, n26))
+cov26 = [(u26.max(1) > al26 ** (1 / n26)).mean(), (u26.min(1) < 1 - al26 ** (1 / n26)).mean(),
+         ((u26[:, -1] > al26 / 2) & (u26[:, -1] < 1 - al26 / 2)).mean(), (u26[:, 0] > al26).mean()]
+check("meth-2018-dec-q26 coverage", all(abs(c - (1 - al26)) < 0.003 for c in cov26))
+add("csir-meth-2018-dec-q26", ["Tool: Uᵢ = Xᵢ − θ ~ U(0, 1), with P(U₍ₙ₎ ≤ t) = tⁿ and P(U₍₁₎ ≥ t) = (1 − t)ⁿ; a single Uᵢ has P(a < Uᵢ < b) = b − a."]
+    + elim("csir-meth-2018-dec-q26", [("D", "X₁ is one observation, not the minimum: P(U₁ > α) = 1 − α"),
+                                      ("A", "P(U₍ₙ₎ > α^(1/n)) = 1 − α")])
+    + ["Trap: reading X₁ and Xₙ as the minimum and maximum changes the coverage of statements 3 and 4."], L="D")
 
 add("csir-meth-2018-jun-q27", ["Tool: X is invertible, so β̂ = X⁻¹Y is unique; Gauss–Markov gives BLUE, and with normal errors β̂ is a function of the complete sufficient statistic, so ℓᵀβ̂ is UMVU too."]
     + elim("csir-meth-2018-jun-q27", [("D", "normal errors make it UMVU as well")]), L="A")
@@ -1924,7 +1930,7 @@ add("csir-meth-2016-jun-q36", ["Tool: the quadratic model contains the line (set
 
 add("csir-meth-2016-jun-q38", ["Pivot: μ is known, so Q = Σ(Xᵢ − μ)²/σ² ~ χ²ₙ (n degrees of freedom, none spent on X̄).",
                                "Invert: χ²ₙ,₁₋α/₂ ≤ Q ≤ χ²ₙ,α/₂ gives Σ(Xᵢ − μ)²/χ²ₙ,α/₂ ≤ σ² ≤ Σ(Xᵢ − μ)²/χ²ₙ,₁₋α/₂.",
-                               "Screen: B uses n − 1 and C uses X̄, both for unknown μ; A uses ΣXᵢ², centred at 0. D is the only one built on Σ(Xᵢ − μ)² with n degrees of freedom."], L="D")
+                               "Screen: B uses n − 1 degrees of freedom and C uses X̄, both for unknown μ; A subtracts μ² once from ΣXᵢ², which is not Σ(Xᵢ − μ)². D is the only one built on Σ(Xᵢ − μ)² with n degrees of freedom."], L="D")
 
 X41 = np.column_stack([np.ones(6), [0, 1, 2, 3, 4, 20.0]])
 H41 = X41 @ np.linalg.solve(X41.T @ X41, X41.T)

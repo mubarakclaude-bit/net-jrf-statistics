@@ -68,24 +68,24 @@
       "year": 2022,
       "session": "September",
       "topic": "regression-t2 · OLS normal equations without an intercept",
-      "stem": "Consider the multiple regression model Yᵢ=β₁Xᵢ₁+⋯+βₚXᵢₚ+εᵢ, with no intercept. Let êᵢ be the ordinary least-squares residual. Which statements are always true?",
+      "stem": "Consider the multiple regression model Yᵢ=β₁Xᵢ₁+⋯+βₚXᵢₚ+εᵢ, with no intercept. Let Ŷᵢ be the least-squares fit of Yᵢ and êᵢ the corresponding residual. Which statements are always true?",
       "options": [
-        "Statement 1 only",
         "Statement 2 only",
-        "Statements 1 and 2 only",
+        "Statements 2 and 4 only",
+        "Statements 1 and 3 only",
         "All four statements"
       ],
       "answer": "B",
       "statements": [
-        "Σᵢ êᵢ=0 and ΣᵢXᵢ₁êᵢ=0.",
+        "Σᵢêᵢ=0 and ΣᵢŶᵢêᵢ=0.",
         "ΣᵢXᵢⱼêᵢ=0 for every regressor j.",
         "Σᵢêᵢ=0 and ΣᵢXᵢⱼêᵢ=0 for every regressor j.",
-        "ΣᵢYᵢêᵢ=0."
+        "ΣᵢŶᵢêᵢ=0."
       ],
       "verdicts": {
         "A": {
           "tf": false,
-          "why": "The model has no intercept, so the sum of residuals need not be zero."
+          "why": "The second part is always true, but the model has no intercept, so the sum of residuals need not be zero."
         },
         "B": {
           "tf": true,
@@ -96,15 +96,16 @@
           "why": "It adds the unsupported claim that residuals must sum to zero."
         },
         "D": {
-          "tf": false,
-          "why": "Y′ê=ê′ê, which is generally positive unless all residuals are zero."
+          "tf": true,
+          "why": "Ŷ=Xβ̂, so Ŷ′ê=β̂′X′ê=0 by the normal equations."
         }
       },
       "explanation": "Idea: Residuals are perpendicular to every column used in the fit; they sum to zero only if one of those columns is an intercept.",
       "type": "practice",
       "work": [
         "Tool: the normal equations are Xᵀê = 0, one per column of X; Σêᵢ = 0 needs a column of ones (an intercept), which this model lacks.",
-        "Settle statement 1 (false: no intercept, so Σêᵢ need not vanish): only option B is left."
+        "Settle statement 1 (false: no intercept, so Σêᵢ need not vanish): options A, B remain.",
+        "Then statement 4 (true: Ŷᵀê = β̂ᵀXᵀê = 0): only option B is left."
       ],
       "concept": "regression-t2.blue"
     },
@@ -129,7 +130,6 @@
         "Intercept: α̂* = cȲ − β̂(cX̄) = cα̂, so it rescales with the units.",
         "Trap: if only X were converted, the slope would change by 1/c."
       ],
-      "keyNote": "The printed key lists A and D, which contradict each other: the intercept becomes c times the old one, so D is false.",
       "concept": "regression-t2.blue"
     },
     {
@@ -252,7 +252,7 @@
         "∑ᵢYᵢxᵢ / ∑ᵢxᵢ²",
         "∑ᵢYᵢ / ∑ᵢxᵢ",
         "(1/n)∑ᵢ(Yᵢ/xᵢ)",
-        "(1/n)∑ᵢ(Yᵢxᵢ/xᵢ²)"
+        "(1/n)∑ᵢ(Yᵢ/xᵢ²)"
       ],
       "answer": "C",
       "explanation": "Idea: Dividing each Yᵢ by xᵢ makes all the errors equally noisy, and then the best estimate is a plain average.",
@@ -260,9 +260,10 @@
       "work": [
         "Weight: Var(εᵢ) = xᵢ²σ², so divide by xᵢ: Yᵢ/xᵢ = β + εᵢ/xᵢ, with equal variances σ².",
         "Estimate: the transformed model is a common mean β, so the BLUE is the average (1/n)Σ(Yᵢ/xᵢ).",
-        "Trap: A is OLS, best only when the variances are equal; B weights by xᵢ instead of 1/xᵢ². D's Yᵢxᵢ/xᵢ² reduces to the same Yᵢ/xᵢ, so it is C left unsimplified; the key takes C."
+        "Trap: A is OLS, best only when the variances are equal; B weights by xᵢ instead of 1/xᵢ². D divides by xᵢ once too often: its mean is β × (1/n)Σ(1/xᵢ), not β."
       ],
-      "concept": "regression-t7.gls"
+      "concept": "regression-t7.gls",
+      "keyNote": "The paper prints option D as (1/n)Σ(Yᵢxᵢ/xᵢ²), which is the same number as C. It is changed here so that only one option is right; the printed key is C."
     },
     {
       "id": "csir-meth-q13",
@@ -482,7 +483,7 @@
         },
         "C": {
           "tf": false,
-          "why": "θ₁−θ₃ is estimable, but the claim that (Y₁+Y₃)/2 is BLUE needs Cov(Y₁,Y₃)=0 (or another covariance condition). The question gives only marginal variances, so this BLUE claim is not guaranteed."
+          "why": "θ₁−θ₃ is estimable, but (Y₁+Y₃)/2 is not its best estimator. With uncorrelated errors the average of all four observations is also unbiased for θ₁−θ₃ and has variance σ²/4, half of the σ²/2 of (Y₁+Y₃)/2."
         },
         "D": {
           "tf": true,
@@ -492,10 +493,10 @@
       "explanation": "Idea: You can only estimate combinations that the observations actually measure; here those are θ₂ and θ₁ − θ₃.",
       "work": [
         "Tool: ℓᵀθ is estimable when ℓ lies in the row space of X; rows are (1, 0, −1), (1, 1, −1), (1, −1, −1), rank 2, so only θ₂ and θ₁ − θ₃ (and their combinations) qualify.",
-        "Note: θ₁ − θ₃ is estimable, but with no covariances given, (Y₁ + Y₃)/2 cannot be certified as its BLUE, so statement 3 is not guaranteed.",
+        "Compare: every row averages to (1, 0, −1), so Ȳ is unbiased for θ₁ − θ₃ with variance σ²/4 (uncorrelated errors), while (Y₁ + Y₃)/2 has σ²/2. So statement 3 is false.",
         "Settle statement D (true: E[(Y₂ − Y₄)/2] = θ₂): only option D is left."
       ],
-      "keyNote": "The printed key lists C. C needs the observations to be uncorrelated, which the question does not say, while θ₂ is estimable in every case.",
+      "keyNote": "The printed key lists C. With uncorrelated errors, Ȳ is unbiased for θ₁ − θ₃ with variance σ²/4, against σ²/2 for (Y₁ + Y₃)/2, so C is false; θ₂ is estimable, so D is true.",
       "concept": "regression-t2.blue"
     },
     {
@@ -1053,7 +1054,8 @@
         "Mark: statement 1 fails for D in general, statement 2 says D's line can never pass (it can, by chance), statement 3 fails for D; statement 4 is always true.",
         "So the NOT-necessarily-true set is 1, 2 and 3: option C. Trap: answering with the true statements."
       ],
-      "concept": "regression-t2.blue"
+      "concept": "regression-t2.blue",
+      "keyNote": "Statement 4 is printed as “but not for D's fitted model”. It is read here as “not guaranteed for D”, which is how the printed key (statements 1, 2 and 3) takes it."
     },
     {
       "id": "csir-meth-2020-nov30-q14",
@@ -1267,12 +1269,12 @@
       "year": 2018,
       "session": "December",
       "topic": "inference-t13 · exact and conservative confidence intervals from uniform order statistics",
-      "stem": "Suppose X₁,…,Xₙ is a random sample from Uniform(θ,θ+1), where θ∈ℝ is unknown. Let X₍₁₎ and X₍ₙ₎ be the sample minimum and maximum. Which of the following are 100(1−α)% confidence intervals for θ (coverage at least 1−α)?",
+      "stem": "Suppose X₁,…,Xₙ is a random sample from Uniform(θ,θ+1), where θ∈ℝ is unknown. Let X₍₁₎ and X₍ₙ₎ be the sample minimum and maximum; X₁ and Xₙ are simply the first and the last observation. Which of the following are 100(1−α)% confidence intervals for θ?",
       "statements": [
         "(-∞, X₍ₙ₎−α^(1/n)).",
         "(X₍₁₎+α^(1/n)−1, ∞).",
-        "(X₍₁₎+α/2−1, X₍ₙ₎−α/2).",
-        "(-∞, X₍₁₎−α)."
+        "(Xₙ+α/2−1, Xₙ−α/2).",
+        "(-∞, X₁−α)."
       ],
       "options": [
         "Statements 1, 2 and 3 only",
@@ -1280,32 +1282,32 @@
         "Statements 2, 3 and 4 only",
         "All four statements"
       ],
-      "answer": "A",
+      "answer": "D",
       "verdicts": {
         "A": {
           "tf": true,
-          "why": "The coverage is exactly 1−α for statements 1 and 2. Statement 3 has coverage 1−2(α/2)^n, which is at least 1−α for n≥1."
+          "why": "It covers θ when X₍ₙ₎−θ>α^(1/n), which has probability 1−(α^(1/n))ⁿ=1−α."
         },
         "B": {
           "tf": true,
-          "why": "Statement 2 has exact coverage 1−α."
+          "why": "It covers θ when X₍₁₎−θ<1−α^(1/n), which has probability 1−(α^(1/n))ⁿ=1−α."
         },
         "C": {
           "tf": true,
-          "why": "Statement 3 is conservative but still has coverage at least 1−α; statement 4 is not a valid interval."
+          "why": "Xₙ is one observation, so Xₙ−θ is Uniform(0,1). The interval covers θ when Xₙ−θ lies between α/2 and 1−α/2, which has probability 1−α."
         },
         "D": {
-          "tf": false,
-          "why": "Statement 4 has coverage (1−α)^n, which is below 1−α for n>1."
+          "tf": true,
+          "why": "X₁ is one observation, so the interval covers θ when X₁−θ>α, which has probability 1−α."
         }
       },
-      "explanation": "Idea: Subtract θ and every sample is uniform on (0, 1), so the coverage is a simple power.",
+      "explanation": "Idea: Subtract θ and every observation is uniform on (0, 1). An interval may use the maximum, the minimum or just one observation, as long as its coverage is 1 − α.",
       "work": [
-        "Tool: Uᵢ = Xᵢ − θ ~ U(0, 1), with P(U₍ₙ₎ ≤ t) = tⁿ and P(U₍₁₎ ≥ t) = (1 − t)ⁿ.",
-        "Settle statement 4 (false: coverage P(U₍₁₎ > α) = (1 − α)ⁿ, e.g. 0.729 at α = 0.1, n = 3): options A, B remain.",
-        "Then statement 3 (true: misses with probability 2(α/2)ⁿ ≤ α (0.00025 at n = 3)): only option A is left."
+        "Tool: Uᵢ = Xᵢ − θ ~ U(0, 1), with P(U₍ₙ₎ ≤ t) = tⁿ and P(U₍₁₎ ≥ t) = (1 − t)ⁿ; a single Uᵢ has P(a < Uᵢ < b) = b − a.",
+        "Settle statement 4 (true: X₁ is one observation, not the minimum: P(U₁ > α) = 1 − α): options C, D remain.",
+        "Then statement 1 (true: P(U₍ₙ₎ > α^(1/n)) = 1 − α): only option D is left.",
+        "Trap: reading X₁ and Xₙ as the minimum and maximum changes the coverage of statements 3 and 4."
       ],
-      "keyNote": "The printed key lists all four statements. The interval in statement 4 has coverage (1 − α)ⁿ, which is below 1 − α when n > 1.",
       "concept": "inference-t13.ci"
     },
     {
@@ -1449,7 +1451,7 @@
       "verdicts": {
         "A": {
           "tf": true,
-          "why": "A single Cauchy observation has the stated symmetric interval coverage, and the average of two independent standard-scale Cauchy observations is again Cauchy with the same location and scale."
+          "why": "X₁−θ is standard Cauchy, with P(|X₁−θ|≤c)=(2/π)arctan c. Putting c=tan{π(1−α)/2} gives exactly 1−α."
         },
         "B": {
           "tf": true,
@@ -1457,11 +1459,11 @@
         },
         "C": {
           "tf": false,
-          "why": "The fourth proposed interval has the same endpoint-order problem for some confidence levels."
+          "why": "The coverage is 1−α only when 5(1−α)/7<1/2, that is α>0.3. For smaller α the first tangent is negative and the interval breaks down, so it fails for some α."
         },
         "D": {
           "tf": false,
-          "why": "Statements 3 and 4 fail for part of the allowed range 0<α<1."
+          "why": "The mean of three observations is again Cauchy(θ,1), so this interval has the same coverage as the one in statement 3 and also fails for α below 0.3."
         }
       },
       "explanation": "Idea: The average of Cauchy variables has the same Cauchy distribution as one of them, so averaging gives no extra precision.",
@@ -1470,7 +1472,7 @@
         "Settle statement 3 (false: at α = 0.05, 5π(0.95)/7 > π/2, so its tan is negative and the coverage is −0.05): options A, C remain.",
         "Then statement 4 (false: the same angles fail with three observations): only option A is left."
       ],
-      "keyNote": "The printed key lists all four intervals. The angles in statements 3 and 4 do not give coverage 1 − α.",
+      "keyNote": "The printed key lists all four intervals. Those in statements 3 and 4 have coverage 1 − α only when α > 0.3, so at the usual 0.05 or 0.10 they fail.",
       "concept": "inference-t13.ci"
     },
     {
@@ -1518,7 +1520,6 @@
         "Settle statement 4 (true: −S₁₂ < 0): options C, D remain.",
         "Then statement 3 (false: Var(β̂₁) ∝ S₂₂ is the smaller (n = 5: 0.00004 against 6.4297)): only option C is left."
       ],
-      "keyNote": "Statement C is printed the wrong way round: Var(β̂₁) is the smaller of the two, so A, B and D hold, as the printed key says.",
       "concept": "regression-t2.blue"
     },
     {
@@ -1576,19 +1577,20 @@
       "topic": "inference-t13 · chi-square confidence interval for a normal variance with known mean",
       "stem": "Let X₁,…,Xₙ be a random sample from N(μ,σ²), where μ is known and σ²>0 is unknown. Let χ²ₙ,α/2 and χ²ₙ,1−α/2 denote the upper-tail α/2 and 1−α/2 quantiles of a chi-square distribution with n degrees of freedom. Which expression is a 100(1−α)% confidence interval for σ²?",
       "options": [
-        "(ΣXᵢ²/[nχ²ₙ,α/2], ΣXᵢ²/[nχ²ₙ,1−α/2])",
-        "(Σ(Xᵢ−μ)²/[(n−1)χ²ₙ−1,α/2], Σ(Xᵢ−μ)²/[(n−1)χ²ₙ−1,1−α/2])",
-        "(Σ(Xᵢ−X̄)²/[nχ²ₙ,α/2], Σ(Xᵢ−X̄)²/[nχ²ₙ,1−α/2])",
-        "(Σ(Xᵢ−μ)²/[nχ²ₙ,α/2], Σ(Xᵢ−μ)²/[nχ²ₙ,1−α/2])"
+        "((ΣXᵢ²−μ²)/χ²ₙ,α/2, (ΣXᵢ²−μ²)/χ²ₙ,1−α/2)",
+        "(Σ(Xᵢ−μ)²/χ²ₙ−1,α/2, Σ(Xᵢ−μ)²/χ²ₙ−1,1−α/2)",
+        "(Σ(Xᵢ−X̄)²/χ²ₙ,α/2, Σ(Xᵢ−X̄)²/χ²ₙ,1−α/2)",
+        "(Σ(Xᵢ−μ)²/χ²ₙ,α/2, Σ(Xᵢ−μ)²/χ²ₙ,1−α/2)"
       ],
       "answer": "D",
       "explanation": "Idea: When μ is known, measure spread around μ itself, and no degree of freedom is lost: use chi-square with n.",
       "work": [
         "Pivot: μ is known, so Q = Σ(Xᵢ − μ)²/σ² ~ χ²ₙ (n degrees of freedom, none spent on X̄).",
         "Invert: χ²ₙ,₁₋α/₂ ≤ Q ≤ χ²ₙ,α/₂ gives Σ(Xᵢ − μ)²/χ²ₙ,α/₂ ≤ σ² ≤ Σ(Xᵢ − μ)²/χ²ₙ,₁₋α/₂.",
-        "Screen: B uses n − 1 and C uses X̄, both for unknown μ; A uses ΣXᵢ², centred at 0. D is the only one built on Σ(Xᵢ − μ)² with n degrees of freedom."
+        "Screen: B uses n − 1 degrees of freedom and C uses X̄, both for unknown μ; A subtracts μ² once from ΣXᵢ², which is not Σ(Xᵢ − μ)². D is the only one built on Σ(Xᵢ − μ)² with n degrees of freedom."
       ],
-      "concept": "inference-t13.ci"
+      "concept": "inference-t13.ci",
+      "keyNote": "The paper prints an extra factor n (n − 1 in B) in every denominator, which would make even the keyed option D wrong. The factor is removed here; the printed key is D."
     },
     {
       "id": "csir-meth-2016-jun-q41",
@@ -2012,7 +2014,7 @@
         "Tool: an exact failure contributes f(3) = 9λ²e^(−3λ); a unit still running at 2 contributes S(2) = e^(−2λ)(1 + 2λ). Setting d log L/dλ = 0 gives 10λ² − λ − 2 = 0, λ̂ = 1/2, so 1/λ̂ = 2.",
         "Settle statement 1 (false: the censoring time is fixed in advance: Type I): only option B is left."
       ],
-      "keyNote": "The printed key lists statement 4 only, and the likelihood seems to be printed with (1 + 3λ). With the correct survival factor (1 + 2λ), statement 2 holds too.",
+      "keyNote": "The paper prints the likelihood in statement 2 with (1 + 3λ), and its key lists statement 4 only. The survival factor at 2 hours is (1 + 2λ), as corrected here, so statement 2 holds too.",
       "concept": "inference-t4.mle"
     },
     {
@@ -2243,7 +2245,7 @@
         "Settle statement 2 (false: a useless regressor lowers adjusted R²): options A, B remain.",
         "Then statement 3 (true: (n − 1)/(n − r − 1) ≥ 1): only option B is left."
       ],
-      "keyNote": "The printed key lists statements 2 and 3. Adjusted R² can fall when a useless regressor is added, so statement 2 is false; statements 1 and 4 hold.",
+      "keyNote": "The paper prints statement 1 as “always increases”; R² can also stay the same, so it is worded here as “cannot decrease”. The printed key lists statements 2 and 3, but adjusted R² can fall when a useless regressor is added, so statement 2 is false.",
       "concept": "regression-t4.r2"
     },
     {
@@ -2321,7 +2323,8 @@
         "x": 10,
         "N": 90
       },
-      "concept": "inference-t4.mle"
+      "concept": "inference-t4.mle",
+      "keyNote": "The printed key gives 75. The likelihood is still rising there: it peaks at N = 119 and N = 120, which tie, so the estimate is not unique."
     },
     {
       "id": "csir-meth-2011-jun-q76",
@@ -2565,7 +2568,7 @@
       "stem": "Let (X₁,Y₁),…,(Xₙ,Yₙ) be a random sample from a bivariate normal distribution with E(Xᵢ)=E(Yᵢ)=μ, Var(Xᵢ)=Var(Yᵢ)=σ² and Cov(Xᵢ,Yᵢ)=ρσ². Let μ̂, σ̂² and ρ̂ be the maximum-likelihood estimators. Define Sₓ²=Σ(Xᵢ−X̄)², Sᵧ²=Σ(Yᵢ−Ȳ)² and Sₓᵧ=Σ(Xᵢ−X̄)(Yᵢ−Ȳ). Which statements are correct?",
       "statements": [
         "X₁−Y₁ and X₁+Y₁ are independent.",
-        "μ̂=(X̄+Ȳ)/2 and σ̂²=(Sₓ²+Sᵧ²)/(2n).",
+        "μ̂=(X̄+Ȳ)/2, σ̂²=(Sₓ²+Sᵧ²)/(2n) and ρ̂=2Sₓᵧ/(Sₓ²+Sᵧ²).",
         "σ̂²(1+ρ̂)=(Sₓ²+Sᵧ²+2Sₓᵧ)/(2n).",
         "σ̂²(1−ρ̂)=(Sₓ²+Sᵧ²−2Sₓᵧ)/(2n)."
       ],

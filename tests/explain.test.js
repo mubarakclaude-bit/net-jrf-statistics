@@ -256,9 +256,13 @@ const leaks = open_.filter(q => { const k = flat(q.options["ABCD".indexOf(q.answ
 check("an open reminder never contains the keyed option", open_.length > 0 && !leaks.length, leaks.slice(0, 5).map(q => q.id).join(" "));
 const bareQ = { id: "x", format: "single", stem: "s", options: ["1", "2", "3", "4"], answer: "A", explanation: "Because." };
 check("a question with none of the new fields, or an unknown concept, still renders", /Because/.test(show(bareQ)) && !/undefined|xwhy|xexamcard/.test(show(bareQ) + show({ ...bareQ, concept: "no.such" })) && api.remindHTML(bareQ) === "");
-const raw = allQ.filter(q => q.moduleId !== "rprog" && !/^rprog/.test(q.topic || "") && !/^rprog/.test(q.id) && !/^rp|^j26v-q50/.test(q.id))   // R code, where ^ is an operator
+const raw = allQ.filter(q => q.moduleId !== "rprog" && !/^rprog/.test(q.topic || "") && !/^rprog/.test(q.concept || "") && !/^rprog/.test(q.id) && !/^rp|^j26v-q50/.test(q.id))   // R code, where ^ is an operator
   .filter(q => /NaN|\^|_\{|\\frac/.test(txt(show(q))));
 check("no explanation shows raw formula markup", !raw.length, raw.length + ": " + raw.slice(0, 8).map(q => q.id + " " + (/.{0,20}(NaN|\^|_\{|\\frac).{0,15}/.exec(txt(show(q))) || [])[0]).join("; "));
+
+// R code is shown as typed; the same caret in a formula is still an exponent
+const draw = t => api.displayText(t);
+check("R code keeps its ^ and a formula does not", ["For x <- c(2, -3, 4), sum(x^2) returns:", "This is sum(x)^2.", "> y^2", "x^2 squares each element: 4 9 16."].every(t => /\^/.test(txt(draw(t)))) && ["f(x) = x^2 + 1", "It is negative for -15<a<-2, where a^2 is large", "E[g(X)] > e^(−λ)"].every(t => !/\^/.test(txt(draw(t)))));
 
 /* 5 */
 const two = paper.items.find(q => api.lessonsFor({ ...q, source: "pyq" }).length >= 2);
