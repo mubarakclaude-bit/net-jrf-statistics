@@ -72,6 +72,10 @@ Hard floors, all validator-enforced:
 A scene may set `"ext": True` to mark it optional; it is then excluded from the core count and
 from `estMin`. Use it for a derivation the learner can skip.
 
+**A factual subject** (Physical Education) keeps the same shape with two differences. `engine: "A"` allows a lesson with no
+`worked` scene when the topic has nothing to calculate, and `estMin` is the honest sum of its scenes, usually 55 to 75.
+`tools/lesson_lib.py` writes the scenes and the pool from short calls; `lesson_pe2_t1.py` is the pattern.
+
 ### Scene kinds and their required fields
 
 | kind | needs |
@@ -112,6 +116,9 @@ Exactly **20 items**, so each retake draws a fresh ten.
 - Difficulty: **6 easy / 10 moderate / 4 hard** (a 3/5/2 draw needs double of each)
 - ≥ 4 `numeric` items, **each with a `check`** — a terminal sanity line a candidate could apply
   under exam pressure ("the variance must exceed σ², which rules out the small options")
+- The numerical and multi-statement floors are for Statistics. A subject with its own `mix` in `seed/catalog.json` must
+  instead hold each format its paper uses, in that share (Physical Education: ≥ 3 `match`, ≥ 3 `order`, no numerical
+  needed). `tools/pool-rules.js` works it out. Never invent a calculation to fill a quota
 - ≥ 2 `multi` items: exactly 4 `statements` and a `verdicts` map over A–D, each with `tf` and `why`
 - `match` items need exactly 4 `pairs`; `order` items exactly 4 steps
 - 4 options each, and options must **not** carry their own letters

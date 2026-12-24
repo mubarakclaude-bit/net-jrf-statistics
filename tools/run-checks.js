@@ -23,6 +23,7 @@ const STEPS = [
   ["tests/check-ids.test.js", 35, true],        // the id-stability tool, in a throwaway git repo
   ["tests/papers.test.js", 1, true],            // finding past papers by file name, and scrubbing the candidate's answers
   ["tests/lesson.test.js", 24, true],           // the topic-driven lesson workflow (tools/lesson.js)
+  ["tests/pool-rules.test.js", 1, true],        // which question formats a mastery pool must hold, by subject
   ["tests/visuals.test.js", 2, true],           // scene visuals: renderer, validator, and every lesson that carries them
   ["tests/intake.test.js", 20, true],           // source-document intake worksheets and reports (tools/intake.js)
   ["tests/intake-watch.test.js", 11, true],     // the folder watcher that starts unattended intake runs
