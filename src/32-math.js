@@ -312,8 +312,12 @@ function segHTML(seg) {
 /* A chain of equalities is long enough to wrap awkwardly, so break it at the relation
    symbols: each step starts its own line instead of folding mid-expression. */
 const FBREAK = 30;            // plain characters before a chain is worth breaking
+/* An authored line break always starts a new line; a long line also breaks before a relation. */
 function formulaHTML(src) {
-  const parts = String(src).split(/(\s(?:=|⟺|⟹|⇒|≡|≈|≤|≥|∝)\s)/);
+  return '<div class="fmath">' + String(src).split(/\n+/).filter(x => x.trim()).map(formulaRow).join("") + "</div>";
+}
+function formulaRow(src) {
+  const parts = src.split(/(\s(?:=|⟺|⟹|⇒|≡|≈|≤|≥|∝)\s)/);
   let out = "", line = "", plain = "";
   const flush = () => {
     if (line.trim()) out += '<span class="fline">' + line + "</span>";
@@ -327,7 +331,7 @@ function formulaHTML(src) {
     } else { line += segHTML(p); plain += p }
   });
   flush();
-  return '<div class="fmath">' + out + "</div>";
+  return out;
 }
 
 /* ---- maths inside running prose ----
@@ -487,7 +491,8 @@ function mathRuns(s) {
   let r = null;
   for (let k = 0; k < toks.length; k++) {
     const t = toks[k], named = /^[aAI]$/.test(t.v) && /^([=~∝≤≥<>]|[+−·×]$)/.test((toks[k + 1] || {}).v || "");   // "Define A = …": A is a symbol here
-    if (named || isMathTok(t.v)) { if (!r) runs.push(r = { from: t.from, to: t.to }); else r.to = t.to; if (/[.;:?]$/.test(t.v)) r = null; }
+    const factor = t.v === "A" && r && /^\(/.test((toks[k + 1] || {}).v || "") && isMathTok(toks[k + 1].v);   // (ψ̂ − ψ₀)' A (ψ̂ − ψ₀): a matrix between two factors
+    if (named || factor || isMathTok(t.v)) { if (!r) runs.push(r = { from: t.from, to: t.to }); else r.to = t.to; if (/[.;:?]$/.test(t.v)) r = null; }
     else r = null;
   }
   return runs.map(x => trimRun(x, s)).map(x => Object.assign(x, { v: s.slice(x.from, x.to) }));

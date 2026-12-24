@@ -9,7 +9,7 @@ const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
 const learn = read("45-learn.js"), from = learn.indexOf("const TEACHMAX"), to = learn.indexOf("function paras(");
 if (from < 0 || to < from) { console.error("FAILED: teachHTML not found in src/45-learn.js"); process.exit(1); }
 const api = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + learn.slice(from, to) +
-  "\nreturn {partLines, partsHTML, teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
+  "\nreturn {formulaHTML, partLines, partsHTML, teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
 let failed = 0;
 const check = (name, ok, detail) => { if (!ok) failed++; console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  - " + detail)); };
 const texts = [], asked = [];
@@ -42,4 +42,6 @@ check("problems, reasons, takeaways and answers keep every character (" + asked.
 const parts = asked.filter(([, t]) => /^\(b\) /m.test(api.partLines(t))).length;
 check("questions in parts show one part to a line (" + parts + ")", parts > 100, parts);
 check("(b) in running text is not a part", api.partLines("Use (a) as in (b) above, where f(a) = 1.") === "Use (a) as in (b) above, where f(a) = 1.", api.partLines("Use (a) as in (b) above, where f(a) = 1."));
+check("a working with line breaks shows one relation to a line", (api.formulaHTML("G = 120\nCF = 120²/12 = 1200").match(/class="fline"/g) || []).length === 2, api.formulaHTML("G = 120\nCF = 120²/12 = 1200"));
+check("a matrix named A stays inside its product", /&#39; A \(.*− ψ₀\),<\/span> with A/.test(api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE.")), api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE."));
 process.exit(failed ? 1 : 0);
