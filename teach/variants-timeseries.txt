@@ -1,0 +1,236 @@
+// Variants of UGC NET questions on time series. Steps already in the seed are kept.
+== timeseries_pyq_variants
+# j26v-q03-06 timeseries-t3.yulewalker
+Q Estimate the AR(1) coefficient from the sample autocorrelations.
+= why The Yule–Walker equation for AR(1) is ρ₁ = Φ, so Φ̂ = r₁.
+A 1 − r₁ measures how far the series is from a unit root, not Φ.
+C ρ₂ = Φ², so r₂ estimates the square of Φ.
+D r₁² estimates Φ², which is ρ₂.
+# j26v-q03-07 timeseries-t3.yulewalker
+Q Solve the two Yule–Walker equations for the second coefficient.
+= (0.3 - 0.5*0.5)/(1 - 0.5*0.5)
+A [(0.5*0.5 - 0.3)/(1 - 0.5*0.5)] The numerator was subtracted in the wrong order.
+B [0.3] This is r₂ itself. The part explained through lag 1 has not been removed.
+D [0.5*(1 - 0.3)/(1 - 0.5*0.5)] This is Φ̂₁.
+# j26v-q03-08 timeseries-t3.yulewalker
+Q Solve the two Yule–Walker equations for the first coefficient.
+= 0.5*(1 - 0.3)/(1 - 0.25)
+A [0.3] This is r₂.
+B [1 - 0.25] This is the common denominator 1 − r₁².
+C [0.5] This is r₁, which would be the estimate in an AR(1) model.
+# j26v-q03-09 timeseries-t4.acvf
+Q Find the variance of a stationary AR(1).
+= 4/(1 - 0.6*0.6)
+B [4/(1 + 0.6)] The denominator is 1 + Φ. It should be 1 − Φ².
+C [4/(1 - 0.6)] Φ was not squared.
+D [4] This is the variance of the noise. The dependence on the past adds to it.
+# j26v-q03-10 timeseries-t2.identify
+Q Say from which lag on the PACF of an AR(2) is zero.
+= why Given two lags, yₜ depends on nothing earlier, so every partial correlation from lag 3 on is 0.
+A This is the cut-off for an AR(1).
+C Then the series would be white noise.
+D This describes an MA process, whose PACF tails off.
+# j26v-q03-11 timeseries-t1.stationarity
+Q Check three inequalities for each pair of coefficients.
+= [[0.5,0.6],[0.6,0.5],[0.4,0.3],[1.2,0.1]].map(p => p[0]+p[1] < 1 && p[1]-p[0] < 1 && abs(p[1]) < 1).join() === "false,false,true,false"
+A The sum is 1.1, which is not below 1.
+B The sum is 1.1 again. Exchanging the coefficients does not help.
+D The sum is 1.3, which is not below 1.
+# j26v-q03-12 timeseries-t4.acvf
+Q Find the lag-2 autocorrelation of an AR(1).
+= pow(-0.5, 2)
+A [abs(-0.5)] This is |Φ|. The power 2 is missing.
+B [-0.5] This is ρ₁.
+C [-0.5*0.5] The square of a negative number is positive.
+# j26v-q03-13 timeseries-t4.acvf
+Q Say at which lags an MA(1) is correlated with itself.
+= why yₜ and yₜ₋ₖ share a noise term only for k = 1.
+B This describes an AR process, whose ACF tails off.
+C This describes an MA(2).
+D Only white noise has no autocorrelation at any positive lag.
+# j26v-q03-14 timeseries-t3.yulewalker
+Q Say which operation on the model gives the second Yule–Walker equation.
+= why E(yₜyₜ₋₂) = Φ₁E(yₜ₋₁yₜ₋₂) + Φ₂E(yₜ₋₂²) gives γ₂ = Φ₁γ₁ + Φ₂γ₀.
+A Multiplying by yₜ gives the variance equation, which contains σ².
+C Differencing changes the series. It gives no equation for ρ₂.
+D The spectral density holds the same information in another form, not this equation.
+# j26v-q03-15 timeseries-t3.yulewalker
+Q Find the second coefficient when r₂ is the square of r₁.
+= (0.36 - 0.6*0.6)/(1 - 0.36)
+A [0.6] This is r₁. It is the value of Φ̂₁ here.
+B [0.36] This is r₂. All of it is explained through lag 1.
+D [-0.6*0.6] Only −r₁² was kept. The numerator also contains r₂.
+# j26v-q07-01 timeseries-t7.spectral
+Q Say which function is transformed to give the spectral density.
+= why f(ω) = (1/2π)Σγₖe^(−iωk) by definition.
+A A sample mean is one number, not a function of the lag.
+B The PACF is used to find an AR order.
+C Residuals are data left over from a fit, not a function of the lag.
+# j26v-q07-02 timeseries-t7.spectral
+Q Judge the periodogram for long series: its mean and its variance.
+= why Its mean tends to f(ω), but its variance tends to about f(ω)², not to 0.
+B Its bias disappears as the series gets longer.
+C Its variance does not shrink, so it does not settle at f(ω).
+D Neither part holds exactly: it is unbiased only in the limit, and it is not consistent.
+# j26v-q07-03 timeseries-t7.spectral
+Q Say how the periodogram is turned into a consistent estimator.
+= why Averaging over more and more neighbouring frequencies makes the variance go to 0.
+A Differencing changes the series and its spectrum.
+C A longer series gives more frequencies, but each ordinate stays just as variable.
+D The PACF is for choosing an AR order.
+# j26v-q07-04 timeseries-t7.spectral
+Q Find the shape of the spectrum of white noise.
+= why Only γ₀ is not zero, so f(ω) = σ²/(2π) at every ω.
+A A peak at zero belongs to a smooth series, such as an AR(1) with Φ > 0.
+B Nothing in f(ω) = σ²/(2π) depends on ω.
+D Then the variance, which is the area under f, would be 0.
+# j26v-q07-05 timeseries-t7.spectral
+Q Find the total area under the spectral density.
+= why γₖ = ∫f(ω)e^(iωk)dω, and k = 0 gives γ₀.
+A The mean does not enter the spectrum.
+B ~ f is not negative, so its area is 0 only for a constant series.
+C ~ The area is 1 only when f is divided by γ₀, the normalised spectrum.
+# j26v-q07-06 timeseries-t7.spectral
+Q Find where the spectrum of a smooth AR(1) is highest.
+= 1/(1 - 1.6*cos(0) + 0.64) > 1/(1 - 1.6*cos(PI/2) + 0.64) && 1/(1 - 1.6*cos(PI/2) + 0.64) > 1/(1 - 1.6*cos(PI) + 0.64)
+B At ω = π/2 the value is 1/1.64, far below 1/0.04 at ω = 0.
+C High frequencies dominate when Φ is negative.
+D A flat spectrum is white noise, Φ = 0.
+# j26v-q07-07 timeseries-t2.identify
+Q Say what the PACF is mainly for.
+= why It cuts off after lag p for an AR(p).
+A The spectrum is estimated from the periodogram or the autocovariances.
+C Stationarity is tested with unit root tests, such as Dickey–Fuller.
+D The mean is estimated by the sample mean.
+# j26v-q07-08 timeseries-t7.spectral
+Q Find the spectrum of this MA(1), up to a constant.
+= [0, 1, 2.5].every(w => near(pow(1 - 0.7*cos(w), 2) + pow(0.7*sin(w), 2), 1.49 - 1.4*cos(w)))
+A The polynomial is in the denominator, which is the AR(1) form.
+B The sign belongs to yₜ = εₜ + 0.7εₜ₋₁.
+D At ω = π/2 this is 0, but the true value there is 1.49.
+# j26v-q07-09 timeseries-t7.spectral
+Q Say what Bartlett, Tukey–Hanning and Parzen gave their names to.
+= why They are weight functions used to smooth the periodogram.
+A Tests for stationarity carry names such as Dickey–Fuller and KPSS.
+B Sampling schemes belong to survey sampling.
+C ARIMA models are linked with Box and Jenkins.
+# j26v-q07-10 timeseries-t7.spectral
+Q Say what a straight cumulative periodogram shows.
+= why White noise has a flat spectrum, and the running sum of a flat spectrum is a straight line.
+B Seasonality shows as a jump at the seasonal frequency. It is a departure, not what the test assumes.
+C A stationary series can have any shape of spectrum.
+D Invertibility is a condition on MA coefficients.
+# j26v-q18-01 timeseries-t6.walk
+Q Classify yₜ = yₜ₋₁ + εₜ.
+= why yₜ = y₀ + Σεᵢ has variance tσ², which grows with t.
+A Invertibility is a condition on MA terms. The usual name for this process is a random walk.
+C An MA(1) contains εₜ₋₁ and no yₜ₋₁.
+D The variance changes with t, so it is not stationary.
+# j26v-q18-02 timeseries-t6.walk
+Q Find the mean and variance after t steps of a random walk with drift, starting at 0.
+= why yₜ = tμ + Σεᵢ with t independent noise terms.
+A These are the mean and variance of one step.
+B The drift is added at every step, so the mean is tμ.
+D The noise terms add up as well, so the variance is tσ².
+# j26v-q18-03 timeseries-t5.arima
+Q Interpret AR coefficients that add to 1.
+= why Φ(1) = 1 − Φ₁ − Φ₂ = 0, so B = 1 is a root of Φ(B).
+A White noise has both coefficients equal to 0.
+B Stationarity needs Φ₁ + Φ₂ < 1.
+C A pure AR process is always invertible, whatever the coefficients. The sum of 1 tells about the unit root.
+# j26v-q18-04 timeseries-t5.arima
+Q Take out the factor 1 − B and see which model is left for Δyₜ.
+= [0.3, 2, -1].every(b => near(1 - 1.2*b + 0.2*b*b, (1 - b)*(1 - 0.2*b)))
+B The factor is 1 − 0.2B, so Φ = +0.2.
+C The factor 1 − 0.2B is still there after differencing.
+D The factor is on the AR side of the equation.
+# j26v-q18-05 timeseries-t5.arima
+Q Read the middle number of ARIMA(2, 1, 0).
+= why d = 1 is the number of differences.
+A The 2 is the AR order p, not the number of differences.
+C Logarithms steady a changing variance. They do not remove a unit root.
+D d = 0 would mean no differencing.
+# j26v-q18-06 timeseries-t4.acvf
+Q Describe the signs of (−0.5)ᵏ as k grows.
+= why (−0.5)ᵏ is negative for odd k and positive for even k.
+A At lag 2 the value is +0.25.
+B At lag 1 the value is −0.5.
+D This describes an MA(1). Here the values shrink but never reach 0.
+# j26v-q18-07 timeseries-t5.arima
+Q Find when an MA(1) can be written through its own past values.
+= why Σθʲyₜ₋ⱼ converges only for |θ| < 1.
+A Then the weights θʲ grow, and the sum does not converge.
+B An MA process is always stationary. Invertibility needs a condition.
+C With θ = 1 the weights never fade, so the sum does not converge.
+# j26v-q18-08 timeseries-t6.walk
+Q Say what the null hypothesis of the Dickey–Fuller test is about.
+= why It tests whether the coefficient of yₜ₋₁ in the regression of Δyₜ is 0.
+B Residual autocorrelation is tested with Ljung–Box or Durbin–Watson.
+C Heteroscedasticity is tested with Breusch–Pagan or White.
+D Normality is tested with Jarque–Bera or Shapiro–Wilk.
+# j26v-q18-09 timeseries-t2.identify
+Q Interpret an ACF that hardly falls from lag to lag.
+= why With a unit root the correlation √(t/(t + k)) stays near 1 for many lags.
+A Seasonality shows as peaks at the seasonal lags.
+C An MA process has an ACF that stops after lag q.
+D White noise has an ACF near 0 at every positive lag.
+# j26v-q18-10 timeseries-t5.arima
+Q Check the AR side for stationarity and the MA side for invertibility.
+= 0.4 + 0.3 < 1 && 0.3 - 0.4 < 1 && near(1 - 0.6 - 0.4, 0)
+A θ₁ + θ₂ = 1 puts a root at B = 1, so the MA side fails.
+B The AR side passes: 0.7 < 1, −0.1 < 1 and 0.3 < 1.
+D The two sides are exchanged. The AR side passes and the MA side fails.
+# j26v-q23-01 timeseries-t1.stationarity
+Q Say what more is known when a weakly stationary process is Gaussian.
+= why Means and covariances fix every joint normal distribution.
+A Ergodicity needs the correlations to fade as well. It does not follow from this.
+B The values may still be correlated, and so dependent.
+C For a general process this would be right. For a Gaussian one, strict stationarity follows.
+# j26v-q23-02 timeseries-t6.walk
+Q Find the mean and variance of a random walk that starts at 0 with no drift.
+= why yₜ is the sum of t noise terms with mean 0 and variance σ².
+B The mean tμ belongs to a walk with drift.
+C These belong to a single step with drift.
+D The variance of one step is σ². After t steps it is tσ².
+# j26v-q23-03 timeseries-t1.stationarity
+Q Say what the covariance of two values may depend on.
+= why The definition asks Cov(yₜ, yₜ₊ₖ) = γₖ for every t.
+A If t matters, the process is not weakly stationary.
+C This is the reverse of the condition.
+D The covariance normally changes with the lag. It fails to do so only in special cases.
+# j26v-q23-04 timeseries-t6.walk
+Q Find the simplest step that makes a random walk stationary.
+= why Δyₜ = εₜ is white noise.
+A The values can be negative, and a logarithm would not remove the growing sum anyway.
+B Squaring makes the growth of the variance show up in the mean.
+D One difference is already enough. A second one adds a non-invertible MA term.
+# j26v-q23-05 timeseries-t6.walk
+Q Follow one shock through all later values.
+= why Each past εᵢ stays in the sum y₀ + Σεᵢ with weight 1.
+A The weight is always +1, so the sign never changes.
+B This is a stationary AR(1), where the weight is Φᵏ with |Φ| < 1.
+C Then today's shock would not matter tomorrow, but yₜ₊₁ contains yₜ.
+# j26v-q23-06 timeseries-t6.walk
+Q Classify a straight line plus noise.
+= why Subtracting 5 + 0.2t leaves the stationary noise εₜ.
+B The mean 5 + 0.2t changes with t.
+C That name is for unit root processes. Here removing the line is enough.
+D In a random walk the shocks pile up. Here each one lasts for one period.
+# j26v-q23-07 timeseries-t5.arima
+Q Say what goes wrong when a stationary series is differenced.
+= why Δεₜ = εₜ − εₜ₋₁ is an MA(1) with θ = 1.
+A The unit root appears on the MA side, not on the AR side.
+C It adds dependence that was not there and raises the variance.
+D Differencing white noise gives lag-1 correlation −1/2, so the result is not white.
+# j26v-q23-08 timeseries-t6.walk
+Q Find the correlation between two times of a random walk that starts at 0.
+= why Cov = tσ², and the variances are tσ² and (t + k)σ².
+A This is for a stationary AR(1).
+B ~ Both values share the first t shocks, so they are correlated.
+D ~ The later value has k further shocks, so the correlation is below 1.
+# j26v-q23-09 timeseries-t5.arima
+Q Translate ARIMA(0, 1, 0) into an equation.
+= why Δyₜ = εₜ is yₜ = yₜ₋₁ + εₜ.
+A An MA(1) is ARIMA(0, 0, 1).
+B White noise is ARIMA(0, 0, 0).
+C An AR(1) is ARIMA(1, 0, 0).

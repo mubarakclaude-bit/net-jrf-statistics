@@ -13,6 +13,11 @@
 const fs = require("fs"), path = require("path");
 const { ROOT, buildDocs } = require("./seed-docs");
 
+// the app's own formula renderer, run outside the browser
+const src = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
+const draw = Function("S", "topNo", src("12-utils.js").split("\n")[2] + "\n" + src("32-math.js") + "\nreturn t => displayText(t || '')")({}, () => "");
+/* what to do next with a question: the inventory's "required action" */
+const actionOf = a => a.status === "NEEDS_MANUAL_VERIFICATION" ? "Verify by hand" : a.need.includes("maths layout") ? "Correct layout" : a.need.includes("lesson") ? "Add lesson" : a.need.includes("steps") ? "Rewrite steps" : a.need.includes("other options") ? "Add option notes" : "Retain";
 const LETTERS = ["A", "B", "C", "D"];
 const words = s => String(s || "").split(/\s+/).filter(Boolean).length;
 const norm = s => String(s || "").toLowerCase().replace(/[\s.,;:]+/g, " ").trim();
@@ -39,9 +44,11 @@ function audit(q, set, src, ctx) {
   const full = steps.filter(s => words(s) >= 5).length;
   const stepScore = Math.min(20, Math.min(steps.length, 3) * 3 + Math.min(full, 3) * 3 + (steps.some(s => /^[A-Z][^:]{0,28}:\s/.test(s)) ? 2 : 0));
   if (stepScore < 14) need.push("steps");
-  // formatting, 10
-  // R code and the GATE papers' \\frac / x^{2} source are drawn as maths by the app; what counts here is markup that would be shown raw
-  const fmt = /[�]|\$\$|<sub>/.test([q.stem, text, ...(q.options || [])].join(" ")) ? 0 : 10;
+  // formatting, 10: judged on what the app draws, so markup the renderer handles is not a fault. In R code ^ is an operator.
+  const code = /^rprog/.test(q.concept || "") || /<-/.test(q.stem);
+  const latex = q.concept === "rprog-t9.latex";   // there the LaTeX source is the subject
+  const drawn = [q.stem, q.explanation, ...(q.work || []), ...(q.options || []), ...(q.statements || [])].map(t => draw(t).replace(/<[^>]+>/g, "")).join("\n");
+  const fmt = !latex && /[\uFFFD]|\$\$|\\frac|\bNaN\b/.test(drawn.replace(/NaN/g, code ? "" : "NaN")) || (!code && !latex && /\^|_\{/.test(drawn)) ? 0 : 10;
   if (!fmt) need.push("maths layout");
   // visual, 10: a chart, an elimination grid or a drawing in the lesson it links to
   const vis = q.viz ? 10 : q.verdicts ? 8 : c ? 6 : 3;
@@ -73,7 +80,7 @@ function run() {
     for (const q of d.items) { const a = audit(q, set, d.source, ctx);
       const key = norm(q.stem) + "|" + (q.statements || []).map(norm).join("|") + "|" + (q.options || []).map(norm).sort().join("|");
       const dup = seen[key] || ""; if (!dup) seen[key] = q.id;
-      rows.push({ id: q.id, set, module: q.moduleId || d.moduleId, lessons: lessonsOf(q).join(" "), topics: lessonsOf(q), concept: q.concept || "", exam: a.exam[0], year: a.exam[1], format: q.format, answer: q.answer, score: a.score, status: a.status, need: a.need.join("; "), dup, q }); } }
+      rows.push({ id: q.id, set, module: q.moduleId || d.moduleId, lessons: lessonsOf(q).join(" "), topics: lessonsOf(q), concept: q.concept || "", exam: a.exam[0], year: a.exam[1], format: q.format, answer: q.answer, score: a.score, status: a.status, rendering: a.need.includes("maths layout") ? "fail" : "pass", lessonAvailable: a.lesson ? "yes" : "no", lessonAdequate: "not assessed", action: actionOf(a), need: a.need.join("; "), dup, q }); } }
   return rows;
 }
 const tally = (rows, f) => rows.filter(f).length;
@@ -95,7 +102,7 @@ if (require.main === module) {
   console.log("module".padEnd(14) + Object.keys(S.all).join(" "));
   for (const [m, v] of [...Object.entries(S.modules), ["ALL", S.all]]) console.log(m.padEnd(14) + Object.entries(v).map(([k, x]) => String(x).padStart(k.length)).join(" "));
   if (process.argv.includes("--write")) {
-    const cols = ["id", "set", "module", "lessons", "concept", "exam", "year", "format", "answer", "score", "status", "need", "dup"];
+    const cols = ["id", "set", "module", "lessons", "concept", "exam", "year", "format", "answer", "score", "status", "rendering", "lessonAvailable", "lessonAdequate", "action", "need", "dup"];
     const cell = v => { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     fs.writeFileSync(path.join(ROOT, "reports/question_audit.csv"), [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n") + "\n");
     fs.writeFileSync(path.join(ROOT, "reports/question_audit.json"), JSON.stringify(S, null, 1) + "\n");

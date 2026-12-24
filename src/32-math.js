@@ -412,8 +412,11 @@ function matrixHTML(m) {
   return '<span class="mtx">' + rows.map((r, i) => '<span class="mr">' + r.map((c, j) => '<span class="mc">' + MHID((i || j ? "" : "[") + (j ? "" : "[")) + richRun(c) +
     MHID(j < r.length - 1 ? ", " : i < rows.length - 1 ? "], " : "]]") + "</span>").join("") + "</span>").join("") + "</span>";
 }
+/* A line of R code is shown as typed: in sum(x^2) the caret is an operator the learner has to read. */
+const RCODE = /\b\w+ <- |\bsum\([a-z]+\)?\^|\bc\([\d, .−-]+\)\^|\[1\] |%\*%|\bfor \(\w+ in |^> [a-z]\^|\b[a-z]\^2 (?:squares|is typed|before)|\* x or x\^|come from x\^|\^ (?:is|works) .*(?:element|vector)|\^\d? squares each/;
 function richText(src) {
   const s = String(src == null ? "" : src);
+  if (RCODE.test(s)) return mesc(s);
   if (!s.includes("[[") || /\\[a-z]+[_{]/.test(s)) return bigOps(richRun(s));
   let out = "", at = 0;
   for (const m of s.matchAll(MATRIX)) { const h = matrixHTML(m[0]); if (!h) continue; out += (m.index > at ? richRun(s.slice(at, m.index)) : "") + h; at = m.index + m[0].length; }
@@ -522,6 +525,7 @@ function airy(v) {
   return out;
 }
 function displayText(src, want) {
+  if (RCODE.test(src)) return mesc(String(src));
   const s = String(src == null ? "" : src), runs = mathRuns(s).filter(r => (want || statesIt)(r.v));
   if (!runs.length || /\\[a-z]+[_{]/.test(s)) return richText(s);
   let out = "", at = 0;
