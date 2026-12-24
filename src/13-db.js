@@ -2,14 +2,17 @@
 async function boot(){
   if(typeof claude==="undefined"||!claude||typeof claude.use!=="function"){
     S.dbMsg="no-runtime";S.ready=true;render();return}
-  S.boot="Asking this view for the database…";render();
+  const hosted=!!claude.hosted;
+  S.boot=hosted?"Downloading the lessons and questions…":"Asking this view for the database…";render();
+  if(hosted)claude.onRetry=(n,of)=>{S.boot="The connection dropped. Trying again ("+n+" of "+of+")…";render()};
   // every capability in parallel: a slow or unanswered grant must not hold the page hostage
   const use=n=>{try{return Promise.resolve(claude.use(n)).catch(()=>null)}catch(e){return Promise.resolve(null)}};
   const pDb=use("db"),pUser=use("user"),pSample=use("sample"),pDl=use("downloads"),pPerm=use("permissions");
   pSample.then(v=>{S.sampleFn=v;if(S.ready)render()});
   pDl.then(v=>{S.dl=v;if(S.ready)render()});
   pPerm.then(v=>{S.perm=v;probePerms()});
-  const late=new Promise(r=>setTimeout(()=>r("late"),12000));
+  // the hosted copy bounds its own download and always answers; only a permission grant can stay silent
+  const late=new Promise(r=>{if(!hosted)setTimeout(()=>r("late"),12000)});
   const got=await Promise.race([Promise.all([pDb,pUser]),late]);
   if(got==="late"){
     S.dbMsg="slow";S.ready=true;render();
@@ -18,9 +21,11 @@ async function boot(){
     return;
   }
   S.db=got[0];S.user=got[1];
-  if(!S.db){S.dbMsg="not-available";S.ready=true;render();return}
+  if(!S.db){S.dbMsg=hosted?"download":"not-available";S.ready=true;render();return}
+  S.dbMsg="";
   await afterDb();
 }
+function retryLoad(){S.ready=false;S.dbMsg="";boot()}
 async function probePerms(){
   if(!S.perm||!S.perm.state)return;
   try{S.permState=await S.perm.state();if(S.ready)render()}catch(e){}

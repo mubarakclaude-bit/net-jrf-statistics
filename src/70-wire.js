@@ -185,6 +185,7 @@ function wireAll(){
   one("#permOpen",async()=>{try{await S.perm.manage();await probePerms();if(!S.db)location.reload()}catch(e){toast("The permissions panel did not open — use the artifact's own menu")}});
   one("#permAsk",async()=>{try{await S.perm.request(["db","user"]);location.reload()}catch(e){toast("That request was not granted")}});
   one("#permReload",()=>location.reload());
+  one("#loadRetry",retryLoad);
 
   /* --- shared --- */
   on("[data-ask]",e=>runAsk(e.closest(".ask")));

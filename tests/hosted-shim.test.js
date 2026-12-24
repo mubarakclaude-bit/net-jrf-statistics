@@ -62,6 +62,9 @@ const server = http.createServer((q, r) => {
   // Ask Claude on the hosted site (api/ask.js and the shim's sample function), with a fake Claude.
   const ask = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "ask-endpoint.test.js")], { stdio: "inherit" });
   check("Ask Claude endpoint and shim (tests/ask-endpoint.test.js)", ask.status === 0, "exit " + ask.status);
+  // A dropped or stalled course download is tried again, and a failed one can be retried from the page.
+  const lr = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "load-retry.test.js")], { stdio: "inherit" });
+  check("the course download survives a bad connection (tests/load-retry.test.js)", lr.status === 0, "exit " + lr.status);
   const fails = results.filter(x => !x).length;
   console.log("\n" + results.length + " checks, " + fails + " failed");
   process.exit(fails ? 1 : 0);
