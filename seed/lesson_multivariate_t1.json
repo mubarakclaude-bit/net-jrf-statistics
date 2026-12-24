@@ -6,7 +6,7 @@
   "breadcrumb": "Unit VIII · Multivariate Analysis · Multivariate Normal",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.3",
+  "version": "1.4",
   "status": "review",
   "estMin": 100,
   "objectives": [
@@ -159,7 +159,7 @@
       "q": 24
     }
   ],
-  "provenance": "v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py Authored 11 November 2026. No direct June 2026 official question is claimed as an anchor for this topic. The lesson focuses on the multivariate-normal marginal and conditional formulas; the June 2026 Q24 practice variants concern conditional covariance/partial association and are not represented as a direct official PYQ for this lesson. Formula and example checks are independently encoded in verify_multivariate_t1.py. Source addition: Probability Distribution Cheat Sheet, pp. 14–19. The contour and affine-map material is written fresh; verify_probability_t5.py checks the example mean 1 and variance 11 by direct covariance expansion.",
+  "provenance": "v1.4, December 2026: maths-dense passage set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py Authored 11 November 2026. No direct June 2026 official question is claimed as an anchor for this topic. The lesson focuses on the multivariate-normal marginal and conditional formulas; the June 2026 Q24 practice variants concern conditional covariance/partial association and are not represented as a direct official PYQ for this lesson. Formula and example checks are independently encoded in verify_multivariate_t1.py. Source addition: Probability Distribution Cheat Sheet, pp. 14–19. The contour and affine-map material is written fresh; verify_probability_t5.py checks the example mean 1 and variance 11 by direct covariance expansion. v1.3, December 2026: bivariate-normal density, integral-equals-one proof, joint MGF, joint moments, Cov=ρσ₁σ₂ and three worked problems added as two optional scenes from handwritten notes BVN.pdf, pp. 1-2, 11-20, 23-29, 31, written fresh with new numbers; every figure is checked in verify_bvn_intake.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -3554,6 +3554,74 @@
         "nudge": "The conditional mean shifts; the conditional variance stays 8."
       },
       "after": "The conditional mean follows the observed value; the conditional variance is fixed by the covariance structure."
+    },
+    {
+      "kind": "theory",
+      "id": "s16",
+      "mins": 9,
+      "ext": true,
+      "title": "The bivariate normal, written out",
+      "objective": "Write the density, moment generating function and covariance of a bivariate normal pair, and see where each comes from.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "The density with ρ",
+          "body": "Let (X,Y) have means μ₁, μ₂, standard deviations σ₁, σ₂ and correlation ρ, with |ρ| < 1. Standardise first:\n    u = (x − μ₁)/σ₁,   v = (y − μ₂)/σ₂\nThen\n    f(x,y) = [1/(2πσ₁σ₂√(1−ρ²))]·exp{−(u² − 2ρuv + v²)/(2(1−ρ²))}\nThis is the matrix form with p = 2, because |Σ| = σ₁²σ₂²(1−ρ²)."
+        },
+        {
+          "t": "step",
+          "h": "Why it integrates to 1",
+          "body": "Complete the square in u:\n    u² − 2ρuv + v² = (u − ρv)² + (1−ρ²)v²\nSo the exponent splits into two normal exponents:\n    −(u − ρv)²/(2(1−ρ²)) − v²/2\nChanging from (x,y) to (u,v) cancels σ₁σ₂. Integrate over u, a normal curve with variance 1−ρ²:\n    ∫ exp{−(u − ρv)²/(2(1−ρ²))} du = √(2π(1−ρ²))\nWhat is left is the standard normal density in v, which integrates to 1:\n    √(2π(1−ρ²))/(2π√(1−ρ²)) · e^(−v²/2) = e^(−v²/2)/√(2π)"
+        },
+        {
+          "t": "formula",
+          "h": "Joint moment generating function",
+          "body": "    M(t₁,t₂) = exp{μ₁t₁ + μ₂t₂ + ½(σ₁²t₁² + 2ρσ₁σ₂t₁t₂ + σ₂²t₂²)}\nThe exponent is the mean plus half the variance of t₁X + t₂Y, because that combination is itself normal. If ρ = 0 the cross term goes and M factorises, so X and Y are independent."
+        },
+        {
+          "t": "step",
+          "h": "Moments from the MGF",
+          "body": "Differentiate r times in t₁ and s times in t₂, then set both to 0, to get E(XʳYˢ). The first two orders give\n    E(X) = μ₁,   E(Y) = μ₂\n    Var(X) = σ₁²,   Var(Y) = σ₂²\n    Cov(X,Y) = ρσ₁σ₂\nEvery central moment E[(X−μ₁)ʳ(Y−μ₂)ˢ] with r + s odd is 0, because the centred density is unchanged when both signs flip."
+        },
+        {
+          "t": "step",
+          "h": "Why ρ is the correlation",
+          "body": "Condition on Y first. The conditional mean is\n    E(X|Y) = μ₁ + ρ(σ₁/σ₂)(Y − μ₂)\nMultiply its deviation from μ₁ by Y − μ₂ and average:\n    Cov(X,Y) = ρ(σ₁/σ₂)·E[(Y − μ₂)²]\n    = ρ(σ₁/σ₂)σ₂²\n    = ρσ₁σ₂\nDividing by σ₁σ₂ leaves ρ, so the ρ in the density is exactly the correlation of X and Y."
+        }
+      ],
+      "ask": {
+        "q": "Put ρ = 0 in the density. What happens to it, and what does that say about X and Y?",
+        "nudge": "The cross term −2ρuv disappears, so the exponential splits into a function of x times a function of y."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s17",
+      "mins": 8,
+      "ext": true,
+      "title": "Three bivariate normal problems, worked",
+      "objective": "Recover ρ with its sign, read parameters from an exponent, and find a probability about X − Y.",
+      "blocks": [
+        {
+          "t": "step",
+          "h": "Recover ρ, with its sign",
+          "body": "You are told\n    μ₁ = 10,   μ₂ = 20\n    σ₁² = 25,   σ₂² = 16\n    Var(X|Y) = 16,   E(X|Y=24) = 13\nThe conditional variance gives the size of ρ:\n    25(1−ρ²) = 16\n    ρ² = 9/25,   so ρ = ±3/5\nThe conditional mean gives the sign:\n    10 + ρ(5/4)(24 − 20) = 10 + 5ρ = 13\nSo ρ = +3/5; the negative root would give 7. Then X|Y=24 ~ N(13,16), with standard deviation 4:\n    P(9 < X < 17 | Y=24) = P(−1 < Z < 1) = 0.6827"
+        },
+        {
+          "t": "step",
+          "h": "Read the parameters from an exponent",
+          "body": "Let f(x,y) = c·exp{−(x−1)²/6 + (x−1)(y+2)/9 − 2(y+2)²/27}. The centring gives μ₁ = 1 and μ₂ = −2. Match the three coefficients:\n    1/(2σ₁²(1−ρ²)) = 1/6\n    1/(2σ₂²(1−ρ²)) = 2/27\n    ρ/(σ₁σ₂(1−ρ²)) = 1/9\nThe cross coefficient squared, divided by the product of the other two, is always 4ρ²:\n    4ρ² = (1/9)² ÷ (1/6 × 2/27) = 1\n    ρ² = 1/4\nThe cross term is positive, so ρ = +1/2 and 1−ρ² = 3/4. The first two lines then give\n    σ₁² = 4,   σ₂² = 9\n    c = 1/(2πσ₁σ₂√(1−ρ²)) = 1/(6π√3) ≈ 0.0306"
+        },
+        {
+          "t": "step",
+          "h": "A probability about X − Y",
+          "body": "You are told\n    μ₁ = 5,   μ₂ = 3\n    σ₁² = 9,   σ₂² = 4\n    ρ = 1/2,   so Cov(X,Y) = 3\nA linear combination of a jointly normal pair is normal:\n    E(X−Y) = 5 − 3 = 2\n    Var(X−Y) = 9 + 4 − 2(3) = 7\n    P(X−Y > 0) = P(Z > −2/√7) = Φ(0.756) ≈ 0.775\nTrap: adding 2Cov(X,Y) instead of subtracting it gives 19, which is Var(X+Y)."
+        }
+      ],
+      "ask": {
+        "q": "In the first problem, why is Var(X|Y) alone not enough to fix ρ?",
+        "nudge": "It contains only ρ², so ρ and −ρ give the same conditional variance."
+      }
     },
     {
       "kind": "worked",
