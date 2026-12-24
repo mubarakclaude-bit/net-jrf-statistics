@@ -21,7 +21,15 @@ function profileName(){
 function rememberProfile(id){try{localStorage.setItem("njprof",id||"")}catch(e){}}
 function recallProfile(){try{return localStorage.getItem("njprof")||""}catch(e){return ""}}
 
+function vLoadFailed(){
+  return '<div class="gatewrap"><div class="gatecard">'+
+    '<div class="gatebrand"><span class="gw">NET JRF</span><span class="gs">Statistics · Paper 1 + 2</span></div>'+
+    '<div class="banner bad" role="alert" style="margin:0 0 14px"><div><b>The lessons did not download.</b> '+
+    'The connection to the site dropped or stalled. Check your internet and try again. Progress saved in this browser is not affected.</div></div>'+
+    '<button class="btn p" id="loadRetry">Try again</button></div></div>';
+}
 function vAuth(){
+  if(S.dbMsg==="download")return vLoadFailed();
   const us=S.users||[];
   const err=S.authErr;
   return '<div class="gatewrap"><div class="gatecard">'+
