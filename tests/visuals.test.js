@@ -212,6 +212,8 @@ listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visu
   ok(L.length === 2 && L[0][2] !== L[1][2], "labels that would touch go on two lines");
   ok(+L[0][1] - "a long label at the edge".length * 2.8 >= 0, "a label at the edge stays inside the drawing");
   delete R.window;
+  const two = R.visualHTML({ kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a", kind: "decision" }, { id: "b", r: 1, c: 1, label: "b", kind: "end" }], edges: [{ from: "a", to: "b" }] }, "k");
+  ok(+two.match(/min-width:(\d+)px/)[1] <= 300, "a two-column diagram fits a phone");
 }
 
 console.log((fail ? "FAIL" : "PASS") + " visuals: " + pass + " checks, " + fail + " failed");

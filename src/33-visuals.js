@@ -198,7 +198,7 @@ function visTree(v){
     if(n._leaf&&v.leaf==="product"&&isFinite(n._leaf.p))
       s+='<text class="vt visleaf" x="'+(PX(n)+80)+'" y="'+PY(n)+'" dominant-baseline="middle">= '+visFmt(n._leaf.p)+'</text>';
   });
-  return'<div class="flowscroll"><svg class="flow" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.alt||v.title||"probability tree")+'">'+s+'</svg></div>';
+  return'<div class="flowscroll"><svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+flowMin(W)+'px" role="img" aria-label="'+esc(v.alt||v.title||"probability tree")+'">'+s+'</svg></div>';
 }
 function visAnatomy(v){
   return'<div class="visanat">'+(v.parts||[]).map(p=>
