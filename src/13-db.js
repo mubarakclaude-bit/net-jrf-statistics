@@ -31,9 +31,9 @@ async function afterDb(){
   const rd=async p=>{try{const s=await S.db.doc(p).get();return s.exists?s.data():null}
     catch(e){S.readErr=(e&&e.code)||"error";return null}};
   try{
-    const [cat,idx,app,les,per,syl]=await Promise.all(
-      ["meta/catalog","meta/index","meta/app","meta/lessons","meta/personal","meta/syllabus"].map(rd));
-    S.catalog=cat;S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;
+    const [cat,idx,app,les,per,syl,con]=await Promise.all(
+      ["meta/catalog","meta/index","meta/app","meta/lessons","meta/personal","meta/syllabus","meta/concepts"].map(rd));
+    S.catalog=cat;S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;S.concepts={};((con&&con.concepts)||[]).forEach(c=>{S.concepts[c.id]=c});
     if(syl&&syl.order&&S.catalog&&S.catalog.modules)
       S.catalog.modules.forEach(m=>{if(syl.order[m.id]!=null)m.sylOrder=syl.order[m.id]});
   }catch(e){S.dbMsg="read-failed: "+((e&&e.code)||e)}

@@ -1,0 +1,245 @@
+// Bayes' theorem. Each [..] is evaluated by tools/teach.js and must give the option's printed number.
+== probability_t12_mastery
+@ probability-t12.conditional | Conditional probability
+R P(A | B) = P(A ∩ B)/P(B): keep only the outcomes in B, then ask what share of them also lie in A.
+I Once you are told B happened, everything outside B is impossible. B becomes the whole sample space, so its probability is rescaled to 1. That rescaling is the division by P(B).
+S The words given, if, among or of those announce the condition. Whatever follows them goes in the denominator.
+K Draw 100 or 1000 imaginary cases and count. P(A | B) is then a count divided by a count.
+M Dividing by P(A) instead of P(B). The event after the bar is always the divisor.
+M Treating P(A | B) and P(B | A) as the same number. They share a numerator but have different denominators.
+M Writing P(A ∩ B) = P(A)P(B) without being told that A and B are independent.
+@ probability-t12.total | Law of total probability
+% total probability|partition|overall (rate|prob)|P\(\+\) (is|equals)
+R If A₁, …, A_k are disjoint and cover every case, then P(B) = Σ P(B | A_i)P(A_i).
+I B can happen by several separate routes. Find the probability of each route (being on it, times B happening there) and add them. It is a weighted average of the conditional probabilities.
+S The question gives a rate of B inside each group and the size of each group, and wants the overall rate of B.
+K The overall rate must lie between the smallest and the largest group rate, which often removes an option at sight.
+M Averaging the group rates without their weights P(A_i).
+M Adding only one route, for example the true positives, and forgetting the false positives.
+@ probability-t12.bayes | Bayes' theorem
+% bayes|posterior|P\(D\|\+\)|(found|turns out|is seen|happens) to be .*(probability|chance) that it (was|came)|came from|was (drawn|produced|made|manufactured) (from|by)|transferred
+R P(cause | evidence) = P(evidence | cause)P(cause)/P(evidence), where P(evidence) adds up every cause that could produce it.
+I You know how often each cause produces the evidence, and you want to go backwards: given the evidence, which cause was it? The answer is that cause's share of all the ways the evidence can arise.
+S You are told what was observed and asked for the source, the machine or the disease behind it.
+K Compute the route for each cause once. Their sum is the denominator, and any one of them over that sum is a posterior.
+M Reporting the sensitivity P(+ | D) when the question wants P(D | +).
+M Ignoring the prior. With a rare disease most positives are false, even for a good test.
+M Leaving a cause out of the denominator.
+@ probability-t12.tests | The language of diagnostic tests
+% sensitivity|specificity|false.positive|PPV|NPV
+R Sensitivity and specificity condition on the true health status. Predictive values condition on the test result.
+I Split people first by whether they are ill. Among the ill, count correct positives: that is sensitivity. Among the healthy, count correct negatives: that is specificity. To speak about a patient holding a result, the split has to be made by result instead.
+S Look at which group the percentage is taken out of: the ill, the healthy, or the people with a positive result.
+K Rates inside one group add to 1: false-positive rate = 1 − specificity, false-negative rate = 1 − sensitivity.
+M Reading sensitivity as the chance that a person who tests positive is ill.
+M Taking the false-positive rate as 1 − sensitivity. Sensitivity says nothing about healthy people.
+@ probability-t12.independence | Independent and exclusive events
+% mutually exclusive|\bindependent\b|independence
+R A and B are independent when P(A ∩ B) = P(A)P(B). They are mutually exclusive when P(A ∩ B) = 0.
+I Independent means that learning one event tells you nothing about the other. Exclusive means that learning one tells you the other did not happen, which is as informative as news can be.
+S The question sets the words independent and mutually exclusive side by side, or asks what conditioning does.
+M Treating exclusive and independent as the same thing. With positive probabilities they cannot both hold.
+M Forgetting the condition P(B) > 0 before dividing by P(B).
+# pr-t12-m-01 probability-t12.conditional
+Q Pick the definition of the probability of A when B is known to have happened.
+E Knowing B happened shrinks the sample space to B, so the joint probability is divided by P(B).
+W Restrict: only outcomes in B are still possible, and the ones that also give A form A ∩ B.
+W Rescale: divide by P(B), so that the probabilities inside B add to 1: P(A | B) = P(A ∩ B)/P(B).
+W Check: P(B | B) = P(B)/P(B) = 1, as it must be.
+= why Setting A = B must give 1, and only P(A ∩ B)/P(B) with B as the given event does so for every pair A, B.
+B This divides by P(A), so it is P(B | A): the condition has been turned round.
+C The product P(A)P(B) equals P(A ∩ B) under independence. It is a joint probability, not a conditional one.
+D This is upside down. It is at least 1, and a probability cannot exceed 1.
+# pr-t12-m-02 probability-t12.conditional
+Q Write the probability that both events happen, using a conditional probability.
+E Multiply the definition of P(A | B) by P(B): first B happens, then A happens given B.
+W Start: P(A | B) = P(A ∩ B)/P(B).
+W Multiply both sides by P(B): P(A ∩ B) = P(A | B)P(B).
+W Read it: the chance of B, times the chance of A once B has happened.
+= why Rearranging the definition gives P(A | B)P(B) with no further assumption.
+A This needs independence. For a counterexample take A = B with P(A) = 1/2: P(A ∩ B) is 1/2, not 1/4.
+C Dividing by P(A) goes the wrong way. The correct form with this conditional is P(B | A)P(A).
+D Dividing by P(B) a second time does not undo the division in the definition. Multiplying does.
+# pr-t12-m-03 probability-t12.total
+Q The events A₁, …, A_k split the sample space with no overlap. Express P(B) through them.
+E B is cut into separate pieces, one inside each A_i. Add the pieces.
+W Cut B: B = (B ∩ A₁) ∪ … ∪ (B ∩ A_k), and these pieces do not overlap.
+W Add: P(B) = Σ P(B ∩ A_i), because disjoint probabilities add.
+W Use the multiplication rule on each piece: P(B ∩ A_i) = P(B | A_i)P(A_i), so P(B) = Σ P(B | A_i)P(A_i).
+= why Disjoint pieces add, and the multiplication rule rewrites each piece.
+A These are the posteriors. They add to 1, whatever P(B) is.
+B This is the rate of B inside one group only. The other groups are ignored.
+D A product is for events that must all happen. Here B arrives by one route or another, so the routes add.
+# pr-t12-m-04 probability-t12.total
+Q Given: 1% are ill, 95% of the ill test positive, and 90% of the healthy test negative. Find the chance that a random person tests positive.
+E A positive comes from an ill person (true positive) or from a healthy one (false positive). Add the two routes.
+W Ill and positive: 0.01 × 0.95 = 0.0095.
+W Healthy and positive: 0.99 × (1 − 0.90) = 0.99 × 0.10 = 0.099.
+W Add: P(+) = 0.0095 + 0.099 = 0.1085.
+W Check: the answer must lie between the two group rates, 0.10 and 0.95. It sits near 0.10 because almost everyone is healthy.
+= 0.95*0.01 + 0.10*0.99
+A [0.10*0.95] This multiplies the false-positive rate 0.10 by the sensitivity 0.95. No route has that probability.
+B [0.95*0.01 + 0.90*0.99] The healthy group was given its negative rate 0.90 instead of its positive rate 0.10.
+C [0.01] This is the prevalence: the chance of being ill, not of testing positive.
+# pr-t12-m-05 probability-t12.bayes
+Q Given the test above, a person tests positive. Find the chance that the person is ill.
+T A disease has prevalence 1%. A test has sensitivity 95% and specificity 90%. P(D|+) is approximately:
+E Of all positives, find the share that come from ill people. Healthy people are so many that their false positives dominate.
+W Positives from the ill: 0.01 × 0.95 = 0.0095.
+W Positives from the healthy: 0.99 × 0.10 = 0.099.
+W Share: P(D | +) = 0.0095/(0.0095 + 0.099) = 0.0095/0.1085 ≈ 0.0876.
+W In 10,000 people: 95 true positives against 990 false ones, so 95 out of 1085.
+= 0.0095/0.1085
+B [0.95] This is the sensitivity P(+ | D). The condition is the wrong way round.
+C [0.95*0.01 + 0.10*0.99] This is P(+), the denominator only.
+D [1 - 0.0095/0.1085] This is the complement: the chance that a person who tests positive is healthy.
+# pr-t12-m-06 probability-t12.tests
+Q Pick the definition of specificity.
+E Specificity measures how well the test clears healthy people, so it is taken out of the healthy.
+W Group: specificity looks only at people without the disease, so the condition is Dᶜ.
+W Correct result for them: a negative. So specificity = P(− | Dᶜ).
+W Memory aid: SeNsitivity is about the ill, SPecificity about the healthy being passed.
+= why By definition specificity is the true-negative rate among those without the disease.
+A This is the sensitivity: correct positives among the ill.
+C This is the positive predictive value. It conditions on the result, not on health.
+D This is the false-positive rate, the complement 1 − specificity.
+# pr-t12-m-07 probability-t12.tests
+Q Express the chance that a healthy person tests positive through a standard test measure.
+E Healthy people test either negative or positive, and these two rates add to 1.
+W Group: a false positive is a positive result in a healthy person, P(+ | Dᶜ).
+W Inside that group: P(+ | Dᶜ) + P(− | Dᶜ) = 1.
+W So P(+ | Dᶜ) = 1 − specificity.
+= why Complement within the group Dᶜ.
+A Specificity is the true-negative rate. It is the other half of the healthy group.
+B This is the false-negative rate, P(− | D), taken among the ill.
+D Sensitivity is P(+ | D), the positives among the ill, not among the healthy.
+# pr-t12-m-08 probability-t12.total
+Q Two machines share the output 60% to 40%, with defect rates 2% and 5%. Find the overall defect rate.
+E Weight each machine's defect rate by its share of the output, then add.
+W Machine 1: 0.6 × 0.02 = 0.012.
+W Machine 2: 0.4 × 0.05 = 0.020.
+W Add: P(D) = 0.012 + 0.020 = 0.032.
+W Check: 0.032 lies between 0.02 and 0.05, as a weighted average must.
+= 0.6*0.02 + 0.4*0.05
+A [0.02 + 0.05] The two rates were added without weights. The result exceeds both rates, so it cannot be an average of them.
+B [0.02] This is the rate of machine 1 alone.
+C [0.05] This is the rate of machine 2 alone.
+# pr-t12-m-09 probability-t12.bayes
+Q An item is defective. Find the chance that machine 2 made it.
+T Machine M₁ makes 60% of the items with defect rate 0.02. Machine M₂ makes 40% with defect rate 0.05. An item is found defective. P(M₂|D) is:
+E Compare the two routes to a defect, and take machine 2's share.
+W Defects from M₁: 0.6 × 0.02 = 0.012.
+W Defects from M₂: 0.4 × 0.05 = 0.020.
+W Share: P(M₂ | D) = 0.020/(0.012 + 0.020) = 0.020/0.032 = 0.625.
+W Check: M₂ makes fewer items but is worse, so the evidence of a defect should raise 0.4. It does.
+= 0.4*0.05/(0.6*0.02 + 0.4*0.05)
+B [0.4] This is the prior share of machine 2. The evidence of a defect has not been used.
+C [0.05] This is P(D | M₂): the condition is the wrong way round.
+D ~The digits resemble P(D) = 0.032 with the decimal point moved. As a posterior it would lie below the prior 0.4, although a defect points towards the worse machine.
+# pr-t12-m-10 probability-t12.independence
+Q Two events can each happen, but never together. Decide whether they are independent.
+E If one happens, the other certainly did not. That is strong dependence.
+W Exclusive: P(A ∩ B) = 0.
+W Independence would need P(A ∩ B) = P(A)P(B), which is positive here.
+W 0 is not positive, so the events are dependent.
+W Example: one toss of a coin, heads and tails. Knowing heads occurred rules out tails.
+= why 0 ≠ P(A)P(B) > 0.
+A Independence would need a positive probability of both happening. Exclusive events have none.
+C Identical events always happen together. These never do.
+D Exhaustive means one of them must happen. On a die, {1} and {2} are exclusive but not exhaustive.
+# pr-t12-m-11 probability-t12.independence
+Q Say what conditioning on B does to P(A) when the two are independent.
+E Independence means that news of B leaves the chance of A unchanged.
+W Definition: P(A | B) = P(A ∩ B)/P(B).
+W Independence: P(A ∩ B) = P(A)P(B).
+W Cancel P(B): P(A | B) = P(A).
+= why Substituting the product rule cancels P(B).
+A P(B) is the factor that cancels. The probability asked about is that of A.
+B The joint probability is P(A)P(B). The division by P(B) is still to be done.
+D This is the probability that A does not happen.
+# pr-t12-m-12 probability-t12.total
+Q Given: 2% are ill, sensitivity is 90%, specificity is 95%. Find the overall chance of a positive test.
+E Add the true positives and the false positives.
+W Ill and positive: 0.02 × 0.90 = 0.018.
+W Healthy and positive: 0.98 × (1 − 0.95) = 0.98 × 0.05 = 0.049.
+W Add: P(+) = 0.018 + 0.049 = 0.067.
+= 0.9*0.02 + 0.05*0.98
+A [0.95] This is the specificity.
+B [0.02] This is the prevalence, the chance of being ill.
+C [1 - 0.90] This is the false-negative rate, 1 − sensitivity.
+# pr-t12-m-13 probability-t12.bayes
+Q PPV means P(ill | positive). Find it for this test.
+T A disease has prevalence 2%. A test has sensitivity 90% and specificity 95%. Its positive predictive value (PPV) is approximately:
+E Take the true positives as a share of all positives.
+W True positives: 0.02 × 0.90 = 0.018.
+W False positives: 0.98 × 0.05 = 0.049.
+W PPV = 0.018/(0.018 + 0.049) = 0.018/0.067 ≈ 0.2687.
+= 0.018/0.067
+B [0.90] This is the sensitivity, P(positive | ill).
+C [0.018 + 0.049] This is P(positive), the denominator.
+D [0.049/0.067] This is the share of false positives, 1 − PPV.
+# pr-t12-m-14 probability-t12.bayes
+Q NPV means P(healthy | negative). Find it for this test.
+T A disease has prevalence 2%. A test has sensitivity 90% and specificity 95%. Its negative predictive value (NPV) is approximately:
+E Take the true negatives as a share of all negatives.
+W True negatives: 0.98 × 0.95 = 0.931.
+W False negatives: 0.02 × (1 − 0.90) = 0.02 × 0.10 = 0.002.
+W NPV = 0.931/(0.931 + 0.002) = 0.931/0.933 ≈ 0.9979.
+W Why so high: few people are ill, so few negatives can be mistaken.
+= 0.98*0.95/(0.98*0.95 + 0.02*0.10)
+A [0.95] This is the specificity, P(negative | healthy).
+C [0.931 + 0.002] This is P(negative), the denominator.
+D [0.002/0.933] This is the share of negatives who are ill, 1 − NPV.
+# pr-t12-m-15 probability-t12.bayes
+Q Say what Bayes' theorem turns round.
+E It takes probabilities of evidence given a cause and returns the probability of a cause given the evidence.
+W Known: P(evidence | cause), for each cause.
+W Wanted: P(cause | evidence).
+W The two events swap sides of the bar, so what is reversed is the direction of conditioning.
+= why P(A | B) = P(B | A)P(A)/P(B) exchanges the events on the two sides of the bar.
+A The partition of causes stays the same. It is used to build the denominator.
+B The sample space does not change. Only the event we condition on does.
+D The complement rule, P(Aᶜ) = 1 − P(A), is a different tool and has nothing to reverse.
+# pr-t12-m-16 probability-t12.bayes
+Q Bayes' theorem can be written with odds. Name the factor that multiplies the prior odds.
+E The evidence changes the odds by how much likelier it is under one hypothesis than under the other.
+W Write Bayes for D and for Dᶜ: P(D | +) = P(+ | D)P(D)/P(+) and P(Dᶜ | +) = P(+ | Dᶜ)P(Dᶜ)/P(+).
+W Divide them. P(+) cancels: posterior odds = [P(D)/P(Dᶜ)] × [P(+ | D)/P(+ | Dᶜ)].
+W The second bracket compares the likelihood of the evidence under the two hypotheses: the likelihood ratio.
+W Example: prevalence 1%, sensitivity 0.95, specificity 0.90. Odds (1/99) × 9.5 = 0.096, a probability of 0.0876.
+= near((1/99)*9.5/(1 + (1/99)*9.5), 0.0095/0.1085)
+A Specificity enters only through the bottom of the ratio, as 1 − specificity.
+B Prevalence is already inside the prior odds.
+C The false-positive rate is the denominator of the ratio. The sensitivity is needed as well.
+# pr-t12-m-17 probability-t12.conditional
+Q Given P(A) and P(B | A), find the chance that both happen.
+E Multiply: A happens, then B happens given A.
+W Rule: P(A ∩ B) = P(A)P(B | A).
+W Put in the numbers: 0.4 × 0.5 = 0.2.
+W Check: P(A ∩ B) cannot exceed P(A) = 0.4.
+= 0.4*0.5
+B [0.4 + 0.5] The two probabilities were added. A joint probability cannot be larger than P(A) = 0.4.
+C [0.5] This is P(B | A) itself. The factor P(A) is missing.
+D [0.5 - 0.4] A difference of a probability and a conditional probability has no meaning here.
+# pr-t12-m-18 probability-t12.conditional
+Q Given P(B) and P(A ∩ B), find the probability of A once B is known.
+E Divide the joint probability by the probability of the event that is given.
+W Rule: P(A | B) = P(A ∩ B)/P(B).
+W Put in the numbers: 0.15/0.5 = 0.3.
+W Check: dividing by a number below 1 must raise 0.15. It does.
+= 0.15/0.5
+A [0.5 + 0.15] The two numbers were added. The definition divides.
+C [0.15] This is P(A ∩ B). It has not been rescaled by P(B).
+D [0.15*0.5] Multiplied instead of divided. Conditioning on B cannot make the joint probability smaller.
+# pr-t12-m-19 probability-t12.tests
+Q Check four statements about sensitivity, specificity, PPV and the false-positive rate.
+W Ask of each measure: out of which group is it taken?
+W Out of the ill: sensitivity, P(+ | D). Out of the healthy: specificity, P(− | Dᶜ), and its complement, the false-positive rate. So statements A, B and D hold.
+W Out of the positives: PPV, P(D | +). Statement C writes P(+ | D), which is the sensitivity, so it is false.
+= why Each definition was checked against the group it conditions on.
+# pr-t12-m-20 probability-t12.total
+Q Check four statements about a partition and what it is used for.
+W A partition has two properties: no overlap (statement A) and no gaps (statement B).
+W They are what total probability needs: no overlap lets the pieces of B be added, and no gaps means none is missed (statement C).
+W Bayes divides one piece by that total: P(A_j | B) = P(B | A_j)P(A_j)/P(B) (statement D). All four hold.
+= why A and B are the definition; C and D follow from it.

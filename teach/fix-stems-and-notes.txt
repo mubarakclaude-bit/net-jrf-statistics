@@ -1,0 +1,215 @@
+// Questions whose stem leaned on "the same data", and questions whose old notes pointed at the wrong option or gave a slip that does not produce its number.
+== inference_t11_mastery
+# inf-t11-m-04 inference-t11.sprt
+Q Find Wald's two stopping constants from the two error rates.
+E Wald's constants are A = (1 − β)/α and B = β/(1 − α). A must exceed 1 and B must be below 1.
+W Upper constant: A = (1 − β)/α = 0.90/0.05 = 18.
+W Lower constant: B = β/(1 − α) = 0.10/0.95 = 0.1053.
+W Check: B < 1 < A, so the test can start between the boundaries.
+= [18, 0.10/0.95]
+A [[(1-0.05)/0.05, 0.10]] The upper value uses 1 − α on top instead of 1 − β, and the lower value is β without its divisor.
+B [[0.10/0.95, 18]] The two constants have changed places. An upper boundary below 1 cannot be right.
+D [[18, 0.05]] A is right, but B here is α. It should be β/(1 − α).
+# inf-t11-m-07 inference-t11.sprt
+Q Find the upper stopping constant A for these two error rates.
+E A = (1 − β)/α: power on top, size below.
+W Power: 1 − β = 1 − 0.05 = 0.95.
+W Divide by the size: A = 0.95/0.02 = 47.5.
+W Check: A lies just under 1/α = 50, as it must when β is small.
+= 0.95/0.02
+A [1/0.05] This is 1/β. The size α = 0.02 has not been used.
+B [0.95/0.05] This divides the power by β instead of by α.
+C [0.95/0.02 + 1] This is 1 more than A. Nothing is added to the ratio (1 − β)/α.
+# inf-t11-m-13 inference-t11.sprt
+Q When the true p is 0.3, find the mean change in the log likelihood ratio from one observation.
+E Each observation adds one of two steps: log(p₁/p₀) after a success, log((1 − p₁)/(1 − p₀)) after a failure. Average them with the H₀ probabilities 0.3 and 0.7.
+W Step after a success: log(0.6/0.3) = 0.6931.
+W Step after a failure: log(0.4/0.7) = −0.5596.
+W Average under H₀: 0.3 × 0.6931 + 0.7 × (−0.5596) = 0.2079 − 0.3917 = −0.1838.
+W Check: it is negative, so under H₀ the walk drifts down towards accepting H₀.
+= 0.3*log(0.6/0.3) + 0.7*log(0.4/0.7)
+A [log(0.4/0.7)] This is the step after a failure alone, before averaging.
+B [0.6*log(0.6/0.3) + 0.4*log(0.4/0.7)] This averages with p₁ = 0.6, so it is the drift under H₁. It is positive for that reason.
+C [log(2)] This is the step after a success alone, before averaging.
+# inf-t11-m-14 inference-t11.sprt
+T For the Bernoulli SPRT with p₀ = 0.3 and p₁ = 0.6, take α = 0.05 and β = 0.10, so log A = 2.8904, log B = −2.2513 and E₀[Z] = −0.18379. The average sample number under H₀ is approximately:
+Q Find about how many observations the sequential test needs on average when p really is 0.3.
+E Wald's identity says E(N)E(Z) = E(sum at stopping). Under H₀ the sum stops near log A with probability α and near log B with probability 1 − α.
+W Mean of the sum at stopping: 0.05 × 2.8904 + 0.95 × (−2.2513) = 0.1445 − 2.1387 = −1.9942.
+W Divide by the drift: E(N | H₀) ≈ −1.9942/(−0.18379) = 10.85.
+W Compare: a fixed-sample test with the same error rates needs about 22 observations, so the saving is about half.
+= (0.05*2.8904 + 0.95*(-2.2513))/(-0.18379)
+A [ceil(pow((1.6449*sqrt(0.21) + 1.2816*sqrt(0.24))/0.3, 2))] This is the size of the fixed-sample test with the same α and β, using the normal approximation.
+B [(0.90*2.8904 + 0.10*(-2.2513))/(0.6*log(2) + 0.4*log(4/7))] This is the average sample number under H₁, not under H₀.
+D [0.90/0.05] This is the stopping constant A, not a sample size.
+== inference_t9_mastery
+# inf-t9-m-03 inference-t9.np
+Q Find how large x̄ must be before H₀ is rejected at the 5% level.
+E H₁ lies above H₀, so reject for large x̄. The cut-off sits 1.645 standard errors above μ₀ = 10.
+W Standard error of x̄: σ/√n = √36/√16 = 6/4 = 1.5.
+W Upper 5% point of N(0, 1): 1.645.
+W Cut-off: 10 + 1.645 × 1.5 = 10 + 2.47 = 12.47.
+W Notice: the value 13 in H₁ fixes the direction of the test, but it never enters the cut-off.
+= 10 + 1.645*6/4
+A ~ This is only 1.47 above 10, which is less than one standard error. Under H₀ x̄ passes it about 16% of the time, far more than 5%.
+B [10 + 1.645*6/16] This divides σ by n = 16 instead of by √n = 4.
+D [13] This is the mean under H₁, not a cut-off computed under H₀.
+== inference_t13_mastery
+# inf-t13-m-07 inference-t13.ci
+Q σ is unknown. Find the 95% t interval for the mean.
+E The interval is x̄ ± t(0.025, n − 1) × s/√n. Use t, not z, because σ is replaced by s.
+W Standard error: s/√n = 6.0/√16 = 6/4 = 1.5.
+W Margin: 2.131 × 1.5 = 3.20.
+W Interval: 52.4 ± 3.20 = (49.20, 55.60).
+= [52.4 - 2.131*1.5, 52.4 + 2.131*1.5]
+A [[52.4 - 1.753*1.5, 52.4 + 1.753*1.5]] This uses t(0.05, 15) = 1.753, which leaves 5% in each tail. It is a 90% interval.
+B [[52.4 - 2.131*1.5/2, 52.4 + 2.131*1.5/2]] The margin has been halved. The 2.131 standard errors belong on each side of x̄, not shared between the sides.
+D ~ The margin here is about 12, close to twice s itself. That describes the spread of single observations, not of the mean of 16.
+# inf-t13-m-09 inference-t13.ci
+Q Pick the quantity that contains σ² and whose distribution is completely known.
+E (n − 1)s²/σ² = Σ(xᵢ − x̄)²/σ² follows χ² with n − 1 degrees of freedom. That law contains no unknown, so this is a pivot for σ².
+W Requirement 1: the quantity must contain σ², the parameter of interest.
+W Requirement 2: its distribution must contain no unknown parameter.
+W For a normal sample, (n − 1)s²/σ² = Σ(xᵢ − x̄)²/σ² ~ χ²(n − 1), so both requirements hold.
+= why The sampling law of (n − 1)s²/σ² for a normal sample is χ²(n − 1), whatever μ and σ are.
+A This is the pivot for μ. It has a t distribution, but it does not contain σ².
+B The multiplier n belongs to the variance with divisor n. With s² (divisor n − 1), the χ²(n − 1) variable is (n − 1)s²/σ².
+C Dividing a squared quantity by σ leaves the units of σ, so its distribution still depends on σ.
+# inf-t13-m-19 inference-t13.ci
+Q Three of these have a distribution free of unknowns. Find the one that does not.
+E x̄ − μ follows N(0, σ²/n). It contains μ correctly, but its spread depends on the unknown σ, so it is not a pivot.
+W Find the law of x̄ − μ: normal with mean 0 and variance σ²/n.
+W Look for unknowns in that law: σ is unknown, so the law is not fully known.
+W Dividing by s/√n removes σ and gives the t pivot. The test is always the distribution, not the formula.
+= why The variance σ²/n of x̄ − μ contains the unknown σ, while t(n − 1) and χ²(n − 1) contain no unknown.
+A This is the t statistic. Its law t(n − 1) contains no unknown, so it is a pivot.
+C Its law is χ²(n − 1), which contains no unknown, so it is a pivot (for σ²).
+D This is (x̄ − μ)/(s/√n) written another way, so it is the same t pivot.
+# inf-t13-m-20 inference-t13.ci
+Q Use the largest observation to build a confidence interval for θ with coverage 1 − α.
+E The pivot is X₍ₙ₎/θ, with P(X₍ₙ₎/θ ≤ u) = uⁿ. Also θ can never be below an observation, so X₍ₙ₎ itself is the lower end.
+W Choose the cut: uⁿ = α gives u = α^(1/n), so P(X₍ₙ₎/θ > α^(1/n)) = 1 − α.
+W Solve for θ: θ < X₍ₙ₎/α^(1/n).
+W Add the certain fact θ ≥ X₍ₙ₎: the interval is (X₍ₙ₎, X₍ₙ₎/α^(1/n)).
+= why P(X₍ₙ₎ < θ < X₍ₙ₎/α^(1/n)) = P(α^(1/n) < X₍ₙ₎/θ < 1) = 1 − α.
+A The upper end is right, but the interval keeps values of θ below X₍ₙ₎, and the data have already ruled those out.
+B Every value here is below the largest observation, so θ can never lie inside. The coverage is 0.
+C The level α does not appear, so the coverage cannot be set to 1 − α. It also keeps impossible values below X₍ₙ₎.
+== inference_t15_mastery
+# inf-t15-m-04 inference-t15.choose
+Q Pick the correct meaning of a p-value.
+E A p-value is computed as if H₀ were true. It measures how unusual the data are under H₀. It is not a probability about H₀.
+W Assume H₀ and take the distribution of the test statistic under it.
+W Find the chance of a result at least as extreme as the one seen. That chance is the p-value.
+W A small value says the data would be rare if H₀ held. It does not say how probable H₀ is.
+= why This is the definition: P(statistic at least as extreme as observed | H₀).
+B H₀ is either true or false here; this framework gives it no probability. The statement also turns the condition round.
+C This is a loose form of the same error. The calculation already assumes that only chance is at work, so it cannot return the probability of that assumption.
+D The significance level α is chosen before the data are seen. The p-value is computed from the data and then compared with α.
+== probability_t2_mastery
+# pr-t2-m-02 probability-t2.marginal
+T (X, Y) has joint density f(x, y) = 2 on the region 0 < y < x < 1. Then f_Y(y) is:
+Q Find the density of Y alone.
+E To remove x, integrate the joint density over every x allowed at that y.
+W Fix y. The region 0 < y < x < 1 allows x from y to 1.
+W Integrate: f_Y(y) = ∫ from y to 1 of 2 dx = 2(1 − y), for 0 < y < 1.
+W Check: ∫₀¹ 2(1 − y) dy = 2(1 − 1/2) = 1.
+= near([0.2, 0.7].map(y => integ(x => x > y ? 2 : 0, y + 1e-12, 1)), [1.6, 0.6], 1e-3)
+A This is the pattern of the other marginal, f_X(x) = 2x, with the letter changed. For X the range of integration is 0 to x.
+C The joint density 2 has been dropped. This integrates to 1/2, so it is not a density.
+D ~ This is the joint density. It has not been integrated over x, and on 0 < y < 1 it would give total probability 2.
+# pr-t2-m-05 probability-t2.marginal
+T (X, Y) has joint density f(x, y) = 2 on the region 0 < y < x < 1. Then the distribution of X given Y = y is:
+Q Y is known to be y. Find how X is distributed.
+E Divide the joint density by f_Y(y). A joint density that is constant gives a uniform conditional distribution on the slice.
+W Marginal of Y: f_Y(y) = ∫ from y to 1 of 2 dx = 2(1 − y).
+W Divide: f(x | y) = 2/(2(1 − y)) = 1/(1 − y), which does not depend on x.
+W Range of x on this slice: y < x < 1. A constant density on (y, 1) is Uniform(y, 1).
+= why 1/(1 − y) is constant in x and the slice at height y runs from x = y to x = 1, a length of 1 − y.
+B This is the other conditional with the letters exchanged: given X = x, Y is Uniform(0, x).
+C This ignores the condition. Once Y = y is known, x cannot be below y.
+D A Beta(2, 2) density is curved, but the joint density here is flat, so every slice is uniform.
+== probability_t9_mastery
+# pr-t9-m-12 probability-t9.clt
+T A sample of n = 144 is taken from a population with variance σ² = 36. By the CLT, P(|X̄ − μ| < 0.5) is approximately:
+Q Find the chance that the sample mean lands within 0.5 of the true mean.
+E Measure the distance 0.5 in standard errors of X̄, then read the normal probability.
+W Standard error: σ/√n = 6/12 = 0.5.
+W Standardise: |X̄ − μ| < 0.5 becomes |Z| < 0.5/0.5 = 1.
+W Normal probability: P(|Z| < 1) = 0.6827.
+= 2*Phi(1) - 1
+A [2*Phi(2) - 1] This is the probability within two standard errors. The distance 0.5 is only one.
+B [0.5] This repeats the distance 0.5, which is not a probability.
+C [2*Phi(3) - 1] This is the probability within three standard errors.
+== regression_t9_mastery
+# regression-t9-m-17 regression-t9.reduced
+T Demand is Q = 10 − 2P + 3Y + u_d and supply is Q = 2 + P + 4W + u_s. The reduced-form coefficient of W in P is:
+Q Solve the two equations for the price and read off the number in front of W.
+E In equilibrium demand equals supply. Solving for P writes it through Y, W and the errors only: the reduced form.
+W Set demand equal to supply: 10 − 2P + 3Y + u_d = 2 + P + 4W + u_s.
+W Collect P: 3P = 8 + 3Y − 4W + u_d − u_s.
+W Divide by 3: P = 8/3 + Y − (4/3)W + (u_d − u_s)/3, so the coefficient of W is −4/3.
+W Check the sense: a larger W raises supply at each price, so the price falls.
+= -4/3
+B [4/3] The sign was lost when 4W moved to the other side.
+C [-3/4] The fraction is upside down: 4 is divided by 3, the total coefficient of P.
+D [3/3] This is the coefficient of Y.
+== regression_t10_mastery
+# regression-t10-m-11 regression-t10.tsls
+T For three observations Y = (2, 5, 8) and an instrument Z = (−1, 0, 1). The slope of the reduced-form regression of Y on Z is:
+Q Regress Y directly on the instrument Z and give the slope.
+E The slope is S_ZY/S_ZZ, with both sums taken about the means.
+W Means: Z̄ = 0 and Ȳ = 5.
+W S_ZY = (−1)(−3) + 0 × 0 + 1 × 3 = 6, and S_ZZ = 1 + 0 + 1 = 2.
+W Slope = 6/2 = 3. The three points lie exactly on Y = 5 + 3Z.
+= ss([-1,0,1],[2,5,8])/ss([-1,0,1])
+A ~ With this slope Y would rise by only 3 between Z = −1 and Z = 1, but it rises by 6.
+B [ss([-1,0,1])] This is S_ZZ, the denominator only.
+D ~ With this slope Y would rise by 8 between Z = −1 and Z = 1, but it rises by 6.
+== sampling_t7_mastery
+# sampling-t7-m10 sampling-t7.multistage
+T A village is selected with probability 1/5, and then 5 of its 20 households are selected at random. The overall probability that a given household is selected is:
+Q Combine the two stages into one selection probability for a household.
+E A household enters the sample only if its village is chosen and then it is chosen inside the village, so multiply the stages.
+W First stage: 1/5.
+W Second stage, given the village: 5/20 = 1/4.
+W Multiply: (1/5) × (1/4) = 1/20.
+= (1/5)*(5/20)
+B ~ This is twice the product (1/5)(1/4). Neither stage supplies a factor of 2.
+C [1/5] This is the first stage only: the village is chosen, but the household still has to be.
+D [(1/5)*(1/5)] This uses 1/5 at both stages. Inside the village the rate is 5/20 = 1/4.
+== stochastic_t9_mastery
+# stochastic-t9-m-13 stochastic-t9.renewal
+T In a renewal process the gap between events is 1 with probability 1/4 and 3 with probability 3/4. Find the long-run rate of events.
+Q Find the average number of events per unit of time over a long period.
+E By the elementary renewal theorem the long-run rate is 1/μ, where μ is the mean gap.
+W Mean gap: μ = 1 × 1/4 + 3 × 3/4 = 0.25 + 2.25 = 2.5.
+W Rate: 1/μ = 1/2.5 = 0.4 events per unit of time.
+W Check: 100 gaps take about 250 units of time, and 100/250 = 0.4.
+= 1/(1*0.25 + 3*0.75)
+A [1*0.25 + 3*0.75] This is the mean gap μ. The rate is its reciprocal.
+B [1/((1 + 3)/2)] This gives the two gaps equal weight. The gap 3 is three times as likely.
+D [1/4] This is the probability of the short gap, not a rate.
+== stochastic_t5_mastery
+# stochastic-t5-m-20 stochastic-t5.poisson
+// one option was also true (the same identity with s and t exchanged) and was replaced
+Q Pick the formula that says a waiting time forgets how long it has already lasted.
+E For X exponential with rate λ, P(X > x) = e^(−λx). The time already waited cancels.
+W Condition: P(X > s + t | X > s) = P(X > s + t)/P(X > s), because X > s + t already implies X > s.
+W Put in the exponential tail: e^(−λ(s + t))/e^(−λs) = e^(−λt).
+W Read the result: e^(−λt) = P(X > t). The past wait s has gone.
+= why The ratio e^(−λ(s + t))/e^(−λs) equals e^(−λt) = P(X > t) for every s and t.
+A The extra wait is t, so the right side must depend on t. This one depends on the time already waited.
+B The left side multiplies: P(X > s + t) = P(X > s)P(X > t). Adding could give a value above 1.
+C This says the condition changes nothing at all. Having already waited s does make X > s + t more likely.
+== maths_gate25
+# gate25-q12 maths-t4.series
+Q Decide which statement about countable and uncountable sets is true.
+W Second set: every infinite string of digits from {1, 2} gives a different number. Such strings match the infinite binary strings, which are uncountable, so the statement is true.
+W First set: for each n there are 2ⁿ⁺¹ integers, and a countable union of finite sets is countable.
+W Disjoint open intervals: pick a rational in each. Different intervals get different rationals, so there are only countably many.
+W Rational end points: each interval is a pair of rationals, and the pairs are countable.
+= why Cantor's diagonal argument shows that infinite strings on two symbols cannot be listed.
+A Every element is an integer, and the integers are countable.
+C Each open interval contains a rational that lies in none of the others, so there are at most countably many intervals.
+D These intervals correspond to pairs of rationals, a countable set.

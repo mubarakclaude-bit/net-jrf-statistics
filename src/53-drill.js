@@ -57,6 +57,7 @@ function drillHTML(){
       '<button class="tog" data-c="1" aria-pressed="'+D.checked+'"'+(D.shown?" disabled":"")+'>I checked which quantity was asked</button></div>':"")+
     ((q.format==="match"||q.format==="order")?'<div class="row tight" style="margin:0 0 12px">'+
       '<button class="tog" data-mt="1" aria-pressed="'+D.matched+'"'+(D.shown?" disabled":"")+'>I worked out '+(q.format==="order"?"the order":"every row")+' myself</button></div>':"")+
+    (D.shown?"":remindHTML(q))+
     '<div'+(gated&&!D.shown?' class="locked"':"")+'>'+(free?writeIn:opts)+'</div>'+
     (gated&&!D.shown?'<p class="note" style="color:var(--ochre)">'+esc(gateMsg)+'</p>':"")+
     '<div class="row" style="margin-top:12px">'+

@@ -1125,7 +1125,7 @@ VIZ["laplace"]={
    const p=plot(f,-R,R,{ymin:0,ymax:l*1.12}),p2=plot(g,-R,R,{ymin:0,ymax:l*1.12});
    const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Laplace density, symmetric about zero, with the exponential density of the absolute value">'+
      axes(p,"x","density",ticks(-R,R,4))+'<path d="'+p2.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
-     '<text x="'+(p.X(R*0.45)).toFixed(1)+'" y="'+(p.Y(l*0.85)).toFixed(1)+'" class="vt vl aux">|X|: λe^(−λy)</text></svg>';
+     '<text x="'+(p.X(R*0.45)).toFixed(1)+'" y="'+(p.Y(l*0.85)).toFixed(1)+'" class="vt vl aux">|X|: λe<tspan dy="-4" font-size=".75em">−λy</tspan></text></svg>';
    return {svg:svg,read:[["E(X)","0"],["Var(X) = 2/λ²",vfrac(2/l/l)],["E|X| = 1/λ",vfrac(1/l)],["Var|X| = 1/λ²",vfrac(1/l/l)]],
      note:"Folding the left half onto the right doubles the height: |X| is exponential with rate λ."};
  }};

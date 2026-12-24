@@ -1,0 +1,1998 @@
+{
+ "concepts": [
+  {
+   "id": "design-t1.df",
+   "topic": "design-t1",
+   "name": "ANOVA tables and degrees of freedom",
+   "remember": "Degrees of freedom add up just as sums of squares do. MS = SS/df and F = MS(treatments)/MS(error).",
+   "idea": "Every source of variation uses up some of the N − 1 free comparisons. What no named source uses is left for error.",
+   "spot": "A table with blanks, or a named design with its sizes.",
+   "mistakes": [
+    "Using the CRD error df for a blocked design.",
+    "Dividing by the sum of squares of error instead of its mean square."
+   ],
+   "shortcut": "Error df: CRD N − t, RBD (t − 1)(b − 1), Latin square (t − 1)(t − 2)."
+  },
+  {
+   "id": "design-t2.basic",
+   "topic": "design-t2",
+   "name": "CRD, RBD and Latin square",
+   "remember": "CRD: no blocking. RBD: blocks remove one source of variation. Latin square: rows and columns remove two, with as many of each as there are treatments.",
+   "idea": "Compare treatments under conditions as alike as possible. Grouping similar plots into blocks takes the differences between groups out of the error.",
+   "spot": "A described field or laboratory layout, or a comparison of designs.",
+   "mistakes": [
+    "Blocking when units are alike. It costs error degrees of freedom and gains nothing.",
+    "Using a Latin square when treatments interact with rows or columns."
+   ],
+   "shortcut": "Count the known nuisance directions: none is CRD, one is RBD, two is Latin square."
+  },
+  {
+   "id": "design-t3.factorial",
+   "topic": "design-t3",
+   "name": "Factorial experiments",
+   "remember": "In a 2ᵏ design each main effect and interaction has 1 degree of freedom. A main effect is the mean at the high level minus the mean at the low level.",
+   "idea": "All combinations are tried together, so every observation serves every factor. An interaction means that the effect of one factor changes with the level of another.",
+   "spot": "Treatment labels such as (1), a, b, ab, or a design 2² or 2³.",
+   "mistakes": [
+    "Dividing by the wrong number. With r replicates an effect is its contrast divided by r·2^(k−1).",
+    "Reading main effects alone when a strong interaction is present."
+   ],
+   "shortcut": "The signs of an effect come from expanding a product: for A in 2² it is (a − 1)(b + 1). For AB it is (a − 1)(b − 1)."
+  },
+  {
+   "id": "design-t4.bibd",
+   "topic": "design-t4",
+   "name": "Balanced incomplete block designs",
+   "remember": "vr = bk and λ(v − 1) = r(k − 1), with b ≥ v (Fisher). NN′ = (r − λ)I + λJ.",
+   "idea": "Blocks are too small for all treatments, so each pair of treatments is made to meet equally often, λ times. That keeps every comparison equally precise.",
+   "spot": "The letters v, b, r, k, λ, or an incidence matrix N.",
+   "mistakes": [
+    "Accepting parameters that satisfy the equations as proof that a design exists. The conditions are necessary only.",
+    "Raising r − λ to the power v instead of v − 1."
+   ],
+   "shortcut": "|NN′| = rk(r − λ)^(v−1). Test a proposed design with both equations, whole numbers and b ≥ v."
+  },
+  {
+   "id": "design-t5.principles",
+   "topic": "design-t5",
+   "name": "Principles of experimental design",
+   "remember": "Randomisation protects against bias and justifies the test. Replication allows the error to be estimated. Local control reduces the error.",
+   "idea": "Three separate jobs: be fair, be able to measure noise, and make noise small.",
+   "spot": "A practice is described and its principle or purpose is asked.",
+   "mistakes": [
+    "Saying that randomisation reduces the error variance. That is local control.",
+    "Counting repeated measurements on one plot as replicates."
+   ],
+   "shortcut": "The variance of a treatment mean is σ²/r, so more replicates give more precision."
+  },
+  {
+   "id": "design-t6.confounding",
+   "topic": "design-t6",
+   "name": "Confounding, split plots and PBIBD",
+   "remember": "Confounding an effect with blocks makes it impossible to separate from block differences. In a split-plot design the main-plot factor is tested against its own, larger error.",
+   "idea": "When a full replicate does not fit in a block, something must be given up. The design sacrifices an effect that matters least, usually a high-order interaction.",
+   "spot": "The words key block, confounded, main plot or sub-plot.",
+   "mistakes": [
+    "Testing the main-plot factor against the sub-plot error.",
+    "Forgetting that confounding two effects also confounds their generalised interaction."
+   ],
+   "shortcut": "For a 2ᵏ in blocks of 2^(k−1), the key block holds the treatments with an even number of letters in common with the confounded effect."
+  },
+  {
+   "id": "design-t7.missing",
+   "topic": "design-t7",
+   "name": "Missing plots",
+   "remember": "For one missing value in an RBD: x = (tT + bB − G)/[(t − 1)(b − 1)]. The error loses one degree of freedom.",
+   "idea": "Fill the gap with the value that makes the error sum of squares smallest. That adds no information, so the error and total degrees of freedom each go down by one.",
+   "spot": "A layout with one or two values lost.",
+   "mistakes": [
+    "Keeping the full error degrees of freedom.",
+    "Multiplying T by b instead of t."
+   ],
+   "shortcut": "T is the total of the treatment with the missing plot, B the total of its block and G the grand total, each without the missing value."
+  },
+  {
+   "id": "design-t8.connected",
+   "topic": "design-t8",
+   "name": "Connected and orthogonal block designs",
+   "remember": "A block design is connected exactly when rank(C) = v − 1, where C = R − NK⁻¹N′. It is orthogonal when nᵢⱼ = rᵢkⱼ/n for every cell.",
+   "idea": "A design is connected if you can walk from any treatment to any other through shared blocks. Only then can all treatment differences be estimated.",
+   "spot": "An incidence matrix, or the words C-matrix or estimable contrast.",
+   "mistakes": [
+    "Expecting rank(C) = v. The rows of C always add to zero.",
+    "Taking connected to mean orthogonal. A BIBD is connected but not orthogonal."
+   ],
+   "shortcut": "Draw the treatments as points and join those that share a block. One piece means connected."
+  },
+  {
+   "id": "inference-t1.factor",
+   "topic": "inference-t1",
+   "name": "Sufficiency and factorisation",
+   "remember": "T is sufficient for θ exactly when the likelihood splits as g(T(x), θ)·h(x), with h free of θ.",
+   "idea": "A sufficient statistic keeps everything the sample says about θ. Once T is known, the rest of the data is noise that would look the same for every θ.",
+   "spot": "The question gives a density and asks which statistic is sufficient, or asks what the sample can be reduced to.",
+   "mistakes": [
+    "Ignoring a support that depends on θ, as in U(0, θ).",
+    "Thinking a sufficient statistic is unique. Any one-to-one function of it is also sufficient."
+   ],
+   "shortcut": "Write the joint density and look only at the parts where x and θ meet. The function of x found there is T. If the support depends on θ, a minimum or maximum enters through the indicator."
+  },
+  {
+   "id": "inference-t1.minimal",
+   "topic": "inference-t1",
+   "name": "Minimal sufficiency",
+   "remember": "T is minimal sufficient when the ratio f(x; θ)/f(y; θ) is free of θ exactly when T(x) = T(y).",
+   "idea": "Many statistics are sufficient, the whole sample included. The minimal one compresses the data as far as possible without losing information on θ.",
+   "spot": "The word minimal, or a comparison of several sufficient statistics.",
+   "mistakes": [
+    "Stopping at a sufficient statistic without checking that it cannot be reduced.",
+    "Expecting one parameter to give a one-dimensional statistic. U(θ, θ + 1) needs both the minimum and the maximum."
+   ],
+   "shortcut": "In a full-rank exponential family the natural statistic is minimal sufficient. For Cauchy or Laplace location it is the set of order statistics."
+  },
+  {
+   "id": "inference-t10.lrt",
+   "topic": "inference-t10",
+   "name": "Likelihood ratio tests",
+   "remember": "λ = (max of L under H₀)/(max of L overall), so 0 ≤ λ ≤ 1. Reject for small λ. In large samples −2 log λ is approximately χ².",
+   "idea": "Compare how well H₀ can explain the data with how well anything can. If the restriction costs a lot of likelihood, H₀ is doubtful.",
+   "spot": "The words likelihood ratio or Wilks, or a composite hypothesis with nuisance parameters.",
+   "mistakes": [
+    "Rejecting for large λ. It is −2 log λ that is large when H₀ fits badly.",
+    "Counting all the parameters as degrees of freedom instead of the number of restrictions."
+   ],
+   "shortcut": "Degrees of freedom = free parameters overall − free parameters under H₀."
+  },
+  {
+   "id": "inference-t11.sprt",
+   "topic": "inference-t11",
+   "name": "Sequential probability ratio test",
+   "remember": "Continue while B < λₙ < A, with A ≈ (1 − β)/α and B ≈ β/(1 − α). At A or above accept H₁, at B or below accept H₀.",
+   "idea": "Do not fix the sample size in advance. Watch the likelihood ratio grow or shrink after every observation and stop as soon as it is decisive. On average this needs fewer observations than a fixed-size test.",
+   "spot": "The words sequential, Wald, stopping bounds, OC function or ASN.",
+   "mistakes": [
+    "Exchanging A and B, or α and β, in the bounds.",
+    "Thinking the test may never stop. It ends with probability 1."
+   ],
+   "shortcut": "A exceeds 1 and B lies below 1. If your values disagree with this, they are swapped."
+  },
+  {
+   "id": "inference-t12.power",
+   "topic": "inference-t12",
+   "name": "Size, power and errors",
+   "remember": "Size = P(reject H₀ | H₀ true), the type I error. Power = P(reject H₀ | H₁ true) = 1 − P(type II error).",
+   "idea": "The same rejection region is measured under two different distributions. Under H₀ its probability should be small, under H₁ large.",
+   "spot": "A rejection region is given and a probability of error or the power is to be computed.",
+   "mistakes": [
+    "Computing β from the rejection region. β uses the acceptance region under H₁.",
+    "Thinking α + β = 1. The two are measured under different hypotheses."
+   ],
+   "shortcut": "Compute P(region) once with the parameter from H₀ and once with the parameter from H₁. Nothing else changes."
+  },
+  {
+   "id": "inference-t13.ci",
+   "topic": "inference-t13",
+   "name": "Confidence intervals and pivots",
+   "remember": "A pivot is a function of data and parameter whose distribution has no unknowns. Bound the pivot, then solve the inequality for the parameter.",
+   "idea": "The interval is random and the parameter is fixed. In repeated samples, 95% of the intervals built this way cover the true value.",
+   "spot": "The words confidence interval, coverage, pivot or margin of error.",
+   "mistakes": [
+    "Saying that θ lies in the computed interval with probability 0.95.",
+    "Using z when σ is unknown and the sample is small, or using α instead of α/2 for a two-sided interval."
+   ],
+   "shortcut": "The width is proportional to σ/√n. Halving it takes four times the sample."
+  },
+  {
+   "id": "inference-t14.gof",
+   "topic": "inference-t14",
+   "name": "Chi-square goodness of fit",
+   "remember": "χ² = Σ(O − E)²/E with k − 1 − m degrees of freedom, where k is the number of classes and m the number of estimated parameters.",
+   "idea": "Measure how far the observed counts are from the expected ones, with each gap judged relative to its expected size. A large total is evidence against the model.",
+   "spot": "Counts in categories compared with a stated ratio or a fitted distribution.",
+   "mistakes": [
+    "Putting proportions or percentages into the formula instead of counts.",
+    "Forgetting to lose one degree of freedom for each estimated parameter."
+   ],
+   "shortcut": "The expected counts must add to n. When they do, χ² = ΣO²/E − n is quicker."
+  },
+  {
+   "id": "inference-t15.choose",
+   "topic": "inference-t15",
+   "name": "Choosing and reading a test",
+   "remember": "The p-value is the probability, computed under H₀, of a result at least as extreme as the one observed. Reject H₀ when p ≤ α.",
+   "idea": "First settle what is being compared: a mean, a variance, a proportion, or an association. Then ask what is known: is σ given, are the samples paired, is the sample large? The answers name the test.",
+   "spot": "A described study with the test to be named, or a statement about p-values to be judged.",
+   "mistakes": [
+    "Reading the p-value as the probability that H₀ is true.",
+    "Saying that H₀ is proved when it is not rejected."
+   ],
+   "shortcut": "Mean with σ known: z. Mean with σ unknown: t. Two variances: F. More than two means: ANOVA. Counts: chi-square."
+  },
+  {
+   "id": "inference-t16.contingency",
+   "topic": "inference-t16",
+   "name": "Contingency tables",
+   "remember": "Expected count = (row total × column total)/n, with (r − 1)(c − 1) degrees of freedom.",
+   "idea": "If rows and columns are unrelated, each cell should hold its row's share of the column total. Chi-square adds up the departures from that.",
+   "spot": "A two-way table of counts and a question on independence or homogeneity.",
+   "mistakes": [
+    "Using rc − 1 degrees of freedom. The margins are estimated from the data.",
+    "Treating a small expected count, below about 5, as harmless."
+   ],
+   "shortcut": "For a 2 × 2 table with cells a, b, c, d: χ² = n(ad − bc)²/[(a + b)(c + d)(a + c)(b + d)]."
+  },
+  {
+   "id": "inference-t17.umpu",
+   "topic": "inference-t17",
+   "name": "Unbiased and invariant tests",
+   "remember": "A test is unbiased when its power is at least its size everywhere in H₁. UMPU tests are the best among the unbiased tests.",
+   "idea": "Against a two-sided alternative no single test is best in both directions. Removing the tests that do worse than guessing in one direction leaves a class in which a best one exists.",
+   "spot": "The words UMP unbiased or invariant, or a two-sided test for a normal mean or variance.",
+   "mistakes": [
+    "Calling the two-sided test UMP.",
+    "Mixing up an unbiased test with an unbiased estimator."
+   ],
+   "shortcut": "The two-sided t test is UMP unbiased although it is not UMP."
+  },
+  {
+   "id": "inference-t2.basu",
+   "topic": "inference-t2",
+   "name": "Ancillary statistics and Basu's theorem",
+   "remember": "Basu: a complete sufficient statistic is independent of every ancillary statistic. Ancillary means that its distribution does not depend on θ.",
+   "idea": "The complete sufficient statistic holds all the information on θ and the ancillary one holds none. Completeness is what turns this into full independence.",
+   "spot": "You are asked to show or use independence of two statistics, or to find the mean of a ratio.",
+   "mistakes": [
+    "Applying Basu when the sufficient statistic is not complete.",
+    "Calling a statistic ancillary because its formula has no θ. Its distribution must be free of θ."
+   ],
+   "shortcut": "For a normal mean with known variance, X̄ is complete sufficient and S² is ancillary, so they are independent. For a scale family, ratios such as X₁/ΣXᵢ are ancillary."
+  },
+  {
+   "id": "inference-t2.complete",
+   "topic": "inference-t2",
+   "name": "Completeness and exponential families",
+   "remember": "T is complete when E_θ[g(T)] = 0 for every θ forces g(T) = 0 with probability 1.",
+   "idea": "Completeness means that no non-trivial function of T averages to zero for all θ at once. So there can be only one unbiased estimator based on T.",
+   "spot": "The words complete, exponential family or unique unbiased estimator.",
+   "mistakes": [
+    "Assuming that sufficient implies complete. For U(θ, θ + 1) or N(θ, θ²) it does not.",
+    "Checking E[g(T)] = 0 at a single θ. It must hold for all of them."
+   ],
+   "shortcut": "In an exponential family whose natural parameter fills an open set, the natural statistic is complete and sufficient."
+  },
+  {
+   "id": "inference-t3.umvue",
+   "topic": "inference-t3",
+   "name": "UMVUE by Rao–Blackwell and Lehmann–Scheffé",
+   "remember": "Lehmann–Scheffé: if T is complete and sufficient and g(T) is unbiased for τ(θ), then g(T) is the unique UMVUE of τ(θ).",
+   "idea": "Start from any unbiased estimator. Averaging it given a sufficient statistic removes noise and keeps the mean, so the variance can only fall. Completeness then says there is only one such average, so it must be the best.",
+   "spot": "The words UMVUE or minimum variance unbiased, or an indicator such as I(X₁ = 0) to be conditioned on T.",
+   "mistakes": [
+    "Stopping at an unbiased estimator that is not a function of the complete sufficient statistic.",
+    "Taking the MLE to be the UMVUE. The MLE is often biased.",
+    "Applying g to an unbiased estimator of θ: E[g(T)] is generally not g(E(T))."
+   ],
+   "shortcut": "Find the complete sufficient T, work out E(T), and correct it to be unbiased. Conditioning is needed only when no simple correction works."
+  },
+  {
+   "id": "inference-t3.unbiased",
+   "topic": "inference-t3",
+   "name": "Unbiased estimators and their variance",
+   "remember": "T is unbiased for θ when E(T) = θ for every θ. MSE(T) = Var(T) + [bias(T)]².",
+   "idea": "Unbiased means right on average, not close in any one sample. The mean square error adds the scatter around the average to how far that average is from the target.",
+   "spot": "You are asked which estimator is unbiased, or to compare estimators by variance or MSE.",
+   "mistakes": [
+    "Confusing unbiased with consistent. Neither implies the other.",
+    "Assuming that an unbiased T makes g(T) unbiased for g(θ)."
+   ],
+   "shortcut": "Take expectations term by term. An estimator Σcᵢxᵢ of a common mean is unbiased exactly when Σcᵢ = 1, and with equal variances its variance is smallest when all cᵢ = 1/n."
+  },
+  {
+   "id": "inference-t4.boundary",
+   "topic": "inference-t4",
+   "name": "MLE when the support depends on the parameter",
+   "remember": "When the support depends on θ, do not differentiate. Find the values of θ that allow every observation, then see where the likelihood is largest among them.",
+   "idea": "The likelihood is zero for any θ that would make some observation impossible. That cuts the range of θ at the sample minimum or maximum, and the likelihood usually peaks right at the cut.",
+   "spot": "U(0, θ), a shifted exponential, or any range written with θ. For the Laplace density the sum of |xᵢ − θ| is minimised at the median.",
+   "mistakes": [
+    "Setting the derivative to zero although the likelihood is monotone.",
+    "Expecting a unique MLE. For U(θ, θ + 1) every value in an interval maximises the likelihood."
+   ],
+   "shortcut": "U(0, θ) gives θ̂ = the maximum. A density on x ≥ θ that increases with θ gives θ̂ = the minimum."
+  },
+  {
+   "id": "inference-t4.mle",
+   "topic": "inference-t4",
+   "name": "Maximum likelihood estimation",
+   "remember": "The MLE maximises L(θ) = ∏f(xᵢ; θ). When it is smooth, solve d log L/dθ = 0 and check the second derivative.",
+   "idea": "Among all values of θ, choose the one under which the observed data were most probable. Logs turn the product into a sum and do not move the maximum.",
+   "spot": "The words most likely value, a density with an unknown parameter, or data with an estimate to compute.",
+   "mistakes": [
+    "Not checking that the solution lies inside the parameter space. If it does not, the maximum is on the boundary.",
+    "Forgetting that the MLE of σ² divides by n, not n − 1."
+   ],
+   "shortcut": "Invariance: the MLE of g(θ) is g(θ̂). Do not maximise again."
+  },
+  {
+   "id": "inference-t5.moments",
+   "topic": "inference-t5",
+   "name": "Method of moments, minimum chi-square and least squares",
+   "remember": "Set the population moments equal to the sample moments, as many equations as there are parameters, and solve.",
+   "idea": "The sample average should be near the mean of the distribution. Pretend they are equal and solve for the parameter. It is quick, but it does not use the full likelihood.",
+   "spot": "The phrase method of moments, or a parameter linked simply to the mean.",
+   "mistakes": [
+    "Using n − 1 in the second sample moment. The method uses the raw average with n.",
+    "Expecting the estimate always to lie in the parameter space."
+   ],
+   "shortcut": "One parameter needs only E(X) = X̄, unless E(X) does not involve the parameter. Then move to the second moment."
+  },
+  {
+   "id": "inference-t6.crlb",
+   "topic": "inference-t6",
+   "name": "Fisher information and the Cramér–Rao bound",
+   "remember": "I(θ) = E[(∂ log f/∂θ)²] = −E[∂² log f/∂θ²]. For unbiased T of g(θ): Var(T) ≥ [g′(θ)]²/(nI(θ)).",
+   "idea": "Information measures how sharply the likelihood reacts when θ moves. A sharp reaction pins θ down, so a small variance is possible.",
+   "spot": "The words information, lower bound or efficient estimator.",
+   "mistakes": [
+    "Forgetting the factor [g′(θ)]² when a function of θ is estimated.",
+    "Using the bound where the support depends on θ. The regularity conditions fail for U(0, θ)."
+   ],
+   "shortcut": "The bound is attained only when the score has the form a(θ)[T − g(θ)], which happens in an exponential family."
+  },
+  {
+   "id": "inference-t7.bayes",
+   "topic": "inference-t7",
+   "name": "Bayesian estimation",
+   "remember": "Posterior ∝ likelihood × prior. Squared-error loss gives the posterior mean, absolute loss the posterior median, and zero–one loss the posterior mode.",
+   "idea": "The prior says what was believed about θ before the data. Multiplying by the likelihood reweights each θ by how well it explains the data. The Bayes estimate is a compromise between the two.",
+   "spot": "The words prior, posterior, conjugate or loss.",
+   "mistakes": [
+    "Reporting the posterior mode when the loss asks for the mean.",
+    "Mixing rate and scale in the gamma prior."
+   ],
+   "shortcut": "Beta(a, b) with x successes in n trials gives Beta(a + x, b + n − x). Gamma with shape a and rate b with Poisson data gives shape a + Σx and rate b + n."
+  },
+  {
+   "id": "inference-t8.decision",
+   "topic": "inference-t8",
+   "name": "Decision theory",
+   "remember": "Risk R(θ, δ) is the expected loss at θ. A minimax rule has the smallest maximum risk. A Bayes rule has the smallest average risk under a prior.",
+   "idea": "A rule can be good for some values of θ and bad for others. Minimax guards against the worst case, and Bayes weighs the cases by a prior. A rule is inadmissible when another is never worse and somewhere better.",
+   "spot": "A loss table, a risk function, or the words minimax or admissible.",
+   "mistakes": [
+    "Concluding that a rule is minimax from constant risk alone.",
+    "Averaging risks when the question asks for the maximum."
+   ],
+   "shortcut": "A Bayes rule with constant risk is minimax."
+  },
+  {
+   "id": "inference-t9.np",
+   "topic": "inference-t9",
+   "name": "Neyman–Pearson lemma and UMP tests",
+   "remember": "For simple H₀ against simple H₁, the most powerful test of size α rejects when f₁(x)/f₀(x) > k, with k set by the size.",
+   "idea": "Reject for the samples that are relatively much more probable under H₁. If the same region wins for every value in a one-sided alternative, the test is uniformly most powerful.",
+   "spot": "The words most powerful, or a simple hypothesis against a simple one, or a monotone likelihood ratio.",
+   "mistakes": [
+    "Looking for a UMP test against a two-sided alternative. In general there is none.",
+    "Letting the value in H₁ enter the cut-off. The cut-off comes from H₀ and α only."
+   ],
+   "shortcut": "Simplify the ratio until only a statistic T remains, and see whether the ratio rises or falls with T. For an increasing ratio in T, H₁: θ > θ₀ rejects for large T."
+  },
+  {
+   "id": "maths-t1.rank",
+   "topic": "maths-t1",
+   "name": "Rank and nullity",
+   "remember": "For an m × n matrix: rank + nullity = n. Also rank(AB) ≤ min(rank A, rank B), and Sylvester: rank(AB) ≥ rank A + rank B − n.",
+   "idea": "The rank counts how many directions survive when the matrix acts. The nullity counts the directions that are crushed to zero. Together they account for all n inputs.",
+   "spot": "A matrix with a parameter, a product of matrices, or a question on independent rows.",
+   "mistakes": [
+    "Adding rank and nullity to m, the number of rows. The sum is n, the number of columns.",
+    "Assuming rank(A + B) = rank A + rank B. This is only an upper bound."
+   ],
+   "shortcut": "Reduce by row operations and count the non-zero rows. If the rows are combinations of two vectors, the rank is at most 2."
+  },
+  {
+   "id": "maths-t10.partial",
+   "topic": "maths-t10",
+   "name": "Functions of two variables",
+   "remember": "f_x differentiates in x with y held fixed. Along a path, df/dt = f_x·dx/dt + f_y·dy/dt.",
+   "idea": "Walk across a surface in one compass direction at a time. Each partial derivative is the slope in that direction.",
+   "spot": "Two or more variables and a derivative with ∂.",
+   "mistakes": [
+    "Differentiating the other variable as if it moved.",
+    "Assuming that partial derivatives existing makes f continuous."
+   ],
+   "shortcut": "For a function homogeneous of degree n: x f_x + y f_y = n f."
+  },
+  {
+   "id": "maths-t11.lagrange",
+   "topic": "maths-t11",
+   "name": "Saddle points and Lagrange multipliers",
+   "remember": "At a stationary point let D = f_xx f_yy − (f_xy)². D > 0 with f_xx > 0 is a minimum, D > 0 with f_xx < 0 is a maximum, and D < 0 is a saddle.",
+   "idea": "Under a constraint g = c, the best point is where the level curve of f just touches the constraint, so the two gradients are parallel: ∇f = λ∇g.",
+   "spot": "An extremum of two variables, or an extremum subject to a condition.",
+   "mistakes": [
+    "Classifying by f_xx alone.",
+    "Forgetting to use the constraint as one of the equations."
+   ],
+   "shortcut": "For a product with a fixed sum, the maximum has all the terms equal."
+  },
+  {
+   "id": "maths-t12.multiple",
+   "topic": "maths-t12",
+   "name": "Double and triple integrals",
+   "remember": "Changing variables multiplies the integrand by |J|. For polar coordinates dx dy = r dr dθ.",
+   "idea": "The region is cut into thin strips, integrated along each strip, and the strips are added. A change of variables reshapes the region, and |J| corrects the areas.",
+   "spot": "Two integral signs, a region to describe, or x² + y² in the integrand.",
+   "mistakes": [
+    "Leaving out the factor r in polar coordinates.",
+    "Swapping the order without changing the limits."
+   ],
+   "shortcut": "If the inner integral is hard, draw the region and swap the order."
+  },
+  {
+   "id": "maths-t13.spaces",
+   "topic": "maths-t13",
+   "name": "Vector spaces, basis and dimension",
+   "remember": "A basis is an independent set that spans the space, and every basis has the same number of vectors. dim(U + W) = dim U + dim W − dim(U ∩ W).",
+   "idea": "The dimension counts the free choices needed to name a vector. Each independent equation removes one.",
+   "spot": "A subset to be tested as a subspace, or the dimension of a set of vectors or matrices.",
+   "mistakes": [
+    "Accepting a set that does not contain the zero vector as a subspace.",
+    "Taking a union of subspaces to be a subspace."
+   ],
+   "shortcut": "Dimension of the solution space = number of unknowns − rank. Symmetric n × n matrices have dimension n(n + 1)/2."
+  },
+  {
+   "id": "maths-t14.systems",
+   "topic": "maths-t14",
+   "name": "Linear systems and consistency",
+   "remember": "Ax = b is consistent exactly when rank(A) = rank([A | b]). The solution is unique when this rank equals the number of unknowns.",
+   "idea": "b must be reachable as a combination of the columns of A. If the columns are independent, there is only one way to reach it.",
+   "spot": "A system with a parameter, and the words no solution, unique or infinitely many.",
+   "mistakes": [
+    "Concluding that there is no solution because det A = 0. There may be infinitely many.",
+    "Comparing the rank with the number of equations instead of the number of unknowns."
+   ],
+   "shortcut": "A homogeneous system always has the zero solution. It has others exactly when rank A is below the number of unknowns."
+  },
+  {
+   "id": "maths-t15.orthogonal",
+   "topic": "maths-t15",
+   "name": "Orthogonality and Gram–Schmidt",
+   "remember": "Q is orthogonal when Q′Q = I, so its columns have length 1 and are at right angles, and det Q = ±1.",
+   "idea": "An orthogonal matrix turns or reflects without changing any length or angle. Gram–Schmidt builds such directions by subtracting from each vector its shadow on the earlier ones.",
+   "spot": "Orthonormal vectors, a projection, or a matrix with Q′ = Q⁻¹.",
+   "mistakes": [
+    "Forgetting to divide by the length at the end.",
+    "Projecting on the original vectors instead of the ones already made orthogonal."
+   ],
+   "shortcut": "The shadow of v on u is (v·u/u·u)u."
+  },
+  {
+   "id": "maths-t16.determinant",
+   "topic": "maths-t16",
+   "name": "Trace, determinant and inverse",
+   "remember": "det(AB) = det A·det B, det(kA) = kⁿ det A for order n, tr(AB) = tr(BA), and A⁻¹ = adj(A)/det A.",
+   "idea": "The determinant is the factor by which volumes change. A factor of zero means that space is flattened, and that cannot be undone.",
+   "spot": "A determinant of a product, power or multiple, or an unknown entry that makes a matrix singular.",
+   "mistakes": [
+    "Writing det(kA) = k det A. Every row carries the factor k.",
+    "Writing det(A + B) = det A + det B."
+   ],
+   "shortcut": "det(A⁻¹) = 1/det A, and |adj A| = |A|^(n−1)."
+  },
+  {
+   "id": "maths-t2.eigen",
+   "topic": "maths-t2",
+   "name": "Eigenvalues and Cayley–Hamilton",
+   "remember": "Av = λv with v ≠ 0. The sum of the eigenvalues is the trace and their product is the determinant.",
+   "idea": "Most vectors change direction when a matrix acts on them. Eigenvectors keep their direction and are only stretched, and the eigenvalue is the stretching factor.",
+   "spot": "A characteristic polynomial, a power of a matrix, or trace and determinant given together.",
+   "mistakes": [
+    "Assuming that a repeated eigenvalue prevents diagonalisation. It depends on the number of independent eigenvectors.",
+    "Reading eigenvalues off the diagonal when the matrix is not triangular."
+   ],
+   "shortcut": "For a polynomial p, the eigenvalues of p(A) are p(λ). For aI + bJ of order n they are a + nb once and a repeated n − 1 times."
+  },
+  {
+   "id": "maths-t3.quadratic",
+   "topic": "maths-t3",
+   "name": "Quadratic forms and definiteness",
+   "remember": "A symmetric A is positive definite when all its eigenvalues are positive, or equivalently when all its leading principal minors are positive.",
+   "idea": "A quadratic form x′Ax is a bowl, a dome or a saddle. The signs of the eigenvalues tell which.",
+   "spot": "An expression of squares and cross-products to be classified.",
+   "mistakes": [
+    "Putting the full cross-product coefficient in both places.",
+    "Checking only the determinant. Both diag(−1, −1) and diag(1, 1) have determinant 1."
+   ],
+   "shortcut": "Half of each cross-product coefficient goes in each of the two off-diagonal places. The counts of positive and negative signs do not change under a change of variables."
+  },
+  {
+   "id": "maths-t4.series",
+   "topic": "maths-t4",
+   "name": "Sequences, series and power series",
+   "remember": "Ratio test: if lim |aₙ₊₁/aₙ| = L, the series converges for L < 1 and diverges for L > 1. For a power series the radius is R = 1/L.",
+   "idea": "A series converges when its terms shrink fast enough. The ratio test compares it with a geometric series, whose behaviour is known.",
+   "spot": "An infinite sum or a limit of terms, with convergence to be decided.",
+   "mistakes": [
+    "Concluding convergence because aₙ → 0. The harmonic series diverges.",
+    "Forgetting to test the two end points of the interval of convergence."
+   ],
+   "shortcut": "Σ1/nᵖ converges exactly when p > 1. For an alternating series it is enough that the terms decrease to 0."
+  },
+  {
+   "id": "maths-t5.mvt",
+   "topic": "maths-t5",
+   "name": "Continuity, Rolle and the mean value theorems",
+   "remember": "Mean value theorem: f continuous on [a, b] and differentiable on (a, b) gives a c in (a, b) with f′(c) = [f(b) − f(a)]/(b − a). Rolle is the case f(a) = f(b).",
+   "idea": "Somewhere the instantaneous speed equals the average speed. If you return to your starting height, somewhere the slope was zero.",
+   "spot": "A value c is asked for, or a function with |x| or two pieces is to be tested at a joining point.",
+   "mistakes": [
+    "Accepting a root c that lies outside the open interval.",
+    "Assuming that continuous implies differentiable. |x| at 0 shows it does not."
+   ],
+   "shortcut": "For a quadratic, c is always the midpoint of the interval."
+  },
+  {
+   "id": "maths-t6.extrema",
+   "topic": "maths-t6",
+   "name": "Maxima and minima of one variable",
+   "remember": "At an interior extremum f′(c) = 0. Then f″(c) < 0 gives a local maximum and f″(c) > 0 a local minimum.",
+   "idea": "At a peak or a valley the tangent is flat. The second derivative says which way the curve bends there.",
+   "spot": "Largest or smallest value, a stationary point, or an optimisation.",
+   "mistakes": [
+    "Forgetting the end points of a closed interval.",
+    "Concluding that f″(c) = 0 means an inflection. x⁴ has a minimum at 0."
+   ],
+   "shortcut": "On a closed interval compare the values at the stationary points and at both ends. For f″(c) = 0, look at the first derivative of higher order that is not 0."
+  },
+  {
+   "id": "maths-t7.integration",
+   "topic": "maths-t7",
+   "name": "Riemann and improper integrals",
+   "remember": "∫₁^∞ x^(−p) dx converges exactly when p > 1. ∫₀¹ x^(−p) dx converges exactly when p < 1.",
+   "idea": "An improper integral is a limit of ordinary ones. It converges when the area left near infinity, or near the bad point, shrinks to nothing.",
+   "spot": "An infinite limit, or an integrand that blows up inside or at the end of the interval.",
+   "mistakes": [
+    "Applying the rule for infinity at 0, where the inequality on p is reversed.",
+    "Integrating across a point where the function is unbounded."
+   ],
+   "shortcut": "Compare the integrand with a power of x near the trouble spot."
+  },
+  {
+   "id": "maths-t8.ginverse",
+   "topic": "maths-t8",
+   "name": "Generalized inverses",
+   "remember": "G is a generalized inverse of A when AGA = A. The Moore–Penrose inverse A⁺ meets four conditions and is unique.",
+   "idea": "A singular matrix has no inverse, but a system can still be solved when it is consistent. A generalized inverse gives one such solution.",
+   "spot": "A singular X′X, a consistent system with many solutions, or the symbols A⁻ and A⁺.",
+   "mistakes": [
+    "Treating A⁻ as unique. Only A⁺ is.",
+    "Expecting AG = I when A is singular."
+   ],
+   "shortcut": "AG is idempotent with rank equal to rank A. For a full-column-rank A, A⁺ = (A′A)⁻¹A′."
+  },
+  {
+   "id": "maths-t9.taylor",
+   "topic": "maths-t9",
+   "name": "Taylor's theorem, L'Hôpital and uniform continuity",
+   "remember": "f(x) = f(a) + f′(a)(x − a) + f″(a)(x − a)²/2! + … L'Hôpital: a 0/0 or ∞/∞ limit of f/g equals the limit of f′/g′ when that exists.",
+   "idea": "Near a point a smooth function looks like a polynomial. Each extra derivative improves the match.",
+   "spot": "A limit with 0/0, an approximation near a point, or a coefficient of a power of x.",
+   "mistakes": [
+    "Using L'Hôpital when the form is not 0/0 or ∞/∞.",
+    "Dropping the factorials."
+   ],
+   "shortcut": "Learn the series of eˣ, sin x, cos x and log(1 + x). Substituting them often settles a limit in one line."
+  },
+  {
+   "id": "multivariate-t1.mvn",
+   "topic": "multivariate-t1",
+   "name": "The multivariate normal distribution",
+   "remember": "If X ~ N_p(μ, Σ), then AX + b ~ N(Aμ + b, AΣA′). X₂ given X₁ = x₁ is normal with mean μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) and covariance Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.",
+   "idea": "Every slice, shadow and linear combination of a joint normal is normal again. Knowing x₁ shifts the mean of X₂ along a straight line and always removes the same amount of spread.",
+   "spot": "A mean vector and a covariance matrix, and a question on a combination, a marginal or a conditional.",
+   "mistakes": [
+    "Using zero covariance to prove independence without joint normality.",
+    "Letting the conditional covariance depend on x₁.",
+    "Forgetting the cross term 2ab·Cov(X, Y) in Var(aX + bY)."
+   ],
+   "shortcut": "For jointly normal variables, zero covariance is the same as independence. The variance of a′X is a′Σa."
+  },
+  {
+   "id": "multivariate-t2.partial",
+   "topic": "multivariate-t2",
+   "name": "Partial and multiple correlation",
+   "remember": "r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)]. R²₁.₂₃ = (r₁₂² + r₁₃² − 2r₁₂r₁₃r₂₃)/(1 − r₂₃²).",
+   "idea": "Partial correlation removes from both variables what a third explains, then correlates what is left. Multiple correlation measures how well one variable is predicted from several.",
+   "spot": "Three correlations are given, or subscripts with a dot.",
+   "mistakes": [
+    "Expecting the partial correlation to have the sign of the simple one. It can be the opposite.",
+    "Accepting correlations whose matrix has a negative determinant."
+   ],
+   "shortcut": "R₁.₂₃ lies between 0 and 1 and is never below |r₁₂| or |r₁₃|."
+  },
+  {
+   "id": "multivariate-t3.pca",
+   "topic": "multivariate-t3",
+   "name": "Principal component analysis",
+   "remember": "The components are the eigenvectors of Σ, their variances are the eigenvalues, and the share explained by the first k is (λ₁ + … + λ_k)/(λ₁ + … + λ_p).",
+   "idea": "Look for the direction in which the cloud of points is widest, then the widest one at right angles to it, and so on. A few directions may carry nearly all the spread.",
+   "spot": "Eigenvalues of a covariance or correlation matrix, or the words variance explained.",
+   "mistakes": [
+    "Expecting the components to stay the same after rescaling a variable.",
+    "Exchanging the eigenvector (the direction) and the eigenvalue (the variance)."
+   ],
+   "shortcut": "For a correlation matrix the eigenvalues add to p. For two variables with correlation r they are 1 + r and 1 − r."
+  },
+  {
+   "id": "multivariate-t4.hotelling",
+   "topic": "multivariate-t4",
+   "name": "Hotelling's T²",
+   "remember": "T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀), and (n − p)T²/[p(n − 1)] ~ F(p, n − p) under H₀.",
+   "idea": "It is the square of a t statistic for a whole vector of means at once. S⁻¹ measures each distance against the spread and the correlations.",
+   "spot": "A mean vector to be tested with unknown Σ.",
+   "mistakes": [
+    "Using F(p, n − 1) as the reference. The second number is n − p.",
+    "Replacing T² by separate t tests, which ignore the correlations."
+   ],
+   "shortcut": "For p = 1 it reduces to t² with n − 1 degrees of freedom. T² does not change under non-singular linear transformations."
+  },
+  {
+   "id": "multivariate-t5.wishart",
+   "topic": "multivariate-t5",
+   "name": "The Wishart distribution",
+   "remember": "If X₁, …, X_n are iid N_p(0, Σ), then ΣXᵢXᵢ′ ~ W_p(n, Σ), with mean nΣ.",
+   "idea": "It is the matrix version of the chi-square: sums of squares on the diagonal and sums of products off it.",
+   "spot": "The distribution of (n − 1)S, or a sum of xx′.",
+   "mistakes": [
+    "Using n instead of n − 1 degrees of freedom when the mean is estimated.",
+    "Inverting W when n < p. It is then singular."
+   ],
+   "shortcut": "For p = 1, W₁(n, σ²) is σ²χ²ₙ. Independent Wisharts with the same Σ add, and so do their degrees of freedom. a′Wa/a′Σa ~ χ²ₙ."
+  },
+  {
+   "id": "multivariate-t6.canonical",
+   "topic": "multivariate-t6",
+   "name": "Canonical correlation",
+   "remember": "The squared canonical correlations are the eigenvalues of Σ₁₁⁻¹Σ₁₂Σ₂₂⁻¹Σ₂₁. There are at most min(p, q) of them that are not zero.",
+   "idea": "Choose one weighted sum from each group of variables so that the two sums are as strongly correlated as possible. Then repeat with sums uncorrelated with the first pair.",
+   "spot": "Two groups of variables to be related.",
+   "mistakes": [
+    "Forgetting to take the square root of the eigenvalue.",
+    "Expecting the first canonical correlation to be smaller than some simple correlation between the groups. It is at least as large as each."
+   ],
+   "shortcut": "With one variable in the first group it becomes the multiple correlation. With one in each it is |r|."
+  },
+  {
+   "id": "multivariate-t7.mle",
+   "topic": "multivariate-t7",
+   "name": "Estimating the mean vector and covariance matrix",
+   "remember": "For a normal sample μ̂ = x̄ and Σ̂ = (1/n)Σ(xᵢ − x̄)(xᵢ − x̄)′. The unbiased S divides by n − 1. x̄ and S are independent.",
+   "idea": "The formulas are the one-variable ones with squares replaced by outer products.",
+   "spot": "Vector observations with μ or Σ to be estimated.",
+   "mistakes": [
+    "Calling the MLE of Σ unbiased. Its mean is (n − 1)Σ/n.",
+    "Expecting S to be invertible when n ≤ p."
+   ],
+   "shortcut": "x̄ ~ N_p(μ, Σ/n) and (n − 1)S ~ W_p(n − 1, Σ)."
+  },
+  {
+   "id": "multivariate-t8.discriminant",
+   "topic": "multivariate-t8",
+   "name": "Mahalanobis distance and discriminant analysis",
+   "remember": "D² = (x − μ)′Σ⁻¹(x − μ). With equal costs, equal priors and a common Σ, assign x to the group with the smaller D².",
+   "idea": "Ordinary distance treats all directions alike. Mahalanobis distance counts in units of the spread in each direction and allows for correlation.",
+   "spot": "A new case to be assigned to one of two populations, or a distance with Σ⁻¹.",
+   "mistakes": [
+    "Dividing by standard deviations instead of variances inside D².",
+    "Ignoring unequal priors or costs, which shift the cut-off."
+   ],
+   "shortcut": "For a diagonal Σ, D² is the sum of squared standardised differences. A common Σ gives a linear boundary, unequal ones a quadratic boundary."
+  },
+  {
+   "id": "multivariate-t9.factor",
+   "topic": "multivariate-t9",
+   "name": "Factor and cluster analysis",
+   "remember": "Factor model: Σ = LL′ + Ψ. The communality is the sum of squared loadings of a variable, and the specific variance is the rest.",
+   "idea": "Factor analysis explains correlations by a few hidden causes. Cluster analysis puts similar cases together.",
+   "spot": "Loadings, communalities or rotation, or a distance table with a linkage rule.",
+   "mistakes": [
+    "Treating the loadings as unique. Any rotation fits equally well.",
+    "Confusing factors, which model the covariances, with principal components, which maximise the variance."
+   ],
+   "shortcut": "For standardised variables, communality + specific variance = 1. Single linkage uses the smallest distance, complete linkage the largest."
+  },
+  {
+   "id": "nonparam-t1.mannwhitney",
+   "topic": "nonparam-t1",
+   "name": "Mann–Whitney U",
+   "remember": "U₁ = R₁ − n₁(n₁ + 1)/2 and U₁ + U₂ = n₁n₂. Under H₀: E(U) = n₁n₂/2 and Var(U) = n₁n₂(n₁ + n₂ + 1)/12.",
+   "idea": "Put both samples in one line and rank them. If the groups are alike, each should get its fair share of high ranks. U counts the pairs in which one group beats the other.",
+   "spot": "Two independent samples, ordinal data or doubtful normality.",
+   "mistakes": [
+    "Using it for paired data.",
+    "Forgetting to give tied values the average of their ranks."
+   ],
+   "shortcut": "All ranks together add to N(N + 1)/2, a quick check on the ranking."
+  },
+  {
+   "id": "nonparam-t2.signedrank",
+   "topic": "nonparam-t2",
+   "name": "Sign and Wilcoxon signed-rank tests",
+   "remember": "Sign test: the number of positive differences is B(n, 1/2) under H₀. Signed-rank: E(W⁺) = n(n + 1)/4 and Var(W⁺) = n(n + 1)(2n + 1)/24.",
+   "idea": "The sign test asks only whether each difference is up or down. The signed-rank test also uses how large it is compared with the others, so it is stronger but needs symmetry.",
+   "spot": "Paired data, or one sample tested against a stated median.",
+   "mistakes": [
+    "Counting zero differences in n. They are dropped.",
+    "Ranking the signed values. The absolute values are ranked, then the signs are put back."
+   ],
+   "shortcut": "W⁺ + W⁻ = n(n + 1)/2."
+  },
+  {
+   "id": "nonparam-t3.kruskal",
+   "topic": "nonparam-t3",
+   "name": "Kruskal–Wallis and Friedman tests",
+   "remember": "H = 12/[N(N + 1)]·ΣRⱼ²/nⱼ − 3(N + 1), compared with χ² on k − 1 degrees of freedom.",
+   "idea": "Kruskal–Wallis is one-way ANOVA done on ranks. Friedman ranks inside each block, so it is the rank version of a randomised block analysis.",
+   "spot": "Three or more groups without normality: independent groups or blocks.",
+   "mistakes": [
+    "Using Kruskal–Wallis for matched or repeated measurements.",
+    "Taking N − k degrees of freedom instead of k − 1."
+   ],
+   "shortcut": "For k = 2, Kruskal–Wallis agrees with the two-sided Mann–Whitney test."
+  },
+  {
+   "id": "nonparam-t4.rankcorr",
+   "topic": "nonparam-t4",
+   "name": "Spearman's ρ and Kendall's τ",
+   "remember": "r_s = 1 − 6Σd²/[n(n² − 1)] without ties. τ = (C − D)/[n(n − 1)/2], from concordant and discordant pairs.",
+   "idea": "Spearman is the ordinary correlation of the ranks. Kendall asks, for each pair of cases, whether both variables order them in the same way.",
+   "spot": "Two rankings of the same items, or a monotone relationship that is not a line.",
+   "mistakes": [
+    "Using the shortcut with d² when there are ties.",
+    "Reading rank correlation as a measure of straight-line association."
+   ],
+   "shortcut": "Equal rankings give +1 and exactly reversed ones give −1. Differences d always add to 0."
+  },
+  {
+   "id": "nonparam-t5.match",
+   "topic": "nonparam-t5",
+   "name": "Choosing a nonparametric test",
+   "remember": "Two independent samples: Mann–Whitney. Paired: Wilcoxon signed-rank or sign. Several independent: Kruskal–Wallis. Several related: Friedman.",
+   "idea": "Two questions decide it: how many groups are there, and are the measurements linked?",
+   "spot": "A described study, or a list of tests to be matched with situations.",
+   "mistakes": [
+    "Mixing up independent and related samples.",
+    "Naming the runs test for a comparison of centres. It checks randomness."
+   ],
+   "shortcut": "Pair each test with its normal-theory partner: Mann–Whitney with the two-sample t, signed-rank with the paired t, Kruskal–Wallis with one-way ANOVA, Friedman with the block design."
+  },
+  {
+   "id": "nonparam-t6.ks",
+   "topic": "nonparam-t6",
+   "name": "Kolmogorov–Smirnov and runs tests",
+   "remember": "D = max |Fₙ(x) − F₀(x)|. Under randomness with n₁ and n₂ symbols, E(runs) = 2n₁n₂/(n₁ + n₂) + 1.",
+   "idea": "Kolmogorov–Smirnov compares two staircase or curve plots of the distribution at their widest gap. The runs test asks whether like values cluster or alternate too regularly.",
+   "spot": "A fully specified continuous distribution to be checked, or a sequence of two symbols.",
+   "mistakes": [
+    "Using the standard table when parameters were estimated from the same data.",
+    "Rejecting randomness only for few runs. Too many runs is also suspicious."
+   ],
+   "shortcut": "The largest gap occurs at a data point, so check just before and at each jump."
+  },
+  {
+   "id": "nonparam-t7.edf",
+   "topic": "nonparam-t7",
+   "name": "The empirical distribution function",
+   "remember": "Fₙ(x) = (number of observations ≤ x)/n. nFₙ(x) ~ B(n, F(x)), so E[Fₙ(x)] = F(x) and Var[Fₙ(x)] = F(x)(1 − F(x))/n.",
+   "idea": "At each x it is simply the share of the sample at or below x. That is a proportion, so everything known about proportions applies.",
+   "spot": "The symbol Fₙ, or a staircase with jumps of 1/n.",
+   "mistakes": [
+    "Forgetting that tied values give a jump of more than 1/n.",
+    "Treating Fₙ as continuous."
+   ],
+   "shortcut": "Glivenko–Cantelli: the largest gap between Fₙ and F tends to 0 almost surely."
+  },
+  {
+   "id": "nonparam-t8.linear",
+   "topic": "nonparam-t8",
+   "name": "Linear rank tests",
+   "remember": "A linear rank statistic is S = Σ c(i)·a(Rᵢ), with constants c marking the group and scores a chosen for the alternative.",
+   "idea": "Different scores look at different things. Scores rising with the rank detect a shift in location. Scores that are large at both ends and small in the middle, or the reverse, detect a change in spread.",
+   "spot": "The words scores, van der Waerden, Mood, Ansari–Bradley or Siegel–Tukey.",
+   "mistakes": [
+    "Using a scale test when the locations differ.",
+    "Expecting one test to be best for all distributions."
+   ],
+   "shortcut": "Wilcoxon and normal scores are for location. Mood, Ansari–Bradley, Klotz and Siegel–Tukey are for scale."
+  },
+  {
+   "id": "official-t1.system",
+   "topic": "official-t1",
+   "name": "The Indian statistical system",
+   "remember": "MoSPI is the ministry, the NSO is its statistical office, and the National Statistical Commission is the advisory body on standards.",
+   "idea": "Separate three roles: who sets policy, who collects and compiles, and who advises and reviews.",
+   "spot": "A body, a year or a function to be matched.",
+   "mistakes": [
+    "Giving the commission the work of the office.",
+    "Mixing the year a body was recommended with the year it was set up."
+   ],
+   "shortcut": "The CSO handled national accounts and the NSSO the sample surveys. They were merged into the NSO in 2019."
+  },
+  {
+   "id": "official-t2.committees",
+   "topic": "official-t2",
+   "name": "Commissions and committees",
+   "remember": "Link each committee with its subject before its year: Rangarajan (2000–01) reviewed the statistical system as a whole.",
+   "idea": "Each committee answered a problem of its time. Knowing the problem makes the name and the date easier to place.",
+   "spot": "A chairperson, a year or a recommendation to be matched.",
+   "mistakes": [
+    "Taking the year of appointment as the year of the report.",
+    "Confusing committees on poverty with those on the statistical system."
+   ],
+   "shortcut": "Place events in order: the committee is formed, it reports, and its advice is acted on. These are three different dates."
+  },
+  {
+   "id": "official-t3.people",
+   "topic": "official-t3",
+   "name": "Indian statisticians",
+   "remember": "Mahalanobis: D² and large-scale surveys. C. R. Rao: the information bound and Rao–Blackwell. S. N. Roy: union–intersection. P. V. Sukhatme: sampling in agriculture.",
+   "idea": "Attach each name to one signature result. Most questions need only that link.",
+   "spot": "A name to be matched with a result, an institute or a field.",
+   "mistakes": [
+    "Giving a joint result to one name only.",
+    "Mixing D² (Mahalanobis) with T² (Hotelling)."
+   ],
+   "shortcut": "When matching lists, fix the pairs you are sure of and cross out the options that break them."
+  },
+  {
+   "id": "official-t4.surveys",
+   "topic": "official-t4",
+   "name": "Surveys and index numbers",
+   "remember": "Laspeyres weights prices by base-year quantities, Paasche by current-year quantities. Fisher's index is the geometric mean of the two.",
+   "idea": "An index asks what the same basket costs now compared with then. The choice of basket, old or new, gives the different formulas.",
+   "spot": "Named surveys such as PLFS, ASI or HCES, or a price and quantity table.",
+   "mistakes": [
+    "Exchanging the weights of Laspeyres and Paasche.",
+    "Confusing the agency that runs a survey with the ministry that uses it."
+   ],
+   "shortcut": "Match a survey with its subject: PLFS employment, ASI factories, HCES household spending, NFHS health."
+  },
+  {
+   "id": "official-t5.census",
+   "topic": "official-t5",
+   "name": "Census and vital statistics",
+   "remember": "The census of India is conducted every ten years by the Registrar General and Census Commissioner, under the Ministry of Home Affairs. Crude rates are per 1000 of the mid-year population.",
+   "idea": "A census counts everyone at one moment. Vital registration records births and deaths as they happen. Rates join the two: events over people at risk.",
+   "spot": "Birth, death, fertility or reproduction rates, or the machinery of the census.",
+   "mistakes": [
+    "Placing the census under MoSPI.",
+    "Comparing crude death rates of places with different age structures without standardising."
+   ],
+   "shortcut": "Infant mortality uses live births as its denominator, not the population."
+  },
+  {
+   "id": "probability-t1.order",
+   "topic": "probability-t1",
+   "name": "Order statistics",
+   "remember": "For n independent draws from a continuous F: P(max ≤ x) = F(x)ⁿ and P(min > x) = (1 − F(x))ⁿ.",
+   "idea": "Sorting the sample turns a hard question into a counting one. The maximum is at most x exactly when every observation is. The k-th smallest is at most x when at least k observations are.",
+   "spot": "The words largest, smallest, median, range or k-th smallest, or the notation X₍ₖ₎.",
+   "mistakes": [
+    "Writing the CDF of the minimum as F(x)ⁿ. That is the maximum.",
+    "Treating order statistics as independent. They are sorted, so knowing one restricts the others.",
+    "Forgetting the factor n when the CDF is differentiated."
+   ],
+   "shortcut": "For U(0, 1) the k-th order statistic is Beta(k, n − k + 1), with mean k/(n + 1)."
+  },
+  {
+   "id": "probability-t10.jacobian",
+   "topic": "probability-t10",
+   "name": "Transformations of random variables",
+   "remember": "For a one-to-one map y = g(x): f_Y(y) = f_X(x)·|dx/dy|, with x written in terms of y. In two dimensions |dx/dy| becomes |J|, the absolute Jacobian.",
+   "idea": "Probability is carried over unchanged, but lengths are stretched or squeezed by the map. The derivative corrects the density for that stretching.",
+   "spot": "A new variable is defined from old ones: X², log X, X + Y, X/Y.",
+   "mistakes": [
+    "Leaving out the Jacobian.",
+    "Forgetting to transform the support along with the density.",
+    "Using only one branch when the map is two-to-one, as with Y = X²."
+   ],
+   "shortcut": "Often the CDF is faster: P(g(X) ≤ y), solved for X. If F is continuous, then F(X) is U(0, 1) and −2 log F(X) is χ² with 2 degrees of freedom."
+  },
+  {
+   "id": "probability-t11.cf",
+   "topic": "probability-t11",
+   "name": "Characteristic functions",
+   "remember": "φ(t) = E(e^(itX)) always exists, with φ(0) = 1, |φ(t)| ≤ 1, and φ(−t) equal to the complex conjugate of φ(t).",
+   "idea": "It is the MGF with it in place of t. Since |e^(itX)| = 1, the average is always finite, so it works even for the Cauchy distribution, which has no MGF.",
+   "spot": "The letter i in an exponent, or a sum of variables whose moments may not exist.",
+   "mistakes": [
+    "Dropping the sign change: (it)² = −t², so the normal has −σ²t²/2.",
+    "Reading φ′(0) as E(X). It is iE(X)."
+   ],
+   "shortcut": "Take the known MGF and replace t by it. For independent sums, multiply. φ is real exactly when X is symmetric about 0."
+  },
+  {
+   "id": "probability-t12.bayes",
+   "topic": "probability-t12",
+   "name": "Bayes' theorem",
+   "remember": "P(cause | evidence) = P(evidence | cause)P(cause)/P(evidence), where P(evidence) adds up every cause that could produce it.",
+   "idea": "You know how often each cause produces the evidence, and you want to go backwards: given the evidence, which cause was it? The answer is that cause's share of all the ways the evidence can arise.",
+   "spot": "You are told what was observed and asked for the source, the machine or the disease behind it.",
+   "mistakes": [
+    "Reporting the sensitivity P(+ | D) when the question wants P(D | +).",
+    "Ignoring the prior. With a rare disease most positives are false, even for a good test.",
+    "Leaving a cause out of the denominator."
+   ],
+   "shortcut": "Compute the route for each cause once. Their sum is the denominator, and any one of them over that sum is a posterior."
+  },
+  {
+   "id": "probability-t12.conditional",
+   "topic": "probability-t12",
+   "name": "Conditional probability",
+   "remember": "P(A | B) = P(A ∩ B)/P(B): keep only the outcomes in B, then ask what share of them also lie in A.",
+   "idea": "Once you are told B happened, everything outside B is impossible. B becomes the whole sample space, so its probability is rescaled to 1. That rescaling is the division by P(B).",
+   "spot": "The words given, if, among or of those announce the condition. Whatever follows them goes in the denominator.",
+   "mistakes": [
+    "Dividing by P(A) instead of P(B). The event after the bar is always the divisor.",
+    "Treating P(A | B) and P(B | A) as the same number. They share a numerator but have different denominators.",
+    "Writing P(A ∩ B) = P(A)P(B) without being told that A and B are independent."
+   ],
+   "shortcut": "Draw 100 or 1000 imaginary cases and count. P(A | B) is then a count divided by a count."
+  },
+  {
+   "id": "probability-t12.independence",
+   "topic": "probability-t12",
+   "name": "Independent and exclusive events",
+   "remember": "A and B are independent when P(A ∩ B) = P(A)P(B). They are mutually exclusive when P(A ∩ B) = 0.",
+   "idea": "Independent means that learning one event tells you nothing about the other. Exclusive means that learning one tells you the other did not happen, which is as informative as news can be.",
+   "spot": "The question sets the words independent and mutually exclusive side by side, or asks what conditioning does.",
+   "mistakes": [
+    "Treating exclusive and independent as the same thing. With positive probabilities they cannot both hold.",
+    "Forgetting the condition P(B) > 0 before dividing by P(B)."
+   ]
+  },
+  {
+   "id": "probability-t12.tests",
+   "topic": "probability-t12",
+   "name": "The language of diagnostic tests",
+   "remember": "Sensitivity and specificity condition on the true health status. Predictive values condition on the test result.",
+   "idea": "Split people first by whether they are ill. Among the ill, count correct positives: that is sensitivity. Among the healthy, count correct negatives: that is specificity. To speak about a patient holding a result, the split has to be made by result instead.",
+   "spot": "Look at which group the percentage is taken out of: the ill, the healthy, or the people with a positive result.",
+   "mistakes": [
+    "Reading sensitivity as the chance that a person who tests positive is ill.",
+    "Taking the false-positive rate as 1 − sensitivity. Sensitivity says nothing about healthy people."
+   ],
+   "shortcut": "Rates inside one group add to 1: false-positive rate = 1 − specificity, false-negative rate = 1 − sensitivity."
+  },
+  {
+   "id": "probability-t12.total",
+   "topic": "probability-t12",
+   "name": "Law of total probability",
+   "remember": "If A₁, …, A_k are disjoint and cover every case, then P(B) = Σ P(B | A_i)P(A_i).",
+   "idea": "B can happen by several separate routes. Find the probability of each route (being on it, times B happening there) and add them. It is a weighted average of the conditional probabilities.",
+   "spot": "The question gives a rate of B inside each group and the size of each group, and wants the overall rate of B.",
+   "mistakes": [
+    "Averaging the group rates without their weights P(A_i).",
+    "Adding only one route, for example the true positives, and forgetting the false positives."
+   ],
+   "shortcut": "The overall rate must lie between the smallest and the largest group rate, which often removes an option at sight."
+  },
+  {
+   "id": "probability-t13.chi",
+   "topic": "probability-t13",
+   "name": "Chi-square, t and F distributions",
+   "remember": "If Z ~ N(0, 1), U ~ χ²ₘ and V ~ χ²ₙ are independent, then Z/√(V/n) ~ tₙ and (U/m)/(V/n) ~ F(m, n).",
+   "idea": "Squares of standard normals add up to a chi-square. Dividing by an independent estimate of spread gives t. Comparing two such estimates gives F.",
+   "spot": "A ratio of normals and sums of squares whose distribution is to be named.",
+   "mistakes": [
+    "Forgetting to divide each chi-square by its degrees of freedom.",
+    "Building a t or F from a numerator and a denominator that are not independent."
+   ],
+   "shortcut": "A squared tₙ is F(1, n). For a normal sample, (n − 1)S²/σ² ~ χ²ₙ₋₁, independent of X̄."
+  },
+  {
+   "id": "probability-t13.correlation",
+   "topic": "probability-t13",
+   "name": "The sample correlation coefficient",
+   "remember": "When ρ = 0 in a bivariate normal sample, r√(n − 2)/√(1 − r²) ~ tₙ₋₂. Fisher's z = ½ log[(1 + r)/(1 − r)] is nearly normal with variance 1/(n − 3).",
+   "idea": "r is bounded by −1 and 1, so its distribution is skewed unless ρ = 0. Fisher's transformation stretches the ends and makes the spread almost free of ρ.",
+   "spot": "A test about ρ, or a question on the shape of the distribution of r.",
+   "mistakes": [
+    "Reading r = 0 as independence. It rules out only a linear relationship, except under joint normality.",
+    "Using n − 1 degrees of freedom instead of n − 2."
+   ],
+   "shortcut": "To test ρ = 0 use t. To test another value of ρ, or to compare two correlations, use z."
+  },
+  {
+   "id": "probability-t2.marginal",
+   "topic": "probability-t2",
+   "name": "Marginal and conditional densities",
+   "remember": "f(y | x) = f(x, y)/f(x), and f(x) is the joint density integrated over every y allowed at that x.",
+   "idea": "Fix x and look along the slice of the joint density there. The slice has the right shape but not total area 1. Dividing by its area, f(x), makes it a density.",
+   "spot": "A joint density with a region such as 0 < y < x < 1, or the phrase given X = x.",
+   "mistakes": [
+    "Using the full range of y instead of the range allowed at the given x.",
+    "Calling X and Y independent because the formula factors, when the region ties them together."
+   ],
+   "shortcut": "Sketch the region first. The limits of the slice, read off the sketch, are the support of the conditional density."
+  },
+  {
+   "id": "probability-t3.mixture",
+   "topic": "probability-t3",
+   "name": "Compound and mixed distributions",
+   "remember": "For a random sum S = X₁ + … + X_N with N independent of the X's: E(S) = E(N)E(X) and Var(S) = E(N)Var(X) + Var(N)[E(X)]².",
+   "idea": "Two layers of chance act in turn: first the parameter or the count is drawn, then the observation given it. Condition on the first layer, solve the easy problem, then average.",
+   "spot": "A parameter or a sample size that is itself random.",
+   "mistakes": [
+    "Dropping the term Var(N)[E(X)]² from the variance of a random sum.",
+    "Replacing the random parameter by its mean and stopping there."
+   ],
+   "shortcut": "Mixing Poisson distributions always makes the variance larger than the mean."
+  },
+  {
+   "id": "probability-t3.tower",
+   "topic": "probability-t3",
+   "name": "Conditional expectation and total variance",
+   "remember": "E(Y) = E[E(Y | X)] and Var(Y) = E[Var(Y | X)] + Var[E(Y | X)].",
+   "idea": "E(Y | X) is a random variable: its value depends on which X occurred. Averaging it over X gives back E(Y). The spread of Y has two parts, the spread within each X and the spread between the conditional means.",
+   "spot": "Y is described through X, or the question asks for a mean or variance and gives only conditional ones.",
+   "mistakes": [
+    "Taking Var(Y) = E[Var(Y | X)] and forgetting the variance of the conditional mean.",
+    "Treating E(Y | X) as a number when it is a function of X."
+   ],
+   "shortcut": "Write E(Y | X) and Var(Y | X) as functions of X first. Everything after that is a moment of X."
+  },
+  {
+   "id": "probability-t4.cumulants",
+   "topic": "probability-t4",
+   "name": "Cumulants and central moments",
+   "remember": "K(t) = log M(t). Its derivatives at 0 are the cumulants: κ₁ = mean, κ₂ = variance, κ₃ = μ₃, and κ₄ = μ₄ − 3σ⁴.",
+   "idea": "Taking the log turns products into sums, so cumulants of independent variables simply add. The first three agree with the mean, the variance and the third central moment.",
+   "spot": "The words cumulant, skewness or kurtosis, or a log of an MGF.",
+   "mistakes": [
+    "Taking κ₄ to be μ₄. The two differ by 3σ⁴.",
+    "Mixing raw moments E(Xᵏ) with central moments E(X − μ)ᵏ."
+   ],
+   "shortcut": "Every cumulant of a Poisson(λ) equals λ. For a normal, all cumulants after the second are 0."
+  },
+  {
+   "id": "probability-t4.mgf",
+   "topic": "probability-t4",
+   "name": "Moment generating functions",
+   "remember": "M(t) = E(e^(tX)), M(0) = 1, and the k-th derivative at 0 is E(Xᵏ). For independent X and Y, M_{X+Y}(t) = M_X(t)M_Y(t).",
+   "idea": "The MGF packs all the moments into one function. Matching it to a known form names the distribution at once, which is often easier than finding the density of a sum.",
+   "spot": "An expression in e^t is given, or a sum of independent variables is to be identified.",
+   "mistakes": [
+    "Reading the derivative M″(0) as the variance. It is E(X²).",
+    "Using the product rule for sums without independence."
+   ],
+   "shortcut": "Read the family from the shape: (q + pe^t)ⁿ is binomial, exp{λ(e^t − 1)} is Poisson, exp(μt + σ²t²/2) is normal, (1 − θt)^(−α) is gamma with scale θ."
+  },
+  {
+   "id": "probability-t5.binomial",
+   "topic": "probability-t5",
+   "name": "The binomial distribution",
+   "remember": "If X ~ B(n, p), then P(X = k) = C(n, k)pᵏq^(n−k), with mean np and variance npq.",
+   "idea": "Each particular pattern with k successes has probability pᵏq^(n−k), and there are C(n, k) such patterns. The mean adds p for every trial.",
+   "spot": "A fixed number of independent trials, two outcomes each time, and the same p throughout.",
+   "mistakes": [
+    "Forgetting the factor C(n, k), which counts the orders.",
+    "Accepting a variance larger than the mean. For a binomial npq is always below np."
+   ],
+   "shortcut": "Variance divided by mean is q, so p and then n follow from a given mean and variance. For at least one success use 1 − qⁿ."
+  },
+  {
+   "id": "probability-t5.poisson",
+   "topic": "probability-t5",
+   "name": "The Poisson distribution",
+   "remember": "If X ~ Poisson(λ), then P(X = k) = e^(−λ)λᵏ/k!, with mean λ and variance λ.",
+   "idea": "It counts rare events when there are many chances for them. Because the mean equals the variance, one number settles everything.",
+   "spot": "Counts per page, per hour or per area, or a binomial with n large and p small, where λ = np.",
+   "mistakes": [
+    "Leaving out the k! in the denominator.",
+    "Keeping λ for one unit of time when the question covers several. The rate must be scaled."
+   ],
+   "shortcut": "Neighbouring terms have ratio P(k + 1)/P(k) = λ/(k + 1). Equations between two Poisson probabilities usually cancel to this."
+  },
+  {
+   "id": "probability-t5.waiting",
+   "topic": "probability-t5",
+   "name": "Geometric, negative binomial and hypergeometric",
+   "remember": "Number of trials to the first success: P(X = k) = q^(k−1)p, with mean 1/p and variance q/p². Draws without replacement follow the hypergeometric distribution.",
+   "idea": "The binomial fixes the number of trials and counts successes. The geometric and negative binomial fix the number of successes and count trials. If draws are not replaced, the chance of success changes from draw to draw.",
+   "spot": "The words until, first, r-th success, or without replacement.",
+   "mistakes": [
+    "Confusing the number of trials, with mean 1/p, with the number of failures, with mean q/p.",
+    "Using the binomial for sampling without replacement from a small population."
+   ],
+   "shortcut": "P(X > k) = qᵏ for the geometric: the first k trials all fail. This avoids summing a series."
+  },
+  {
+   "id": "probability-t6.density",
+   "topic": "probability-t6",
+   "name": "Densities and distribution functions",
+   "remember": "A density satisfies f(x) ≥ 0 and ∫f(x) dx = 1. Probability is area: P(a < X < b) = F(b) − F(a).",
+   "idea": "The height of a density is not a probability. Only area is. So a density may exceed 1, while any single point has probability 0.",
+   "spot": "An unknown constant in a density, a CDF to check, or a uniform, beta or Cauchy variable.",
+   "mistakes": [
+    "Reading f(x) as P(X = x).",
+    "Integrating over the whole line when the density is zero outside its support."
+   ],
+   "shortcut": "For U(a, b) probabilities are ratios of lengths, the mean is (a + b)/2 and the variance (b − a)²/12."
+  },
+  {
+   "id": "probability-t6.exponential",
+   "topic": "probability-t6",
+   "name": "Exponential and gamma distributions",
+   "remember": "Exponential with rate λ: P(X > x) = e^(−λx), mean 1/λ, variance 1/λ². The sum of n independent copies is gamma with shape n and the same rate.",
+   "idea": "It is the waiting time for an event that is equally likely at every instant. That is why it has no memory: having waited already does not bring the event nearer.",
+   "spot": "Waiting times and lifetimes, a density with e^(−λx) on x > 0, or an integral of x^(α−1)e^(−x).",
+   "mistakes": [
+    "Confusing the rate λ with the scale θ = 1/λ. Check which one the density uses.",
+    "Adding rates for a sum of exponentials. Rates add for the minimum, not for the sum."
+   ],
+   "shortcut": "∫₀^∞ x^(α−1)e^(−λx) dx = Γ(α)/λ^α. Match the integrand to it instead of integrating by parts."
+  },
+  {
+   "id": "probability-t6.normal",
+   "topic": "probability-t6",
+   "name": "The normal distribution",
+   "remember": "If X ~ N(μ, σ²), then Z = (X − μ)/σ is N(0, 1), and any linear combination of independent normals is normal.",
+   "idea": "Every normal curve is the standard one shifted by μ and stretched by σ. Standardising asks how many standard deviations a value is from the mean.",
+   "spot": "A normal variable with a given mean and variance, and a probability, a percentile or a linear combination to find.",
+   "mistakes": [
+    "Dividing by σ² instead of σ. The second number in N(μ, σ²) is the variance.",
+    "Subtracting variances for a difference X − Y. For independent variables variances always add."
+   ],
+   "shortcut": "Symmetry gives Φ(−z) = 1 − Φ(z) and P(|Z| < z) = 2Φ(z) − 1."
+  },
+  {
+   "id": "probability-t7.chebyshev",
+   "topic": "probability-t7",
+   "name": "Markov and Chebyshev bounds",
+   "remember": "Markov: P(X ≥ a) ≤ E(X)/a for X ≥ 0. Chebyshev: P(|X − μ| ≥ kσ) ≤ 1/k².",
+   "idea": "Little probability can sit far from the mean if the variance is small. These bounds use only the mean and the variance, so they hold for every distribution and are usually loose.",
+   "spot": "A bound is wanted and the distribution is not given.",
+   "mistakes": [
+    "Reporting the bound 1/k² for the inside. It belongs to the outside, the tails.",
+    "Using Markov's inequality for a variable that can be negative."
+   ],
+   "shortcut": "Turn the distance into standard deviations first: k = distance/σ. The probability of staying inside is then at least 1 − 1/k²."
+  },
+  {
+   "id": "probability-t7.jensen",
+   "topic": "probability-t7",
+   "name": "Jensen, Cauchy–Schwarz and moment inequalities",
+   "remember": "Jensen: E[g(X)] ≥ g(E(X)) for convex g, reversed for concave g. Cauchy–Schwarz: [E(XY)]² ≤ E(X²)E(Y²).",
+   "idea": "A convex curve lies above its tangent at the mean. Averaging heights along the curve therefore gives more than the height at the average.",
+   "spot": "Two expectations are to be compared, such as E(1/X) with 1/E(X), or E(log X) with log E(X).",
+   "mistakes": [
+    "Turning the inequality the wrong way for log and √, which are concave.",
+    "Forgetting when equality holds: g is linear where X lives, or X is constant."
+   ],
+   "shortcut": "Remember the direction from g(x) = x²: E(X²) ≥ [E(X)]², since a variance is never negative."
+  },
+  {
+   "id": "probability-t8.arrangement",
+   "topic": "probability-t8",
+   "name": "Counting arrangements and selections",
+   "remember": "Probability = favourable arrangements/total arrangements, with both counted in the same way: ordered over ordered, or unordered over unordered.",
+   "idea": "When all outcomes are equally likely, probability is just counting. The work lies in counting carefully, not in any formula of probability.",
+   "spot": "Letters, digits, seats, committees, or numbers picked from a set.",
+   "mistakes": [
+    "Counting the favourable cases with order and the total without order.",
+    "Forgetting to divide by the repeats when letters are identical."
+   ],
+   "shortcut": "Objects that must stay together are glued into one block, then multiplied by the orders inside the block. Never together is the total minus together."
+  },
+  {
+   "id": "probability-t8.bounds",
+   "topic": "probability-t8",
+   "name": "Unions, inclusion–exclusion and Bonferroni",
+   "remember": "P(A ∪ B) = P(A) + P(B) − P(A ∩ B). For three events subtract the three pairs and add back the triple.",
+   "idea": "Adding P(A) and P(B) counts the overlap twice, so it is taken away once. With three events the centre is then removed too often and must be put back.",
+   "spot": "The words or, at least one, neither, exactly one, or the symbol ∪.",
+   "mistakes": [
+    "Adding probabilities of events that can happen together.",
+    "Taking exactly one to mean at least one."
+   ],
+   "shortcut": "Neither happens has probability 1 − P(A ∪ B). Exactly one happens has probability P(A) + P(B) − 2P(A ∩ B)."
+  },
+  {
+   "id": "probability-t8.classical",
+   "topic": "probability-t8",
+   "name": "Equally likely outcomes",
+   "remember": "If all outcomes are equally likely, P(A) = (number of outcomes in A)/(total number of outcomes).",
+   "idea": "List or count every outcome that could occur, making sure each is equally likely. Then count those that satisfy the condition.",
+   "spot": "Coins, dice, cards, and balls drawn from a bag.",
+   "mistakes": [
+    "Treating the sums of two dice as equally likely. A sum of 7 has six ways and a sum of 2 has one.",
+    "Mixing draws with and without replacement."
+   ],
+   "shortcut": "Two dice give 36 ordered outcomes, and a sum s ≤ 7 occurs in s − 1 ways. For several balls drawn together use combinations."
+  },
+  {
+   "id": "probability-t8.independence",
+   "topic": "probability-t8",
+   "name": "Independent events and repeated trials",
+   "remember": "For independent events P(A ∩ B) = P(A)P(B). At least one of them happens with probability 1 − (1 − p₁)(1 − p₂)…(1 − pₙ).",
+   "idea": "If the events do not influence each other, joint chances multiply. At least one is easiest through its opposite: all of them fail.",
+   "spot": "Several people try the same problem, shots are fired, or trials are repeated.",
+   "mistakes": [
+    "Adding the separate chances to get at least one.",
+    "Concluding mutual independence from pairwise independence. The triple product must hold as well."
+   ],
+   "shortcut": "For players taking turns, the first player's chance is p/(1 − r), where r is the chance that a full round passes with no winner."
+  },
+  {
+   "id": "probability-t8.joint",
+   "topic": "probability-t8",
+   "name": "Independence of two random variables",
+   "remember": "X and Y are independent exactly when f(x, y) = f_X(x)f_Y(y) for every x and y. The region where f > 0 must then be a rectangle.",
+   "idea": "Knowing X must tell nothing about Y. If the region is a triangle such as x < y, then X already limits where Y can be, so they are dependent whatever the formula looks like.",
+   "spot": "A joint density or table is given, with statements on marginals, moments or independence.",
+   "mistakes": [
+    "Declaring independence because the formula factors, without looking at the region.",
+    "Reading zero covariance as independence. Independence gives zero covariance, not the reverse."
+   ],
+   "shortcut": "Look at the region first. A region that is not a rectangle settles dependence without any integral."
+  },
+  {
+   "id": "probability-t9.clt",
+   "topic": "probability-t9",
+   "name": "The central limit theorem",
+   "remember": "For iid draws with mean μ and finite variance σ²: √n(X̄ − μ)/σ → N(0, 1) in distribution.",
+   "idea": "The error of the mean shrinks like 1/√n. Magnified by √n it no longer shrinks, and its shape becomes normal whatever the original distribution.",
+   "spot": "A sum or mean of many terms and a probability to approximate, or a limit in which √n appears.",
+   "mistakes": [
+    "Using σ instead of σ/√n for the mean.",
+    "Applying it when the variance is infinite."
+   ],
+   "shortcut": "A sum S has mean nμ and standard deviation σ√n. A mean has standard deviation σ/√n. Standardise with the matching one."
+  },
+  {
+   "id": "probability-t9.lln",
+   "topic": "probability-t9",
+   "name": "Convergence and laws of large numbers",
+   "remember": "Almost sure convergence implies convergence in probability, which implies convergence in distribution. The sample mean converges to μ when E|X| is finite and the draws are iid.",
+   "idea": "Convergence in probability says a large error becomes rare. Almost sure convergence says each sequence of data finally settles down. Convergence in distribution compares only the shapes of the distributions.",
+   "spot": "Arrows marked p, d or a.s., or a question about what an average tends to.",
+   "mistakes": [
+    "Reversing the chain. Convergence in distribution implies convergence in probability only when the limit is a constant.",
+    "Applying the law of large numbers to a Cauchy sample, which has no mean."
+   ],
+   "shortcut": "To show convergence in probability, it is enough that the bias and the variance both tend to 0."
+  },
+  {
+   "id": "regression-t1.chisq",
+   "topic": "regression-t1",
+   "name": "Distributions of quadratic forms",
+   "remember": "If y ~ N(0, σ²I) and A is symmetric idempotent of rank r, then y′Ay/σ² ~ χ²ᵣ. Two such forms with AB = 0 are independent.",
+   "idea": "A projection picks out r perpendicular directions. In each one the standardised component is N(0, 1), so the squared length is a sum of r squared standard normals.",
+   "spot": "A normal vector and an expression y′Ay.",
+   "mistakes": [
+    "Checking the rank but not that A is idempotent.",
+    "Forgetting to divide by σ²."
+   ],
+   "shortcut": "Find the rank from the trace. That is the number of degrees of freedom."
+  },
+  {
+   "id": "regression-t1.hat",
+   "topic": "regression-t1",
+   "name": "Hat matrix and projections",
+   "remember": "H = X(X′X)⁻¹X′ gives ŷ = Hy, and M = I − H gives e = My. Both are symmetric and idempotent, with tr(H) = k and tr(M) = n − k.",
+   "idea": "Fitting drops the data vector straight down onto the space spanned by the columns of X. H finds the foot of that perpendicular and M finds the perpendicular itself, the residual.",
+   "spot": "A matrix with A² = A, a leverage, a quadratic form, or X′e = 0.",
+   "mistakes": [
+    "Giving H the size k × k. It is n × n.",
+    "Using n − k − 1 when the intercept is already counted in k."
+   ],
+   "shortcut": "For an idempotent matrix rank = trace, and the eigenvalues are only 0 and 1."
+  },
+  {
+   "id": "regression-t10.tsls",
+   "topic": "regression-t10",
+   "name": "Two-stage least squares",
+   "remember": "Stage 1 regresses the endogenous X on the instruments to get X̂. Stage 2 regresses Y on X̂.",
+   "idea": "The first stage keeps only the part of X driven by the instruments, which is unrelated to the error. The second stage uses that clean part.",
+   "spot": "More instruments than endogenous regressors, or the word 2SLS.",
+   "mistakes": [
+    "Taking the residuals of stage 2 as they stand. The error variance must use the original X, not X̂.",
+    "Using weak instruments, which leave the estimate biased towards least squares."
+   ],
+   "shortcut": "With exactly as many instruments as endogenous regressors, 2SLS equals the simple IV estimator."
+  },
+  {
+   "id": "regression-t11.dummy",
+   "topic": "regression-t11",
+   "name": "Dummy variables",
+   "remember": "A factor with m categories needs m − 1 dummies when the model has an intercept.",
+   "idea": "A dummy is a switch. Turned on, it shifts the intercept by its coefficient, which measures the gap from the base category.",
+   "spot": "Categories such as sex, region or season used as regressors.",
+   "mistakes": [
+    "Including all m dummies with an intercept, which makes the columns dependent.",
+    "Reading the coefficient as the mean of the group instead of a difference from the base."
+   ],
+   "shortcut": "The coefficient of D × x is the difference between the slopes of the two groups."
+  },
+  {
+   "id": "regression-t12.logit",
+   "topic": "regression-t12",
+   "name": "Logistic regression",
+   "remember": "log[p/(1 − p)] = β₀ + β₁x. A unit rise in x multiplies the odds by e^(β₁).",
+   "idea": "A probability must stay between 0 and 1, but a straight line does not. The log-odds can be any real number, so the line is fitted on that scale.",
+   "spot": "A yes-or-no response, or the words odds or logit.",
+   "mistakes": [
+    "Reading β₁ as the change in the probability.",
+    "Expecting least squares. The model is fitted by maximum likelihood."
+   ],
+   "shortcut": "p = 1/2 exactly where β₀ + β₁x = 0."
+  },
+  {
+   "id": "regression-t13.restricted",
+   "topic": "regression-t13",
+   "name": "Linear restrictions",
+   "remember": "F = [(SSE_R − SSE_U)/q]/[SSE_U/(n − k)], where q is the number of restrictions and k the number of parameters of the full model.",
+   "idea": "Forcing the restrictions can only make the fit worse. F asks whether it became worse by more than chance.",
+   "spot": "H₀ states one or more linear relations, such as β₁ = β₂.",
+   "mistakes": [
+    "Reversing the difference. SSE_R is never smaller than SSE_U.",
+    "Counting parameters instead of restrictions for q."
+   ],
+   "shortcut": "Substitute the restriction into the model and refit. That gives SSE_R directly."
+  },
+  {
+   "id": "regression-t14.eiv",
+   "topic": "regression-t14",
+   "name": "Errors in variables",
+   "remember": "With classical error in x, the least-squares slope tends to β·σ²_x/(σ²_x + σ²_u), closer to zero than β.",
+   "idea": "Noise in x spreads the points sideways and flattens the line. More data does not cure it.",
+   "spot": "A regressor measured with error, or the word attenuation.",
+   "mistakes": [
+    "Thinking that error in y biases the slope. It only adds noise.",
+    "Expecting the bias to vanish as n grows."
+   ],
+   "shortcut": "The factor σ²_x/(σ²_x + σ²_u) is the reliability ratio, between 0 and 1."
+  },
+  {
+   "id": "regression-t15.kclass",
+   "topic": "regression-t15",
+   "name": "k-class estimators",
+   "remember": "κ = 0 is ordinary least squares and κ = 1 is two-stage least squares. LIML uses the smallest root of a determinantal equation as κ.",
+   "idea": "One formula with a dial κ runs from least squares, which ignores endogeneity, to estimators that correct for it.",
+   "spot": "The words k-class, LIML or Fuller.",
+   "mistakes": [
+    "Exchanging the values of κ for least squares and 2SLS.",
+    "Expecting LIML and 2SLS to differ in large samples. They have the same asymptotic distribution under the usual conditions."
+   ],
+   "shortcut": "In an exactly identified equation LIML and 2SLS coincide."
+  },
+  {
+   "id": "regression-t2.blue",
+   "topic": "regression-t2",
+   "name": "Gauss–Markov, BLUE and estimability",
+   "remember": "Under E(ε) = 0 and Var(ε) = σ²I, least squares gives the best linear unbiased estimator. l′β is estimable exactly when l′ is a combination of the rows of X.",
+   "idea": "Among all weighted sums of the data that are right on average, least squares scatters least. A combination of parameters can be estimated only if some combination of the observations has it as its mean.",
+   "spot": "A small set of means such as E(y₁) = β₁ + β₂, and the words BLUE or estimable.",
+   "mistakes": [
+    "Requiring normality. The Gauss–Markov theorem does not use it.",
+    "Stopping at an unbiased estimator without comparing variances."
+   ],
+   "shortcut": "The BLUE of l′β is l′β̂ for any solution β̂ of the normal equations."
+  },
+  {
+   "id": "regression-t3.anova",
+   "topic": "regression-t3",
+   "name": "ANOVA for regression and the overall F test",
+   "remember": "SST = SSR + SSE. With p regressors, F = (SSR/p)/(SSE/(n − p − 1)).",
+   "idea": "The total variation in y is split into a part the regression explains and a part it leaves. F asks whether the explained part is larger than noise would give per degree of freedom.",
+   "spot": "A sum-of-squares table, or H₀: all slopes are zero.",
+   "mistakes": [
+    "Forgetting the degree of freedom for the intercept.",
+    "Reading a significant F as saying every slope is non-zero."
+   ],
+   "shortcut": "F = (R²/p)/[(1 − R²)/(n − p − 1)]. In simple regression F = t² for the slope."
+  },
+  {
+   "id": "regression-t4.r2",
+   "topic": "regression-t4",
+   "name": "R² and adjusted R²",
+   "remember": "R² = 1 − SSE/SST. Adjusted R² = 1 − (1 − R²)(n − 1)/(n − p − 1).",
+   "idea": "R² is the share of the variation the model explains. It can never fall when a regressor is added, so the adjusted version charges for each extra one.",
+   "spot": "Models of different sizes are compared, or a goodness of fit is computed.",
+   "mistakes": [
+    "Choosing the model with the larger R² when the numbers of regressors differ.",
+    "Thinking adjusted R² cannot be negative."
+   ],
+   "shortcut": "Adjusted R² rises exactly when the added variable has |t| > 1. In simple regression R² is the square of the correlation."
+  },
+  {
+   "id": "regression-t5.vif",
+   "topic": "regression-t5",
+   "name": "Multicollinearity",
+   "remember": "VIF_j = 1/(1 − R_j²), where R_j² comes from regressing x_j on the other regressors.",
+   "idea": "When two regressors move together, the data cannot tell which one is responsible. The estimates stay unbiased but their variances grow.",
+   "spot": "High R² with small t values, a large VIF, or X′X nearly singular.",
+   "mistakes": [
+    "Saying that collinearity makes least squares biased.",
+    "Confusing perfect collinearity, where the estimates do not exist, with strong collinearity."
+   ],
+   "shortcut": "With two regressors R_j² = r², so VIF = 1/(1 − r²)."
+  },
+  {
+   "id": "regression-t6.dw",
+   "topic": "regression-t6",
+   "name": "Autocorrelation and Durbin–Watson",
+   "remember": "d = Σ(eₜ − eₜ₋₁)²/Σeₜ² ≈ 2(1 − ρ̂). It lies between 0 and 4, and 2 means no first-order autocorrelation.",
+   "idea": "If each error resembles the one before, neighbouring residuals are close and d is small. If the signs alternate, the differences are large and d is near 4.",
+   "spot": "Time-ordered data, a value of d, or the bounds d_L and d_U.",
+   "mistakes": [
+    "Taking d near 0 as no autocorrelation. It signals strong positive autocorrelation.",
+    "Using the test when a lagged dependent variable is among the regressors."
+   ],
+   "shortcut": "ρ̂ ≈ 1 − d/2."
+  },
+  {
+   "id": "regression-t7.gls",
+   "topic": "regression-t7",
+   "name": "Heteroscedasticity and GLS",
+   "remember": "If Var(ε) = σ²V, then GLS β̂ = (X′V⁻¹X)⁻¹X′V⁻¹y is BLUE. For a diagonal V this is weighting each case by 1/variance.",
+   "idea": "Observations with more noise deserve less say. Dividing each row by its standard deviation makes the noise equal, and ordinary least squares is then right again.",
+   "spot": "Error variance that changes with x, or a known matrix V.",
+   "mistakes": [
+    "Saying that least squares becomes biased. It stays unbiased but loses efficiency, and its usual standard errors are wrong.",
+    "Weighting by the variance instead of by its inverse."
+   ],
+   "shortcut": "If Var(εᵢ) ∝ xᵢ², divide the whole equation by xᵢ."
+  },
+  {
+   "id": "regression-t8.iv",
+   "topic": "regression-t8",
+   "name": "Endogeneity and instrumental variables",
+   "remember": "An instrument Z must be related to X and unrelated to the error. With one instrument β̂ = Cov(Z, Y)/Cov(Z, X).",
+   "idea": "X is mixed up with the error, so its raw relation with Y misleads. The instrument moves X without touching the error, so only the clean part of the movement is used.",
+   "spot": "A regressor correlated with the error through omission, simultaneity or measurement error.",
+   "mistakes": [
+    "Checking only relevance. Exogeneity is needed too, and it cannot be tested with a single instrument.",
+    "Expecting IV to be unbiased in small samples. It is consistent."
+   ],
+   "shortcut": "β̂ = reduced-form slope/first-stage slope."
+  },
+  {
+   "id": "regression-t9.identification",
+   "topic": "regression-t9",
+   "name": "Identification in simultaneous equations",
+   "remember": "Order condition: an equation in a system of G equations is identified only if it leaves out at least G − 1 variables of the system. The rank condition is necessary and sufficient.",
+   "idea": "An equation can be told apart from the others only if something shifts them while leaving it alone. The variables it leaves out do that job.",
+   "spot": "Two or more equations with shared endogenous variables, and the words identified, exactly or over.",
+   "mistakes": [
+    "Stopping at the order condition, which is only necessary.",
+    "Counting only the exogenous variables that are excluded and forgetting the endogenous ones in this form of the rule."
+   ],
+   "shortcut": "Count the variables each equation excludes: fewer than G − 1 is unidentified, exactly G − 1 just identified, more over-identified, provided that the rank condition holds."
+  },
+  {
+   "id": "regression-t9.reduced",
+   "topic": "regression-t9",
+   "name": "Reduced form of a system",
+   "remember": "The reduced form writes each endogenous variable using only exogenous variables and errors. Solve the structural equations to get it.",
+   "idea": "The structural equations describe behaviour, such as demand and supply, and hold together at the same time. Solving them shows how an outside change finally moves each variable.",
+   "spot": "A demand and supply pair is given, and a coefficient of the solved equation for price or quantity is wanted.",
+   "mistakes": [
+    "Losing a sign when a term moves across the equals sign.",
+    "Reading a structural coefficient as if it were the reduced-form one."
+   ],
+   "shortcut": "Only the coefficients of the endogenous variable you solve for go into the divisor. Collect them on one side first."
+  },
+  {
+   "id": "rprog-t1.order",
+   "topic": "rprog-t1",
+   "name": "sort, rank, order, which and range",
+   "remember": "sort gives the values in order, order gives the positions that would sort them, rank gives each value's place, and which gives the positions where a condition is TRUE.",
+   "idea": "Ask of each function whether it returns values or positions. Most mistakes disappear with that question.",
+   "spot": "A short vector inside one of these functions, with the output to be predicted.",
+   "mistakes": [
+    "Exchanging order and rank.",
+    "Expecting range to return the difference between maximum and minimum."
+   ],
+   "shortcut": "x[order(x)] is the same as sort(x). range returns two values, the minimum and the maximum."
+  },
+  {
+   "id": "rprog-t2.loops",
+   "topic": "rprog-t2",
+   "name": "Loops, functions and return values",
+   "remember": "A function returns the value of its last evaluated expression, unless return() is reached first.",
+   "idea": "Trace the code by hand: write down each variable, change it line by line, and stop when the loop condition fails.",
+   "spot": "A for or while loop, or a short function, with a result to be predicted.",
+   "mistakes": [
+    "Running a loop once too often or once too few.",
+    "Reading 1:n-1 as 1:(n-1). The colon is applied first, so it is (1:n) − 1."
+   ],
+   "shortcut": "Make a table with one column for each variable and one row for each pass of the loop."
+  },
+  {
+   "id": "rprog-t3.scope",
+   "topic": "rprog-t3",
+   "name": "Scoping rules",
+   "remember": "A name is looked up first inside the function, then where the function was defined, and so on outwards. <- assigns locally, and <<- changes a variable in an enclosing level.",
+   "idea": "Each function call has its own notebook. If a name is not in it, R looks in the notebook of the place where the function was written, not of the place it was called from.",
+   "spot": "The same name used inside and outside a function.",
+   "mistakes": [
+    "Thinking that x <- 5 inside a function changes the global x.",
+    "Looking for a variable where the function is called. R uses the place of definition."
+   ],
+   "shortcut": "Mark every assignment as local or global before reading off the answer."
+  },
+  {
+   "id": "rprog-t4.matrix",
+   "topic": "rprog-t4",
+   "name": "Matrices in R",
+   "remember": "matrix() fills column by column unless byrow = TRUE. %*% is matrix multiplication, * multiplies element by element, and solve(A) is the inverse.",
+   "idea": "A matrix is one long vector folded into columns. Knowing the direction of folding answers most questions.",
+   "spot": "Calls such as matrix(1:6, 2, 3), %*%, t(), apply() or dim().",
+   "mistakes": [
+    "Filling by rows by habit.",
+    "Reading A * B as the matrix product."
+   ],
+   "shortcut": "In apply(A, 1, f) the 1 means rows, and 2 means columns."
+  },
+  {
+   "id": "rprog-t5.trace",
+   "topic": "rprog-t5",
+   "name": "Tracing output and ordering statements",
+   "remember": "Statements run from top to bottom, and an object must exist before it is used. Comparisons work element by element, and shorter vectors are recycled.",
+   "idea": "Behave like the machine: do one line at a time and write down what each object holds.",
+   "spot": "Lines to be put in order, or an output to be predicted.",
+   "mistakes": [
+    "Skipping over silent type changes. In a sum, TRUE counts as 1.",
+    "Expecting an assignment to print its value."
+   ],
+   "shortcut": "Find the line that uses a result and put the line that creates it earlier."
+  },
+  {
+   "id": "rprog-t6.na",
+   "topic": "rprog-t6",
+   "name": "Summary functions and missing values",
+   "remember": "Any sum or mean that includes NA is NA, unless na.rm = TRUE. Test for missing values with is.na(x), never with x == NA.",
+   "idea": "NA means unknown, and a total with an unknown part is unknown.",
+   "spot": "A vector containing NA inside mean, sum, var or a comparison.",
+   "mistakes": [
+    "Dividing by the full length after removing missing values.",
+    "Comparing with NA using ==, which returns NA."
+   ],
+   "shortcut": "var and sd in R divide by n − 1."
+  },
+  {
+   "id": "rprog-t7.lists",
+   "topic": "rprog-t7",
+   "name": "Lists, factors and formatting",
+   "remember": "x[[\"a\"]] and x$a give the element itself, while x[\"a\"] gives a shorter list. A factor stores codes for its sorted levels.",
+   "idea": "A list is a train of labelled wagons. Single brackets take a wagon, and double brackets take what is inside it.",
+   "spot": "Brackets of different kinds, or as.numeric applied to a factor.",
+   "mistakes": [
+    "Converting a factor straight to numbers, which gives the codes.",
+    "Confusing round, which rounds decimals, with signif, which keeps significant digits."
+   ],
+   "shortcut": "To recover numbers from a factor f use as.numeric(as.character(f))."
+  },
+  {
+   "id": "rprog-t8.dataframe",
+   "topic": "rprog-t8",
+   "name": "Data frames, input, output and plots",
+   "remember": "In df[i, j] the first index picks rows and the second columns, and leaving one empty takes all of them.",
+   "idea": "A data frame is a list of columns of equal length. Rows are cases and columns are variables.",
+   "spot": "read.csv, subsetting with a condition, merge, or the name of a plotting function.",
+   "mistakes": [
+    "Leaving out the comma in df[condition, ].",
+    "Confusing a histogram with a bar chart."
+   ],
+   "shortcut": "Match the plot to the data: hist for one numeric variable, barplot for categories, boxplot for groups, plot for two numeric variables."
+  },
+  {
+   "id": "rprog-t9.latex",
+   "topic": "rprog-t9",
+   "name": "LaTeX and document software",
+   "remember": "LaTeX commands begin with a backslash, arguments go in braces, and mathematics sits between $ signs or in an equation environment.",
+   "idea": "You describe what the text is, such as a section or a fraction, and the program decides how it looks.",
+   "spot": "A command to be matched with its effect.",
+   "mistakes": [
+    "Using a mathematical command outside mathematics mode.",
+    "Confusing \\label, which names a place, with \\ref, which points to it."
+   ],
+   "shortcut": "Pair every \\begin{…} with an \\end{…} of the same name."
+  },
+  {
+   "id": "sampling-t1.ht",
+   "topic": "sampling-t1",
+   "name": "Horvitz–Thompson estimation",
+   "remember": "Ŷ = Σ yᵢ/πᵢ over the sample is unbiased for the total when every πᵢ > 0. For a fixed size n the πᵢ add to n.",
+   "idea": "A unit with a chance πᵢ of being chosen stands for 1/πᵢ units like itself. Weighting by 1/πᵢ corrects for the unequal chances.",
+   "spot": "Inclusion probabilities πᵢ and πᵢⱼ, or unequal chances of selection.",
+   "mistakes": [
+    "Multiplying by πᵢ instead of dividing.",
+    "Confusing inclusion probabilities πᵢ with the draw probabilities pᵢ."
+   ],
+   "shortcut": "Under SRSWOR πᵢ = n/N and πᵢⱼ = n(n − 1)/[N(N − 1)], and the estimator becomes Nȳ."
+  },
+  {
+   "id": "sampling-t10.srs",
+   "topic": "sampling-t10",
+   "name": "Simple random sampling",
+   "remember": "Without replacement: Var(ȳ) = (1 − n/N)S²/n. With replacement: Var(ȳ) = σ²/n = (N − 1)S²/(Nn). In both ȳ is unbiased.",
+   "idea": "Every sample of n units is equally likely. Without replacement no unit is wasted by being drawn twice, so the mean is more precise.",
+   "spot": "A population of N units, a sample of n, and the abbreviations SRSWR or SRSWOR.",
+   "mistakes": [
+    "Forgetting the finite population correction 1 − n/N.",
+    "Mixing S², with divisor N − 1, with σ², with divisor N."
+   ],
+   "shortcut": "The ratio of the variances is (N − n)/(N − 1). There are C(N, n) samples without replacement and Nⁿ ordered ones with replacement."
+  },
+  {
+   "id": "sampling-t2.stratified",
+   "topic": "sampling-t2",
+   "name": "Stratified sampling and allocation",
+   "remember": "ȳ_st = ΣW_hȳ_h. Proportional allocation: n_h ∝ N_h. Neyman allocation: n_h ∝ N_hS_h.",
+   "idea": "Divide the population into groups that are alike inside. Differences between groups then no longer add to the error. Take more units where a group is larger or more variable.",
+   "spot": "Strata with sizes N_h and standard deviations S_h.",
+   "mistakes": [
+    "Using the variances S_h² in the Neyman weights.",
+    "Taking a plain average of the stratum means."
+   ],
+   "shortcut": "Neyman and proportional allocation agree when all the S_h are equal. With costs, n_h ∝ N_hS_h/√c_h."
+  },
+  {
+   "id": "sampling-t3.ratio",
+   "topic": "sampling-t3",
+   "name": "Ratio and regression estimators",
+   "remember": "Ȳ_R = (ȳ/x̄)X̄. It beats the simple mean, in large samples, when ρ > C_x/(2C_y).",
+   "idea": "If y rises in proportion to a known x, the sample's error in x tells you about its error in y. The estimator corrects for it.",
+   "spot": "An auxiliary variable with a known population mean or total.",
+   "mistakes": [
+    "Treating the ratio estimator as unbiased. In general its bias is of order 1/n.",
+    "Using it when the correlation is weak or negative."
+   ],
+   "shortcut": "The regression estimator has approximate variance (1 − f)S_y²(1 − ρ²)/n, never larger than that of the ratio estimator in large samples."
+  },
+  {
+   "id": "sampling-t4.cluster",
+   "topic": "sampling-t4",
+   "name": "Cluster sampling",
+   "remember": "For equal clusters of size M the design effect is about 1 + (M − 1)ρ, where ρ is the intraclass correlation.",
+   "idea": "Whole groups are taken because it is cheap. If members of a group are alike, each extra member adds little new information.",
+   "spot": "Villages, schools or households taken complete.",
+   "mistakes": [
+    "Confusing clusters with strata. A few clusters are taken complete, while all strata are sampled.",
+    "Using the number of units instead of the number of clusters for the variance."
+   ],
+   "shortcut": "Clusters should be mixed inside, the opposite of strata, which should be alike inside."
+  },
+  {
+   "id": "sampling-t5.systematic",
+   "topic": "sampling-t5",
+   "name": "Systematic sampling",
+   "remember": "With N = nk, a random start from 1 to k is taken and then every k-th unit. There are only k possible samples.",
+   "idea": "One random number fixes the whole sample. It spreads evenly over the list, which helps with a trend and harms with a cycle of the same length as the interval.",
+   "spot": "Every k-th unit, a random start, or a list in order.",
+   "mistakes": [
+    "Estimating its variance without bias from a single sample. That is not possible.",
+    "Ignoring periodicity in the list."
+   ],
+   "shortcut": "For a linear trend: Var(stratified) ≤ Var(systematic) ≤ Var(SRS)."
+  },
+  {
+   "id": "sampling-t6.pps",
+   "topic": "sampling-t6",
+   "name": "PPS sampling",
+   "remember": "With replacement and probabilities pᵢ: Ŷ = (1/n)Σ yᵢ/pᵢ (Hansen–Hurwitz), with variance (1/n)Σpᵢ(Yᵢ/pᵢ − Y)².",
+   "idea": "Give large units a larger chance, then divide by that chance to be fair. If yᵢ were exactly proportional to pᵢ, every ratio would equal Y and there would be no error at all.",
+   "spot": "Sizes Xᵢ and selection with probability proportional to size.",
+   "mistakes": [
+    "Forgetting to divide by n in the Hansen–Hurwitz estimator.",
+    "Using πᵢ = npᵢ for any scheme without replacement. Only certain schemes have it."
+   ],
+   "shortcut": "pᵢ = Xᵢ/ΣX. Methods: cumulative totals, or Lahiri's, which needs no totals."
+  },
+  {
+   "id": "sampling-t7.multistage",
+   "topic": "sampling-t7",
+   "name": "Two-stage and double sampling",
+   "remember": "Overall chance of a unit = P(its first-stage unit is chosen) × P(the unit is chosen inside it).",
+   "idea": "Choose villages first, then households inside the chosen villages. The variance has one part for each stage.",
+   "spot": "Selection in steps, or a large cheap sample followed by a small costly one.",
+   "mistakes": [
+    "Adding the probabilities of the stages instead of multiplying.",
+    "Confusing two-stage sampling with two-phase (double) sampling, where the second sample is drawn from the units of the first."
+   ],
+   "shortcut": "The part between first-stage units usually dominates, so more first-stage units help more than larger subsamples."
+  },
+  {
+   "id": "sampling-t8.nonsampling",
+   "topic": "sampling-t8",
+   "name": "Non-sampling errors",
+   "remember": "Non-sampling errors arise from coverage, non-response, measurement and processing. They occur in a complete census too, and do not shrink as n grows.",
+   "idea": "A larger sample cures bad luck, not bad questions or missing people.",
+   "spot": "Refusals, faulty frames, recall lapses, or interviewer effects.",
+   "mistakes": [
+    "Believing that a census has no error.",
+    "Replacing non-respondents with easy ones, which keeps the bias."
+   ],
+   "shortcut": "Hansen–Hurwitz: subsample the non-respondents, interview them and weight them up."
+  },
+  {
+   "id": "sampling-t9.ordered",
+   "topic": "sampling-t9",
+   "name": "Ordered and unordered estimators",
+   "remember": "Des Raj's estimator uses the order of the draws. Murthy's averages it over all orders and never has a larger variance.",
+   "idea": "The order in which units were drawn says nothing about the population. Averaging over orders is Rao–Blackwellisation, so it can only help.",
+   "spot": "The names Des Raj, Murthy or Yates–Grundy, or a variance estimator that comes out negative.",
+   "mistakes": [
+    "Expecting an unbiased variance estimator always to be positive.",
+    "Treating Murthy's estimator as dependent on the order."
+   ],
+   "shortcut": "The Yates–Grundy variance estimator is never negative when πᵢπⱼ ≥ πᵢⱼ for every pair."
+  },
+  {
+   "id": "stochastic-t1.nstep",
+   "topic": "stochastic-t1",
+   "name": "Markov chains and n-step probabilities",
+   "remember": "The n-step probabilities are the entries of Pⁿ, and the distribution after n steps is π⁽ⁿ⁾ = π⁽⁰⁾Pⁿ. Chapman–Kolmogorov: Pᵐ⁺ⁿ = PᵐPⁿ.",
+   "idea": "The next state depends only on the present one. To go from i to j in two steps, pass through every possible middle state and add.",
+   "spot": "A matrix whose rows add to 1, and a question about a state some steps later.",
+   "mistakes": [
+    "Writing the starting distribution as a column on the right. It is a row on the left.",
+    "Raising the single entry pᵢⱼ to a power instead of the matrix."
+   ],
+   "shortcut": "For two steps, multiply row i by column j. There is no need for the whole matrix."
+  },
+  {
+   "id": "stochastic-t2.stationary",
+   "topic": "stochastic-t2",
+   "name": "Stationary distributions",
+   "remember": "Solve πP = π with Σπᵢ = 1. A finite irreducible chain has exactly one solution, and πᵢ = 1/(mean return time to i).",
+   "idea": "In the long run the flow into each state equals the flow out. The balance fixes the share of time spent in each state.",
+   "spot": "The words long run, steady state, limiting or invariant.",
+   "mistakes": [
+    "Solving Pπ = π instead of πP = π.",
+    "Assuming that Pⁿ converges for a periodic chain. π still exists, but Pⁿ oscillates."
+   ],
+   "shortcut": "For two states with P(1→2) = a and P(2→1) = b: π = (b, a)/(a + b). If the columns also add to 1, π is uniform."
+  },
+  {
+   "id": "stochastic-t3.firstpassage",
+   "topic": "stochastic-t3",
+   "name": "First passage and return times",
+   "remember": "f⁽ⁿ⁾ᵢⱼ is the chance that the first visit to j happens at step n. Mean times satisfy mᵢ = 1 + Σ pᵢₖmₖ over the states k other than the target.",
+   "idea": "Being at j at step n is not the same as arriving there for the first time. For the mean, take one step, then add the remaining time from wherever you land.",
+   "spot": "The words first, mean time to reach, or expected return.",
+   "mistakes": [
+    "Using the entries of Pⁿ, which include earlier visits.",
+    "Forgetting the 1 for the step just taken."
+   ],
+   "shortcut": "The mean return time to i is 1/πᵢ in a finite irreducible chain."
+  },
+  {
+   "id": "stochastic-t4.classification",
+   "topic": "stochastic-t4",
+   "name": "Classification of states",
+   "remember": "State i is recurrent when return is certain, which is the same as Σ p⁽ⁿ⁾ᵢᵢ = ∞. Recurrence, transience and period are shared by all states that communicate.",
+   "idea": "Draw the arrows. States that can reach each other form a class. If a class has an exit with no way back, its states are transient.",
+   "spot": "A transition matrix and the words recurrent, transient, absorbing, irreducible or period.",
+   "mistakes": [
+    "Finding the period from the shortest cycle. It is the greatest common divisor of all return lengths.",
+    "Calling a state recurrent because return is possible. Return must be certain."
+   ],
+   "shortcut": "A finite chain has at least one recurrent state, and in a finite chain every closed class is recurrent. A self-loop makes its class aperiodic."
+  },
+  {
+   "id": "stochastic-t5.poisson",
+   "topic": "stochastic-t5",
+   "name": "The Poisson process",
+   "remember": "N(t) ~ Poisson(λt), counts over disjoint intervals are independent, and the gaps are independent exponentials with mean 1/λ.",
+   "idea": "Events arrive at a steady average rate with no memory. Count them and you get a Poisson number. Time them and you get exponential waits.",
+   "spot": "Arrivals at a rate per hour, with a count or a waiting time wanted.",
+   "mistakes": [
+    "Leaving λ per hour while the time is in minutes.",
+    "Merging incorrectly. Rates of independent processes add, and each event is of type 1 with probability λ₁/(λ₁ + λ₂)."
+   ],
+   "shortcut": "Given N(t) = n, the arrival times are like n sorted uniforms on (0, t), so N(s) given N(t) = n is B(n, s/t)."
+  },
+  {
+   "id": "stochastic-t6.walk",
+   "topic": "stochastic-t6",
+   "name": "Random walk and gambler's ruin",
+   "remember": "Starting from i with a fortune N as target: P(reach N before 0) = i/N for a fair game, and [1 − (q/p)ⁱ]/[1 − (q/p)ᴺ] otherwise.",
+   "idea": "In a fair game the expected fortune never changes, so the chance of reaching N must be i/N. With an unfair game the advantage builds up at every step.",
+   "spot": "Steps of +1 and −1, two barriers, or a gambler.",
+   "mistakes": [
+    "Using the fair formula when p ≠ 1/2.",
+    "Exchanging the chance of ruin with the chance of winning."
+   ],
+   "shortcut": "The mean duration of a fair game is i(N − i). A simple symmetric walk on the line is recurrent, and any other p makes it transient."
+  },
+  {
+   "id": "stochastic-t7.birthdeath",
+   "topic": "stochastic-t7",
+   "name": "Birth–death processes and M/M/1",
+   "remember": "M/M/1 with ρ = λ/μ < 1: pₙ = (1 − ρ)ρⁿ, L = ρ/(1 − ρ) and W = 1/(μ − λ).",
+   "idea": "Customers arrive at rate λ and leave at rate μ. A steady state exists only when service is faster than arrival. Then the flow up between two levels equals the flow down.",
+   "spot": "Arrival and service rates, and a queue length or a waiting time.",
+   "mistakes": [
+    "Confusing the time in the system W with the time in the queue W_q = W − 1/μ.",
+    "Using the formulas when λ ≥ μ. No steady state exists."
+   ],
+   "shortcut": "Little's law L = λW links the two. For the queue alone, L_q = ρ²/(1 − ρ)."
+  },
+  {
+   "id": "stochastic-t8.branching",
+   "topic": "stochastic-t8",
+   "name": "Branching processes",
+   "remember": "E(Zₙ) = mⁿ for mean offspring m. The extinction probability is the smallest root in [0, 1] of s = G(s), the offspring generating function.",
+   "idea": "For the line to die out, every child's own line must die out, and these lines are independent. That gives s = G(s).",
+   "spot": "Offspring probabilities and the question of dying out.",
+   "mistakes": [
+    "Reporting the root 1 when m > 1. The smaller root is the answer.",
+    "Taking m = 1 as survival."
+   ],
+   "shortcut": "If m ≤ 1, extinction is certain, except when every individual has exactly one child. s = 1 is always a root, so factor out s − 1."
+  },
+  {
+   "id": "stochastic-t9.renewal",
+   "topic": "stochastic-t9",
+   "name": "Renewal processes",
+   "remember": "N(t)/t → 1/μ, where μ is the mean gap. With rewards, the long-run rate is E(reward per cycle)/E(length of a cycle).",
+   "idea": "Over a long time, the number of cycles is the time divided by the average cycle. Each cycle brings its average reward.",
+   "spot": "Repeated replacement, cycles, or a long-run average.",
+   "mistakes": [
+    "Averaging the ratio of reward to length instead of taking the ratio of the averages.",
+    "Using the variance of the gaps. The rate depends only on their mean."
+   ],
+   "shortcut": "Find one full cycle, its mean length and its mean reward. Nothing else is needed."
+  },
+  {
+   "id": "timeseries-t1.stationarity",
+   "topic": "timeseries-t1",
+   "name": "Stationarity and invertibility",
+   "remember": "Stationary: all roots of the AR polynomial φ(z) = 0 lie outside the unit circle. Invertible: the same for the MA polynomial θ(z).",
+   "idea": "Stationary means that old shocks fade. Invertible means that the present shock can be recovered from the past data.",
+   "spot": "AR or MA coefficients and a question on allowed values.",
+   "mistakes": [
+    "Looking for roots inside the circle when the polynomial is written in the backshift B.",
+    "Checking the MA part for stationarity."
+   ],
+   "shortcut": "AR(2) is stationary when φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1. A pure MA is always stationary and a finite AR is always invertible."
+  },
+  {
+   "id": "timeseries-t10.wold",
+   "topic": "timeseries-t10",
+   "name": "General linear process and Wold decomposition",
+   "remember": "A stationary, purely non-deterministic series can be written yₜ = μ + Σψⱼeₜ₋ⱼ with ψ₀ = 1 and Σψⱼ² < ∞. Its variance is σ²Σψⱼ².",
+   "idea": "Any such series is a weighted sum of present and past surprises. The weights ψⱼ say how long a surprise matters.",
+   "spot": "The weights ψ, or the words impulse response.",
+   "mistakes": [
+    "Adding the ψⱼ instead of their squares for the variance.",
+    "Expecting the shocks to be independent. Wold's theorem gives only uncorrelated ones."
+   ],
+   "shortcut": "For AR(1) ψⱼ = φʲ. For ARMA(1, 1), with +θ in the MA part, ψⱼ = φ^(j−1)(φ + θ) for j ≥ 1."
+  },
+  {
+   "id": "timeseries-t11.forecast",
+   "topic": "timeseries-t11",
+   "name": "Forecasting",
+   "remember": "For a stationary series the h-step forecast is the conditional mean, and its error variance is σ²(1 + ψ₁² + … + ψ²_{h−1}).",
+   "idea": "Replace future shocks by 0 and known values by what was observed. Far ahead, the past no longer helps, and the forecast returns to the mean.",
+   "spot": "A forecast origin, a horizon h, or a forecast interval.",
+   "mistakes": [
+    "Applying φʰ to yₙ instead of to its distance from the mean.",
+    "Expecting the error variance to grow without limit. In a stationary series it approaches γ₀."
+   ],
+   "shortcut": "For AR(1): ŷ(h) = μ + φʰ(yₙ − μ). For MA(q) the forecast is the mean for every h > q."
+  },
+  {
+   "id": "timeseries-t2.identify",
+   "topic": "timeseries-t2",
+   "name": "Identifying a model from ACF and PACF",
+   "remember": "AR(p): the PACF cuts off after lag p and the ACF tails off. MA(q): the ACF cuts off after lag q and the PACF tails off. ARMA: both tail off.",
+   "idea": "An MA(q) forgets completely after q steps, so its autocorrelation is exactly 0 from there on. For an AR(p), after removing the last p values nothing older adds information.",
+   "spot": "A table or a description of sample correlations by lag.",
+   "mistakes": [
+    "Exchanging the roles of ACF and PACF.",
+    "Taking a very slow decline as a high-order AR. It suggests a unit root."
+   ],
+   "shortcut": "Compare with the band ±2/√n. Values inside it count as zero."
+  },
+  {
+   "id": "timeseries-t3.yulewalker",
+   "topic": "timeseries-t3",
+   "name": "The Yule–Walker equations",
+   "remember": "For AR(p): ρ_k = φ₁ρ_{k−1} + … + φ_pρ_{k−p} for k ≥ 1. For AR(2): φ₁ = ρ₁(1 − ρ₂)/(1 − ρ₁²) and φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²).",
+   "idea": "Multiply the model by an earlier value and take expectations. The autocorrelations then obey the same recursion as the series.",
+   "spot": "Autocorrelations given and coefficients wanted, or the reverse.",
+   "mistakes": [
+    "Taking φ₁ = ρ₁ in an AR(2).",
+    "Forgetting ρ₀ = 1 and ρ₋ₖ = ρₖ."
+   ],
+   "shortcut": "For AR(1), φ = ρ₁. For AR(2), ρ₁ = φ₁/(1 − φ₂)."
+  },
+  {
+   "id": "timeseries-t4.acvf",
+   "topic": "timeseries-t4",
+   "name": "Autocovariance of AR and MA processes",
+   "remember": "AR(1): γ₀ = σ²/(1 − φ²) and ρ_k = φᵏ. MA(1) with yₜ = eₜ + θeₜ₋₁: γ₀ = σ²(1 + θ²) and ρ₁ = θ/(1 + θ²).",
+   "idea": "Two values are correlated because they share shocks. Count which shocks they share and with what weights.",
+   "spot": "A model with its coefficients, and a variance, covariance or correlation at some lag.",
+   "mistakes": [
+    "Using σ² as the variance of the series. That is the variance of the noise.",
+    "Missing the sign convention of the MA part, eₜ − θeₜ₋₁ or eₜ + θeₜ₋₁."
+   ],
+   "shortcut": "For any MA, |ρ₁| of an MA(1) is at most 1/2, and correlations beyond lag q are 0."
+  },
+  {
+   "id": "timeseries-t5.arima",
+   "topic": "timeseries-t5",
+   "name": "Unit roots, differencing and ARIMA",
+   "remember": "ARIMA(p, d, q) means that the series differenced d times is a stationary ARMA(p, q).",
+   "idea": "A unit root lets shocks stay for ever. Taking differences leaves only the latest change and removes the accumulated part.",
+   "spot": "A factor (1 − B), a slowly dying ACF, or an equation whose coefficients add to 1.",
+   "mistakes": [
+    "Naming p before factoring out the unit root.",
+    "Differencing too often, which puts a non-invertible MA term into the model."
+   ],
+   "shortcut": "Substitute z = 1 in the AR polynomial. If it gives 0, there is a unit root, so factor out (1 − B) and read p from what remains."
+  },
+  {
+   "id": "timeseries-t6.walk",
+   "topic": "timeseries-t6",
+   "name": "Random walks",
+   "remember": "yₜ = δ + yₜ₋₁ + eₜ gives E(yₜ) = y₀ + δt and Var(yₜ) = tσ². The best forecast without drift is the last value.",
+   "idea": "The series adds up all the shocks and forgets none. So the uncertainty grows with time instead of settling.",
+   "spot": "Today's value equals yesterday's plus noise, possibly with a constant.",
+   "mistakes": [
+    "Calling it stationary because its mean is constant when δ = 0. Its variance grows.",
+    "Trusting a regression between two independent random walks."
+   ],
+   "shortcut": "Corr(yₜ, yₜ₊ₖ) = √[t/(t + k)] for a walk started at a fixed value."
+  },
+  {
+   "id": "timeseries-t7.spectral",
+   "topic": "timeseries-t7",
+   "name": "Spectral density and periodogram",
+   "remember": "f(ω) = (1/2π)Σγ_k cos(kω), summed over all integers k. For AR(1): f(ω) = (σ²/2π)/(1 − 2φ cos ω + φ²).",
+   "idea": "The variance is shared out among cycles of different speeds. Smooth series put most of it at low frequencies, jagged ones at high frequencies.",
+   "spot": "The letter ω, or the words frequency, spectrum or filter.",
+   "mistakes": [
+    "Exchanging low and high frequency for positive and negative φ. Positive φ is low.",
+    "Treating the raw periodogram as consistent. It needs smoothing."
+   ],
+   "shortcut": "White noise is flat. Evaluate the formula at ω = 0 and ω = π to see the shape."
+  },
+  {
+   "id": "timeseries-t8.components",
+   "topic": "timeseries-t8",
+   "name": "Components and smoothing",
+   "remember": "Additive model: Y = T + S + C + I. Multiplicative model: Y = T·S·C·I. Simple exponential smoothing: new level = α·observation + (1 − α)·old level.",
+   "idea": "A series mixes a long drift, a repeating yearly pattern, longer waves and noise. Averaging over a full season cancels the seasonal part.",
+   "spot": "Moving averages, seasonal indices or a smoothing constant α.",
+   "mistakes": [
+    "Forgetting to centre a moving average of even length.",
+    "Exchanging α and 1 − α."
+   ],
+   "shortcut": "Use the multiplicative model when the seasonal swings grow with the level. Four-quarter multiplicative indices add to 400."
+  },
+  {
+   "id": "timeseries-t9.ergodic",
+   "topic": "timeseries-t9",
+   "name": "Ergodicity",
+   "remember": "A stationary series is ergodic for the mean when its time average converges to μ. It is enough that γ_k → 0 as k grows.",
+   "idea": "We see one history, not many. Averaging over time can replace averaging over histories only if the distant past is forgotten.",
+   "spot": "A time average against a population mean, or a random level that is common to the whole series.",
+   "mistakes": [
+    "Taking stationary to imply ergodic.",
+    "Requiring independence. Fading dependence is enough."
+   ],
+   "shortcut": "yₜ = A + eₜ with A random is stationary but not ergodic. Its time average tends to A."
+  }
+ ]
+}

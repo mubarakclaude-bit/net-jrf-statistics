@@ -10,6 +10,7 @@
  *   lessons/<lesson.id>       seed/lesson_*.json      (any file with an id and a scenes array)
  *   qsets/<file stem>         every other seed/*.json that has an items array
  *   meta/lessons              GENERATED here from the lesson seeds (never committed)
+ *   meta/concepts             seed/meta_concepts.json (teaching cards that questions share; written by tools/teach.js)
  *   meta/catalog, meta/syllabus   seed/catalog.json, seed/meta_syllabus.json
  *
  * Contract: tools/seed-docs.js is read-only. It never writes into seed/.
@@ -61,6 +62,19 @@ function lessonIndex(seeds) {
   return { index: { count: Object.keys(sorted).length, topics: sorted }, problems, warnings };
 }
 
+/* Which exams have really asked about a topic: real past questions in this repository, counted by the lesson their topic
+   names. Variants and practice questions are not counted, so the app never claims an exam it cannot show. */
+const EXAM_SETS = [["UGC NET", /pyq_j26/], ["CSIR NET", /csir/], ["GATE", /gate/]];
+function examCounts(seeds) {
+  const out = {};
+  for (const s of seeds.qsets) {
+    const e = /pyq_variants/.test(s.stem) ? null : EXAM_SETS.find(x => x[1].test(s.stem)); if (!e) continue;
+    for (const q of s.data.items) for (const t of new Set(String(q.topic || "").split(/\s+·\s+/).filter(x => /^[a-z]+-t\d+$/.test(x)))) {
+      const c = out[t] = out[t] || {}; c[e[0]] = (c[e[0]] || 0) + 1; }
+  }
+  return out;
+}
+
 /* All store documents the app reads, built from seed/. */
 function buildDocs() {
   const seeds = listSeeds();
@@ -69,6 +83,8 @@ function buildDocs() {
   docs["meta/catalog"] = readSeed("catalog.json");
   docs["meta/syllabus"] = readSeed("meta_syllabus.json");
   docs["meta/lessons"] = index;
+  try { docs["meta/concepts"] = readSeed("meta_concepts.json"); } catch (e) { docs["meta/concepts"] = { concepts: [] }; }
+  for (const [t, ex] of Object.entries(examCounts(seeds))) if (index.topics[t]) index.topics[t].exams = ex;
   docs["meta/app"] = { url: "", title: "NET JRF Statistics", v: 4 };
   for (const l of seeds.lessons) if (l.data && l.data.id && Array.isArray(l.data.scenes)) docs["lessons/" + l.data.id] = l.data;
   for (const q of seeds.qsets) docs["qsets/" + q.stem] = q.data;
