@@ -73,7 +73,7 @@ A scene may set `"ext": True` to mark it optional; it is then excluded from the 
 from `estMin`. Use it for a derivation the learner can skip.
 
 **A factual subject** (Physical Education) keeps the same shape with two differences. `engine: "A"` allows a lesson with no
-`worked` scene when the topic has nothing to calculate, and `estMin` is the honest sum of its scenes, usually 55 to 75.
+`worked` scene when the topic has nothing to calculate, and `estMin` is the honest sum of its scenes, usually 80 to 95.
 `tools/lesson_lib.py` writes the scenes and the pool from short calls; `lesson_pe2_t1.py` is the pattern.
 
 ### Scene kinds and their required fields

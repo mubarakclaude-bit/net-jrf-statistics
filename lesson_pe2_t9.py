@@ -73,7 +73,7 @@ theory("Rehabilitation: a ladder, not a date", "Order the stages of return to sp
   ("step", "Stage 4: balance and joint sense", "Proprioception is the sense of joint position. Train it on one leg, then on an unstable surface, then with a ball."),
   ("step", "Stage 5: sport", "Running, turning, jumping, contact, full training, match. Move up when a stage causes no pain or swelling, not because a date has come."),
   ("note", "The team", "The doctor, physiotherapist, coach and athlete decide together. Fear of a new injury is common and deserves as much care as strength.")],
- visuals=[steps("ladder", "Five steps back to sport", "Five steps in order: protect, movement, strength, balance and joint sense, sport.", ["Protect: pain and swelling down", "Movement: full range without pain", "Strength: close to the other side", "Balance and joint sense", "Sport: from running to match"], at=0)],
+ visuals=[steps("ladder", "Five steps back to sport", "Five steps in order: protect, movement, strength, balance and joint sense, sport.", [("Protect", "Pain and swelling go down.", None), ("Movement", "Full range without pain.", None), ("Strength", "Close to the other side.", None), ("Balance and joint sense", "Steady on one leg, then with a ball.", None), ("Sport", "From running to a match.", None)], at=0)],
  table=("Common tests before full return. Exact limits are set by the treating team.", ["Question", "Example of a test"], [["Is movement full?", "same range as the other side"], ["Is strength back?", "about 90% or more of the other side"], ["Is control back?", "hop and land on one leg"], ["Is the player ready in mind?", "trains without holding back"]]), mins=9)
 
 completion("Your turn: compare the two legs", "Calculate a strength ratio used in rehabilitation.",
