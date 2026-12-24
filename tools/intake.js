@@ -495,6 +495,14 @@ function tool(name, args) {
   return r.stdout;
 }
 
+/* Every page's text, from one pdftotext: it ends each page with a form feed. One process per page took 2.7 s a page on a
+   damaged PDF against 1.5 s for all 24 (25 Dec 2026). If the count does not come out, read page by page. */
+function splitPages(all, pages) { const t = all.split("\f"); return t.length === pages + 1 && t[pages] === "" ? t.slice(0, pages).map(x => x + "\f") : null; }
+function pageTexts(file, pages) {
+  let t = null; try { t = splitPages(tool("pdftotext", ["-layout", file, "-"]), pages); } catch (e) { /* page by page says why */ }
+  return t || Array.from({ length: pages }, (_, k) => tool("pdftotext", ["-f", String(k + 1), "-l", String(k + 1), "-layout", file, "-"]));
+}
+
 function add(file, opts) {
   if (!file || !fs.existsSync(file)) throw new Error("No such file: " + file);
   if (!KINDS[opts.kind]) throw new Error("Say what the document is: --kind questions (a past paper, compilation or answer key) or --kind learning (a textbook, notes, lecture).");
@@ -514,16 +522,21 @@ function add(file, opts) {
   // with no usable text, and pages where the text layer visibly lost symbols. Pass --render all to render everything.
   const renderAll = opts.render === "all" || opts.kind === "questions";
   const imagePages = [], symbolPages = [], rendered = [];
+  const texts = pageTexts(file, pages);
   for (let p = 1; p <= pages; p++) {
-    const text = tool("pdftotext", ["-f", String(p), "-l", String(p), "-layout", file, "-"]);
+    const text = texts[p - 1];
     fs.writeFileSync(path.join(dir, "pages", "p" + pad3(p) + ".txt"), text);
     const chars = text.replace(/\s+/g, "").length;
     if (chars < TEXT_PAGE) imagePages.push(p);
     else if (symbolsLost(text)) symbolPages.push(p);
-    if (renderAll || chars < TEXT_PAGE || symbolsLost(text)) {
-      tool("pdftoppm", ["-f", String(p), "-l", String(p), "-r", "110", "-png", "-singlefile", file, path.join(dir, "pages", "p" + pad3(p))]);
-      rendered.push(p);
-    }
+    if (renderAll || chars < TEXT_PAGE || symbolsLost(text)) rendered.push(p);
+  }
+  if (rendered.length) {
+    const job = path.join(dir, "render.json");
+    writeJSON(job, { file: path.resolve(file), dir: path.join(dir, "pages"), pages: rendered });
+    const r = spawnSync(process.execPath, [path.join(__dirname, "intake-pages.js"), job], { encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+    fs.unlinkSync(job);
+    if (r.status !== 0) throw new Error((r.stderr || String(r.error || "rendering the pages failed")).trim().slice(0, 400));
   }
   const src = { schema: 1, id, sha256, file: path.basename(file), path: path.resolve(file), size: bytes.length, pages, kind: opts.kind,
     title: opts.title || path.basename(file, path.extname(file)), imagePages, symbolPages, rendered };
@@ -1306,4 +1319,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
