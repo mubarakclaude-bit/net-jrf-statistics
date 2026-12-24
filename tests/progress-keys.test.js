@@ -138,6 +138,7 @@ const Q = `const off=S.bank.official.find(q=>q.id==="j26v-q36-01"),smp=S.bank.sa
     check("an attempt and a flag on the Official question leave the Sampling question untouched",
       ind.afterOff.sOff === "correct" && ind.afterOff.sSmp === "unseen" && ind.afterOff.fOff && !ind.afterOff.fSmp, JSON.stringify(ind.afterOff));
     // the learner's own done mark: set from the bank row, saved, not an attempt, and not mixed with the lessons' done mark
+    await page.evaluate(() => ensure(mods().map(m => m.id)));   // the bank page draws its rows once every module is loaded
     const dn = await page.evaluate(new Function(Q + `
       const n0=JSON.stringify(attOf(off)),topics=JSON.stringify(S.topics);S.route="bank";S.drill=null;S.filt={q:refOf(off)};render();
       const btn=[...document.querySelectorAll("[data-qdone]")],rows=btn.length;btn[0].click();

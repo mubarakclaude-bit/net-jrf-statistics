@@ -15,7 +15,7 @@ const ASKINTENT=[
   ["elaborate","Explain further",      "a fuller explanation than the page gives, with the reasoning spelled out"],
   ["basics",   "Drill to the basics",  "assume almost nothing and build up from the simplest idea that makes this make sense"],
   ["example",  "Give me an example",   "a concrete worked example with real numbers, carried through to the answer"],
-  ["exam",     "Why it matters in the exam", "how this is actually asked in UGC NET Statistics, and the usual trap"],
+  ["exam",     "Why it matters in the exam", "how this is actually asked in UGC NET, and the usual trap"],
   ["free",     "Ask something else",   "answer exactly what is asked"]];
 
 /* Where the learner is, in enough detail for a useful answer. */
@@ -64,7 +64,7 @@ function topicName(tid){
 function askPrompt(ctx,intent,sel,free){
   const it=ASKINTENT.filter(x=>x[0]===intent)[0]||ASKINTENT[0];
   const L=[];
-  L.push("You are helping one candidate prepare for UGC NET Statistics (Paper 2, subject code 107), aiming for JRF.");
+  L.push("You are helping one candidate prepare for "+examName()+" (Paper 2, subject code "+subj().code+"), aiming for JRF.");
   L.push("They are working through a study app and have asked a question from inside it.");
   L.push("");
   L.push("WHERE THEY ARE");
@@ -86,7 +86,7 @@ function askPrompt(ctx,intent,sel,free){
     L.push("");
   }
   L.push("HOW TO ANSWER");
-  L.push("Plain text, no markdown headings or bullet characters. Use the notation a statistics candidate expects.");
+  L.push("Plain text, no markdown headings or bullet characters. Use the notation a "+subj().name+" candidate expects.");
   L.push("Be direct and specific; skip preamble. Around 120-180 words unless the question needs the arithmetic");
   L.push("shown, in which case show it. If the page's own wording is loose or wrong, say so plainly.");
   return L.join("\n");

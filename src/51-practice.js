@@ -37,7 +37,8 @@ function pickSet(n,mods,qs,att,t,rnd){
   for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)),x=out[i];out[i]=out[j];out[j]=x}
   return out;
 }
-function dueCount(){const t=now();return Object.keys(S.att).filter(k=>isDue(S.att[k],t)).length}
+/* counted from the loaded questions, so another subject's reviews are left out */
+function dueCount(){const t=now();return allQ().filter(q=>isDue(attOf(q),t)).length}
 async function startPractice(n){
   const ms=mods(2);
   await ensure(ms.map(m=>m.id).filter(id=>loadedCount(id)));

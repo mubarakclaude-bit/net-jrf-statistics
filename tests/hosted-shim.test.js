@@ -47,7 +47,7 @@ const server = http.createServer((q, r) => {
   check("contract path is accepted", r.good === "accepted");
   check("stale content copies from older builds were cleared (index is the deployed one)", r.indexCount >= 48 && /Multicollinearity/.test(r.lessonTitle || ""), "topics=" + r.indexCount + " lesson=" + r.lessonTitle);
   check("content documents are never persisted in the browser", r.contentWritePersisted === false);
-  await page.reload(); await page.waitForSelector("#v-home, [data-login=\"me\"]", { timeout: 20000 });
+  await page.reload(); await page.waitForSelector("#v-learn.on, [data-login=\"me\"]", { timeout: 20000 });
   const kept = await page.evaluate(() => { const u = localStorage.getItem("njuid"); return { m: !!localStorage.getItem("njdb:data/users/" + u + "/mastery"), p: !!localStorage.getItem("njdb:data/users/" + u + "/p/demo/attempts"), c: Object.keys(localStorage).some(k => /^njdb:(meta|lessons|qsets)\//.test(k)) }; });
   check("learner progress (default profile) survives a reload", kept.m);
   check("learner progress (non-default profile) survives a reload", kept.p);
@@ -58,6 +58,9 @@ const server = http.createServer((q, r) => {
   // record must survive the migration, a failed save and a reload on this adapter. They live in their own file and run
   // from here, so the CI step that runs this file runs them too.
   const pk = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "progress-keys.test.js")], { stdio: "inherit" });
+  // The subject switch reads and writes learner settings through this adapter too, so its test runs from here for the same reason.
+  const sj = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "subjects.test.js")], { stdio: "inherit" });
+  check("the subject switch (tests/subjects.test.js)", sj.status === 0, "exit " + sj.status);
   check("progress keys and the stored-progress migration (tests/progress-keys.test.js)", pk.status === 0, "exit " + pk.status);
   // Ask Claude on the hosted site (api/ask.js and the shim's sample function), with a fake Claude.
   const ask = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "ask-endpoint.test.js")], { stdio: "inherit" });

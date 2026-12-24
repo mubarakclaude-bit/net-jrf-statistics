@@ -77,13 +77,13 @@ function drillHTML(){
       (wrong?'<div style="margin-top:10px"><div class="lbl" style="margin-bottom:5px">Log what went wrong — this builds your error profile</div><div class="row tight">'+
         ERRT.map(e=>'<button class="tog" data-err="'+e[0]+'" aria-pressed="'+(D.err===e[0])+'" title="'+esc(e[1])+'">'+esc(e[1])+'</button>').join("")+'</div></div>':"")+
       askBox("ask-q","Explain it another way",
-        "A UGC NET Statistics (JRF) candidate got this question "+(ok?"right but wants it firmer":"wrong")+". Question: "+String(q.stem)+
+        "A "+examName()+" (JRF) candidate got this question "+(ok?"right but wants it firmer":"wrong")+". Question: "+String(q.stem)+
         ((q.statements||[]).length?"\nStatements: "+q.statements.map((s,k)=>String.fromCharCode(65+k)+") "+s).join(" "):"")+
         (free?"":"\nOptions: "+(q.options||[]).map((o,k)=>String.fromCharCode(65+k)+") "+o).join(" "))+
         "\nCorrect answer: "+q.answer+(!free&&D.pick?"\nThey chose: "+D.pick:"")+(free&&D.free?"\nThey wrote: "+D.free:"")+
         "\n\nExplain it a second way, different from a textbook proof: give the intuition in two sentences, then the one line of algebra or the one counterexample that settles it, then the single thing to remember so this never costs a mark again. Under 150 words, plain text.","default")+
       askBox("ask-q2","Give me three more like this",
-        "Write three fresh questions at UGC NET Statistics (JRF) level on exactly the concept this question tests, in the same format ("+(free?"numerical, write-in answer, no options":(FMT[q.format]||FMT.single).n)+"). Source question: "+String(q.stem)+" (answer "+q.answer+"). For each new question give the stem, "+(free?"the answer, and the one verification that catches the usual slip":"four options labelled A-D, the correct letter, and one line of why")+". Vary the distribution or the parameter so they are not restatements. Plain text.","complex")
+        "Write three fresh questions at "+examName()+" (JRF) level on exactly the concept this question tests, in the same format ("+(free?"numerical, write-in answer, no options":(FMT[q.format]||FMT.single).n)+"). Source question: "+String(q.stem)+" (answer "+q.answer+"). For each new question give the stem, "+(free?"the answer, and the one verification that catches the usual slip":"four options labelled A-D, the correct letter, and one line of why")+". Vary the distribution or the parameter so they are not restatements. Plain text.","complex")
       :"")+
   '</div>';
 }

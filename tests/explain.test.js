@@ -44,11 +44,15 @@ for (const k of variants) for (const q of docs[k].items) { vTotal++; if (!api.le
 check("every June 2026 variant (" + vTotal + ") has a lesson", vTotal >= 500 && !vMiss.length, vMiss.slice(0, 5).join(" "));
 // Every bank question links to a lesson, except those on topics the syllabus has no lesson for.
 const NO_LESSON = /^(Descriptive statistics|Real analysis: countable)/;
+// A subject other than Statistics may have question banks before its lessons are written: a question there needs a
+// lesson only once its topic has one, but its topic must be a real one.
+const cat = docs["meta/catalog"], otherTopics = new Set(cat.modules.filter(m => m.subject && m.subject !== "statistics").flatMap(m => m.topics.map(t => t.id || t[0])));
+const awaiting = q => { const t = String(q.topic || "").split(" ")[0]; return otherTopics.has(t) && !T[t]; };
 const bankMiss = [];
 let bankTotal = 0;
 for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/") && !k.endsWith("_mastery"))) for (const q of docs[k].items) {
   bankTotal++;
-  if (!api.lessonsFor({ ...q, source: docs[k].source }).length && !NO_LESSON.test(q.topic || "")) bankMiss.push(q.id);
+  if (!api.lessonsFor({ ...q, source: docs[k].source }).length && !NO_LESSON.test(q.topic || "") && !awaiting(q)) bankMiss.push(q.id);
 }
 check("every Question bank question (" + bankTotal + ") links to a lesson, unless no lesson covers its topic", !bankMiss.length, bankMiss.slice(0, 8).join(" "));
 const viaSrc = docs["qsets/stochastic_j26rs_pyq_variants"].items[0];
