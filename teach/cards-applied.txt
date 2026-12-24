@@ -1,0 +1,282 @@
+// Concept cards: multivariate, nonparametric, design, sampling, official statistics.
+@ multivariate-t1.mvn | The multivariate normal distribution
+R If X ~ N_p(μ, Σ), then AX + b ~ N(Aμ + b, AΣA′). X₂ given X₁ = x₁ is normal with mean μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) and covariance Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.
+I Every slice, shadow and linear combination of a joint normal is normal again. Knowing x₁ shifts the mean of X₂ along a straight line and always removes the same amount of spread.
+S A mean vector and a covariance matrix, and a question on a combination, a marginal or a conditional.
+K For jointly normal variables, zero covariance is the same as independence. The variance of a′X is a′Σa.
+M Using zero covariance to prove independence without joint normality.
+M Letting the conditional covariance depend on x₁.
+M Forgetting the cross term 2ab·Cov(X, Y) in Var(aX + bY).
+@ multivariate-t2.partial | Partial and multiple correlation
+R r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)]. R²₁.₂₃ = (r₁₂² + r₁₃² − 2r₁₂r₁₃r₂₃)/(1 − r₂₃²).
+I Partial correlation removes from both variables what a third explains, then correlates what is left. Multiple correlation measures how well one variable is predicted from several.
+S Three correlations are given, or subscripts with a dot.
+K R₁.₂₃ lies between 0 and 1 and is never below |r₁₂| or |r₁₃|.
+M Expecting the partial correlation to have the sign of the simple one. It can be the opposite.
+M Accepting correlations whose matrix has a negative determinant.
+@ multivariate-t3.pca | Principal component analysis
+R The components are the eigenvectors of Σ, their variances are the eigenvalues, and the share explained by the first k is (λ₁ + … + λ_k)/(λ₁ + … + λ_p).
+I Look for the direction in which the cloud of points is widest, then the widest one at right angles to it, and so on. A few directions may carry nearly all the spread.
+S Eigenvalues of a covariance or correlation matrix, or the words variance explained.
+K For a correlation matrix the eigenvalues add to p. For two variables with correlation r they are 1 + r and 1 − r.
+M Expecting the components to stay the same after rescaling a variable.
+M Exchanging the eigenvector (the direction) and the eigenvalue (the variance).
+@ multivariate-t4.hotelling | Hotelling's T²
+R T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀), and (n − p)T²/[p(n − 1)] ~ F(p, n − p) under H₀.
+I It is the square of a t statistic for a whole vector of means at once. S⁻¹ measures each distance against the spread and the correlations.
+S A mean vector to be tested with unknown Σ.
+K For p = 1 it reduces to t² with n − 1 degrees of freedom. T² does not change under non-singular linear transformations.
+M Using F(p, n − 1) as the reference. The second number is n − p.
+M Replacing T² by separate t tests, which ignore the correlations.
+@ multivariate-t5.wishart | The Wishart distribution
+R If X₁, …, X_n are iid N_p(0, Σ), then ΣXᵢXᵢ′ ~ W_p(n, Σ), with mean nΣ.
+I It is the matrix version of the chi-square: sums of squares on the diagonal and sums of products off it.
+S The distribution of (n − 1)S, or a sum of xx′.
+K For p = 1, W₁(n, σ²) is σ²χ²ₙ. Independent Wisharts with the same Σ add, and so do their degrees of freedom. a′Wa/a′Σa ~ χ²ₙ.
+M Using n instead of n − 1 degrees of freedom when the mean is estimated.
+M Inverting W when n < p. It is then singular.
+@ multivariate-t6.canonical | Canonical correlation
+R The squared canonical correlations are the eigenvalues of Σ₁₁⁻¹Σ₁₂Σ₂₂⁻¹Σ₂₁. There are at most min(p, q) of them that are not zero.
+I Choose one weighted sum from each group of variables so that the two sums are as strongly correlated as possible. Then repeat with sums uncorrelated with the first pair.
+S Two groups of variables to be related.
+K With one variable in the first group it becomes the multiple correlation. With one in each it is |r|.
+M Forgetting to take the square root of the eigenvalue.
+M Expecting the first canonical correlation to be smaller than some simple correlation between the groups. It is at least as large as each.
+@ multivariate-t7.mle | Estimating the mean vector and covariance matrix
+R For a normal sample μ̂ = x̄ and Σ̂ = (1/n)Σ(xᵢ − x̄)(xᵢ − x̄)′. The unbiased S divides by n − 1. x̄ and S are independent.
+I The formulas are the one-variable ones with squares replaced by outer products.
+S Vector observations with μ or Σ to be estimated.
+K x̄ ~ N_p(μ, Σ/n) and (n − 1)S ~ W_p(n − 1, Σ).
+M Calling the MLE of Σ unbiased. Its mean is (n − 1)Σ/n.
+M Expecting S to be invertible when n ≤ p.
+@ multivariate-t8.discriminant | Mahalanobis distance and discriminant analysis
+R D² = (x − μ)′Σ⁻¹(x − μ). With equal costs, equal priors and a common Σ, assign x to the group with the smaller D².
+I Ordinary distance treats all directions alike. Mahalanobis distance counts in units of the spread in each direction and allows for correlation.
+S A new case to be assigned to one of two populations, or a distance with Σ⁻¹.
+K For a diagonal Σ, D² is the sum of squared standardised differences. A common Σ gives a linear boundary, unequal ones a quadratic boundary.
+M Dividing by standard deviations instead of variances inside D².
+M Ignoring unequal priors or costs, which shift the cut-off.
+@ multivariate-t9.factor | Factor and cluster analysis
+R Factor model: Σ = LL′ + Ψ. The communality is the sum of squared loadings of a variable, and the specific variance is the rest.
+I Factor analysis explains correlations by a few hidden causes. Cluster analysis puts similar cases together.
+S Loadings, communalities or rotation, or a distance table with a linkage rule.
+K For standardised variables, communality + specific variance = 1. Single linkage uses the smallest distance, complete linkage the largest.
+M Treating the loadings as unique. Any rotation fits equally well.
+M Confusing factors, which model the covariances, with principal components, which maximise the variance.
+@ nonparam-t1.mannwhitney | Mann–Whitney U
+R U₁ = R₁ − n₁(n₁ + 1)/2 and U₁ + U₂ = n₁n₂. Under H₀: E(U) = n₁n₂/2 and Var(U) = n₁n₂(n₁ + n₂ + 1)/12.
+I Put both samples in one line and rank them. If the groups are alike, each should get its fair share of high ranks. U counts the pairs in which one group beats the other.
+S Two independent samples, ordinal data or doubtful normality.
+K All ranks together add to N(N + 1)/2, a quick check on the ranking.
+M Using it for paired data.
+M Forgetting to give tied values the average of their ranks.
+@ nonparam-t2.signedrank | Sign and Wilcoxon signed-rank tests
+R Sign test: the number of positive differences is B(n, 1/2) under H₀. Signed-rank: E(W⁺) = n(n + 1)/4 and Var(W⁺) = n(n + 1)(2n + 1)/24.
+I The sign test asks only whether each difference is up or down. The signed-rank test also uses how large it is compared with the others, so it is stronger but needs symmetry.
+S Paired data, or one sample tested against a stated median.
+K W⁺ + W⁻ = n(n + 1)/2.
+M Counting zero differences in n. They are dropped.
+M Ranking the signed values. The absolute values are ranked, then the signs are put back.
+@ nonparam-t3.kruskal | Kruskal–Wallis and Friedman tests
+R H = 12/[N(N + 1)]·ΣRⱼ²/nⱼ − 3(N + 1), compared with χ² on k − 1 degrees of freedom.
+I Kruskal–Wallis is one-way ANOVA done on ranks. Friedman ranks inside each block, so it is the rank version of a randomised block analysis.
+S Three or more groups without normality: independent groups or blocks.
+K For k = 2, Kruskal–Wallis agrees with the two-sided Mann–Whitney test.
+M Using Kruskal–Wallis for matched or repeated measurements.
+M Taking N − k degrees of freedom instead of k − 1.
+@ nonparam-t4.rankcorr | Spearman's ρ and Kendall's τ
+R r_s = 1 − 6Σd²/[n(n² − 1)] without ties. τ = (C − D)/[n(n − 1)/2], from concordant and discordant pairs.
+I Spearman is the ordinary correlation of the ranks. Kendall asks, for each pair of cases, whether both variables order them in the same way.
+S Two rankings of the same items, or a monotone relationship that is not a line.
+K Equal rankings give +1 and exactly reversed ones give −1. Differences d always add to 0.
+M Using the shortcut with d² when there are ties.
+M Reading rank correlation as a measure of straight-line association.
+@ nonparam-t5.match | Choosing a nonparametric test
+R Two independent samples: Mann–Whitney. Paired: Wilcoxon signed-rank or sign. Several independent: Kruskal–Wallis. Several related: Friedman.
+I Two questions decide it: how many groups are there, and are the measurements linked?
+S A described study, or a list of tests to be matched with situations.
+K Pair each test with its normal-theory partner: Mann–Whitney with the two-sample t, signed-rank with the paired t, Kruskal–Wallis with one-way ANOVA, Friedman with the block design.
+M Mixing up independent and related samples.
+M Naming the runs test for a comparison of centres. It checks randomness.
+@ nonparam-t6.ks | Kolmogorov–Smirnov and runs tests
+R D = max |Fₙ(x) − F₀(x)|. Under randomness with n₁ and n₂ symbols, E(runs) = 2n₁n₂/(n₁ + n₂) + 1.
+I Kolmogorov–Smirnov compares two staircase or curve plots of the distribution at their widest gap. The runs test asks whether like values cluster or alternate too regularly.
+S A fully specified continuous distribution to be checked, or a sequence of two symbols.
+K The largest gap occurs at a data point, so check just before and at each jump.
+M Using the standard table when parameters were estimated from the same data.
+M Rejecting randomness only for few runs. Too many runs is also suspicious.
+@ nonparam-t7.edf | The empirical distribution function
+R Fₙ(x) = (number of observations ≤ x)/n. nFₙ(x) ~ B(n, F(x)), so E[Fₙ(x)] = F(x) and Var[Fₙ(x)] = F(x)(1 − F(x))/n.
+I At each x it is simply the share of the sample at or below x. That is a proportion, so everything known about proportions applies.
+S The symbol Fₙ, or a staircase with jumps of 1/n.
+K Glivenko–Cantelli: the largest gap between Fₙ and F tends to 0 almost surely.
+M Forgetting that tied values give a jump of more than 1/n.
+M Treating Fₙ as continuous.
+@ nonparam-t8.linear | Linear rank tests
+R A linear rank statistic is S = Σ c(i)·a(Rᵢ), with constants c marking the group and scores a chosen for the alternative.
+I Different scores look at different things. Scores rising with the rank detect a shift in location. Scores that are large at both ends and small in the middle, or the reverse, detect a change in spread.
+S The words scores, van der Waerden, Mood, Ansari–Bradley or Siegel–Tukey.
+K Wilcoxon and normal scores are for location. Mood, Ansari–Bradley, Klotz and Siegel–Tukey are for scale.
+M Using a scale test when the locations differ.
+M Expecting one test to be best for all distributions.
+@ design-t1.df | ANOVA tables and degrees of freedom
+R Degrees of freedom add up just as sums of squares do. MS = SS/df and F = MS(treatments)/MS(error).
+I Every source of variation uses up some of the N − 1 free comparisons. What no named source uses is left for error.
+S A table with blanks, or a named design with its sizes.
+K Error df: CRD N − t, RBD (t − 1)(b − 1), Latin square (t − 1)(t − 2).
+M Using the CRD error df for a blocked design.
+M Dividing by the sum of squares of error instead of its mean square.
+@ design-t2.basic | CRD, RBD and Latin square
+R CRD: no blocking. RBD: blocks remove one source of variation. Latin square: rows and columns remove two, with as many of each as there are treatments.
+I Compare treatments under conditions as alike as possible. Grouping similar plots into blocks takes the differences between groups out of the error.
+S A described field or laboratory layout, or a comparison of designs.
+K Count the known nuisance directions: none is CRD, one is RBD, two is Latin square.
+M Blocking when units are alike. It costs error degrees of freedom and gains nothing.
+M Using a Latin square when treatments interact with rows or columns.
+@ design-t3.factorial | Factorial experiments
+R In a 2ᵏ design each main effect and interaction has 1 degree of freedom. A main effect is the mean at the high level minus the mean at the low level.
+I All combinations are tried together, so every observation serves every factor. An interaction means that the effect of one factor changes with the level of another.
+S Treatment labels such as (1), a, b, ab, or a design 2² or 2³.
+K The signs of an effect come from expanding a product: for A in 2² it is (a − 1)(b + 1). For AB it is (a − 1)(b − 1).
+M Dividing by the wrong number. With r replicates an effect is its contrast divided by r·2^(k−1).
+M Reading main effects alone when a strong interaction is present.
+@ design-t4.bibd | Balanced incomplete block designs
+R vr = bk and λ(v − 1) = r(k − 1), with b ≥ v (Fisher). NN′ = (r − λ)I + λJ.
+I Blocks are too small for all treatments, so each pair of treatments is made to meet equally often, λ times. That keeps every comparison equally precise.
+S The letters v, b, r, k, λ, or an incidence matrix N.
+K |NN′| = rk(r − λ)^(v−1). Test a proposed design with both equations, whole numbers and b ≥ v.
+M Accepting parameters that satisfy the equations as proof that a design exists. The conditions are necessary only.
+M Raising r − λ to the power v instead of v − 1.
+@ design-t5.principles | Principles of experimental design
+R Randomisation protects against bias and justifies the test. Replication allows the error to be estimated. Local control reduces the error.
+I Three separate jobs: be fair, be able to measure noise, and make noise small.
+S A practice is described and its principle or purpose is asked.
+K The variance of a treatment mean is σ²/r, so more replicates give more precision.
+M Saying that randomisation reduces the error variance. That is local control.
+M Counting repeated measurements on one plot as replicates.
+@ design-t6.confounding | Confounding, split plots and PBIBD
+R Confounding an effect with blocks makes it impossible to separate from block differences. In a split-plot design the main-plot factor is tested against its own, larger error.
+I When a full replicate does not fit in a block, something must be given up. The design sacrifices an effect that matters least, usually a high-order interaction.
+S The words key block, confounded, main plot or sub-plot.
+K For a 2ᵏ in blocks of 2^(k−1), the key block holds the treatments with an even number of letters in common with the confounded effect.
+M Testing the main-plot factor against the sub-plot error.
+M Forgetting that confounding two effects also confounds their generalised interaction.
+@ design-t7.missing | Missing plots
+R For one missing value in an RBD: x = (tT + bB − G)/[(t − 1)(b − 1)]. The error loses one degree of freedom.
+I Fill the gap with the value that makes the error sum of squares smallest. That adds no information, so the error and total degrees of freedom each go down by one.
+S A layout with one or two values lost.
+K T is the total of the treatment with the missing plot, B the total of its block and G the grand total, each without the missing value.
+M Keeping the full error degrees of freedom.
+M Multiplying T by b instead of t.
+@ design-t8.connected | Connected and orthogonal block designs
+R A block design is connected exactly when rank(C) = v − 1, where C = R − NK⁻¹N′. It is orthogonal when nᵢⱼ = rᵢkⱼ/n for every cell.
+I A design is connected if you can walk from any treatment to any other through shared blocks. Only then can all treatment differences be estimated.
+S An incidence matrix, or the words C-matrix or estimable contrast.
+K Draw the treatments as points and join those that share a block. One piece means connected.
+M Expecting rank(C) = v. The rows of C always add to zero.
+M Taking connected to mean orthogonal. A BIBD is connected but not orthogonal.
+@ sampling-t1.ht | Horvitz–Thompson estimation
+R Ŷ = Σ yᵢ/πᵢ over the sample is unbiased for the total when every πᵢ > 0. For a fixed size n the πᵢ add to n.
+I A unit with a chance πᵢ of being chosen stands for 1/πᵢ units like itself. Weighting by 1/πᵢ corrects for the unequal chances.
+S Inclusion probabilities πᵢ and πᵢⱼ, or unequal chances of selection.
+K Under SRSWOR πᵢ = n/N and πᵢⱼ = n(n − 1)/[N(N − 1)], and the estimator becomes Nȳ.
+M Multiplying by πᵢ instead of dividing.
+M Confusing inclusion probabilities πᵢ with the draw probabilities pᵢ.
+@ sampling-t2.stratified | Stratified sampling and allocation
+R ȳ_st = ΣW_hȳ_h. Proportional allocation: n_h ∝ N_h. Neyman allocation: n_h ∝ N_hS_h.
+I Divide the population into groups that are alike inside. Differences between groups then no longer add to the error. Take more units where a group is larger or more variable.
+S Strata with sizes N_h and standard deviations S_h.
+K Neyman and proportional allocation agree when all the S_h are equal. With costs, n_h ∝ N_hS_h/√c_h.
+M Using the variances S_h² in the Neyman weights.
+M Taking a plain average of the stratum means.
+@ sampling-t3.ratio | Ratio and regression estimators
+R Ȳ_R = (ȳ/x̄)X̄. It beats the simple mean, in large samples, when ρ > C_x/(2C_y).
+I If y rises in proportion to a known x, the sample's error in x tells you about its error in y. The estimator corrects for it.
+S An auxiliary variable with a known population mean or total.
+K The regression estimator has approximate variance (1 − f)S_y²(1 − ρ²)/n, never larger than that of the ratio estimator in large samples.
+M Treating the ratio estimator as unbiased. In general its bias is of order 1/n.
+M Using it when the correlation is weak or negative.
+@ sampling-t4.cluster | Cluster sampling
+R For equal clusters of size M the design effect is about 1 + (M − 1)ρ, where ρ is the intraclass correlation.
+I Whole groups are taken because it is cheap. If members of a group are alike, each extra member adds little new information.
+S Villages, schools or households taken complete.
+K Clusters should be mixed inside, the opposite of strata, which should be alike inside.
+M Confusing clusters with strata. A few clusters are taken complete, while all strata are sampled.
+M Using the number of units instead of the number of clusters for the variance.
+@ sampling-t5.systematic | Systematic sampling
+R With N = nk, a random start from 1 to k is taken and then every k-th unit. There are only k possible samples.
+I One random number fixes the whole sample. It spreads evenly over the list, which helps with a trend and harms with a cycle of the same length as the interval.
+S Every k-th unit, a random start, or a list in order.
+K For a linear trend: Var(stratified) ≤ Var(systematic) ≤ Var(SRS).
+M Estimating its variance without bias from a single sample. That is not possible.
+M Ignoring periodicity in the list.
+@ sampling-t6.pps | PPS sampling
+R With replacement and probabilities pᵢ: Ŷ = (1/n)Σ yᵢ/pᵢ (Hansen–Hurwitz), with variance (1/n)Σpᵢ(Yᵢ/pᵢ − Y)².
+I Give large units a larger chance, then divide by that chance to be fair. If yᵢ were exactly proportional to pᵢ, every ratio would equal Y and there would be no error at all.
+S Sizes Xᵢ and selection with probability proportional to size.
+K pᵢ = Xᵢ/ΣX. Methods: cumulative totals, or Lahiri's, which needs no totals.
+M Forgetting to divide by n in the Hansen–Hurwitz estimator.
+M Using πᵢ = npᵢ for any scheme without replacement. Only certain schemes have it.
+@ sampling-t7.multistage | Two-stage and double sampling
+R Overall chance of a unit = P(its first-stage unit is chosen) × P(the unit is chosen inside it).
+I Choose villages first, then households inside the chosen villages. The variance has one part for each stage.
+S Selection in steps, or a large cheap sample followed by a small costly one.
+K The part between first-stage units usually dominates, so more first-stage units help more than larger subsamples.
+M Adding the probabilities of the stages instead of multiplying.
+M Confusing two-stage sampling with two-phase (double) sampling, where the second sample is drawn from the units of the first.
+@ sampling-t8.nonsampling | Non-sampling errors
+R Non-sampling errors arise from coverage, non-response, measurement and processing. They occur in a complete census too, and do not shrink as n grows.
+I A larger sample cures bad luck, not bad questions or missing people.
+S Refusals, faulty frames, recall lapses, or interviewer effects.
+K Hansen–Hurwitz: subsample the non-respondents, interview them and weight them up.
+M Believing that a census has no error.
+M Replacing non-respondents with easy ones, which keeps the bias.
+@ sampling-t9.ordered | Ordered and unordered estimators
+R Des Raj's estimator uses the order of the draws. Murthy's averages it over all orders and never has a larger variance.
+I The order in which units were drawn says nothing about the population. Averaging over orders is Rao–Blackwellisation, so it can only help.
+S The names Des Raj, Murthy or Yates–Grundy, or a variance estimator that comes out negative.
+K The Yates–Grundy variance estimator is never negative when πᵢπⱼ ≥ πᵢⱼ for every pair.
+M Expecting an unbiased variance estimator always to be positive.
+M Treating Murthy's estimator as dependent on the order.
+@ sampling-t10.srs | Simple random sampling
+R Without replacement: Var(ȳ) = (1 − n/N)S²/n. With replacement: Var(ȳ) = σ²/n = (N − 1)S²/(Nn). In both ȳ is unbiased.
+I Every sample of n units is equally likely. Without replacement no unit is wasted by being drawn twice, so the mean is more precise.
+S A population of N units, a sample of n, and the abbreviations SRSWR or SRSWOR.
+K The ratio of the variances is (N − n)/(N − 1). There are C(N, n) samples without replacement and Nⁿ ordered ones with replacement.
+M Forgetting the finite population correction 1 − n/N.
+M Mixing S², with divisor N − 1, with σ², with divisor N.
+@ official-t1.system | The Indian statistical system
+R MoSPI is the ministry, the NSO is its statistical office, and the National Statistical Commission is the advisory body on standards.
+I Separate three roles: who sets policy, who collects and compiles, and who advises and reviews.
+S A body, a year or a function to be matched.
+K The CSO handled national accounts and the NSSO the sample surveys. They were merged into the NSO in 2019.
+M Giving the commission the work of the office.
+M Mixing the year a body was recommended with the year it was set up.
+@ official-t2.committees | Commissions and committees
+R Link each committee with its subject before its year: Rangarajan (2000–01) reviewed the statistical system as a whole.
+I Each committee answered a problem of its time. Knowing the problem makes the name and the date easier to place.
+S A chairperson, a year or a recommendation to be matched.
+K Place events in order: the committee is formed, it reports, and its advice is acted on. These are three different dates.
+M Taking the year of appointment as the year of the report.
+M Confusing committees on poverty with those on the statistical system.
+@ official-t3.people | Indian statisticians
+R Mahalanobis: D² and large-scale surveys. C. R. Rao: the information bound and Rao–Blackwell. S. N. Roy: union–intersection. P. V. Sukhatme: sampling in agriculture.
+I Attach each name to one signature result. Most questions need only that link.
+S A name to be matched with a result, an institute or a field.
+K When matching lists, fix the pairs you are sure of and cross out the options that break them.
+M Giving a joint result to one name only.
+M Mixing D² (Mahalanobis) with T² (Hotelling).
+@ official-t4.surveys | Surveys and index numbers
+R Laspeyres weights prices by base-year quantities, Paasche by current-year quantities. Fisher's index is the geometric mean of the two.
+I An index asks what the same basket costs now compared with then. The choice of basket, old or new, gives the different formulas.
+S Named surveys such as PLFS, ASI or HCES, or a price and quantity table.
+K Match a survey with its subject: PLFS employment, ASI factories, HCES household spending, NFHS health.
+M Exchanging the weights of Laspeyres and Paasche.
+M Confusing the agency that runs a survey with the ministry that uses it.
+@ official-t5.census | Census and vital statistics
+R The census of India is conducted every ten years by the Registrar General and Census Commissioner, under the Ministry of Home Affairs. Crude rates are per 1000 of the mid-year population.
+I A census counts everyone at one moment. Vital registration records births and deaths as they happen. Rates join the two: events over people at risk.
+S Birth, death, fertility or reproduction rates, or the machinery of the census.
+K Infant mortality uses live births as its denominator, not the population.
+M Placing the census under MoSPI.
+M Comparing crude death rates of places with different age structures without standardising.

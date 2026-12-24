@@ -20,6 +20,7 @@ node tools/validate-contracts.js
 out=$(node tests/content.test.js) || { echo "$out"; exit 1; }   # not a pipe: a pipe would hide a failure
 echo "$out" | tail -1
 node tools/content.js check
+node tools/teach.js check       # teaching notes in teach/ still match their questions, and their arithmetic still gives the option it explains
 node tools/personal-text.js   # no lesson or pool text says which option a candidate marked
 out=$(node tests/personal-text.test.js) || { echo "$out"; exit 1; }   # the marked-answer phrasing check itself
 echo "$out" | tail -1

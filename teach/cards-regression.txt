@@ -1,0 +1,122 @@
+// Concept cards for Regression and linear models.
+@ regression-t1.hat | Hat matrix and projections
+R H = X(X′X)⁻¹X′ gives ŷ = Hy, and M = I − H gives e = My. Both are symmetric and idempotent, with tr(H) = k and tr(M) = n − k.
+I Fitting drops the data vector straight down onto the space spanned by the columns of X. H finds the foot of that perpendicular and M finds the perpendicular itself, the residual.
+S A matrix with A² = A, a leverage, a quadratic form, or X′e = 0.
+K For an idempotent matrix rank = trace, and the eigenvalues are only 0 and 1.
+M Giving H the size k × k. It is n × n.
+M Using n − k − 1 when the intercept is already counted in k.
+@ regression-t1.chisq | Distributions of quadratic forms
+% quadratic form|χ²|chi-square|idempotent.*(normal|distribut)|y′Ay.*N\(
+R If y ~ N(0, σ²I) and A is symmetric idempotent of rank r, then y′Ay/σ² ~ χ²ᵣ. Two such forms with AB = 0 are independent.
+I A projection picks out r perpendicular directions. In each one the standardised component is N(0, 1), so the squared length is a sum of r squared standard normals.
+S A normal vector and an expression y′Ay.
+K Find the rank from the trace. That is the number of degrees of freedom.
+M Checking the rank but not that A is idempotent.
+M Forgetting to divide by σ².
+@ regression-t2.blue | Gauss–Markov, BLUE and estimability
+R Under E(ε) = 0 and Var(ε) = σ²I, least squares gives the best linear unbiased estimator. l′β is estimable exactly when l′ is a combination of the rows of X.
+I Among all weighted sums of the data that are right on average, least squares scatters least. A combination of parameters can be estimated only if some combination of the observations has it as its mean.
+S A small set of means such as E(y₁) = β₁ + β₂, and the words BLUE or estimable.
+K The BLUE of l′β is l′β̂ for any solution β̂ of the normal equations.
+M Requiring normality. The Gauss–Markov theorem does not use it.
+M Stopping at an unbiased estimator without comparing variances.
+@ regression-t3.anova | ANOVA for regression and the overall F test
+R SST = SSR + SSE. With p regressors, F = (SSR/p)/(SSE/(n − p − 1)).
+I The total variation in y is split into a part the regression explains and a part it leaves. F asks whether the explained part is larger than noise would give per degree of freedom.
+S A sum-of-squares table, or H₀: all slopes are zero.
+K F = (R²/p)/[(1 − R²)/(n − p − 1)]. In simple regression F = t² for the slope.
+M Forgetting the degree of freedom for the intercept.
+M Reading a significant F as saying every slope is non-zero.
+@ regression-t4.r2 | R² and adjusted R²
+R R² = 1 − SSE/SST. Adjusted R² = 1 − (1 − R²)(n − 1)/(n − p − 1).
+I R² is the share of the variation the model explains. It can never fall when a regressor is added, so the adjusted version charges for each extra one.
+S Models of different sizes are compared, or a goodness of fit is computed.
+K Adjusted R² rises exactly when the added variable has |t| > 1. In simple regression R² is the square of the correlation.
+M Choosing the model with the larger R² when the numbers of regressors differ.
+M Thinking adjusted R² cannot be negative.
+@ regression-t5.vif | Multicollinearity
+R VIF_j = 1/(1 − R_j²), where R_j² comes from regressing x_j on the other regressors.
+I When two regressors move together, the data cannot tell which one is responsible. The estimates stay unbiased but their variances grow.
+S High R² with small t values, a large VIF, or X′X nearly singular.
+K With two regressors R_j² = r², so VIF = 1/(1 − r²).
+M Saying that collinearity makes least squares biased.
+M Confusing perfect collinearity, where the estimates do not exist, with strong collinearity.
+@ regression-t6.dw | Autocorrelation and Durbin–Watson
+R d = Σ(eₜ − eₜ₋₁)²/Σeₜ² ≈ 2(1 − ρ̂). It lies between 0 and 4, and 2 means no first-order autocorrelation.
+I If each error resembles the one before, neighbouring residuals are close and d is small. If the signs alternate, the differences are large and d is near 4.
+S Time-ordered data, a value of d, or the bounds d_L and d_U.
+K ρ̂ ≈ 1 − d/2.
+M Taking d near 0 as no autocorrelation. It signals strong positive autocorrelation.
+M Using the test when a lagged dependent variable is among the regressors.
+@ regression-t7.gls | Heteroscedasticity and GLS
+R If Var(ε) = σ²V, then GLS β̂ = (X′V⁻¹X)⁻¹X′V⁻¹y is BLUE. For a diagonal V this is weighting each case by 1/variance.
+I Observations with more noise deserve less say. Dividing each row by its standard deviation makes the noise equal, and ordinary least squares is then right again.
+S Error variance that changes with x, or a known matrix V.
+K If Var(εᵢ) ∝ xᵢ², divide the whole equation by xᵢ.
+M Saying that least squares becomes biased. It stays unbiased but loses efficiency, and its usual standard errors are wrong.
+M Weighting by the variance instead of by its inverse.
+@ regression-t8.iv | Endogeneity and instrumental variables
+R An instrument Z must be related to X and unrelated to the error. With one instrument β̂ = Cov(Z, Y)/Cov(Z, X).
+I X is mixed up with the error, so its raw relation with Y misleads. The instrument moves X without touching the error, so only the clean part of the movement is used.
+S A regressor correlated with the error through omission, simultaneity or measurement error.
+K β̂ = reduced-form slope/first-stage slope.
+M Checking only relevance. Exogeneity is needed too, and it cannot be tested with a single instrument.
+M Expecting IV to be unbiased in small samples. It is consistent.
+@ regression-t9.reduced | Reduced form of a system
+% reduced.form|equilibrium
+R The reduced form writes each endogenous variable using only exogenous variables and errors. Solve the structural equations to get it.
+I The structural equations describe behaviour, such as demand and supply, and hold together at the same time. Solving them shows how an outside change finally moves each variable.
+S A demand and supply pair is given, and a coefficient of the solved equation for price or quantity is wanted.
+K Only the coefficients of the endogenous variable you solve for go into the divisor. Collect them on one side first.
+M Losing a sign when a term moves across the equals sign.
+M Reading a structural coefficient as if it were the reduced-form one.
+@ regression-t9.identification | Identification in simultaneous equations
+R Order condition: an equation in a system of G equations is identified only if it leaves out at least G − 1 variables of the system. The rank condition is necessary and sufficient.
+I An equation can be told apart from the others only if something shifts them while leaving it alone. The variables it leaves out do that job.
+S Two or more equations with shared endogenous variables, and the words identified, exactly or over.
+K Count the variables each equation excludes: fewer than G − 1 is unidentified, exactly G − 1 just identified, more over-identified, provided that the rank condition holds.
+M Stopping at the order condition, which is only necessary.
+M Counting only the exogenous variables that are excluded and forgetting the endogenous ones in this form of the rule.
+@ regression-t10.tsls | Two-stage least squares
+R Stage 1 regresses the endogenous X on the instruments to get X̂. Stage 2 regresses Y on X̂.
+I The first stage keeps only the part of X driven by the instruments, which is unrelated to the error. The second stage uses that clean part.
+S More instruments than endogenous regressors, or the word 2SLS.
+K With exactly as many instruments as endogenous regressors, 2SLS equals the simple IV estimator.
+M Taking the residuals of stage 2 as they stand. The error variance must use the original X, not X̂.
+M Using weak instruments, which leave the estimate biased towards least squares.
+@ regression-t11.dummy | Dummy variables
+R A factor with m categories needs m − 1 dummies when the model has an intercept.
+I A dummy is a switch. Turned on, it shifts the intercept by its coefficient, which measures the gap from the base category.
+S Categories such as sex, region or season used as regressors.
+K The coefficient of D × x is the difference between the slopes of the two groups.
+M Including all m dummies with an intercept, which makes the columns dependent.
+M Reading the coefficient as the mean of the group instead of a difference from the base.
+@ regression-t12.logit | Logistic regression
+R log[p/(1 − p)] = β₀ + β₁x. A unit rise in x multiplies the odds by e^(β₁).
+I A probability must stay between 0 and 1, but a straight line does not. The log-odds can be any real number, so the line is fitted on that scale.
+S A yes-or-no response, or the words odds or logit.
+K p = 1/2 exactly where β₀ + β₁x = 0.
+M Reading β₁ as the change in the probability.
+M Expecting least squares. The model is fitted by maximum likelihood.
+@ regression-t13.restricted | Linear restrictions
+R F = [(SSE_R − SSE_U)/q]/[SSE_U/(n − k)], where q is the number of restrictions and k the number of parameters of the full model.
+I Forcing the restrictions can only make the fit worse. F asks whether it became worse by more than chance.
+S H₀ states one or more linear relations, such as β₁ = β₂.
+K Substitute the restriction into the model and refit. That gives SSE_R directly.
+M Reversing the difference. SSE_R is never smaller than SSE_U.
+M Counting parameters instead of restrictions for q.
+@ regression-t14.eiv | Errors in variables
+R With classical error in x, the least-squares slope tends to β·σ²_x/(σ²_x + σ²_u), closer to zero than β.
+I Noise in x spreads the points sideways and flattens the line. More data does not cure it.
+S A regressor measured with error, or the word attenuation.
+K The factor σ²_x/(σ²_x + σ²_u) is the reliability ratio, between 0 and 1.
+M Thinking that error in y biases the slope. It only adds noise.
+M Expecting the bias to vanish as n grows.
+@ regression-t15.kclass | k-class estimators
+R κ = 0 is ordinary least squares and κ = 1 is two-stage least squares. LIML uses the smallest root of a determinantal equation as κ.
+I One formula with a dial κ runs from least squares, which ignores endogeneity, to estimators that correct for it.
+S The words k-class, LIML or Fuller.
+K In an exactly identified equation LIML and 2SLS coincide.
+M Exchanging the values of κ for least squares and 2SLS.
+M Expecting LIML and 2SLS to differ in large samples. They have the same asymptotic distribution under the usual conditions.

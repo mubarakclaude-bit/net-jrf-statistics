@@ -18,12 +18,24 @@
         "P(B)/P(A∩B)"
       ],
       "answer": "A",
-      "explanation": "Conditional probability divides by the event known to have occurred.",
+      "explanation": "Knowing B happened shrinks the sample space to B, so the joint probability is divided by P(B).",
       "work": [
-        "P(A | B) = P(A ∩ B)/P(B).",
-        "Divide by the event that occurred.",
-        "So A."
-      ]
+        "Restrict: only outcomes in B are still possible, and the ones that also give A form A ∩ B.",
+        "Rescale: divide by P(B), so that the probabilities inside B add to 1: P(A | B) = P(A ∩ B)/P(B).",
+        "Check: P(B | B) = P(B)/P(B) = 1, as it must be."
+      ],
+      "concept": "probability-t12.conditional",
+      "asked": "Pick the definition of the probability of A when B is known to have happened.",
+      "optNotes": {
+        "B": "This divides by P(A), so it is P(B | A): the condition has been turned round.",
+        "C": "The product P(A)P(B) equals P(A ∩ B) under independence. It is a joint probability, not a conditional one.",
+        "D": "This is upside down. It is at least 1, and a probability cannot exceed 1."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-02",
@@ -38,12 +50,24 @@
         "P(A|B)/P(B)"
       ],
       "answer": "B",
-      "explanation": "Rearrange the conditional probability definition.",
+      "explanation": "Multiply the definition of P(A | B) by P(B): first B happens, then A happens given B.",
       "work": [
-        "From the definition: P(A ∩ B) = P(A | B)P(B).",
-        "P(A)P(B) needs independence.",
-        "So B."
-      ]
+        "Start: P(A | B) = P(A ∩ B)/P(B).",
+        "Multiply both sides by P(B): P(A ∩ B) = P(A | B)P(B).",
+        "Read it: the chance of B, times the chance of A once B has happened."
+      ],
+      "concept": "probability-t12.conditional",
+      "asked": "Write the probability that both events happen, using a conditional probability.",
+      "optNotes": {
+        "A": "This needs independence. For a counterexample take A = B with P(A) = 1/2: P(A ∩ B) is 1/2, not 1/4.",
+        "C": "Dividing by P(A) goes the wrong way. The correct form with this conditional is P(B | A)P(A).",
+        "D": "Dividing by P(B) a second time does not undo the division in the definition. Multiplying does."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-03",
@@ -58,12 +82,24 @@
         "ΠP(B|A_i)"
       ],
       "answer": "C",
-      "explanation": "Law of total probability.",
+      "explanation": "B is cut into separate pieces, one inside each A_i. Add the pieces.",
       "work": [
-        "Partition: B = ∪(B ∩ Aᵢ), disjoint.",
-        "P(B) = ΣP(B | Aᵢ)P(Aᵢ).",
-        "So C."
-      ]
+        "Cut B: B = (B ∩ A₁) ∪ … ∪ (B ∩ A_k), and these pieces do not overlap.",
+        "Add: P(B) = Σ P(B ∩ A_i), because disjoint probabilities add.",
+        "Use the multiplication rule on each piece: P(B ∩ A_i) = P(B | A_i)P(A_i), so P(B) = Σ P(B | A_i)P(A_i)."
+      ],
+      "concept": "probability-t12.total",
+      "asked": "The events A₁, …, A_k split the sample space with no overlap. Express P(B) through them.",
+      "optNotes": {
+        "A": "These are the posteriors. They add to 1, whatever P(B) is.",
+        "B": "This is the rate of B inside one group only. The other groups are ignored.",
+        "D": "A product is for events that must all happen. Here B arrives by one route or another, so the routes add."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-04",
@@ -78,20 +114,33 @@
         "0.1085"
       ],
       "answer": "D",
-      "explanation": ".95(.01)+.10(.99)=.1085.",
+      "explanation": "A positive comes from an ill person (true positive) or from a healthy one (false positive). Add the two routes.",
       "check": ".95(.01)+.10(.99)=.1085.",
       "work": [
-        "True positives: 0.95 × 0.01 = 0.0095.",
-        "False positives: 0.10 × 0.99 = 0.099.",
-        "P(+) = 0.1085."
-      ]
+        "Ill and positive: 0.01 × 0.95 = 0.0095.",
+        "Healthy and positive: 0.99 × (1 − 0.90) = 0.99 × 0.10 = 0.099.",
+        "Add: P(+) = 0.0095 + 0.099 = 0.1085.",
+        "Check: the answer must lie between the two group rates, 0.10 and 0.95. It sits near 0.10 because almost everyone is healthy."
+      ],
+      "concept": "probability-t12.total",
+      "asked": "Given: 1% are ill, 95% of the ill test positive, and 90% of the healthy test negative. Find the chance that a random person tests positive.",
+      "optNotes": {
+        "A": "This multiplies the false-positive rate 0.10 by the sensitivity 0.95. No route has that probability.",
+        "B": "The healthy group was given its negative rate 0.90 instead of its positive rate 0.10.",
+        "C": "This is the prevalence: the chance of being ill, not of testing positive."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-05",
       "format": "single",
       "topic": "probability-t12",
       "diff": "easy",
-      "stem": "For the same test, P(D|+) is approximately:",
+      "stem": "A disease has prevalence 1%. A test has sensitivity 95% and specificity 90%. P(D|+) is approximately:",
       "options": [
         "0.0876",
         "0.95",
@@ -99,12 +148,25 @@
         "0.9124"
       ],
       "answer": "A",
-      "explanation": ".0095/.1085=.08756.",
+      "explanation": "Of all positives, find the share that come from ill people. Healthy people are so many that their false positives dominate.",
       "work": [
-        "P(D | +) = P(+ | D)P(D)/P(+).",
-        "= 0.0095/0.1085 = 0.0876.",
-        "Low prevalence keeps it small."
-      ]
+        "Positives from the ill: 0.01 × 0.95 = 0.0095.",
+        "Positives from the healthy: 0.99 × 0.10 = 0.099.",
+        "Share: P(D | +) = 0.0095/(0.0095 + 0.099) = 0.0095/0.1085 ≈ 0.0876.",
+        "In 10,000 people: 95 true positives against 990 false ones, so 95 out of 1085."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "Given the test above, a person tests positive. Find the chance that the person is ill.",
+      "optNotes": {
+        "B": "This is the sensitivity P(+ | D). The condition is the wrong way round.",
+        "C": "This is P(+), the denominator only.",
+        "D": "This is the complement: the chance that a person who tests positive is healthy."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-06",
@@ -119,12 +181,24 @@
         "P(+|Dᶜ)"
       ],
       "answer": "B",
-      "explanation": "Specificity is the true-negative probability among healthy individuals.",
+      "explanation": "Specificity measures how well the test clears healthy people, so it is taken out of the healthy.",
       "work": [
-        "Specificity: true negatives among the healthy.",
-        "P(− | Dᶜ).",
-        "So B."
-      ]
+        "Group: specificity looks only at people without the disease, so the condition is Dᶜ.",
+        "Correct result for them: a negative. So specificity = P(− | Dᶜ).",
+        "Memory aid: SeNsitivity is about the ill, SPecificity about the healthy being passed."
+      ],
+      "concept": "probability-t12.tests",
+      "asked": "Pick the definition of specificity.",
+      "optNotes": {
+        "A": "This is the sensitivity: correct positives among the ill.",
+        "C": "This is the positive predictive value. It conditions on the result, not on health.",
+        "D": "This is the false-positive rate, the complement 1 − specificity."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-07",
@@ -139,12 +213,24 @@
         "sensitivity"
       ],
       "answer": "C",
-      "explanation": "A false positive occurs among those without disease.",
+      "explanation": "Healthy people test either negative or positive, and these two rates add to 1.",
       "work": [
-        "False positive: + among the healthy.",
-        "P(+ | Dᶜ) = 1 − specificity.",
-        "So C."
-      ]
+        "Group: a false positive is a positive result in a healthy person, P(+ | Dᶜ).",
+        "Inside that group: P(+ | Dᶜ) + P(− | Dᶜ) = 1.",
+        "So P(+ | Dᶜ) = 1 − specificity."
+      ],
+      "concept": "probability-t12.tests",
+      "asked": "Express the chance that a healthy person tests positive through a standard test measure.",
+      "optNotes": {
+        "A": "Specificity is the true-negative rate. It is the other half of the healthy group.",
+        "B": "This is the false-negative rate, P(− | D), taken among the ill.",
+        "D": "Sensitivity is P(+ | D), the positives among the ill, not among the healthy."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-08",
@@ -159,20 +245,33 @@
         "0.032"
       ],
       "answer": "D",
-      "explanation": ".6(.02)+.4(.05)=.032.",
+      "explanation": "Weight each machine's defect rate by its share of the output, then add.",
       "check": ".6(.02)+.4(.05)=.032.",
       "work": [
-        "Total probability: 0.6 × 0.02 + 0.4 × 0.05.",
-        "= 0.012 + 0.020.",
-        "= 0.032."
-      ]
+        "Machine 1: 0.6 × 0.02 = 0.012.",
+        "Machine 2: 0.4 × 0.05 = 0.020.",
+        "Add: P(D) = 0.012 + 0.020 = 0.032.",
+        "Check: 0.032 lies between 0.02 and 0.05, as a weighted average must."
+      ],
+      "concept": "probability-t12.total",
+      "asked": "Two machines share the output 60% to 40%, with defect rates 2% and 5%. Find the overall defect rate.",
+      "optNotes": {
+        "A": "The two rates were added without weights. The result exceeds both rates, so it cannot be an average of them.",
+        "B": "This is the rate of machine 1 alone.",
+        "C": "This is the rate of machine 2 alone."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-09",
       "format": "single",
       "topic": "probability-t12",
       "diff": "moderate",
-      "stem": "For the same machines, P(M₂|D) is:",
+      "stem": "Machine M₁ makes 60% of the items with defect rate 0.02. Machine M₂ makes 40% with defect rate 0.05. An item is found defective. P(M₂|D) is:",
       "options": [
         "0.625",
         "0.4",
@@ -180,12 +279,25 @@
         "0.32"
       ],
       "answer": "A",
-      "explanation": ".02/.032=.625.",
+      "explanation": "Compare the two routes to a defect, and take machine 2's share.",
       "work": [
-        "P(M₂ | D) = 0.4 × 0.05/0.032.",
-        "= 0.020/0.032.",
-        "= 0.625."
-      ]
+        "Defects from M₁: 0.6 × 0.02 = 0.012.",
+        "Defects from M₂: 0.4 × 0.05 = 0.020.",
+        "Share: P(M₂ | D) = 0.020/(0.012 + 0.020) = 0.020/0.032 = 0.625.",
+        "Check: M₂ makes fewer items but is worse, so the evidence of a defect should raise 0.4. It does."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "An item is defective. Find the chance that machine 2 made it.",
+      "optNotes": {
+        "B": "This is the prior share of machine 2. The evidence of a defect has not been used.",
+        "C": "This is P(D | M₂): the condition is the wrong way round.",
+        "D": "The digits resemble P(D) = 0.032 with the decimal point moved. As a posterior it would lie below the prior 0.4, although a defect points towards the worse machine."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-10",
@@ -200,12 +312,25 @@
         "Exhaustive"
       ],
       "answer": "B",
-      "explanation": "Their intersection is zero, not the product of positive marginals.",
+      "explanation": "If one happens, the other certainly did not. That is strong dependence.",
       "work": [
-        "Exclusive: P(A ∩ B) = 0 ≠ P(A)P(B) > 0.",
-        "So dependent.",
-        "So B."
-      ]
+        "Exclusive: P(A ∩ B) = 0.",
+        "Independence would need P(A ∩ B) = P(A)P(B), which is positive here.",
+        "0 is not positive, so the events are dependent.",
+        "Example: one toss of a coin, heads and tails. Knowing heads occurred rules out tails."
+      ],
+      "concept": "probability-t12.independence",
+      "asked": "Two events can each happen, but never together. Decide whether they are independent.",
+      "optNotes": {
+        "A": "Independence would need a positive probability of both happening. Exclusive events have none.",
+        "C": "Identical events always happen together. These never do.",
+        "D": "Exhaustive means one of them must happen. On a die, {1} and {2} are exclusive but not exhaustive."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-11",
@@ -220,12 +345,24 @@
         "1−P(A)"
       ],
       "answer": "C",
-      "explanation": "Independence means conditioning does not change probability.",
+      "explanation": "Independence means that news of B leaves the chance of A unchanged.",
       "work": [
-        "Independent: P(A ∩ B) = P(A)P(B).",
-        "P(A | B) = P(A)P(B)/P(B) = P(A).",
-        "So C."
-      ]
+        "Definition: P(A | B) = P(A ∩ B)/P(B).",
+        "Independence: P(A ∩ B) = P(A)P(B).",
+        "Cancel P(B): P(A | B) = P(A)."
+      ],
+      "concept": "probability-t12.independence",
+      "asked": "Say what conditioning on B does to P(A) when the two are independent.",
+      "optNotes": {
+        "A": "P(B) is the factor that cancels. The probability asked about is that of A.",
+        "B": "The joint probability is P(A)P(B). The division by P(B) is still to be done.",
+        "D": "This is the probability that A does not happen."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-12",
@@ -240,20 +377,32 @@
         "0.067"
       ],
       "answer": "D",
-      "explanation": ".9(.02)+.05(.98)=.067.",
+      "explanation": "Add the true positives and the false positives.",
       "check": ".9(.02)+.05(.98)=.067.",
       "work": [
-        "True positives: 0.9 × 0.02 = 0.018.",
-        "False positives: 0.05 × 0.98 = 0.049.",
-        "P(+) = 0.067."
-      ]
+        "Ill and positive: 0.02 × 0.90 = 0.018.",
+        "Healthy and positive: 0.98 × (1 − 0.95) = 0.98 × 0.05 = 0.049.",
+        "Add: P(+) = 0.018 + 0.049 = 0.067."
+      ],
+      "concept": "probability-t12.total",
+      "asked": "Given: 2% are ill, sensitivity is 90%, specificity is 95%. Find the overall chance of a positive test.",
+      "optNotes": {
+        "A": "This is the specificity.",
+        "B": "This is the prevalence, the chance of being ill.",
+        "C": "This is the false-negative rate, 1 − sensitivity."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-13",
       "format": "single",
       "topic": "probability-t12",
       "diff": "moderate",
-      "stem": "For the same test, PPV is approximately:",
+      "stem": "A disease has prevalence 2%. A test has sensitivity 90% and specificity 95%. Its positive predictive value (PPV) is approximately:",
       "options": [
         "0.2687",
         "0.90",
@@ -261,19 +410,31 @@
         "0.7313"
       ],
       "answer": "A",
-      "explanation": ".018/.067=.26866.",
+      "explanation": "Take the true positives as a share of all positives.",
       "work": [
-        "PPV = P(D | +) = 0.018/0.067.",
-        "= 0.2687.",
-        "So A."
-      ]
+        "True positives: 0.02 × 0.90 = 0.018.",
+        "False positives: 0.98 × 0.05 = 0.049.",
+        "PPV = 0.018/(0.018 + 0.049) = 0.018/0.067 ≈ 0.2687."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "PPV means P(ill | positive). Find it for this test.",
+      "optNotes": {
+        "B": "This is the sensitivity, P(positive | ill).",
+        "C": "This is P(positive), the denominator.",
+        "D": "This is the share of false positives, 1 − PPV."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-14",
       "format": "single",
       "topic": "probability-t12",
       "diff": "moderate",
-      "stem": "For the same test, NPV is approximately:",
+      "stem": "A disease has prevalence 2%. A test has sensitivity 90% and specificity 95%. Its negative predictive value (NPV) is approximately:",
       "options": [
         "0.95",
         "0.9979",
@@ -281,12 +442,25 @@
         "0.0021"
       ],
       "answer": "B",
-      "explanation": ".931/.933=.99786.",
+      "explanation": "Take the true negatives as a share of all negatives.",
       "work": [
-        "True negatives: 0.95 × 0.98 = 0.931.",
-        "P(−) = 1 − 0.067 = 0.933.",
-        "NPV = 0.931/0.933 = 0.9979."
-      ]
+        "True negatives: 0.98 × 0.95 = 0.931.",
+        "False negatives: 0.02 × (1 − 0.90) = 0.02 × 0.10 = 0.002.",
+        "NPV = 0.931/(0.931 + 0.002) = 0.931/0.933 ≈ 0.9979.",
+        "Why so high: few people are ill, so few negatives can be mistaken."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "NPV means P(healthy | negative). Find it for this test.",
+      "optNotes": {
+        "A": "This is the specificity, P(negative | healthy).",
+        "C": "This is P(negative), the denominator.",
+        "D": "This is the share of negatives who are ill, 1 − NPV."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-15",
@@ -301,12 +475,24 @@
         "The complement rule"
       ],
       "answer": "C",
-      "explanation": "It computes P(cause|evidence) from P(evidence|cause) and prior.",
+      "explanation": "It takes probabilities of evidence given a cause and returns the probability of a cause given the evidence.",
       "work": [
-        "Bayes turns P(evidence | cause) into P(cause | evidence).",
-        "It reverses the conditioning.",
-        "So C."
-      ]
+        "Known: P(evidence | cause), for each cause.",
+        "Wanted: P(cause | evidence).",
+        "The two events swap sides of the bar, so what is reversed is the direction of conditioning."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "Say what Bayes' theorem turns round.",
+      "optNotes": {
+        "A": "The partition of causes stays the same. It is used to build the denominator.",
+        "B": "The sample space does not change. Only the event we condition on does.",
+        "D": "The complement rule, P(Aᶜ) = 1 − P(A), is a different tool and has nothing to reverse."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-16",
@@ -321,13 +507,26 @@
         "Likelihood ratio"
       ],
       "answer": "D",
-      "explanation": "Odds form of Bayes theorem.",
+      "explanation": "The evidence changes the odds by how much likelier it is under one hypothesis than under the other.",
       "check": "Odds form of Bayes theorem.",
       "work": [
-        "Odds form: P(D | +)/P(Dᶜ | +) = [P(D)/P(Dᶜ)] × [P(+ | D)/P(+ | Dᶜ)].",
-        "The second factor is the likelihood ratio.",
-        "So D."
-      ]
+        "Write Bayes for D and for Dᶜ: P(D | +) = P(+ | D)P(D)/P(+) and P(Dᶜ | +) = P(+ | Dᶜ)P(Dᶜ)/P(+).",
+        "Divide them. P(+) cancels: posterior odds = [P(D)/P(Dᶜ)] × [P(+ | D)/P(+ | Dᶜ)].",
+        "The second bracket compares the likelihood of the evidence under the two hypotheses: the likelihood ratio.",
+        "Example: prevalence 1%, sensitivity 0.95, specificity 0.90. Odds (1/99) × 9.5 = 0.096, a probability of 0.0876."
+      ],
+      "concept": "probability-t12.bayes",
+      "asked": "Bayes' theorem can be written with odds. Name the factor that multiplies the prior odds.",
+      "optNotes": {
+        "A": "Specificity enters only through the bottom of the ratio, as 1 − specificity.",
+        "B": "Prevalence is already inside the prior odds.",
+        "C": "The false-positive rate is the denominator of the ratio. The sensitivity is needed as well."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-17",
@@ -342,12 +541,24 @@
         "0.1"
       ],
       "answer": "A",
-      "explanation": ".4×.5=.2.",
+      "explanation": "Multiply: A happens, then B happens given A.",
       "work": [
-        "P(A ∩ B) = P(B | A)P(A).",
-        "= 0.5 × 0.4 = 0.2.",
-        "So A."
-      ]
+        "Rule: P(A ∩ B) = P(A)P(B | A).",
+        "Put in the numbers: 0.4 × 0.5 = 0.2.",
+        "Check: P(A ∩ B) cannot exceed P(A) = 0.4."
+      ],
+      "concept": "probability-t12.conditional",
+      "asked": "Given P(A) and P(B | A), find the chance that both happen.",
+      "optNotes": {
+        "B": "The two probabilities were added. A joint probability cannot be larger than P(A) = 0.4.",
+        "C": "This is P(B | A) itself. The factor P(A) is missing.",
+        "D": "A difference of a probability and a conditional probability has no meaning here."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-18",
@@ -362,12 +573,24 @@
         ".075"
       ],
       "answer": "B",
-      "explanation": ".15/.5=.3.",
+      "explanation": "Divide the joint probability by the probability of the event that is given.",
       "work": [
-        "P(A | B) = P(A ∩ B)/P(B).",
-        "= 0.15/0.5 = 0.3.",
-        "So B."
-      ]
+        "Rule: P(A | B) = P(A ∩ B)/P(B).",
+        "Put in the numbers: 0.15/0.5 = 0.3.",
+        "Check: dividing by a number below 1 must raise 0.15. It does."
+      ],
+      "concept": "probability-t12.conditional",
+      "asked": "Given P(B) and P(A ∩ B), find the probability of A once B is known.",
+      "optNotes": {
+        "A": "The two numbers were added. The definition divides.",
+        "C": "This is P(A ∩ B). It has not been rescaled by P(B).",
+        "D": "Multiplied instead of divided. Conditioning on B cannot make the joint probability smaller."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-19",
@@ -408,9 +631,17 @@
         }
       },
       "work": [
-        "Tool: sensitivity and specificity condition on disease status; PPV conditions on the result.",
-        "Settle statement C (false: PPV = P(D | +)): only option C is left."
-      ]
+        "Ask of each measure: out of which group is it taken?",
+        "Out of the ill: sensitivity, P(+ | D). Out of the healthy: specificity, P(− | Dᶜ), and its complement, the false-positive rate. So statements A, B and D hold.",
+        "Out of the positives: PPV, P(D | +). Statement C writes P(+ | D), which is the sensitivity, so it is false."
+      ],
+      "concept": "probability-t12.tests",
+      "asked": "Check four statements about sensitivity, specificity, PPV and the false-positive rate.",
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     },
     {
       "id": "pr-t12-m-20",
@@ -451,10 +682,17 @@
         }
       },
       "work": [
-        "Tool: a partition is disjoint and exhaustive; it gives total probability and Bayes.",
-        "Settle statement A (true: a partition is disjoint): options A, C, D remain.",
-        "Then statement D (true: Bayes reverses the conditioning): only option D is left."
-      ]
+        "A partition has two properties: no overlap (statement A) and no gaps (statement B).",
+        "They are what total probability needs: no overlap lets the pieces of B be added, and no gaps means none is missed (statement C).",
+        "Bayes divides one piece by that total: P(A_j | B) = P(B | A_j)P(A_j)/P(B) (statement D). All four hold."
+      ],
+      "concept": "probability-t12.total",
+      "asked": "Check four statements about a partition and what it is used for.",
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-24"
+      }
     }
   ],
   "provenance": "Original GPT-authored questions; no PYQ attribution."

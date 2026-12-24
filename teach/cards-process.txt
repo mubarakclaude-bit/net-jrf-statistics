@@ -1,0 +1,204 @@
+// Concept cards: stochastic processes, time series, R programming.
+@ stochastic-t1.nstep | Markov chains and n-step probabilities
+R The n-step probabilities are the entries of Pⁿ, and the distribution after n steps is π⁽ⁿ⁾ = π⁽⁰⁾Pⁿ. Chapman–Kolmogorov: Pᵐ⁺ⁿ = PᵐPⁿ.
+I The next state depends only on the present one. To go from i to j in two steps, pass through every possible middle state and add.
+S A matrix whose rows add to 1, and a question about a state some steps later.
+K For two steps, multiply row i by column j. There is no need for the whole matrix.
+M Writing the starting distribution as a column on the right. It is a row on the left.
+M Raising the single entry pᵢⱼ to a power instead of the matrix.
+@ stochastic-t2.stationary | Stationary distributions
+R Solve πP = π with Σπᵢ = 1. A finite irreducible chain has exactly one solution, and πᵢ = 1/(mean return time to i).
+I In the long run the flow into each state equals the flow out. The balance fixes the share of time spent in each state.
+S The words long run, steady state, limiting or invariant.
+K For two states with P(1→2) = a and P(2→1) = b: π = (b, a)/(a + b). If the columns also add to 1, π is uniform.
+M Solving Pπ = π instead of πP = π.
+M Assuming that Pⁿ converges for a periodic chain. π still exists, but Pⁿ oscillates.
+@ stochastic-t3.firstpassage | First passage and return times
+R f⁽ⁿ⁾ᵢⱼ is the chance that the first visit to j happens at step n. Mean times satisfy mᵢ = 1 + Σ pᵢₖmₖ over the states k other than the target.
+I Being at j at step n is not the same as arriving there for the first time. For the mean, take one step, then add the remaining time from wherever you land.
+S The words first, mean time to reach, or expected return.
+K The mean return time to i is 1/πᵢ in a finite irreducible chain.
+M Using the entries of Pⁿ, which include earlier visits.
+M Forgetting the 1 for the step just taken.
+@ stochastic-t4.classification | Classification of states
+R State i is recurrent when return is certain, which is the same as Σ p⁽ⁿ⁾ᵢᵢ = ∞. Recurrence, transience and period are shared by all states that communicate.
+I Draw the arrows. States that can reach each other form a class. If a class has an exit with no way back, its states are transient.
+S A transition matrix and the words recurrent, transient, absorbing, irreducible or period.
+K A finite chain has at least one recurrent state, and in a finite chain every closed class is recurrent. A self-loop makes its class aperiodic.
+M Finding the period from the shortest cycle. It is the greatest common divisor of all return lengths.
+M Calling a state recurrent because return is possible. Return must be certain.
+@ stochastic-t5.poisson | The Poisson process
+R N(t) ~ Poisson(λt), counts over disjoint intervals are independent, and the gaps are independent exponentials with mean 1/λ.
+I Events arrive at a steady average rate with no memory. Count them and you get a Poisson number. Time them and you get exponential waits.
+S Arrivals at a rate per hour, with a count or a waiting time wanted.
+K Given N(t) = n, the arrival times are like n sorted uniforms on (0, t), so N(s) given N(t) = n is B(n, s/t).
+M Leaving λ per hour while the time is in minutes.
+M Merging incorrectly. Rates of independent processes add, and each event is of type 1 with probability λ₁/(λ₁ + λ₂).
+@ stochastic-t6.walk | Random walk and gambler's ruin
+R Starting from i with a fortune N as target: P(reach N before 0) = i/N for a fair game, and [1 − (q/p)ⁱ]/[1 − (q/p)ᴺ] otherwise.
+I In a fair game the expected fortune never changes, so the chance of reaching N must be i/N. With an unfair game the advantage builds up at every step.
+S Steps of +1 and −1, two barriers, or a gambler.
+K The mean duration of a fair game is i(N − i). A simple symmetric walk on the line is recurrent, and any other p makes it transient.
+M Using the fair formula when p ≠ 1/2.
+M Exchanging the chance of ruin with the chance of winning.
+@ stochastic-t7.birthdeath | Birth–death processes and M/M/1
+R M/M/1 with ρ = λ/μ < 1: pₙ = (1 − ρ)ρⁿ, L = ρ/(1 − ρ) and W = 1/(μ − λ).
+I Customers arrive at rate λ and leave at rate μ. A steady state exists only when service is faster than arrival. Then the flow up between two levels equals the flow down.
+S Arrival and service rates, and a queue length or a waiting time.
+K Little's law L = λW links the two. For the queue alone, L_q = ρ²/(1 − ρ).
+M Confusing the time in the system W with the time in the queue W_q = W − 1/μ.
+M Using the formulas when λ ≥ μ. No steady state exists.
+@ stochastic-t8.branching | Branching processes
+R E(Zₙ) = mⁿ for mean offspring m. The extinction probability is the smallest root in [0, 1] of s = G(s), the offspring generating function.
+I For the line to die out, every child's own line must die out, and these lines are independent. That gives s = G(s).
+S Offspring probabilities and the question of dying out.
+K If m ≤ 1, extinction is certain, except when every individual has exactly one child. s = 1 is always a root, so factor out s − 1.
+M Reporting the root 1 when m > 1. The smaller root is the answer.
+M Taking m = 1 as survival.
+@ stochastic-t9.renewal | Renewal processes
+R N(t)/t → 1/μ, where μ is the mean gap. With rewards, the long-run rate is E(reward per cycle)/E(length of a cycle).
+I Over a long time, the number of cycles is the time divided by the average cycle. Each cycle brings its average reward.
+S Repeated replacement, cycles, or a long-run average.
+K Find one full cycle, its mean length and its mean reward. Nothing else is needed.
+M Averaging the ratio of reward to length instead of taking the ratio of the averages.
+M Using the variance of the gaps. The rate depends only on their mean.
+@ timeseries-t1.stationarity | Stationarity and invertibility
+R Stationary: all roots of the AR polynomial φ(z) = 0 lie outside the unit circle. Invertible: the same for the MA polynomial θ(z).
+I Stationary means that old shocks fade. Invertible means that the present shock can be recovered from the past data.
+S AR or MA coefficients and a question on allowed values.
+K AR(2) is stationary when φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1. A pure MA is always stationary and a finite AR is always invertible.
+M Looking for roots inside the circle when the polynomial is written in the backshift B.
+M Checking the MA part for stationarity.
+@ timeseries-t2.identify | Identifying a model from ACF and PACF
+R AR(p): the PACF cuts off after lag p and the ACF tails off. MA(q): the ACF cuts off after lag q and the PACF tails off. ARMA: both tail off.
+I An MA(q) forgets completely after q steps, so its autocorrelation is exactly 0 from there on. For an AR(p), after removing the last p values nothing older adds information.
+S A table or a description of sample correlations by lag.
+K Compare with the band ±2/√n. Values inside it count as zero.
+M Exchanging the roles of ACF and PACF.
+M Taking a very slow decline as a high-order AR. It suggests a unit root.
+@ timeseries-t3.yulewalker | The Yule–Walker equations
+R For AR(p): ρ_k = φ₁ρ_{k−1} + … + φ_pρ_{k−p} for k ≥ 1. For AR(2): φ₁ = ρ₁(1 − ρ₂)/(1 − ρ₁²) and φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²).
+I Multiply the model by an earlier value and take expectations. The autocorrelations then obey the same recursion as the series.
+S Autocorrelations given and coefficients wanted, or the reverse.
+K For AR(1), φ = ρ₁. For AR(2), ρ₁ = φ₁/(1 − φ₂).
+M Taking φ₁ = ρ₁ in an AR(2).
+M Forgetting ρ₀ = 1 and ρ₋ₖ = ρₖ.
+@ timeseries-t4.acvf | Autocovariance of AR and MA processes
+R AR(1): γ₀ = σ²/(1 − φ²) and ρ_k = φᵏ. MA(1) with yₜ = eₜ + θeₜ₋₁: γ₀ = σ²(1 + θ²) and ρ₁ = θ/(1 + θ²).
+I Two values are correlated because they share shocks. Count which shocks they share and with what weights.
+S A model with its coefficients, and a variance, covariance or correlation at some lag.
+K For any MA, |ρ₁| of an MA(1) is at most 1/2, and correlations beyond lag q are 0.
+M Using σ² as the variance of the series. That is the variance of the noise.
+M Missing the sign convention of the MA part, eₜ − θeₜ₋₁ or eₜ + θeₜ₋₁.
+@ timeseries-t5.arima | Unit roots, differencing and ARIMA
+R ARIMA(p, d, q) means that the series differenced d times is a stationary ARMA(p, q).
+I A unit root lets shocks stay for ever. Taking differences leaves only the latest change and removes the accumulated part.
+S A factor (1 − B), a slowly dying ACF, or an equation whose coefficients add to 1.
+K Substitute z = 1 in the AR polynomial. If it gives 0, there is a unit root, so factor out (1 − B) and read p from what remains.
+M Naming p before factoring out the unit root.
+M Differencing too often, which puts a non-invertible MA term into the model.
+@ timeseries-t6.walk | Random walks
+R yₜ = δ + yₜ₋₁ + eₜ gives E(yₜ) = y₀ + δt and Var(yₜ) = tσ². The best forecast without drift is the last value.
+I The series adds up all the shocks and forgets none. So the uncertainty grows with time instead of settling.
+S Today's value equals yesterday's plus noise, possibly with a constant.
+K Corr(yₜ, yₜ₊ₖ) = √[t/(t + k)] for a walk started at a fixed value.
+M Calling it stationary because its mean is constant when δ = 0. Its variance grows.
+M Trusting a regression between two independent random walks.
+@ timeseries-t7.spectral | Spectral density and periodogram
+R f(ω) = (1/2π)Σγ_k cos(kω), summed over all integers k. For AR(1): f(ω) = (σ²/2π)/(1 − 2φ cos ω + φ²).
+I The variance is shared out among cycles of different speeds. Smooth series put most of it at low frequencies, jagged ones at high frequencies.
+S The letter ω, or the words frequency, spectrum or filter.
+K White noise is flat. Evaluate the formula at ω = 0 and ω = π to see the shape.
+M Exchanging low and high frequency for positive and negative φ. Positive φ is low.
+M Treating the raw periodogram as consistent. It needs smoothing.
+@ timeseries-t8.components | Components and smoothing
+R Additive model: Y = T + S + C + I. Multiplicative model: Y = T·S·C·I. Simple exponential smoothing: new level = α·observation + (1 − α)·old level.
+I A series mixes a long drift, a repeating yearly pattern, longer waves and noise. Averaging over a full season cancels the seasonal part.
+S Moving averages, seasonal indices or a smoothing constant α.
+K Use the multiplicative model when the seasonal swings grow with the level. Four-quarter multiplicative indices add to 400.
+M Forgetting to centre a moving average of even length.
+M Exchanging α and 1 − α.
+@ timeseries-t9.ergodic | Ergodicity
+R A stationary series is ergodic for the mean when its time average converges to μ. It is enough that γ_k → 0 as k grows.
+I We see one history, not many. Averaging over time can replace averaging over histories only if the distant past is forgotten.
+S A time average against a population mean, or a random level that is common to the whole series.
+K yₜ = A + eₜ with A random is stationary but not ergodic. Its time average tends to A.
+M Taking stationary to imply ergodic.
+M Requiring independence. Fading dependence is enough.
+@ timeseries-t10.wold | General linear process and Wold decomposition
+R A stationary, purely non-deterministic series can be written yₜ = μ + Σψⱼeₜ₋ⱼ with ψ₀ = 1 and Σψⱼ² < ∞. Its variance is σ²Σψⱼ².
+I Any such series is a weighted sum of present and past surprises. The weights ψⱼ say how long a surprise matters.
+S The weights ψ, or the words impulse response.
+K For AR(1) ψⱼ = φʲ. For ARMA(1, 1), with +θ in the MA part, ψⱼ = φ^(j−1)(φ + θ) for j ≥ 1.
+M Adding the ψⱼ instead of their squares for the variance.
+M Expecting the shocks to be independent. Wold's theorem gives only uncorrelated ones.
+@ timeseries-t11.forecast | Forecasting
+R For a stationary series the h-step forecast is the conditional mean, and its error variance is σ²(1 + ψ₁² + … + ψ²_{h−1}).
+I Replace future shocks by 0 and known values by what was observed. Far ahead, the past no longer helps, and the forecast returns to the mean.
+S A forecast origin, a horizon h, or a forecast interval.
+K For AR(1): ŷ(h) = μ + φʰ(yₙ − μ). For MA(q) the forecast is the mean for every h > q.
+M Applying φʰ to yₙ instead of to its distance from the mean.
+M Expecting the error variance to grow without limit. In a stationary series it approaches γ₀.
+@ rprog-t1.order | sort, rank, order, which and range
+R sort gives the values in order, order gives the positions that would sort them, rank gives each value's place, and which gives the positions where a condition is TRUE.
+I Ask of each function whether it returns values or positions. Most mistakes disappear with that question.
+S A short vector inside one of these functions, with the output to be predicted.
+K x[order(x)] is the same as sort(x). range returns two values, the minimum and the maximum.
+M Exchanging order and rank.
+M Expecting range to return the difference between maximum and minimum.
+@ rprog-t2.loops | Loops, functions and return values
+R A function returns the value of its last evaluated expression, unless return() is reached first.
+I Trace the code by hand: write down each variable, change it line by line, and stop when the loop condition fails.
+S A for or while loop, or a short function, with a result to be predicted.
+K Make a table with one column for each variable and one row for each pass of the loop.
+M Running a loop once too often or once too few.
+M Reading 1:n-1 as 1:(n-1). The colon is applied first, so it is (1:n) − 1.
+@ rprog-t3.scope | Scoping rules
+R A name is looked up first inside the function, then where the function was defined, and so on outwards. <- assigns locally, and <<- changes a variable in an enclosing level.
+I Each function call has its own notebook. If a name is not in it, R looks in the notebook of the place where the function was written, not of the place it was called from.
+S The same name used inside and outside a function.
+K Mark every assignment as local or global before reading off the answer.
+M Thinking that x <- 5 inside a function changes the global x.
+M Looking for a variable where the function is called. R uses the place of definition.
+@ rprog-t4.matrix | Matrices in R
+R matrix() fills column by column unless byrow = TRUE. %*% is matrix multiplication, * multiplies element by element, and solve(A) is the inverse.
+I A matrix is one long vector folded into columns. Knowing the direction of folding answers most questions.
+S Calls such as matrix(1:6, 2, 3), %*%, t(), apply() or dim().
+K In apply(A, 1, f) the 1 means rows, and 2 means columns.
+M Filling by rows by habit.
+M Reading A * B as the matrix product.
+@ rprog-t5.trace | Tracing output and ordering statements
+R Statements run from top to bottom, and an object must exist before it is used. Comparisons work element by element, and shorter vectors are recycled.
+I Behave like the machine: do one line at a time and write down what each object holds.
+S Lines to be put in order, or an output to be predicted.
+K Find the line that uses a result and put the line that creates it earlier.
+M Skipping over silent type changes. In a sum, TRUE counts as 1.
+M Expecting an assignment to print its value.
+@ rprog-t6.na | Summary functions and missing values
+R Any sum or mean that includes NA is NA, unless na.rm = TRUE. Test for missing values with is.na(x), never with x == NA.
+I NA means unknown, and a total with an unknown part is unknown.
+S A vector containing NA inside mean, sum, var or a comparison.
+K var and sd in R divide by n − 1.
+M Dividing by the full length after removing missing values.
+M Comparing with NA using ==, which returns NA.
+@ rprog-t7.lists | Lists, factors and formatting
+R x[["a"]] and x$a give the element itself, while x["a"] gives a shorter list. A factor stores codes for its sorted levels.
+I A list is a train of labelled wagons. Single brackets take a wagon, and double brackets take what is inside it.
+S Brackets of different kinds, or as.numeric applied to a factor.
+K To recover numbers from a factor f use as.numeric(as.character(f)).
+M Converting a factor straight to numbers, which gives the codes.
+M Confusing round, which rounds decimals, with signif, which keeps significant digits.
+@ rprog-t8.dataframe | Data frames, input, output and plots
+R In df[i, j] the first index picks rows and the second columns, and leaving one empty takes all of them.
+I A data frame is a list of columns of equal length. Rows are cases and columns are variables.
+S read.csv, subsetting with a condition, merge, or the name of a plotting function.
+K Match the plot to the data: hist for one numeric variable, barplot for categories, boxplot for groups, plot for two numeric variables.
+M Leaving out the comma in df[condition, ].
+M Confusing a histogram with a bar chart.
+@ rprog-t9.latex | LaTeX and document software
+R LaTeX commands begin with a backslash, arguments go in braces, and mathematics sits between $ signs or in an equation environment.
+I You describe what the text is, such as a section or a fraction, and the program decides how it looks.
+S A command to be matched with its effect.
+K Pair every \begin{…} with an \end{…} of the same name.
+M Using a mathematical command outside mathematics mode.
+M Confusing \label, which names a place, with \ref, which points to it.

@@ -174,6 +174,7 @@ const qstems = new Set(seeds.qsets.map(q => q.stem));
 const quizSets = new Set();
 for (const l of seeds.lessons) if (l.data && Array.isArray(l.data.scenes)) for (const s of l.data.scenes) if (s.kind === "quiz") quizSets.add(s.setId);
 
+const conceptIds = new Set(fs.existsSync(path.join(ROOT, "seed/meta_concepts.json")) ? read("seed/meta_concepts.json").concepts.map(c => c.id) : []);
 let nl = 0, nq = 0, nm = 0;
 for (const l of seeds.lessons) {
   if (!want(l.file)) continue;
@@ -205,6 +206,10 @@ for (const q of seeds.qsets) {
     if (remaining.length) fail("seed/" + q.file + " violates the " + (mastery ? "mastery-pool" : "pool") + " contract: " + brief(remaining) + (remaining.length > 4 ? " (+" + (remaining.length - 4) + " more)" : ""));
   }
   if (q.data.count !== q.data.items.length) fail("seed/" + q.file + ": count " + q.data.count + " does not equal items.length " + q.data.items.length);
+  for (const it of q.data.items) {
+    if (it.concept && !conceptIds.has(it.concept)) fail("seed/" + q.file + ": " + it.id + " names concept '" + it.concept + "', which is not in seed/meta_concepts.json");
+    if (it.optNotes && it.answer in it.optNotes) fail("seed/" + q.file + ": " + it.id + " has a note ruling out its own answer " + it.answer);
+  }
   const ids = q.data.items.map(i => i.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
   if (dup.length) fail("seed/" + q.file + ": duplicate item ids " + [...new Set(dup)].join(","));
 }

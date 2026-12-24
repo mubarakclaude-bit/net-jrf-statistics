@@ -27,7 +27,7 @@ Decisions (made by the owner, 2026-11-07):
 
 - `tools/seed-docs.js` is the only place that turns `seed/` into store documents:
   `lessons/<id>` from `seed/lesson_*.json`, `qsets/<stem>` from every other seed with an `items` array,
-  `meta/lessons` **generated** from the lesson seeds. It is read-only.
+  `meta/lessons` **generated** from the lesson seeds, and `meta/concepts`, the concept cards built from `teach/`. It is read-only.
 - `tools/gen-index.js` writes the generated index (`.cache/meta_lessons.generated.json`), validates the
   set (`--check`), and asserts one lesson is wired as its author says (`--expect`).
 - `test.js` and `build_site.js` use the shared builder. `addlesson.sh` edits **no** shared file; it asserts wiring.

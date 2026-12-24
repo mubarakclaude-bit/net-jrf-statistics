@@ -26,7 +26,7 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
   (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
   read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts};")(S, () => "");
+  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts, remindHTML};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -242,6 +242,23 @@ const sliderBad = [];
 for (const q of worked.filter(q => q.viz)) { const C = api.VIZ[q.viz.type]; for (const c of (C.controls ? C.controls(C.init(q.viz)) : [])) for (const v of [c.min, (c.min + c.max) / 2, c.max]) {
   const st = C.init(q.viz); st[c.k] = c.step >= 1 ? Math.round(v) : v; let o; try { o = C.draw(st); } catch (e) { o = { svg: "NaN" }; } if (/NaN|undefined|Infinity/.test(o.svg)) sliderBad.push(q.id + " " + c.k + "=" + st[c.k]); } }
 check("every question chart still draws at both ends of each slider", !sliderBad.length, sliderBad.slice(0, 6).join("; "));
+
+/* The teaching layer: concept cards, option notes, the reminder before the options */
+S.concepts = Object.fromEntries(docs["meta/concepts"].concepts.map(c => [c.id, c]));
+const allQ = Object.values(S.bank).flat(), show = q => api.explainQ(q), txt = h => h.replace(/<[^>]+>/g, "");
+const noted = allQ.filter(q => q.optNotes);
+check("no option note argues against the keyed answer", noted.length > 0 && noted.every(q => !(q.answer in q.optNotes)), noted.filter(q => q.answer in q.optNotes).map(q => q.id).join(" "));
+check("every option note is drawn beside its option", noted.every(q => (show(q).match(/class="xwn"/g) || []).length === Object.keys(q.optNotes).length));
+const named = allQ.filter(q => q.concept), cardless = named.filter(q => !S.concepts[q.concept] || !/In the exam/.test(show(q)));
+check("every question that names a concept shows its card", named.length > 4000 && !cardless.length, cardless.slice(0, 5).map(q => q.id).join(" "));
+const open_ = named.filter(q => / open>/.test(api.remindHTML(q))), flat = s => s.toLowerCase().replace(/\s/g, "");
+const leaks = open_.filter(q => { const k = flat(q.options["ABCD".indexOf(q.answer)] || ""); return k.length > 6 && flat(S.concepts[q.concept].remember).includes(k); });
+check("an open reminder never contains the keyed option", open_.length > 0 && !leaks.length, leaks.slice(0, 5).map(q => q.id).join(" "));
+const bareQ = { id: "x", format: "single", stem: "s", options: ["1", "2", "3", "4"], answer: "A", explanation: "Because." };
+check("a question with none of the new fields, or an unknown concept, still renders", /Because/.test(show(bareQ)) && !/undefined|xwhy|xexamcard/.test(show(bareQ) + show({ ...bareQ, concept: "no.such" })) && api.remindHTML(bareQ) === "");
+const raw = allQ.filter(q => q.moduleId !== "rprog" && !/^rprog/.test(q.topic || "") && !/^rprog/.test(q.id) && !/^rp|^j26v-q50/.test(q.id))   // R code, where ^ is an operator
+  .filter(q => /NaN|\^|_\{|\\frac/.test(txt(show(q))));
+check("no explanation shows raw formula markup", !raw.length, raw.length + ": " + raw.slice(0, 8).map(q => q.id + " " + (/.{0,20}(NaN|\^|_\{|\\frac).{0,15}/.exec(txt(show(q))) || [])[0]).join("; "));
 
 /* 5 */
 const two = paper.items.find(q => api.lessonsFor({ ...q, source: "pyq" }).length >= 2);

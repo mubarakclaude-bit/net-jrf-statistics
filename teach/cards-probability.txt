@@ -1,0 +1,191 @@
+// Concept cards for Probability and distributions. Topic 12 is in probability-t12.txt.
+@ probability-t1.order | Order statistics
+R For n independent draws from a continuous F: P(max ≤ x) = F(x)ⁿ and P(min > x) = (1 − F(x))ⁿ.
+I Sorting the sample turns a hard question into a counting one. The maximum is at most x exactly when every observation is. The k-th smallest is at most x when at least k observations are.
+S The words largest, smallest, median, range or k-th smallest, or the notation X₍ₖ₎.
+K For U(0, 1) the k-th order statistic is Beta(k, n − k + 1), with mean k/(n + 1).
+M Writing the CDF of the minimum as F(x)ⁿ. That is the maximum.
+M Treating order statistics as independent. They are sorted, so knowing one restricts the others.
+M Forgetting the factor n when the CDF is differentiated.
+@ probability-t2.marginal | Marginal and conditional densities
+R f(y | x) = f(x, y)/f(x), and f(x) is the joint density integrated over every y allowed at that x.
+I Fix x and look along the slice of the joint density there. The slice has the right shape but not total area 1. Dividing by its area, f(x), makes it a density.
+S A joint density with a region such as 0 < y < x < 1, or the phrase given X = x.
+K Sketch the region first. The limits of the slice, read off the sketch, are the support of the conditional density.
+M Using the full range of y instead of the range allowed at the given x.
+M Calling X and Y independent because the formula factors, when the region ties them together.
+@ probability-t3.mixture | Compound and mixed distributions
+% mixture|mixed|compound|random (number|sum)|gamma.distributed|beta-binomial|N is|N ~|λ ~|\| ?λ|given λ
+R For a random sum S = X₁ + … + X_N with N independent of the X's: E(S) = E(N)E(X) and Var(S) = E(N)Var(X) + Var(N)[E(X)]².
+I Two layers of chance act in turn: first the parameter or the count is drawn, then the observation given it. Condition on the first layer, solve the easy problem, then average.
+S A parameter or a sample size that is itself random.
+K Mixing Poisson distributions always makes the variance larger than the mean.
+M Dropping the term Var(N)[E(X)]² from the variance of a random sum.
+M Replacing the random parameter by its mean and stopping there.
+@ probability-t3.tower | Conditional expectation and total variance
+R E(Y) = E[E(Y | X)] and Var(Y) = E[Var(Y | X)] + Var[E(Y | X)].
+I E(Y | X) is a random variable: its value depends on which X occurred. Averaging it over X gives back E(Y). The spread of Y has two parts, the spread within each X and the spread between the conditional means.
+S Y is described through X, or the question asks for a mean or variance and gives only conditional ones.
+K Write E(Y | X) and Var(Y | X) as functions of X first. Everything after that is a moment of X.
+M Taking Var(Y) = E[Var(Y | X)] and forgetting the variance of the conditional mean.
+M Treating E(Y | X) as a number when it is a function of X.
+@ probability-t4.mgf | Moment generating functions
+R M(t) = E(e^(tX)), M(0) = 1, and the k-th derivative at 0 is E(Xᵏ). For independent X and Y, M_{X+Y}(t) = M_X(t)M_Y(t).
+I The MGF packs all the moments into one function. Matching it to a known form names the distribution at once, which is often easier than finding the density of a sum.
+S An expression in e^t is given, or a sum of independent variables is to be identified.
+K Read the family from the shape: (q + pe^t)ⁿ is binomial, exp{λ(e^t − 1)} is Poisson, exp(μt + σ²t²/2) is normal, (1 − θt)^(−α) is gamma with scale θ.
+M Reading the derivative M″(0) as the variance. It is E(X²).
+M Using the product rule for sums without independence.
+@ probability-t4.cumulants | Cumulants and central moments
+% cumulant|central moment|skew|kurtosis|β₁|β₂|third moment|log M
+R K(t) = log M(t). Its derivatives at 0 are the cumulants: κ₁ = mean, κ₂ = variance, κ₃ = μ₃, and κ₄ = μ₄ − 3σ⁴.
+I Taking the log turns products into sums, so cumulants of independent variables simply add. The first three agree with the mean, the variance and the third central moment.
+S The words cumulant, skewness or kurtosis, or a log of an MGF.
+K Every cumulant of a Poisson(λ) equals λ. For a normal, all cumulants after the second are 0.
+M Taking κ₄ to be μ₄. The two differ by 3σ⁴.
+M Mixing raw moments E(Xᵏ) with central moments E(X − μ)ᵏ.
+@ probability-t5.poisson | The Poisson distribution
+% poisson|misprint|accident|calls per
+R If X ~ Poisson(λ), then P(X = k) = e^(−λ)λᵏ/k!, with mean λ and variance λ.
+I It counts rare events when there are many chances for them. Because the mean equals the variance, one number settles everything.
+S Counts per page, per hour or per area, or a binomial with n large and p small, where λ = np.
+K Neighbouring terms have ratio P(k + 1)/P(k) = λ/(k + 1). Equations between two Poisson probabilities usually cancel to this.
+M Leaving out the k! in the denominator.
+M Keeping λ for one unit of time when the question covers several. The rate must be scaled.
+@ probability-t5.waiting | Geometric, negative binomial and hypergeometric
+% geometric|negative binomial|pascal|memoryless|until|first success|first head|tossed till|without replacement
+R Number of trials to the first success: P(X = k) = q^(k−1)p, with mean 1/p and variance q/p². Draws without replacement follow the hypergeometric distribution.
+I The binomial fixes the number of trials and counts successes. The geometric and negative binomial fix the number of successes and count trials. If draws are not replaced, the chance of success changes from draw to draw.
+S The words until, first, r-th success, or without replacement.
+K P(X > k) = qᵏ for the geometric: the first k trials all fail. This avoids summing a series.
+M Confusing the number of trials, with mean 1/p, with the number of failures, with mean q/p.
+M Using the binomial for sampling without replacement from a small population.
+@ probability-t5.binomial | The binomial distribution
+R If X ~ B(n, p), then P(X = k) = C(n, k)pᵏq^(n−k), with mean np and variance npq.
+I Each particular pattern with k successes has probability pᵏq^(n−k), and there are C(n, k) such patterns. The mean adds p for every trial.
+S A fixed number of independent trials, two outcomes each time, and the same p throughout.
+K Variance divided by mean is q, so p and then n follow from a given mean and variance. For at least one success use 1 − qⁿ.
+M Forgetting the factor C(n, k), which counts the orders.
+M Accepting a variance larger than the mean. For a binomial npq is always below np.
+@ probability-t6.exponential | Exponential and gamma distributions
+% exponential|gamma|memoryless|e\^\(?[−-]|lifetime
+R Exponential with rate λ: P(X > x) = e^(−λx), mean 1/λ, variance 1/λ². The sum of n independent copies is gamma with shape n and the same rate.
+I It is the waiting time for an event that is equally likely at every instant. That is why it has no memory: having waited already does not bring the event nearer.
+S Waiting times and lifetimes, a density with e^(−λx) on x > 0, or an integral of x^(α−1)e^(−x).
+K ∫₀^∞ x^(α−1)e^(−λx) dx = Γ(α)/λ^α. Match the integrand to it instead of integrating by parts.
+M Confusing the rate λ with the scale θ = 1/λ. Check which one the density uses.
+M Adding rates for a sum of exponentials. Rates add for the minimum, not for the sum.
+@ probability-t6.normal | The normal distribution
+% normal|N\(|gaussian|Φ
+R If X ~ N(μ, σ²), then Z = (X − μ)/σ is N(0, 1), and any linear combination of independent normals is normal.
+I Every normal curve is the standard one shifted by μ and stretched by σ. Standardising asks how many standard deviations a value is from the mean.
+S A normal variable with a given mean and variance, and a probability, a percentile or a linear combination to find.
+K Symmetry gives Φ(−z) = 1 − Φ(z) and P(|Z| < z) = 2Φ(z) − 1.
+M Dividing by σ² instead of σ. The second number in N(μ, σ²) is the variance.
+M Subtracting variances for a difference X − Y. For independent variables variances always add.
+@ probability-t6.density | Densities and distribution functions
+R A density satisfies f(x) ≥ 0 and ∫f(x) dx = 1. Probability is area: P(a < X < b) = F(b) − F(a).
+I The height of a density is not a probability. Only area is. So a density may exceed 1, while any single point has probability 0.
+S An unknown constant in a density, a CDF to check, or a uniform, beta or Cauchy variable.
+K For U(a, b) probabilities are ratios of lengths, the mean is (a + b)/2 and the variance (b − a)²/12.
+M Reading f(x) as P(X = x).
+M Integrating over the whole line when the density is zero outside its support.
+@ probability-t7.chebyshev | Markov and Chebyshev bounds
+% chebyshev|markov|tchebycheff|at least .*within|upper bound|lower bound
+R Markov: P(X ≥ a) ≤ E(X)/a for X ≥ 0. Chebyshev: P(|X − μ| ≥ kσ) ≤ 1/k².
+I Little probability can sit far from the mean if the variance is small. These bounds use only the mean and the variance, so they hold for every distribution and are usually loose.
+S A bound is wanted and the distribution is not given.
+K Turn the distance into standard deviations first: k = distance/σ. The probability of staying inside is then at least 1 − 1/k².
+M Reporting the bound 1/k² for the inside. It belongs to the outside, the tails.
+M Using Markov's inequality for a variable that can be negative.
+@ probability-t7.jensen | Jensen, Cauchy–Schwarz and moment inequalities
+R Jensen: E[g(X)] ≥ g(E(X)) for convex g, reversed for concave g. Cauchy–Schwarz: [E(XY)]² ≤ E(X²)E(Y²).
+I A convex curve lies above its tangent at the mean. Averaging heights along the curve therefore gives more than the height at the average.
+S Two expectations are to be compared, such as E(1/X) with 1/E(X), or E(log X) with log E(X).
+K Remember the direction from g(x) = x²: E(X²) ≥ [E(X)]², since a variance is never negative.
+M Turning the inequality the wrong way for log and √, which are concave.
+M Forgetting when equality holds: g is linear where X lives, or X is constant.
+@ probability-t8.joint | Independence of two random variables
+% joint (pdf|pmf|probability|density|distribution|mass)|pairwise independent.*random var|X and Y are independent|uncorrelated
+R X and Y are independent exactly when f(x, y) = f_X(x)f_Y(y) for every x and y. The region where f > 0 must then be a rectangle.
+I Knowing X must tell nothing about Y. If the region is a triangle such as x < y, then X already limits where Y can be, so they are dependent whatever the formula looks like.
+S A joint density or table is given, with statements on marginals, moments or independence.
+K Look at the region first. A region that is not a rectangle settles dependence without any integral.
+M Declaring independence because the formula factors, without looking at the region.
+M Reading zero covariance as independence. Independence gives zero covariance, not the reverse.
+@ probability-t8.bounds | Unions, inclusion–exclusion and Bonferroni
+% inclusion|bonferroni|union|∪|at least one of (A|the events|them)|either A or|A or B|or both|neither|exactly one of|boole
+R P(A ∪ B) = P(A) + P(B) − P(A ∩ B). For three events subtract the three pairs and add back the triple.
+I Adding P(A) and P(B) counts the overlap twice, so it is taken away once. With three events the centre is then removed too often and must be put back.
+S The words or, at least one, neither, exactly one, or the symbol ∪.
+K Neither happens has probability 1 − P(A ∪ B). Exactly one happens has probability P(A) + P(B) − 2P(A ∩ B).
+M Adding probabilities of events that can happen together.
+M Taking exactly one to mean at least one.
+@ probability-t8.independence | Independent events and repeated trials
+% independent|independence|solve[sd]? the (problem|question)|hit(s|ting)? the target|speaks? (the )?truth|alternately|takes? turns|comes? before|in succession|odds (in favour|against)|pairwise|mutually
+R For independent events P(A ∩ B) = P(A)P(B). At least one of them happens with probability 1 − (1 − p₁)(1 − p₂)…(1 − pₙ).
+I If the events do not influence each other, joint chances multiply. At least one is easiest through its opposite: all of them fail.
+S Several people try the same problem, shots are fired, or trials are repeated.
+K For players taking turns, the first player's chance is p/(1 − r), where r is the chance that a full round passes with no winner.
+M Adding the separate chances to get at least one.
+M Concluding mutual independence from pairwise independence. The triple product must hold as well.
+@ probability-t8.arrangement | Counting arrangements and selections
+% arrang|word|letter|digit|seat|row|circular|committee|together|permut|birthday|shuffl|envelope|alphabet|integers?|number is (chosen|selected|formed)
+R Probability = favourable arrangements/total arrangements, with both counted in the same way: ordered over ordered, or unordered over unordered.
+I When all outcomes are equally likely, probability is just counting. The work lies in counting carefully, not in any formula of probability.
+S Letters, digits, seats, committees, or numbers picked from a set.
+K Objects that must stay together are glued into one block, then multiplied by the orders inside the block. Never together is the total minus together.
+M Counting the favourable cases with order and the total without order.
+M Forgetting to divide by the repeats when letters are identical.
+@ probability-t8.classical | Equally likely outcomes
+R If all outcomes are equally likely, P(A) = (number of outcomes in A)/(total number of outcomes).
+I List or count every outcome that could occur, making sure each is equally likely. Then count those that satisfy the condition.
+S Coins, dice, cards, and balls drawn from a bag.
+K Two dice give 36 ordered outcomes, and a sum s ≤ 7 occurs in s − 1 ways. For several balls drawn together use combinations.
+M Treating the sums of two dice as equally likely. A sum of 7 has six ways and a sum of 2 has one.
+M Mixing draws with and without replacement.
+@ probability-t9.lln | Convergence and laws of large numbers
+R Almost sure convergence implies convergence in probability, which implies convergence in distribution. The sample mean converges to μ when E|X| is finite and the draws are iid.
+I Convergence in probability says a large error becomes rare. Almost sure convergence says each sequence of data finally settles down. Convergence in distribution compares only the shapes of the distributions.
+S Arrows marked p, d or a.s., or a question about what an average tends to.
+K To show convergence in probability, it is enough that the bias and the variance both tend to 0.
+M Reversing the chain. Convergence in distribution implies convergence in probability only when the limit is a constant.
+M Applying the law of large numbers to a Cauchy sample, which has no mean.
+@ probability-t9.clt | The central limit theorem
+% central limit|CLT|approximat|asymptotic(ally)? normal|√n|limiting distribution|SE\(
+R For iid draws with mean μ and finite variance σ²: √n(X̄ − μ)/σ → N(0, 1) in distribution.
+I The error of the mean shrinks like 1/√n. Magnified by √n it no longer shrinks, and its shape becomes normal whatever the original distribution.
+S A sum or mean of many terms and a probability to approximate, or a limit in which √n appears.
+K A sum S has mean nμ and standard deviation σ√n. A mean has standard deviation σ/√n. Standardise with the matching one.
+M Using σ instead of σ/√n for the mean.
+M Applying it when the variance is infinite.
+@ probability-t10.jacobian | Transformations of random variables
+R For a one-to-one map y = g(x): f_Y(y) = f_X(x)·|dx/dy|, with x written in terms of y. In two dimensions |dx/dy| becomes |J|, the absolute Jacobian.
+I Probability is carried over unchanged, but lengths are stretched or squeezed by the map. The derivative corrects the density for that stretching.
+S A new variable is defined from old ones: X², log X, X + Y, X/Y.
+K Often the CDF is faster: P(g(X) ≤ y), solved for X. If F is continuous, then F(X) is U(0, 1) and −2 log F(X) is χ² with 2 degrees of freedom.
+M Leaving out the Jacobian.
+M Forgetting to transform the support along with the density.
+M Using only one branch when the map is two-to-one, as with Y = X².
+@ probability-t11.cf | Characteristic functions
+R φ(t) = E(e^(itX)) always exists, with φ(0) = 1, |φ(t)| ≤ 1, and φ(−t) equal to the complex conjugate of φ(t).
+I It is the MGF with it in place of t. Since |e^(itX)| = 1, the average is always finite, so it works even for the Cauchy distribution, which has no MGF.
+S The letter i in an exponent, or a sum of variables whose moments may not exist.
+K Take the known MGF and replace t by it. For independent sums, multiply. φ is real exactly when X is symmetric about 0.
+M Dropping the sign change: (it)² = −t², so the normal has −σ²t²/2.
+M Reading φ′(0) as E(X). It is iE(X).
+@ probability-t13.chi | Chi-square, t and F distributions
+R If Z ~ N(0, 1), U ~ χ²ₘ and V ~ χ²ₙ are independent, then Z/√(V/n) ~ tₙ and (U/m)/(V/n) ~ F(m, n).
+I Squares of standard normals add up to a chi-square. Dividing by an independent estimate of spread gives t. Comparing two such estimates gives F.
+S A ratio of normals and sums of squares whose distribution is to be named.
+K A squared tₙ is F(1, n). For a normal sample, (n − 1)S²/σ² ~ χ²ₙ₋₁, independent of X̄.
+M Forgetting to divide each chi-square by its degrees of freedom.
+M Building a t or F from a numerator and a denominator that are not independent.
+@ probability-t13.correlation | The sample correlation coefficient
+% correlation|\br is\b|distribution of r\b|fisher|ρ
+R When ρ = 0 in a bivariate normal sample, r√(n − 2)/√(1 − r²) ~ tₙ₋₂. Fisher's z = ½ log[(1 + r)/(1 − r)] is nearly normal with variance 1/(n − 3).
+I r is bounded by −1 and 1, so its distribution is skewed unless ρ = 0. Fisher's transformation stretches the ends and makes the spread almost free of ρ.
+S A test about ρ, or a question on the shape of the distribution of r.
+K To test ρ = 0 use t. To test another value of ρ, or to compare two correlations, use z.
+M Reading r = 0 as independence. It rules out only a linear relationship, except under joint normality.
+M Using n − 1 degrees of freedom instead of n − 2.

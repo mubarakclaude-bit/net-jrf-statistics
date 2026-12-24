@@ -361,6 +361,7 @@ function proseMath(run) {
   while ((w = re.exec(run))) {
     const word = w[0], after = run[w.index + word.length];
     if (MFUNC.test(word)) continue;
+    if (/\^[({][^(){}]*$/.test(run.slice(0, w.index)) && word.length <= 4) continue;   // e^(itX): letters multiplied in an exponent
     if (after === "(" || after === "[") continue;
     if (/^[A-Z]{2,6}$/.test(word)) continue;
     return null;
@@ -383,6 +384,20 @@ function proseMath(run) {
   if (!tree) return null;
   const html = mathRender(tree);
   return mathBare(mathVis(html)) === mathBare(whole) ? html : null;
+}
+
+/* The last resort for a fragment the parser declines, such as ∫₀^∞, |a|^(1/n) or 10^-5: raise the exponent and leave the
+   rest as written, so no caret is ever shown. */
+const RAISE = /\^(\{[^{}]*\}|\([^()]*\)|\|[^|]*\||[∞⊥]|[-−]?(?:\d+(?:\.\d+)?|[½¼¾])|[-−]?[a-zα-ω](?![A-Za-z]))/gu;
+function escRaise(s) {
+  let out = "", at = 0;
+  for (const m of s.matchAll(RAISE)) {
+    if (!m.index) continue;                                   // nothing in front of it to raise it above
+    const t = m[1], inner = /^[({]/.test(t) ? t.slice(1, -1) : t;
+    out += escSub(s.slice(at, m.index)) + "<sup>" + escSub(inner) + "</sup>";
+    at = m.index + m[0].length;
+  }
+  return out + escSub(s.slice(at));
 }
 
 /* [[1, 0], [0, 1]] is a matrix, so it is drawn as one. The typed brackets and commas stay in the text, hidden (.fb). */
@@ -441,7 +456,7 @@ function richRun(src) {
         continue;
       }
     }
-    out += escSub(part);
+    out += escRaise(part);
   }
   return mathBare(mathVis(out)) === mathBare(s) ? out : escSub(s);
 }

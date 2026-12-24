@@ -1,0 +1,153 @@
+// Concept cards for Statistical inference.
+@ inference-t1.factor | Sufficiency and factorisation
+R T is sufficient for θ exactly when the likelihood splits as g(T(x), θ)·h(x), with h free of θ.
+I A sufficient statistic keeps everything the sample says about θ. Once T is known, the rest of the data is noise that would look the same for every θ.
+S The question gives a density and asks which statistic is sufficient, or asks what the sample can be reduced to.
+K Write the joint density and look only at the parts where x and θ meet. The function of x found there is T. If the support depends on θ, a minimum or maximum enters through the indicator.
+M Ignoring a support that depends on θ, as in U(0, θ).
+M Thinking a sufficient statistic is unique. Any one-to-one function of it is also sufficient.
+@ inference-t1.minimal | Minimal sufficiency
+% minimal
+R T is minimal sufficient when the ratio f(x; θ)/f(y; θ) is free of θ exactly when T(x) = T(y).
+I Many statistics are sufficient, the whole sample included. The minimal one compresses the data as far as possible without losing information on θ.
+S The word minimal, or a comparison of several sufficient statistics.
+K In a full-rank exponential family the natural statistic is minimal sufficient. For Cauchy or Laplace location it is the set of order statistics.
+M Stopping at a sufficient statistic without checking that it cannot be reduced.
+M Expecting one parameter to give a one-dimensional statistic. U(θ, θ + 1) needs both the minimum and the maximum.
+@ inference-t2.complete | Completeness and exponential families
+R T is complete when E_θ[g(T)] = 0 for every θ forces g(T) = 0 with probability 1.
+I Completeness means that no non-trivial function of T averages to zero for all θ at once. So there can be only one unbiased estimator based on T.
+S The words complete, exponential family or unique unbiased estimator.
+K In an exponential family whose natural parameter fills an open set, the natural statistic is complete and sufficient.
+M Assuming that sufficient implies complete. For U(θ, θ + 1) or N(θ, θ²) it does not.
+M Checking E[g(T)] = 0 at a single θ. It must hold for all of them.
+@ inference-t2.basu | Ancillary statistics and Basu's theorem
+% basu|ancillar
+R Basu: a complete sufficient statistic is independent of every ancillary statistic. Ancillary means that its distribution does not depend on θ.
+I The complete sufficient statistic holds all the information on θ and the ancillary one holds none. Completeness is what turns this into full independence.
+S You are asked to show or use independence of two statistics, or to find the mean of a ratio.
+K For a normal mean with known variance, X̄ is complete sufficient and S² is ancillary, so they are independent. For a scale family, ratios such as X₁/ΣXᵢ are ancillary.
+M Applying Basu when the sufficient statistic is not complete.
+M Calling a statistic ancillary because its formula has no θ. Its distribution must be free of θ.
+@ inference-t3.umvue | UMVUE by Rao–Blackwell and Lehmann–Scheffé
+R Lehmann–Scheffé: if T is complete and sufficient and g(T) is unbiased for τ(θ), then g(T) is the unique UMVUE of τ(θ).
+I Start from any unbiased estimator. Averaging it given a sufficient statistic removes noise and keeps the mean, so the variance can only fall. Completeness then says there is only one such average, so it must be the best.
+S The words UMVUE or minimum variance unbiased, or an indicator such as I(X₁ = 0) to be conditioned on T.
+K Find the complete sufficient T, work out E(T), and correct it to be unbiased. Conditioning is needed only when no simple correction works.
+M Stopping at an unbiased estimator that is not a function of the complete sufficient statistic.
+M Taking the MLE to be the UMVUE. The MLE is often biased.
+M Applying g to an unbiased estimator of θ: E[g(T)] is generally not g(E(T)).
+@ inference-t3.unbiased | Unbiased estimators and their variance
+% ^(?![^]*(UMVU|uniformly minimum|minimum.variance.unbiased|Rao.Blackwell|Lehmann|complete))[^]*(unbiased estimators? (of|for)|which .*unbiased|bias of|BLUE|mean square|MSE|consisten|efficien)
+R T is unbiased for θ when E(T) = θ for every θ. MSE(T) = Var(T) + [bias(T)]².
+I Unbiased means right on average, not close in any one sample. The mean square error adds the scatter around the average to how far that average is from the target.
+S You are asked which estimator is unbiased, or to compare estimators by variance or MSE.
+K Take expectations term by term. An estimator Σcᵢxᵢ of a common mean is unbiased exactly when Σcᵢ = 1, and with equal variances its variance is smallest when all cᵢ = 1/n.
+M Confusing unbiased with consistent. Neither implies the other.
+M Assuming that an unbiased T makes g(T) unbiased for g(θ).
+@ inference-t4.mle | Maximum likelihood estimation
+R The MLE maximises L(θ) = ∏f(xᵢ; θ). When it is smooth, solve d log L/dθ = 0 and check the second derivative.
+I Among all values of θ, choose the one under which the observed data were most probable. Logs turn the product into a sum and do not move the maximum.
+S The words most likely value, a density with an unknown parameter, or data with an estimate to compute.
+K Invariance: the MLE of g(θ) is g(θ̂). Do not maximise again.
+M Not checking that the solution lies inside the parameter space. If it does not, the maximum is on the boundary.
+M Forgetting that the MLE of σ² divides by n, not n − 1.
+@ inference-t4.boundary | MLE when the support depends on the parameter
+% uniform|U\(|x ?[≥>] ?θ|min\(|max\(|X₍|double exponential|laplace|\|x ?[−-] ?θ\||median
+R When the support depends on θ, do not differentiate. Find the values of θ that allow every observation, then see where the likelihood is largest among them.
+I The likelihood is zero for any θ that would make some observation impossible. That cuts the range of θ at the sample minimum or maximum, and the likelihood usually peaks right at the cut.
+S U(0, θ), a shifted exponential, or any range written with θ. For the Laplace density the sum of |xᵢ − θ| is minimised at the median.
+K U(0, θ) gives θ̂ = the maximum. A density on x ≥ θ that increases with θ gives θ̂ = the minimum.
+M Setting the derivative to zero although the likelihood is monotone.
+M Expecting a unique MLE. For U(θ, θ + 1) every value in an interval maximises the likelihood.
+@ inference-t5.moments | Method of moments, minimum chi-square and least squares
+R Set the population moments equal to the sample moments, as many equations as there are parameters, and solve.
+I The sample average should be near the mean of the distribution. Pretend they are equal and solve for the parameter. It is quick, but it does not use the full likelihood.
+S The phrase method of moments, or a parameter linked simply to the mean.
+K One parameter needs only E(X) = X̄, unless E(X) does not involve the parameter. Then move to the second moment.
+M Using n − 1 in the second sample moment. The method uses the raw average with n.
+M Expecting the estimate always to lie in the parameter space.
+@ inference-t6.crlb | Fisher information and the Cramér–Rao bound
+R I(θ) = E[(∂ log f/∂θ)²] = −E[∂² log f/∂θ²]. For unbiased T of g(θ): Var(T) ≥ [g′(θ)]²/(nI(θ)).
+I Information measures how sharply the likelihood reacts when θ moves. A sharp reaction pins θ down, so a small variance is possible.
+S The words information, lower bound or efficient estimator.
+K The bound is attained only when the score has the form a(θ)[T − g(θ)], which happens in an exponential family.
+M Forgetting the factor [g′(θ)]² when a function of θ is estimated.
+M Using the bound where the support depends on θ. The regularity conditions fail for U(0, θ).
+@ inference-t7.bayes | Bayesian estimation
+R Posterior ∝ likelihood × prior. Squared-error loss gives the posterior mean, absolute loss the posterior median, and zero–one loss the posterior mode.
+I The prior says what was believed about θ before the data. Multiplying by the likelihood reweights each θ by how well it explains the data. The Bayes estimate is a compromise between the two.
+S The words prior, posterior, conjugate or loss.
+K Beta(a, b) with x successes in n trials gives Beta(a + x, b + n − x). Gamma with shape a and rate b with Poisson data gives shape a + Σx and rate b + n.
+M Reporting the posterior mode when the loss asks for the mean.
+M Mixing rate and scale in the gamma prior.
+@ inference-t8.decision | Decision theory
+R Risk R(θ, δ) is the expected loss at θ. A minimax rule has the smallest maximum risk. A Bayes rule has the smallest average risk under a prior.
+I A rule can be good for some values of θ and bad for others. Minimax guards against the worst case, and Bayes weighs the cases by a prior. A rule is inadmissible when another is never worse and somewhere better.
+S A loss table, a risk function, or the words minimax or admissible.
+K A Bayes rule with constant risk is minimax.
+M Concluding that a rule is minimax from constant risk alone.
+M Averaging risks when the question asks for the maximum.
+@ inference-t9.np | Neyman–Pearson lemma and UMP tests
+R For simple H₀ against simple H₁, the most powerful test of size α rejects when f₁(x)/f₀(x) > k, with k set by the size.
+I Reject for the samples that are relatively much more probable under H₁. If the same region wins for every value in a one-sided alternative, the test is uniformly most powerful.
+S The words most powerful, or a simple hypothesis against a simple one, or a monotone likelihood ratio.
+K Simplify the ratio until only a statistic T remains, and see whether the ratio rises or falls with T. For an increasing ratio in T, H₁: θ > θ₀ rejects for large T.
+M Looking for a UMP test against a two-sided alternative. In general there is none.
+M Letting the value in H₁ enter the cut-off. The cut-off comes from H₀ and α only.
+@ inference-t10.lrt | Likelihood ratio tests
+R λ = (max of L under H₀)/(max of L overall), so 0 ≤ λ ≤ 1. Reject for small λ. In large samples −2 log λ is approximately χ².
+I Compare how well H₀ can explain the data with how well anything can. If the restriction costs a lot of likelihood, H₀ is doubtful.
+S The words likelihood ratio or Wilks, or a composite hypothesis with nuisance parameters.
+K Degrees of freedom = free parameters overall − free parameters under H₀.
+M Rejecting for large λ. It is −2 log λ that is large when H₀ fits badly.
+M Counting all the parameters as degrees of freedom instead of the number of restrictions.
+@ inference-t11.sprt | Sequential probability ratio test
+R Continue while B < λₙ < A, with A ≈ (1 − β)/α and B ≈ β/(1 − α). At A or above accept H₁, at B or below accept H₀.
+I Do not fix the sample size in advance. Watch the likelihood ratio grow or shrink after every observation and stop as soon as it is decisive. On average this needs fewer observations than a fixed-size test.
+S The words sequential, Wald, stopping bounds, OC function or ASN.
+K A exceeds 1 and B lies below 1. If your values disagree with this, they are swapped.
+M Exchanging A and B, or α and β, in the bounds.
+M Thinking the test may never stop. It ends with probability 1.
+@ inference-t12.power | Size, power and errors
+R Size = P(reject H₀ | H₀ true), the type I error. Power = P(reject H₀ | H₁ true) = 1 − P(type II error).
+I The same rejection region is measured under two different distributions. Under H₀ its probability should be small, under H₁ large.
+S A rejection region is given and a probability of error or the power is to be computed.
+K Compute P(region) once with the parameter from H₀ and once with the parameter from H₁. Nothing else changes.
+M Computing β from the rejection region. β uses the acceptance region under H₁.
+M Thinking α + β = 1. The two are measured under different hypotheses.
+@ inference-t13.ci | Confidence intervals and pivots
+R A pivot is a function of data and parameter whose distribution has no unknowns. Bound the pivot, then solve the inequality for the parameter.
+I The interval is random and the parameter is fixed. In repeated samples, 95% of the intervals built this way cover the true value.
+S The words confidence interval, coverage, pivot or margin of error.
+K The width is proportional to σ/√n. Halving it takes four times the sample.
+M Saying that θ lies in the computed interval with probability 0.95.
+M Using z when σ is unknown and the sample is small, or using α instead of α/2 for a two-sided interval.
+@ inference-t14.gof | Chi-square goodness of fit
+R χ² = Σ(O − E)²/E with k − 1 − m degrees of freedom, where k is the number of classes and m the number of estimated parameters.
+I Measure how far the observed counts are from the expected ones, with each gap judged relative to its expected size. A large total is evidence against the model.
+S Counts in categories compared with a stated ratio or a fitted distribution.
+K The expected counts must add to n. When they do, χ² = ΣO²/E − n is quicker.
+M Putting proportions or percentages into the formula instead of counts.
+M Forgetting to lose one degree of freedom for each estimated parameter.
+@ inference-t15.choose | Choosing and reading a test
+R The p-value is the probability, computed under H₀, of a result at least as extreme as the one observed. Reject H₀ when p ≤ α.
+I First settle what is being compared: a mean, a variance, a proportion, or an association. Then ask what is known: is σ given, are the samples paired, is the sample large? The answers name the test.
+S A described study with the test to be named, or a statement about p-values to be judged.
+K Mean with σ known: z. Mean with σ unknown: t. Two variances: F. More than two means: ANOVA. Counts: chi-square.
+M Reading the p-value as the probability that H₀ is true.
+M Saying that H₀ is proved when it is not rejected.
+@ inference-t16.contingency | Contingency tables
+R Expected count = (row total × column total)/n, with (r − 1)(c − 1) degrees of freedom.
+I If rows and columns are unrelated, each cell should hold its row's share of the column total. Chi-square adds up the departures from that.
+S A two-way table of counts and a question on independence or homogeneity.
+K For a 2 × 2 table with cells a, b, c, d: χ² = n(ad − bc)²/[(a + b)(c + d)(a + c)(b + d)].
+M Using rc − 1 degrees of freedom. The margins are estimated from the data.
+M Treating a small expected count, below about 5, as harmless.
+@ inference-t17.umpu | Unbiased and invariant tests
+R A test is unbiased when its power is at least its size everywhere in H₁. UMPU tests are the best among the unbiased tests.
+I Against a two-sided alternative no single test is best in both directions. Removing the tests that do worse than guessing in one direction leaves a class in which a best one exists.
+S The words UMP unbiased or invariant, or a two-sided test for a normal mean or variance.
+K The two-sided t test is UMP unbiased although it is not UMP.
+M Calling the two-sided test UMP.
+M Mixing up an unbiased test with an unbiased estimator.

@@ -93,7 +93,7 @@ function workHTML(q){
 /* A note written inside a step ("... Trap: B estimates θ.") is a note, not a step: it joins the callouts. */
 function workParts(q){
   const steps=[],tags=[];
-  if(q&&Array.isArray(q.work))q.work.forEach(s=>{const x=explSplit(s);if(x.body)steps.push(x.body);tags.push(...x.tags)});
+  if(q&&Array.isArray(q.work))q.work.forEach(s=>{if(BARE_SO.test(String(s).trim()))return;const x=explSplit(s);if(x.body)steps.push(x.body);tags.push(...x.tags)});
   return {steps:steps,tags:tags};
 }
 function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
@@ -176,6 +176,49 @@ function stemHTML(src){
   return displayText(s.slice(0,at[0][0]))+'<span class="slist">'+at.map((a,i)=>'<span class="sli"><b>'+"ABCDE"[i]+'.</b><span>'+
     richText(s.slice(a[1],i+1<at.length?at[i+1][0]:stop).trim())+'</span></span>').join("")+'</span>'+(stop<s.length?richText(s.slice(stop).trim()):"");
 }
+/* ---- the teaching layer ----
+   A question may name a concept (seed/meta_concepts.json: remember, idea, spot, shortcut, mistakes), shared by every question
+   on that idea, and carry its own "asked" and "optNotes". Every part is optional: a question with none of them renders as before. */
+function conceptOf(q){return (q&&q.concept&&S.concepts&&S.concepts[q.concept])||null}
+/* The fact to remember, offered before the options. It is folded shut when it would hand over the answer: when it contains
+   the keyed option, or the question asks for the very fact. */
+function remindHTML(q){
+  const c=conceptOf(q);if(!c)return "";
+  return '<details class="xremind"'+(remindLeaks(q,c)?"":" open")+'><summary>'+(remindLeaks(q,c)?"Stuck? Open a reminder":"Remember")+'</summary><p>'+displayText(c.remember)+'</p></details>';
+}
+function remindLeaks(q,c){
+  const n=s=>String(s||"").toLowerCase().replace(/[−–]/g,"-").replace(/[\s.,;:()[\]{}^_]/g,"");
+  const key=n((q.options||[])["ABCD".indexOf(q.answer)]),R=n(c.remember);
+  if(!key||q.format==="multi")return false;
+  if(/^-?[\d/]+%?$/.test(key))return key.length>1&&R.indexOf("="+key)>=0;
+  const W=s=>new Set((String(s||"").toLowerCase().match(/[a-zα-ω]{4,}/g)||[])),k=[...W(q.options["ABCD".indexOf(q.answer)])],r=W(c.remember);
+  return R.indexOf(key)>=0||(k.length>1&&k.filter(w=>r.has(w)).length/k.length>=.6);
+}
+/* "So B." closes many worked solutions; the answer line says it better. */
+const BARE_SO=/^(So |Hence |Therefore )?\(?[A-D]\)?\.?$/;
+function answerLine(q){
+  const o=(q.options||[])["ABCD".indexOf(q.answer)];if(!o)return "";
+  return '<div class="xans"><b>Answer '+esc(q.answer)+'</b><span>'+richText(o)+'</span></div>';
+}
+function optNotesHTML(q){
+  const N=q.optNotes||{},L=Object.keys(N).filter(l=>l!==q.answer).sort();if(!L.length)return "";
+  return '<div class="xwhy"><h5>Why the others are wrong</h5>'+L.map(l=>'<div class="xwn"><b>'+l+'</b><div><span class="xo">'+richText((q.options||[])["ABCD".indexOf(l)]||"")+'</span><p>'+richText(N[l])+'</p></div></div>').join("")+'</div>';
+}
+function examLine(q,c){
+  const T=((S.lessonIdx&&S.lessonIdx.topics)||{})[c.topic],e=(T&&T.exams)||{},k=Object.keys(e);
+  return k.length?'<p class="xexam"><b>Asked before:</b> '+k.map(x=>esc(x)+" ("+e[x]+")").join(", ")+'. Real past questions on this topic in this bank.</p>':"";
+}
+function examHTML(q){
+  const c=conceptOf(q);if(!c)return "";
+  return '<div class="xexamcard"><h5>In the exam</h5>'+
+    '<p><b>Spot it.</b> '+richText(c.spot)+'</p>'+(c.shortcut?'<p><b>Shortcut.</b> '+richText(c.shortcut)+'</p>':"")+
+    '<p><b>Common mistakes.</b></p><ul>'+(c.mistakes||[]).map(m=>'<li>'+richText(m)+'</li>').join("")+'</ul>'+examLine(q,c)+'</div>';
+}
+function introHTML(q){
+  const c=conceptOf(q);
+  return (q.asked?'<p class="xasked"><b>What is asked.</b> '+richText(q.asked)+'</p>':"")+
+    (c?'<div class="xconcept"><b>'+richText(c.name)+'</b><p>'+richText(c.idea)+'</p></div>':"");
+}
 const LONGBODY=320;
 function explainQ(q){
   if(!q||!q.explanation)return "";
@@ -183,9 +226,10 @@ function explainQ(q){
   // when there are steps, a long derivation is there for whoever wants it, not in the way of whoever does not
   const fold=w.steps.length&&x.body.length>LONGBODY;
   const paras=()=>explParas(q.explanation).map(p=>'<p>'+displayText(p)+'</p>').join("");
-  return idea.map(t=>'<p class="xidea">'+richText(t[1])+'</p>').join("")+(fold?"":richText(x.body))+workHTML(q)+elimHTML(q)+vizHTML(q)+
+  return introHTML(q)+idea.map(t=>'<p class="xidea">'+richText(t[1])+'</p>').join("")+(fold?"":richText(x.body))+workHTML(q)+answerLine(q)+elimHTML(q)+vizHTML(q)+optNotesHTML(q)+
     notes.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("")+
     (fold?'<details class="xfull"><summary>Read the full derivation</summary>'+paras()+'</details>':"")+
+    examHTML(q)+
     (q.keyNote?'<details class="xfull"><summary>About the printed answer key</summary><p>'+richText(q.keyNote)+'</p></details>':"");
 }
 /* the long text as paragraphs: where the author broke it, else three sentences at a time */

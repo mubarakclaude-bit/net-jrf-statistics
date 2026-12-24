@@ -125,3 +125,19 @@ build does not read them.
 
 Older notes (`handoff.md`, `BACKLOG.md` figures, `docs/app-build-state.md`) describe the project as it was and are not kept
 current; where they disagree with the map, the map is right.
+
+## Teaching notes for questions
+
+A learner sees, in this order: a fact to remember (before the options), what is asked, the idea, the steps, the answer, why
+each other option is wrong, then how to spot this kind of question and the usual mistakes. The parts come from two places.
+
+- **Concept cards** (`teach/cards-*.txt`, built into `seed/meta_concepts.json`) hold what many questions share. Every question
+  names one card in `concept`. After adding a question or a card, run `node tools/teach.js cards`.
+- **Question notes** (`teach/<batch>.txt`) hold what is special to one question: `Q` what is asked, `E` the idea, `W` the steps,
+  `=` an independent calculation of the answer, and `A` to `D` why each wrong option is wrong. Run
+  `node tools/teach.js apply teach/<batch>.txt`. A note such as `B [0.95/0.05] This divides by β` is refused unless the
+  expression gives option B's number, so a slip can only be described if it really leads there. Start a note with `~` when it makes no numerical claim.
+
+`node tools/question-audit.js` scores every question on what is shown; `--weak 20` lists the sets to do next, `--write` refreshes
+`reports/question_audit.csv`. All fields are optional, so a question without them still works. The header of `tools/teach.js`
+describes the whole format.
