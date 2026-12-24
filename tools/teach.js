@@ -16,7 +16,7 @@
  *   M ...   a common mistake (two or three)
  *   % regex                                    which questions of the topic the card is for, read from stem, statements, options
  *                                              and explanation; the card without one is the topic's default. The first match wins
- *   # pr-t12-m-04 probability-t12.total        a question and its concept
+ *   # pr-t12-m-04 probability-t12.total        a question and its concept (leave the concept out to keep the card it has)
  *   Q ...   what is asked, in plain words      T ...   a corrected stem (optional)
  *   E ...   the explanation (optional)         W ...   a step; giving any replaces them all (optional)
  *   = 0.95*0.01 + 0.10*0.99                    the answer, computed independently: a number, a list, or true
@@ -90,6 +90,7 @@ function check(file, sets, known) {
   for (const it of F.items) {
     const at = it.at + " " + it.id + ": ", d = sets(it.set), q = d && d.items.find(x => x.id === it.id);
     if (!q) { errs.push(at + "no such question in " + it.set); continue; }
+    if (!it.concept) it.concept = q.concept;   // "# id" alone keeps the card the question already has
     if (!all.has(it.concept)) errs.push(at + "unknown concept " + it.concept);
     if (!it.asked) errs.push(at + "say what is asked (Q)");
     const L = "ABCD".slice(0, q.options.length).split(""), key = L.includes(q.answer) ? q.options["ABCD".indexOf(q.answer)] : q.answer;
@@ -131,6 +132,7 @@ const pyJson = v => Array.isArray(v) ? "[" + v.map(pyJson).join(", ") + "]" : v 
 
 /* One card for every question. A question that a teach/ file names keeps the concept given there. The topics a question
    resolves to are tried in order: first any card whose pattern matches, then the first topic's default card. */
+const R_CODE = /<-|\bfunction\(|\b(c|prod|sum|seq|rep|cumsum|factorial|matrix|table|any|all|is\.na|mean|length)\([^)]*\).* (returns|gives):$|\bIn R,|%\*%/;
 const allFiles = () => fs.readdirSync(DIR).filter(f => f.endsWith(".txt")).map(f => path.join(DIR, f));
 function cards(known) {
   const byTopic = {}, named = new Set(); let errs = [];
@@ -143,6 +145,8 @@ function cards(known) {
   for (const r of require("./question-audit").run()) {
     const q = load(r.set).items.find(x => x.id === r.id); if (named.has(q.id)) { n[q.concept] = (n[q.concept] || 0) + 1; continue; }
     const text = [q.stem, ...(q.statements || []), ...(q.options || []), q.explanation].join(" ").replace(/none of (these|the above)/gi, ""), T = r.topics.filter(t => byTopic[t]);
+    // a variant inherits its source question's lessons, but an R question needs an R card whatever its source was about
+    if (R_CODE.test(q.stem) && !/^rprog/.test(T[0] || "")) T.unshift(...Object.keys(byTopic).filter(t => /^rprog/.test(t)));
     let c = null; for (const t of T) if (!c) c = byTopic[t].find(k => k.match && k.match.test(q.stem)); for (const t of T) if (!c) c = byTopic[t].find(k => k.match && k.match.test(text));
     if (!c && T.length) c = byTopic[T[0]].find(k => !k.match);
     if (!c) { none.push(q.id); if (q.concept) { delete q.concept; touched.add(r.set); } continue; }

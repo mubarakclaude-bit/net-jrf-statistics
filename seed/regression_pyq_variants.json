@@ -16,11 +16,13 @@
     "0.49"
    ],
    "answer": "A",
-   "explanation": "Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k) = 1 − 0.45 × 49/45 = 1 − 0.49 = 0.51, where k = 5 counts the intercept. Trap: 0.53 uses n − k − 1 = 44 as if k excluded the intercept, giving the wrong denominator.",
+   "explanation": "Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k), where k = 5 counts the intercept. Compare the unexplained share per degree of freedom.",
    "srcQ": 9,
    "work": [
-    "Rule: adjusted R² = 1 − (1 − R²)(n − 1)/(n − k).",
-    "Substitute: 1 − 0.45 × 49/45 = 1 − 0.49 = 0.51."
+    "Unexplained share: 1 − R² = 1 − 0.55 = 0.45.",
+    "Correction factor: (n − 1)/(n − k) = 49/45.",
+    "Adjusted: 1 − 0.45 × 49/45 = 1 − 0.49 = 0.51.",
+    "Check: it is below R² = 0.55, as it must be when k > 1."
    ],
    "viz": {
     "type": "adj-r2",
@@ -35,7 +37,18 @@
     ],
     "cap": "With R² fixed at 0.55 and n = 50, adjusted R² falls as k grows; the dot is k = 5."
    },
-   "concept": "regression-t3.anova"
+   "concept": "regression-t4.r2",
+   "asked": "Correct R² = 0.55 for the number of parameters.",
+   "optNotes": {
+    "B": "This is 1 − R², the unexplained share before any correction.",
+    "C": "This lies between R² and the correct value, so the correction was made too small. The factor must be exactly 49/45.",
+    "D": "This is the corrected unexplained share. It still has to be taken from 1."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-02",
@@ -55,7 +68,18 @@
     "k parameters include the intercept, so there are k − 1 slopes.",
     "Residual df: n − k. F(k − 1, n − k), option B."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t3.anova",
+   "asked": "Give the numerator and denominator degrees of freedom of the overall F.",
+   "optNotes": {
+    "A": "The two numbers are right, but their order is reversed.",
+    "C": "The intercept is not tested, so the numerator has k − 1, not k.",
+    "D": "n − 1 belongs to the total sum of squares, not to the residuals."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-03",
@@ -75,7 +99,18 @@
     "One slope: F has (1, n − 2) df.",
     "F(1, ν) = t²(ν): C."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t3.anova",
+   "asked": "Relate the F and t tests when there is one slope.",
+   "optNotes": {
+    "A": "The relation is the other way round: t is ± the square root of F.",
+    "B": "For example t = 2 goes with F = 4, not 2.",
+    "D": "They test the same hypothesis and always agree."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-04",
@@ -95,7 +130,18 @@
     "F = [R²/(k − 1)]/[(1 − R²)/(n − k)].",
     "R² → 1 sends the bottom to 0: F → ∞, option D."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t3.anova",
+   "asked": "See what happens to F as the fit becomes perfect.",
+   "optNotes": {
+    "A": "F depends on R², so it changes when R² does.",
+    "B": "F goes to 0 when R² goes to 0, which is the opposite case.",
+    "C": "F near 1 means the regression explains about as much as noise would."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-05",
@@ -115,7 +161,18 @@
     "Set the new coefficient to 0 and the old fit is back.",
     "So RSS cannot rise and R² cannot fall: A."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t4.r2",
+   "asked": "Say what adding a useless variable does to the fit measures.",
+   "optNotes": {
+    "B": "RSS reaches zero only when there are as many parameters as observations, or a perfect fit.",
+    "C": "R² = 1 − RSS/TSS, and RSS cannot rise.",
+    "D": "Adjusted R² charges for each parameter. It rises only if the new |t| exceeds 1."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-06",
@@ -135,7 +192,18 @@
     "R̄² = 1 − (1 − R²)(n − 1)/(n − k).",
     "R² = 0.05, n = 20, k = 5: 1 − 0.95 × 19/15 = −0.20. Negative: B."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t4.r2",
+   "asked": "Decide which unusual value adjusted R² can take.",
+   "optNotes": {
+    "A": "It never exceeds 1, so it cannot equal n when n > 1.",
+    "C": "It is defined whenever n > k and y is not constant.",
+    "D": "(1 − R²)(n − 1)/(n − k) is never negative, so 1 minus it is at most 1."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-07",
@@ -143,13 +211,13 @@
    "topic": "June 2026 paper · Q9",
    "stem": "An ANOVA table gives RegSS = 66870 with 3 df and RSS = 5344 with 16 df. The F-ratio is:",
    "options": [
-    "12.52",
+    "12.51",
     "0.08",
     "66.74",
     "0.015"
    ],
    "answer": "C",
-   "explanation": "F = (RegSS/df)/(RSS/df) = (66870/3)/(5344/16) = 22290/334 = 66.74. Trap: 12.52 is the ratio of the sums of squares before dividing by their degrees of freedom.",
+   "explanation": "F = (RegSS/df)/(RSS/df) = (66870/3)/(5344/16) = 22290/334 = 66.74. Trap: 12.51 is the ratio of the sums of squares before dividing by their degrees of freedom.",
    "srcQ": 9,
    "work": [
     "Mean squares: RegSS/3 = 66870/3 = 22290 and RSS/16 = 5344/16 = 334.",
@@ -173,7 +241,18 @@
     ],
     "cap": "Each slice of the sum of squares divided by its degrees of freedom; F is the ratio of the two mean squares."
    },
-   "concept": "regression-t3.anova"
+   "concept": "regression-t3.anova",
+   "asked": "Compute F from the two sums of squares and their degrees of freedom.",
+   "optNotes": {
+    "A": "The sums of squares were divided without first dividing by their degrees of freedom.",
+    "B": "This is RSS/RegSS: upside down, and again without degrees of freedom.",
+    "D": "This is 1/F: the mean squares are upside down."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-08",
@@ -193,7 +272,18 @@
     "Share explained = explained ÷ total.",
     "RegSS/TSS: D. C is the unexplained share."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t4.r2",
+   "asked": "Pick the ratio that gives the share of variation explained.",
+   "optNotes": {
+    "A": "This compares explained with unexplained. It can exceed 1.",
+    "B": "This equals RSS/TSS, the unexplained share.",
+    "C": "This is the unexplained share. R² is 1 minus it."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-09",
@@ -213,7 +303,18 @@
     "High R²: the regressors work as a group.",
     "Small t's: no single one can be separated from the rest. Multicollinearity, A."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t5.vif",
+   "asked": "The model fits well, yet no single coefficient is significant. Find the usual cause.",
+   "optNotes": {
+    "B": "Autocorrelation is about errors related over time. It shows in the Durbin–Watson statistic.",
+    "C": "A specification error shows as patterns in the residuals.",
+    "D": "Heteroscedasticity shows as a changing spread of the residuals."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q09-10",
@@ -233,7 +334,18 @@
     "E(RSS) = σ²(n − k).",
     "Divide by n − k: B."
    ],
-   "concept": "regression-t3.anova"
+   "concept": "regression-t3.anova",
+   "asked": "Find the divisor that makes the residual sum of squares average to σ².",
+   "optNotes": {
+    "A": "TSS includes the variation explained by the regression, so it is too large.",
+    "C": "This is the maximum likelihood estimator. Its mean is σ²(n − k)/n, which is too small.",
+    "D": "This takes off one parameter only. It is right when the model has just an intercept."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-01",
@@ -253,7 +365,18 @@
     "The proof uses only E(u) = 0 and V(u) = σ²I.",
     "Those are the first two moments: C. Normality is for t and F tests."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "Say what the Gauss–Markov theorem needs about the errors.",
+   "optNotes": {
+    "A": "Normality is needed for exact t and F tests, not for BLUE.",
+    "B": "X is taken as fixed, or conditioned on. It does not have to be random.",
+    "D": "The result holds exactly for any n for which X has full rank."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-02",
@@ -273,7 +396,18 @@
     "β̂ = β + (X′X)⁻¹X′u.",
     "V = (X′X)⁻¹X′(σ²I)X(X′X)⁻¹ = σ²(X′X)⁻¹: D."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "Write the covariance matrix of the least squares estimator.",
+   "optNotes": {
+    "A": "The inverse is missing. More information, a larger X′X, must make the variance smaller.",
+    "B": "The error variance σ² is missing.",
+    "C": "This is the covariance matrix of the errors u, not of β̂."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-03",
@@ -293,7 +427,18 @@
     "Least squares: minimise (y₁ − β)² + (y₂ − 2β)²; X = (1, 2)′, so X′X = 1 + 4 = 5 and X′y = y₁ + 2y₂.",
     "Solve: β̂ = (y₁ + 2y₂)/5, which is BLUE by Gauss–Markov."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "Combine the two observations into the best linear unbiased estimator of β.",
+   "optNotes": {
+    "B": "It is unbiased, but it ignores y₁. Its variance is σ²/4, larger than σ²/5.",
+    "C": "Its mean is (β + 2β)/2 = 1.5β, so it is biased.",
+    "D": "It is unbiased, since β + 2β = 3β, but its variance is 2σ²/9, larger than σ²/5."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-04",
@@ -313,7 +458,18 @@
     "Estimator: β̂ = (y₁ + 2y₂)/5 with X′X = 1² + 2² = 5.",
     "Variance: Var(β̂) = σ²(X′X)⁻¹ = σ²/5; directly, (1 + 4)σ²/25 = σ²/5."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "Find the variance of the best estimator of β from these two observations.",
+   "optNotes": {
+    "A": "This treats the second observation as if it had coefficient 1, so that X′X = 2.",
+    "C": "This is the variance of using y₁ alone.",
+    "D": "This is the variance of y₁ + y₂, which does not estimate β."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-05",
@@ -333,7 +489,18 @@
     "V(β̂) = σ²(X′X)⁻¹, and the inverse of a diagonal matrix is diagonal.",
     "Covariances 0: uncorrelated, C."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "See what a diagonal X′X means for the estimators.",
+   "optNotes": {
+    "A": "A diagonal matrix with positive entries has an inverse, so the solution is unique.",
+    "B": "Unbiasedness does not depend on the shape of X′X.",
+    "D": "The estimators are separate numbers, one for each regressor. Nothing makes them equal."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q11-06",
@@ -353,7 +520,18 @@
     "Need E(a′y) = a′Xβ = ℓ′β for every β.",
     "So ℓ′ = a′X, a combination of the rows of X: D."
    ],
-   "concept": "regression-t2.blue"
+   "concept": "regression-t2.blue",
+   "asked": "Find the condition for ℓ′β to have a linear unbiased estimator.",
+   "optNotes": {
+    "A": "A square X may still be singular, and a non-square X is the usual case.",
+    "B": "The length of ℓ does not matter. If ℓ′β is estimable, so is 2ℓ′β.",
+    "C": "This holds only when X has full column rank."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q38-01",
@@ -373,7 +551,18 @@
     "Bias needs E(u | X) ≠ 0.",
     "A left-out variable that moves with x₁ does this: E(b₁) = β₁ + β₂δ. A."
    ],
-   "concept": "regression-t5.vif"
+   "concept": "regression-t2.blue",
+   "asked": "Find the one situation that makes E(β̂) differ from β.",
+   "optNotes": {
+    "B": "A large sample reduces variance. It does not create bias.",
+    "C": "Multicollinearity makes variances large, but E(β̂) is still β.",
+    "D": "Unequal variances spoil efficiency and the standard errors, but not E(β̂)."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q38-02",
@@ -393,7 +582,18 @@
     "E(u | X) = 0 gives unbiased.",
     "Unequal variances break Gauss–Markov, so not BLUE: B."
    ],
-   "concept": "regression-t5.vif"
+   "concept": "regression-t7.gls",
+   "asked": "Say which good properties OLS keeps when the error variances are unequal.",
+   "optNotes": {
+    "A": "E(u | X) = 0 is enough for unbiasedness, whatever the variances are.",
+    "C": "BLUE needs equal variances. Weighted least squares now does better.",
+    "D": "With E(u | X) = 0 and the usual conditions on X, OLS is still consistent."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q38-03",
@@ -413,7 +613,18 @@
     "Principal components are orthogonal, so there is no collinearity between them.",
     "Regress y on the first few: C."
    ],
-   "concept": "regression-t5.vif"
+   "concept": "regression-t5.vif",
+   "asked": "Say how principal component regression removes the overlap between regressors.",
+   "optNotes": {
+    "A": "The method changes the regressors, not y.",
+    "B": "Weighting observations is weighted least squares, a cure for unequal variances.",
+    "D": "Every observation is kept. What is dropped is the components with tiny variance."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   },
   {
    "id": "j26v-q38-04",
@@ -433,7 +644,18 @@
     "Var(β̂ⱼ) is multiplied by the VIF.",
     "So single coefficients suffer; the joint fit does not: D."
    ],
-   "concept": "regression-t5.vif"
+   "concept": "regression-t5.vif",
+   "asked": "Say what suffers most when regressors are strongly correlated.",
+   "optNotes": {
+    "A": "R² measures the joint fit, which stays good.",
+    "B": "Within the data range the same overlap holds, so predictions stay good.",
+    "C": "The overall F uses the joint fit and can be highly significant."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-24"
+   }
   }
  ]
 }
