@@ -29,6 +29,7 @@ def main(lesson_path):
         elif isinstance(o, list):
             for x in o: walk(x)
     walk(L)
+    if L.get('topicId') == 'rprog-t9': out = [x for x in out if '\\' not in x]   # the LaTeX lesson shows commands as typed
     os.makedirs('.cache', exist_ok=True)
     with io.open(TMP % 'in', 'w', encoding='utf-8') as f: f.write(json.dumps(out, ensure_ascii=False))
     run = subprocess.run(['node', 'mathrender.js', TMP % 'in', TMP % 'out'], capture_output=True)
