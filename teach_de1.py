@@ -33,6 +33,9 @@ with lesson("seed/lesson_design_t1.json", "4.3", "teaching rewrite (teach_de1.py
     L["s4.steps.3.why"] = "This share comes from the treatment means being different. Each squared total is divided by 4 because each total adds 4 plots."
     L["s4.after"] = ("F = 10.4 on (2, 9) degrees of freedom. The 5% critical value is 4.26, so reject equal treatment means (the p-value is about 0.005).\n"
                      "What this says: the three fertiliser means are not all equal.\nWhat it does not say: which pairs differ. That needs a follow-up comparison.")
+    # the table showed 8, 10, 9, 13 for block 1 and totals 24, 30: not the problem's data, and with them the error would be 0
+    L["s8.table.rows"] = [[str(i + 1)] + [str(v) for v in r] + [str(sum(r))] for i, r in enumerate(rbd)] + \
+        [["Treatment total"] + [str(sum(r[j] for r in rbd)) for j in range(4)] + ["120"]]
     st = L["s8.steps"]
     L["s8.steps"] = [
         step("Count the layout and calculate the correction factor.", "a = 4; b = 3; N = 12; G = 120\nCF = 120²/12 = 1200", "Every block holds all four treatments once, so this is a complete RBD with one observation per cell."),
