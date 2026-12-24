@@ -46,8 +46,9 @@ function audit(q, set, src, ctx) {
   if (stepScore < 14) need.push("steps");
   // formatting, 10: judged on what the app draws, so markup the renderer handles is not a fault. In R code ^ is an operator.
   const code = /^rprog/.test(q.concept || "") || /<-/.test(q.stem);
+  const latex = q.concept === "rprog-t9.latex";   // there the LaTeX source is the subject
   const drawn = [q.stem, q.explanation, ...(q.work || []), ...(q.options || []), ...(q.statements || [])].map(t => draw(t).replace(/<[^>]+>/g, "")).join("\n");
-  const fmt = /[\uFFFD]|\$\$|\\frac|\bNaN\b/.test(drawn.replace(/NaN/g, code ? "" : "NaN")) || (!code && /\^|_\{/.test(drawn)) ? 0 : 10;
+  const fmt = !latex && /[\uFFFD]|\$\$|\\frac|\bNaN\b/.test(drawn.replace(/NaN/g, code ? "" : "NaN")) || (!code && !latex && /\^|_\{/.test(drawn)) ? 0 : 10;
   if (!fmt) need.push("maths layout");
   // visual, 10: a chart, an elimination grid or a drawing in the lesson it links to
   const vis = q.viz ? 10 : q.verdicts ? 8 : c ? 6 : 3;
