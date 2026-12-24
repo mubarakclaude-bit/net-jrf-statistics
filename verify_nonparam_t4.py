@@ -85,7 +85,7 @@ assert "E(r_s)" in normal["body"] and "ρ_S" in normal["body"]
 assert "equal (both 1)" in variance["body"] and "n>2" in variance["body"]
 
 pool10 = next(q for q in pool["items"] if q["id"] == "np-t4-m-10")
-assert "Σd² = 35" in pool10["stem"] and pool10["answer"] == "C"
+assert "n = 5 with Σd² = 20" in pool10["stem"] and 1 - 6*20/(5*(5**2-1)) == 0 and pool10["options"]["ABCD".index(pool10["answer"])] == "exactly 0"
 pool14 = next(q for q in pool["items"] if q["id"] == "np-t4-m-14")
 pool20 = next(q for q in pool["items"] if q["id"] == "np-t4-m-20")
 assert "At n=2 both null variances equal 1" in pool14["check"]

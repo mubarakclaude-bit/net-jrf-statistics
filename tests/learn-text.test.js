@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* Teaching text in Learn (src/45-learn.js: teachHTML), over every lesson in seed/.
+ *   1. no character of any paragraph, theory block, refresher or scenario is added, lost or moved by the layout
+ *   2. an authored line break is never run into the line before it
+ *   3. a long paragraph is shown as short ones; only a single long sentence may stay long
+ * Run: node tests/learn-text.test.js   (exit 1 on any failure). No browser and no build needed. */
+const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
+const learn = read("45-learn.js"), from = learn.indexOf("const TEACHMAX"), to = learn.indexOf("function paras(");
+if (from < 0 || to < from) { console.error("FAILED: teachHTML not found in src/45-learn.js"); process.exit(1); }
+const api = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + learn.slice(from, to) +
+  "\nreturn {formulaHTML, partLines, partsHTML, teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
+let failed = 0;
+const check = (name, ok, detail) => { if (!ok) failed++; console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  - " + detail)); };
+const texts = [], asked = [];
+for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f))) {
+  for (const sc of JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) {
+    const add = a => (a || []).forEach(t => texts.push([f + " " + sc.id, t]));
+    if (sc.kind !== "summary") add(sc.body);
+    asked.push(...[sc.problem, sc.after, sc.answer, sc.check, ...(sc.steps || []).map(s => s.why)].filter(Boolean).map(t => [f + " " + sc.id, t]));
+    add((sc.blocks || []).map(b => b.body)); add(sc.scenario && sc.scenario.body);
+    (sc.items || []).forEach(i => add(Array.isArray(i.refresh) ? i.refresh : i.refresh ? [i.refresh] : []));
+  }
+}
+const lost = [], ran = [], long = [];
+for (const [id, t] of texts) {
+  const h = api.teachHTML(t);
+  if (api.mathBare(api.mathVis(h)) !== api.mathBare(t)) lost.push(id);
+  if ((h.match(/<p[ >]/g) || []).length < t.split(/\n+/).filter(x => x.trim()).length) ran.push(id);
+  for (const line of t.split(/\n+/)) for (const p of api.teachParts(line.trim()))
+    if (api.wordsIn(p) > 75 && /[.!?]\s+[A-Z][a-z]/.test(p.replace(/\([^)]*\)/g, ""))) long.push(id + ": " + p.slice(0, 60));
+}
+check("layout keeps every character (" + texts.length + " texts)", texts.length > 5000 && !lost.length, lost.length + ": " + lost.slice(0, 5).join(", "));
+check("every authored line break is shown", !ran.length, ran.slice(0, 5).join(", "));
+check("long paragraphs are broken between sentences", !long.length, long.length + ": " + long.slice(0, 4).join(" | "));
+check("an initial does not end a sentence", api.teachParts("The design is due to J. Neyman. " + "Words fill this sentence up. ".repeat(14).trim())[0].startsWith("The design is due to J. Neyman."), "split after J.");
+check("a chain breaks at relations, not inside brackets", api.chainLines("Var(aX₁ + (1 − a)X₂) = a²σ² + (1 − a)²σ² = σ²[a² + (1 − a)²]").length === 2, "wrong lines");
+check("aT₁ + (1 − a)T₂ stays in one formula", /<span class="dm">aT₁ \+/.test(api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows.")), api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows."));
+check("a formula block sets its result on its own line", /class="dm/.test(api.teachHTML("Var(η) ≤ Var(δ) for every θ.", true)), "inline");
+const bad = asked.filter(([, t]) => api.mathBare(api.mathVis(api.partsHTML(t))) !== api.mathBare(t));
+check("problems, reasons, takeaways and answers keep every character (" + asked.length + ")", asked.length > 1500 && !bad.length, bad.length + ": " + bad.slice(0, 4).map(x => x[0]).join(", "));
+const parts = asked.filter(([, t]) => /^\(b\) /m.test(api.partLines(t))).length;
+check("questions in parts show one part to a line (" + parts + ")", parts > 100, parts);
+check("(b) in running text is not a part", api.partLines("Use (a) as in (b) above, where f(a) = 1.") === "Use (a) as in (b) above, where f(a) = 1.", api.partLines("Use (a) as in (b) above, where f(a) = 1."));
+check("a working with line breaks shows one relation to a line", (api.formulaHTML("G = 120\nCF = 120²/12 = 1200").match(/class="fline"/g) || []).length === 2, api.formulaHTML("G = 120\nCF = 120²/12 = 1200"));
+check("a matrix named A stays inside its product", /&#39; A \(.*− ψ₀\),<\/span> with A/.test(api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE.")), api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE."));
+check("a limit is not cut before its arrow", !/dm">→/.test(api.teachHTML("Hence nVar(ȳₙ) → γ₀ + 2Σγₖ = Σ(k=−∞..∞)γₖ. Without summability the argument fails.")), "formula starts at the arrow");
+process.exit(failed ? 1 : 0);

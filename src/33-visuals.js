@@ -93,12 +93,15 @@ function visChartSVG(v,frame){
   (v.hline||[]).forEach(h=>{const py=Y(h.y).toFixed(1);
     s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'+
        (h.label?'<text class="vt visl" x="'+(VW-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+svgText(h.label)+'</text>':"")});
+  // bars grow from zero, up or down; when zero is outside the range they start at the axis, as before
+  const zero=y0<0?Y(Math.min(0,y1)):base;
+  if(v.type==="bar"&&zero<base-0.5)s+='<line class="viszero" x1="'+VIS_P.l+'" y1="'+zero.toFixed(1)+'" x2="'+(VW-VIS_P.r)+'" y2="'+zero.toFixed(1)+'" stroke="var(--line2)"/>';
   const nb=series.length,bw=v.type==="bar"?Math.max(2,(W/(x.length||1))*0.72/nb):0;
   series.forEach((sr,si)=>{
     const cls=sr.style==="alt"?" alt":sr.style==="aux"?" aux":"",y=sr.y||[];
     if(v.type==="bar"){
       x.forEach((t,i)=>{if(!isFinite(y[i]))return;const px=X(t)-bw*nb/2+bw*si,py=Y(Math.max(y[i],y0));
-        s+='<rect class="visbar'+cls+'" x="'+px.toFixed(1)+'" y="'+Math.min(py,base).toFixed(1)+'" width="'+(bw-1).toFixed(1)+'" height="'+Math.abs(base-py).toFixed(1)+'"/>'});
+        s+='<rect class="visbar'+cls+'" x="'+px.toFixed(1)+'" y="'+Math.min(py,zero).toFixed(1)+'" width="'+(bw-1).toFixed(1)+'" height="'+Math.abs(zero-py).toFixed(1)+'"/>'});
     }else if(v.type==="scatter"){
       sx(sr).forEach((t,i)=>{if(isFinite(y[i]))s+='<circle class="visdot'+cls+'" cx="'+X(t).toFixed(1)+'" cy="'+Y(y[i]).toFixed(1)+'" r="3.2"/>'});
     }else{
@@ -267,7 +270,7 @@ function visualsAt(sc,at){
     .map(([v,i])=>visualHTML(v,sc.id+"-"+(v.id||i))).join("");
 }
 function parasV(sc,a){
-  return(a||[]).map((x,i)=>'<p>'+richText(x)+'</p>'+(sc.visuals?'</div>'+visualsAt(sc,i)+'<div class="prose">':"")).join("");
+  return(a||[]).map((x,i)=>teachHTML(x)+(sc.visuals?'</div>'+visualsAt(sc,i)+'<div class="prose">':"")).join("");
 }
 
 /* Behaviour. The chart redraws in place (its path d attribute is transitioned in CSS),

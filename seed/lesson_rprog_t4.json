@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Matrices and matrix operators",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.1",
+  "version": "1.2",
   "status": "review",
   "estMin": 70,
   "objectives": [
@@ -160,7 +160,7 @@
       "q": 27
     }
   ],
-  "provenance": "v1.1, December 2026: added 6 visuals (fill order down and across, indexing grid, element-wise product, matrix product, margin totals); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t4 (Matrices and matrix operators; Apply). Practice content aligned to base R matrix semantics.",
+  "provenance": "v1.2, December 2026: teaching rewrite (teach_misc1.py): the same question and hint stood under all thirteen scenes and are replaced by one for each scene; the scenario filler is replaced by worked detail; the determinant example now solves a system. v1.1, December 2026: added 6 visuals (fill order down and across, indexing grid, element-wise product, matrix product, margin totals); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t4 (Matrices and matrix operators; Apply). Practice content aligned to base R matrix semantics.",
   "scenes": [
     {
       "kind": "foundation",
@@ -174,8 +174,8 @@
         "matrix() fills down columns by default; byrow=TRUE changes the fill direction."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "dim(A) is c(3, 2). How many rows and how many columns does A have?",
+        "nudge": "The order never changes: rows first."
       },
       "items": [
         {
@@ -216,16 +216,16 @@
         "Use byrow=TRUE only when the requested layout is row-wise."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "Without running it, what is the second column of matrix(1:6, nrow = 2)?",
+        "nudge": "The numbers run down the columns, two at a time."
       },
       "scenario": {
         "teaser": "Arrange six observations",
         "title": "A researcher's data layout",
         "body": [
-          "A researcher creates a matrix from six measurements. Default matrix construction fills down columns, so the first two observations occupy the first column of a two-row matrix.",
-          "If the intended layout is row-wise, the researcher must set byrow=TRUE.",
-          " The analyst should also record the dimensions of each intermediate object, not merely the final answer. This makes it possible to identify a non-conformable product before attempting arithmetic and to distinguish a matrix product from elementwise multiplication. In an examination setting, writing the inner dimensions first is a quick way to avoid a common operator error."
+          "A researcher types six measurements, 1 to 6, in the order they were read: three from machine A, then three from machine B. The plan is one row for each machine.",
+          "matrix(1:6, nrow = 2) gives rows (1, 3, 5) and (2, 4, 6). Each row now mixes the two machines. R raised no error, because the shape is right and only the meaning is wrong.",
+          "Adding byrow = TRUE gives rows (1, 2, 3) and (4, 5, 6), one for each machine. The row means are 2 and 5. With the wrong layout they would have been 3 and 4, and the difference between the machines would look three times smaller than it is."
         ],
         "q": "What is the first row of matrix(1:6,nrow=2)?",
         "answer": "c(1,3,5)."
@@ -367,8 +367,8 @@
         "Use drop=FALSE to keep a one-row or one-column subset as a matrix."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "A is a 3 × 4 matrix. What is the difference between A[2, ] and A[, 2]?",
+        "nudge": "The position before the comma is the row."
       },
       "blocks": [
         {
@@ -473,8 +473,8 @@
         "With byrow=TRUE, the first row instead receives 2,4,6."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "What is row 2 of matrix(c(2,4,6,8,10,12), nrow = 2, byrow = TRUE)?",
+        "nudge": "With byrow = TRUE the first three values fill row 1."
       },
       "problem": "Construct matrix(c(2,4,6,8,10,12), nrow=2, ncol=3) using R's default filling order. State the resulting rows.",
       "steps": [
@@ -507,8 +507,8 @@
         "t(A) transposes; det(A) calculates a determinant; solve(A,b) solves Ax=b."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "Which of A*B and A%*%B needs the two matrices to have the same shape?",
+        "nudge": "One of them pairs entries in the same position."
       },
       "intro": "Recall the main matrix operators and their purposes.",
       "items": [
@@ -546,8 +546,8 @@
         "The resulting product has size m×q."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "A is 2 × 3 and B is 2 × 3. Does A*B exist? Does A%*%B?",
+        "nudge": "For the matrix product, compare the 3 of A with the 2 of B."
       },
       "flow": {
         "title": "Matrix multiplication check",
@@ -704,8 +704,8 @@
         "The number of entries in the result is 3×4=12."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "In the same problem, does BA exist?",
+        "nudge": "Write (2×4)(3×2) and look at the inner numbers."
       },
       "problem": "A is 3×2 and B is 2×4. Give the dimension of AB.",
       "answer": "3×4",
@@ -744,24 +744,24 @@
         "solve(A,b) solves Ax=b; solve(A) gives the inverse when A is nonsingular."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "Why does det(A) give an error when A is 2 × 3?",
+        "nudge": "What shape must a matrix have before it has a determinant?"
       },
       "blocks": [
         {
           "t": "def",
           "h": "Transpose",
-          "body": "t(A) exchanges rows and columns: an m×n matrix becomes n×m."
+          "body": "t(A) turns rows into columns, so an m × n matrix becomes n × m. The entry in row i, column j moves to row j, column i."
         },
         {
           "t": "def",
           "h": "Determinant",
-          "body": "For a 2×2 matrix, det(A)=ad−bc. The determinant requires a square matrix."
+          "body": "For A = [[a, b], [c, d]],\n    det(A) = ad − bc\nOnly a square matrix has a determinant. If it is 0, the rows are multiples of each other and A has no inverse."
         },
         {
           "t": "def",
           "h": "Solving systems",
-          "body": "solve(A,b) solves Ax=b; solve(A) gives the inverse when A is nonsingular."
+          "body": "solve(A, b) finds the x with Ax = b. With one argument, solve(A) returns the inverse. Prefer solve(A, b) to solve(A)%*%b: it is one step and more accurate."
         }
       ]
     },
@@ -777,8 +777,8 @@
         "Because the determinant is nonzero, A is nonsingular and has an inverse."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "What would det(A) be if the second row were (4, 2) instead of (3, 2)? What would that tell you?",
+        "nudge": "Compute 2×2 − 1×4."
       },
       "problem": "For A = [[2,1],[3,2]], calculate det(A) and state whether A is nonsingular.",
       "answer": "1",
@@ -803,13 +803,14 @@
         "teaser": "Check a covariance matrix",
         "title": "A statistician checks invertibility",
         "body": [
-          "A statistician is given a 2×2 matrix and needs to decide whether it has an inverse before solving a system.",
-          "The determinant is computed first. A nonzero determinant indicates that the square matrix is nonsingular.",
-          " The analyst should also record the dimensions of each intermediate object, not merely the final answer. This makes it possible to identify a non-conformable product before attempting arithmetic and to distinguish a matrix product from elementwise multiplication. In an examination setting, writing the inner dimensions first is a quick way to avoid a common operator error."
+          "A statistician has the equations 2x + y = 5 and 3x + 2y = 8. In matrix form A = [[2, 1], [3, 2]] and b = (5, 8).",
+          "First, is there exactly one solution? det(A) = 2×2 − 1×3 = 1, which is not zero, so yes. Then solve(A, b) returns x = 2 and y = 1. Check: 2×2 + 1 = 5 and 3×2 + 2×1 = 8.",
+          "Had the matrix been [[2, 1], [4, 2]], the determinant would be 0. The second row is twice the first, so the two equations say the same thing or contradict each other. R stops with an error that the system is singular."
         ],
         "q": "What does a nonzero determinant establish?",
         "answer": "The matrix is nonsingular and invertible."
-      }
+      },
+      "after": "det(A) = 1. The value matters less than whether it is zero: not zero means invertible, zero means singular."
     },
     {
       "kind": "theory",
@@ -823,8 +824,8 @@
         "For [[1,2],[3,4]], rowSums is (3,7), colSums is (4,6), and diag is (1,4)."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "diag(3) and diag(A) look alike. What does each one return?",
+        "nudge": "One is given a single number and the other is given a matrix."
       },
       "blocks": [
         {
@@ -925,14 +926,14 @@
         "A%*%t(A) instead has dimensions (2×3)(3×2), so it is 2×2."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "X has 50 rows and 4 columns. What size is t(X)%*%X?",
+        "nudge": "Transpose first: (4×50)(50×4)."
       },
       "problem": "A is 2×3. Determine the dimensions of t(A)%*%A and A%*%t(A).",
       "hints": [
-        "Identify the object and the requested result.",
-        "Apply the relevant R rule in the correct order.",
-        "Check the result against the stated dimensions or values."
+        "Direction: find the size of t(A) first.",
+        "Method: write the two sizes side by side. The inner numbers must match and the outer ones give the answer.",
+        "Next step: t(A)%*%A is (3×2)(2×3)."
       ],
       "answer": "t(A)%*%A is 3×3; A%*%t(A) is 2×2.",
       "solution": [
@@ -960,8 +961,8 @@
       "title": "Exam traps",
       "objective": "Interpret R matrix construction, dimensions and operators.",
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "Which one of these four traps would you be most likely to fall for, and how will you check for it?",
+        "nudge": "Think of a quick test: a shape, or a two by two example."
       },
       "intro": "Judge each statement about matrix construction and operators.",
       "items": [
@@ -1000,8 +1001,8 @@
         "diag(), rowSums() and colSums() extract or summarise matrix structure."
       ],
       "ask": {
-        "q": "What is the key output rule to check in this section?",
-        "nudge": "Identify dimensions, fill direction or operator semantics before calculating."
+        "q": "You see A%*%B in a question. What do you check before doing any arithmetic?",
+        "nudge": "Write the two sizes side by side."
       }
     },
     {

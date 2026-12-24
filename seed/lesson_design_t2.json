@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.3",
+  "version": "4.4",
   "status": "approved",
   "estMin": 99,
   "objectives": [
@@ -175,7 +175,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -218,8 +218,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “The design decides what variation can be controlled”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "Four plots lie along a slope, and yield falls as you go down it. Why is it a poor plan to give treatment A the top two plots and treatment B the bottom two?",
+        "nudge": "If A does better, name two different reasons that could explain it."
       }
     },
     {
@@ -229,7 +229,7 @@
       "title": "Three layouts answer three different design problems",
       "objective": "Choose a design by counting the nuisance directions that should be blocked.",
       "body": [
-        "Suppose a crop experiment compares fertilisers. If plots are reasonably similar, allocate fertilisers completely at random: a CRD. If fertility changes along one slope, group similar plots into blocks and randomise all fertilisers within each block: an RBD. If fertility changes in two crossed directions, such as north–south and east–west gradients, a Latin square can block rows and columns simultaneously.",
+        "Suppose a crop experiment compares fertilisers. Look at the field first.\nPlots all alike: allocate the fertilisers completely at random. That is a CRD.\nFertility changes along one slope: group similar plots into blocks, and randomise all the fertilisers inside each block. That is an RBD.\nFertility changes in two crossed directions, north–south and east–west: a Latin square blocks rows and columns at the same time.",
         "These designs are not a ranking from weak to strong. A more restricted design is useful only when its structure matches the experimental setting. A Latin square is inappropriate if rows and columns do not represent meaningful nuisance sources or if its equal-level structure cannot be achieved."
       ],
       "scenario": {
@@ -577,69 +577,49 @@
       "steps": [
         {
           "say": "Count the layout and calculate CF.",
-          "math": "a=3, b=4, N=12, G=123; CF=123²/12=5043/4=1260.75.",
-          "why": "Every operator tested all three settings, so this is a complete RBD."
+          "math": "a = 3, b = 4, N = 12, G = 123\nCF = 123²/12 = 1260.75",
+          "why": "Each of the four operators tested all three settings, so operators are complete blocks."
         },
         {
           "say": "Calculate total SS.",
-          "math": "Σy²=1295; SS_Total=1295−1260.75=34.25=137/4.",
-          "why": "Total SS measures variation around the grand mean."
+          "math": "Σy² = 1295\nSS_Total = 1295 − 1260.75 = 34.25",
+          "why": "This is all the variation there is to share out."
         },
         {
-          "say": "Calculate the treatment sum of squares.",
-          "math": "SS_T=(36²+46²+41²)/4−1260.75=12.5.",
-          "why": "Treatment totals are divided by the number of blocks; block totals by the number of treatments."
+          "say": "Take out the share due to settings.",
+          "math": "SS_T = (36² + 46² + 41²)/4 − 1260.75 = 12.5",
+          "why": "Each setting total adds 4 readings, one per operator, so divide by 4."
         },
         {
-          "say": "Calculate the block sum of squares.",
-          "math": "SS_B=(28²+33²+26²+36²)/3−1260.75=251/12.",
-          "why": "Treatment totals are divided by the number of blocks; block totals by the number of treatments."
+          "say": "Take out the share due to operators.",
+          "math": "SS_B = (28² + 33² + 26² + 36²)/3 − 1260.75 = 251/12 = 20.9167",
+          "why": "Each operator total adds 3 readings, so divide by 3. This share is larger than the settings' share: operators differ a lot."
         },
         {
-          "say": "Find residual SS.",
-          "math": "SS_E=34.25−12.5−20.9167=0.8333=5/6.",
-          "why": "The three components must add to total SS."
+          "say": "What is left is error.",
+          "math": "SS_E = 34.25 − 12.5 − 20.9167 = 0.8333 = 5/6",
+          "why": "Very little is left once settings and operators are accounted for."
         },
         {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_T=2",
-          "why": "The treatment test uses residual mean square, not block mean square."
+          "say": "Share out the degrees of freedom.",
+          "math": "df_T = 2\ndf_B = 3\ndf_E = 2 × 3 = 6\ndf_Total = 11",
+          "why": "Check: 2 + 3 + 6 = 11."
         },
         {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_B=3",
-          "why": "The treatment test uses residual mean square, not block mean square."
+          "say": "Turn the two rows of the test into mean squares.",
+          "math": "MS_T = 12.5/2 = 6.25\nMS_E = (5/6)/6 = 5/36",
+          "why": "The test compares settings with error. The operator row is not part of the ratio."
         },
         {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_E=6",
-          "why": "The treatment test uses residual mean square, not block mean square."
-        },
-        {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_Total=11.",
-          "why": "The treatment test uses residual mean square, not block mean square."
-        },
-        {
-          "say": "Calculate the mean squares.",
-          "math": "MS_T=12.5/2=6.25",
-          "why": "The treatment test uses residual mean square, not block mean square."
-        },
-        {
-          "say": "Calculate the mean squares.",
-          "math": "MS_E=(5/6)/6=5/36.",
-          "why": "The treatment test uses residual mean square, not block mean square."
-        },
-        {
-          "say": "Continue the calculation with the next quantity.",
-          "math": "F_T=6.25/(5/36)=45.",
-          "why": "The treatment test uses residual mean square, not block mean square."
+          "say": "Form F.",
+          "math": "F_T = 6.25/(5/36) = 45, with df (2, 6)",
+          "why": "6.25 ÷ (5/36) = 6.25 × 7.2 = 45."
         }
       ],
-      "after": "The treatment F statistic is 45 with df (2,6). This is a very large ratio, but a formal decision still requires the chosen significance level and model assumptions. The block effect is accounted for because operators are a planned nuisance factor.",
+      "after": "F = 45 on (2, 6) degrees of freedom, far above the 5% critical value of 5.14.\nSee what the blocks did. Had we ignored operators, their 20.9167 would sit in the error row: 21.75 on 9 df, a mean square of 2.4167, and F = 2.59. The same readings would then not be significant.\nBlocking did not change the settings. It removed the noise that was hiding them.",
       "ask": {
-        "q": "What is the main decision or result in “Worked RBD: block the operator effect”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "The operators differ from one another. Where will that variation go in the ANOVA table, and where would it have gone in a CRD?",
+        "nudge": "One table has a row for it. The other has only treatments and error."
       }
     },
     {
@@ -917,64 +897,44 @@
       "steps": [
         {
           "say": "Check the Latin property.",
-          "math": "Each row contains A, B, C once; each column also contains A, B, C once.",
-          "why": "A square arrangement is not enough; the treatment labels must occur once in every row and every column."
+          "math": "Each row holds A, B, C once; each column holds A, B, C once.",
+          "why": "Being square is not enough. If a letter repeats in a row, treatment and row differences are mixed and the formulas below do not apply."
         },
         {
-          "say": "Record the grand total and sample size.",
-          "math": "G=96",
-          "why": "The grand total is counted once, and the corrected total SS is the sum of squared observations minus CF."
+          "say": "Calculate CF and total SS.",
+          "math": "G = 96, N = 9\nCF = 96²/9 = 1024\nSS_Total = 1044 − 1024 = 20",
+          "why": "Nine readings with a mean of 96/9. Their squares add to 1044."
         },
         {
-          "say": "Continue the calculation with the next quantity.",
-          "math": "N=9",
-          "why": "The grand total is counted once, and the corrected total SS is the sum of squared observations minus CF."
-        },
-        {
-          "say": "Calculate the correction factor.",
-          "math": "CF=96²/9=1024.",
-          "why": "The grand total is counted once, and the corrected total SS is the sum of squared observations minus CF."
-        },
-        {
-          "say": "Sum the squared observations.",
-          "math": "Σy²=1044",
-          "why": "The grand total is counted once, and the corrected total SS is the sum of squared observations minus CF."
-        },
-        {
-          "say": "Calculate the total sum of squares.",
-          "math": "SS_Total=20.",
-          "why": "The grand total is counted once, and the corrected total SS is the sum of squared observations minus CF."
-        },
-        {
-          "say": "Find row, column and treatment totals.",
-          "math": "Rows: 30,34,32. Columns: 28,34,34. Treatments: A=29, B=34, C=33.",
-          "why": "Each source total contains p=3 observations, so each squared total is divided by 3."
+          "say": "Collect three sets of totals.",
+          "math": "Rows: 30, 34, 32\nColumns: 28, 34, 34\nTreatments: A = 29, B = 34, C = 33",
+          "why": "The same nine readings are added up three ways. Each set must come to 96, which is a free check."
         },
         {
           "say": "Calculate the three model sums of squares.",
-          "math": "SS_Row=8/3; SS_Column=8; SS_Treatment=14/3.",
-          "why": "Rows, columns and treatments are separate additive sources."
+          "math": "SS_Row = (30² + 34² + 32²)/3 − 1024 = 8/3\nSS_Column = (28² + 34² + 34²)/3 − 1024 = 8\nSS_Treatment = (29² + 34² + 33²)/3 − 1024 = 14/3",
+          "why": "One formula used three times. Every total adds 3 readings, so every divisor is 3."
         },
         {
-          "say": "Calculate the error sum of squares.",
-          "math": "SS_Error=20−8/3−8−14/3=14/3.",
-          "why": "The source df add to 2+2+2+2=8, equal to p²−1."
+          "say": "What is left is error.",
+          "math": "SS_Error = 20 − 8/3 − 8 − 14/3 = 14/3",
+          "why": "Three sources are removed here, not two. That is the cost and the benefit of the second blocking direction."
         },
         {
-          "say": "List the degrees of freedom for each source.",
-          "math": "rows=2, columns=2, treatments=2, error=2, total=8.",
-          "why": "The source df add to 2+2+2+2=8, equal to p²−1."
+          "say": "Share out the degrees of freedom.",
+          "math": "Rows 2, columns 2, treatments 2, error 2, total 8",
+          "why": "Error df = (p − 1)(p − 2) = 2 × 1 = 2. Check: 2 + 2 + 2 + 2 = 8."
         },
         {
-          "say": "Calculate treatment F.",
-          "math": "MS_T= (14/3)/2=7/3; MS_E=(14/3)/2=7/3; F_T=1.",
-          "why": "This example gives equal treatment and error mean squares; it illustrates the calculation rather than a significant treatment result."
+          "say": "Form the treatment F.",
+          "math": "MS_T = (14/3)/2 = 7/3\nMS_E = (14/3)/2 = 7/3\nF_T = 1",
+          "why": "The treatments vary by exactly as much as the error does, so there is no evidence of a difference."
         }
       ],
-      "after": "The treatment F statistic is 1 with df (2,2). The Latin square has controlled two nuisance directions, but the small 3×3 design leaves only two error degrees of freedom. Design efficiency must be balanced against the restrictions and limited residual information.",
+      "after": "F = 1 on (2, 2) degrees of freedom: no evidence that the treatments differ.\nLook at the error df. With only 2, the 5% critical value is 19.0, so even a real difference would be hard to detect. A 3 × 3 square controls two nuisance directions but leaves almost nothing to estimate the error with.",
       "ask": {
-        "q": "What is the main decision or result in “Worked Latin square: a 3×3 layout”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "In a 3 × 3 square, rows, columns and treatments each take 2 degrees of freedom. How many of the 8 are left for error?",
+        "nudge": "Start at 9 − 1 = 8 and subtract three times."
       }
     },
     {
@@ -991,13 +951,16 @@
       ],
       "solution": [
         {
-          "say": "There are four treatments and five batches; batches are the blocks."
+          "say": "Name the two roles.",
+          "math": "Treatments: a = 4\nBlocks (batches): b = 5"
         },
         {
-          "say": "Each batch contains all four treatments once, with random allocation within the batch."
+          "say": "Test for completeness: does every batch hold every treatment?",
+          "math": "Yes, each batch holds all 4 treatments once, so N = 4 × 5 = 20"
         },
         {
-          "say": "Use a complete RBD with a=4 and b=5. Its error df are (4−1)(5−1)=12."
+          "say": "One nuisance factor and complete blocks: a complete RBD. Randomise inside each batch, then count df.",
+          "math": "df_E = (4 − 1)(5 − 1) = 12\n3 + 4 + 12 = 19 = 20 − 1"
         }
       ],
       "answer": "A complete randomised block design. Treatments are the four treatment conditions and batches are the five blocks.",
@@ -1017,13 +980,16 @@
       ],
       "solution": [
         {
-          "say": "Rows, columns and treatments each have 5−1=4 df."
+          "say": "Rows, columns and treatments each have five levels.",
+          "math": "5 − 1 = 4 df each"
         },
         {
-          "say": "Error df=(5−1)(5−2)=4×3=12."
+          "say": "Error df.",
+          "math": "(5 − 1)(5 − 2) = 4 × 3 = 12"
         },
         {
-          "say": "Total df=25−1=24; the source df add to 4+4+4+12=24."
+          "say": "Check against the total.",
+          "math": "4 + 4 + 4 + 12 = 24 = 25 − 1"
         }
       ],
       "answer": "Rows 4, columns 4, treatments 4, error 12, total 24.",
@@ -1083,13 +1049,16 @@
       ],
       "solution": [
         {
-          "say": "There are four treatments, four row levels and four column levels."
+          "say": "Count the nuisance directions.",
+          "math": "Light by row, temperature by column: two directions"
         },
         {
-          "say": "Arrange treatments in a 4×4 Latin square so each appears once per row and column."
+          "say": "Check that a square is possible.",
+          "math": "4 treatments = 4 rows = 4 columns"
         },
         {
-          "say": "Randomise the square while preserving its Latin structure; then use row, column and treatment terms in the additive ANOVA."
+          "say": "Use a 4 × 4 Latin square, randomised by shuffling whole rows and whole columns, never single cells.",
+          "math": "df: 3 + 3 + 3 + 6 = 15 = 16 − 1"
         }
       ],
       "answer": "Use a 4×4 Latin square design, with rows blocking the light gradient and columns blocking the temperature gradient.",

@@ -22,12 +22,24 @@ each step needs.
 ## What is in scope
 
 **Scope is decided per question, by syllabus topic, never by where a document comes from.** A question belongs if it
-tests a topic in `seed/catalog.json` (the UGC NET Statistics Paper 2 syllabus): probability, distributions, inference,
-regression, multivariate, sampling, design, stochastic processes, time series, nonparametrics, and the mathematics
-topics. It does not matter whether the document is a NET, CSIR, GATE or IIT JAM paper, a university exam, a coaching
+tests a topic in `seed/catalog.json`, which holds the Paper 2 syllabus of **each subject** in its `subjects` list:
+Statistics (probability, distributions, inference, regression, multivariate, sampling, design, stochastic processes,
+time series, nonparametrics, mathematics) and Physical Education (modules `pe1` to `pe10`, one for each syllabus unit). It does not matter whether the document is a NET, CSIR, GATE or IIT JAM paper, a university exam, a coaching
 assignment or a quiz. File each question under the topic it tests. A question with no matching topic (general
 aptitude, reasoning, pure computer science, Paper 1 material) is `left-out`, with the reason "not on the Paper 2
 syllabus". Never stop a whole document because of its source or its level.
+
+### Physical Education and other subjects of fact
+
+- Match-the-list questions use `"format": "match"` with `pairs` (`[["A. ..", "I. .."], ..]`) and options such as
+  "A-III, B-IV, C-II, D-I". Putting **four** items in order is `"format": "order"` with `items`; any other list
+  (choose the right combination, or an order of five or more) is `"single"` with `items`.
+- There is often nothing to compute, so `q<n>()` states the facts the answer rests on (true or false for each entry, a
+  year or stage for each item, the right partner for each pair) and works out which option agrees. It never holds the
+  answer letter.
+- Leave out, with a note, a question whose answer is a textbook's opinion, or one with no printed key that you cannot
+  settle from established fact.
+- A paper of this very exam is built with `--pyq "<session>"` by the person publishing it.
 
 ## Saving files: UTF-8 only
 

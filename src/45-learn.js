@@ -1,7 +1,7 @@
 /* ===================== learn workspace ===================== */
 const MODES={
   syllabus:{n:"Syllabus",d:"The official unit sequence. Complete coverage, no reordering.",tag:"Universal"},
-  pyq:{n:"Exam weightage",d:"Heaviest in the June 2026 paper first. Marks at stake decide the order.",tag:"Exam-focused"},
+  pyq:{n:"Exam weightage",d:"Heaviest modules first. Marks at stake decide the order.",tag:"Exam-focused"},
   personal:{n:"Personal",d:"An order imported for you from an analysis of your own answer sheet.",tag:"Adaptive"}
 };
 const MSTATE={
@@ -37,7 +37,7 @@ function pathOrder(){
   pathPapers().forEach(p=>{out=out.concat(sortPaper(mods(p)))});
   return out;
 }
-const PAPERN={2:"Paper 2 · Statistics",1:"Paper 1 · General paper"};
+const paperName=p=>p===2?"Paper 2 · "+subj().name:"Paper 1 · General paper";
 /* The scope control. Paper 2 is the default because that is the subject paper. */
 function paperPills(){
   const sc=paperScope();
@@ -201,7 +201,7 @@ function treeHTML(){
   '</div>'+
   '<div class="navlist">'+order.map((mo,oi)=>{
     const head=(paperScope()==="all"&&(oi===0||order[oi-1].paper!==mo.paper))
-      ? '<div class="paperhd">'+PAPERN[mo.paper]+'</div>' : "";
+      ? '<div class="paperhd">'+esc(paperName(mo.paper))+'</div>' : "";
     const open=!!S.open[mo.id],ts=topicOrder(mo);
     const done=ts.filter(t=>mrec(t.id).state==="mastered").length;
     const withL=ts.filter(t=>lessonFor(t.id)).length;
@@ -238,7 +238,7 @@ function aideHTML(){
     (used?'<div class="sep"></div><p class="note"><b>'+used+' hint'+(used>1?"s":"")+'</b> opened on this scene. The mastery test records that practice was assisted.</p>':"")+
     '<div class="sep"></div>'+
     askBox("ask-aide","Ask about this scene",
-      "You are tutoring a UGC NET Statistics candidate at JRF level, inside a lesson on "+les.title+". "+
+      "You are tutoring a "+examName()+" candidate at JRF level, inside a lesson on "+les.title+". "+
       "The scene in front of them is: "+(sc?sc.title:"")+". Their learning objective here is: "+(sc&&sc.objective||les.objectives[0])+".\n\n"+
       "They have asked for help. Do NOT give a full worked solution. Give the smallest nudge that would let them continue by themselves: name the quantity to identify, or the condition to check, or the one line of algebra that unlocks it. Under 90 words, plain text.","quick")+
     '<div class="sep"></div>'+
@@ -261,7 +261,7 @@ function tricksHTML(les,sc){
       rem.map(x=>'<div class="dr key">'+richText(x)+'</div>').join("")+'</div>':"")+
     (any?"":'<p class="note">No memory tricks written for this topic yet.</p>')+
     askBox("ask-tricks","Make me a memory hook for this section",
-      "You are helping a UGC NET Statistics (JRF) candidate memorise material in a lesson on "+les.title+". "+
+      "You are helping a "+examName()+" (JRF) candidate memorise material in a lesson on "+les.title+". "+
       "The section in front of them is \""+(sc?sc.title:les.title)+"\"."+
       (sc&&sc.objective?" Its objective: "+sc.objective:"")+"\n\n"+
       "Give at most three memory aids for THIS section only: a mnemonic or acronym, a one-line rule of thumb, "+
@@ -379,13 +379,13 @@ function welcomePane(){
     '<div class="sep"></div>'+
     '<div class="row tight" style="justify-content:space-between;margin-bottom:10px">'+
       '<span class="lbl">'+(paperScope()==="all"?"Both papers"
-          :(paperScope()===2?"Paper 2 — Statistics":"Paper 1 — general paper"))+
+          :(paperScope()===2?"Paper 2 — "+esc(subj().name):"Paper 1 — general paper"))+
         ', '+(S.mode==="syllabus"?"in syllabus order":S.mode==="personal"?"in your order":"heaviest first")+'</span>'+
       '<span class="note num">'+all.filter(([m,t])=>lessonFor(t.id)).length+' of '+
         order.reduce((n,m)=>n+m.topics.length,0)+' topics have a lesson</span></div>'+
     '<div class="modgrid">'+order.map((m,oi)=>
       ((paperScope()==="all"&&(oi===0||order[oi-1].paper!==m.paper))
-        ? '<div class="paperhd">'+PAPERN[m.paper]+'</div>' : "")+modCard(m)).join("")+'</div>'+
+        ? '<div class="paperhd">'+esc(paperName(m.paper))+'</div>' : "")+modCard(m)).join("")+'</div>'+
   '</div>';
 }
 function modCard(m){
@@ -653,7 +653,72 @@ function revSheetHTML(les){
 }
 
 /* ---- scene renderers ---- */
-function paras(a){return (a||[]).map(x=>'<p>'+richText(x)+'</p>').join("")}
+/* Teaching text. An author's line break starts a new line, an indented or all-formula line is set as a formula, a formula
+   inside a sentence gets its own line when it is long enough to be read on its own, and a paragraph over TEACHMAX words is
+   shown as shorter ones, broken only between sentences. Layout only: no character is added or lost (tests/learn-text.test.js). */
+const TEACHMAX=60,TEACHPART=42;
+const wordsIn=t=>(String(t).match(/\S+/g)||[]).length;
+function teachParts(s){
+  if(wordsIn(s)<=TEACHMAX)return [s];
+  // a full stop after an initial ("J. Neyman") or inside open brackets does not end a sentence
+  const sents=[];let open="";
+  s.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ωα-ω(“"'‘])/).forEach(x=>{
+    open=open?open+" "+x:x;
+    const d=[...open].reduce((n,c)=>n+("([{".includes(c)?1:")]}".includes(c)?-1:0),0);
+    if(d<=0){sents.push(open);open=""}
+  });
+  if(open)sents.push(open);
+  const out=[];
+  sents.forEach(x=>{const k=out.length-1;
+    if(k>=0&&wordsIn(out[k])+wordsIn(x)<=TEACHPART+8&&wordsIn(out[k])<TEACHPART)out[k]+=" "+x;else out.push(x)});
+  if(out.length>1&&wordsIn(out[out.length-1])<9){const last=out.pop();out[out.length-1]+=" "+last}
+  return out;
+}
+/* A chain "a = b = c" reads best one relation to a line. Relations inside brackets are left alone. */
+function chainLines(v){
+  const cut=[];let d=0;
+  for(let i=1;i<v.length-1;i++){const c=v[i];
+    if(MOPEN[c])d++;else if(/[)\]}]/.test(c))d--;
+    else if(!d&&/[=≤≥≈⟹⇒⟺]/.test(c)&&v[i-1]===" "&&v[i+1]===" ")cut.push(i)}
+  const lines=[];let at=0;
+  cut.forEach((c,k)=>{if(k&&c-at>=30){lines.push(v.slice(at,c));at=c}});
+  lines.push(v.slice(at));
+  return lines;
+}
+function formulaLine(v){
+  const L=chainLines(airy(v.trim()));
+  return L.length<2?'<span class="dm">'+richText(L[0])+'</span>'
+    :'<span class="dm chain">'+L.map(x=>'<span class="dml">'+richText(x)+'</span>').join("")+'</span>';
+}
+const worthALine=v=>statesIt(v)&&v.length>=20;
+const keyLine=v=>v.length>=12&&/[=~∝≤≥]/.test(v.replace(/\([^()]*\)/g,""));      // a Key result block shows every relation it states
+const LEADIN=/(^|[\s(])(from|if|for|when|with|since|because|as|under|where|whenever|while)\s$/i;   // "From y = …, multiply by": the formula is a clause
+function teachSentence(s,key){
+  if(/\\[a-z]+[_{]/.test(s))return richText(s);
+  let out="",at=0;
+  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
+    out+=(r.from>at?richText(s.slice(at,r.from)):"")+formulaLine(r.v);at=r.to});
+  return out+(at<s.length?richText(s.slice(at)):"");
+}
+function teachHTML(t,key){
+  return String(t==null?"":t).split(/\n+/).filter(x=>x.trim()).map(line=>{
+    const s=line.trim(),words=(mathNoSubs(s).match(/[A-Za-z]{3,}/g)||[]).filter(w=>!MWORD.test(w)).length;
+    if(/^\s{2,}/.test(line)&&words<3)return '<p class="feq">'+formulaLine(s)+'</p>';
+    return teachParts(s).map(p=>'<p>'+teachSentence(p,key)+'</p>').join("");
+  }).join("");
+}
+/* A question or answer in parts, "(a) … (b) … (c) …", reads one part to a line. Only a run that starts at (a) and goes up in
+   order counts, and only where a part starts a clause, so "as in (b)" and "f(a)" are left alone. */
+function partLines(t){
+  const s=String(t==null?"":t),at=[];let want=97,m;
+  const re=/(^|[.;:,?!)]\s+|\s(?:and|or)\s+)\(([a-h])\)\s/g;
+  while((m=re.exec(s))){if(m[2].charCodeAt(0)!==want)continue;at.push(m.index+m[1].length);want++;re.lastIndex=m.index+m[1].length+3}
+  if(at.length<2)return s;
+  let out="",p=0;at.forEach(i=>{out+=s.slice(p,i).replace(/ +$/,"")+(i?"\n":"");p=i});
+  return out+s.slice(p);
+}
+function partsHTML(t){return teachHTML(partLines(t))}
+function paras(a){return (a||[]).map(x=>teachHTML(x)).join("")}
 function askPane(sc){
   // An ask carrying only a pre-written Claude prompt (the legacy {label, prompt, tier}
   // shape, still in 4.5 and 4.9) has no question to put in the box. Without this guard
@@ -761,27 +826,27 @@ function vizState(sc){
   if(!L.viz[sc.id])L.viz[sc.id]=VIZ[sc.viz.type]?VIZ[sc.viz.type].init(sc.viz):{};
   return L.viz[sc.id];
 }
-const BT={def:["Definition","ac"],formula:["",""],step:["",""],assume:["Condition","mid"],note:["Note","dim"],trap:["Trap","bad"]};
+const BT={def:"Definition",formula:"Key result",step:"",assume:"Condition",note:"Note",trap:"Common trap"};
 function scTheory(sc){
   return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
-    const after=sc.visuals?visualsAt(sc,i):"";
+    const after=sc.visuals?visualsAt(sc,i):"",name=b.t==="formula"&&!/[=≤≥<>~∝→]/.test(b.body)?"Key fact":BT[b.t],tag=name?'<span class="btag">'+name+'</span>':"";
     if(b.t==="formula"||b.t==="step")
-      return '<div class="fblock"><div class="fh">'+richText(b.h)+'</div>'+
-        '<div class="fbody">'+richText(b.body)+'</div></div>'+after;
-    return '<div class="expl '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+
-      '<h4>'+richText(b.h)+'</h4>'+richText(b.body)+'</div>'+after}).join("");
+      return '<div class="fblock'+(b.t==="formula"?" key":"")+'">'+tag+'<h3 class="fh">'+richText(b.h)+'</h3>'+
+        '<div class="fbody">'+teachHTML(b.body,b.t==="formula")+'</div></div>'+after;
+    return '<div class="expl tb '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+tag+
+      '<h4>'+richText(b.h)+'</h4>'+teachHTML(b.body)+'</div>'+after}).join("");
 }
 function scWorked(sc){
   const L=S.learn,shown=(L.steps||{})[sc.id]||1;
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     sc.steps.slice(0,shown).map((s,k)=>
       '<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
         '<div class="ws1">'+richText(s.say)+'</div>'+
         formulaHTML(s.math)+
-        '<div class="wy">'+richText(s.why)+'</div></div></div>').join("")+
+        '<div class="wy">'+partsHTML(s.why)+'</div></div></div>').join("")+
     (shown<sc.steps.length
       ?'<button class="btn p" data-step="'+sc.id+'">Next step ('+shown+' of '+sc.steps.length+')</button>'
-      :(sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+richText(sc.after)+'</div>':""));
+      :(sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+partsHTML(sc.after)+'</div>':""));
 }
 function scRecall(sc){
   const L=S.learn,rv=(L.reveal||{})[sc.id]||{};
@@ -794,7 +859,7 @@ function scRecall(sc){
 }
 function scCompletion(sc){
   const L=S.learn,bl=(L.blanks||{})[sc.id]||{};
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     sc.steps.map((s,k)=>{
       const b=s.blank,v=bl[k]||{};
       return '<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
@@ -811,13 +876,13 @@ function scCompletion(sc){
             :'<div class="fm'+(v.ok?" ok":"")+'">'+richText(b.answer)+'</div>'+
              '<div class="note">'+(v.ok?"✓ you had it":"shown — count this as assisted")+'</div>')
           :formulaHTML(s.math))+
-        ((b&&v.ok===undefined)?"":'<div class="wy">'+richText(s.why)+'</div>')+
+        ((b&&v.ok===undefined)?"":'<div class="wy">'+partsHTML(s.why)+'</div>')+
       '</div></div>'}).join("")+
-    (sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+richText(sc.after)+'</div>':"");
+    (sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+partsHTML(sc.after)+'</div>':"");
 }
 function scGuided(sc){
   const L=S.learn,h=(L.hints||{})[sc.id]||0,sol=(L.solShown||{})[sc.id];
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     '<div class="hintlad">'+
       sc.hints.slice(0,h).map((x,k)=>'<div class="hint"><span class="hn">Hint '+(k+1)+'</span>'+richText(x)+'</div>').join("")+
       (h<sc.hints.length&&!sol?'<button class="btn" data-hint="'+sc.id+'">'+(h?"Another hint ("+(h+1)+" of "+sc.hints.length+")":"I need a hint")+'</button>':"")+
@@ -831,8 +896,8 @@ function scGuided(sc){
     (sol?'<div class="sep"></div>'+
       sc.solution.map((s,k)=>'<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
         '<div class="ws1">'+richText(s.say)+'</div>'+formulaHTML(s.math)+'</div></div>').join("")+
-      '<div class="expl ok"><h4>Answer</h4>'+richText(sc.answer)+'</div>'+
-      (sc.check?'<div class="expl och"><h4>Terminal check</h4>'+richText(sc.check)+'</div>':"")+
+      '<div class="expl ok"><h4>Answer</h4>'+partsHTML(sc.answer)+'</div>'+
+      (sc.check?'<div class="expl och"><h4>Terminal check</h4>'+partsHTML(sc.check)+'</div>':"")+
       (h?'<p class="note">You used '+h+' hint'+(h>1?"s":"")+' here. That is recorded — the mastery test is hint-free, and this is how the two stay distinguishable.</p>':"")
     :"");
 }
@@ -1000,7 +1065,7 @@ function quizResult(Q,les){
       :'<button class="btn p" data-startquiz="'+les.id+'">Retake the test</button><button class="btn" data-sc="0">Restart the lesson</button>')+
       '</div>'+
     askBox("ask-quizres","Ask Claude what to do about this result",
-      "A UGC NET Statistics (JRF) candidate just took a mastery test on "+les.title+" and scored "+Q.pct+"%"+(Q.pass?" (passed)":" (did not pass)")+
+      "A "+examName()+" (JRF) candidate just took a mastery test on "+les.title+" and scored "+Q.pct+"%"+(Q.pass?" (passed)":" (did not pass)")+
       ". By format: "+Object.keys(Q.byFmt).map(f=>f+" "+Q.byFmt[f].c+"/"+Q.byFmt[f].n).join("; ")+
       ". They answered "+over+" questions wrongly while reporting full certainty, and got "+under+" right while guessing."+
       (missed.length?" The questions they missed were about: "+missed.map(r=>String(r.q.stem).slice(0,90)).join(" | "):"")+

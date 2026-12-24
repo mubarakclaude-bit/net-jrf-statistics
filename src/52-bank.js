@@ -13,8 +13,9 @@ function vBank(){
     '<p class="note" style="margin-top:8px">Questions are fetched one module at a time, so the page opens fast however big the bank gets.</p></div>';
   }
   const list=bankList();
-  const tot=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+S.index.modules[k].total,0):0;
-  const inLessons=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+(S.index.modules[k].mastery||0),0):0;
+  const ix=(S.index&&S.index.modules)||{};   // counts are for the modules of the current subject
+  const tot=S.index?ms.reduce((s,m)=>s+((ix[m.id]||{}).total||0),0):0;
+  const inLessons=S.index?ms.reduce((s,m)=>s+((ix[m.id]||{}).mastery||0),0):0;
   const counts={unseen:0,correct:0,wrong:0,flag:0,due:0,done:0},t0=now();
   const shown=allQ().length;
   allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isQDone(q))counts.done++;if(isDue(attOf(q),t0))counts.due++});
@@ -24,17 +25,17 @@ function vBank(){
     '<div class="sp row tight">'+(list.length?'<button class="btn p sm" id="drillAll">Drill these '+list.length+'</button>':'')+'</div></div>'+
   practiceCard()+
   '<div class="card flat" style="margin-bottom:12px"><label class="fl" for="fQ">Search</label>'+
-    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Question number (#127) or words, e.g. rao blackwell" value="'+esc(f.q||"")+'">'+
+    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Question number (#127) or words'+(subj().id==="statistics"?', e.g. rao blackwell':'')+'" value="'+esc(f.q||"")+'">'+
   '<div class="grid g4">'+
     '<div><label class="fl">Module</label><select id="fMod">'+
       '<option value=""'+(f.mod?"":" selected")+'>All modules</option>'+
       [2,1].map(p=>{const l=ms.filter(m=>m.paper===p);if(!l.length)return"";
-        return '<optgroup label="Paper '+p+(p===2?" · Statistics":" · General paper")+'">'+
+        return '<optgroup label="Paper '+p+(p===2?" · "+esc(subj().name):" · General paper")+'">'+
           l.map(m=>'<option value="'+m.id+'"'+(f.mod===m.id?" selected":"")+'>'+
             modNo(m.id)+" · "+esc(m.name)+" ("+loadedCount(m.id)+")"+'</option>').join("")+'</optgroup>'}).join("")+
       '</select></div>'+
     (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
-    '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+FMT[k].mix+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
+    '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+fmtMix(k)+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
     '<div><label class="fl">My progress</label>'+sel("fSt",f.st,[["","Any"],["todo","Not done yet ("+(shown-counts.done)+")"],["done","Marked done ("+counts.done+")"],["unseen","Not tried ("+counts.unseen+")"],["tried","Tried ("+(counts.correct+counts.wrong)+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
   '</div></div>'+

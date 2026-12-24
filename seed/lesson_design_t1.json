@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · ANOVA",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.2",
+  "version": "4.3",
   "status": "approved",
   "estMin": 106,
   "objectives": [
@@ -205,7 +205,7 @@
       "Subtracting CF more than once from a component sum of squares."
     ]
   },
-  "provenance": "v4.2, December 2026: visuals added: CRD scatter, ANOVA skeleton, F(2,9) tail, RBD layout and df table, negative variance component line; verified SS and F of the worked CRD (F = 52/5), df sums, F tail at 10.4 and the 5 percent cut-off, 4 - 9 over 10 = -0.5. Original GPT-authored teaching package for the repository's catalog topic design-t1. No official June 2026 PYQ is claimed. Formula derivations and all arithmetic examples are checked by verify_design_t1.py using exact integer/rational arithmetic. The lesson distinguishes balanced CRD and complete RBD. Unbalanced, missing-cell, factorial and Latin-square analyses are outside this topic's scope and are handled by adjacent catalog lessons. A one-way random-effects extension has been added to explain expected mean squares, unbiased variance-component estimators and the possibility of a negative unbiased estimate, while distinguishing constrained maximum likelihood. The added derivation supports the December 2019 CSIR NET Estimation PYQ Q42.",
+  "provenance": "v4.3, December 2026: teaching rewrite (teach_de1.py): the takeaways of both worked examples quoted F values (147.0 and 20.4) that contradicted their own working; corrected to 10.4 and 58. Repeated reasons replaced by the reason for each step. v4.2, December 2026: visuals added: CRD scatter, ANOVA skeleton, F(2,9) tail, RBD layout and df table, negative variance component line; verified SS and F of the worked CRD (F = 52/5), df sums, F tail at 10.4 and the 5 percent cut-off, 4 - 9 over 10 = -0.5. Original GPT-authored teaching package for the repository's catalog topic design-t1. No official June 2026 PYQ is claimed. Formula derivations and all arithmetic examples are checked by verify_design_t1.py using exact integer/rational arithmetic. The lesson distinguishes balanced CRD and complete RBD. Unbalanced, missing-cell, factorial and Latin-square analyses are outside this topic's scope and are handled by adjacent catalog lessons. A one-way random-effects extension has been added to explain expected mean squares, unbiased variance-component estimators and the possibility of a negative unbiased estimate, while distinguishing constrained maximum likelihood. The added derivation supports the December 2019 CSIR NET Estimation PYQ Q42.",
   "anchors": [],
   "scenes": [
     {
@@ -663,7 +663,7 @@
         {
           "say": "Find treatment totals and the grand total.",
           "math": "T_A=30, T_B=42, T_C=26; G=98; N=12; Σy²=850.",
-          "why": "The treatment totals preserve the group information needed for treatment SS; the raw squared total is needed for total SS."
+          "why": "Treatment SS will need the three totals. Total SS will need the sum of the squared observations. Collect both now and the rest is substitution."
         },
         {
           "say": "Calculate the correction factor.",
@@ -673,12 +673,12 @@
         {
           "say": "Calculate the total sum of squares.",
           "math": "SS_Total=850−800.3333=49.6667.",
-          "why": "Treatment SS is the between-group variation. It uses each treatment total squared and divided by its replication count."
+          "why": "This is all the variation there is: how far the 12 yields spread around the grand mean, whatever the cause. Every later row is a share of this number."
         },
         {
           "say": "Calculate the treatment sum of squares.",
           "math": "SS_Treatment=(30²+42²+26²)/4−800.3333=34.6667.",
-          "why": "Treatment SS is the between-group variation. It uses each treatment total squared and divided by its replication count."
+          "why": "This share comes from the treatment means being different. Each squared total is divided by 4 because each total adds 4 plots."
         },
         {
           "say": "Obtain error SS by subtraction.",
@@ -696,7 +696,7 @@
           "why": "The test compares average variation per degree of freedom, not raw sums of squares."
         }
       ],
-      "after": "The treatment F is 147.0 with df (2,9), extremely large. Reject equal treatment means at conventional significance levels. This omnibus result establishes that at least one mean differs; a post-hoc procedure is needed to identify which pairs.",
+      "after": "F = 10.4 on (2, 9) degrees of freedom. The 5% critical value is 4.26, so reject equal treatment means (the p-value is about 0.005).\nWhat this says: the three fertiliser means are not all equal.\nWhat it does not say: which pairs differ. That needs a follow-up comparison.",
       "ask": {
         "q": "Which check would catch an error in either SS calculation before you form F?",
         "nudge": "Add the treatment and error components and compare them with total SS."
@@ -1003,8 +1003,8 @@
         "rows": [
           [
             "1",
-            "8",
-            "10",
+            "9",
+            "9",
             "9",
             "13",
             "40"
@@ -1027,8 +1027,8 @@
           ],
           [
             "Treatment total",
-            "24",
-            "30",
+            "25",
+            "29",
             "27",
             "39",
             "120"
@@ -1038,86 +1038,46 @@
       "steps": [
         {
           "say": "Count the layout and calculate the correction factor.",
-          "math": "a=4; b=3; N=12; G=120; CF=120²/12=1200.",
-          "why": "Each block has all four treatments, so this is a complete RBD with one observation per cell."
-        },
-        {
-          "say": "Sum the squared observations.",
-          "math": "Σy²=9²+9²+9²+13²+9²+11²+10²+14²+7²+9²+8²+12²=1248.",
-          "why": "This measures every response's squared deviation from the grand mean."
+          "math": "a = 4; b = 3; N = 12; G = 120\nCF = 120²/12 = 1200",
+          "why": "Every block holds all four treatments once, so this is a complete RBD with one observation per cell."
         },
         {
           "say": "Calculate the total sum of squares.",
-          "math": "SS_Total=1248−1200=48.",
-          "why": "This measures every response's squared deviation from the grand mean."
+          "math": "Σy² = 1248\nSS_Total = 1248 − 1200 = 48",
+          "why": "Square the 12 responses, add them, then subtract CF. The result is the spread around the grand mean, 10."
         },
         {
-          "say": "Record the treatment totals.",
-          "math": "T=(25,29,27,39)",
-          "why": "Treatment totals are divided by the number of blocks, three; block totals are divided by the number of treatments, four."
+          "say": "Calculate the treatment sum of squares from the column totals.",
+          "math": "T = (25, 29, 27, 39)\nSS_T = (25² + 29² + 27² + 39²)/3 − 1200 = 116/3",
+          "why": "Divide by 3, because each treatment total adds 3 plots, one from each block."
         },
         {
-          "say": "Calculate the treatment sum of squares.",
-          "math": "SS_T=(25²+29²+27²+39²)/3−1200=116/3.",
-          "why": "Treatment totals are divided by the number of blocks, three; block totals are divided by the number of treatments, four."
+          "say": "Calculate the block sum of squares from the row totals.",
+          "math": "B = (40, 44, 36)\nSS_B = (40² + 44² + 36²)/4 − 1200 = 8",
+          "why": "Divide by 4 this time, because each block total adds 4 plots. Always divide by the number of observations inside the total."
         },
         {
-          "say": "Record the block totals.",
-          "math": "B=(40,44,36)",
-          "why": "Treatment totals are divided by the number of blocks, three; block totals are divided by the number of treatments, four."
+          "say": "What is left is error.",
+          "math": "SS_E = 48 − 116/3 − 8 = 4/3",
+          "why": "Take out what treatments explain and what blocks explain. The remainder is the plot-to-plot variation the model cannot explain."
         },
         {
-          "say": "Calculate the block sum of squares.",
-          "math": "SS_B=(40²+44²+36²)/4−1200=8.",
-          "why": "Treatment totals are divided by the number of blocks, three; block totals are divided by the number of treatments, four."
+          "say": "Share out the degrees of freedom.",
+          "math": "df_T = 4 − 1 = 3\ndf_B = 3 − 1 = 2\ndf_E = 3 × 2 = 6\ndf_Total = 12 − 1 = 11",
+          "why": "Check before going on: 3 + 2 + 6 = 11. If this fails, a row is wrong."
         },
         {
-          "say": "Calculate the error sum of squares.",
-          "math": "SS_E=48−116/3−8=4/3.",
-          "why": "Once treatment and block effects are removed, the remaining sum of squares is the residual error."
-        },
-        {
-          "say": "Check that the components add back to the total.",
-          "math": "116/3+8+4/3=48.",
-          "why": "Once treatment and block effects are removed, the remaining sum of squares is the residual error."
-        },
-        {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_T=3",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
-        },
-        {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_B=2",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
-        },
-        {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_E=6",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
-        },
-        {
-          "say": "Calculate the degrees of freedom.",
-          "math": "df_Total=11.",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
-        },
-        {
-          "say": "Calculate the mean squares.",
-          "math": "MS_T=(116/3)/3=116/9",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
-        },
-        {
-          "say": "Calculate the mean squares.",
-          "math": "MS_E=(4/3)/6=2/9.",
-          "why": "The df add 3+2+6=11. That verifies the allocation."
+          "say": "Turn each sum of squares into a mean square.",
+          "math": "MS_T = (116/3)/3 = 116/9\nMS_E = (4/3)/6 = 2/9",
+          "why": "A sum of squares grows with its degrees of freedom. Dividing makes the two rows comparable."
         },
         {
           "say": "Form the treatment F statistic.",
-          "math": "F_T=(116/9)/(2/9)=58, with df (3,6).",
-          "why": "The denominator is the residual mean square after block variation has been removed."
+          "math": "F_T = (116/9)/(2/9) = 58, with df (3, 6)",
+          "why": "The denominator is the residual mean square, the variation left after the block differences have been taken out."
         }
       ],
-      "after": "The treatment F is 20.4 with df (3,6). The block SS is real and accounts for variation aligned with the three blocks. For treatment comparisons, do not use the block MS as the denominator; use residual MS.",
+      "after": "F = 58 on (3, 6) degrees of freedom. The 5% critical value is 4.76, so the treatment means are not all equal.\nNow see what blocking bought. Leave the blocks out, and their SS of 8 falls into the error: 8 + 4/3 = 28/3 on 8 df. The same treatments then give F = 11.0 instead of 58.\nThe denominator is always residual MS. Using block MS is the common slip.",
       "ask": {
         "q": "In this RBD, why is the block sum of squares divided by four while treatment SS is divided by three?",
         "nudge": "Each block total contains four observations; each treatment total contains three."

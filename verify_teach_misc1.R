@@ -1,0 +1,12 @@
+# R results quoted by teach_misc1.py. Run: Rscript verify_teach_misc1.R
+x <- 1; f <- function(){x = 2; x}; stopifnot(f() == 2, x == 1)
+x <- 10; g <- function() x; f <- function(){x = 20; g()}; stopifnot(f() == 10)
+score <- 80; f <- function(){score = 25; score + 5}; stopifnot(f() == 30, score == 80)
+level <- 1; outer1 <- function(){level = 2; inner = function(){level <<- 9}; inner(); level}; stopifnot(outer1() == 9, level == 1)
+mk <- function(){n = 0; function(){n <<- n + 1; n}}; a <- mk(); b <- mk(); stopifnot(a() == 1, a() == 2, a() == 3, b() == 1)
+stopifnot(all(rowMeans(matrix(1:6, nrow = 2, byrow = TRUE)) == c(2, 5)), all(rowMeans(matrix(1:6, nrow = 2)) == c(3, 4)))
+stopifnot(all(matrix(1:6, nrow = 2)[, 2] == c(3, 4)), all(matrix(c(2,4,6,8,10,12), nrow = 2, byrow = TRUE)[2, ] == c(8, 10, 12)))
+A <- matrix(c(2, 3, 1, 2), 2); stopifnot(isTRUE(all.equal(det(A), 1)), isTRUE(all.equal(solve(A, c(5, 8)), c(2, 1))))
+S <- matrix(c(2, 4, 1, 2), 2); m <- tryCatch(solve(S, c(1, 1)), error = function(e) conditionMessage(e)); stopifnot(grepl("singular", m))
+stopifnot(inherits(tryCatch(det(matrix(1:6, 2)), error = identity), "error"), all(dim(crossprod(matrix(0, 50, 4))) == 4), all(diag(3) == rbind(c(1,0,0), c(0,1,0), c(0,0,1))))
+cat("PASS: scoping traces, matrix layout, solve and determinant results\n")
