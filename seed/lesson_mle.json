@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood curves, sampling distributions, visible assumptions",
  "estMin": 46,
- "version": "1.7",
+ "version": "1.9",
  "status": "approved",
- "provenance": "v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
+ "provenance": "v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
  "anchors": [
   {
    "paper": "j26",
@@ -205,7 +205,7 @@
      "refresh": [
       "Work one all the way through. Exponential with rate λ: f(x;λ) = λe^(−λx), so L(λ) = λⁿ e^(−λΣxᵢ).",
       "Take logs: ℓ(λ) = n log λ − λΣxᵢ. The product became a sum, and the exponential became linear — that is why you log first and always.",
-      "Differentiate: ℓ′(λ) = n/λ − Σxᵢ. Set it to zero: λ̂ = n/Σxᵢ = 1/x̄. Then check it is a maximum: ℓ″(λ) = −n/λ², negative for every λ > 0, so the stationary point is the maximum. Do not skip that check in the exam — some questions are set precisely where it fails."
+      "Differentiate and set the result to zero:\n    ℓ′(λ) = n/λ − Σxᵢ = 0\n    λ̂ = n/Σxᵢ = 1/x̄\nThen check that it is a maximum. ℓ″(λ) = −n/λ² is negative for every λ > 0, so it is.\nDo not skip that check in the exam. Some questions are set precisely where it fails."
      ]
     },
     {
@@ -254,7 +254,7 @@
     "body": [
      "Allied intelligence needed to know how many tanks Germany was building. Estimates assembled from agent reports and aerial reconnaissance put output in the region of 1,000 to 1,550 a month.",
      "Statisticians took a different route. Captured and destroyed tanks carried sequentially numbered components — gearboxes, wheels, engines. If serial numbers run 1 to N and the captured ones are effectively a random sample, then N is the upper endpoint of a discrete uniform distribution and the serial numbers are the data.",
-     "The maximum likelihood estimate is immediate, and it is exactly the case where differentiating gets you nowhere: the likelihood is zero for any N below the largest serial observed and decreasing above it, so N̂ is the largest serial number seen. It is also obviously biased — it can never exceed the truth and almost always falls short.",
+     "The maximum likelihood estimate is immediate, and it is exactly the case where differentiating gets you nowhere: the likelihood is zero for any N below the largest serial observed and decreasing above it, so N̂ is the largest serial number seen. It is also biased: it can never exceed the truth and almost always falls short.",
      "The correction is the same one U(0,θ) needs. With k observations and maximum m, the minimum-variance unbiased estimate is m + m/k − 1: push the maximum up by roughly one average gap. For a sample of 10 with a largest serial of 1,200 that gives 1,200 + 120 − 1 = 1,319.",
      "Post-war records settled it. For August 1942 the statistical estimate was 327 tanks a month against a true figure of 342 — about 4% out. The intelligence estimate for the same month was 1,550, roughly four and a half times the truth. June 1941 went the same way: 244 estimated against 271 actual, while intelligence said 1,550. The method was not flawless — June 1940 gave 169 against an actual 122 — but it was wrong by tens where the conventional estimates were wrong by thousands.",
      "The whole argument is two topics of this syllabus: a boundary MLE from this lesson, and its bias correction from Rao–Blackwell and Lehmann–Scheffé."
@@ -361,12 +361,12 @@
     {
      "t": "def",
      "h": "When the parameter has only a few allowed values: compare likelihoods",
-     "body": "A likelihood need not be maximised by differentiating. If the parameter space is finite, calculate the likelihood at every allowed value and choose the largest. For a mixture fθ(x)=θφ(x)+(1−θ)g(x), each observation contributes the mixture density, not a choice of one component. With two independent observations, L(θ)=fθ(x₁)fθ(x₂). In the CSIR example with θ∈{0,1/2,1}, g(x)=½e^(−|x|), and observations 0 and 2: L(0)=½·(e^(−2)/2)≈0.03383; L(1/2)=[φ(0)+½]/2·[φ(2)+e^(−2)/2]/2≈0.02734; L(1)=φ(0)φ(2)≈0.02154. The largest value is at θ=0. Do not use a continuous score equation when only three parameter values are permitted."
+     "body": "A likelihood need not be maximised by differentiating. If the parameter space is finite, calculate the likelihood at every allowed value and choose the largest.\nThe CSIR example is a mixture, with θ ∈ {0, 1/2, 1} and g(x) = ½e^(−|x|):\n    fθ(x) = θφ(x) + (1 − θ)g(x)\nEach observation contributes the mixture density, not a choice of one component. For two independent observations, L(θ) = fθ(x₁)fθ(x₂). At 0 and 2:\n    L(0) = ½ · e^(−2)/2 ≈ 0.03383\n    L(1/2) = [φ(0) + ½]/2 · [φ(2) + e^(−2)/2]/2 ≈ 0.02734\n    L(1) = φ(0)φ(2) ≈ 0.02154\nThe largest is at θ = 0. Do not use a score equation when only three parameter values are permitted."
     },
     {
      "t": "note",
      "h": "Source PYQ: annular support with θ>1 (February 2022, Q16)",
-     "body": "This is a parameter-dependent-support problem, so the usual score equation is not the right tool. Put Rᵢ=Xᵢ²+Yᵢ², Rmin=min Rᵢ and Rmax=max Rᵢ. The likelihood is π⁻ⁿ when θ≤Rmin and Rmax≤θ+1, and zero otherwise. The admissible maximisers are [Rmax−1,Rmin]∩(1,∞). Since a valid sample has Rmin>1 and Rmax−Rmin≤1, θ̂=Rmin is always admissible. The supplied key marks statement 1, but the direct likelihood and the restriction θ>1 make statement 2 the universally valid choice. Always intersect a likelihood interval with the actual parameter space."
+     "body": "The support depends on the parameter, so the usual score equation is not the right tool.\nPut Rᵢ = Xᵢ² + Yᵢ², Rmin = min Rᵢ and Rmax = max Rᵢ. The likelihood is π⁻ⁿ when θ ≤ Rmin and Rmax ≤ θ + 1, and zero otherwise. So the maximisers are all of\n    [Rmax − 1, Rmin] ∩ (1, ∞)\nA valid sample has Rmin > 1 and Rmax − Rmin ≤ 1. So θ̂=Rmin is always admissible.\nThe supplied key marks statement 1. The direct likelihood and the restriction θ > 1 make statement 2 the universally valid choice. Always intersect a likelihood interval with the actual parameter space."
     },
     {
      "t": "def",
@@ -376,17 +376,17 @@
     {
      "t": "def",
      "h": "A constrained normal mean: project the unconstrained MLE",
-     "body": "If X₁,…,Xₙ are iid N(μ,1) but the parameter space is μ≥0, the unrestricted MLE is X̄. The constrained likelihood is maximised at the allowed value closest to X̄, so μ̂=max(X̄,0). This is a projection onto the parameter space. It is not unbiased: at μ=0, E[max(X̄,0)]>0. It is consistent because X̄→ᵖμ and the map x↦max(x,0) is continuous and equals μ at every allowed μ≥0. The sample mean remains sufficient even though the parameter space is restricted."
+     "body": "Let X₁, …, Xₙ be iid N(μ, 1) with μ ≥ 0. Without the restriction the MLE is X̄. With it, the likelihood is largest at the allowed value closest to X̄:\n    μ̂ = max(X̄, 0)\nThis is a projection onto the parameter space.\nNot unbiased: at μ = 0, E[max(X̄, 0)] > 0.\nConsistent: X̄ →ᵖ μ, and the map x ↦ max(x, 0) is continuous and equals μ at every allowed μ ≥ 0.\nThe sample mean remains sufficient even though the parameter space is restricted."
     },
     {
      "t": "def",
      "h": "Geometric data: an indicator estimator and the likelihood estimator",
-     "body": "Use the one-based geometric convention P(X=k)=p(1−p)^(k−1), k=1,2,… . Define Iᵢ=1{Xᵢ=1}. Then Iᵢ~Bernoulli(p), so f=ΣIᵢ~Binomial(n,p). Therefore f/n is unbiased for p and Var(f/n)=p(1−p)/n. For the full geometric sample, the likelihood is L(p)=pⁿ(1−p)^(ΣXᵢ−n). Differentiating its log gives p̂_MLE=n/ΣXᵢ. Thus the indicator proportion is unbiased but is not the MLE in general. State the support convention: a zero-based geometric distribution has a different likelihood."
+     "body": "Use the one-based geometric convention, k = 1, 2, …:\n    P(X = k) = p(1 − p)^(k−1)\nThe indicator route. Let Iᵢ = 1{Xᵢ = 1}, which is Bernoulli(p). Then f = ΣIᵢ ~ Binomial(n, p). So f/n is unbiased for p, with Var(f/n) = p(1 − p)/n.\nThe likelihood route. From the full sample,\n    L(p) = pⁿ(1 − p)^(ΣXᵢ − n)\nand differentiating its log gives p̂ = n/ΣXᵢ.\nSo the indicator proportion is unbiased, but in general it is not the MLE. State the support convention: a zero-based geometric distribution has a different likelihood."
     },
     {
      "t": "def",
      "h": "Estimating an exponential rate after rounding observations",
-     "body": "If X~Exponential(rate θ) but only Y=⌊X⌋ is observed, then P(Y=k)=P(k≤X<k+1)=e^(−θk)−e^(−θ(k+1))=(1−e^(−θ))e^(−θk), k=0,1,… . This is a geometric distribution on {0,1,…} with E(Y)=e^(−θ)/(1−e^(−θ))=1/(e^θ−1). By the law of large numbers, Ȳ→1/(e^θ−1). Rearranging gives θ=log(1+1/EY), so θ̂=log(1+1/Ȳ)=log(1+n/ΣYᵢ) is consistent. Replacing n by n+1 in the numerator has the same limit because (n+1)/n→1. Rounding loses information, so do not reuse the unrounded exponential estimator without deriving the observed-data distribution."
+     "body": "Let X be Exponential with rate θ, but suppose only Y = ⌊X⌋ is observed. For k = 0, 1, …\n    P(Y = k) = e^(−θk) − e^(−θ(k+1)) = (1 − e^(−θ))e^(−θk)\nThis is a geometric distribution on {0, 1, …}, with mean\n    E(Y) = e^(−θ)/(1 − e^(−θ)) = 1/(e^θ − 1)\nSolve for θ, and put Ȳ in place of E(Y), which it approaches by the law of large numbers:\n    θ̂ = log(1 + 1/Ȳ) = log(1 + n/ΣYᵢ)\nThis is consistent. Replacing n by n + 1 in the numerator has the same limit, because (n + 1)/n → 1.\nRounding loses information. Do not reuse the unrounded exponential estimator without deriving the distribution of what was observed."
     }
    ],
    "id": "s3",
@@ -839,7 +839,7 @@
     {
      "t": "def",
      "h": "Uniform location: mean, median and a blended estimator",
-     "body": "For a sample of odd size m from Uniform(θ−1,θ+1), symmetry gives E(X̄)=E(M)=θ, where M is the sample median. The sample mean is consistent by the law of large numbers. Their variances are Var(X̄)=1/(3m) and Var(M)=1/(m+2). Their covariance is Cov(X̄,M)=(m+1)/[2m(m+2)]. For T=(X̄+M)/2, Var(T)=(7m+5)/[12m(m+2)]. This lies between the two variances: X̄ is more efficient than T, while M is less efficient than T. Thus averaging two unbiased estimators preserves unbiasedness, but does not make the average more efficient than each component. For a uniform location model with known width, the likelihood depends on the sample minimum and maximum; the median alone is not sufficient."
+     "body": "Take an odd sample size m from Uniform(θ−1, θ+1). Let M be the sample median. By symmetry E(X̄) = E(M) = θ, so both are unbiased, and X̄ is consistent by the law of large numbers.\n    Var(X̄) = 1/(3m)\n    Var(M) = 1/(m + 2)\n    Cov(X̄, M) = (m + 1)/[2m(m + 2)]\nFor their average T = (X̄ + M)/2,\n    Var(T) = (7m + 5)/[12m(m + 2)]\nThis lies between the two variances: X̄ is more efficient than T, and T is more efficient than M. Averaging two unbiased estimators keeps unbiasedness, but it need not beat the better one.\nFor this family the likelihood depends on the sample minimum and maximum. The median alone is not sufficient."
     }
    ],
    "id": "s7",
@@ -1011,7 +1011,7 @@
    },
    "body": [
     "This is the exact sampling distribution of λ̂ = n/ΣX for an exponential sample — not a simulation. ΣX is Gamma(n, λ), so λ̂ has a known density and the curve is drawn from it.",
-    "The solid line is the true λ. The dashed line is E[λ̂] = nλ/(n−1). At n = 2 the estimator is biased by a full 100%: it expects to return twice the truth. At n = 3 it is 50% high. At n = 20, about 5%.",
+    "The solid line is the true λ. The dashed line is the mean of the estimator:\n    E[λ̂] = nλ/(n − 1)\nAt n = 2 the bias is a full 100%: on average it returns twice the truth. At n = 3 it is 50% high. At n = 20 it is about 5% high.",
     "Notice two things moving at once as you raise n: the dashed line slides toward the solid one — that is the bias dying — and the whole distribution narrows — that is the variance dying. Both together are consistency.",
     "Also notice the shape. Even at moderate n the distribution is visibly right-skewed, not the symmetric normal the asymptotic theory promises. 'Asymptotically normal' means eventually, and the exam has asked which sample size makes that approximation reasonable."
    ],
@@ -1037,7 +1037,7 @@
     "Set the derivative to zero and you get −n·θ^(−n−1) = 0, which has no solution. The derivative is negative everywhere the likelihood is positive. Nothing is wrong with your algebra — the method simply does not apply, because the support depends on θ.",
     "The maximum is at the cliff edge: θ̂ = x₍ₙ₎, the sample maximum. Read it off the picture, not off a derivative.",
     "This estimator is biased low — it can never exceed the true θ, and almost surely falls short, with E[θ̂] = nθ/(n+1). The unbiased correction is (n+1)/n · x₍ₙ₎, which is not the MLE.",
-    "A second support-dependent example appears in the CSIR NET Methods of Estimation collection (Feb 2022, Question 10). Let X₁,…,Xₙ be iid Uniform(θ−1, θ+1), with θ unknown. The density is 1/2 when θ−1 ≤ xᵢ ≤ θ+1 for every observation, and zero otherwise. Therefore L(θ) = 2⁻ⁿ on the set of θ values satisfying x₍ₙ₎−1 ≤ θ ≤ x₍₁₎+1, and is zero outside it.",
+    "A second support-dependent example is in the CSIR NET Methods of Estimation collection (Feb 2022, Question 10). Let X₁, …, Xₙ be iid Uniform(θ − 1, θ + 1), with θ unknown.\nThe density is 1/2 when θ − 1 ≤ xᵢ ≤ θ + 1 for every observation, and zero otherwise. So the likelihood is 2⁻ⁿ on the interval\n    x₍ₙ₎ − 1 ≤ θ ≤ x₍₁₎ + 1\nand zero outside it.",
     "Every θ in that interval gives exactly the same likelihood, so there is not one unique MLE: the entire interval [x₍ₙ₎−1, x₍₁₎+1] is the set of maximum-likelihood estimates, provided the interval is nonempty. It is nonempty precisely when the sample range x₍ₙ₎−x₍₁₎ ≤ 2, as it must be for a sample that can come from a width-2 uniform distribution.",
     "Exam move: when the support contains θ, first translate the support restrictions into inequalities for θ, intersect them, and then inspect the likelihood on that feasible set. A constant likelihood over the feasible interval means multiple MLEs; a monotone likelihood over a feasible interval means a boundary MLE. Do not force either case into a score equation."
    ],
@@ -1366,7 +1366,7 @@
     {
      "say": "Convert the rate estimate to the mean lifetime.",
      "math": "μ̂ = 1/λ̂ = 5 hours",
-     "why": "For an exponential distribution parameterised by rate λ, the mean is 1/λ. State clearly whether the question asks for the rate or the mean."
+     "why": "For an exponential distribution parameterised by rate λ, the mean is 1/λ. Check whether the question asks for the rate or the mean."
     }
    ],
    "after": "The exam distinction is exact failure versus right-censoring. An exact failure contributes f(t); a right-censored lifetime contributes P(X>c). Here the observed exposure totals 3+2=5 hours, but only one exact failure contributes a factor λ, so λ̂ = number of exact failures / total exposure = 1/5.",

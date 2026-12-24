@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.2",
+  "version": "4.3",
   "status": "approved",
   "estMin": 104,
   "objectives": [
@@ -167,7 +167,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -177,17 +177,17 @@
       "title": "Why advanced layouts are needed",
       "objective": "Motivate confounding, split plots and partial balance.",
       "body": [
-        "Some experiments have many factorial combinations, hard-to-change factors, or block structures that cannot make every treatment pair equally frequent.",
-        "Confounding allocates block degrees of freedom to selected factorial effects. Split plots use two levels of experimental units and restricted randomisation. PBIBD uses associate classes to achieve partial balance when full pair balance is unsuitable."
+        "Three practical problems, three designs.\nToo many combinations for one block: use confounding.\nOne factor is hard to change: use a split plot.\nPairs cannot all meet equally often: use a PBIBD.",
+        "Each design gives something up on purpose. Confounding gives up one effect, usually a high-order interaction. A split plot gives up precision on the hard-to-change factor. A PBIBD gives up equal pair counts. The exam skill is to say exactly what was given up."
       ],
       "items": [
         {
           "ask": "Name the three advanced design ideas in this lesson.",
           "recall": "Confounding, split-plot designs and PBIBD.",
           "refresh": [
-            "Confounding concerns aliasing with blocks.",
-            "Split plots have whole-plot and subplot units.",
-            "PBIBD balances pairs by associate class.  This rebuild makes the prerequisite explicit before the new design method is used. Identify what is being counted, which units are independent, and which assumptions allow the calculation. Then explain how that idea supports the next step rather than memorising the symbol alone."
+            "Confounding: an effect cannot be told apart from a block difference.",
+            "Split plot: large units for one factor, small units inside them for the other.",
+            "PBIBD: the number of blocks a pair shares depends on which class the pair belongs to."
           ]
         },
         {
@@ -212,8 +212,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “Why advanced layouts are needed”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "An oven takes three hours to change temperature, but baking tins can be swapped in seconds. Which of the three designs fits, and why?",
+        "nudge": "One factor is hard to change and the other is easy."
       }
     },
     {
@@ -223,16 +223,16 @@
       "title": "Confounding a factorial effect with blocks",
       "objective": "Explain aliasing between a factorial contrast and block contrast.",
       "body": [
-        "When a full factorial experiment is divided into blocks, some treatment contrasts may be indistinguishable from block differences. The effect is then confounded with blocks in that replication.",
-        "This is a deliberate trade-off: block variation is controlled, but the confounded effect cannot be estimated separately from the block effect in that arrangement."
+        "A 2³ factorial has eight runs, but one batch of raw material makes only four. So the runs go into two blocks. Now the two batches may differ, and that difference has to land on some comparison.",
+        "Whichever effect compares block 1 with block 2 is lost. Its contrast now measures the effect plus the batch difference, and nothing can separate them. That effect is confounded with blocks. The design lets you choose which one, so sacrifice the one you need least."
       ],
       "scenario": {
         "teaser": "A 2³ factorial experiment must be run in two blocks of four units.",
         "title": "Identify the block contrast",
         "body": [
-          "The eight combinations have signs for A, B, C and their interactions. Suppose the blocks are formed using the ABC sign: combinations with ABC=− go to one block and ABC=+ to the other.",
-          "The ABC contrast is constant within each block and coincides with the block contrast.",
-          "The key is to write down the allocation hierarchy before choosing an analysis. A block contrast can absorb a factorial effect, while a split-plot factor is randomised at a different physical level from its subplot factor. PBIBD is a third idea: it defines pair balance through association classes. These structures should not be collapsed into one generic ANOVA rule."
+          "The eight runs are (1), a, b, ab, c, ac, bc, abc. Give each run its ABC sign, the product of its A, B and C signs. The plus runs are a, b, c and abc. The minus runs are (1), ab, ac and bc. Each set becomes a block.",
+          "Suppose the plus block comes from a better batch that adds 10 to every run. The ABC contrast adds the plus runs and subtracts the minus runs, so it rises by 4 × 10 = 40 even if ABC has no effect at all.",
+          "Now look at A. Inside the plus block, a and abc have A high, while b and c have A low. The extra 10 enters twice with a plus and twice with a minus, so it cancels. A is safe, and only ABC is lost."
         ],
         "q": "Which factorial effect is confounded with blocks?",
         "answer": "The three-factor interaction ABC."
@@ -252,17 +252,17 @@
         {
           "t": "def",
           "h": "Complete confounding",
-          "body": "The same factorial effect is confounded with blocks in every replication. That effect is not separately estimable from those block effects."
+          "body": "Every replicate uses the same split, for example always by ABC. Then ABC is lost completely, and every other effect is estimated from all the replicates."
         },
         {
           "t": "formula",
           "h": "Partial confounding",
-          "body": "Different effects are confounded in different replications. An effect may be estimable from replications in which it is not confounded."
+          "body": "Different replicates use different splits: say ABC in the first, AB in the second. AB is then estimated from the replicates where it was not confounded, and so is ABC. Each loses some information, and neither loses all of it."
         },
         {
           "t": "assume",
           "h": "Design trade-off",
-          "body": "Partial confounding spreads information loss across effects, instead of permanently sacrificing the same effect in every replication."
+          "body": "Choose complete confounding when one interaction does not matter. Choose partial confounding when you want some information on every effect. The total information given up is similar. What changes is how it is shared."
         }
       ],
       "ask": {
@@ -454,36 +454,29 @@
       "objective": "Calculate block size and df for a 2³ factorial.",
       "problem": "A 2³ factorial has eight combinations and is arranged in two equal blocks. Find block size and block df.",
       "hints": [
-        "Divide total combinations by number of blocks.",
-        "Block df equals number of blocks minus one.",
-        "Use the formula for this layout, then verify the result against the design identity."
+        "Direction: the eight runs are shared equally between the blocks.",
+        "Method: block size = runs ÷ blocks, and block df = blocks − 1.",
+        "Next step: work out 8 ÷ 2 and 2 − 1."
       ],
-      "answer": "Four combinations per block and one block degree of freedom.",
+      "answer": "Four combinations per block and one block degree of freedom, so one factorial effect is confounded.",
       "check": "2 blocks × 4 combinations = 8; block df=1.",
       "ask": {
         "q": "If 16 combinations are arranged in four equal blocks, find block df.",
         "nudge": "4−1."
       },
-      "steps": [
-        {
-          "say": "Block size.",
-          "math": "8/2=4 combinations per block.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        },
-        {
-          "say": "Block degrees of freedom.",
-          "math": "2−1=1 block df; one independent 1-df contrast can be confounded.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "Four combinations per block and one block degree of freedom."
+          "say": "Share the runs equally.",
+          "math": "Block size = 8/2 = 4"
         },
         {
-          "say": "Apply the rule.",
-          "math": "2 blocks × 4 combinations = 8; block df=1."
+          "say": "Count the block degrees of freedom.",
+          "math": "Block df = 2 − 1 = 1"
+        },
+        {
+          "say": "Match this with the effects.",
+          "math": "8 − 1 = 7 effects, each with 1 df. One block df means exactly one effect is confounded."
         }
       ]
     },
@@ -497,17 +490,17 @@
         {
           "t": "def",
           "h": "Sign generator",
-          "body": "In a two-level factorial, multiply the coded signs for the factors in an interaction. The product gives the sign column for that effect."
+          "body": "Give each run a sign for each factor: + if high, − if low. Multiply to get an interaction's sign.\nFor run ab: A = +, B = +, C = −, so ABC = −."
         },
         {
           "t": "formula",
           "h": "Block allocation",
-          "body": "If blocks are formed by the sign of ABC, the ABC contrast separates the two blocks. Thus ABC is confounded with the block effect."
+          "body": "To confound ABC, put the runs with ABC = + in one block and those with ABC = − in the other. The ABC contrast is then exactly block + minus block −.\nTo read a design you are given, reverse this: find the sign column that is constant inside every block."
         },
         {
           "t": "assume",
           "h": "Not all effects disappear",
-          "body": "Other factorial contrasts can still be estimated if they vary within blocks and are not aliased with the block contrast."
+          "body": "With two blocks, only one contrast is lost. In each block A, B, C, AB, AC and BC still take both signs twice, so the block difference cancels out of them."
         }
       ],
       "ask": {
@@ -574,16 +567,16 @@
       "title": "Split-plot designs: two experimental-unit sizes",
       "objective": "Distinguish whole plots and subplots.",
       "body": [
-        "A split-plot design is useful when one factor is difficult or expensive to change and another is easy to change. The hard-to-change factor is assigned to larger whole plots; the easy-to-change factor is assigned within subplots.",
-        "Because the two factors are randomised at different levels, the design has separate error strata and different precision for the two factor effects."
+        "Watering a field needs a pipe that covers a large area. Changing the seed needs only a small patch. So water is set for a large area, called a whole plot, and each whole plot is divided into small subplots for the seeds.",
+        "Now count the units. Six whole plots with three subplots each give 18 readings, but water was assigned only six times. Seed was assigned 18 times. The two factors have different amounts of replication, so they need two different error terms."
       ],
       "scenario": {
         "teaser": "Irrigation is hard to change; seed variety is easy to change.",
         "title": "Assign factors to units",
         "body": [
-          "Assign irrigation levels to whole plots. Within each whole plot, divide the area into subplots and randomise seed varieties among them.",
-          "Whole plots are the units for irrigation assignment; subplots are the units for variety assignment.",
-          "The key is to write down the allocation hierarchy before choosing an analysis. A block contrast can absorb a factorial effect, while a split-plot factor is randomised at a different physical level from its subplot factor. PBIBD is a third idea: it defines pair balance through association classes. These structures should not be collapsed into one generic ANOVA rule."
+          "A farm tests two irrigation levels and three seed varieties in three replicates. Each replicate has two whole plots. A random draw decides which one gets the heavier irrigation. Then each whole plot is cut into three subplots, and a second random draw places the three varieties.",
+          "There are 2 × 3 × 3 = 18 yields. Whole-plot error has (3 − 1)(2 − 1) = 2 df. Subplot error has 2(3 − 1)(3 − 1) = 8 df.",
+          "So irrigation is judged on 2 error df and variety on 8. A real irrigation effect is harder to detect. That is the price of moving the pipe only six times instead of 18."
         ],
         "q": "Which factor is the whole-plot factor?",
         "answer": "Irrigation, because it is harder to change."
@@ -613,7 +606,7 @@
         {
           "t": "assume",
           "h": "Why hierarchy matters",
-          "body": "Subplots within the same whole plot share whole-plot conditions. They are not independent whole-plot replicates for the hard-to-change factor."
+          "body": "Three subplots in one whole plot share the same water, the same pipe and the same patch of soil. If the pipe leaks, all three suffer together. They are three readings on one irrigation unit, not three irrigation replicates."
         }
       ],
       "ask": {
@@ -689,41 +682,29 @@
       "objective": "Match factor tests to the correct error terms.",
       "problem": "Factor A is assigned to whole plots and factor B to subplots in a standard balanced split-plot design. Which error terms are used for A, B and AB?",
       "hints": [
-        "Follow the randomisation level.",
-        "A is assigned to whole plots; B within each whole plot.",
-        "Use the formula for this layout, then verify the result against the design identity."
+        "Direction: for each effect, ask which unit it was randomised to.",
+        "Method: an effect is tested against the variation between units of that size.",
+        "Next step: B changes from subplot to subplot. Does AB?"
       ],
       "answer": "A uses whole-plot error; B and AB use subplot error.",
-      "check": "The denominator follows the level at which each factor is randomised.",
+      "check": "Only the effect applied to whole plots uses whole-plot error. Anything measured inside whole plots uses subplot error.",
       "ask": {
         "q": "Which error term is the denominator for the hard-to-change whole-plot factor?",
         "nudge": "The whole-plot error."
       },
-      "steps": [
-        {
-          "say": "Whole-plot factor A.",
-          "math": "Test A against the whole-plot error stratum.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        },
-        {
-          "say": "Subplot factor B.",
-          "math": "Test B against subplot error.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        },
-        {
-          "say": "Interaction AB.",
-          "math": "In the standard balanced split-plot ANOVA, AB is tested against subplot error.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "A uses whole-plot error; B and AB use subplot error."
+          "say": "A was randomised to whole plots, so compare it with whole-plot variation.",
+          "math": "F_A = MS_A / MS_(whole-plot error)"
         },
         {
-          "say": "Apply the rule.",
-          "math": "The denominator follows the level at which each factor is randomised."
+          "say": "B was randomised to subplots, so compare it with subplot variation.",
+          "math": "F_B = MS_B / MS_(subplot error)"
+        },
+        {
+          "say": "AB asks whether the B differences change with A. B differences are measured inside whole plots, so whole-plot effects cancel.",
+          "math": "F_AB = MS_AB / MS_(subplot error)"
         }
       ]
     },
@@ -737,17 +718,17 @@
         {
           "t": "def",
           "h": "Different error sizes",
-          "body": "Whole plots are fewer and larger; their error stratum may have fewer degrees of freedom and larger variability."
+          "body": "There are fewer whole plots than subplots, so whole-plot error has fewer degrees of freedom. Whole plots also lie further apart, so they usually differ more, and the error mean square is usually larger."
         },
         {
           "t": "formula",
           "h": "Precision implication",
-          "body": "The whole-plot factor is often estimated less precisely than the subplot factor, though the actual precision depends on variance components and replication."
+          "body": "So the hard-to-change factor is usually estimated less precisely, and the easy factor and the interaction more precisely. If you can choose, put the factor you care about most in the subplots."
         },
         {
           "t": "assume",
           "h": "Analysis warning",
-          "body": "Treating all subplot observations as independent replicates for the whole-plot factor ignores the randomisation hierarchy and gives an incorrect error term."
+          "body": "The common mistake is an ordinary two-way ANOVA with one error term. It counts every subplot as a replicate for irrigation. The irrigation F is then usually too large, and chance differences look significant."
         }
       ],
       "ask": {
@@ -814,16 +795,16 @@
       "title": "PBIBD: balance through associate classes",
       "objective": "Define partially balanced incomplete block designs.",
       "body": [
-        "A BIBD requires every pair of distinct treatments to occur together exactly λ times. Some practical designs cannot achieve that uniform pair balance.",
-        "A partially balanced incomplete block design (PBIBD) classifies pairs into associate classes. Pairs in class 1 occur together λ₁ times, pairs in class 2 λ₂ times, and so on. The concurrence depends on the associate class."
+        "A BIBD asks a lot: every pair must meet equally often. For many values of v, k and r this is impossible, or needs far more blocks than you can afford.",
+        "A partially balanced design (PBIBD) relaxes that in an organised way. Sort the pairs into classes, called associate classes. Pairs in class 1 meet λ₁ times and pairs in class 2 meet λ₂ times. Inside a class, all pairs are treated alike."
       ],
       "scenario": {
         "teaser": "Treatment pairs fall into two predefined association classes.",
         "title": "Read partial balance",
         "body": [
-          "Suppose every pair belongs to either class 1 or class 2. Each class-1 pair occurs together λ₁=2 times; each class-2 pair occurs λ₂=1 time.",
-          "The design is not a BIBD because pair concurrence is not common to all pairs, but it has a structured partial balance.",
-          "The key is to write down the allocation hierarchy before choosing an analysis. A block contrast can absorb a factorial effect, while a split-plot factor is randomised at a different physical level from its subplot factor. PBIBD is a third idea: it defines pair balance through association classes. These structures should not be collapsed into one generic ANOVA rule."
+          "Look at the design above: six treatments in blocks {1,2,3,4}, {1,2,5,6} and {3,4,5,6}. Think of the treatments as three couples: 1 and 2, 3 and 4, 5 and 6.",
+          "Couples always travel together. Treatments 1 and 2 share two blocks, so λ₁ = 2. Treatments from different couples, such as 1 and 3, share one block, so λ₂ = 1.",
+          "Check from treatment 1. It appears in r = 2 blocks and meets 3 others in each, which is 6 meetings. Counted by class: one partner met twice, plus four others met once, is 2 + 4 = 6. The counts agree. This is the BIBD identity with one term for each class."
         ],
         "q": "What determines the concurrence of a pair?",
         "answer": "Its associate class: λ₁ or λ₂ in this two-class example."
@@ -878,17 +859,17 @@
         {
           "t": "def",
           "h": "Associate classes",
-          "body": "For each treatment, other treatments are classified as first associates, second associates, and so on according to a specified association scheme."
+          "body": "Fix one treatment. Its first associates are the treatments in class 1 with it, its second associates are those in class 2, and so on. Every treatment has the same number of i-th associates, written nᵢ."
         },
         {
           "t": "formula",
           "h": "Class-specific concurrence",
-          "body": "A PBIBD has λᵢ as the number of blocks containing a pair of i-th associates. The numbers may differ across classes."
+          "body": "λᵢ is the number of blocks shared by a pair of i-th associates. Counting one treatment's meetings in two ways gives\n    n₁λ₁ + n₂λ₂ = r(k − 1)\nIf λ₁ = λ₂ = λ, this becomes λ(v − 1) = r(k − 1), the BIBD identity."
         },
         {
           "t": "assume",
           "h": "Partial balance",
-          "body": "The design is structured rather than arbitrary: pair concurrence is governed by the association scheme."
+          "body": "Partial does not mean careless. You cannot call any unequal design a PBIBD. The classes must follow an association scheme, so that the pair counts depend only on the class."
         }
       ],
       "ask": {
@@ -1143,16 +1124,22 @@
       },
       "steps": [
         {
-          "say": "Read concurrence.",
-          "math": "λ₁=2 and λ₂=1.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Write down the pair counts.",
+          "math": "λ₁ = 2, λ₂ = 1",
+          "why": "Balance is a statement about pairs, so go straight to how often pairs meet."
         },
         {
-          "say": "Classify.",
-          "math": "Since the concurrence differs by associate class, it is partially balanced, not a BIBD with one common λ.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Compare them with what a BIBD needs.",
+          "math": "BIBD: one λ for every pair. Here 2 ≠ 1.",
+          "why": "One unequal pair is enough to rule out a BIBD."
+        },
+        {
+          "say": "Name what is left.",
+          "math": "Two associate classes, one λ for each: a PBIBD",
+          "why": "The counts are unequal but organised by class, and that is what partially balanced means."
         }
-      ]
+      ],
+      "after": "No. It is partially balanced, with λ₁ = 2 and λ₂ = 1. Had the two values been equal, the classes would no longer matter and the pair balance would be that of a BIBD."
     },
     {
       "kind": "summary",
@@ -1161,8 +1148,8 @@
       "title": "Confounding, split plots and PBIBD mastery",
       "objective": "Consolidate advanced design structures.",
       "body": [
-        "Confounding aliases a factorial effect with blocks; partial confounding rotates the sacrificed effect across replications. Split plots use restricted two-stage randomisation and separate whole-plot and subplot error strata.",
-        "PBIBD uses associate classes with class-specific concurrence λᵢ, unlike BIBD's common λ. Always identify the allocation hierarchy and the pair-balance definition before analysing."
+        "Confounding: a block difference and an effect share one contrast, so that effect is lost. Partial confounding changes the lost effect from one replicate to the next.\nSplit plot: A is on whole plots and tested against whole-plot error. B and AB are tested against subplot error.",
+        "PBIBD: pairs are sorted into associate classes, and class i meets λᵢ times. Before any analysis, ask two questions. Which unit was each factor randomised to? How often does each pair meet?"
       ]
     },
     {

@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.2",
+  "version": "4.3",
   "status": "approved",
   "estMin": 100,
   "objectives": [
@@ -168,7 +168,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -178,17 +178,17 @@
       "title": "Why connectedness matters",
       "objective": "Motivate estimability in incomplete block designs.",
       "body": [
-        "In an incomplete block design, not every treatment appears in every block. The block effects may absorb some treatment comparisons, so the key question is whether treatment contrasts can still be estimated after adjusting for blocks.",
-        "A design is connected when every treatment contrast is estimable. Connectedness is about information and estimability, not necessarily equal pair concurrence."
+        "Two judges score wines. Judge 1 tastes wines 1 and 2. Judge 2 tastes wines 3 and 4. Wine 3 scores higher than wine 1. Is it the better wine, or is judge 2 more generous? The data cannot say.",
+        "If one judge had tasted a wine from each pair, there would be a link. A design is connected when such links join all the treatments, so that every treatment comparison can be estimated after allowing for blocks."
       ],
       "items": [
         {
           "ask": "What does connectedness guarantee in a block design?",
           "recall": "All independent treatment contrasts are estimable after adjusting for block effects.",
           "refresh": [
-            "There are v−1 independent treatment contrasts.",
-            "Some pairs may never share a block, yet paths through other treatments can connect them.",
-            "Connectedness is distinct from BIBD balance.  This rebuild makes the prerequisite explicit before the new design method is used. Identify what is being counted, which units are independent, and which assumptions allow the calculation. Then explain how that idea supports the next step rather than memorising the symbol alone."
+            "A comparison is estimable when the data can separate it from the block effects.",
+            "With v treatments there are v − 1 independent comparisons. Connected means all of them are estimable.",
+            "Example: blocks {1,2} and {2,3} compare 1 with 3 through 2, even though 1 and 3 never meet."
           ]
         },
         {
@@ -213,8 +213,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “Why connectedness matters”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "Judge 1 tastes wines 1 and 2, and judge 2 tastes wines 3 and 4. What is the smallest change that lets you compare wine 1 with wine 3?",
+        "nudge": "Some wine has to be tasted by both judges."
       }
     },
     {
@@ -224,16 +224,16 @@
       "title": "The treatment concurrence graph",
       "objective": "Translate block incidence into a graph.",
       "body": [
-        "Construct a graph with one vertex for each treatment. Join two vertices when the corresponding treatments occur together in at least one block.",
-        "If the graph has one connected component, any treatment can be linked to every other through a chain of shared-block comparisons. This is the graph interpretation of connectedness."
+        "Draw one dot for each treatment. Join two dots if the two treatments share a block. This is the concurrence graph.",
+        "Inside a block, the difference of two readings does not contain the block effect. So each line in the graph is a fair comparison. Follow lines from one dot to another, add the differences, and you have compared treatments that never met."
       ],
       "scenario": {
         "teaser": "Blocks are {1,2}, {2,3} and {3,4}.",
         "title": "A chain connects four treatments",
         "body": [
-          "The concurrence graph has edges 1–2, 2–3 and 3–4. Treatments 1 and 4 never occur in the same block, but a path connects them.",
-          "Thus the graph is connected even though not every pair is directly adjacent.",
-          "A concurrence graph answers whether treatment comparisons can be linked through shared blocks. The information-matrix rank gives the algebraic version of that question. Orthogonality is separate: it concerns zero cross-products between centred contrast spaces. A design may be connected without equal pair concurrence, and connectedness alone does not establish orthogonality."
+          "Suppose the readings are 9 and 6 in block {1,2}, 10 and 8 in block {2,3}, and 5 and 4 in block {3,4}. The three blocks sit at different levels.",
+          "Take differences inside each block, so the levels cancel: treatment 1 minus 2 is 3, treatment 2 minus 3 is 2, and treatment 3 minus 4 is 1. Now add along the chain: treatment 1 minus 4 is estimated by 3 + 2 + 1 = 6.",
+          "Treatments 1 and 4 never shared a block, yet their difference has been estimated. Subtracting the raw readings, 9 − 4 = 5, would be wrong, because that also contains the difference between the first and last blocks."
         ],
         "q": "Is the design connected?",
         "answer": "Yes. The path 1–2–3–4 connects all four treatments."
@@ -253,17 +253,17 @@
         {
           "t": "def",
           "h": "Connected graph",
-          "body": "A graph is connected if a path exists between every pair of vertices. A design with a connected concurrence graph is connected."
+          "body": "Connected graph: you can walk from any treatment to any other along the lines. Every treatment comparison can then be estimated, some directly and others through a chain."
         },
         {
           "t": "formula",
           "h": "Disconnected graph",
-          "body": "If the graph splits into components, comparisons between treatments in different components are not estimable after eliminating block effects."
+          "body": "Disconnected graph: the dots fall into separate groups, called components, with no line between them. A difference between treatments in different groups always contains an unknown block difference, so it cannot be estimated."
         },
         {
           "t": "assume",
           "h": "Within-component information",
-          "body": "Contrasts within a connected component may still be estimable. The failure concerns comparisons across disconnected components."
+          "body": "A disconnected design is not useless. Inside each group, comparisons still work. Only comparisons across groups are lost."
         }
       ],
       "ask": {
@@ -420,21 +420,27 @@
       "answer": "The design is disconnected; cross-component treatment contrasts are not estimable.",
       "check": "There are two graph components.",
       "ask": {
-        "q": "How many connected components are present?",
-        "nudge": "One component contains 1,2,3; the other contains 4,5."
+        "q": "Which single extra block of size two would make this design connected?",
+        "nudge": "It must hold one treatment from {1, 2, 3} and one from {4, 5}."
       },
       "steps": [
         {
-          "say": "Construct the edges.",
-          "math": "Edges are 1–2, 2–3 and 4–5.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
+          "say": "Draw a line for every pair that shares a block.",
+          "math": "{1,2} gives 1–2\n{2,3} gives 2–3\n{4,5} gives 4–5",
+          "why": "Each line is a comparison free of block effects."
         },
         {
-          "say": "Find components.",
-          "math": "The components are {1,2,3} and {4,5}.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
+          "say": "Start at treatment 1 and collect everything you can reach.",
+          "math": "1 → 2 → 3, then no more lines",
+          "why": "If the walk had reached all five treatments, the design would be connected."
+        },
+        {
+          "say": "Collect what is left.",
+          "math": "Components: {1, 2, 3} and {4, 5}",
+          "why": "Treatments 4 and 5 form an island. No block joins them to the others."
         }
-      ]
+      ],
+      "after": "The design is disconnected. You can compare 1 with 3, through 2, and 4 with 5. You cannot compare 1 with 4. Adding one block such as {3,4} would connect the whole design."
     },
     {
       "kind": "theory",
@@ -446,17 +452,17 @@
         {
           "t": "def",
           "h": "Incidence matrices",
-          "body": "Let N be the v×b treatment-by-block incidence matrix. R is the diagonal matrix of treatment replications and K is the diagonal matrix of block sizes."
+          "body": "Three matrices describe the layout. N is the v × b incidence matrix. R is diagonal and holds each treatment's number of replications. K is diagonal and holds each block's size."
         },
         {
           "t": "formula",
           "h": "Eliminate block effects",
-          "body": "The adjusted treatment information matrix is C=R−NK⁻¹N′. It measures treatment information after accounting for block effects."
+          "body": "    C = R − NK⁻¹N′\nRead it as a subtraction. R is the information from all the plots. NK⁻¹N′ is the part used up in estimating the block effects. C is what remains for comparing treatments."
         },
         {
           "t": "assume",
           "h": "Equal block size",
-          "body": "If every block has size k, then K=kI and C=R−(1/k)NN′. The matrix is singular in the overall-mean direction."
+          "body": "If all blocks have size k, then C = R − (1/k)NN′.\nTake blocks {1,2} and {2,3}. Then R has diagonal 1, 2, 1, and k = 2, which gives\n    C = [[1/2, −1/2, 0], [−1/2, 1, −1/2], [0, −1/2, 1/2]]\nThe 0 says treatments 1 and 3 never meet. Every row adds to zero. That is always true, so C can never have full rank."
         }
       ],
       "ask": {
@@ -522,17 +528,17 @@
         {
           "t": "formula",
           "h": "Connectedness criterion",
-          "body": "For a design with v treatments, rank(C)=v−1 if and only if all v−1 independent treatment contrasts are estimable."
+          "body": "A design with v treatments is connected exactly when rank(C) = v − 1.\nFor the 3 × 3 matrix in the previous scene the rank is 2 = 3 − 1, so that design is connected."
         },
         {
           "t": "def",
           "h": "Why not rank v?",
-          "body": "Adding a common constant to all treatment effects does not change treatment contrasts. The grand-mean direction is therefore not part of the contrast information."
+          "body": "Add 10 to every treatment effect and no comparison changes, so the data on comparisons cannot fix that common level. One dimension is always missing, and the most the rank can be is v − 1."
         },
         {
           "t": "assume",
           "h": "Disconnected designs",
-          "body": "If there are c connected components, the rank is v−c under the standard incidence model; each component contributes one unidentifiable level shift."
+          "body": "Each separate component has its own common level that cannot be fixed. With c components,\n    rank(C) = v − c\nFor blocks {1,2}, {2,3}, {4,5} there are two components, so the rank is 5 − 2 = 3."
         }
       ],
       "ask": {
@@ -732,36 +738,29 @@
       "objective": "Apply rank(C)=v−1.",
       "problem": "A block design has v=5 treatments and adjusted information matrix rank(C)=4. Is it connected?",
       "hints": [
-        "Compute v−1.",
-        "Compare with rank(C).",
-        "Compute the target rank or compare the pair-concurrence condition before concluding."
+        "Direction: find the largest rank that C can have.",
+        "Method: the design is connected exactly when rank(C) = v − 1.",
+        "Next step: work out 5 − 1 and compare it with 4."
       ],
-      "answer": "Yes. The rank equals v−1.",
-      "check": "All four independent treatment contrasts are estimable.",
+      "answer": "Yes, the design is connected, because the rank equals v − 1.",
+      "check": "c = 1 means one component, so every treatment can be reached from every other.",
       "ask": {
         "q": "For v=8 and rank(C)=6, is the design connected?",
         "nudge": "The required rank is seven."
       },
-      "steps": [
-        {
-          "say": "Find the target rank.",
-          "math": "v−1=5−1=4.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
-        },
-        {
-          "say": "Compare.",
-          "math": "rank(C)=4, so the design is connected.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "Yes. The rank equals v−1."
+          "say": "Find the rank a connected design must have.",
+          "math": "v − 1 = 5 − 1 = 4"
         },
         {
-          "say": "Apply the criterion.",
-          "math": "All four independent treatment contrasts are estimable."
+          "say": "Compare it with the rank you were given.",
+          "math": "rank(C) = 4 = v − 1, so the design is connected"
+        },
+        {
+          "say": "Confirm by counting components.",
+          "math": "rank(C) = v − c, so 4 = 5 − c and c = 1"
         }
       ]
     },
@@ -772,16 +771,16 @@
       "title": "A BIBD is connected when λ is positive",
       "objective": "Relate BIBD balance to connectedness.",
       "body": [
-        "In a BIBD, every distinct treatment pair occurs together λ times. If λ>0, every pair is directly joined in the concurrence graph, so the graph is complete and connected.",
-        "This is a sufficient property of a BIBD, not a definition of connectedness. A connected design can have many pairs that never occur together directly."
+        "In a BIBD every pair shares λ blocks. If λ is at least 1, every pair of dots is joined directly. You never need a chain, so the design is certainly connected.",
+        "The reverse fails. A design can be connected through chains while some pairs never meet. Connected asks: can we compare? Balanced asks: do we compare every pair equally well?"
       ],
       "scenario": {
         "teaser": "A BIBD has v=4 and λ=1.",
         "title": "Every pair is adjacent",
         "body": [
-          "Every pair of treatments occurs together once. The concurrence graph is complete on four vertices.",
-          "It is therefore connected. A chain-connected design does not need this stronger all-pairs property.",
-          "A concurrence graph answers whether treatment comparisons can be linked through shared blocks. The information-matrix rank gives the algebraic version of that question. Orthogonality is separate: it concerns zero cross-products between centred contrast spaces. A design may be connected without equal pair concurrence, and connectedness alone does not establish orthogonality."
+          "The blocks are the six pairs 12, 13, 14, 23, 24 and 34. Draw the graph: four dots with all six lines. Nothing is more than one step away.",
+          "Compare it with the chain {1,2}, {2,3}, {3,4}. That design is connected too, and its C matrix also has rank 3. So connectedness alone cannot tell the two designs apart.",
+          "The difference is in quality. In the BIBD every comparison is made with the same precision. In the chain, 1 against 2 is a direct comparison, but 1 against 4 adds three differences and collects the error of each. Balance is about that fairness."
         ],
         "q": "Is a BIBD with λ=1 connected?",
         "answer": "Yes. Every treatment pair shares a block."
@@ -937,17 +936,17 @@
         {
           "t": "def",
           "h": "Contrast orthogonality",
-          "body": "Two sets of effects are orthogonal when their centred design-contrast columns have zero cross-products. Their information can be separated without one effect's estimate depending on the other."
+          "body": "Two sets of effects are orthogonal when their contrast columns multiply to zero. In practice this means you can estimate one without adjusting for the other."
         },
         {
           "t": "formula",
           "h": "Balanced layouts",
-          "body": "In a complete RBD, each treatment appears once in every block, so treatment contrasts are orthogonal to block contrasts."
+          "body": "In a complete RBD every treatment appears once in every block. Take 3 treatments in 2 blocks. Treatment 1 against 2 has signs 1, −1, 0 in each block. Block 1 against block 2 has signs 1, 1, 1 and then −1, −1, −1.\n    Products: 1 − 1 + 0 − 1 + 1 + 0 = 0\nSo treatments and blocks are orthogonal."
         },
         {
           "t": "assume",
           "h": "Do not conflate terms",
-          "body": "Orthogonality concerns cross-products between effect spaces. Connectedness concerns whether treatment contrasts are estimable at all."
+          "body": "Do not mix up the two ideas. Connected: can the comparison be estimated at all? Orthogonal: can it be estimated without any adjustment for blocks? The chain design is connected but not orthogonal, because its treatment means do need adjusting."
         }
       ],
       "ask": {
@@ -1026,12 +1025,12 @@
         {
           "t": "formula",
           "h": "Orthogonal treatment contrasts",
-          "body": "This balanced incidence makes treatment contrasts orthogonal to row contrasts and to column contrasts under the standard Latin-square model."
+          "body": "Take any treatment comparison. Every treatment appears once in each row, so a good row raises all treatments equally and cancels. The same holds for columns. So treatments are orthogonal to rows and to columns."
         },
         {
           "t": "assume",
           "h": "Interpretation",
-          "body": "The row and column effects can be adjusted without confounding the treatment contrasts in the standard balanced layout."
+          "body": "This is why the Latin square ANOVA is simple. The row, column and treatment sums of squares are each calculated from their own totals and add up without overlap."
         }
       ],
       "ask": {
@@ -1090,9 +1089,9 @@
       "objective": "Distinguish the two properties.",
       "problem": "A design has a connected treatment concurrence graph, but some pairs occur together twice and others never occur together directly. Is it connected? Is it a BIBD?",
       "hints": [
-        "Connectedness asks about paths.",
-        "BIBD asks for equal pair concurrence.",
-        "Compute the target rank or compare the pair-concurrence condition before concluding."
+        "Direction: the two questions test two different properties.",
+        "Method: connected needs a path between every pair of treatments. A BIBD needs the same count for every pair.",
+        "Next step: compare the counts 2 and 0."
       ],
       "answer": "The design is connected but not a BIBD.",
       "check": "Connectedness and pair balance are different properties.",
@@ -1100,26 +1099,19 @@
         "q": "Can a connected design fail to be a BIBD?",
         "nudge": "Yes; paths need not give equal pair concurrence."
       },
-      "steps": [
-        {
-          "say": "Connectedness.",
-          "math": "Yes. Paths connect all treatments, so all treatment contrasts are estimable.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
-        },
-        {
-          "say": "BIBD balance.",
-          "math": "No. Pair concurrence is not the same for every pair.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "The design is connected but not a BIBD."
+          "say": "Connected? Look for paths.",
+          "math": "The graph is connected, so every treatment comparison is estimable. Yes."
         },
         {
-          "say": "Apply the criterion.",
-          "math": "Connectedness and pair balance are different properties."
+          "say": "BIBD? Look at the pair counts.",
+          "math": "Some pairs have count 2, others 0. A BIBD needs one λ. No."
+        },
+        {
+          "say": "Put the two together.",
+          "math": "BIBD with λ ≥ 1 ⇒ connected\nConnected does not imply BIBD"
         }
       ]
     },
@@ -1172,16 +1164,22 @@
       },
       "steps": [
         {
-          "say": "Check treatment-block balance.",
-          "math": "Each treatment appears once in every block.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
+          "say": "Write down how often each treatment meets each block.",
+          "math": "nᵢⱼ = 1 for every treatment i and block j",
+          "why": "Equal counts everywhere are the feature to look for."
+        },
+        {
+          "say": "Take any treatment contrast inside one block.",
+          "math": "The coefficients cᵢ add to 0, so in block j: c₁ + c₂ + … + c_t = 0",
+          "why": "Whatever level the block has, it is multiplied by this sum and disappears."
         },
         {
           "say": "Conclude.",
-          "math": "Treatment contrasts are orthogonal to block contrasts in the complete RBD.",
-          "why": "This step applies the connectedness or orthogonality rule to the stated block structure and makes the estimability conclusion explicit."
+          "math": "Every cross-product is 0: treatments are orthogonal to blocks",
+          "why": "Zero cross-products are the definition of orthogonal contrasts."
         }
-      ]
+      ],
+      "after": "Orthogonality. That is why ordinary treatment means can be compared directly in a complete RBD, but must be adjusted for blocks in an incomplete one."
     },
     {
       "kind": "summary",
@@ -1190,8 +1188,8 @@
       "title": "Connectedness and orthogonality mastery",
       "objective": "Consolidate graph, rank and contrast ideas.",
       "body": [
-        "Connectedness means all treatment contrasts are estimable. Use the treatment concurrence graph or the rank condition rank(C)=v−1 for C=R−NK⁻¹N′. A path is enough; every pair need not share a block.",
-        "Orthogonality means centred contrast cross-products are zero. Complete RBD treatment contrasts are orthogonal to block contrasts; Latin-square treatment contrasts are orthogonal to row and column contrasts. Connectedness, balance and orthogonality are distinct."
+        "Connected: every treatment comparison can be estimated. Check it with a path in the concurrence graph, or with rank(C) = v − 1, where C = R − NK⁻¹N′. With c components the rank is v − c.",
+        "Balanced: every pair meets equally often. Orthogonal: treatment and block contrasts have zero cross-products, so no adjustment is needed. A complete RBD and a Latin square are orthogonal. A BIBD is connected and balanced, but not orthogonal."
       ]
     },
     {

@@ -70,5 +70,5 @@ VIS["s14"] = [chart("cos-flat", "line", "r = cos θ: a small angle spread is squ
     caption="The same spread of angle gives about four times the spread in r near π/2 as near 0 (0.495 against 0.122). "
             "When ρ is near 1 the angles are small, so r bunches below 1 and trails away: the skew.")]
 
-write("seed/lesson_pr13.json", VIS, "1.2",
+write("seed/lesson_pr13.json", VIS, "1.4",
       "visuals added (visuals_pr13.py): the 5%% critical r by n, the arctanh curve, a seeded simulation of the skewness of r and z at n = 12, rho = 0.9, the interval steps and the flatness of the cosine. Asserts the critical values 0.997, 0.950, 0.576, 0.361, 0.254, z = 0.6931 at r = 0.6, skewness of r near -2.1 and of z near 0, and 0.122 against 0.495 for the cosine." .replace("%%", "%"))

@@ -9,7 +9,7 @@ assert Counter(x["answer"] for x in P["items"])=={"A":5,"B":5,"C":5,"D":5}
 assert 2**3==8 and 8//2==4 and 2-1==1
 assert 16//4==4 and 4*5==20
 assert L["scenes"][7]["kind"]=="guided" and len(L["scenes"][7]["hints"])==3
-assert "whole-plot error stratum" in L["scenes"][7]["steps"][0]["math"]
+assert L["scenes"][7]["steps"] == []   # guided scenes show their solution, never steps
 assert "whole-plot error" in L["scenes"][7]["solution"][0]["math"]
 assert "λᵢ" in L["scenes"][10]["blocks"][1]["body"]
 print("PASS: factorial block counts, split-plot error strata and PBIBD class-concurrence checks.")

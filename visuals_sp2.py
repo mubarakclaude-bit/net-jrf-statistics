@@ -56,4 +56,4 @@ VIS["s2s8"].append(chart("alloc-curve", "line", "Variance as the sample moves be
 assert min(n1s, key=lambda a: vst(a, 30 - a)) in (7, 8)
 assert vst(F(15, 2), F(45, 2)) <= min(curve)
 
-write("seed/lesson_sampling_t2.json", VIS, "1.1", "visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic")
+write("seed/lesson_sampling_t2.json", VIS, "1.2", "visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic")

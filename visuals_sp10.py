@@ -66,4 +66,4 @@ VIS["s10s5"].append(chart("hyper-lik", "line", "A likelihood with two equal peak
     Ns, [series("likelihood L(N), scaled", [v / top for v in Lv])], at=7, xlab="population size N", ylab="likelihood (peak = 1)", ymin=0, ymax=1.1,
     marks=[{"x": 119.5, "label": "L(119) = L(120)"}],
     caption="The ratio L(N+1)/L(N) exceeds 1 up to N = 118 and falls below 1 from N = 120. At N = 119 it equals 1, so L(119) = L(120) exactly, and both integers maximise the likelihood. The curve is drawn at even N for light data; the tie itself was checked with exact fractions."))
-write("seed/lesson_sampling_t10.json", VIS, "1.1", "visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions")
+write("seed/lesson_sampling_t10.json", VIS, "1.2", "visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions")
