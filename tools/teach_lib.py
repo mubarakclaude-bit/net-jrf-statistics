@@ -53,29 +53,39 @@ def step(say, math, why=None):
     return {"say": say, "math": math, "why": why} if why else {"say": say, "math": math}
 
 
+def next_version(seed, base):
+    """One minor version above the one this lesson had at the commit `base`, however often the script runs."""
+    import subprocess
+    major, minor = json.loads(subprocess.check_output(["git", "show", base + ":" + seed]).decode("utf-8"))["version"].split(".")
+    return "%s.%d" % (major, int(minor) + 1)
+
+
+def sync_visual_scripts(seed, ver):
+    """A lesson's own visuals script writes a version too: keep it equal to the seed's, so running it never lowers it."""
+    import glob
+    for vis in glob.glob("visuals_*.py"):
+        with io.open(vis, encoding="utf-8", newline="") as f: s = f.read()
+        new = re.sub(r'(write\((?:"%s"|SEED), (?:VIS|V\.out\(\)),\s*)"[0-9.]+"' % re.escape(seed), r'\g<1>"%s"' % ver, s) if '"%s"' % seed in s else s
+        if new != s:
+            with io.open(vis, "w", encoding="utf-8", newline="") as f: f.write(new)
+
+
 def apply_file(txt, base, note, extra=None):
     """Put a text file of passages into their lessons. An entry "@@ stem path | words" replaces the line of that passage that
     starts with those words by the lines under it. base is the commit whose versions these edits build on; each lesson is
     raised once above it, and so is the version in its visuals script. Running it again changes nothing."""
-    import collections, glob, subprocess
+    import collections
     todo = collections.OrderedDict()
     for part in io.open(txt, encoding="utf-8").read().split("@@ ")[1:]:
         head, text = part.split("\n", 1); where, start = head.split(" | ", 1); stem, path = where.split()
         todo.setdefault(stem, []).append((path, start, text.rstrip("\n")))
     for stem, items in todo.items():
-        seed = "seed/lesson_%s.json" % stem
-        major, minor = json.loads(subprocess.check_output(["git", "show", base + ":" + seed]).decode("utf-8"))["version"].split(".")
-        ver = "%s.%d" % (major, int(minor) + 1)
+        seed = "seed/lesson_%s.json" % stem; ver = next_version(seed, base)
         with lesson(seed, ver, note + (extra or {}).get(stem, "")) as L:
             for path, start, text in items:
                 now = L[path]
                 if text in now: continue
-                lines = now.split("\n"); hit = [i for i, x in enumerate(lines) if x.startswith(start)]
+                lines = now.split("\n"); hit = [i for i, x in enumerate(lines) if x.lstrip().startswith(start)]
                 assert len(hit) == 1, (stem, path, start, now[:80])
                 lines[hit[0]] = text; L[path] = "\n".join(lines)
-        for vis in glob.glob("visuals_*.py"):
-            with io.open(vis, encoding="utf-8", newline="") as f: s = f.read()
-            if '"%s"' % seed not in s: continue
-            new = re.sub(r'(write\((?:"%s"|SEED), (?:VIS|V\.out\(\)),\s*)"[0-9.]+"' % re.escape(seed), r'\g<1>"%s"' % ver, s)
-            if new != s:
-                with io.open(vis, "w", encoding="utf-8", newline="") as f: f.write(new)
+        sync_visual_scripts(seed, ver)
