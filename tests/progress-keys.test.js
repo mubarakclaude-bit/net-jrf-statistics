@@ -137,6 +137,15 @@ const Q = `const off=S.bank.official.find(q=>q.id==="j26v-q36-01"),smp=S.bank.sa
               mst:(()=>{const a=mstat(modById("official")),b=mstat(modById("sampling"));return [a.att,b.att]})()}`));
     check("an attempt and a flag on the Official question leave the Sampling question untouched",
       ind.afterOff.sOff === "correct" && ind.afterOff.sSmp === "unseen" && ind.afterOff.fOff && !ind.afterOff.fSmp, JSON.stringify(ind.afterOff));
+    // the learner's own done mark: set from the bank row, saved, not an attempt, and not mixed with the lessons' done mark
+    const dn = await page.evaluate(new Function(Q + `
+      const n0=JSON.stringify(attOf(off)),topics=JSON.stringify(S.topics);S.route="bank";S.drill=null;S.filt={q:refOf(off)};render();
+      const btn=[...document.querySelectorAll("[data-qdone]")],rows=btn.length;btn[0].click();
+      const on=isQDone(off),other=isQDone(smp),n=attOf(off).n,label=document.querySelector("[data-qdone]").getAttribute("aria-pressed");
+      document.querySelector("[data-qdone]").click();const back=JSON.stringify(attOf(off))===n0,same=JSON.stringify(S.topics)===topics;S.filt={};
+      return {rows,on,other,label,back,same,ref:refOf(off),bare:refOf({id:"x-1"})}`));
+    check("the done mark on one question sets, shows and undoes itself, touching nothing else",
+      dn.rows === 1 && dn.on && !dn.other && dn.label === "true" && dn.back && dn.same && /^#\d+$/.test(dn.ref) && dn.bare === "x-1", JSON.stringify(dn));
     check("each question keeps its own result", ind.sOff === "correct" && ind.sSmp === "wrong" && !ind.fSmp);
     check("the drill counts each question separately", ind.drill1 && ind.drill2);
     check("bank rows open the right question (distinct data-q keys)", ind.rows[0] === OFF + "::j26v-q36-01" && ind.rows[1] === SMP + "::j26v-q36-01", ind.rows.join(" "));

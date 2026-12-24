@@ -205,10 +205,12 @@ async function rescan(quiet){
   if(!S.db)return;
   try{
     const q=await S.db.collection("qsets").get();
-    const out={};
+    const out={},seen={};
     q.docs.forEach(d=>{const b=d.data()||{};const mid=b.moduleId;if(!mid)return;
       const o=out[mid]||(out[mid]={total:0,pyq:0,variant:0,mastery:0,fmt:{},sets:[]});
-      const items=b.items||[],src=b.source||"variant";
+      const src=b.source||"variant",have=seen[mid]||(seen[mid]={});
+      // the same id stored twice in a module is one question, as loadBank shows it
+      const items=(b.items||[]).filter(it=>it&&it.id&&(src==="mastery"||!have[it.id]&&(have[it.id]=1)));
       if(src!=="mastery"){o.total+=items.length;o[src==="pyq"?"pyq":"variant"]+=items.length;
         items.forEach(it=>{const f=it&&it.format||"single";o.fmt[f]=(o.fmt[f]||0)+1})}
       else o.mastery+=items.length;

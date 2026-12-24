@@ -138,6 +138,9 @@ each other option is wrong, then how to spot this kind of question and the usual
   `node tools/teach.js apply teach/<batch>.txt`. A note such as `B [0.95/0.05] This divides by β` is refused unless the
   expression gives option B's number, so a slip can only be described if it really leads there. Start a note with `~` when it makes no numerical claim.
 
+Every question has a permanent number (`#127` in the app), kept in `seed/meta_numbers.json`. After adding questions run
+`node tools/question-numbers.js --write`: new ones take the next numbers and no old one moves. Until then the app shows the id.
+
 `node tools/question-audit.js` scores every question on what is shown; `--weak 20` lists the sets to do next, `--write` refreshes
 `reports/question_audit.csv`. All fields are optional, so a question without them still works. The header of `tools/teach.js`
 describes the whole format.
