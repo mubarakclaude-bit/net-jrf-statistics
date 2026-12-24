@@ -12,18 +12,17 @@ function vBank(){
     '<div class="card"><div class="kv"><span>Loading '+missing.length+' module'+(missing.length>1?"s":"")+' from the store…</span><span class="note">'+esc(missing.map(id=>shortName(modById(id)||{id:id})).join(", "))+'</span></div>'+bar(25,"ac")+
     '<p class="note" style="margin-top:8px">Questions are fetched one module at a time, so the page opens fast however big the bank gets.</p></div>';
   }
-  let list=f.mod?(S.bank[f.mod]||[]):allQ();
-  if(f.paper)list=list.filter(q=>{const m=modById(q.moduleId);return m&&String(m.paper)===f.paper});
-  if(f.fmt==="free")list=list.filter(isFree);else if(f.fmt)list=list.filter(q=>q.format===f.fmt&&!isFree(q));
-  if(f.src)list=list.filter(q=>q.source===f.src);
-  if(f.st)list=list.filter(q=>f.st==="flag"?isFlagged(q):statusOf(q)===f.st);
+  const list=bankList();
   const tot=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+S.index.modules[k].total,0):0;
-  const counts={unseen:0,correct:0,wrong:0,flag:0};
-  allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++});
+  const counts={unseen:0,correct:0,wrong:0,flag:0,due:0},t0=now();
+  allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isDue(attOf(q),t0))counts.due++});
   const sel=(id,cur,opts)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';
   return '<div class="hd"><h1>Question bank</h1><p>'+tot+' loaded · previous-year questions and their variants, side by side.</p>'+
     '<div class="sp row tight">'+(list.length?'<button class="btn p sm" id="drillAll">Drill these '+list.length+'</button>':'')+'</div></div>'+
-  '<div class="card flat" style="margin-bottom:12px"><div class="grid g4">'+
+  practiceCard()+
+  '<div class="card flat" style="margin-bottom:12px"><label class="fl" for="fQ">Search</label>'+
+    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Words from the question, e.g. rao blackwell" value="'+esc(f.q||"")+'">'+
+  '<div class="grid g4">'+
     '<div><label class="fl">Module</label><select id="fMod">'+
       '<option value=""'+(f.mod?"":" selected")+'>All modules</option>'+
       [2,1].map(p=>{const l=ms.filter(m=>m.paper===p);if(!l.length)return"";
@@ -31,9 +30,10 @@ function vBank(){
           l.map(m=>'<option value="'+m.id+'"'+(f.mod===m.id?" selected":"")+'>'+
             modNo(m.id)+" · "+esc(m.name)+" ("+loadedCount(m.id)+")"+'</option>').join("")+'</optgroup>'}).join("")+
       '</select></div>'+
+    (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
     '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+FMT[k].mix+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
-    '<div><label class="fl">My result</label>'+sel("fSt",f.st,[["","Any"],["unseen","Unseen ("+counts.unseen+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
+    '<div><label class="fl">My result</label>'+sel("fSt",f.st,[["","Any"],["unseen","Unseen ("+counts.unseen+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
   '</div></div>'+
   (list.length?list.slice(0,220).map(qrow).join("")+(list.length>220?'<p class="note" style="text-align:center">Showing the first 220. Narrow the filters, or hit “Drill these” to walk the whole set.</p>':"")
     :'<div class="empty"><h3>Nothing matches</h3><p>'+(tot?"Loosen a filter.":"No questions in the store yet — the Content tab has the prompt that loads a module.")+'</p></div>');

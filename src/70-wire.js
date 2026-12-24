@@ -460,26 +460,32 @@ function wireAll(){
   }
 
   /* --- bank --- */
-  ["fMod","fFmt","fSrc","fSt"].forEach(id=>{const el=V.querySelector("#"+id);if(!el)return;
-    el.onchange=async()=>{S.filt={mod:V.querySelector("#fMod").value,fmt:V.querySelector("#fFmt").value,
+  ["fMod","fTopic","fFmt","fSrc","fSt"].forEach(id=>{const el=V.querySelector("#"+id);if(!el)return;
+    el.onchange=async()=>{const tp=V.querySelector("#fTopic"),mod=V.querySelector("#fMod").value;S.filt={mod:mod,topic:tp&&mod===S.filt.mod?tp.value:"",q:(V.querySelector("#fQ")||{value:""}).value.trim(),fmt:V.querySelector("#fFmt").value,
       src:V.querySelector("#fSrc").value,st:V.querySelector("#fSt").value,paper:S.filt.paper};
       if(S.filt.mod)await ensure([S.filt.mod]);else await ensure(mods().map(m=>m.id).filter(id=>loadedCount(id)));
       render()}});
-  on("[data-q]",e=>{const key=e.dataset.q,all=allQ(),i=all.findIndex(q=>progressKeyOf(q)===key);
+  on("[data-q]",e=>{const key=e.dataset.q,at=l=>l.findIndex(q=>progressKeyOf(q)===key);
+    // from the bank, next and prev stay inside the filtered list; from a mock review there is no list to stay in
+    let all=S.mock?allQ():bankList(),i=at(all);if(i<0){all=allQ();i=at(all)}
     if(i<0){toast("Load that module first");return}S.mock=null;startDrill(all,i)});
-  one("#drillAll",()=>{const f=S.filt;let list=f.mod?(S.bank[f.mod]||[]):allQ();
-    if(f.paper)list=list.filter(q=>{const m=modById(q.moduleId);return m&&String(m.paper)===f.paper});
-    if(f.fmt==="free")list=list.filter(isFree);else if(f.fmt)list=list.filter(q=>q.format===f.fmt&&!isFree(q));
-    if(f.src)list=list.filter(q=>q.source===f.src);
-    if(f.st)list=list.filter(q=>f.st==="flag"?isFlagged(q):statusOf(q)===f.st);
-    startDrill(list)});
+  one("#drillAll",()=>startDrill(bankList()));
+  const fq=V.querySelector("#fQ");if(fq)fq.onchange=()=>{S.filt.q=fq.value.trim();render()};   // on Enter, on leaving the box
+  on("[data-practice]",async e=>{const was=e.textContent;e.disabled=true;e.textContent="Loading…";await startPractice(+e.dataset.practice);e.disabled=false;e.textContent=was});
 
   /* --- drill --- */
   if(S.drill){const D=S.drill,q=D.list[D.i];
+    // each question keeps its working while the set is open, so going back shows what you answered instead of asking again
+    const blank=()=>({pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null});
+    const keep=()=>{const b=blank();Object.keys(b).forEach(k=>b[k]=D[k]);(D.seen=D.seen||{})[D.i]=b};
+    const move=i=>{if(!D.sum)keep();D.sum=false;D.i=cl(i,0,D.list.length-1);Object.assign(D,D.seen[D.i]||blank());render();window.scrollTo(0,0)};
+    const mark=ok=>{(D.log=D.log||{})[D.i]=ok;record(q,ok)};
     on("[data-exit]",()=>{S.drill=null;render()});
     on("[data-nav]",e=>{const t=V.querySelector("#freeAns");if(t)D.free=t.value;
-      D.i=cl(D.i+ +e.dataset.nav,0,D.list.length-1);D.pick=null;D.verd={};D.wrote=false;D.checked=false;
-      D.matched=false;D.mp={};D.sel=null;D.shown=false;D.err=null;D.self=null;D.free="";render();window.scrollTo(0,0)});
+      move(D.i+ +e.dataset.nav)});
+    on("[data-sum]",()=>{keep();D.sum=true;render();window.scrollTo(0,0)});
+    on("[data-back]",e=>move(+e.dataset.back));
+    on("[data-redo]",()=>startDrill(Object.keys(D.log).filter(i=>!D.log[i]).map(i=>D.list[i])));
     on("[data-opt]",e=>{if(D.shown)return;D.pick=e.dataset.opt;render()});
     on("[data-v]",e=>{if(D.shown)return;const p=e.dataset.v.split("|");D.verd[p[0]]=p[1];render()});
     on("[data-w]",()=>{D.wrote=!D.wrote;render()});
@@ -498,10 +504,10 @@ function wireAll(){
     on("[data-mtclr]",()=>{D.mp={};D.sel=null;render()});
     on("[data-flag]",()=>{flagQ(q);render()});   // the drill's current question, so the flag lands on its progress key
     on("[data-err]",e=>{if(D.err===e.dataset.err)return;D.err=e.dataset.err;logErr(q,e.dataset.err);render()});
-    on("[data-self]",e=>{D.self=e.dataset.self==="1";record(q,D.self);render()});
+    on("[data-self]",e=>{D.self=e.dataset.self==="1";mark(D.self);render()});
     const fa=V.querySelector("#freeAns");if(fa)fa.oninput=()=>{D.free=fa.value};
     one("#reveal",()=>{if(fa)D.free=fa.value;D.shown=true;
-      if(!isFree(q))record(q,D.pick===q.answer);render()});
+      if(!isFree(q))mark(D.pick===q.answer);render()});
   }
 
   /* --- mock --- */
@@ -538,6 +544,7 @@ function wireAll(){
       toast(M.list.length-Object.keys(M.ans).length+" unanswered — press Submit again to finish");return}submitMock()};
     one("#mkSubmit",sub);one("#mkSubmit2",sub);
   }
+  one("#mkRedo",()=>{const M=S.mock;S.mock=null;startDrill(M.list.filter((q,k)=>M.ans[k]!==q.answer))});
   one("#mkExit",()=>{S.mock=null;render()});
 
   /* --- admin --- */

@@ -86,6 +86,9 @@ function permBanner(){
 /* ---------- home ---------- */
 function vHome(){
   const g=gate();if(g)return g;
+  // saved answers are matched to a module through its questions, so load them or a returning learner's score reads as 0
+  const missing=Object.keys(S.att).length?mods().map(m=>m.id).filter(id=>!S.bank[id]&&loadedCount(id)>0):[];
+  if(missing.length)setTimeout(()=>{ensure(missing).then(()=>{if(S.route==="home")render()})},0);
   const o2=overall(2),o1=overall(1),oA=overall();
   const t=target(),d=examDays();
   const lp=learnProgress();
@@ -123,6 +126,7 @@ function vHome(){
     '<div class="row tight" style="margin-top:9px">'+
       '<span class="chip ok">green · 80%+ and a mock to prove it</span><span class="chip mid">in progress</span>'+
       '<span class="chip bad">under 60%</span><span class="chip ac">loaded, untouched</span><span class="chip dim">no content yet</span></div></div>'+
+  practiceCard()+
   '<div class="grid g2">'+
     '<div class="card"><h3 style="margin-bottom:8px">Do this next</h3>'+nextAction(o2,lp)+'</div>'+
     '<div class="card"><h3 style="margin-bottom:8px">Your two study modes</h3>'+

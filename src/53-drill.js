@@ -1,11 +1,12 @@
 /* ---------- drill ---------- */
 function startDrill(list,i){
   if(!list.length){toast("No questions in that set yet");return}
-  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null};
+  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null,log:{},seen:{},sum:false};
   S.route="bank";location.hash="bank";render();window.scrollTo(0,0);
 }
 function drillHTML(){
   const D=S.drill,q=D.list[D.i];
+  if(D.sum)return setSummary(D);
   if(!q)return '<div class="empty"><h3>Set finished</h3><button class="btn p" data-exit="1">Back to the bank</button></div>';
   // a question that carries List I / List II is shown and labelled as match the following, whatever its stored format
   const ML=matchLists(q),mine=D.mp||{};
@@ -35,13 +36,7 @@ function drillHTML(){
   const pairs=ML?matchHTML(q,{map:mapNow,live:!D.shown&&!free,sel:D.shown?null:D.sel})+
     (!D.shown&&!free?matchStatus(q,mine,D.sel):"")+(ML.tail?'<p class="mx-tail">'+richText(ML.tail)+'</p>':""):"";
   const seq=seqHTML(q);
-  let verd="";
-  if(D.shown&&q.verdicts){
-    verd='<div class="vlist">'+Object.keys(q.verdicts).sort().map(L=>{const v=q.verdicts[L];
-      const got=D.verd[L],tf=(v.tf===true||v.tf==="T")?"T":"F";
-      return '<div class="vitem"><b>'+L+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why||"")+
-        (got&&got!==tf?' <b style="color:var(--bad)">— you said '+got+'</b>':got===tf?' <b style="color:var(--ok)">✓</b>':"")+'</span></div>'}).join("")+'</div>';
-  }
+  const verd=D.shown?verdictsHTML(q,D.verd):"";
   const ok=D.shown&&(free?D.self===true:D.pick===q.answer);
   const wrong=D.shown&&(free?D.self===false:D.pick!==q.answer);
   const writeIn=free?'<label class="fl">Your answer — write it down before you look at the solution</label>'+
@@ -72,7 +67,7 @@ function drillHTML(){
       (D.shown&&free&&D.self!=null?'<span class="chip '+(ok?"ok":"bad")+'">'+(ok?"you marked it right":"you marked it wrong")+'</span>':"")+
       '<span class="sp"></span>'+
       (D.i>0?'<button class="btn sm" data-nav="-1">‹ prev</button>':"")+
-      (D.i<total-1?'<button class="btn sm" data-nav="1">next ›</button>':'<button class="btn sm" data-exit="1">finish</button>')+
+      (D.i<total-1?'<button class="btn sm" data-nav="1">next ›</button>':(Object.keys(D.log||{}).length?'<button class="btn sm" data-sum="1">finish</button>':'<button class="btn sm" data-exit="1">finish</button>'))+
     '</div>'+
     (D.shown?
       (q.check?'<div class="expl och"><h4>Check your arithmetic</h4>'+richText(q.check)+'</div>':"")+
@@ -91,4 +86,11 @@ function drillHTML(){
       :"")+
   '</div>';
 }
-
+/* Each statement's true or false with its reason; said is what the learner answered, when they were asked. */
+function verdictsHTML(q,said){
+  if(!q.verdicts)return "";
+  return '<div class="vlist">'+Object.keys(q.verdicts).sort().map(L=>{const v=q.verdicts[L];
+    const got=(said||{})[L],tf=(v.tf===true||v.tf==="T")?"T":"F";
+    return '<div class="vitem"><b>'+L+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why||"")+
+      (got&&got!==tf?' <b style="color:var(--bad)">— you said '+got+'</b>':got===tf?' <b style="color:var(--ok)">✓</b>':"")+'</span></div>'}).join("")+'</div>';
+}

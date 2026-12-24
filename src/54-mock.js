@@ -97,7 +97,7 @@ function mockRun(){
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
     bar(pc(Object.keys(M.ans).length,total),"ac",true)+'</div>'+
   '<div class="card"><div class="stem">'+(M.i+1)+'. '+richText(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
-    ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+richText(s)+'</span></div>').join("")+'</div>':"")+
+    stmtsHTML(q)+
     (q.options||[]).map((o,k)=>{const L=String.fromCharCode(65+k);
       return '<button class="opt" data-mopt="'+L+'" aria-pressed="'+(M.ans[M.i]===L)+'"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("")+
     '<div class="row" style="margin-top:12px">'+
@@ -109,6 +109,9 @@ function mockRun(){
     '</div></div>'+
   '<div class="card" style="margin-top:12px"><div class="lbl" style="margin-bottom:6px">Question palette</div><div class="pal">'+
     M.list.map((_,k)=>'<button data-mgo="'+k+'" class="'+(M.ans[k]?"done":"")+(k===M.i?" cur":"")+'">'+(k+1)+'</button>').join("")+'</div></div>';
+}
+function stmtsHTML(q){
+  return (q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+richText(s)+'</span></div>').join("")+'</div>':"";
 }
 function submitMock(){
   const M=S.mock;let c=0;const byModule={};
@@ -146,15 +149,16 @@ function mockResult(){
       return '<div style="margin-bottom:8px"><div class="kv"><span>'+esc(FMT[f].n)+' <span class="note">(June: '+FMT[f].base[0]+'/'+FMT[f].base[1]+')</span></span><b>'+b.c+'/'+b.n+'</b></div>'+
         bar(pc(b.c,b.n),pc(b.c,b.n)>=M.pass?"ok":pc(b.c,b.n)>=60?"mid":"bad",true)+'</div>'}).join("")+'</div>'+
   '</div>'+
-  '<div class="card"><h3 style="margin-bottom:8px">Review every question</h3>'+
+  '<div class="card"><div class="row" style="margin-bottom:8px"><h3>Review every question</h3><span class="sp"></span>'+
+      (M.c<M.n?'<button class="btn sm" id="mkRedo">Redo the '+(M.n-M.c)+' missed or left</button>':"")+'</div>'+
     M.list.map((q,k)=>{const picked=M.ans[k],ok=picked===q.answer;
       return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+escSub(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
       '<div><div class="stem" style="font-size:.92rem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
-      (matchLists(q)?matchHTML(q):"")+
+      (matchLists(q)?matchHTML(q):"")+seqHTML(q)+stmtsHTML(q)+
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);
         return '<div class="opt'+(L===q.answer?" right":L===picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></div>'}).join("")+
       matchKeyHTML(q,picked)+
-      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+learnRow(q)+
+      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+verdictsHTML(q)+learnRow(q)+
       '<button class="btn sm" data-q="'+esc(progressKeyOf(q))+'">Open in the bank</button></div></details>'}).join("")+
   '</div>'+
   askBox("ask-mock","Ask Claude what this result says about my preparation",
