@@ -90,7 +90,7 @@ VIS["s14"] = [chart("exact-vs-asymptotic", "bar", "Variance of the sample mean a
     [1, 2], [series("exact", [v50, v200]), series("asymptotic σ²/(n(1 − φ)²)", [a50, a200], "alt")], at=4, xlabels=["n = 50", "n = 200"], xlab="sample size", ylab="Var(ȳₙ), σ² = 1", ymin=0, ymax=2.4,
     caption="The weights (1 − k/n) shave 19% off the asymptotic variance at n = 50 and 5% at n = 200. The asymptotic formula needs a long series when memory is long.")]
 
-write("seed/lesson_ts9.json", VIS, "1.2",
+write("seed/lesson_ts9.json", VIS, "1.3",
       "visuals added (visuals_ts9.py) — a stationary-against-ergodic comparison, seeded running means of three realisations (not ergodic, then ergodic), "
       "the flat ACF of Z + eps against an AR(1), the long-run variance factor, the effective sample size and the exact against asymptotic variance of the mean. "
       "Asserts each non-ergodic run ends within 0.2 of its own Z and the Zs differ, the ergodic runs end near 0, factors 4, 25, 100, effective n 66.7, 22.2, 10.5, 5.1 "

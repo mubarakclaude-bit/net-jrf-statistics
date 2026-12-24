@@ -1,0 +1,375 @@
+@@ t1 s2.blocks.2.body | With xᵢ = 1
+With xᵢ = 1 for heads and 0 for tails, the number of heads is Σxᵢ. The probability of the observed sequence is
+    f(x | p) = p^Σx (1 − p)^(n − Σx)
+Check it against the last scene. With n = 10 and Σx = 7 it gives p⁷(1 − p)³, which is where you started.
+Nothing is new except that you can now say it for any n.
+@@ t1 s3.body.4 | Finally raise n
+Finally raise n and the total together: n = 6 with Σx = 24, then n = 12 with Σx = 48.
+The peak stays near 0.25 and the curve narrows. That narrowing is information building up as the sample grows, and it belongs to topic 4.6.
+Here the point is only this: n and Σxᵢ together are enough to draw the entire curve.
+@@ t1 s3.body.5 | And the factorisation
+The factorisation is already visible. With T = Σxᵢ,
+    f(x | λ) = λⁿ e^(−λΣx) = λⁿ e^(−λT) × 1
+The first factor is g(T, λ) and the second is h(x) = 1.
+You have now met the same statistic from two directions: by cancelling a conditional probability, and by splitting a density into two factors.
+@@ t1 s4.steps.2.why | The p's cancel
+The p's cancel completely and a bare number is left: 1/10 for n = 5, t = 3, and 1/120 for n = 10, t = 7.
+There is no p in it for any t. So T is sufficient, straight from the definition, with nothing assumed.
+@@ t1 s5.blocks.3.body | Bernoulli: f
+Bernoulli. By the split in the last scene,
+    f = [p/(1 − p)]^Σx (1 − p)ⁿ · 1
+So T = Σxᵢ and h = 1.
+Poisson. Multiply the individual terms e^(−λ)λ^xᵢ/xᵢ! to get
+    f = e^(−nλ) λ^Σx · 1/∏xᵢ!
+So T = Σxᵢ and h = 1/∏xᵢ!. The factorials carry no λ, which is why they may be set aside.
+Exponential with rate λ.
+    f = λⁿ e^(−λΣx) · 1
+So T = Σxᵢ and h = 1.
+Three families, one statistic. That is no coincidence, as the exponential-family block below explains.
+@@ t1 s5.blocks.4.body | Start by expanding
+Start by expanding the exponent:
+    Σ(xᵢ − μ)² = Σxᵢ² − 2μΣxᵢ + nμ²
+σ² KNOWN. Separate the part that contains μ:
+    f = exp{(μΣxᵢ − nμ²/2)/σ²} · exp{−Σxᵢ²/(2σ²)}(2πσ²)^(−n/2)
+The second factor contains no μ, so it is a legitimate h. Then T = Σxᵢ, or equivalently x̄.
+BOTH UNKNOWN. Now σ² sits inside that second factor, so it is no longer free of the parameter and cannot be h.
+The exponent needs Σxᵢ and Σxᵢ² separately. Then T = (Σxᵢ, Σxᵢ²), or equivalently (x̄, s²).
+@@ t1 s5.blocks.5.body | f(x | θ)
+Write the support into the density:
+    f(x | θ) = θ^(−n) · I(0 ≤ x₍₁₎) · I(x₍ₙ₎ ≤ θ)
+The last indicator is the only place where the data meet θ. So T = x₍ₙ₎ = max xᵢ, with h = I(x₍₁₎ ≥ 0).
+In this family candidates look for a sum and find none. The rule: treat the support condition as part of the density, not as a side remark.
+@@ t1 s9.blocks.3.body | Bernoulli: the ratio
+Bernoulli. The ratio is
+    [p/(1 − p)]^(Σx − Σy)
+It is free of p exactly when Σx = Σy. So T = Σxᵢ.
+Normal, both unknown. The ratio is
+    exp{−(Σx² − Σy²)/(2σ²) + μ(Σx − Σy)/σ²}
+It is free of (μ, σ²) exactly when Σx = Σy AND Σx² = Σy². So T = (Σxᵢ, Σxᵢ²).
+Uniform(0, θ). The ratio is
+    I(max x ≤ θ)/I(max y ≤ θ)
+It is free of θ exactly when max x = max y. So T = max xᵢ.
+One method, three families, no guessing.
+@@ np4 s2.body.0 | Start at n = 6
+Start at n = 6 with Σd² = 0, the case of perfect agreement.
+Six ranks can be ordered in 720 ways, and exactly one of them agrees perfectly. So the chance of ρ = 1 under independence is 1/720 = 0.001389, which is what the chart reports.
+@@ np4 s2.body.1 | Now raise
+Now raise Σd² to 35. The observed ρ becomes exactly 0 and the one-sided probability becomes 0.5. The distribution is symmetric about zero, so half of all orderings give Σd² at or below the midpoint.
+Why 35? For n = 6 the largest possible value is
+    max Σd² = n(n² − 1)/3 = 70
+and 35 is half of it. In general
+    ρ = 1 − 2(Σd²/max Σd²)
+so Σd² at half its maximum always gives ρ = 0.
+@@ np4 s2.body.4 | Set n = 5
+Set n = 5 with Σd² = 4, the figure a later section works through. Here ρ = 0.8, and the exact one-sided probability is 8/120 = 0.066667.
+A correlation of 0.8 sounds decisive. At n = 5 it is not quite significant at the 5% level.
+@@ np4 s3.blocks.1.body | Substituting
+Substituting,
+    ρ = 1 − 2(Σd²/max Σd²)
+So ρ falls in a straight line from +1 at Σd² = 0 to −1 at the maximum. Halfway, it is 0.
+At n = 6 the halfway point is 35, which is why Σd² = 35 gives exactly zero.
+@@ np4 s3.blocks.6.body | Under the null
+Under independence both have mean 0, and
+    Var(ρ) = 1/(n − 1)
+    Var(τ) = 2(2n + 5)/[9n(n − 1)]
+At n = 10 these are 0.111111 and 0.061728.
+For small n use exact tables, or list the permutations as the chart in section 2 does. The normal approximation is unreliable below about n = 20, and visibly so at n = 6.
+@@ np4 s7.blocks.2.body | A commonly quoted
+A commonly quoted approximation for small correlations is ρ_S ≈ 3τ/2. Test it against the population value.
+At r = 0.3: 0.290960 against ρ_S=0.287564. Excellent.
+At r = 0.5: 0.500000 against 0.482584. Acceptable.
+At r = 0.8: 0.885502 against 0.785939. That is a 13% error.
+So do not use it for strong association.
+@@ np4 s14.blocks.3.body | At reversed ranks
+At reversed ranks Sᵢ = n + 1 − Rᵢ, so dᵢ = 2Rᵢ − (n + 1) = 2(Rᵢ − R̄). Square and add:
+    Σd² = 4Σ(Rᵢ − R̄)² = 4n(n² − 1)/12 = n(n² − 1)/3
+Substitute in the formula for ρ:
+    ρ = 1 − 6[n(n² − 1)/3]/[n(n² − 1)] = 1 − 2 = −1
+This confirms the bound. Direct computation at n = 5, 6 and 10 gives 40, 70 and 330.
+@@ pr7 s1.body.0 | Take X equal
+Take X equal to 1 or 3, each with probability 1/2. Then E(X) = 2, so 1/E(X) = 0.5. The other order gives
+    E(1/X) = ½(1) + ½(1/3) = 2/3 ≈ 0.667
+So E(1/X) is LARGER. If you committed to the other direction, that is the error the exam question was built to catch.
+@@ pr7 s1.body.2 | For a concave
+For a concave function everything reverses. log x is concave, so E(log X) ≤ log E(X): averaging first gives the larger answer.
+Check both directions on Uniform(1, 3), where E(X) = 2.
+    E(log X) = (3 ln 3 − 2)/2 = 0.647918
+    log E(X) = ln 2 = 0.693147
+And for the convex function 1/x:
+    E(1/X) = (ln 3)/2 = 0.549306
+    1/E(X) = 0.5
+@@ pr7 s2.body.3 | Now select
+Now select the 3-point option. The two curves coincide at every k. This is the distribution on which Chebyshev's bound cannot be improved.
+Put probability 1/(2k²) at each of −k and +k, and the rest at 0. Its variance is exactly 1, and
+    P(|X| ≥ k) = 2 × 1/(2k²) = 1/k²
+The bound is reached with equality. At k = 2 the masses are 0.125 at each of ±2 and 0.75 at zero.
+@@ pr7 s3.blocks.1.body | Apply Jensen
+Apply Jensen with g(x) = x², which is convex. It says E(X²) ≥ (E(X))². Rearranged,
+    Var(X) = E(X²) − (E(X))² ≥ 0
+So the fact that a variance is never negative is the simplest case of Jensen. One of the variant questions in this topic's bank asks exactly this.
+@@ pr7 s3.blocks.2.body | Non-negativity is
+Non-negativity is essential. The statement is false without it.
+The bound can be reached. Let X be a with probability p and 0 otherwise. Then E(X) = pa, and P(X ≥ a) = p = E(X)/a exactly.
+For smooth distributions it is very loose. For Exponential(1) the true tail is e^(−a):
+At a = 2 the truth is 0.13534 and the bound is 0.5.
+At a = 5 the truth is 0.00674 and the bound is 0.2.
+@@ pr7 s14.blocks.0.body | For X ≥ 0
+For X ≥ 0 and a > 0,
+    X ≥ X·1{X ≥ a} ≥ a·1{X ≥ a}
+Take expectations:
+    E(X) ≥ a P(X ≥ a)
+and divide by a.
+Non-negativity is used in the first step. Without it, dropping the region X < a could remove negative contributions and reverse the inequality.
+@@ pr7 s14.blocks.2.body | Convexity means
+Convexity means that the curve lies above each of its tangents. For every x and m,
+    g(x) ≥ g(m) + g'(m)(x − m)
+Put m = E(X) and take expectations. The last term vanishes, because E(X − m) = 0. What remains is
+    E(g(X)) ≥ g(E(X))
+Equality needs the curve to coincide with its tangent over the support of X, which means that g is linear there.
+@@ pr7 s14.blocks.3.body | For any real t
+For any real t,
+    0 ≤ E((X − tY)²) = E(X²) − 2tE(XY) + t²E(Y²)
+This is a quadratic in t that is never negative, so its discriminant cannot be positive:
+    4(E(XY))² − 4E(X²)E(Y²) ≤ 0
+    (E(XY))² ≤ E(X²)E(Y²)
+Equality needs a repeated root: E((X − tY)²) = 0 for some t. That means X = tY almost surely.
+@@ pr7 s14.blocks.4.body | For X ≥ 0 with
+For X ≥ 0 with density f, write x as ∫₀^x dy:
+    E(X) = ∫₀^∞ x f(x)dx = ∫₀^∞ (∫₀^x dy) f(x)dx
+Swap the order of integration:
+    E(X) = ∫₀^∞ (∫_y^∞ f(x)dx) dy = ∫₀^∞ P(X > y)dy
+For the nth moment, write xⁿ as ∫₀^x n y^(n−1)dy instead, which gives the factor n y^(n−1).
+The discrete version swaps a double sum in the same way.
+@@ ts11 s3.blocks.3.body | At φ = 0.7
+At φ = 0.7 and σ² = 1, the error variance grows like this:
+k = 1: 1.0000 (simulated 0.9990)
+k = 2: 1.4900 (simulated 1.4839)
+k = 3: 1.7301 (simulated 1.7193)
+k = 5: 1.9054 (simulated 1.8875)
+k = 10: 1.9592 (simulated 1.9376)
+k = 30: 1.9608 (simulated 1.9389)
+For practical purposes the limit γ₀ = 1.9608 is reached by about k = 10.
+@@ ts11 s6.steps.0.why | 0.8³ = 0.512
+The forecast uses 0.8³ = 0.512, which gives 2.56.
+The error variance uses 0.8⁶ = 0.262144:
+    (1 − 0.262144)/0.36 = 0.737856/0.36 = 2.0496
+Check the size. It must lie between σ² = 1 and the limit γ₀ = 1/0.36 = 2.7778. It does, at 74% of the limit.
+@@ ts11 s6.steps.3.why | At k = 1 only
+At k = 1 only ψ₀² = 1 contributes. At k = 2 both weights do:
+    1 + 0.36 = 1.36 = γ₀
+Simulated values are 0.998 and 1.355. The limit is reached at k = 2, which is the MA cut-off showing up in the forecast variance.
+@@ ts11 s8.scenario.body.2 | The understatement
+The understatement is worse for a more persistent process.
+At φ = 0.9 the limit is γ₀ = 1/0.19 = 5.26σ². The correct long-horizon interval is √5.26 = 2.29 times the one-step width.
+At φ = 0.95 the factor is 3.2.
+So the more persistent the series, the larger the error in holding the interval fixed.
+@@ ts11 s14.blocks.4.body | The weights are
+The weights come from a recursion that starts at ψ₀ = 1 and ψ₁ = φ₁:
+    ψⱼ = φ₁ψⱼ₋₁ + φ₂ψⱼ₋₂
+The error variance is then σ²Σ(j<k)ψⱼ², as usual.
+At φ = (0.5, 0.3) the weights are 1, 0.5, 0.55, 0.425, 0.3775.
+The error variances at k = 1 to 5 are 1, 1.25, 1.5525, 1.7331, 1.8756.
+They rise towards γ₀ = 2.2436, the value found in topic 7.4. That is the consistency check.
+@@ ts11 s16.blocks.4.body | With φ = 0.6
+With φ = 0.6 and σ² = 1, the equations give
+    P(y₂ | y₁, y₃) = [φ/(1 + φ²)](y₁ + y₃)
+The weight on each neighbour is 0.4412. The mean squared error is σ²/(1 + φ²) = 0.7353.
+That is smaller than the one-step σ² = 1, because information from both sides is used.
+@@ ts11 s17.blocks.0.body | The one-step errors
+Start with ŷ₁ = 0. The one-step errors yⱼ − ŷⱼ are mutually uncorrelated, and they carry the same linear information as y₁, …, yⱼ. So write the next predictor on the errors:
+    ŷₙ₊₁ = Σ(j=1..n) θₙⱼ (yₙ₊₁₋ⱼ − ŷₙ₊₁₋ⱼ)
+It needs only a mean-zero series with covariances κ(i, j) = E(yᵢyⱼ) and non-singular covariance matrices. Stationarity is NOT required.
+@@ ts11 s17.blocks.3.body | v₀ = 1.25
+Start with v₀ = 1.25. Then, one step at a time:
+θ₁₁ = −0.4000 and v₁ = 1.0500.
+θ₂₁ = −0.4762 and v₂ = 1.0119.
+θ₃₁ = −0.4941 and v₃ = 1.0029.
+With observations 1, −0.5, 0.8 the predictions are ŷ₂ = −0.4000, ŷ₃ = 0.0476 and ŷ₄ = −0.3718.
+Solving the 3 × 3 prediction equations directly gives the same ŷ₄.
+@@ ts7 s2.body.1 | Switch to AR(1)
+Switch to AR(1) with φ = 0.8. The density is 3.979 at ω = 0 and 0.049 at ω = π, a ratio of 81. Nearly all the variance sits at LOW frequencies.
+This is positive autocorrelation seen by frequency: the series wanders slowly and smoothly.
+A practice variant asks where an AR(1) with φ = 0.8 peaks. The answer is low frequencies.
+@@ ts7 s2.body.3 | Switch to MA(1)
+Switch to MA(1) with θ = 0.7, and read the convention carefully. With yₜ = εₜ − θεₜ₋₁ the density is proportional to 1.49 − 1.4cos ω.
+That is 0.09 at ω = 0 and 2.89 at ω = π. So under this convention a positive θ SUPPRESSES low frequencies.
+With yₜ = εₜ + θεₜ₋₁ the signs would reverse. Section 7 explains why this bank's answer keys fix the minus convention.
+@@ ts7 s3.blocks.3.body | At ω = 0
+For φ > 0 the denominator is smallest at ω = 0, where the bracket is (1 − φ)². So the density PEAKS at zero: low frequencies.
+At φ = 0.8 and σ² = 1 it is 3.9789 at ω = 0 and 0.0491 at ω = π.
+For φ < 0 the picture mirrors, and the peak moves to ω = π.
+@@ ts7 s3.blocks.4.body | At θ = 0.7
+At θ = 0.7 and σ² = 1 this is proportional to 1.49 − 1.4cos ω. It rises from 0.09 at ω = 0 to 2.89 at ω = π.
+The PLUS convention yₜ = εₜ + θεₜ₋₁ gives 1.49 + 1.4cos ω instead, which is the other offered option. So the bank's key is what fixes the convention.
+Lesson 7.5 reached the same conclusion from its invertibility variant.
+@@ ts7 s17.blocks.1.body | Yₜ = (Xₜ₋₁
+Average three neighbours, Yₜ = (Xₜ₋₁ + Xₜ + Xₜ₊₁)/3. The gain is
+    |a(ω)|² = (1 + 2cos ω)²/9
+It is 1 at ω = 0 and 0 at ω = 2π/3, so a cycle of period 3 is removed completely.
+It rises again to 1/9 at ω = π, so the filter is not a clean low-pass.
+@@ ts8 s1.body.1 | That autocorrelation
+That autocorrelation is not a discovery about the data. It is arithmetic. Consecutive five-term averages share four of their five terms, so they are bound to be highly correlated.
+For a simple k-term moving average of white noise,
+    ρ₁ = (k − 1)/k
+This is 0.6667 at k = 3, 0.8000 at k = 5 and 0.9167 at k = 12.
+@@ ts8 s2.body.1 | Now consider
+Now apply a simple three-term moving average to it:
+    zₜ = (εₜ + εₜ₋₁ + εₜ₋₂)/3
+This is a moving-average process of order 2 with equal weights. Its variance is σ²/3.
+Its autocorrelations are ρ₁ = 2/3 and ρ₂ = 1/3, and zero beyond. The first agrees with the 0.6667 found at k = 3.
+@@ ts8 s3.blocks.3.body | Unrolling
+Unroll the recursion:
+    Ŝₜ = αΣ(j≥0)(1 − α)ʲyₜ₋ⱼ
+The weights α(1 − α)ʲ add to exactly 1.
+The one-step forecast is ŷₜ₊₁ = Ŝₜ. The k-step forecast is the SAME value for every k. It is a flat forecast, because the method carries no trend.
+@@ ts8 s17.blocks.2.body | For r = 1, 2
+For r = 1, 2, …, compute the sample variance of ∇ʳyₜ and divide it by C(2r, r). Call the result Vᵣ.
+While trend remains, Vᵣ is inflated. From r = q on it levels off near σ². Take the degree at which Vᵣ first flattens.
+In a simulation with a quadratic trend and σ² = 4, V₁ was 14.4 and V₂ to V₅ were all about 3.7.
+@@ ts8 s17.blocks.4.body | Example: α
+Example: α = 0.2, S¹ = 50 and S² = 46 give level 54, slope 1 and a 3-step forecast of 57.
+For starting values, fit a straight line β₀ + β₁t to the early data, with time 0 at the start:
+    S¹₀ = β₀ − (1 − α)β₁/α
+    S²₀ = β₀ − 2(1 − α)β₁/α
+This is Brown's method, with one constant. Holt's method gives level and slope separate constants.
+@@ ts9 s1.body.1 | This process is
+This process is stationary. Check the three conditions.
+Mean: E(Z) + E(εₜ) = 0 at every t.
+Variance: Var(Z) + Var(εₜ) = 1 + 1 = 2 at every t.
+Autocovariance: for every k ≥ 1,
+    Cov(Z + εₜ, Z + εₜ₋ₖ) = Var(Z) = 1
+It is the same at every lag, so it certainly depends on the lag only. All three conditions for weak stationarity hold.
+@@ ts9 s3.blocks.3.body | the LONG-RUN
+This limit is the LONG-RUN VARIANCE. For an AR(1) it is
+    γ₀(1 + φ)/(1 − φ) = σ²/(1 − φ)²
+So Var(ȳₙ) ≈ σ²/(n(1 − φ)²). It is larger than σ²/n by the factor 1/(1 − φ)², which is 4 at φ = 0.5, 25 at φ = 0.8 and 100 at φ = 0.9.
+@@ ts9 s3.blocks.4.body | At n = 200
+At n = 200 this is 66.7 at φ = 0.5, 22.2 at φ = 0.8 and 10.5 at φ = 0.9.
+The formula is asymptotic, so treat it as a guide. The exact figures at n = 200 are:
+φ = 0.9: 11.0, against 10.5 from the formula.
+φ = 0.95: 5.7, against 5.1 from the formula.
+@@ ts9 s8.scenario.body.1 | The answer depends
+The answer depends entirely on how fast the autocorrelation decays. The right correction uses the long-run variance, not γ₀.
+If the series behaves like an AR(1), multiply the standard error by √((1 + φ)/(1 − φ)).
+That factor is 1.73 at φ = 0.5, 3 at φ = 0.8, 4.36 at φ = 0.9 and 6.24 at φ = 0.95.
+In the last case the honest standard error is more than six times the reported one, and 10,000 observations are worth about 256 independent ones.
+@@ ts9 s14.blocks.0.body | Var(ȳₙ) = (1/n²)
+Write the variance of the mean as a double sum:
+    Var(ȳₙ) = (1/n²)Var(Σyᵢ) = (1/n²)ΣᵢΣⱼγ|ᵢ₋ⱼ|
+It has n² terms. Sort them by lag.
+Lag 0: the n terms with i = j each contribute γ₀.
+Lag k, from 1 to n − 1: there are n − k ordered pairs with i − j = k and the same number with j − i = k. So 2(n − k) terms contribute γₖ.
+@@ ts9 s14.blocks.3.body | With ρₖ = 1/2
+Put ρₖ = 1/2 for every k into the bracket. The 2 and the 1/2 cancel:
+    1 + Σ(k=1..n−1)(1 − k/n)
+The k/n terms add to (n − 1)/2, so the sum is (n − 1) − (n − 1)/2 = (n − 1)/2, and the bracket is
+    1 + (n − 1)/2 = (n + 1)/2
+With γ₀ = 2,
+    Var(ȳₙ) = (2/n) × (n + 1)/2 = 1 + 1/n
+This matches the direct calculation. The bracket grows like n and cancels the 1/n in front. That is the algebraic mark of non-ergodicity.
+@@ ts10 s1.scenario.body.0 | An analyst fits
+An analyst fits an AR(1) with φ̂ = 0.7. A unit shock raises the series by 1 at once, and the reported long-run effect is
+    1/(1 − 0.7) = 3.33
+A colleague fits an ARMA(1,1) with φ̂ = 0.8 and θ̂ = 0.15. The fit is marginally better, and the reported long-run effect is
+    (1 − 0.15)/(1 − 0.8) = 4.25
+@@ ts10 s2.body.4 | Now set φ₁
+Now set φ₁ = 0 and φ₂ = 0 for white noise. The weights are ψ₀ = 1 and nothing else. So the overlap at any k ≥ 1 is zero, and the chart shows a flat ACF.
+The same picture explains the cut-off in the ACF of a finite MA. Once the shift is longer than the weight sequence, nothing is left to overlap.
+@@ ts10 s14.blocks.2.body | Σψⱼ = ψ(1)
+Set B = 1 in ψ(B). This is valid when the series converges, and gives
+    Σψⱼ = ψ(1) = (1 − θ)/(1 − φ)
+At φ = 0.6 and θ = 0.2 it is 0.8/0.4 = 2. Adding term by term agrees:
+    1 + 0.4 + 0.24 + 0.144 + ⋯ = 1 + 0.4/0.4 = 2
+Setting θ = 0 recovers 1/(1 − φ), the AR(1) multiplier.
+@@ ts10 s14.blocks.3.body | If φ = θ
+If φ = θ, the numerator and denominator share the factor (1 − φB), and it cancels. For every j ≥ 1,
+    ψⱼ = φ^(j−1)(φ − φ) = 0
+So yₜ = εₜ is white noise, written with two parameters it does not need.
+A fitting routine given such data cannot identify either coefficient, because the likelihood is flat along the line φ = θ.
+Any shared root between the AR and MA polynomials causes the same trouble. Checking for one is part of specifying an ARMA model.
+@@ ts5 s1b.body.5 | Finally, set
+Finally, set φ₁ = 1.2 and φ₂ = −0.2, the companion case from section 5. The sum is exactly 1, so again there is no ACF. Yet the differenced series is a perfectly well-behaved AR(1) with φ = +0.2.
+Set φ₁ = 0.2 and φ₂ = 0 to see the ACF of that differenced series. That is what the question actually asks for.
+@@ ts5 s2.blocks.0.body | A process φ(B)
+A process φ(B)yₜ = εₜ has a unit root if z = 1 is a root of φ(z) = 0. That is the same as φ(1) = 0. For an AR(p) it means
+    φ₁ + φ₂ + … + φₚ = 1
+The polynomial then has (1 − z) as a factor, and that factor is the difference operator.
+@@ ts5 s6.blocks.3.body | Take φ₁
+Take the ARMA(2, 2) with φ₁ = 0.4, φ₂ = 0.3, θ₁ = 0.6, θ₂ = 0.4.
+Stationarity, three conditions:
+    0.4 + 0.3 = 0.7 < 1 ✓
+    0.3 − 0.4 = −0.1 < 1 ✓
+    |0.3| < 1 ✓
+Invertibility fails at the first condition: 0.6 + 0.4 = 1.0, which is NOT less than 1 ✗. The MA part sits exactly on the boundary.
+The verdict is stationary but not invertible. A practice question on this topic asks precisely this.
+@@ ts5 s16.blocks.1.body | For a stationary AR(1)
+For a stationary AR(1), the first prediction is ŷ₁ = 0 with P₁ = σ²/(1 − φ²). After that ŷₜ = φyₜ₋₁ with Pₜ = σ².
+A common approximation sums only from t = m + 1, with m small (m = p for an AR(p)). For the AR(p) this conditions on the first p values. Maximising over the φ's then becomes ordinary least squares.
+@@ t7 s3.blocks.4.body | Prior μ
+The prior is μ ~ N(μ₀, τ²). The data give x̄ from n observations with known variance σ².
+Precisions add:
+    1/σₙ² = 1/τ² + n/σ²
+The posterior mean is the precision-weighted average:
+    μₙ = (μ₀/τ² + n x̄/σ²)/(1/τ² + n/σ²)
+So μ | x ~ N(μₙ, σₙ²). It is the same weighted average as before, with precision in place of counts.
+@@ t7 s8.body.3 | Finally make
+Finally make the prior dominate: α = 15, β = 15 with n = 10. The weight on the prior is 30/40 = 0.75. So whatever the data say, the posterior mean stays between 15/40 = 0.375 and 25/40 = 0.625.
+Compare the same prior at n = 200. Its weight falls to 30/230 = 0.13. The prior has not changed. Only its share of the pooled evidence has.
+@@ t7 s9.scenario.body.0 | Take the same
+Take the same numbers and do the frequentist calculation. With σ² = 36 known and n = 9, the standard error is 6/3 = 2. The 95% confidence interval for μ is
+    112 ± 1.96 × 2 = (108.08, 115.92)
+The Bayesian credible interval was (106.705, 113.984). The two differ in centre and in width, and both are correct.
+@@ mle s0.items.1.refresh.2 | Differentiate
+Differentiate and set the result to zero:
+    ℓ′(λ) = n/λ − Σxᵢ = 0
+    λ̂ = n/Σxᵢ = 1/x̄
+Then check that it is a maximum. ℓ″(λ) = −n/λ² is negative for every λ > 0, so it is.
+Do not skip that check in the exam. Some questions are set precisely where it fails.
+@@ mle s3.blocks.7.body | A likelihood need
+A likelihood need not be maximised by differentiating. If the parameter space is finite, calculate the likelihood at every allowed value and choose the largest.
+The CSIR example is a mixture, with θ ∈ {0, 1/2, 1} and g(x) = ½e^(−|x|):
+    fθ(x) = θφ(x) + (1 − θ)g(x)
+Each observation contributes the mixture density, not a choice of one component. For two independent observations, L(θ) = fθ(x₁)fθ(x₂). At 0 and 2:
+    L(0) = ½ · e^(−2)/2 ≈ 0.03383
+    L(1/2) = [φ(0) + ½]/2 · [φ(2) + e^(−2)/2]/2 ≈ 0.02734
+    L(1) = φ(0)φ(2) ≈ 0.02154
+The largest is at θ = 0. Do not use a score equation when only three parameter values are permitted.
+@@ mle s3.blocks.8.body | This is a parameter
+The support depends on the parameter, so the usual score equation is not the right tool.
+Put Rᵢ = Xᵢ² + Yᵢ², Rmin = min Rᵢ and Rmax = max Rᵢ. The likelihood is π⁻ⁿ when θ ≤ Rmin and Rmax ≤ θ + 1, and zero otherwise. So the maximisers are all of
+    [Rmax − 1, Rmin] ∩ (1, ∞)
+A valid sample has Rmin > 1 and Rmax − Rmin ≤ 1. So θ̂=Rmin is always admissible.
+The supplied key marks statement 1. The direct likelihood and the restriction θ > 1 make statement 2 the universally valid choice. Always intersect a likelihood interval with the actual parameter space.
+@@ mle s3.blocks.10.body | If X₁
+Let X₁, …, Xₙ be iid N(μ, 1) with μ ≥ 0. Without the restriction the MLE is X̄. With it, the likelihood is largest at the allowed value closest to X̄:
+    μ̂ = max(X̄, 0)
+This is a projection onto the parameter space.
+Not unbiased: at μ = 0, E[max(X̄, 0)] > 0.
+Consistent: X̄ →ᵖ μ, and the map x ↦ max(x, 0) is continuous and equals μ at every allowed μ ≥ 0.
+The sample mean remains sufficient even though the parameter space is restricted.
+@@ mle s3.blocks.11.body | Use the one-based
+Use the one-based geometric convention, k = 1, 2, …:
+    P(X = k) = p(1 − p)^(k−1)
+The indicator route. Let Iᵢ = 1{Xᵢ = 1}, which is Bernoulli(p). Then f = ΣIᵢ ~ Binomial(n, p). So f/n is unbiased for p, with Var(f/n) = p(1 − p)/n.
+The likelihood route. From the full sample,
+    L(p) = pⁿ(1 − p)^(ΣXᵢ − n)
+and differentiating its log gives p̂ = n/ΣXᵢ.
+So the indicator proportion is unbiased, but in general it is not the MLE. State the support convention: a zero-based geometric distribution has a different likelihood.
+@@ mle s3.blocks.12.body | If X~Exponential
+Let X be Exponential with rate θ, but suppose only Y = ⌊X⌋ is observed. For k = 0, 1, …
+    P(Y = k) = e^(−θk) − e^(−θ(k+1)) = (1 − e^(−θ))e^(−θk)
+This is a geometric distribution on {0, 1, …}, with mean
+    E(Y) = e^(−θ)/(1 − e^(−θ)) = 1/(e^θ − 1)
+Solve for θ, and put Ȳ in place of E(Y), which it approaches by the law of large numbers:
+    θ̂ = log(1 + 1/Ȳ) = log(1 + n/ΣYᵢ)
+This is consistent. Replacing n by n + 1 in the numerator has the same limit, because (n + 1)/n → 1.
+Rounding loses information. Do not reuse the unrounded exponential estimator without deriving the distribution of what was observed.
+@@ mle s8.body.1 | The solid line
+The solid line is the true λ. The dashed line is the mean of the estimator:
+    E[λ̂] = nλ/(n − 1)
+At n = 2 the bias is a full 100%: on average it returns twice the truth. At n = 3 it is 50% high. At n = 20 it is about 5% high.
+@@ mle s9.body.5 | A second support
+A second support-dependent example is in the CSIR NET Methods of Estimation collection (Feb 2022, Question 10). Let X₁, …, Xₙ be iid Uniform(θ − 1, θ + 1), with θ unknown.
+The density is 1/2 when θ − 1 ≤ xᵢ ≤ θ + 1 for every observation, and zero otherwise. So the likelihood is 2⁻ⁿ on the interval
+    x₍ₙ₎ − 1 ≤ θ ≤ x₍₁₎ + 1
+and zero outside it.
