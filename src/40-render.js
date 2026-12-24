@@ -123,6 +123,7 @@ function vHome(){
     '<div class="row tight" style="margin-top:9px">'+
       '<span class="chip ok">green · 80%+ and a mock to prove it</span><span class="chip mid">in progress</span>'+
       '<span class="chip bad">under 60%</span><span class="chip ac">loaded, untouched</span><span class="chip dim">no content yet</span></div></div>'+
+  practiceCard()+
   '<div class="grid g2">'+
     '<div class="card"><h3 style="margin-bottom:8px">Do this next</h3>'+nextAction(o2,lp)+'</div>'+
     '<div class="card"><h3 style="margin-bottom:8px">Your two study modes</h3>'+
