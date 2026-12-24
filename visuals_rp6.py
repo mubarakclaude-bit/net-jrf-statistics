@@ -85,6 +85,6 @@ VIS["s7"] = [chart("mean-vs-median", "bar", "Push the largest value out: the mea
     ylab="value", frames=frames, ms=1300,
     caption="Press play. Moving the largest observation drags the mean along, while the median stays at 3 because the middle value of the ordered data never changes. At 100 the mean is 104/3, about 34.67.")]
 
-write("seed/lesson_rprog_t6.json", VIS, "1.3",
+write("seed/lesson_rprog_t6.json", VIS, "1.4",
       "added 4 visuals (NA effect table, counting missing values, NA NaN Inf tests, mean versus median animation); "
       "every R output shown was run in R and asserted equal to the value displayed.")
