@@ -13,7 +13,7 @@ const expect = (name, ok, detail) => { total++; if (!ok) { failed++; console.log
 const lesson = (over) => Object.assign({ id: "alphat1", topicId: "alpha-t1", moduleId: "alpha", title: "T", version: "1", status: "approved", estMin: 5,
   scenes: [{ id: "s0", kind: "foundation", title: "a" }, { id: "s1", kind: "theory", title: "b" }, { id: "s2", kind: "quiz", setId: "alpha_t1_mastery" }] }, over || {});
 const pool = (ids, over) => Object.assign({ moduleId: "alpha", items: ids.map(i => ({ id: i, answer: "A", stem: "s" })) }, over || {});
-const reset = () => { git("checkout", "-q", "base"); git("checkout", "-q", "-B", "work"); };
+const reset = () => git("checkout", "-q", "-B", "work", "base");
 
 git("init", "-q", "-b", "base"); git("config", "user.email", "t@t"); git("config", "user.name", "t");
 w("seed/lesson_a1.json", lesson()); w("seed/alpha_t1_mastery.json", pool(["q1", "q2", "q3"])); w("seed/catalog.json", { modules: [] });

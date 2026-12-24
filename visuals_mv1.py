@@ -72,4 +72,4 @@ VIS["s8"] = [compare("mv-zero-where", "A zero in Σ is not a zero in Σ⁻¹",
      ("Zero in Σ⁻¹", "ok", ["Conditional: X₁ and X₃ are independent given X₂.", "Example K = [[2,−1,0],[−1,2,−1],[0,−1,2]] has K₁₃ = 0.",
         "Its inverse Σ has Σ₁₃ = %.2f, so X₁ and X₃ are correlated marginally." % Sg[0, 2]])],
     at=3, caption="X₁ and X₃ talk only through X₂. Hold X₂ fixed and the link is gone, but ignore X₂ and the correlation shows.")]
-write(SEED, VIS, "1.2", "visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py")
+write(SEED, VIS, "1.4", "visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py")

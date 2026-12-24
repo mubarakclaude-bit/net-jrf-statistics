@@ -83,5 +83,5 @@ VIS["s14"] = [chart("randomised-power", "line", "Power against size for five tos
     marks=[{"x": 0.05, "label": "size 0.05, power 0.2848"}],
     caption="Without randomising, only the corner points are available. Randomising on the boundary joins them with straight lines, so size 0.05 gets power 0.2848, on the line, between 0.2373 and 0.6328.")]
 
-write("seed/lesson_t12.json", VIS, "1.2",
+write("seed/lesson_t12.json", VIS, "1.3",
       "visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps.")

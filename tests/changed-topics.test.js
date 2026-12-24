@@ -16,7 +16,7 @@ w("seed/lesson_a.json", lesson("a", "m-t1", "m_t1_mastery")); w("seed/lesson_b.j
 w("seed/m_t1_mastery.json", { items: [{ id: "q" }] }); w("seed/m_t2_mastery.json", { items: [{ id: "q" }] }); w("seed/m_pyq_variants.json", { items: [{ id: "v" }] });
 w("seed/catalog.json", { modules: [] }); w("seed/meta_syllabus.json", {}); w("src/app.js", "1"); w("README.md", "r"); w("docs/x.md", "d"); w("verify_m.py", "#"); w("lesson_a.py", "#");
 git("add", "-A"); git("commit", "-q", "-m", "base"); git("checkout", "-q", "-b", "work");
-const change = (fn) => { git("checkout", "-q", "base"); git("checkout", "-q", "-B", "work"); fn(); git("add", "-A"); git("commit", "-q", "-m", "c", "--allow-empty"); return run(); };
+const change = (fn) => { git("checkout", "-q", "-B", "work", "base"); fn(); git("add", "-A"); git("commit", "-q", "-m", "c", "--allow-empty"); return run(); };
 
 expect("a changed lesson names its topic", change(() => w("seed/lesson_a.json", Object.assign(lesson("a", "m-t1", "m_t1_mastery"), { title: "edited" }))), "m-t1");
 expect("a changed mastery pool names the lesson that uses it", change(() => w("seed/m_t2_mastery.json", { items: [{ id: "q" }, { id: "q2" }] })), "m-t2");

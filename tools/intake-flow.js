@@ -3,6 +3,7 @@
  * the watcher's own updates. docs/INTAKE_ARCHITECTURE.md has the whole flow. tools/intake-watch.js calls this; every
  * command goes through an injectable runner, so tests drive it with a fake git and gh. Standard library only. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawnSync } = require("child_process");
+const { withLock } = require("./intake-lock.js");
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return d; } };
 const idOf = pick => pick && pick.sha256 ? pick.sha256.slice(0, 12) : null;
@@ -28,12 +29,14 @@ const MAX_STALLS = 2, MAX_RUNS = 40;
 const DOCS = dir => path.join(dir, "docs.json");
 function recordRun(dir, id, name, advanced, why, now) {
   if (!id) return null;
+  return withLock(DOCS(dir) + ".lock", () => {            // several runs may end at the same moment
   const all = readJSON(DOCS(dir), {}), d = all[id] || (all[id] = { name, runs: 0, stalls: 0 });
   d.runs++; d.stalls = advanced ? 0 : d.stalls + 1; d.last = String(why || "").slice(0, 300);
   if (!d.parked && (d.stalls >= MAX_STALLS || d.runs >= MAX_RUNS)) d.parked = new Date(now || Date.now()).toISOString();
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(DOCS(dir), JSON.stringify(all, null, 1) + "\n");
   return d;
+  });
 }
 function unparked(dir, todo) { const all = readJSON(DOCS(dir), {}); return todo.filter(t => !(all[idOf(t)] || {}).parked); }
 
@@ -96,6 +99,14 @@ function lessonIndex(root) {
   }
   return { byTopic, byId };
 }
+/* The lesson files a lesson edit would change; ["*"] when that cannot be told, which overlaps with every other edit. Two
+   runs at the same time must not edit one lesson, for the same reason as above. Other tasks change only their workspace. */
+function lessonFiles(actor, index) {
+  if (!actor || actor.task !== "edit-lessons") return actor && actor.task === "any" ? ["*"] : [];
+  const t = actor.topics || [], l = actor.lessons || [], got = t.map(x => index.byTopic[x]).concat(l.map(x => index.byId[x]));
+  return got.length && got.every(Boolean) ? [...new Set(got)] : ["*"];
+}
+function clash(files, others) { return files.length > 0 && others.length > 0 && (files.includes("*") || others.includes("*") || files.some(f => others.includes(f))); }
 function holdOverlaps(items, prs, index) {
   if (!prs || !prs.length) return items;
   return items.map(x => {
@@ -191,8 +202,9 @@ function reconcile(root, dir, opts, sh) {
 /* ------------------------------------------------------------------ the watcher's own copy
    Runs work in fresh worktrees of origin/main, but the planner read the register, the seed and its own code from the
    watcher's clone, which only moved when someone pulled it. Fast-forward only, on a clean main; anything else is left alone. */
-function selfUpdate(root, sh) {
-  sh = sh || realSh;
+/* idle false: runs are at work. New content is taken, but not new watcher code (needsRestart), which waits until they end. */
+function selfUpdate(root, sh, idle) { return withLock(path.join(root, ".cache", "intake-repo.lock"), () => updateNow(root, sh || realSh, idle !== false)); }
+function updateNow(root, sh, idle) {
   const g = (...a) => sh("git", a, { cwd: root });
   if (g("rev-parse", "--abbrev-ref", "HEAD").out !== "main") return { updated: false, why: "not on main" };
   if (g("fetch", "-q", "origin", "main").code !== 0) return { updated: false, why: "fetch failed" };
@@ -200,8 +212,10 @@ function selfUpdate(root, sh) {
   if (from === to) return { updated: false, why: "up to date" };
   if (g("status", "--porcelain", "--untracked-files=no").out) return { updated: false, why: "the clone has local changes" };
   const changed = g("diff", "--name-only", from, to).out.split("\n");
+  const restart = changed.some(f => /^tools\/intake[a-z-]*\.js$/.test(f));
+  if (restart && !idle) return { updated: false, needsRestart: true, why: "new watcher code waits for the runs at work" };
   if (g("merge", "--ff-only", "-q", "origin/main").code !== 0) return { updated: false, why: "not a fast-forward" };
-  return { updated: true, from, to, restart: changed.some(f => /^tools\/intake[a-z-]*\.js$/.test(f)) };
+  return { updated: true, from, to, restart };
 }
 
 /* ------------------------------------------------------------------ the queue at a glance */
@@ -217,4 +231,4 @@ function status(items, dir, extra) {
     ...(extra || [])].join("\n");
 }
 
-module.exports = { lessonIndex, holdOverlaps, withHolds, bankOnly, headOf, idOf, fingerprint, recordRun, unparked, nextAction, pack, actors, briefFor, checksState, openPrs, reconcile, selfUpdate, status, MAX_STALLS, MAX_RUNS, LOOKAHEAD, PACK_BUDGET };
+module.exports = { lessonFiles, clash, lessonIndex, holdOverlaps, withHolds, bankOnly, headOf, idOf, fingerprint, recordRun, unparked, nextAction, pack, actors, briefFor, checksState, openPrs, reconcile, selfUpdate, status, MAX_STALLS, MAX_RUNS, LOOKAHEAD, PACK_BUDGET };

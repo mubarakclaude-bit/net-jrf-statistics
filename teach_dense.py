@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """Puts teach_dense.txt into eleven lessons: passages that ran four or more relations together, set with one relation to a line.
 An entry "@@ stem path | words" replaces the line of that passage that starts with those words. Every figure is computed below."""
-import collections, glob, io, json, math, re, subprocess, sys; sys.path.insert(0, "tools")
+import math, sys; sys.path.insert(0, "tools")
 from fractions import Fraction as F
 from itertools import permutations
-from teach_lib import lesson
+from teach_lib import apply_file
 
 def near(a, b, d): assert abs(a - b) <= 0.5 * 10 ** -d + 1e-12, (a, b)
 # ts9: exact bracket for rho = 1/2 (the old text had 1 + (n-1) - (n-1)/n); n_eff exact and asymptotic
@@ -44,23 +44,4 @@ near(.5 * g2, .03383, 5); near((f0 + .5) / 2 * (f2 + g2) / 2, .02734, 5); near(f
 
 NOTE = "maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py)."
 EXTRA = {"ts9": " Section 14's bracket for the non-ergodic example corrected to (n + 1)/2.", "t7": " Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625."}
-D = collections.OrderedDict()
-for part in io.open("teach_dense.txt", encoding="utf-8").read().split("@@ ")[1:]:
-    head, text = part.split("\n", 1); where, start = head.split(" | ", 1); stem, path = where.split()
-    D.setdefault(stem, []).append((path, start, text.rstrip("\n")))
-BASE = "6d688c7"                                                # the versions these edits build on
-for stem, items in D.items():
-    seed = "seed/lesson_%s.json" % stem
-    major, minor = json.loads(subprocess.check_output(["git", "show", BASE + ":" + seed]).decode("utf-8"))["version"].split(".")
-    ver = "%s.%d" % (major, int(minor) + 1)
-    with lesson(seed, ver, NOTE + EXTRA.get(stem, "")) as L:
-        for path, start, text in items:
-            now = L[path]
-            if text in now: continue
-            lines = now.split("\n"); hit = [i for i, x in enumerate(lines) if x.startswith(start)]
-            assert len(hit) == 1, (stem, path, start, now[:80]); lines[hit[0]] = text; L[path] = "\n".join(lines)
-    for vis in glob.glob("visuals_*.py"):
-        s = io.open(vis, encoding="utf-8", newline="").read()
-        if '"%s"' % seed not in s: continue
-        n = re.sub(r'(write\((?:"%s"|SEED), (?:VIS|V\.out\(\)),\s*)"[0-9.]+"' % re.escape(seed), r'\g<1>"%s"' % ver, s)
-        if n != s: io.open(vis, "w", encoding="utf-8", newline="").write(n)
+apply_file("teach_dense.txt", "6d688c7", NOTE, EXTRA)

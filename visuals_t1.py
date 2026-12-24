@@ -93,7 +93,7 @@ VIS["s9"] = [steps("ratio-method", "The ratio method, on the coin",
                           "Uniform(θ, θ + 1): (min, max) is minimal, not complete"])],
     at=2, caption="The exam's multi-statement items test exactly these boundaries.")]
 
-write("seed/lesson_t1.json", VIS, "4.6",
+write("seed/lesson_t1.json", VIS, "4.7",
       "visuals added (visuals_t1.py) — a chart of p⁷(1 − p)³ against the flat 1/120 in s1, an animated bar chart of the "
       "definition over p in s5, two formula anatomies, two comparisons and a stepped ratio method. Every plotted value is "
       "computed in the script, which also asserts C(10,7) = 120, the exact cancellation to 1/120 at p = 0.1, 0.5, 0.9, the "

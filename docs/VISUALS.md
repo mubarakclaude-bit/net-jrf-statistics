@@ -88,7 +88,9 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
    renderer and may use `^` and `/`.
 10. **Flow diagrams read top to bottom.** Every edge goes to a lower row. A loop ("difference again", "back to
    identification") is a `note` node saying where to return, not an edge going back up.
-11. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
+11. **Short names under bars.** On a phone a chart is redrawn on a narrower canvas so that all of it shows. Bars whose
+   `xlabels` do not fit side by side there (about 60 characters in total) keep the wide drawing, which has to scroll.
+12. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
    including the key numbers, for a screen reader.
 
 ## Non-negotiables (the same as for a lesson)

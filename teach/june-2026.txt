@@ -1,0 +1,921 @@
+// June 2026 paper: all 100 questions, and the practice variants of the first fifty. Steps in the seed are kept.
+== design_pyq_j26_rs
+# j26-id114526 design-t1.df
+Q Divide each sum of squares by its degrees of freedom, then take treatment over error.
+= round((66870/3)/(5344/16)*10000)/10000
+A [round((5344/16)/(66870/3)*10000)/10000] This is the ratio upside down, error over treatment.
+B ~ This is close to 66870/5344 = 12.51, the ratio of the sums of squares. The degrees of freedom are left out.
+D ~ This is close to 5344/66870 = 0.0799: the sums of squares upside down, without degrees of freedom.
+# j26-id114527 design-t2.basic
+Q Find the error sum of squares, then divide it by (t − 1)(b − 1).
+= (477-177-195)/(3*5)
+B [4*6-1] This is the total degrees of freedom, not a mean square.
+C [195/5] This is the block mean square.
+D [177/3] This is the treatment mean square.
+# j26-id114528 design-t4.bibd
+Q Find the determinant of NN′ from its eigenvalues.
+= near(det([...Array(7).keys()].map(i => [...Array(7).keys()].map(j => i === j ? 3 : 1))), 3*3*(3-1)**6, 1e-9)
+A The eigenvalue is r − λ, not λ − r. For even v the sign would come out wrong.
+C r − λ occurs v − 1 times: v eigenvalues in all, and one of them is rk.
+D The eigenvalue is r − λ, not λ − r, and it occurs v − 1 times.
+# j26-id114529 design-t3.factorial
+Q Take the treatment degrees of freedom away from the total.
+= (8*2-1)-(8-1)
+B [(8*2-1)-(8-1)-(2-1)] This takes one more away for blocks, but no blocks are mentioned. It is also the number for the factorial effects.
+C [8*2-1] This is the total degrees of freedom.
+D [8*2] This is the number of observations.
+# j26-id114534 design-t5.principles
+Q Look for the designs that randomize, replicate and block.
+= why Blocking is the principle that decides: a completely randomized design has none, while a randomized block design and a Latin square do.
+A A completely randomized design has no blocking, so A fails.
+B A completely randomized design has no blocking, so A fails.
+D A completely randomized design has no blocking, so A fails.
+== inference_j26fill_pyq_variants
+# j26v-g14-01 inference-t9.np
+Q Find which tail of Σxᵢ supports θ > θ₀.
+= why The likelihood ratio falls as Σxᵢ grows when θ₁ > θ₀, so small sums reject, and 2θ₀Σxᵢ is χ² with 2n degrees of freedom.
+B Large sums point to a small θ, the opposite alternative.
+C With upper α points the left end is above the right end, so no sample satisfies this.
+D That holds for θ ≠ θ₀. For a one-sided alternative one region is best against every θ > θ₀.
+# j26v-g14-02 inference-t9.np
+Q Find which tail of Σxᵢ supports θ < θ₀.
+= why The likelihood ratio grows with Σxᵢ when θ₁ < θ₀, so large sums reject, and 2θ₀Σxᵢ is χ² with 2n degrees of freedom.
+A Small sums point to a large θ, the opposite alternative.
+C With upper α points the left end is above the right end, so no sample satisfies this.
+D That holds for θ ≠ θ₀. For a one-sided alternative one region is best against every θ < θ₀.
+# j26v-g14-03 inference-t9.np
+Q Compare the best region against μ > μ₀ with the best region against μ < μ₀.
+= why Large X̄ is best against μ > μ₀ and small X̄ against μ < μ₀, so none is best for both.
+A This is best only against μ > μ₀; it has almost no power when μ < μ₀.
+B This is best only against μ < μ₀; it has almost no power when μ > μ₀.
+D This is the best among unbiased tests only. For each side the one-sided test is more powerful.
+# j26v-g14-04 inference-t9.np
+Q Find which tail of Σxᵢ supports λ > λ₀.
+= why The likelihood ratio grows with Σxᵢ when λ₁ > λ₀, so large sums reject.
+A Small sums point to a small λ, the opposite alternative.
+B This splits the size between two tails, but only λ > λ₀ is of interest.
+C That holds for λ ≠ λ₀. For a one-sided alternative one region is best against every λ > λ₀.
+# j26v-g30-01 inference-t10.lrt
+Q Test each statement about the likelihood ratio.
+= why λ divides a maximum over Θ₀ by a maximum over the larger set Θ, so it lies between 0 and 1.
+A Statement C is false: λ is never above 1, whatever is true. Statement B is true and missing: this is Wilks' theorem.
+B Statement D is false: the limit is χ², not normal. Statement B is true and missing: this is Wilks' theorem.
+C Statement C is false: λ is never above 1, whatever is true. Statement A is true and missing: the top is a maximum over a smaller set.
+== inference_pyq_j26_rs
+# j26-id114514 probability-t9.lln
+Q Find the mean, the variance and the law of the minimum.
+= why X − θ is a unit exponential: mean θ + 1, variance 1, and the minimum minus θ has rate n.
+B Statement C is false: the variance is 1/n, which falls as n grows. Statement D is false: the limit is θ + 1, not θ.
+C Statement C is false: the variance is 1/n, which falls as n grows. Statement D is false: the limit is θ + 1, not θ.
+D Statement C is false: the variance is 1/n, which falls as n grows.
+# j26-id114536 inference-t13.ci
+Q Find which unknowns stand in the quantity.
+= why It is N(0, 1), and it contains μ and σ, so it can be solved for μ only when σ is known.
+B The quantity contains σ, so it cannot be computed when σ² is unknown; S takes its place and gives t.
+C With μ known one uses Σ(Xᵢ − μ)²/σ², which is χ².
+D One quantity cannot bound two unknowns separately.
+# j26-id114538 inference-t3.umvue
+Q Find E[T(X₁)], because conditioning gives the UMVUE of that.
+= near(integ(x => exp(-x/2)/2, 3, 80), exp(-3/2), 1e-6)
+A θ is E(X₁); T is an indicator, so its expectation is a probability.
+B 1/θ is the rate, not the chance that X₁ is above x₀.
+D This is P(X₁ ≤ x₀), the expectation of 1 − T.
+# j26-id114543 inference-t3.umvue
+Q Decide what conditioning on a sufficient statistic guarantees.
+= why Sufficiency gives a statistic that stays unbiased and has no larger variance; uniqueness needs completeness too.
+A Statement D is true too: the law of the data given a sufficient T has no θ in it.
+B Statement C is false: this needs T to be complete as well, which is not given. Statement D is true and missing: the law of the data given a sufficient T has no θ in it.
+C Statement C is false: this needs T to be complete as well, which is not given. Statement A is true and missing: E[E(h | T)] = E(h) = θ.
+# j26-id114545 inference-t3.umvue
+Q X̄ and S² both have expectation λ, so add the weights.
+= near(0.3+0.7, 1) && !near(1+1, 1)
+A Statement B is true too: the variance of a Poisson law is λ. Statement D is true too: the weights add to 1.
+B Statement D is true too: the weights add to 1.
+C Statement C is false: its expectation is 2λ. Statement B is true and missing: the variance of a Poisson law is λ.
+# j26-id114552 inference-t11.sprt
+Q Test each statement against how the sequential test works.
+= why The two boundaries are set from both α and β, the stopping time is random, and the test stops with probability 1.
+A Statement A is false: both error rates are fixed in advance. Statement B is true and missing: α and β together set the two boundaries.
+C Statement A is false: both error rates are fixed in advance. Statement B is true and missing: α and β together set the two boundaries.
+D Statement D is true too: the chance of never stopping is 0.
+== maths_j26fill_pyq_variants
+# j26v-g01-01 maths-t1.rank
+Q Find the smallest and the largest possible rank of AB.
+= 3 >= 4+5-6 && 3 <= min(4,5) ? 3 : 0
+B ~ The rank is at least 4 + 5 − 6 = 3.
+C ~ The rank is at most the smaller one, 4.
+D ~ This adds the ranks, but a 6 × 6 matrix cannot have a rank above 6.
+# j26v-g01-02 maths-t1.rank
+Q Find the smallest and the largest possible nullity of AB.
+= 5 >= max(2,3) && 5 <= 2+3 ? 5 : 0
+A ~ The nullity is at least the larger one, 3.
+C ~ The nullity is at most 2 + 3 = 5.
+D ~ The nullity is at least the larger one, 3. This is their difference.
+# j26v-g05-01 regression-t1.hat
+Q Take the trace of the projection from the trace of the identity matrix.
+= 10-3
+A [3] This is the trace of X(X′X)⁻¹X′.
+B [10] This is the trace of the identity matrix.
+D [1] The eigenvalues are 0 and 1, but the trace adds all of them.
+# j26v-g27-01 rprog-t4.matrix
+Q Put each line after the lines that create what it uses.
+= near(2*2+3*2, 10)
+A y <- x * 2 comes before x has been created.
+C sum(y) comes before y has been created.
+D It starts with an output line; output follows the command that prints it.
+# j26v-g29-01 inference-t14.gof
+Q Find the expected frequencies from the binomial law, then add (O − E)²/E.
+= round((total([12,25,33,10].map((o,i) => (o-[10,30,30,10][i])**2/[10,30,30,10][i])))*1000)/1000
+A [round((total([12,25,33,10].map((o,i) => (o-[10,30,30,10][i])**2/o)))*1000)/1000] This divides by the observed frequencies instead of the expected ones.
+B [round((25/30+9/30)*1000)/1000] This leaves out the term for 0 heads, (12 − 10)²/10 = 0.4.
+D [round((2*total([12,25,33,10].map((o,i) => (o-[10,30,30,10][i])**2/[10,30,30,10][i])))*1000)/1000] This is twice the statistic.
+== maths_pyq_j26_rs
+# j26-id114516 maths-t5.mvt
+Q Check each condition of the theorem, then find where f′ is 0.
+= near((1-3)**2 + 2*1*(1-3), 0) && near(0*(0-3)**2, 3*(3-3)**2)
+A Statements C and D are true too: f(0) = f(3) = 0, and f′(1) = 0.
+B Statement B is true too: f is a polynomial. So is Statement D, because f(0) = f(3) = 0.
+C Statement D is true too: f is smooth and f(0) = f(3) = 0.
+# j26-id114519 maths-t2.eigen
+Q Multiply Av = λv by A⁻¹.
+= why Av = λv gives v = λA⁻¹v, so A⁻¹v = λ⁻¹v with the same vector.
+A The eigenvalue becomes 1/λ. The vector is right.
+C The eigenvalue becomes 1/λ, and the vector does not change.
+D λ⁻¹ belongs to A⁻¹, not to A, and the vector does not change.
+# j26-id114523 maths-t6.extrema
+Q Since 2 > 1, find the largest exponent on the interval.
+= near(max(...Array.from({length:101}, (_, i) => (i/100)*(1-i/100))), 1/4)
+A ~ This is the value at the two ends, where the exponent is 0.
+B The exponent at x = 1/2 is (1/2)(1/2) = 1/4, not 1/2.
+C ~ This needs the exponent 1, but x(1 − x) is never above 1/4.
+# j26-id114524 maths-t5.mvt
+Q Compare value and slope where the two pieces meet, then compare the two end values.
+= near(1**2+1, 3-1) && !near(2*1, -1) && near(0+1, 3-2)
+A Statement A is false: the slopes at x = 1 are 2 and −1, so f has a corner there. Statement D is true and missing: f is not differentiable at x = 1.
+B Statement A is false: the slopes at x = 1 are 2 and −1, so f has a corner there. Statement C is false: the theorem needs f to be differentiable inside the interval.
+C Statement A is false: the slopes at x = 1 are 2 and −1, so f has a corner there. Statement C is false: the theorem needs f to be differentiable inside the interval.
+# j26-id114525 maths-t6.extrema
+Q Find the sign of the second derivative at each critical point.
+= [1,3].every(x => near(3*x*x + -12*x + 9, 0)) && 6*(1) + -12 < 0 && 6*(3) + -12 > 0
+A Statement A is false: f″(1) = −6, so this point is a local maximum. Statement D is false: f″(3) = 6, so this point is a local minimum.
+C Statement A is false: f″(1) = −6, so this point is a local maximum. Statement B is true and missing: f″(1) = −6, so this point is a local maximum.
+D Statement D is false: f″(3) = 6, so this point is a local minimum. Statement C is true and missing: f″(3) = 6, so this point is a local minimum.
+== multivariate_j26fill_pyq_variants
+# j26v-g02-01 multivariate-t3.pca
+Q Find the eigenvalues of Σ and test each statement.
+= near(1+3/3, 2) && near(1-1/3, 2/3) && near(2/4, 0.5)
+A Statement D is false: it is 1 − 1/3 = 2/3; 1/3 is the correlation. Statement C is true and missing: the share is 2/4.
+C Statement D is false: it is 1 − 1/3 = 2/3; 1/3 is the correlation. Statement B is true and missing: it is 1 + 3(1/3) = 2.
+D Statement D is false: it is 1 − 1/3 = 2/3; 1/3 is the correlation. Statement A is true and missing: the leading eigenvector is (1, 1, 1, 1)′/2.
+# j26v-g20-01 multivariate-t6.canonical
+Q Find the singular values of Σ₁₂, because Σ₁₁ and Σ₂₂ are identity matrices.
+= sqrt(max(0.6**2, 0.3**2))
+A [0.6**2] This is the squared canonical correlation; take its square root.
+C [(0.6+0.3)/2] This is the average of the two canonical correlations.
+D [0.3] This is the smaller canonical correlation.
+== nonparam_j26fill_pyq_variants
+# j26v-g41-01 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((2+3+5+6)+(10-4)*6)/4
+A [(2+3+5+6)/4] This averages the 4 failure times and ignores the 6 items still working.
+B [((2+3+5+6)+(4-1)*6)/4] This counts r − 1 = 3 items as still working; there are n − r = 6.
+D [((2+3+5+6)+10*6)/4] This counts all 10 items as still working at the end; 4 have failed, so 6 are.
+# j26v-g41-02 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((1+2+4)+(8-3)*4)/3
+A [(1+2+4)/3] This averages the 3 failure times and ignores the 5 items still working.
+B [((1+2+4)+(3-1)*4)/3] This counts r − 1 = 2 items as still working; there are n − r = 5.
+C [((1+2+4)+8*4)/3] This counts all 8 items as still working at the end; 3 have failed, so 5 are.
+# j26v-g41-03 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((3+4+4+7+9)+(12-5)*9)/5
+B [(3+4+4+7+9)/5] This averages the 5 failure times and ignores the 7 items still working.
+C [((3+4+4+7+9)+(5-1)*9)/5] This counts r − 1 = 4 items as still working; there are n − r = 7.
+D [((3+4+4+7+9)+12*9)/5] This counts all 12 items as still working at the end; 5 have failed, so 7 are.
+# j26v-g41-04 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((2+5)+(6-2)*5)/2
+A [(2+5)/2] This averages the 2 failure times and ignores the 4 items still working.
+C [((2+5)+(2-1)*5)/2] This counts r − 1 = 1 items as still working; there are n − r = 4.
+D [((2+5)+6*5)/2] This counts all 6 items as still working at the end; 2 have failed, so 4 are.
+# j26v-g41-05 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((1+1+2+3)+(15-4)*3)/4
+A [(1+1+2+3)/4] This averages the 4 failure times and ignores the 11 items still working.
+B [((1+1+2+3)+(4-1)*3)/4] This counts r − 1 = 3 items as still working; there are n − r = 11.
+D [((1+1+2+3)+15*3)/4] This counts all 15 items as still working at the end; 4 have failed, so 11 are.
+# j26v-g41-06 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((4+6+7)+(9-3)*7)/3
+A [(4+6+7)/3] This averages the 3 failure times and ignores the 6 items still working.
+B [((4+6+7)+(3-1)*7)/3] This counts r − 1 = 2 items as still working; there are n − r = 6.
+C [((4+6+7)+9*7)/3] This counts all 9 items as still working at the end; 3 have failed, so 6 are.
+# j26v-g41-07 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((2+3+3+5+6+8)+(20-6)*8)/6
+B [(2+3+3+5+6+8)/6] This averages the 6 failure times and ignores the 14 items still working.
+C [((2+3+3+5+6+8)+(6-1)*8)/6] This counts r − 1 = 5 items as still working; there are n − r = 14.
+D [((2+3+3+5+6+8)+20*8)/6] This counts all 20 items as still working at the end; 6 have failed, so 14 are.
+# j26v-g41-08 inference-t4.boundary
+Q Add the time of every item, failed or not, and divide by the number of failures.
+= ((3+4+6+9)+(7-4)*9)/4
+A [(3+4+6+9)/4] This averages the 4 failure times and ignores the 3 items still working.
+C [((3+4+6+9)+7*9)/4] This counts all 7 items as still working at the end; 4 have failed, so 3 are.
+D [((3+4+6+9)+(7-4)*9)/7] This divides by n = 7; divide by the number of failures, 4.
+# j26v-g42-01 nonparam-t1.mannwhitney
+Q Count the pairs that each group wins and take the smaller count.
+= total([65,57,74,43,39].map(a => total([85,87,72,98,90].map(b => a > b ? 1 : a === b ? 0.5 : 0))))
+A [total([85,87,72,98,90].map(a => total([65,57,74,43,39].map(b => a > b ? 1 : a === b ? 0.5 : 0))))] This is the larger U; the statistic is the smaller one.
+B [5*5/2] This is n₁n₂/2, the mean of U when the groups are alike.
+C [5*5] This is the number of pairs, the sum of the two U values.
+== nonparam_pyq_j26_rs
+# j26-id114554 nonparam-t5.match
+Q Match each test with the design it is made for.
+= why Table of counts: chi-square. Paired samples: signed rank. Two independent samples: Mann–Whitney. Several independent samples: Kruskal–Wallis.
+B B goes with IV, not III: the signed rank test is for two related samples. C goes with III, not IV: Mann–Whitney is for two independent samples.
+C A goes with II, not IV: chi-square is used for tables of counts. B goes with IV, not I: the signed rank test is for two related samples.
+D B goes with IV, not I: the signed rank test is for two related samples. C goes with III, not IV: Mann–Whitney is for two independent samples.
+== official_pyq_j26_rs
+# j26-id114590 official-t1.system
+Q Recall the founding year of each body and sort them.
+= [1950,1951,1999,2006,2019].every((v, i, a) => !i || a[i-1] < v)
+A This puts the CSO (1951) before the NSSO (1950).
+B This puts the CSO (1951) before the NSSO (1950).
+C This puts the NSO (2019) before MoSPI (1999).
+# j26-id114593 official-t3.people
+Q Match each statistician with a result; fix the sure pairs first.
+= why Mahalanobis: distance. Bose: PBIB designs. Roy: multivariate tests. The ordered estimates are left for Sukhatme.
+? Ordered estimates are usually credited to Des Raj, not to Sukhatme. The official key follows by elimination.
+A C goes with I, not II: Bose is known for the PBIB designs. D goes with II, not I: Roy is known for multivariate tests.
+B B goes with III, not II: the ordered estimates are the only entry left. D goes with II, not III: Roy is known for multivariate tests.
+D A goes with IV, not II: Mahalanobis is known for the distance measure. C goes with I, not IV: Bose is known for the PBIB designs.
+== probability_j26fill_pyq_variants
+# j26v-g25-01 probability-t10.jacobian
+Q Given the sum, X is uniform on (0, 4).
+= 1/4
+B ~ This is P(X ≤ 2 | X + Y = 4), the half of the interval.
+C This is P(X ≤ 1) without the condition; given the sum, λ cancels.
+D This is P(X > 1) without the condition; given the sum, λ cancels.
+# j26v-g34-01 probability-t8.bounds
+Q Find the chance that none occurs and take it from 1.
+= why P(none) = (1/3)(1/9)…(1/3ⁿ), and the exponents add to n(n + 1)/2.
+B This is P(Aₙ) alone; the other events also count.
+C This is the chance that none occurs; take it from 1.
+D The events fail with chance 1/3ⁱ, so the base is 3, not 2.
+# j26v-g44-01 multivariate-t1.mvn
+Q Use the regression of (x₂, x₃) on x₁ for the mean and the covariance.
+= [0+1/2*(3-1), 2+1/2*(3-1), 3-1/2, 1-1/2, 1-1/2, 2-1/2]
+B [[0, 2, 3, 1, 1, 2]] These are the values without any condition; x₁ = 3 has not been used.
+C [[0+1/2*(3-1), 2+1/2*(3-1), 3, 1, 1, 2]] The mean is right, but the covariance must lose Σ₂₁Σ₁₁⁻¹Σ₁₂.
+D [[0+(3-1), 2+(3-1), 3-1/2, 1-1/2, 1-1/2, 2-1/2]] The mean moves by the full x₁ − μ₁ = 2; it must be multiplied by 1/2, the slope on x₁.
+# j26v-g45-01 probability-t3.tower
+Q Split the variance into its mean given X and its variance over X.
+= why Var(Y) = E(2X) + Var(2X) = 2/λ + 4/λ².
+A This is E(2X) only; the variance of the conditional mean, 4/λ², is missing.
+C This has X where 2X belongs in both terms: it is half of the answer.
+D This is Var(2X) only; the mean of the conditional variance, 2/λ, is missing.
+== probability_pyq_j26_rs
+# j26-id114507 probability-t6.exponential
+Q |X| is a unit exponential, so give its mean and variance.
+= [integ(x => x*exp(-x), 0, 40), integ(x => x*x*exp(-x), 0, 40) - 1].map(x => round(x*1e6)/1e6)
+B ~ The 1/2 of the density has been left in; folding the two halves together removes it, so the mean is 1.
+C ~ 2 is the variance of X itself, or E(X²). For |X| both values are 1.
+D ~ The mean is right. The variance is E(X²) − 1 = 2 − 1 = 1.
+# j26-id114508 probability-t4.cumulants
+Q Read σ² from the t² term, then use the fourth central moment of a normal law.
+= 3*(2*2)**2
+A [0] This is the third central moment; the fourth is positive.
+B [3] This is the value for σ² = 1; here σ² = 4.
+C [3*4] This is 3σ², but the fourth moment needs σ⁴.
+# j26-id114510 probability-t9.clt
+Q Test each limit; the answer is the one statement that is false.
+= why The average of Xᵢ² tends to E(X²) = 4 + 1 = 5, not 4.
+A This statement is correct: the average tends to the mean, 1.
+C This statement is correct: the standard deviation is 2, as the central limit theorem needs.
+D This statement is correct: with divisor n − 1 the sample variance is unbiased for 4.
+# j26-id114512 probability-t8.joint
+Q Integrate out each variable, then compare the product with the joint density.
+= near(integ(x => integ(y => x*x*y*y*(1+x*y)/4, -1, 1, 60), -1, 1, 60), 1/9)
+? The key needs the density (1/4)(1 + xy). As printed, (1/4)(1 + cy) factorises, so all four statements would be true and no option would fit.
+A Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement D is true and missing: it is (1/3)(1/3).
+C Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement C is true and missing: the signs that link X and Y are lost by squaring.
+D Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement B is true and missing: the term with xy integrates to 0.
+== pyq_j26_full
+# j26-q01 maths-t1.rank
+Q Find bounds for the nullity of a product from the two nullities.
+= why With A = diag(1, 0) and B = diag(0, 1), both nullities are 1 and AB = 0 has nullity 2: the larger nullity is 1 and the sum is 2.
+A The upper bound is too small. diag(1, 0) times diag(0, 1) is 0: both nullities are 1, but the product has nullity 2.
+B The sum is an upper bound, not a lower one. With A = B = diag(1, 0) the sum is 2, but AB has nullity 1.
+C With A = B = I the nullities are 0, and 0 + 0 − n is negative, below the nullity 0 of the product.
+# j26-q02 multivariate-t3.pca
+Q Find the eigenvalues of Σ and test each statement.
+= near(det([[1-2,.5,.5],[.5,1-2,.5],[.5,.5,1-2]]), 0) && near(det([[.5,.5,.5],[.5,.5,.5],[.5,.5,.5]]), 0) && near(2/3, 0.667, 0.001)
+A Statement B is false: the largest eigenvalue is 1 + 2(1/2) = 2; 3 is the trace. Statement D is true and missing: 1 − ρ = 1/2 is the repeated smaller eigenvalue.
+B Statement B is false: the largest eigenvalue is 1 + 2(1/2) = 2; 3 is the trace. Statement C is true and missing: the share is 2/3, or 66.7%.
+C Statement B is false: the largest eigenvalue is 1 + 2(1/2) = 2; 3 is the trace. Statement A is true and missing: the leading eigenvector is (1, 1, 1)′/√3.
+# j26-q03 timeseries-t3.yulewalker
+Q Solve the two Yule–Walker equations for Φ₂.
+= (0.5-0.8**2)/(1-0.8**2)
+B [0.5*0.8**2/(1-0.8**2)] This multiplies r₂ by r₁²; the numerator is r₂ − r₁².
+C [(0.8**2-0.5)/(1-0.8**2)] The sign is reversed: the numerator is r₂ − r₁², not r₁² − r₂.
+D [-0.5*0.8**2/(1-0.8**2)] The numerator here is −r₂r₁² = −0.32; it must be r₂ − r₁² = −0.14.
+# j26-q04 multivariate-t4.hotelling
+Q Find x̄ and S, then n times the quadratic form in x̄ − μ₀.
+= 3*(0.25*4/3 + 2*(-0.25)*(-2) + 0.25*4)
+A [round((0.25*4/3 + 2*(-0.25)*(-2) + 0.25*4)*100)/100] This is d′S⁻¹d; it must be multiplied by n = 3.
+B [1.5*(0.25*4/3 + 2*(-0.25)*(-2) + 0.25*4)] This uses the matrix with divisor n and leaves out the factor n.
+D ~ The quadratic form is exactly 7/3, and 3 × 7/3 = 7, so nothing is left to round up.
+# j26-q05 regression-t1.hat
+Q Use that P is idempotent and count its unit eigenvalues by the trace.
+= why P is idempotent, so its eigenvalues are 0 and 1, and the number of ones is tr(P) = n − k.
+A Then P would be the identity matrix, but PX = 0.
+B This describes the hat matrix X(X′X)⁻¹X′, whose trace is k.
+D P² = P forces λ² = λ, so only 0 and 1 are possible.
+# j26-q06 probability-t5.poisson
+Q Ask what is counted in each phrase, then name the distribution.
+= why Successes in fixed trials: binomial. First success: geometric. Failures before the rth success: negative binomial. Rare event in many trials: Poisson.
+B A goes with III, not II: a fixed number of trials is the binomial. B goes with IV, not I: waiting for the first success is the geometric.
+C B goes with IV, not I: waiting for the first success is the geometric. C goes with I, not IV: failures before the rth success follow the negative binomial.
+D A goes with III, not I: a fixed number of trials is the binomial. C goes with I, not III: failures before the rth success follow the negative binomial.
+# j26-q07 timeseries-t7.spectral
+Q Name the direct sample estimate of the spectral density.
+= why The periodogram is the squared modulus of the Fourier transform of the data, the sample version of the spectral density.
+A This works in the time domain; it helps to choose the order of an autoregression.
+B This works in the time domain. The spectrum is its Fourier transform, which still has to be taken.
+C These estimate the coefficients of an autoregression, not the spectrum directly.
+# j26-q08 sampling-t1.ht
+Q Test each statement about the Horvitz–Thompson estimator.
+= why The estimator weights each distinct unit by 1/πᵢ: unordered and unbiased. Its unbiased variance estimator can be negative and need not vanish for equal Zᵢ.
+A Statement A is false: it ignores the order of the draws; Des Raj's estimator is the ordered one. Statement C is true and missing: the unbiased variance estimator can turn negative.
+B Statement A is false: it ignores the order of the draws; Des Raj's estimator is the ordered one. Statement D is false: dividing by πᵢ makes it unbiased.
+D Statement A is false: it ignores the order of the draws; Des Raj's estimator is the ordered one.
+# j26-q09 regression-t3.anova
+Q Write F from the two mean squares, then divide by the total sum of squares.
+= why SSR/SST = R² and SSE/SST = 1 − R², with k − 1 and n − k degrees of freedom.
+A The part 1 − R² is missing below, and the degrees of freedom are upside down.
+C The degrees of freedom are swapped: k − 1 belongs to R² and n − k to 1 − R².
+D This is 1/F, the ratio upside down.
+# j26-q10 inference-t13.ci
+Q Turn the t pivot into a one-sided bound that keeps μ below it.
+= why P((X̄ − μ)/(S/√n) > −t) = 1 − α with n − 1 degrees of freedom gives μ < X̄ + tS/√n.
+B This bound lies below X̄, so it would cover μ with probability α only.
+C S uses n − 1 degrees of freedom, not n.
+D The sign is wrong and so are the degrees of freedom: they are n − 1.
+# j26-q11 regression-t2.blue
+Q Write the design matrix and solve the normal equations.
+= near(1*1+2*2+1*1, 6) && near(1*1+0+1*1, 2) && near(1*1+2*0-1*1, 0)
+A The divisors are swapped: Σ of squares is 6 for β₁ and 2 for β₂.
+C The divisors are swapped, and β₂ needs y₁ − y₃, because its column is (1, 0, −1)′.
+D This multiplies by 6 and 2 instead of dividing, and y₂ must have weight 2.
+# j26-q12 multivariate-t2.partial
+Q Use the equal correlations to find the partial and multiple correlations.
+= near((0.5-0.25)/0.75, 1/3) && near((0.25+0.25-0.25)/0.75, 1/3) && !near(sqrt(1/3), 2/3)
+A Statement D is true too: all pairs have the same correlation.
+B Statement C is false: R² is 1/3, so R = 0.577. Statement A is true and missing: all pairs have the same correlation.
+C Statement C is false: R² is 1/3, so R = 0.577. Statement A is true and missing: all pairs have the same correlation.
+# j26-q13 probability-t1.order
+Q Name the order statistic that is the median and give its mean.
+= 3/6
+B [2/6] This is the mean of the 2nd order statistic, 2/6.
+C ~ The five order statistics have means 1/6, 2/6, 3/6, 4/6 and 5/6, so 1/4 is none of them.
+D [1] This is the upper end of the interval, not a centre.
+# j26-q14 inference-t9.np
+Q Compare the best region against θ > θ₀ with the best region against θ < θ₀.
+= why The best region is a lower tail of Σxᵢ against θ > θ₀ and an upper tail against θ < θ₀, so none is best for both.
+A This is most powerful only against θ > θ₀, where the observations tend to be small.
+B This is most powerful only against θ < θ₀, where the observations tend to be large.
+C With upper α points the left end is above the right end, so no sample satisfies this.
+# j26-q15 regression-t4.r2
+Q Compare the residual sums of squares of a model and of a larger model that contains it.
+= why Setting γ = 0 in (II) gives (I), so the minimum over (II) cannot be larger.
+B The larger model can always copy the smaller one by taking γ = 0, so B cannot be above A.
+C B is a sum of squares, so it cannot be negative; and B ≤ A = 0 only gives B = 0.
+D This can happen, but it is only one special case. The question asks what is always correct.
+# j26-q16 rprog-t1.order
+Q Say what each command returns: values, sorted values, ranks or positions.
+= [...[12,4,-8,54,23,-51].map((v,i,a) => a.filter(u => u <= v).length)].join() === '4,3,2,6,5,1' && [0,1,2,3,4,5].sort((i,j) => [12,4,-8,54,23,-51][i]-[12,4,-8,54,23,-51][j]).map(i => i+1).join() === '6,3,2,1,5,4'
+A B goes with IV, not I: sort() gives the values in increasing order. C goes with I, not II: rank() gives the place of each value, and 12 is the 4th smallest.
+B C goes with I, not II: rank() gives the place of each value, and 12 is the 4th smallest. D goes with II, not I: order() gives positions, and the smallest value is the 6th element.
+D A goes with III, not IV: typing x prints it as entered. B goes with IV, not III: sort() gives the values in increasing order.
+# j26-q17 multivariate-t5.wishart
+Q Standardise the vectors, then count how many outer products are added.
+= why Five independent N₄(0, I₄) vectors are added as outer products, so p = 4 and the degrees of freedom are 2 + 3 = 5.
+A Each vector has 4 components, so the dimension is 4, not 5.
+C The degrees of freedom are 2 + 3 = 5, and a 4-variate Wishart needs a 4 × 4 matrix, I₄.
+D The dimension and the degrees of freedom are swapped.
+# j26-q18 timeseries-t5.arima
+Q Factor out 1 − B, then read the autocorrelation of the differenced series.
+= [-2,0.3,1.7].every(b => near(1-0.6*b-0.4*b*b, (1-b)*(1+0.4*b)))
+A 0.6 is the coefficient of yₜ₋₁ in the original series. After differencing the coefficient is −0.4.
+B The sign is lost: the factor is 1 + 0.4B, so φ = −0.4.
+D After taking out 1 − B, the factor left is 1 + 0.4B, not 1 + 0.6B.
+# j26-q19 multivariate-t1.mvn
+Q Find each covariance; for a normal vector, zero covariance means independence.
+= near(2+2*(-1), 0) && near((-1+2+0+0)/4, 0.25)
+A Statement A is false: Cov(X₁, X₂) = −1. Statement C is true and missing: Cov = 2 + 2(−1) = 0.
+B Statement A is false: Cov(X₁, X₂) = −1. Statement D is false: Cov = (−1 + 2)/4 = 1/4.
+D Statement D is false: Cov = (−1 + 2)/4 = 1/4. Statement C is true and missing: Cov = 2 + 2(−1) = 0.
+# j26-q20 multivariate-t6.canonical
+Q Find the singular values of Σ₁₂, because Σ₁₁ and Σ₂₂ are identity matrices.
+= round(sqrt((0.5+sqrt(0.25-0.16))/2)*100)/100
+A ~ Its square, 0.52, is above 0.5, the sum of both squared canonical correlations.
+C [0.5] This is the correlation of x₁ with x₃ alone. The best linear combinations do better.
+D [(0.5+sqrt(0.25-0.16))/2] This is the squared canonical correlation; take its square root.
+# j26-q21 maths-t2.eigen
+Q Multiply out and use that v′u is a number.
+= mul([[1-1*3/11,-1*4/11],[-2*3/11,1-2*4/11]], [[3,4],[6,8]]).flat().every(x => near(x, 0))
+B This is IₙQ only; the term u(v′u)v′/(u′v) = uv′ must be subtracted.
+C P and Q are n × n matrices, so the product is a matrix, not a number.
+D Both matrices are n × n, so the product exists.
+# j26-q22 rprog-t2.loops
+Q Follow x through the loop.
+= fact(5)
+A [1] This is the starting value of x, before the loop.
+B [5] This is n, the last value of i.
+C [5*4] This multiplies only the last two factors.
+# j26-q23 timeseries-t6.walk
+Q Unroll the recursion from y₀ = 0, then take mean and variance.
+= why yₜ = tµ + ε₁ + … + εₜ, with t equal steps and t uncorrelated errors.
+A These belong to one step, yₜ − yₜ₋₁, not to yₜ.
+B The mean is right, but the variances of t uncorrelated errors add to tσ²_ε.
+C The variance is right, but the drift µ is added t times.
+# j26-q24 multivariate-t1.mvn
+Q Remove the effect of X₁ and set the partial correlation to 5/7.
+= 1/4 + 5/7*7/4
+A ~ This gives (1 − 1/4)/(7/4) = 3/7.
+C ~ This gives (2/3 − 1/4)/(7/4) = 5/21.
+D ~ This gives (1/2 − 1/4)/(7/4) = 1/7.
+# j26-q25 probability-t10.jacobian
+Q Divide the joint density of X and the sum by the density of the sum.
+= why The joint density λ²e^(−λs) has no x in it, so given s = 2 every x in (0, 2) is equally likely.
+A X cannot be larger than 2 when X + Y = 2, but an exponential variable has no upper limit.
+B The value of λ cancels, so it cannot appear in the answer; a beta variable also stops at 1.
+D This is the distribution of X + Y, not of X given the sum.
+# j26-q26 maths-t1.rank
+Q Look for columns that are combinations of the others.
+= [2,3,4,5].every((a,i) => near([6,7,8,9][i], a+4)) && !near(2*4-3*4, 0) ? 2 : 0
+A ~ (2, 3, 4, 5)′ and (4, 4, 4, 4)′ are not multiples of each other, so the rank is above 1.
+C ~ Column 2 is column 1 plus column 3, and column 4 is half of column 3, so only two columns are free.
+D ~ The columns are dependent, so the determinant is 0 and the rank is below 4.
+# j26-q27 rprog-t4.matrix
+Q Put each line after the lines that create what it uses.
+= why A and x must exist before A * x, the product before diag(y), and the output comes last.
+A diag(y) comes before y has been created.
+B y = A * x comes before x has been created.
+C It starts with an output line; output follows the command that prints it.
+# j26-q28 maths-t4.series
+Q Use the ratio test, then solve |x − 5| < 1.
+= [5-1, 5+1]
+A ~ This is centred at 0 with radius 5; the series is centred at 5 with radius 1.
+B ~ This is the range of |x − 5|, not of x.
+D The ratio tends to |x − 5|, so the series diverges when x is more than 1 away from 5.
+# j26-q29 inference-t14.gof
+Q Find the expected frequencies from the binomial law, then add (O − E)²/E.
+= total([17,52,54,31,6].map((o,i) => (o-[10,40,60,40,10][i])**2/[10,40,60,40,10][i]))
+A ~ The terms for 0 and 1 head alone give 4.9 + 3.6 = 8.5, already more than this.
+B ~ The terms for 0, 1 and 3 heads give 4.9 + 3.6 + 2.025 = 10.525, already more than this.
+D ~ This is 3 more than the five terms add up to: 4.9 + 3.6 + 0.6 + 2.025 + 1.6.
+# j26-q30 inference-t10.lrt
+Q Test each statement about the likelihood ratio.
+= why λ divides a maximum over Θ₀ by a maximum over the larger set Θ, so it is at most 1.
+A Statement B is false: λ cannot be above 1. Statement D is true and missing: the likelihood uses the data only through a sufficient statistic.
+B Statement B is false: λ cannot be above 1. Statement C is false: the limit is χ², not normal.
+D Statement C is false: the limit is χ², not normal. Statement D is true and missing: the likelihood uses the data only through a sufficient statistic.
+# j26-q31 probability-t7.jensen
+Q Use the tail formulas for moments and Jensen's inequality.
+= near(integ(x => 2*x*exp(-x), 0, 40), 2) && near(integ(x => exp(-x), 0, 40), 1) && (1/1+1/3)/2 > 1/2 && log(3)/2 < log(2)
+A Statement C is false: 1/x is convex, so E(1/X) ≥ 1/E(X). Statement D is true and missing: log is concave.
+B Statement C is false: 1/x is convex, so E(1/X) ≥ 1/E(X). Statement A is true and missing: this is the tail formula for E(X²).
+D Statement C is false: 1/x is convex, so E(1/X) ≥ 1/E(X). Statement A is true and missing: this is the tail formula for E(X²).
+# j26-q32 probability-t1.order
+Q Say when the largest of seven values is at most x.
+= why All seven must be at most x, and each is with probability 1 − e^(−x).
+A This is the chance that all seven are above x; it belongs to the minimum.
+B This is above 1, so it cannot be a probability.
+D This is negative, so it cannot be a probability.
+# j26-q33 inference-t15.choose
+Q For each hypothesis, say what is compared and what is known.
+= why Known variances: Z. Ratio of two variances: F. Several proportions: χ². One mean with unknown variance: t.
+A A goes with IV, not I: with known variances the statistic is normal. B goes with III, not II: two variances are compared by their ratio, an F-test.
+B A goes with IV, not II: with known variances the statistic is normal. D goes with II, not IV: S replaces σ, so the statistic is t.
+D B goes with III, not I: two variances are compared by their ratio, an F-test. C goes with I, not III: several proportions are compared in a contingency table with χ².
+# j26-q34 probability-t8.bounds
+Q Find the chance that none occurs and take it from 1.
+= why P(none) = (1/2)(1/4)…(1/2ⁿ), and the exponents add to n(n + 1)/2.
+A This is the chance that Aₙ alone does not occur.
+B This is P(Aₙ) alone; the other events also count.
+C This is the chance that none occurs; take it from 1.
+# j26-q35 nonparam-t4.rankcorr
+Q Rank both series, then use the squared rank differences.
+= round((1-6*108/(10*99))*1000)/1000
+A ~ This needs Σd² = 123, but the rank differences give 108.
+C ~ This needs Σd² ≈ 90, but the rank differences give 108.
+D ~ This needs Σd² ≈ 72, but the rank differences give 108.
+# j26-q36 official-t4.surveys
+Q Recall how the national surveys choose households.
+= why Strata are formed first, then villages or urban blocks are drawn, then households inside them.
+A This would need one list of all households in the country.
+B This is used inside a stage to pick units, but it is not the design as a whole.
+C This collects auxiliary information on a large sample first; the surveys are not built on it.
+# j26-q37 multivariate-t7.mle
+Q Find x̄, then divide the sums of squares and products by n.
+= [3, 3, 6/3, 3/3, 3/3, 2/3]
+A [[3, 3, 2/3, 1, 1, 6/3]] The two variances are in the wrong order: the first variable has 6/3 = 2.
+B [[3, 3, 2/3, 3, 3, 6]] Only one entry has been divided by 3, and the two variables are in the wrong order.
+C [[3, 3, 6, 3, 3, 2]] These are the sums of squares and products, before dividing by n = 3.
+# j26-q38 regression-t5.vif
+Q Decide which statement needs more than nearly dependent columns.
+T Which of the following is not a consequence of near multicollinearity on the performance of ordinary least squares estimator?
+= why E(b) = β needs only E(ε) = 0 and full rank; near dependence changes the variance only.
+A This does happen: (X′X)⁻¹ has large entries, so small changes in y move the estimates a lot.
+B This does happen: with large variances the estimates often lie far from 0.
+D This does happen: the standard errors are large while the fit as a whole stays good.
+# j26-q39 inference-t12.power
+Q Find the chance of rejection when θ = 2.
+= (2-0.5)/2
+A [0.5/2] This is the chance of not rejecting when θ = 2, the type II error.
+C [1-0.5] This is the size, found with θ = 1.
+D ~ This is a common level, but here the region is given, and its size is 0.5.
+# j26-q40 inference-t3.umvue
+Q Test the estimator, the sufficient statistic and its distribution one at a time.
+= near(integ(t => 4*t**3*exp(-t)/fact(4), 0, 60), 1, 1e-6)
+A Statement D is false: a sum of n exponentials is Gamma(n, θ). Statement C is true and missing: the likelihood uses the data only through Σxᵢ.
+B Statement D is false: a sum of n exponentials is Gamma(n, θ). Statement A is true and missing: n/θ − Σxᵢ = 0 gives this.
+D Statement B is true too: E(1/Σxᵢ) = θ/(n − 1), and Σxᵢ is complete and sufficient.
+# j26-q41 inference-t3.unbiased
+Q Divide the total time on test by the number of failures.
+= near((total([1,2,3].map(i => total(Array.from({length:i}, (_, j) => 1/(5-j))))) + 2*total([0,1,2].map(j => 1/(5-j))))/3, 1)
+A This counts only the r failed items. The other n − r were still working at X₍ᵣ₎, so it is too small on average.
+B The number still working is n − r, not r − 1.
+C This counts n − 1 items as still working; r of the n have failed, so n − r are.
+# j26-q42 nonparam-t1.mannwhitney
+Q Count the pairs that each group wins and take the smaller count.
+T For teaching a foreign language to executives, two groups of 15 executives were randomly selected – one group studied the language using the Educational Service (ES) method and the other group studied the language using the Learning Curve (LC) method. The final scores for the two groups, Educational Service (ES) and Learning Curve (LC), as follows:  ES: 65, 57, 74, 43, 39, 88, 62, 69, 70, 72, 59, 60, 80, 83, 50  LC: 85, 87, 92, 98, 90, 88, 75, 72, 60, 93, 88, 89, 96, 73, 62  To compare the effectiveness of the two methods ES and LC, Mann-Whitney U-test was applied. The value of Mann-Whitney U-statistic for this problem will be:
+= total([65,57,74,43,39,88,62,69,70,72,59,60,80,83,50].map(a => total([85,87,92,98,90,88,75,72,60,93,88,89,96,73,62].map(b => a > b ? 1 : a === b ? 0.5 : 0))))
+B [total([85,87,92,98,90,88,75,72,60,93,88,89,96,73,62].map(a => total([65,57,74,43,39,88,62,69,70,72,59,60,80,83,50].map(b => a > b ? 1 : a === b ? 0.5 : 0))))] This is the larger U, for the other group; the statistic is the smaller one.
+C [15*15/2] This is n₁n₂/2, the mean of U when the methods are equally good.
+D [total([85,87,92,98,90,88,75,72,60,93,88,89,96,73,62].map(a => total([65,57,74,43,39,88,62,69,70,72,59,60,80,83,50].map(b => a > b ? 1 : a === b ? 0.5 : 0)))) + 15*16/2] This is the rank sum of the LC group, before 15 × 16/2 is subtracted.
+# j26-q43 inference-t15.choose
+Q Order the steps from the question to the conclusion.
+= why The hypothesis fixes the test, its assumptions are checked, and only then come the statistic, the table and the inference.
+A It checks assumptions before there is a hypothesis, so it is not known which test to check.
+B It compares with the table before the statistic has been calculated.
+C It checks assumptions before the hypothesis is set, and uses the table before the statistic is calculated.
+# j26-q44 multivariate-t1.mvn
+Q Use the regression of X⁽²⁾ on x₁ for the mean and the variance.
+= [-2+1*(1-2), 1+1*(1-2), 3-1, 2-1, 2-1, 2-1]
+A [[-2, 1, 3, 2, 2, 2]] These are the values without any condition; x₁ = 1 has not been used.
+C [[1, -2, 2, 2, 2, 3]] This has no condition used, and x₃ stands before x₂.
+D [[1+1*(1-2), -2+1*(1-2), 2-1, 2-1, 2-1, 3-1]] This has x₃ before x₂; X⁽²⁾ = (x₂, x₃)′.
+# j26-q45 probability-t3.tower
+Q Split the variance into its mean given X and its variance over X.
+= why Var(Y) = E(X) + Var(X) = 1/λ + 1/λ². At λ = 2 this is 3/4.
+A At λ = 2 this is 3/2, but 1/λ + 1/λ² is 3/4. A factor λ too many stands on top.
+B This is the answer upside down.
+C This is λ² + λ; it uses λ where the mean 1/λ belongs.
+# j26-q46 probability-t13.correlation
+Q Read the null density of r at n = 2, 3 and 4.
+= why Under ρ = 0 the density is proportional to (1 − r²)^((n − 4)/2): exponent −1/2 at n = 3 and 0 at n = 4. At n = 2, r = ±1.
+A Statement B is false: with n = 2 the value of r is always 1 or −1. Statement D is true and missing: the exponent (n − 4)/2 is 0, so the density is flat.
+B Statement B is false: with n = 2 the value of r is always 1 or −1. Statement A is true and missing: near ±1 the distribution has one long tail.
+D Statement B is false: with n = 2 the value of r is always 1 or −1. Statement C is true and missing: the exponent (n − 4)/2 is −1/2, the arcsine shape.
+# j26-q47 official-t1.system
+Q Match the commission with its subject.
+= why The Rangarajan Commission reported on the statistical system in 2001 and proposed a permanent statistical commission.
+A This name goes with tax reform.
+B This committee worked on national income, around 1950.
+D This commission worked on education, in the 1960s.
+# j26-q48 rprog-t1.order
+Q Say what each command returns: one value, two values or positions.
+= min(1,6,-14,-154,0) === -154 && max(1,6,-14,-154,0) === 6 && [1,6,-14,-154,0].map((v,i) => v < 0 ? i+1 : 0).filter(x => x).join() === '3,4'
+A B goes with II, not IV: max() gives the largest value, 6. D goes with IV, not II: which() gives positions, and the negative values are the 3rd and 4th.
+C B goes with II, not IV: max() gives the largest value, 6. C goes with I, not II: range() gives both ends, −154 and 6.
+D C goes with I, not IV: range() gives both ends, −154 and 6. D goes with IV, not I: which() gives positions, and the negative values are the 3rd and 4th.
+# j26-q49 inference-t12.power
+Q Find the chance of 4 or 5 heads, once for each p.
+= [(C(5,4)+1)/2**5, C(5,4)*0.75**4*0.25+0.75**5]
+A [[(C(5,4)+1)/2**5, 1-(C(5,4)*0.75**4*0.25+0.75**5)]] The second value is 1 − 81/128, the chance of a type II error.
+C ~ The size counts 5 + 1 = 6 of the 32 outcomes, which is 3/16, not 9/16.
+D ~ The size is 6/32 = 3/16, and 47/128 is the chance of a type II error, not the power.
+# j26-q50 rprog-t5.trace
+Q Put each line after the lines that create what it uses.
+= why x is made first, y copies it, y^2 uses y, and the printed line comes last.
+A It uses x before x exists.
+B It uses x and y before x exists.
+C It starts with an output line; output follows the command that prints it.
+== regression_j26fill_pyq_variants
+# j26v-g11-01 regression-t2.blue
+Q Write the design matrix and solve the normal equations.
+= near(1+4+1, 6) && near(1*1+2*0-1*1, 0)
+A This estimates β₂, the other coefficient.
+B This is X′y; it must be divided by 6, the sum of squares of the column.
+C This divides by 3; divide by 6, the sum of squares of the column (1, 2, 1)′.
+# j26v-g11-02 regression-t2.blue
+Q Write the design matrix and solve the normal equations.
+= near(2/(4+0+4), 1/4) && near(1*2+0-2*1, 0)
+B This estimates β₁, the other coefficient.
+C This is X′y; it must be divided by 8, the sum of squares of the column.
+D This divides by 3, the number of observations; divide by 8, the sum of squares of the column.
+# j26v-g11-03 regression-t2.blue
+Q Write the design matrix and solve the normal equations.
+= near(1+1+4, 6) && near(1*1-1*1+0, 0)
+A This estimates β₂, the other coefficient.
+C This is X′y; it must be divided by 6, the sum of squares of the column.
+D This divides by 3, the number of observations; divide by 6, the sum of squares of the column.
+# j26v-g11-04 regression-t2.blue
+Q Write the design matrix and solve the normal equations.
+= near(1+1+4, 6) && near(2*1+0-1*2, 0)
+A This estimates β₁, the other coefficient.
+B This is X′y; it must be divided by 6, the sum of squares of the column.
+D This divides by 3, the number of observations; divide by 6, the sum of squares of the column.
+# j26v-g38-01 regression-t5.vif
+Q Decide which property unequal variances leave alone.
+= why E(b) = β needs only E(u) = 0; unequal variances change the variance of b.
+A This does happen: σ²(X′X)⁻¹ is no longer the variance of b.
+C This does happen: weighted least squares has a smaller variance.
+D This does happen: these tests use the wrong standard errors.
+# j26v-g38-02 regression-t5.vif
+Q Decide which property correlated errors leave alone.
+= why E(b) = β needs only E(u) = 0 when the regressors are fixed.
+A This does happen: the usual formula ignores the positive covariances.
+B This does happen: generalised least squares has a smaller variance.
+D This does happen: d is about 2(1 − ρ), and ρ is positive.
+# j26v-g38-03 regression-t5.vif
+Q Decide what is still unique when the columns of X are dependent.
+= why The projection of y on the columns of X is unique even when the coefficients are not.
+A This does happen: dependent columns make the determinant of X′X zero.
+B This does happen: many coefficient vectors give the same fit.
+C This does happen: a combination l′β with l in the row space of X still has a unique estimate.
+# j26v-g38-04 regression-t5.vif
+Q Decide what happens to the coefficients that stay in the model.
+= why The kept regressors take over part of the omitted effect, because they are correlated with it.
+B This does happen: part of the omitted effect is credited to them.
+C This does happen: the bias does not shrink as n grows.
+D This does happen: the omitted effect goes into the residuals.
+# j26v-g38-05 regression-t5.vif
+Q Decide which property an extra regressor leaves alone.
+= why The larger model is still correct, with a true coefficient 0, so E(b) = β.
+A This does happen: the model is still correct, with one coefficient equal to 0.
+C This does happen: the extra column competes with the others for the same information.
+D This does happen: one is lost for every extra column.
+# j26v-g38-06 regression-t5.vif
+Q Decide what noise in x does to the slope.
+= why The measured x is correlated with the error term, so the slope tends to a value nearer to 0.
+A This does happen: the noise in x adds to its variance, the divisor of the slope.
+B This does happen: the slope tends to β times a factor below 1.
+D This does happen: more data repeat the same noise.
+== regression_pyq_j26_rs
+# j26-id114556 regression-t8.iv
+Q Write b − β in terms of u and take the expectation.
+= why b − β = (X′X)⁻¹X′u, so its expectation is (X′X)⁻¹δ.
+A ~ This needs E(X′u) = 0, but here it is δ.
+B This is E(X′u); it must be multiplied by (X′X)⁻¹.
+C This multiplies by X′X instead of its inverse.
+# j26-id114558 regression-t4.r2
+Q Correct R² for the number of columns in X.
+= round((1-(1-0.55)*49/45)*100)/100
+A [round((1-(1-0.55)*50/44)*100)/100] This uses n = 50 on top and n − k − 1 = 44 below; they are n − 1 = 49 and n − k = 45.
+C [1-0.55] This is 1 − R².
+D ~ 1 − R² must grow from 0.45 to 0.45 × 49/45 = 0.49. This lets it grow only to 0.47.
+# j26-id114559 regression-t1.hat
+Q Write e in terms of u, then take the expectation of ee′.
+= why e = (Iₙ − P)u, because PX = X, and Iₙ − P is symmetric and idempotent.
+A This is E(yy′). In the residuals Xβ drops out, because (Iₙ − P)X = 0.
+B Iₙ − β is not defined, because β is a k × 1 vector; and Xβ drops out of the residuals.
+C This is the covariance matrix of the fitted values, not of the residuals.
+# j26-id114561 regression-t1.hat
+Q Multiply out and use that C is idempotent.
+= why (Iₙ − C)Xβ = 0 leaves σ²C(Iₙ − C) = σ²(C − C²) = 0.
+A This is the covariance matrix of Cy itself. With the residuals, C(Iₙ − C) = 0.
+C CC′ = C, so this is again the covariance matrix of the fitted values.
+D n − k belongs to E(e′e), a number; here the product C(Iₙ − C) is 0.
+# j26-id114562 regression-t9.identification
+Q For each equation, look for an exogenous variable that it leaves out and the other equation has.
+= why Equation (ii) leaves out x₁, which equation (i) has. Equation (i) contains both x₁ and x₂, so it leaves out nothing.
+A Equation (i) contains both x₁ and x₂, so it leaves out nothing and is not identified.
+B It is the other way round: equation (ii) leaves out x₁, and equation (i) leaves out nothing.
+D Equation (ii) leaves out x₁, which equation (i) has, so it is identified.
+# j26-id114563 regression-t6.dw
+Q Estimate ρ as Σeₜeₜ₋₁/Σeₜ², then use d ≈ 2(1 − ρ).
+= [1.32/5.28, 2*(1-1.32/5.28)]
+A [[1-1.32/5.28, 2*(1-1.32/5.28)]] The first value is 1 − ρ, not ρ.
+C [[1.32/5.28, 1-1.32/5.28]] The factor 2 is missing in d ≈ 2(1 − ρ).
+D [[1.32/5.28, 2*1.32/5.28]] The second value is 2ρ; d is about 2(1 − ρ).
+== rprog_j26fill_pyq_variants
+# j26v-g22-01 rprog-t2.loops
+Q Follow the variable through the loop.
+= [1, fact(4)]
+A [[1, 4]] This is n, the last value of i.
+B [[1, 1+2+3+4]] This adds the values; the loop multiplies them.
+D [[1, 1]] This is the starting value of x.
+# j26v-g22-02 rprog-t2.loops
+Q Follow the variable through the loop.
+= [1, 1+4+9]
+A [[1, 1+2+3]] This adds the numbers without squaring them.
+B [[1, 3**2]] This is the last square only.
+C [[1, (1+2+3)**2]] This squares the sum; the loop adds the squares.
+# j26v-g22-03 rprog-t2.loops
+Q Follow the variable through the loop.
+= [1, 5*2]
+B [[1, 5]] This is the number of rounds; each round adds 2.
+C [[1, 1+2+3+4+5]] This adds i; the loop adds 2 each time.
+D [[1, 2**5]] This multiplies by 2 each time; the loop adds 2.
+# j26v-g22-04 rprog-t2.loops
+Q Double x until it is no longer below 20.
+= [1, 2**5]
+A [[1, 2**4]] 16 is still below 20, so the loop runs once more.
+C [[1, 20]] This is n; x takes only powers of 2.
+D [[1, 2**6]] The loop stops at 32, because 32 is not below 20.
+# j26v-g22-05 rprog-t2.loops
+Q Add only the elements that pass the test.
+= [1, 3+4+2]
+A [[1, 3-1+4-5+2]] This adds all the elements.
+B [[1, -1-5]] This adds the negative elements, the ones that are skipped.
+D [[1, 3+1+4+5+2]] This adds the absolute values; negative elements are skipped.
+# j26v-g22-06 rprog-t2.loops
+Q Count how often the inner loop runs in total.
+= [1, 1+2+3+4]
+A [[1, 4*4]] This takes 4 inner rounds each time; the inner loop runs i times.
+B [[1, 4]] This counts the outer rounds only.
+C [[1, fact(4)]] This multiplies the inner counts; they add.
+# j26v-g22-07 rprog-t2.loops
+Q List the values that seq() gives, then multiply them.
+= [1, 1*3*5*7]
+B [[1, fact(7)]] This multiplies all the numbers from 1 to 7.
+C [[1, 1+3+5+7]] This adds the values; the loop multiplies them.
+D [[1, 2*4*6]] This multiplies the even numbers; the sequence starts at 1.
+# j26v-g22-08 rprog-t2.loops
+Q Write out v at the end of the loop, then add.
+= [1, 1+4+9+16]
+A [[1, 1+2+3+4]] This adds the numbers without squaring them.
+C [[1, 4*4]] This is the last element only.
+D [[1, (1+2+3+4)**2]] This squares the sum; v holds the squares.
+# j26v-g22-09 rprog-t2.loops
+Q Follow the variable through the loop.
+= [1, 10-1-2-3-4]
+A [[1, 10-4]] This subtracts the last i only.
+B [[1, -(1+2+3+4)]] This starts from 0; x starts at 10.
+D [[1, 10]] This is the starting value of x.
+# j26v-g22-10 rprog-t2.loops
+Q Find the first k whose square is above 30.
+= [1, [1,2,3,4,5,6,7].find(k => k*k > 30)]
+A [[1, 5]] 25 is not above 30, so the loop goes on.
+B [[1, 30]] This is n, not k.
+C [[1, 6*6]] This is k²; the function returns k.
+# j26v-g48-01 rprog-t1.order
+Q Say what each command returns: one value, two values or positions.
+= [5,-2,8,-7,0].map((v,i) => v < 0 ? i+1 : 0).filter(x => x).join() === '2,4'
+A A goes with II, not I: the smallest value is −7. B goes with I, not II: the largest value is 8.
+B C goes with IV, not III: range() gives both ends, −7 and 8. D goes with III, not IV: the negative values stand in places 2 and 4.
+D A goes with II, not IV: the smallest value is −7. C goes with IV, not II: range() gives both ends, −7 and 8.
+# j26v-g48-02 rprog-t1.order
+Q Say what each command returns: one value, two values or positions.
+= [3,10,-1,6].map((v,i) => v > 5 ? i+1 : 0).filter(x => x).join() === '2,4'
+A A goes with III, not II: the smallest value is −1. B goes with II, not III: the largest value is 10.
+B C goes with I, not IV: range() gives both ends, −1 and 10. D goes with IV, not I: 10 and 6 stand in places 2 and 4.
+C A goes with III, not I: the smallest value is −1. C goes with I, not III: range() gives both ends, −1 and 10.
+# j26v-g48-03 rprog-t1.order
+Q Say what each command returns: one value, two values or positions.
+= [-4,7,0,2].map((v,i) => v === 0 ? i+1 : 0).filter(x => x).join() === '3'
+B A goes with IV, not III: the smallest value is −4. B goes with III, not IV: the largest value is 7.
+C C goes with II, not I: range() gives both ends, −4 and 7. D goes with I, not II: 0 stands in place 3.
+D A goes with IV, not II: the smallest value is −4. C goes with II, not IV: range() gives both ends, −4 and 7.
+== rprog_pyq_j26_rs
+# j26-id114589 rprog-t3.scope
+Q Decide which x the function uses.
+= 5+4
+A [3+4] This uses the global x = 3; the local x = 5 hides it.
+C [4] This is y alone; x must be added.
+D [5] This is the local x alone; y must be added.
+== sampling_pyq_j26_rs
+# j26-id114530 sampling-t2.stratified
+Q Share the sample in proportion to Nₕ × Sₕ.
+= 50*350*2/(150*2+350*2)
+A [50/2] This splits the sample equally and ignores the stratum sizes.
+B ~ This is 60% of the sample, but stratum 2 holds 350 of the 500 units, or 70%.
+D ~ This is 80% of the sample, but stratum 2 holds 350 of the 500 units, or 70%.
+# j26-id114531 sampling-t6.pps
+Q Find the chance on a completed draw: size divided by total size.
+= why Lahiri's method picks unit i with chance proportional to Xᵢ, and the sizes add to NX̄.
+A This does not depend on Xᵢ, so it is not proportional to size.
+B This does not depend on Xᵢ, so it is not proportional to size.
+D The chance is proportional to Xᵢ, not to its square.
+# j26-id114533 sampling-t10.srs
+Q Test each statement against a standard result.
+= why Without replacement wins over with; the ratio estimator has a bias of order 1/n; negative correlation helps clusters; systematic sampling needs a correlation below −1/(kn − 1).
+B Statement D is false: the correlation must be less than −1/(kn − 1). Statement C is true and missing: the design effect 1 + (M − 1)ρ is then below 1.
+C Statement A is false: sampling without replacement has the smaller variance. Statement C is true and missing: the design effect 1 + (M − 1)ρ is then below 1.
+D Statement D is false: the correlation must be less than −1/(kn − 1). Statement B is true and missing: it is a ratio of two random quantities, with a bias of order 1/n.
+# j26-id114535 sampling-t10.choose
+Q Match each method with the population it is made for.
+= why Similar units: simple random. Different groups: stratified. No list: cluster. Unequal sizes: varying probabilities.
+A B goes with IV, not I: strata are for a heterogeneous population. D goes with I, not IV: varying probabilities give larger units more weight.
+B A goes with III, not IV: simple random sampling suits a homogeneous population. B goes with IV, not III: strata are for a heterogeneous population.
+C C goes with II, not I: clusters are used when there is no list of units. D goes with I, not II: varying probabilities give larger units more weight.
+== stochastic_pyq_j26_rs
+# j26-id114581 stochastic-t5.poisson
+Q Use the memoryless property: only the 2 extra minutes matter.
+= near(exp(-2*6)/exp(-2*4), exp(-4), 1e-12)
+A The exponent is rate × extra time = 2 × 2 = 4, not 1.
+C 6 is the total time without the rate; the extra time is 2 minutes at rate 2.
+D This is the chance of an arrival in half a minute; the question asks for more waiting.
+# j26-id114582 stochastic-t4.classification
+Q Check whether all states reach each other, then the common divisor of the return times.
+= why Every state can be reached from every other, so the chain is irreducible. Returns are possible only at multiples of 2, so the chain is periodic.
+A Returns are possible only at multiples of 2, so the chain is periodic.
+C Every state can be reached from every other, so the chain is irreducible. Returns are possible only at multiples of 2, so the chain is periodic.
+D Every state can be reached from every other, so the chain is irreducible.
+# j26-id114583 stochastic-t4.classification
+Q Use that communicating is an equivalence relation.
+= why i and k share a class, and so do k and j, so i and j are in the same class.
+A State k is in both classes, so they are not disjoint.
+C k communicates with i and with j, so it belongs to both classes.
+D The period is the same for all states of one class.
+# j26-id114584 stochastic-t6.walk
+Q Compare p with 1/2, then use the ruin formula against an unlimited opponent.
+= near((3/4)*(1/3)**2 + 1/4, 1/3)
+A This is the chance of at least one loss in the first 100 plays, which does not mean ruin.
+B This is the chance of losing the first 100 plays in a row. Ruin can also come after some wins.
+C ~ Ruin is certain only when p ≤ 1/2. Here the game favours the gambler, who may never be ruined.
+# j26-id114585 stochastic-t5.poisson
+Q Given the total, the count from the first process is binomial.
+= near(C(4,1)*(1/3)*(2/3)**3, 2**5/3**4)
+A This is P(N₁(1) = 1) without the condition. Given the total, λ cancels.
+C This is the chance of one event in total in unit time. Given the total, λ cancels.
+D The factor (2/3)³ for the three events of the second process is taken as (1/3)³.
+# j26-id114597 stochastic-t1.nstep
+Q Add the chances of all three-step paths from 1 to 2.
+= near(mul(mul([[0.7,0.3,0],[0.7,0,0.3],[0,0.7,0.3]], [[0.7,0.3,0],[0.7,0,0.3],[0,0.7,0.3]]), [[0.7,0.3,0],[0.7,0,0.3],[0,0.7,0.3]])[0][1], 0.3*0.7*(1+0.3))
+A Three moves up from state 1 end in state 3, not in state 2.
+C The paths are qqp, pqp and ppq. They add to pq(q + p + p) = pq(1 + p).
+D This is one path only, 1→1→1→2. Two more lead to state 2.
+# j26-id114598 stochastic-t2.stationary
+Q Balance the flow between neighbouring states, then make the values add to 1.
+= near(mul([[1/3,1/3,1/3]], [[0.5,0.5,0],[0.5,0,0.5],[0,0.5,0.5]])[0][1], 1/3)
+? The key holds only when p = q = 1/2. In general the values are proportional to 1, p/q and (p/q)².
+A State 2 cannot have probability 0, because state 1 moves to it with chance p > 0.
+B State 2 cannot have probability 0, because states 1 and 3 both move to it.
+C ~ Balance needs pπ₁ = qπ₂ and pπ₂ = qπ₃, so the values rise or fall steadily; the middle one cannot be the largest.
+# j26-id114599 stochastic-t3.firstpassage
+Q Avoid state 2 for four steps, then move there.
+= near(0.7**4*0.3, 0.7*0.7*0.7*0.7*[[0.7,0.3,0],[0.7,0,0.3],[0,0.7,0.3]][0][1])
+B From state 1 the only way to avoid state 2 is to stay, and staying has chance q, not p.
+C A second p would need a second move up, which happens only after state 2 has been visited.
+D The path is fixed: stay at 1 four times, then move. There is nothing to add up.
+# j26-id114600 stochastic-t3.firstpassage
+Q List the paths that leave 1 and first come back at step 3.
+= why The chain must go 1→2, stay away from 1 at step 2, so go to 3, and then jump 3→1, which has probability 0.
+A This is the path 1→2→3 followed by a move to 1, but 3→1 has probability 0.
+B This is the path 1→1→2→1, which is already back at 1 after one step.
+D This is f₁₁⁽²⁾, the return 1→2→1 in two steps.
+# j26-id114601 stochastic-t3.firstpassage
+Q From state 1, wait for the first move to state 2.
+= near(total(Array.from({length:400}, (_, k) => (k+1)*0.7**k*0.3)), 1/0.3, 1e-9)
+A Each step moves to 2 with chance p > 0, so the mean wait is finite.
+B q is the chance of staying in state 1; the wait is for the move with chance p.
+C p is a probability below 1, but at least one step is needed.
+== timeseries_j26fill_pyq_variants
+# j26v-g23-01 timeseries-t6.walk
+Q Count the shocks between the two times.
+= 3*4
+A [4] This is the variance of one step; there are three.
+B [3**2*4] This is the variance of 3ε. Three separate shocks add their variances, so the factor is 3.
+C [3] This is the number of steps; multiply by σ² = 4.
+== timeseries_pyq_j26_rs
+# j26-id114568 timeseries-t4.acvf
+Q Take variances on both sides, using that the variance is the same at every t.
+= 4/(1-0.6**2)
+A [4/0.6] This divides by φ; the variance needs 1 − φ².
+B [4/(1-0.6)] This divides by 1 − φ; the variance needs 1 − φ².
+D [4/0.6**2] This divides by φ²; the variance needs 1 − φ².
+# j26-id114603 timeseries-t1.stationarity
+Q Test the autoregressive part for stationarity and the moving-average part for invertibility.
+= why Φ₁ + Φ₂ = 0.7, Φ₂ − Φ₁ = −0.1 and |Φ₂| = 0.3 are all below 1, so the process is stationary. θ₁ + θ₂ = 1 is not below 1, so the process is not invertible.
+A θ₁ + θ₂ = 1 is not below 1, so the process is not invertible.
+C Φ₁ + Φ₂ = 0.7, Φ₂ − Φ₁ = −0.1 and |Φ₂| = 0.3 are all below 1, so the process is stationary. θ₁ + θ₂ = 1 is not below 1, so the process is not invertible.
+D Φ₁ + Φ₂ = 0.7, Φ₂ − Φ₁ = −0.1 and |Φ₂| = 0.3 are all below 1, so the process is stationary.
+# j26-id114604 timeseries-t7.spectral
+Q Take the squared modulus of the moving-average polynomial.
+= [0,0.1,0.3].every(w => near((1+0.7*cos(2*PI*w))**2+(0.7*sin(2*PI*w))**2, 1.49+1.4*cos(2*PI*w)))
+? The key fits yₜ = εₜ + 0.7εₜ₋₁. With the minus sign as printed the spectrum is 1.49 − 1.4cos(2πω), which is not an option.
+A The reciprocal is the shape of an AR(1) spectrum, and the cosine term needs 2 × 0.7.
+C Multiplied out, the cosine term is 1.49 × 0.7 = 1.043, but it must be 1.4.
+D The reciprocal is the shape of an AR(1) spectrum.
+# j26-id114605 timeseries-t4.acvf
+Q Find r(0), then multiply by 0.6 once for each lag.
+= near(1/(1-0.6**2), 1/0.64)
+A This is the autocorrelation; it must be multiplied by r(0) = 1/0.64.
+B A cut-off after lag 1 belongs to a moving average. Here r(h) dies away but never stops.
+D This divides by φ² = 0.36; the variance needs 1 − φ² = 0.64.
+# j26-id114606 timeseries-t5.arima
+Q Check for a unit root, take it out, then read the orders.
+= [-2,0.3,1.7].every(b => near(1-0.6*b-0.4*b*b, (1-b)*(1+0.4*b)))
+A 0.6 + 0.4 = 1 gives a unit root, so the process is not a stationary ARMA.
+B There are two autoregressive terms and one moving-average term, and 0.6 + 0.4 = 1 gives a unit root.
+C One of the two autoregressive factors is the difference 1 − B, so one is left; and θ₁ = 0.5 gives a moving-average part.
+# j26-id114607 timeseries-t2.identify
+Q Identify the model, then recall where its partial autocorrelation stops.
+= why With both θ equal to 0 this is an AR(2), so α(h) = 0 exactly from lag 3.
+A α(2) equals Φ₂ = 0.3, which is not 0.
+B α(2) equals Φ₂ = 0.3, which is not 0.
+D An AR(2) has zero partial autocorrelation after lag 2.
