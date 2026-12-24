@@ -46,6 +46,15 @@ function visRange(v,all){
   if(v.ymax===undefined)hi=lo+(hi-lo)*1.08;
   return[lo,hi];
 }
+// On a phone a chart is drawn on a narrower canvas, so all of it fits the screen with its text still readable; a wide drawing
+// would have to scroll sideways and hide its right-hand side. Bars whose names need more room keep the wide drawing.
+const VIS_NARROW=380,visTextW=t=>String(t==null?"":t).length*5.6;
+function visBase(v){
+  if(typeof window==="undefined"||!(window.innerWidth<620))return VIS_W;
+  if(v.type==="bar"&&v.xlabels){const slot=(VIS_NARROW-VIS_P.l-VIS_P.r)/(v.xlabels.length||1);
+    if(v.xlabels.some(t=>visTextW(t)>slot))return VIS_W}
+  return VIS_NARROW;
+}
 function visChartSVG(v,frame){
   const x=v.x||[],f=frame>=0&&v.frames?v.frames[frame]:null;
   const series=(v.series||[]).map((s,i)=>f&&f.series&&f.series[i]?Object.assign({},s,f.series[i]):s);
@@ -61,7 +70,8 @@ function visChartSVG(v,frame){
   const fx=allX.filter(isFinite);
   let x0=v.type==="bar"?x[0]-0.5*(x[1]-x[0]||1):(v.xmin!==undefined?v.xmin:Math.min(...fx)),
       x1=v.type==="bar"?x[x.length-1]+0.5*(x[1]-x[0]||1):(v.xmax!==undefined?v.xmax:Math.max(...fx));
-  let W=VIS_W-VIS_P.l-VIS_P.r,VW=VIS_W,H=VIS_H-VIS_P.t-VIS_P.b;
+  const VB=visBase(v),narrow=VB<VIS_W;
+  let W=VB-VIS_P.l-VIS_P.r,VW=VB,H=VIS_H-VIS_P.t-VIS_P.b;
   if(v.equal&&v.type!=="bar"){
     // one unit is the same length on both axes, so a circle is drawn round. The plot may grow to
     // 300 tall; taller data narrows it, flatter data stretches the y-range.
@@ -74,7 +84,9 @@ function visChartSVG(v,frame){
   const base=VH-VIS_P.b;
   let s='<line x1="'+VIS_P.l+'" y1="'+base+'" x2="'+(VW-VIS_P.r)+'" y2="'+base+'" stroke="var(--line2)"/>'+
         '<line x1="'+VIS_P.l+'" y1="'+VIS_P.t+'" x2="'+VIS_P.l+'" y2="'+base+'" stroke="var(--line2)"/>';
-  const xt=v.type==="bar"?(x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6)):visTicks(x0,x1,6);
+  let xt=v.type==="bar"?(x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6)):visTicks(x0,x1,narrow?4:6);
+  // numbers under neighbouring bars never touch: when they would, every second (third, ...) one is printed
+  if(v.type==="bar"&&x.length<=16&&!v.xlabels){const k=Math.ceil((Math.max(...x.map(t=>visTextW(visFmt(t))))+3)/(W/x.length));if(k>1)xt=x.filter((t,i)=>i%k===0)}
   xt.forEach(t=>{const px=X(t).toFixed(1);
     s+='<line x1="'+px+'" y1="'+base+'" x2="'+px+'" y2="'+(base+4)+'" stroke="var(--line2)"/>'+
        '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?svgText(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>'});
@@ -83,16 +95,22 @@ function visChartSVG(v,frame){
        '<text x="'+(VIS_P.l-7)+'" y="'+py+'" text-anchor="end" dominant-baseline="middle" class="vt">'+visFmt(t)+'</text>'});
   if(v.xlab)s+='<text x="'+((VIS_P.l+VW-VIS_P.r)/2)+'" y="'+(VH-3)+'" text-anchor="middle" class="vt">'+svgText(v.xlab)+'</text>';
   if(v.ylab)s+='<text x="11" y="'+((VIS_P.t+base)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 11 '+((VIS_P.t+base)/2)+')">'+svgText(v.ylab)+'</text>';
+  // labels are placed last, on top of every line: kept inside the drawing, and moved down a line when they would touch another
+  const put=[];let labels="";
+  const label=(cls,text,px,py,anchor,dy)=>{
+    const w=visTextW(text),left=anchor==="end"?px-w:px-w/2,l=Math.max(2,Math.min(VW-2-w,left));let y=py;
+    for(let k=0;k<4&&put.some(q=>l<q.r+3&&l+w>q.l-3&&Math.abs(y-q.y)<11);k++)y+=dy;
+    put.push({l:l,r:l+w,y:y});
+    labels+='<text class="'+cls+'" x="'+(anchor==="end"?l+w:l+w/2).toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anchor+'">'+svgText(text)+'</text>'};
   if(v.shade){
     const sh=v.shade,sy=(series[sh.series||0]||{}).y||[];
     const pts=x.map((t,i)=>[t,sy[i]]).filter(p=>p[0]>=sh.from-1e-12&&p[0]<=sh.to+1e-12&&isFinite(p[1]));
-    if(pts.length>1)s+='<path class="visshade" d="M'+X(pts[0][0]).toFixed(1)+' '+base+' '+
-      pts.map(p=>'L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')+' L'+X(pts[pts.length-1][0]).toFixed(1)+' '+base+' Z"/>'+
-      (sh.label?'<text class="vt visl" x="'+X((pts[0][0]+pts[pts.length-1][0])/2).toFixed(1)+'" y="'+(base-8)+'" text-anchor="middle">'+svgText(sh.label)+'</text>':"");
+    if(pts.length>1){s+='<path class="visshade" d="M'+X(pts[0][0]).toFixed(1)+' '+base+' '+
+      pts.map(p=>'L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')+' L'+X(pts[pts.length-1][0]).toFixed(1)+' '+base+' Z"/>';
+      if(sh.label)label("vt visl",sh.label,X((pts[0][0]+pts[pts.length-1][0])/2),base-8,"middle",-12)}
   }
   (v.hline||[]).forEach(h=>{const py=Y(h.y).toFixed(1);
-    s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'+
-       (h.label?'<text class="vt visl" x="'+(VW-VIS_P.r-4)+'" y="'+(+py-5)+'" text-anchor="end">'+svgText(h.label)+'</text>':"")});
+    s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'});
   // bars grow from zero, up or down; when zero is outside the range they start at the axis, as before
   const zero=y0<0?Y(Math.min(0,y1)):base;
   if(v.type==="bar"&&zero<base-0.5)s+='<line class="viszero" x1="'+VIS_P.l+'" y1="'+zero.toFixed(1)+'" x2="'+(VW-VIS_P.r)+'" y2="'+zero.toFixed(1)+'" stroke="var(--line2)"/>';
@@ -114,11 +132,13 @@ function visChartSVG(v,frame){
     }
   });
   marks.forEach(m=>{const px=X(m.x);if(px<VIS_P.l-1||px>VW-VIS_P.r+1)return;
-    s+='<line class="vmark'+(m.style==="alt"?" alt":m.style==="aux"?" aux":"")+'" x1="'+px.toFixed(1)+'" y1="'+VIS_P.t+'" x2="'+px.toFixed(1)+'" y2="'+base+'"/>'+
-      (m.label?'<text class="vt vl" x="'+px.toFixed(1)+'" y="'+(VIS_P.t+10)+'" text-anchor="middle">'+svgText(m.label)+'</text>':"")});
+    s+='<line class="vmark'+(m.style==="alt"?" alt":m.style==="aux"?" aux":"")+'" x1="'+px.toFixed(1)+'" y1="'+VIS_P.t+'" x2="'+px.toFixed(1)+'" y2="'+base+'"/>';
+    if(m.label)label("vt vl",m.label,px,VIS_P.t+10,"middle",12)});
+  (v.hline||[]).forEach(h=>{if(h.label)label("vt visl",h.label,VW-VIS_P.r-4,Y(h.y)-5,"end",-12)});
   const legend=series.length>1?series.map((sr,i)=>'<span class="vislg'+(sr.style?" "+sr.style:"")+(sr.dots||v.type==="scatter"?" dots":"")+'"><i></i>'+richText(sr.label||"")+'</span>').join(""):"";
-  const sz=VW<VIS_W?' style="width:'+(100*VW/VIS_W).toFixed(1)+'%;min-width:'+Math.round(480*VW/VIS_W)+'px;margin:0 auto"':"";
-  return{svg:'<svg viewBox="0 0 '+VW+' '+VH+'"'+sz+' role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+'</svg>',legend:legend};
+  const sz=narrow?' style="width:'+(100*VW/VB).toFixed(1)+'%;min-width:0;margin:0 auto"':
+    VW<VIS_W?' style="width:'+(100*VW/VIS_W).toFixed(1)+'%;min-width:'+Math.round(480*VW/VIS_W)+'px;margin:0 auto"':"";
+  return{svg:'<svg viewBox="0 0 '+VW+' '+VH+'"'+sz+' role="img" aria-label="'+esc(v.alt||v.title||"chart")+'">'+s+labels+'</svg>',legend:legend};
 }
 function visChart(v,key){
   const fr=v.frames&&v.frames.length?0:-1,out=visChartSVG(v,fr);
