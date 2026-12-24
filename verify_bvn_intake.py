@@ -5,7 +5,7 @@ from fractions import Fraction as F
 from pathlib import Path
 R = Path(__file__).resolve().parent
 L = json.loads((R / "seed/lesson_multivariate_t1.json").read_text(encoding="utf-8"))
-assert L["id"] == "multivariatet1" and len(L["scenes"]) == 16
+assert L["id"] == "multivariatet1" and [s["id"] for s in L["scenes"] if s.get("ext")] == ["s16", "s17"]
 txt = json.dumps(L, ensure_ascii=False)
 Phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))
 
@@ -61,6 +61,6 @@ pr = 1 - Phi((0 - 2)/math.sqrt(7))
 assert abs(pr - 0.7752) < 5e-4, pr
 
 # 5. The lesson text contains the figures used.
-for s in ["0.6827", "0.7752", "N(13,16)", "ρσ₁σ₂", "6π√3"]:
+for s in ["0.6827", "≈ 0.775", "N(13,16)", "ρσ₁σ₂", "6π√3"]:
     assert s in txt, s
 print("ok", round(pr, 4), round(p, 4))
