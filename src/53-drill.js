@@ -27,7 +27,7 @@ function drillHTML(){
     return '<button class="opt'+cls+'" data-opt="'+L+'" aria-pressed="'+(D.pick===L)+'"'+(D.shown?" disabled":"")+'><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("");
   const stmts=(q.statements||[]).map((s,k)=>{
     const L=String.fromCharCode(65+k),v=D.verd[L];
-    return '<div class="stmt'+(v==="T"?" v-t":v==="F"?" v-f":"")+'"><span class="sl">'+L+'</span><span class="sb">'+richText(s)+'</span>'+
+    return '<div class="stmt'+(v==="T"?" v-t":v==="F"?" v-f":"")+'"><span class="sl">'+stmtLabel(q,k)+'</span><span class="sb">'+richText(s)+'</span>'+
       '<span class="sv"><button class="vb t" data-v="'+L+'|T" aria-pressed="'+(v==="T")+'"'+(D.shown?" disabled":"")+'>T</button>'+
       '<button class="vb f" data-v="'+L+'|F" aria-pressed="'+(v==="F")+'"'+(D.shown?" disabled":"")+'>F</button></span></div>'}).join("");
   // match the following: two columns; tap a List I row then its partner to pair them. Colours follow the key once
@@ -48,7 +48,7 @@ function drillHTML(){
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span class="lbl">this set</span><b>'+done+' / '+total+' answered</b></div>'+bar(pc(done,total),"ac",true)+'</div>'+
   '<div class="card">'+
     '<p class="note" style="margin-bottom:8px">'+esc(F.hint)+'</p>'+
-    '<div class="stem">'+richText(ML?ML.lead:q.stem)+'</div>'+
+    '<div class="stem">'+stemHTML(ML?ML.lead:q.stem)+'</div>'+
     (q.needsReview?'<div class="expl bad"><h4>Options need repair</h4>'+richText(q.reviewNote||'')+'</div>':"")+
     pairs+seq+
     (stmts?'<div style="margin-bottom:12px">'+stmts+'</div>':"")+
@@ -91,6 +91,6 @@ function verdictsHTML(q,said){
   if(!q.verdicts)return "";
   return '<div class="vlist">'+Object.keys(q.verdicts).sort().map(L=>{const v=q.verdicts[L];
     const got=(said||{})[L],tf=(v.tf===true||v.tf==="T")?"T":"F";
-    return '<div class="vitem"><b>'+L+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why||"")+
+    return '<div class="vitem"><b>'+stmtLabel(q,"ABCD".indexOf(L))+'</b><span class="tf '+tf+'">'+tf+'</span><span>'+richText(v.why||"")+
       (got&&got!==tf?' <b style="color:var(--bad)">— you said '+got+'</b>':got===tf?' <b style="color:var(--ok)">✓</b>':"")+'</span></div>'}).join("")+'</div>';
 }

@@ -529,7 +529,7 @@ add("j26v-q16-05", ["Test: c(1, 6, -14, -154, 0) < 0 is FALSE FALSE TRUE TRUE FA
 add("j26-q17", ["Standardise: Σ₁^(−1/2)Xᵢ ~ N₄(0, I₄) and Σ₂^(−1/2)Yⱼ ~ N₄(0, I₄), all five independent.",
                 "Expand: Z = Σᵢ (Σ₁^(−1/2)Xᵢ)(Σ₁^(−1/2)Xᵢ)′ + Σⱼ (Σ₂^(−1/2)Yⱼ)(Σ₂^(−1/2)Yⱼ)′, a sum of 2 + 3 = 5 outer products.",
                 "Rule: a sum of m independent outer products of N_p(0, I) vectors is W_p(m, I).",
-                "Conclude: p = 4 (each vector's length) and m = 5, so Z ~ W₄(5, I₄)."], key="Z ∼ W4 (5, I4 )")
+                "Conclude: p = 4 (each vector's length) and m = 5, so Z ~ W₄(5, I₄)."], key="Z ~ W₄(5, I₄)")
 add("j26v-q17-04", ["Rule: independent Wisharts with the same dimension and the same Σ add, and their degrees of freedom add.",
                     "Substitute: W₃(4, Σ) + W₃(6, Σ) = W₃(4 + 6, Σ) = W₃(10, Σ); the dimension stays 3."], key="W₃(10, Σ)")
 

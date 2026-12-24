@@ -26,7 +26,7 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
   (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
   read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ};")(S, () => "");
+  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -66,12 +66,12 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (cons
   tagged += x.tags.length;
   // rebuild: body sentences in place, tagged sentences carry their label back
   const parts = norm(e).split(/(?<=[.!?])\s+(?=[A-Z(“"'])/);
-  const rebuilt = parts.filter(p => !/^(Shortcut|Trap|Check):\s*\S/.test(p)).join(" ");
+  const rebuilt = parts.filter(p => !/^(Shortcut|Trap|Check|Idea):\s*\S/.test(p)).join(" ");
   if (norm(x.body) !== rebuilt) lost.push(q.id);
   const tagText = x.tags.map(t => t[0] + ": " + t[1]);
   if (tagText.some(t => parts.indexOf(t) < 0)) lost.push(q.id);
   const html = api.explHTML(e);
-  const vis = api.mathBare(api.mathVis(html.replace(/<b>(Shortcut|Trap|Check)<\/b>/g, "")));
+  const vis = api.mathBare(api.mathVis(html.replace(/<b>(Shortcut|Trap|Check|Idea)<\/b>/g, "")));
   // richText's own guarantee: what is shown equals the source text (it compares against the raw string)
   if (vis !== api.mathBare(x.body + x.tags.map(t => t[1]).join(""))) drift.push(q.id);
 }
@@ -96,7 +96,7 @@ for (const q of worked) {
     api.vizShow(q.viz).forEach(l => { if (labels.indexOf(l) < 0) showBad.push(q.id + ": " + l); });
     if (!api.vizHTML(q).includes("<svg")) vizBad.push(q.id + " (not rendered)");
   }
-  if (q.work && (api.workHTML(q).match(/<li>/g) || []).length !== q.work.length) workBad.push(q.id);
+  if (q.work && (api.workHTML(q).match(/<li>/g) || []).length !== api.workParts(q).steps.length) workBad.push(q.id);
 }
 check("every chart in the bank exists and draws without NaN (" + worked.filter(q => q.viz).length + " charts)", worked.length > 0 && !vizBad.length, vizBad.slice(0, 5).join(" "));
 check("every readout a chart asks to show exists", !showBad.length, showBad.slice(0, 5).join("; "));
@@ -123,7 +123,7 @@ let nested; try { nested = api.richText("(z_{\u03b1/ 2}\u03c3/\u221an)"); } catc
 check("a bracket inside a bracket that does not parse falls back to plain text", api.mathBare(api.mathVis(nested)) === api.mathBare("(z_{\u03b1/ 2}\u03c3/\u221an)"), nested);
 
 /* 4c: subscripts typed with an underscore end where the mathematics says they do */
-const plainSub = t => api.richText(t).replace(/<span class="ovr[^>]*>(.)<span class="ovrm">(.)<\/span><\/span>/gu, "$1$2").replace(/<span class="fnum">/g, "[").replace(/<\/span><span class="fden">/g, " over ").replace(/<\/span><\/span>/g, "]")
+const plainSub = t => api.richText(t).replace(/<span class="fb">([()])<\/span>/g, "$1").replace(/<span class="ovr[^>]*>(.)<span class="ovrm">(.)<\/span><\/span>/gu, "$1$2").replace(/<span class="fnum">/g, "[").replace(/<\/span><span class="fden">/g, " over ").replace(/<\/span><\/span>/g, "]")
   .replace(/<sub>/g, "‹").replace(/<\/sub>/g, "›").replace(/<sup>/g, "^").replace(/<[^>]+>/g, "");
 const SUBS = {
   "z_ασ/√n": "[z‹α›σ over √n]", "t_{n−1,α/2}S/√n": "[t‹n−1,α/2›S over √n]", "z_(α/2)": "z‹α/2›", "X_(n/2)": "X‹(n/2)›", "X_(1)+2": "X‹(1)›+2",
@@ -149,6 +149,99 @@ const eachText = (v, f) => { if (typeof v === "string") f(v); else if (v && type
 for (const k of Object.keys(docs).filter(k => /^(qsets|lessons)\//.test(k)))
   eachText(docs[k], t => { if (t.includes("_") && api.mathBare(api.mathVis(api.richText(t))) !== api.mathBare(t)) subLost.push(k + ": " + t.slice(0, 60)); });
 check("no lesson or question text loses a character to a subscript", !subLost.length, subLost.slice(0, 3).join("; "));
+
+/* 4d: what makes an answer readable: equations on their own line, limits above and below, one idea, an elimination grid */
+const lim = api.richText("(n−1)/(∑ᵢ₌₁ⁿ ln Xᵢ) and Σ₁₁⁻¹");
+check("the limits of a sum go above and below it, a matrix Σ₁₁⁻¹ is left alone, and a drawn fraction drops its outer brackets",
+  (lim.match(/class="bigop"/g) || []).length === 1 && lim.includes('<span class="bhi">n</span>') && lim.includes('<span class="blo">i=1</span>') &&
+  lim.includes('<span class="fnum"><span class="fb">(</span>n−1<span class="fb">)</span></span>') && api.mathBare(api.mathVis(lim)) === api.mathBare("(n−1)/(∑ᵢ₌₁ⁿ ln Xᵢ) and Σ₁₁⁻¹"), lim);
+const est = docs["qsets/csir_estimation_pyq"].items, q01 = est.find(q => q.id === "csir-est-q01"), s01 = api.stemHTML(q01.stem);
+check("a density in a question is set on its own line, and the words around it stay in the sentence",
+  s01.includes('density <span class="dm">f(x|θ) = ') && s01.includes("</span> where θ&gt;0 is unknown") && api.displayText("Let X = 3.") === api.richText("Let X = 3."), s01);
+const stemLost = [];
+let own = 0, listed = 0;
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (const q of docs[k].items || []) {
+  const h = api.stemHTML(q.stem); if (h.includes('class="dm"')) own++; if (h.includes('class="slist"')) listed++;
+  if (api.mathBare(api.mathVis(h)) !== api.mathBare(q.stem)) stemLost.push(q.id);
+}
+check("no question loses a character to the new layout (" + own + " with an equation on its own line, " + listed + " with a list)", own > 100 && listed > 100 && !stemLost.length, stemLost.slice(0, 5).join(" "));
+const gridBad = []; let grids = 0;
+for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (const q of docs[k].items || []) {
+  const h = api.elimHTML(q); if (!h) continue; grids++;
+  const win = /<tr class="win"><th>([A-D])</.exec(h);
+  if (!win || win[1] !== q.answer || (h.match(/class="out"/g) || []).length !== 3 || (h.match(/class="clash"/g) || []).length < 3) gridBad.push(q.id);
+}
+check("the elimination grid leaves exactly the keyed option (" + grids + " grids)", grids > 100 && !gridBad.length, gridBad.slice(0, 5).join(" "));
+check("options are read as statement lists", api.optionSet({ options: ["Statements 1 and 3 only"] }, "Statements 1 and 3 only") === "AC" && api.optionSet({ options: ["A, B only"] }, "A, B only") === "AB" &&
+  api.optionSet({ options: ["B only"] }, "All four statements") === "ABCD" && api.optionSet({ options: ["x"] }, "Uniform(0, 1)") === null);
+const x01 = api.explainQ(q01);
+check("a CSIR answer opens with its idea, then steps, then a chart with a slider and a Play button",
+  api.explainQ({ explanation: "Idea: one. Two." }) === '<p class="xidea">one. Two.</p>' && x01.startsWith('<p class="xidea">') && x01.indexOf("xidea") < x01.indexOf("xwork") && x01.indexOf("xwork") < x01.indexOf("data-qviz") && x01.includes("data-qplay") && !/relevance|audit/i.test(x01));
+const long = api.explainQ({ explanation: "Word word word word word word. ".repeat(20), work: ["Tool: a. Trap: b.", "c"] });
+check("a long derivation is folded away when there are steps, and a trap inside a step becomes a callout",
+  long.startsWith('<ol class="xwork">') && long.includes("Read the full derivation") && long.includes('class="xtag bad"><b>Trap</b>b.') && (long.match(/<li>/g) || []).length === 2);
+
+check("brackets round a fraction stay when they hold an argument", api.mathVis(api.richText("Φ(1/√α)")) === "Φ(1√α)" && api.mathVis(api.richText("X ~ Poisson(3/4)")).includes("Poisson(34)"), api.mathVis(api.richText("Φ(1/√α)")));
+const cutAt = t => (api.displayText(t).match(/<span class="dm">([^]*?)<\/span>(?= |$)/) || ["", ""])[1].replace(/<[^>]+>/g, "");
+check("a formula set apart leaves the neighbouring words' symbols in the sentence",
+  cutAt("variance 1, P(Y = 2)=P(Y = −2) = x² + 1 and").startsWith("P(Y") && cutAt("For p = 3, ∫₁^∞ x^(−p)dx equals") === "" && cutAt("Let x² + w² = y² + z for j = 1, 2, 3 there").endsWith("z") &&
+  cutAt("Define A = ∑(yᵢ − a)² and").startsWith("A = "));
+const mtx = api.richText("P = [[1/2, 0], [ρσ, 1]] and x[[1]]");
+check("a matrix is drawn as rows and columns, with its text unchanged", (mtx.match(/class="mr"/g) || []).length === 2 && (mtx.match(/class="mc"/g) || []).length === 4 &&
+  api.mathBare(api.mathVis(mtx)) === api.mathBare("P = [[1/2, 0], [ρσ, 1]] and x[[1]]"), mtx);
+const mtxLost = []; let mtxN = 0;
+for (const k of Object.keys(docs).filter(k => /^(qsets|lessons)\//.test(k)))
+  eachText(docs[k], t => { if (!t.includes("[[")) return; const h = api.richText(t); if (h.includes("mtx")) mtxN++; if (api.mathBare(api.mathVis(h)) !== api.mathBare(t)) mtxLost.push(k + ": " + t.slice(0, 60)); });
+check("no text loses a character to a matrix or a stacked sum (" + mtxN + " texts with a matrix)", mtxN > 50 && !mtxLost.length, mtxLost.slice(0, 3).join("; "));
+
+/* 4e: the chart numbers, re-derived. Every mean and standard deviation in ESTK is compared with a seeded simulation. */
+let seed = 20261224;
+const U = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const Z = () => Math.sqrt(-2 * Math.log(1 - U())) * Math.cos(2 * Math.PI * U()), EX = r => -Math.log(1 - U()) / r;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)), sum = a => a.reduce((x, y) => x + y, 0), avg = a => sum(a) / a.length;
+const ss = a => { const m = avg(a); return sum(a.map(x => (x - m) * (x - m))); }, sq = a => sum(a.map(x => x * x));
+const SIM = {
+  "power-mean": n => { const s = -sum(rep(n, () => Math.log(Math.pow(1 - U(), 1 / 2)))); return [s / n, n / s, (n - 1) / s, 2 * s / n]; },
+  "shift-min": n => { const x = rep(n, () => 1 + EX(1)), m = Math.min(...x); return [avg(x), m, m - 1 / n]; },
+  "two-n": n => { const x = rep(2 * n, () => 1 + Z()); return [avg(x.slice(0, n)), sum(x) / n, avg(x.filter((_, i) => i % 2 === 0))]; },
+  "pair-var": n => { const p = rep(2 * n, Z), x = p.slice(0, n); return [sum(rep(n, i => (p[2 * i] - p[2 * i + 1]) ** 2)) / n, ss(x) / n, sq(x) / n, ss(x) / (n - 1)]; },
+  "known-mean": n => { const x = rep(n, Z); return [sq(x) / n, sq(x) / (n - 1), ss(x) / n, ss(x) / (n - 1)]; },
+  "var-div": n => { const s = ss(rep(n, Z)); return [s / (n - 1), s / n, s / (n + 1)]; },
+  "square-div": n => { const s = sq(rep(n, Z)); return [s / (n - 1), s / n, s / (n + 1), s / (n + 2)]; },
+  "circle": n => { const x = rep(n, () => 2 + Z()), m = avg(x) ** 2, s2 = ss(x) / (n - 1), P = Math.PI; return [P * m, P * sq(x) / n, P * (sq(x) / n - s2), P * (m - s2)]; },
+  "max-third": n => { const t = Math.max(...rep(n, () => 3 * U())) / 3; return [t, t * (n + 1) / n]; },
+  "max-shift": n => { const t = Math.max(...rep(n, () => 3 * U())); return [t, t - 1]; },
+  "min-max-unit": n => { const x = rep(n, () => 1 + U()); return [Math.min(...x), Math.max(...x)]; },
+  "root-var": n => { const v = ss(rep(n, Z)) / (n - 1); return [Math.sqrt(v), v]; },
+  "exp-rate": n => { const m = avg(rep(n, () => EX(1))); return [1 / m, (n - 1) / (n * m)]; },
+  "gamma-rate": n => { const x = rep(n, () => EX(1) + EX(1) + EX(1)); return [2 * avg(x.map(v => 1 / v)), 3 * n / sum(x)]; },
+  "cut-zero": n => { const m = avg(rep(n, () => 0.2 + Z())); return [m, Math.max(m, 0)]; },
+  "noisy": n => { const x = rep(n, i => Math.sqrt(i + 1) * Z()); return [avg(x), sum(x.map((v, i) => v / (i + 1))) / sum(x.map((_, i) => 1 / (i + 1)))]; },
+};
+const simBad = [], REPS = 20000, N0 = 12;
+for (const k of Object.keys(api.ESTK)) {
+  const rows = api.ESTK[k].rows(N0), got = rep(REPS, () => SIM[k](N0));
+  rows.forEach((r, j) => { const c = got.map(g => g[j]), m = avg(c), s = Math.sqrt(ss(c) / REPS);
+    if (Math.abs(m - r[1]) > 5 * r[2] / Math.sqrt(REPS) || Math.abs(s / r[2] - 1) > 0.05) simBad.push(k + " " + r[0] + ": " + m.toFixed(3) + "/" + s.toFixed(3) + " against " + r[1].toFixed(3) + "/" + r[2].toFixed(3)); });
+}
+check("the averages and spreads on the estimator charts match a simulation (" + Object.keys(api.ESTK).length + " models)", Object.keys(SIM).length === Object.keys(api.ESTK).length && !simBad.length, simBad.join("; "));
+// each chart's best θ against the question's keyed answer or a brute-force scan
+const readOf = (q, l, over) => { const C = api.VIZ[q.viz.type], st = Object.assign(C.init(q.viz), over || {}); return (C.draw(st).read.find(r => r[0] === l) || [])[1]; };
+const winBad = [];
+for (const q of worked.filter(q => q.viz && q.viz.type === "window-mle")) {
+  const v = api.VIZ["window-mle"].init(q.viz), L = t => { const lo = v.a1 * t + v.b1, hi = v.a2 * t + v.b2; return hi > lo && v.X.every(x => x >= lo - 1e-9 && x <= hi + 1e-9) ? -v.X.length * v.pw * Math.log(v.cube ? 3 * t * (1 + t * t) : hi - lo) : -Infinity; };
+  let best = -Infinity, arg = []; for (let i = 0; i <= 20000; i++) { const t = v.from + (v.to - v.from) * i / 20000, l = L(t); if (l > best + 1e-7) { best = l; arg = [t]; } else if (Math.abs(l - best) <= 1e-7) arg.push(t); }
+  const r = readOf(q, "best θ"), tied = arg.length > 5;
+  if (tied !== (r === "every allowed value ties") || (!tied && Math.abs(+r.replace("−", "-") - arg[0]) > 0.003 * (v.to - v.from))) winBad.push(q.id + " " + r + " " + arg[0]);
+}
+check("each sliding-window chart finds the same best θ as a brute-force scan", !winBad.length, winBad.join("; "));
+const byId = id => worked.find(q => q.id === "csir-" + id);
+check("the likelihood charts peak at the keyed answers", readOf(byId("meth-2024-jun-q77"), "peak at") === "5/7" && readOf(byId("meth-2025-jun-q87"), "peak at") === "2/3" && readOf(byId("meth-2024-dec-q81"), "peak at") === "1/3" &&
+  /level/.test(readOf(byId("samp-q104"), "L(N + 1)/L(N)", { N: 119 })) && /rising/.test(readOf(byId("samp-q104"), "L(N + 1)/L(N)", { N: 118 })) && readOf(byId("est-q44"), "best θ") === "27");
+const sliderBad = [];
+for (const q of worked.filter(q => q.viz)) { const C = api.VIZ[q.viz.type]; for (const c of (C.controls ? C.controls(C.init(q.viz)) : [])) for (const v of [c.min, (c.min + c.max) / 2, c.max]) {
+  const st = C.init(q.viz); st[c.k] = c.step >= 1 ? Math.round(v) : v; let o; try { o = C.draw(st); } catch (e) { o = { svg: "NaN" }; } if (/NaN|undefined|Infinity/.test(o.svg)) sliderBad.push(q.id + " " + c.k + "=" + st[c.k]); } }
+check("every question chart still draws at both ends of each slider", !sliderBad.length, sliderBad.slice(0, 6).join("; "));
 
 /* 5 */
 const two = paper.items.find(q => api.lessonsFor({ ...q, source: "pyq" }).length >= 2);

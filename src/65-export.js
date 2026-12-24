@@ -21,7 +21,7 @@ function exportMd(mid,what){
       L.push("");
       if(isFree(q))L.push("*Write in your answer — nothing to guess from.*");
       else (q.options||[]).forEach((o,j)=>L.push(String.fromCharCode(65+j)+". "+o));
-      L.push("","> **Answer"+(isFree(q)?": ":" ")+q.answer+(isFree(q)?"":".")+"** "+String(q.explanation||"").replace(/\s+/g," "));
+      L.push("","> **Answer"+(isFree(q)?": ":" ")+q.answer+(isFree(q)?"":".")+"** "+String(q.explanation||"").replace(/^Idea:\s*/,"").replace(/\s+/g," ")+(q.work||[]).map((w,i)=>"\n> "+(i+1)+". "+w).join(""));
       if(q.check)L.push(">","> *Check:* "+q.check);
       if(q.verdicts)Object.keys(q.verdicts).sort().forEach(Ltr=>{const v=q.verdicts[Ltr];
         L.push(">","> ("+Ltr+") "+((v.tf===true||v.tf==="T")?"TRUE":"FALSE")+" — "+(v.why||""))});

@@ -203,14 +203,19 @@ function mathFold(toks) {
 }
 
 /* (1/n)² keeps its brackets: without them the power looks as if it belonged to the n */
+/* the bar already groups what is above and below it: (n−1)/(∑ ln Xᵢ) needs no brackets once it is drawn. They stay in the
+   text as .fb, and show again in an exponent, where a fraction is set on one line: e^(−(x−θ)/β). */
+const unwrap = n => n.t === "grp" && n.open === "(" && n.close === ")"
+  ? '<span class="fb">(</span>' + mathRender(n.kids) + '<span class="fb">)</span>' : mathRender([n]);
 const raisedNext = n => !!n && n.t === "id" && MRAISED.test(n.v[0]);
 function mathRender(nodes) {
   return nodes.map((n, i) => {
     if (n.t === "id" || n.t === "op") return mesc(n.v);
     if (n.t === "grp") {
       const inner = mathRender(n.kids);
-      // brackets whose only job was to delimit a fraction can go
-      return (n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
+      // brackets whose only job was to delimit a fraction can go; after a symbol they are its argument, as in Φ(1/√α)
+      const arg = nodes[i - 1] && /^(id|sub|sup)$/.test(nodes[i - 1].t);
+      return (!arg && n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
         ? inner : mesc(n.open) + inner + mesc(n.close);
     }
     if (n.t === "app") return mathRender(n.kids);
@@ -221,8 +226,8 @@ function mathRender(nodes) {
       return mathRender([n.base.t === "grp" ? Object.assign({ pow: 1 }, n.base) : n.base]) + "<sup>" + inner + "</sup>";
     }
     if (n.t === "frac")
-      return '<span class="frac"><span class="fnum">' + mathRender([n.num]) +
-             '</span><span class="fden">' + mathRender([n.den]) + "</span></span>";
+      return '<span class="frac"><span class="fnum">' + unwrap(n.num) +
+             '</span><span class="fden">' + unwrap(n.den) + "</span></span>";
     return "";
   }).join("");
 }
@@ -236,7 +241,18 @@ function mathWalk(nodes) {                 // fold inside groups too
 }
 
 const mathBare = t => String(t).replace(/[()[\]{}\s^/_]/g, "");
-const mathVis = h => h.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&")
+/* ∑ᵢ₌₁ⁿ and ∑_{i=1}^n are drawn as textbooks do, with the limits above and below the sign. This runs on finished HTML; data-m
+   keeps the text as typed, so mathVis still sees the source and the "nothing was lost" checks keep working. */
+const LOWDIG = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "₊": "+", "₋": "−", "₌": "=", "ᵢ": "i", "ⱼ": "j", "ₖ": "k", "ₙ": "n", "ₘ": "m", "ₜ": "t", "ₕ": "h", "ₗ": "l", "ₛ": "s", "ₓ": "x", "ₚ": "p", "ᵣ": "r",
+  "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "−", "ⁿ": "n", "ᵐ": "m", "ᵏ": "k", "ⁱ": "i", "ʲ": "j", "ᵖ": "p", "ʳ": "r", "ˡ": "l", "ᴺ": "N", "ᴸ": "L", "ˢ": "s", "ᵗ": "t" };
+const unlow = t => [...t].map(c => LOWDIG[c] || c).join("");
+const bigOne = (m, op, lo, hi) => '<span class="bigop" data-m="' + m + '"><span class="bhi">' + (hi || "&nbsp;") + '</span><span class="bop">' + op + '</span><span class="blo">' + lo + "</span></span>";
+function bigOps(h) {
+  if (!/[∑∏Σ]/.test(h)) return h;
+  return h.replace(/([∑∏Σ])([ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]₌[₀-₉₊₋ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]+)([⁰¹²³⁴-⁹⁺⁻ⁿᵐᵏⁱʲᵖʳˡᴺᴸˢᵗ]+|\^∞|<sup>∞<\/sup>)?/g, (m, op, lo, hi) => bigOne(m.replace(/<[^>]*>/g, ""), op, unlow(lo), /∞/.test(hi || "") ? "∞" : unlow(hi || "")))
+    .replace(/([∑∏Σ])<sub>([a-z]=[^<]{1,6})<\/sub>(?:<sup>([^<]{1,5})<\/sup>)?/g, (m, op, lo, hi) => bigOne(m.replace(/<[^>]*>/g, ""), op, lo, hi));
+}
+const mathVis = h => h.replace(/<span class="bigop" data-m="([^"]*)">(?:<span class="b\w+">[^<]*<\/span>){3}<\/span>/g, "$1").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 /* The parsed tree, or null when the string does not parse. Exposed so the document
@@ -261,6 +277,7 @@ function mathHTML(src) {
       if (mathBare(mathVis(rich)) === mathBare(key)) html = rich;
     }
   }
+  html = bigOps(html);
   MATHCACHE[key] = html;
   return html;
 }
@@ -368,7 +385,26 @@ function proseMath(run) {
   return mathBare(mathVis(html)) === mathBare(whole) ? html : null;
 }
 
+/* [[1, 0], [0, 1]] is a matrix, so it is drawn as one. The typed brackets and commas stay in the text, hidden (.fb). */
+const MATRIX = /\[\[[^[\]]*\](?:\s*[,;]\s*\[[^[\]]*\])+\]/g, MHID = t => '<span class="fb">' + mesc(t) + "</span>";
+function matrixHTML(m) {
+  const rows = m.slice(1, -1).match(/\[[^[\]]*\]/g).map(r => {
+    const cells = []; let d = 0, cur = "";
+    for (const c of r.slice(1, -1)) { if (c === "(" || c === "{") d++; else if (c === ")" || c === "}") d--; if (c === "," && !d) { cells.push(cur.trim()); cur = ""; } else cur += c; }
+    cells.push(cur.trim()); return cells;
+  });
+  if (rows.some(r => r.length !== rows[0].length || r.some(c => !c || c.length > 26))) return null;
+  return '<span class="mtx">' + rows.map((r, i) => '<span class="mr">' + r.map((c, j) => '<span class="mc">' + MHID((i || j ? "" : "[") + (j ? "" : "[")) + richRun(c) +
+    MHID(j < r.length - 1 ? ", " : i < rows.length - 1 ? "], " : "]]") + "</span>").join("") + "</span>").join("") + "</span>";
+}
 function richText(src) {
+  const s = String(src == null ? "" : src);
+  if (!s.includes("[[") || /\\[a-z]+[_{]/.test(s)) return bigOps(richRun(s));
+  let out = "", at = 0;
+  for (const m of s.matchAll(MATRIX)) { const h = matrixHTML(m[0]); if (!h) continue; out += (m.index > at ? richRun(s.slice(at, m.index)) : "") + h; at = m.index + m[0].length; }
+  return bigOps(out + (at < s.length || !at ? richRun(s.slice(at)) : ""));
+}
+function richRun(src) {
   const s = String(src == null ? "" : src);
   if (/\\[a-z]+[_{]/.test(s)) return mesc(s);                    // LaTeX source is shown as source
   if (!/[\^/]/.test(s)) return escSub(s);
@@ -408,4 +444,72 @@ function richText(src) {
     out += escSub(part);
   }
   return mathBare(mathVis(out)) === mathBare(s) ? out : escSub(s);
+}
+
+/* ---- a formula on its own line ----
+   A textbook sets the density or the model on its own line instead of running it into the sentence. mathRuns finds the
+   stretches of a sentence that are mathematics: words split at spaces outside brackets, joined while each is a symbol, a
+   relation or a named function. A stretch is set apart when it states a relation and is long enough to be worth it. The text
+   itself is not changed. */
+const MWORD = /^(log|ln|exp|max|min|var|cov|corr|sup|inf|lim|det|tr|sin|cos|tan|rank|Var|Cov|Corr|Exp|Bin|Beta|Gamma|Uniform|Binomial|Poisson|Bernoulli|Exponential|Normal|SSE|SSR|SST|iid)$/;
+function isMathTok(t) {
+  const c = mathNoSubs(t).replace(/[,.;:?]+$/, "");
+  if (!c || /^[aAI]$/.test(c)) return false;
+  if (/^[,.;:]/.test(c)) return false;
+  return (c.match(/[A-Za-z]{2,}/g) || []).every(w => MWORD.test(w) || /^[A-Z]{2}$/.test(w) || (w.length === 2 && !/^(is|as|of|or|if|so|to|in|at|by|we|an|be|on|no|it|do|id|vs|up|us|my|he|me)$/i.test(w)));
+}
+function mathRuns(s) {
+  const toks = [];
+  let d = 0, cur = "", from = 0;
+  const push = to => { if (cur) toks.push({ v: cur, from, to }); cur = ""; };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (MOPEN[c]) d++; else if (c === ")" || c === "]" || c === "}") d = Math.max(0, d - 1);
+    if (/\s/.test(c) && !d) push(i); else { if (!cur) from = i; cur += c; }
+  }
+  push(s.length);
+  const runs = [];
+  let r = null;
+  for (let k = 0; k < toks.length; k++) {
+    const t = toks[k], named = /^[aAI]$/.test(t.v) && /^[=~∝≤≥<>]/.test((toks[k + 1] || {}).v || "");   // "Define A = …": A is a symbol here
+    if (named || isMathTok(t.v)) { if (!r) runs.push(r = { from: t.from, to: t.to }); else r.to = t.to; if (/[.;:?]$/.test(t.v)) r = null; }
+    else r = null;
+  }
+  return runs.map(x => trimRun(x, s)).map(x => Object.assign(x, { v: s.slice(x.from, x.to) }));
+}
+const statesIt = v => /[=~∝]/.test(v.replace(/\([^()]*\)/g, "")) && ((/[\^∑∏∫√⁰¹²³⁴-⁹ⁿˣ⁻]/.test(v) && v.length >= 12) || v.length >= 26);
+/* "variance 1, P(Y = 2) = 1/2" and "p = 3, ∫…dx equals": what stands before the first comma or after the last one belongs to
+   the sentence when it states nothing itself. A list such as j = 1, 2, 3 is kept whole. */
+const RELN = /[=<>≤≥~∝≈∈≠→]/;
+function trimRun(r, s) {
+  for (;;) {
+    const v = s.slice(r.from, r.to), c = [];
+    let d = 0;
+    for (let i = 0; i < v.length; i++) { if (MOPEN[v[i]]) d++; else if (/[)\]}]/.test(v[i])) d--; else if (v[i] === "," && !d && /\s/.test(v[i + 1] || "")) c.push(i); }
+    if (!c.length) return r;
+    const head = v.slice(0, c[0]), tail = v.slice(c[c.length - 1] + 1);
+    if (!RELN.test(head)) { r.from += c[0] + 1; while (/\s/.test(s[r.from] || "")) r.from++; }
+    else if (!RELN.test(tail) && !/^[\s\d.,…−-]*$|^\s*…/.test(tail) && !/^\s*\S{1,2}[.,;:]?$/.test(tail)) r.to = r.from + c[c.length - 1] + 1;
+    else return r;
+  }
+}
+const chainIt = v => v.length >= 40 && (v.match(/[=≤≥≈]/g) || []).length >= 2 && /[\^/∑∏∫√]/.test(v);
+/* room around = ≤ < … in a formula that stands alone, as in print; not inside {…} or a raised (…) */
+function airy(v) {
+  let d = 0, out = "";
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (c === "{" || (c === "(" && (d || v[i - 1] === "^"))) d++;
+    else if (d && (c === "}" || c === ")")) d--;
+    const lone = !/[=<>≤≥~!:|−-]/.test(v[i - 1] || "") && !/[=<>≤≥~−-]/.test(v[i + 1] || "") || /[−-]/.test(v[i + 1] || "") && c !== "<";
+    out += !d && /[=≤≥<>~∝≈]/.test(c) && lone ? (/\s$/.test(out) || !out ? "" : " ") + c + (/\s/.test(v[i + 1] || " ") ? "" : " ") : c;
+  }
+  return out;
+}
+function displayText(src, want) {
+  const s = String(src == null ? "" : src), runs = mathRuns(s).filter(r => (want || statesIt)(r.v));
+  if (!runs.length || /\\[a-z]+[_{]/.test(s)) return richText(s);
+  let out = "", at = 0;
+  for (const r of runs) { out += (r.from > at ? richText(s.slice(at, r.from)) : "") + '<span class="dm">' + richText(airy(r.v)) + "</span>"; at = r.to; }
+  return out + richText(s.slice(at));
 }
