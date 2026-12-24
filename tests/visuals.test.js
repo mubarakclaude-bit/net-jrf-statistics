@@ -83,6 +83,10 @@ GOOD.forEach(v => {
   ok(!h.includes("could not be drawn"), v.kind + " does not fall back to the error note");
 });
 const c2 = GOOD[1];
+// a negative bar hangs from zero: its top is where the positive bar's foot is
+const NEG = R.visualHTML({ id: "nb", kind: "chart", type: "bar", title: "Up and down", alt: ALT, x: [1, 2], series: [{ y: [0.7, -0.5] }] }, "k");
+const bars = [...NEG.matchAll(/class="visbar"[^>]* y="([\d.]+)"[^>]* height="([\d.]+)"/g)].map(m => [+m[1], +m[2]]);
+ok(bars.length === 2 && Math.abs(bars[0][0] + bars[0][1] - bars[1][0]) < 0.3, "a negative bar hangs from zero: " + JSON.stringify(bars));
 ok(R.visualHTML(c2, "k").includes("data-visplay"), "an animated chart has a play control");
 ok(R.visChartSVG(c2, 1).svg !== R.visChartSVG(c2, 0).svg, "frames draw differently");
 const tree = R.visualHTML(GOOD[5], "k");

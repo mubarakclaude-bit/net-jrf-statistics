@@ -62,5 +62,5 @@ VIS["s14"].append(anatomy("lr-expansion", "From the likelihood ratio to Pearson'
      ("≈", None, None), ("Σ dᵢ²/Eᵢ", "second-order term: Pearson's χ²", "ok")], at=3,
     caption="On the four-coin data the exact value is %s and Pearson's is %s: close, as the expansion says they should be." % (r(lr, 2), r(pear, 3))))
 
-write("seed/lesson_t14.json", VIS, "1.1",
+write("seed/lesson_t14.json", VIS, "1.3",
       "visuals added (visuals_t14.py) — the four-coin differences that cancel and the scaled terms that do not, the degrees-of-freedom formula and its three cases, a lumpy Binomial(100, 0.01) against the normal curve, and the likelihood-ratio-to-Pearson expansion. Asserts E = 10, 40, 60, 40, 10, the differences sum to 0, the terms sum to 12.725, P(0) = 0.366, and the LR statistic within 1.5 of Pearson's.")

@@ -121,7 +121,7 @@ assert r(var_r, 6) == 0.111111 and r(var_t, 6) == 0.061728
 assert max(sum((a - b) ** 2 for a, b in zip(range(1, m + 1), reversed(range(1, m + 1)))) for m in (5, 6, 10)) == 330
 assert [m * (m * m - 1) // 3 for m in (5, 6, 10)] == [40, 70, 330]
 
-write("seed/lesson_np4.json", VIS, "1.2",
+write("seed/lesson_np4.json", VIS, "1.5",
       "visuals added: rank table, rank scatter, exact n=10 null of sum d^2, concordance matrix, population rho_S and tau curves, derivation steps; "
       "verified sum d^2 108, rho 0.345455, tau 0.288889 from C=29 and D=16, exact one-sided p 0.165 by enumerating 10! orderings, "
       "and the lesson's 0.482584, 0.333333, 0.441879, 0.290960, 0.885502 values.")

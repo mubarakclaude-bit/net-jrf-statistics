@@ -70,4 +70,4 @@ VIS["s7"].append(chart("desraj-bars", "bar", "Des Raj estimates for all six orde
     list(range(1, 7)), [series("Des Raj estimate", [est[s] for s in srt])], at=4, xlabels=["%d then %d" % (a + 1, b + 1) for a, b in srt],
     xlab="order of selection", ylab="estimate of the total", ymin=0, ymax=float(max(est.values())) * 1.1, hline=[{"y": Yt, "label": "true total 54"}],
     caption="Samples (1,2) and (2,1) contain the same two units yet give %s and %s. Order matters to this estimator, and averaging with weights equal to each order's probability recovers 54 exactly." % (r(est[(0, 1)], 2), r(est[(1, 0)], 2))))
-write("seed/lesson_sampling_t9.json", VIS, "1.4", "visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions")
+write("seed/lesson_sampling_t9.json", VIS, "1.5", "visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions")

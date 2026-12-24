@@ -62,5 +62,5 @@ V.add("s7", chart("weak-iv-hist", "bar", "Weaken the first stage and the IV esti
     list(mid), [series("share of samples", frames[0][1])], at=2, xlab="IV estimate (slope)", ylab="share of samples", ymin=0, ymax=ymax, frames=fr, ms=1500,
     caption="Press play. With a strong instrument the estimates pile up on the truth. As the first stage weakens the spread explodes and the typical value drifts back toward the OLS answer: weak instruments give back the bias IV was meant to remove."))
 
-write("seed/lesson_rg8.json", V.out(), "1.1",
+write("seed/lesson_rg8.json", V.out(), "1.2",
       "visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens.")

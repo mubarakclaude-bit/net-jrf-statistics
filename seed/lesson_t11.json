@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Sequential testing",
  "engine": "C",
  "engineName": "Testing — deciding after every observation instead of at a fixed sample size",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -209,7 +209,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.1, November 2026: visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is nil and that is stated plainly: the June 2026 paper contains no question on sequential testing, and no practice variant in the bank mentions the SPRT, Wald's boundaries, the OC function or the average sample number. It is the only one of the seven lessons built in this run with no previous-year anchor. It was built because the syllabus lists it and the catalog assigns it 0.46 expected questions per paper, 0.9 marks — the lowest weight in the module, which is why it was scheduled last — and because it completes Module 4 at 17 of 17 topics. It is also the first lesson to use the `sprt` visualisation, which had been built and tested but never used. Every numerical value was computed rather than recalled: A = 18 and B = 0.10526 with logarithms 2.890372 and −2.251292; the per-observation steps 0.693147 and −0.559616 and their difference k = 1.252763 = log 3.5; the slope 0.44671 and intercepts 2.3072 and −1.7971; the stopping point n = 6 for the sequence 1, 1, 0, 1, 1, 1 with the near-miss at n = 5 where S₅ = 4 against a boundary of 4.541; the earliest possible decision at n = 5 for either verdict; E₀[Z] = −0.183787 and E₁[Z] = 0.192042 giving average sample numbers 10.85 and 12.37; and the fixed-sample comparison of 21.22 rounding to 22, a saving of about 51% under H₀. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is nil and that is stated plainly: the June 2026 paper contains no question on sequential testing, and no practice variant in the bank mentions the SPRT, Wald's boundaries, the OC function or the average sample number. It is the only one of the seven lessons built in this run with no previous-year anchor. It was built because the syllabus lists it and the catalog assigns it 0.46 expected questions per paper, 0.9 marks — the lowest weight in the module, which is why it was scheduled last — and because it completes Module 4 at 17 of 17 topics. It is also the first lesson to use the `sprt` visualisation, which had been built and tested but never used. Every numerical value was computed rather than recalled: A = 18 and B = 0.10526 with logarithms 2.890372 and −2.251292; the per-observation steps 0.693147 and −0.559616 and their difference k = 1.252763 = log 3.5; the slope 0.44671 and intercepts 2.3072 and −1.7971; the stopping point n = 6 for the sequence 1, 1, 0, 1, 1, 1 with the near-miss at n = 5 where S₅ = 4 against a boundary of 4.541; the earliest possible decision at n = 5 for either verdict; E₀[Z] = −0.183787 and E₁[Z] = 0.192042 giving average sample numbers 10.85 and 12.37; and the fixed-sample comparison of 21.22 rounding to 22, a saving of about 51% under H₀. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -348,7 +348,7 @@
     {
      "t": "step",
      "h": "Why the boundaries take those values, in one line each",
-     "body": "Consider the sample paths that end by rejecting H₀. On every such path Λₙ ≥ A, so the probability of that set under H₁ is at least A times its probability under H₀ — that is, 1 − β ≥ A α, giving A ≤ (1 − β)/α. The mirror argument on the paths that accept H₀ gives B ≥ β/(1 − α). Wald's approximation is to take these bounds as equalities, which is exact only if the ratio lands exactly on a boundary rather than overshooting it. The optional section at the end quantifies what that costs."
+     "body": "Look at the sample paths that end by rejecting H₀. On each of them Λₙ ≥ A, so this set is at least A times as probable under H₁ as under H₀. Its probability is 1 − β under H₁ and α under H₀, so\n    1 − β ≥ Aα, giving A ≤ (1 − β)/α\nThe same argument on the paths that accept H₀ gives\n    B ≥ β/(1 − α)\nWald's approximation treats both as equalities. That would be exact only if the ratio always landed exactly on a boundary and never jumped past it. The optional section at the end measures the cost."
     },
     {
      "t": "formula",
@@ -1262,7 +1262,7 @@
     {
      "t": "step",
      "h": "The limitations, as a question would list them",
-     "body": "It needs two SIMPLE hypotheses, so a composite problem has to be reduced to two representative values. The sample size is unbounded in principle, so practical plans truncate and thereby disturb the error rates. The optimality is about the expected sample size at the two hypotheses only — in the middle, where the ASN is largest, the SPRT is not especially efficient. And observations must arrive one at a time and be assessable immediately, which rules out any setting where the response takes longer to measure than the next item takes to arrive."
+     "body": "It needs two SIMPLE hypotheses, so a composite problem must be reduced to two representative values.\nThe sample size has no upper limit in principle. Practical plans stop at some point, and that disturbs the error rates.\nIt is optimal for the expected sample size at the two hypotheses only. In the middle, where the ASN is largest, it is not especially efficient.\nObservations must come one at a time and be judged at once. If a response takes longer to measure than the next item takes to arrive, the method does not fit."
     },
     {
      "t": "step",
