@@ -27,7 +27,8 @@ function vAuth(){
   return '<div class="gatewrap"><div class="gatecard">'+
     '<div class="gatebrand"><span class="gw">NET JRF</span><span class="gs">Statistics · Paper 1 + 2</span></div>'+
     '<p class="gatelede">Pick whose progress to open. Lessons and the question bank are shared; answers, scores and mastery are kept apart per profile.</p>'+
-    (!S.db?'<div class="banner bad" style="margin:0 0 14px"><div>This view has no database, so nothing can be loaded or saved. Open the page signed in to the account that owns it.</div></div>':
+    (!S.db&&S.dbMsg==="slow"?'<div class="banner" style="margin:0 0 14px"><div>Still downloading the lessons. On a slow connection the first visit can take a minute. This page continues by itself.</div></div>':
+     !S.db?'<div class="banner bad" style="margin:0 0 14px"><div>This view has no database, so nothing can be loaded or saved. Open the page signed in to the account that owns it.</div></div>':
      !S.uid?'<div class="banner" style="margin:0 0 14px"><div><b>You are not signed in.</b> You can read the lessons, but nothing you answer will be saved anywhere.</div></div>':"")+
     '<button class="plogin owner" data-login="me">'+
       '<span class="pav">'+esc((S.ownerName||"You").slice(0,1).toUpperCase())+'</span>'+
