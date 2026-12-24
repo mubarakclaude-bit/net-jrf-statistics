@@ -488,14 +488,14 @@ def main() -> None:
     assert q101["answer"] == "D" and "page 65" in q101["explanation"]
     assert "Cov(Y₁,Y₃)" in q101["explanation"] and "statement D is definitely true" in q101["explanation"]
     contrast_lesson = json.loads((ROOT / "seed" / "lesson_t3.json").read_text(encoding="utf-8"))
-    contrast_text = " ".join(
+    contrast_text = LessonText(" ".join(
         b.get("h", "") + " " + b.get("body", "")
         for s in contrast_lesson["scenes"] for b in s.get("blocks", [])
-    )
+    ))
     regression_lesson = json.loads((ROOT / "seed" / "lesson_rg2.json").read_text(encoding="utf-8"))
-    regression_text = " ".join(
+    regression_text = LessonText(" ".join(
         b.get("body", "") for s in regression_lesson["scenes"] for b in s.get("blocks", [])
-    )
+    ))
     assert "coefficients sum to zero" in contrast_text and "squared coefficients sum to one" in contrast_text
     assert "V⁻¹1" in regression_text and "dimension n−1" in regression_text
     assert "constrained normal mean" in mle_text.lower() and "max(X̄,0)" in mle_text
