@@ -5,7 +5,7 @@ function exportMd(mid,what){
   if(what==="flag")list=list.filter(isFlagged);
   if(what==="unseen")list=list.filter(q=>statusOf(q)==="unseen");
   if(!list.length)return null;
-  const L=["# NET JRF Statistics — "+(mid?(modById(mid)||{}).name:"all modules"),"",
+  const L=["# "+examName()+" — "+(mid?(modById(mid)||{}).name:"all modules"),"",
     "*"+list.length+" questions · "+({wrong:"answered wrongly",flag:"flagged",unseen:"not yet attempted",all:"everything loaded"}[what])+" · exported "+dayStr(now())+"*",""];
   const byM={};list.forEach(q=>(byM[q.moduleId]||(byM[q.moduleId]=[])).push(q));
   Object.keys(byM).forEach(id=>{
