@@ -96,7 +96,7 @@ function mockRun(){
     '<button class="btn sm" id="mkSubmit">Submit</button></div></div>'+
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
     bar(pc(Object.keys(M.ans).length,total),"ac",true)+'</div>'+
-  '<div class="card"><div class="stem">'+(M.i+1)+'. '+stemHTML(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
+  '<div class="card"><div class="qno num">'+esc(refOf(q))+'</div><div class="stem">'+(M.i+1)+'. '+stemHTML(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
     stmtsHTML(q)+
     (q.options||[]).map((o,k)=>{const L=String.fromCharCode(65+k);
       return '<button class="opt" data-mopt="'+L+'" aria-pressed="'+(M.ans[M.i]===L)+'"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></button>'}).join("")+
@@ -152,7 +152,7 @@ function mockResult(){
   '<div class="card"><div class="row" style="margin-bottom:8px"><h3>Review every question</h3><span class="sp"></span>'+
       (M.c<M.n?'<button class="btn sm" id="mkRedo">Redo the '+(M.n-M.c)+' missed or left</button>':"")+'</div>'+
     M.list.map((q,k)=>{const picked=M.ans[k],ok=picked===q.answer;
-      return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+escSub(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
+      return '<details class="sp"><summary><span class="chip '+(ok?"ok":picked?"bad":"dim")+'">'+(ok?"✓":picked?"✗":"—")+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. <span class="qno num">'+esc(refOf(q))+'</span> '+escSub(String(q.stem).replace(/\s+/g," "))+'</span></summary>'+
       '<div><div class="stem" style="font-size:.92rem">'+stemHTML(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
       (matchLists(q)?matchHTML(q):"")+seqHTML(q)+stmtsHTML(q)+
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);

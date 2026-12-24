@@ -893,7 +893,7 @@ function quizPane(){
     '<span class="chip dim">'+Object.keys(Q.ans).length+'/'+Q.list.length+' answered</span>'+
     '<button class="btn sm gh" data-askopen="1" title="Ask Claude what a word means — it will not tell you the answer">✦ Ask</button>'+
     '<button class="btn sm" id="quizSubmit">Submit</button></div>'+
-    '<div class="schead"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{n:q.format}).n)+'</span></div>'+
+    '<div class="schead"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{n:q.format}).n)+'</span><span class="qno num">'+esc(refOf(q))+'</span></div>'+
     '<div class="stem">'+richText(matchLists(q)?matchLists(q).lead:q.stem)+'</div>'+
     ((q.statements||[]).length?'<div style="margin-bottom:12px">'+q.statements.map((s,k)=>
       '<div class="stmt"><span class="sl">'+String.fromCharCode(65+k)+'</span><span class="sb">'+richText(s)+'</span></div>').join("")+'</div>':"")+
@@ -983,7 +983,7 @@ function quizResult(Q,les){
       remediation(missed,les)+'</div>':"")+
     '<div class="card" style="margin-bottom:12px"><div class="lbl">Every question</div>'+
       Q.rows.map((r,k)=>'<details class="sp"><summary><span class="chip '+(r.ok?"ok":"bad")+'">'+(r.ok?"✓":"✗")+'</span>'+
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. '+escSub(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400">'+(k+1)+'. <span class="qno num">'+esc(refOf(r.q))+'</span> '+escSub(String(r.q.stem).replace(/\s+/g," "))+'</span></summary>'+
         '<div><div class="stem" style="font-size:.92rem">'+richText(matchLists(r.q)?matchLists(r.q).lead:r.q.stem)+'</div>'+
         (matchLists(r.q)?matchHTML(r.q)+matchKeyHTML(r.q,r.picked):"")+
         ((r.q.statements||[]).length?r.q.statements.map((s,j)=>'<div class="stmt"><span class="sl">'+String.fromCharCode(65+j)+'</span><span class="sb">'+richText(s)+'</span></div>').join(""):"")+

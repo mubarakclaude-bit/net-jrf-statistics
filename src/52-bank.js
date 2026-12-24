@@ -14,14 +14,17 @@ function vBank(){
   }
   const list=bankList();
   const tot=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+S.index.modules[k].total,0):0;
-  const counts={unseen:0,correct:0,wrong:0,flag:0,due:0},t0=now();
-  allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isDue(attOf(q),t0))counts.due++});
+  const inLessons=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+(S.index.modules[k].mastery||0),0):0;
+  const counts={unseen:0,correct:0,wrong:0,flag:0,due:0,done:0},t0=now();
+  const shown=allQ().length;
+  allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isQDone(q))counts.done++;if(isDue(attOf(q),t0))counts.due++});
   const sel=(id,cur,opts)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';
-  return '<div class="hd"><h1>Question bank</h1><p>'+tot+' loaded · previous-year questions and their variants, side by side.</p>'+
+  return '<div class="hd"><h1>Question bank</h1><p>'+tot.toLocaleString("en-IN")+' questions: previous years and their variants.'+
+      (inLessons?' Another '+inLessons.toLocaleString("en-IN")+' are in the lesson tests, which makes '+(tot+inLessons).toLocaleString("en-IN")+' in all.':'')+'</p>'+
     '<div class="sp row tight">'+(list.length?'<button class="btn p sm" id="drillAll">Drill these '+list.length+'</button>':'')+'</div></div>'+
   practiceCard()+
   '<div class="card flat" style="margin-bottom:12px"><label class="fl" for="fQ">Search</label>'+
-    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Words from the question, e.g. rao blackwell" value="'+esc(f.q||"")+'">'+
+    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Question number (#127) or words, e.g. rao blackwell" value="'+esc(f.q||"")+'">'+
   '<div class="grid g4">'+
     '<div><label class="fl">Module</label><select id="fMod">'+
       '<option value=""'+(f.mod?"":" selected")+'>All modules</option>'+
@@ -33,25 +36,29 @@ function vBank(){
     (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
     '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+FMT[k].mix+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
-    '<div><label class="fl">My result</label>'+sel("fSt",f.st,[["","Any"],["unseen","Unseen ("+counts.unseen+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
+    '<div><label class="fl">My progress</label>'+sel("fSt",f.st,[["","Any"],["todo","Not done yet ("+(shown-counts.done)+")"],["done","Marked done ("+counts.done+")"],["unseen","Not tried ("+counts.unseen+")"],["tried","Tried ("+(counts.correct+counts.wrong)+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
   '</div></div>'+
-  (list.length?list.slice(0,220).map(qrow).join("")+(list.length>220?'<p class="note" style="text-align:center">Showing the first 220. Narrow the filters, or hit “Drill these” to walk the whole set.</p>':"")
+  (list.length?'<p class="note" style="margin:0 0 8px">Tap ✓ beside a question to mark it done. Tap it again to undo.</p>'+list.slice(0,220).map(qrow).join("")+(list.length>220?'<p class="note" style="text-align:center">Showing the first 220. Narrow the filters, or hit “Drill these” to walk the whole set.</p>':"")
     :'<div class="empty"><h3>Nothing matches</h3><p>'+(tot?"Loosen a filter.":"No questions in the store yet — the Content tab has the prompt that loads a module.")+'</p></div>');
 }
 function qrow(q){
   const st=statusOf(q),a=attOf(q)||{};
   const c={correct:"ok",wrong:"bad",unseen:"dim"}[st];
   const m=modById(q.moduleId);
-  return '<button class="qrow" data-q="'+esc(progressKeyOf(q))+'">'+
+  const no=refOf(q),done=isQDone(q);
+  return '<div class="qline'+(done?" done":"")+'">'+doneBtn(q)+'<button class="qrow" data-q="'+esc(progressKeyOf(q))+'">'+
     '<span class="chip '+c+'" style="flex:0 0 auto">'+(st==="correct"?"✓":st==="wrong"?"✗":"·")+'</span>'+
-    '<span class="qs">'+escSub(String(q.stem||"").replace(/\s+/g," "))+'</span>'+
+    '<span class="qs"><span class="qno num">'+esc(no)+'</span> '+escSub(String(q.stem||"").replace(/\s+/g," "))+'</span>'+
     '<span class="qm"><span class="chip dim">'+esc(isFree(q)?"Write-in":(FMT[q.format]||{s:q.format}).s)+'</span>'+
       (q.source==="pyq"?'<span class="chip och">PYQ'+(q.year?" "+esc(String(q.year)):"")+'</span>':'<span class="chip ac">variant</span>')+
       (a.f?'<span class="chip mid">flag</span>':'')+
       (q.needsReview?'<span class="chip bad" title="The options did not survive extraction from the PDF \u2014 check them against the paper">options need repair</span>':'')+
       '<span class="note">'+esc(m?shortName(m):q.moduleId)+'</span></span>'+
-  '</button>';
+  '</button></div>';
 }
+/* The learner's own tick, in the list and in the drill. */
+function doneBtn(q,wide){const d=isQDone(q),t=d?"Done. Tap to undo":"Mark as done";
+  return '<button class="'+(wide?"btn sm"+(d?" g":""):"qdone")+'" data-qdone="'+esc(progressKeyOf(q))+'" aria-pressed="'+d+'" title="'+t+'"'+(wide?"":' aria-label="'+(d?"Undo done":"Mark as done")+', question '+esc(refOf(q))+'"')+'>'+(wide?(d?"✓ Done":"Mark as done"):"✓")+'</button>'}
 
 
 /* ---------- explanations ----------

@@ -30,6 +30,11 @@ function record(q,ok){
   a.o=ok?1:0;a.n=(a.n||0)+1;a.t=now();S.att[k]=a;saveAtt();
 }
 function flagQ(q){const k=progressKeyOf(q);if(!k)return 0;const a=S.att[k]||{n:0};a.f=a.f?0:1;S.att[k]=a;saveAtt();return a.f}
+/* "Done" is the learner's own mark (d = when it was set). It is separate from the result, and changes no score. */
+function doneQ(q){const k=progressKeyOf(q);if(!k)return 0;const a=S.att[k]||{n:0};if(a.d)delete a.d;else a.d=now();S.att[k]=a;saveAtt();return a.d||0}
+function isQDone(q){return !!(attOf(q)||{}).d}
+/* How a learner names a question: its permanent number, or its id while a new question has none yet. */
+function refOf(q){return q&&q.no?"#"+q.no:String(q&&q.id||"")}
 function isFlagged(q){return !!(attOf(q)||{}).f}
 function logErr(q,type){
   S.errs.push({qid:q.id,pk:progressKeyOf(q),mid:q.moduleId,fmt:q.format,type:type,ts:now(),stem:String(q.stem||"").slice(0,120)});
