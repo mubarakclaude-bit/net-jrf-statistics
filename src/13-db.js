@@ -4,7 +4,8 @@ async function boot(){
     S.dbMsg="no-runtime";S.ready=true;render();return}
   const hosted=!!claude.hosted;
   S.boot=hosted?"Downloading the lessons and questions…":"Asking this view for the database…";render();
-  if(hosted)claude.onRetry=(n,of)=>{S.boot="The connection dropped. Trying again ("+n+" of "+of+")…";render()};
+  if(hosted)claude.onProgress=(n,of,again)=>{
+    S.bootPc=Math.round(100*n/of);S.boot="Downloading the lessons and questions… "+S.bootPc+"%"+(again?" (the connection stalled, trying again)":"");render()};
   // every capability in parallel: a slow or unanswered grant must not hold the page hostage
   const use=n=>{try{return Promise.resolve(claude.use(n)).catch(()=>null)}catch(e){return Promise.resolve(null)}};
   const pDb=use("db"),pUser=use("user"),pSample=use("sample"),pDl=use("downloads"),pPerm=use("permissions");
