@@ -94,15 +94,42 @@
     if (!id) { id = "l" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("njuid", id); }
     return id;
   }
+  // data.json is the whole course, several megabytes, so one dropped connection must not end the visit. Each try is
+  // abandoned only when nothing has arrived for STALL_MS (a slow but moving download is left alone), then tried again.
+  var TRIES = 4, STALL_MS = window.__NJ_STALL_MS || 10000;
+  function download() {
+    var ctl = new AbortController(), timer = null;
+    function alive() { clearTimeout(timer); timer = setTimeout(function () { ctl.abort(); }, STALL_MS); }
+    alive();
+    return (async function () {
+      var r = await fetch("data.json", { cache: "no-cache", signal: ctl.signal });
+      if (!r.ok) throw new Error("data.json " + r.status);
+      if (!r.body || !r.body.getReader) return await r.json();
+      var reader = r.body.getReader(), chunks = [];
+      for (;;) { alive(); var c = await reader.read(); if (c.done) break; chunks.push(c.value); }
+      return await new Response(new Blob(chunks)).json();
+    })().finally(function () { clearTimeout(timer); });
+  }
+  async function load() {
+    for (var n = 1; n <= TRIES; n++) {
+      try { bundle = await download(); return { doc: mkDoc, collection: function (p) { return mkColl(p); } }; }
+      catch (e) {
+        try { console.warn("data.json, try " + n + " of " + TRIES + ": " + (e && e.message || e)); } catch (x) {}
+        if (n === TRIES) return null;
+        try { if (window.claude.onRetry) window.claude.onRetry(n + 1, TRIES); } catch (x) {}
+        await new Promise(function (ok) { setTimeout(ok, 500 * n); });
+      }
+    }
+  }
   var dbPromise = null;
   function db() {
-    if (!dbPromise) dbPromise = fetch("data.json", { cache: "no-cache" }).then(function (r) {
-      if (!r.ok) throw new Error("data.json " + r.status); return r.json();
-    }).then(function (j) { bundle = j; return { doc: mkDoc, collection: function (p) { return mkColl(p); } }; })
-      .catch(function () { return null; });
+    // a failed load is forgotten, so asking again really does try again
+    if (!dbPromise) dbPromise = load().then(function (d) { if (!d) dbPromise = null; return d; });
     return dbPromise;
   }
   window.claude = {
+    hosted: true,      // the app words its loading and failure messages for a website, and waits for the retries above
+    onRetry: null,     // set by the app: called with (try number, tries) before each new try
     use: async function (n) {
       if (n === "db") return db();
       if (n === "user") return {

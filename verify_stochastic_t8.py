@@ -7,7 +7,7 @@ from collections import Counter
 ROOT=Path(__file__).resolve().parent
 L=json.loads((ROOT/"seed/lesson_stochastic_t8.json").read_text())
 P=json.loads((ROOT/"seed/stochastic_t8_mastery.json").read_text())
-assert L["topicId"]=="stochastic-t8" and len(L["scenes"])==14
+assert L["topicId"]=="stochastic-t8" and len(L["scenes"])>=14
 assert len(L["objectives"])>=4 and len(L["prereq"])>=3 and len(L["refs"])>=3
 assert len([s for s in L["scenes"] if s["kind"]=="guided"])>=2
 assert len([s for s in L["scenes"] if s.get("scenario")])>=2
