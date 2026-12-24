@@ -1048,7 +1048,7 @@ VIZ["markov"]={
  draw(st){
    const P=st.P,n=st.n,TW=620,TH=n===4?330:n===3?330:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
    const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,235],[310,95],[460,235]]:[[200,150],[420,150]];
-   const lab=(i,j)=>{const v=P[i][j];if(!st.sym)return vfrac(v);if(Math.abs(v-st.p)<1e-12&&Math.abs(v-(1-st.p))>1e-12)return "p";return Math.abs(v-(1-st.p))<1e-12?"q":vfrac(v)};
+   const lab=(i,j)=>{const v=P[i][j];if(!st.sym)return vfrac(v);if(st.qp)return j>i||(i===2&&j===2)?"p":"q";if(Math.abs(v-st.p)<1e-12&&Math.abs(v-(1-st.p))>1e-12)return "p";return Math.abs(v-(1-st.p))<1e-12?"q":vfrac(v)};
    let e="",sl="";const R=26;
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!(P[i][j]>0))continue;const col=C[info.of[i]%4];
      if(i===j){const [x,y]=pos[i],up=y<TH/2?-1:1,cy=y+up*(R+16);
