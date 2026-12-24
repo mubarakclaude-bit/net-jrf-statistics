@@ -82,6 +82,12 @@ def load_banks():
     return banks
 
 
+class LessonText(str):
+    """Lesson prose, searched without regard to spaces or line breaks: λ(1 − p) and λ(1−p) are the same formula."""
+    def __contains__(self, part: object) -> bool:
+        return "".join(str(part).split()) in "".join(self.split())
+
+
 def main() -> None:
     estimation, methods, sampling = load_banks()
     # The question bank must remain connected to beginner-readable lesson coverage.
@@ -89,22 +95,22 @@ def main() -> None:
     mle_lesson = json.loads((ROOT / "seed" / "lesson_mle.json").read_text(encoding="utf-8"))
     complete_lesson = json.loads((ROOT / "seed" / "lesson_t2.json").read_text(encoding="utf-8"))
     srs_lesson = json.loads((ROOT / "seed" / "lesson_sampling_t10.json").read_text(encoding="utf-8"))
-    bayes_text = " ".join(
+    bayes_text = LessonText(" ".join(
         block.get("body", "")
         for scene in bayes_lesson["scenes"] for block in scene.get("blocks", [])
-    )
-    mle_text = " ".join(
+    ))
+    mle_text = LessonText(" ".join(
         block.get("h", "") + " " + block.get("body", "")
         for scene in mle_lesson["scenes"] for block in scene.get("blocks", [])
-    )
-    complete_text = " ".join(
+    ))
+    complete_text = LessonText(" ".join(
         block.get("body", "")
         for scene in complete_lesson["scenes"] for block in scene.get("blocks", [])
-    )
-    srs_text = " ".join(
+    ))
+    srs_text = LessonText(" ".join(
         block.get("h", "") + " " + block.get("body", "")
         for scene in srs_lesson["scenes"] for block in scene.get("blocks", [])
-    )
+    ))
     assert "shifted Poisson" in bayes_text and "λ(1−p)" in bayes_text
     assert "finite" in mle_text.lower() and "mixture" in mle_text.lower()
     assert "Uniform" in complete_text and "differentiate in θ" in complete_text
@@ -393,7 +399,7 @@ def main() -> None:
     assert q31["format"] == "multi" and (q31["year"], q31["session"], q31["answer"]) == (2020, "26 November", "D")
     assert "".join(sorted(k for k, v in q31["verdicts"].items() if v["tf"])) == "ABCD"
     design_lesson = json.loads((ROOT / "seed" / "lesson_design_t1.json").read_text(encoding="utf-8"))
-    design_text = " ".join(b.get("h", "") + " " + b.get("body", "") for s in design_lesson["scenes"] for b in s.get("blocks", []))
+    design_text = LessonText(" ".join(b.get("h", "") + " " + b.get("body", "") for s in design_lesson["scenes"] for b in s.get("blocks", [])))
     assert "β₁+γ₂" in design_text and "26 November 2020, Q31" in design_text
     mle_lesson = json.loads((ROOT / "seed" / "lesson_mle.json").read_text(encoding="utf-8"))
     mle_scene3 = next(s for s in mle_lesson["scenes"] if s["id"] == "s3")
@@ -461,10 +467,10 @@ def main() -> None:
     assert q87["answer"] == "B" and "ln(1+n/ΣYᵢ)" in q87["explanation"]
     assert "rounding observations" in mle_text and "geometric distribution" in mle_text
     t5_lesson = json.loads((ROOT / "seed" / "lesson_t5.json").read_text(encoding="utf-8"))
-    t5_text = " ".join(
+    t5_text = LessonText(" ".join(
         b.get("h", "") + " " + b.get("body", "")
         for s in t5_lesson["scenes"] for b in s.get("blocks", [])
-    )
+    ))
     assert "two-normal mixture" in t5_text and "admissibility" in t5_text
     assert "one-based geometric" in mle_text and "n/ΣXᵢ" in mle_text
     assert "one known population unit" in srs_text and "t₂=y₁" in srs_text
@@ -500,9 +506,9 @@ def main() -> None:
     q62 = next(x for x in estimation["items"] if x["id"] == "csir-est-q62")
     assert "page 64" in q61["explanation"] and "Q61 is listed as B" in q61["explanation"]
     assert "page 64" in q62["explanation"] and "Q62 is listed as A,C,D" in q62["explanation"]
-    mle_text = " ".join(
+    mle_text = LessonText(" ".join(
         b.get("body", "") for s in mle_lesson["scenes"] for b in s.get("blocks", [])
-    )
+    ))
     assert "integer nearest to X̄" in mle_text and "halfway between two integers" in mle_text
     q68 = next(x for x in estimation["items"] if x["id"] == "csir-est-q68")
     assert "cannot define a probability density" in q68["explanation"]
