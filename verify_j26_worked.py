@@ -545,7 +545,7 @@ add("j26-q18", ["Operator form: (1 − 0.6B − 0.4B²)yₜ = εₜ. The coeffic
                 "Difference: (1 + 0.4B)Δyₜ = εₜ, i.e. Δyₜ = −0.4Δyₜ₋₁ + εₜ, a stationary AR(1) with φ = −0.4.",
                 "ACF: an AR(1) has rₖ = φᵏ = (−0.4)ᵏ: −0.4, 0.16, −0.064, …"],
     viz={"type": "ar-acf", "p1": -0.4, "p2": 0, "show": ["ρ₁", "ρ₂", "ρ₃", "first lag with |ρ| < 0.05"],
-         "cap": "The ACF of Δyₜ alternates in sign and shrinks by 0.4 each lag."}, key="rk = (−0.4)k")
+         "cap": "The ACF of Δyₜ alternates in sign and shrinks by 0.4 each lag."}, key="rₖ = (−0.4)ᵏ")
 check("q18-04 roots", np.allclose(ar2_roots(1.2, -.2), [1, 5]))
 add("j26v-q18-04", ["Unit root: 1.2 − 0.2 = 1, so B = 1 is a root of 1 − 1.2B + 0.2B².",
                     "Factor: 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
@@ -644,7 +644,7 @@ for k, (code, out, steps) in G22.items():
 add("j26-q23", ["Unroll: with y₀ = 0, yₜ = tµ + ε₁ + ε₂ + … + εₜ.",
                 "Mean: each step adds µ, so E(yₜ) = tµ.",
                 "Variance: the εs are uncorrelated with variance σ²_ε, so Var(yₜ) = tσ²_ε.",
-                "Read: both grow with t, so yₜ is non-stationary; Δyₜ = µ + εₜ is stationary."], key="tµ, tσϵ2")
+                "Read: both grow with t, so yₜ is non-stationary; Δyₜ = µ + εₜ is stationary."], key="tµ, tσ²_ε")
 add("j26v-g23-01", ["Telescope: yₜ − yₜ₋₃ = 3μ + εₜ + εₜ₋₁ + εₜ₋₂.", f"Variance: three uncorrelated shocks, 3σ² = 3 × 4 = {3 * 4}."], key="12")
 
 
@@ -765,7 +765,7 @@ add("j26v-q30-15", ["Rule: Chebyshev, P(|X − μ| ≥ kσ) ≤ 1/k².", "Substi
 add("j26-q32", ["Event: X₍₇₎ ≤ x exactly when all seven observations are ≤ x.",
                 "Independence: P(X₍₇₎ ≤ x) = F(x)⁷.",
                 "Substitute: F(x) = 1 − e^(−x), so the cdf is (1 − e^(−x))⁷ for x ≥ 0.",
-                "Contrast: (e^(−x))⁷ = P(all seven exceed x) is the survival function of the minimum."], key="(1 − e−x )7")
+                "Contrast: (e^(−x))⁷ = P(all seven exceed x) is the survival function of the minimum."], key="(1 − e^(−x))⁷")
 add("j26v-q32-09", ["Rule: P(X₍₅₎ ≤ x) = xⁿ for uniforms on (0, 1).", "Substitute: (1/2)⁵ = 1/32."], key="1/32")
 
 
