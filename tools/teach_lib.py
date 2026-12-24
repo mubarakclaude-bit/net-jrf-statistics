@@ -39,10 +39,9 @@ class lesson:
                 assert len(a.get(k) or []) == len(b.get(k) or []), (a["id"], k, "count changed: visuals are placed by position")
         assert len(self.before["scenes"]) == len(self.L["scenes"])
         head = "v%s, " % self.version
-        line = head + datetime.date.today().strftime("%B %Y") + ": " + self.note + " "
-        prov = self.L["provenance"]; mine = re.match(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(self.note) + " ", prov)
-        if mine: self.L["provenance"] = line + prov[mine.end():]
-        elif not prov.startswith(head): self.L["provenance"] = line + prov
+        # replace this note's own line wherever it stands (same version, any date), so a second run changes nothing
+        prov = re.sub(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(self.note) + " ", "", self.L["provenance"])
+        self.L["provenance"] = head + datetime.date.today().strftime("%B %Y") + ": " + self.note + " " + prov
         self.L["version"] = self.version
         m = re.search(r"\n( +)\S", self.raw)
         out = json.dumps(self.L, ensure_ascii=False, indent=len(m.group(1)) if m else 1) + ("\n" if self.raw.endswith("\n") else "")
