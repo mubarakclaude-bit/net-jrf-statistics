@@ -1,0 +1,433 @@
+// Two probability practice sets: JAM-style practice and the short quiz.
+== probability_jam_practice
+# jamprob-q01
+Q Find the part of B that lies in A ∪ Bᶜ, then divide by the chance of A ∪ Bᶜ.
+= 0.2/(1-0.2)
+A [(1-0.4)/0.8] This is the chance of Bᶜ given A ∪ Bᶜ, the complement of what is asked.
+C [0.4/0.8] This uses all of P(B) on top. Only the part A ∩ B, 0.2, lies in the given event.
+D ~ The top is 0.2 and the bottom is 0.8, and no other split of the given numbers applies.
+# jamprob-q02
+Q Write everything with p (both) and q (exactly one).
+= [[0.2,0.3],[0.1,0.5]].every(([p,q]) => near(p/(p+q), p/(1-(1-p-q))) && !near(2-q-2*p, 1+2*q-p) && !near(1-p-q, 2-p+q))
+A P(A) + P(B) = q + 2p, so this sum is 2 − q − 2p.
+B P(A) + P(B) = q + 2p, so this sum is 2 − q − 2p; the constant and the weights of p and q are wrong.
+D Neither occurs with chance 1 − p − q. The value 2 − p + q is above 1.
+# jamprob-q03
+Q Find P(A ∩ B) and P(B), then test each statement.
+= near((1/4)*(1/2)/(1/4), 1/2) && near((1/4)*(1/2), 1/8) && near(1-1/4, 3/4)
+A P(A ∩ B) = 1/8 is not 0, so A and B can occur together.
+B P(A | B) = P(A), which is exactly independence.
+D The events are independent and can occur together, so the statements about exclusion and dependence are false.
+# jamprob-q04
+Q Turn the two chances into two equations in P(A) and P(B).
+= [[1/5,1/6],[5/6,4/5]].every(([a,b]) => near(b*(1-a), 2/15) && near(a*(1-b), 1/6))
+A P(B) is a single number. Each value solves the equations with its own P(A), so it is one or the other.
+C [2/5] With P(B) = 2/5 the first equation needs P(A) = 2/3 and the second needs P(A) = 5/18, so they disagree.
+D The two solutions 1/6 and 4/5 are both listed.
+# jamprob-q05
+Q Average A's chance of winning over the two jockeys, then turn it into odds against.
+= near(2/3*1/6 + 1/3*3/6, 5/18) && 18-5 === 13
+A These are the odds in favour of A. The odds against put the losing share first.
+B This writes the probability 5/18 as odds. Odds compare 13 with 5.
+D The chance of winning is 5/18, so the odds against are 13:5, which is listed.
+# jamprob-q06
+Q Average the second draw over the colour of the first.
+= [[3,5,2],[4,1,7]].every(([m,n,k]) => near((m*(m+k)+n*m)/((m+n)*(m+n+k)), m/(m+n)) && near((m*(m-1+k)+n*m)/((m+n)*(m+n-1+k)), m/(m+n)))
+A This is the chance of black.
+C With many black balls this is above 1, so it cannot be a probability.
+D The chance is m/(m + n), whether or not the first ball itself goes back with the k new ones.
+# jamprob-q07
+Q Use Bayes' theorem with the prior m/N for a fair coin.
+= [[1,2],[3,7]].every(([m,N]) => { const p = (m/2)/(m/2+2*(N-m)/3); return near(p, 3*m/(4*N-m)) && !near(p, 9*m/(8*N+m)) && !near(p, 9*m/(8*N-m)) && !near(p, 9*m/(8*m-N)); })
+A With one fair coin out of two, Bayes gives 3/7, but this gives 9/17.
+B With all coins fair (m = N) the answer must be 1, but this gives 9/7.
+C With all coins fair (m = N) the answer must be 1, but this gives 9/7.
+# jamprob-q09 probability-t8.classical
+Q Count the outcomes of two dice with x + y at most 3.
+= total([1,2,3,4,5,6].map(x => [1,2,3,4,5,6].filter(y => x+y <= 3).length))/36
+A ~ The three points are right, but two dice have 36 equally likely outcomes, not 14.
+B ~ This would need 24 of the 36 outcomes; only 3 have a sum of at most 3.
+D ~ Only three points qualify, and there are 36 outcomes, not 14.
+# jamprob-q11
+Q List the orders that give at least two passes and add their chances.
+= [0.3,0.8].every(p => near(p*p + p*(1-p)*p/2 + (1-p)*p/2*p, 2*p*p-p**3))
+B At p = 1 the student passes everything, so the answer must be 1; this gives −1.
+C For p below 1/2 this is negative, so it cannot be a probability.
+D The three orders add to 2p² − p³, which is listed.
+# jamprob-q12
+Q Find the chance of an odd number of even faces.
+= [1,2,5].every(n => near(sum(0, n, j => C(2*n+1, 2*j+1))/2**(2*n+1), 1/2))
+A This is below 1/2 for every n, but the chance is exactly 1/2.
+B The chance is exactly 1/2, not below it.
+C The chance is exactly 1/2, not above it.
+# jamprob-q13
+Q Find the number of rolls, then the chance that odd faces turn up an odd number of times.
+= (C(5,1)+C(5,3)+C(5,5))/2**5
+A [1/2**5] This is the chance that all five rolls are odd.
+B [C(5,3)/2**5] This is the chance of exactly three odd faces. One and five also count.
+D With five rolls the chance is 16/32 = 1/2, which is listed.
+? The last line of the question is garbled. The answer 1/2 needs the reading "an odd number turns up an odd number of times".
+# jamprob-q14
+Q Find where the discriminant is negative and compare lengths.
+= (15-2)/20
+B [20/13] This is the ratio upside down. It is above 1, so it cannot be a probability.
+C ~ The good interval has length 13, but the whole interval from −20 to 0 has length 20, not 24.
+D [15/20] This uses the interval from −15 to 0. It must stop at −2, where the discriminant becomes positive.
+# jamprob-q15
+Q Average the chance of no such clause over the three winners.
+= near((2*0.4+3*0.3+4*0.5)/9, 37/90) && ![26/45, 5/9, 19/45].some(v => near(v, 37/90))
+A ~ This is 52/90, but the three parts add to 37/90.
+B ~ This is 50/90, but the three parts add to 37/90.
+C ~ This is 38/90, close to but not equal to 37/90.
+# jamprob-q16 probability-t8.classical
+Q Count the ordered triples of faces that add to 6.
+= (f => total(f.map(a => total(f.map(b => f.filter(c => a+b+c === 6).length)))))([1,-1,0,-2,2,3])/216
+A [3/216] This counts only the orders of 3, 3, 0.
+B ~ This is 18/216, but only 10 ordered triples add to 6.
+D [6/216] This counts only the orders of 3, 2, 1.
+# jamprob-q17 probability-t8.classical
+Q Find which values of x make x(200 − x) at least 7500, and count them.
+= Array.from({length:201}, (_, x) => x).filter(x => x*(200-x) >= 0.75*10000).length/201
+A ~ There are 201 possible values, 0 to 200, so the chance is a count divided by 201.
+C ~ There are 201 possible values, 0 to 200, so the chance is a count divided by 201.
+D ~ There are 201 possible values, 0 to 200, so the chance is a count divided by 201.
+# jamprob-q19
+Q Multiply the chances that each event fails.
+= [1,4,9].every(n => near([...Array(n).keys()].reduce((p, i) => p*(1-1/(i+2)), 1), 1/(n+1)))
+B This is the chance that at least one occurs, the complement.
+C This is the chance that all of them occur, the product of the 1/(1 + j).
+D The product telescopes to 1/(n + 1), which is listed.
+# jamprob-q20
+Q Count the pairs with b² < 4c.
+= total([1,2,3,4,5,6,7,8,9].map(b => [1,2,3,4,5,6,7,8,9].filter(c => b*b < 4*c).length))/81
+A ~ This is 30 of the 81 pairs; the count gives 9 + 8 + 7 + 5 + 3 = 32.
+B ~ This is 31 of the 81 pairs; the count gives 9 + 8 + 7 + 5 + 3 = 32.
+D ~ This is 33 of the 81 pairs; the count gives 9 + 8 + 7 + 5 + 3 = 32.
+# jamprob-q21
+Q Write the chance of heads in terms of n and solve for n.
+= [1,2,3,4,5,6,7].find(n => near((n/2+1)/(n+1), 7/12))
+A ~ With n = 3 the chance of heads is 5/8, not 7/12.
+B ~ With n = 4 the chance of heads is 6/10, not 7/12.
+D The equation gives n = 5, which is listed.
+# jamprob-q22
+Q Find the sizes of B for which 4k/10 is a whole number.
+= [1,2,3,4,5,6,7,8,9,10].filter(k => 4*k % 10 === 0).join() === '5,10'
+A With 2 outcomes in B, A ∩ B would need 0.8 outcomes, which is impossible.
+B With 3 outcomes in B, A ∩ B would need 1.2 outcomes, which is impossible.
+C With 4 outcomes in B, A ∩ B would need 1.6 outcomes, which is impossible.
+# jamprob-q23
+Q Add the mean number of aces over the two draws.
+= 2*4/52
+A [4/52] This is the mean for one draw; there are two.
+B [3*4/52] This is the mean for three draws; there are two.
+D The mean is 2/13, which is listed.
+# jamprob-q25
+Q Find the chance for one card, then use the binomial formula for exactly 3 of 5.
+= Array.from({length:100}, (_, i) => i).filter(i => floor(i/10)*(i%10) === 16).length === 3
+A The powers are swapped: this is the chance of the event exactly twice.
+C The chance per card is 3/100 = 0.03, not 0.3, and 9.7 is not a probability.
+D The value ⁵C₃(3/100)³(97/100)² is listed.
+# jamprob-q26
+Q Find the expected number of subjects passed in two ways.
+= near(0.75+0.5+(0.5-0.4), 27/20)
+A The sum of the three chances is 0.75 + 0.5 + 0.1 = 1.35, not 0.95.
+C The chance of passing all three is 0.5 − 0.4 = 0.1, so even with independent subjects pmc would be 1/10.
+D The chance of passing all three is 0.5 − 0.4 = 0.1, so even with independent subjects pmc would be 1/10.
+E Let K be the number of subjects passed. P(K = 3) = P(K ≥ 2) − P(K = 2) = 0.5 − 0.4 = 0.1. The mean of K is P(K ≥ 1) + P(K ≥ 2) + P(K ≥ 3) = 0.75 + 0.5 + 0.1 = 27/20. It is also the sum of the three chances, so p + m + c = 27/20.
+W P(all three) = P(at least two) − P(exactly two) = 0.5 − 0.4 = 0.1.
+W The expected number passed is P(≥1) + P(≥2) + P(≥3) = 0.75 + 0.5 + 0.1 = 1.35.
+W The same expected number is m + p + c, by adding the three subjects.
+W So the sum p + m + c equals 27/20.
+W The product pmc would be 0.1 for independent subjects, so 3/10 and 1/4 both fail.
+# jamprob-q27 probability-t5.waiting
+Q Find each player's chance of the first head, then multiply by 30.
+= near(30*0.5/(1-0.25), 20) && near(30*0.25/(1-0.25), 10)
+A A tosses first and wins with chance 2/3, so A expects Rs. 20. Rs. 10 belongs to B.
+B Rs. 30 would need B to win for certain.
+D B wins with chance 1/3, so B expects Rs. 10. Rs. 20 belongs to A.
+# jamprob-q28
+Q Test each statement about conditioning on Bᶜ.
+= [[0.5,0.4,0.3],[0.5,0.4,0.1]].every(([a,b,c]) => { const g = (a-c)/(1-b); return near(b*c/b + (1-b)*g, a) && (a > c/b) === (g > a); })
+A This statement is true, but it is not the only one.
+B This statement is true, but it is not the only one.
+C This statement is true, but it is not the only one.
+# jamprob-q29
+Q Test each statement against the addition and complement rules.
+= why P(A ∪ B) ≤ 1 gives P(A ∩ B) ≥ P(A) + P(B) − 1; dividing by P(B) > 0 gives the bound.
+B The part of A outside B is P(A) minus P(A ∩ B), not plus.
+C Independence gives 1 − P(Aᶜ)P(Bᶜ). With a plus sign the value is above 1.
+D Two of the statements have a wrong sign, so not all are true.
+# jamprob-q30
+Q Find P(E₁ ∩ E₂) and P(E₂), then test each statement.
+= near((1/4)*(1/2)/(1/4), 1/2) && near(1/4*1/2, 1/8) && !near(1/4+1/2-1/8, 1) && !near(1/4-1/8, 1/2-1/4)
+B P(E₁ ∪ E₂) = 1/4 + 1/2 − 1/8 = 5/8, not 1.
+C It is the other way round: P(E₂) = 1/2 is twice P(E₁) = 1/4.
+D 1/8, 1/4, 1/2 have equal ratios, not equal differences.
+# jamprob-q31 probability-t12.conditional
+Q Split Bᶜ by whether A occurs.
+= why A ∩ Bᶜ and Aᶜ ∩ Bᶜ do not overlap and together make up Bᶜ, so their chances add.
+A Given the same event, the chances of A and Aᶜ add to 1, not 3/2.
+B The top must be P(A ∩ B), not the part of A outside B.
+D Two of the statements are false, so not all are true.
+# jamprob-q32 probability-t8.independence
+Q Compare P(A ∩ B) with P(A)P(B).
+= near(4/52*13/52, 1/52)
+B Aces and spades together are only 16 of the 52 cards.
+C P(A ∩ B) = 1/52 equals P(A)P(B), so the events are independent.
+D The events are independent, which is listed.
+# jamprob-q33 probability-t8.classical
+Q Find where the expression is positive and count the whole numbers there.
+= Array.from({length:100}, (_, i) => i+1).filter(x => (x-10)*(x-50)/(x-30) > 0).length/100
+B [50/100] This counts only the numbers above 50. The numbers from 11 to 29 also work.
+C ~ The expression is negative for x below 10 and between 30 and 50, so not every number works.
+D The count is 69 out of 100, which is listed.
+# jamprob-q34
+Q Use the symmetry of a fair coin.
+= near(C(12,5), C(12,7)) && !near(C(12,5), C(12,6)) && !near(C(12,5), C(12,4))
+B C(12, 6) = 924, but C(12, 5) = 792.
+C C(12, 4) = 495, but C(12, 5) = 792.
+D C(12, 5) = C(12, 7), and 7 heads is listed.
+# jamprob-q35
+Q Compare the chances of the boxes that can give a card numbered 2.
+= (3/10*1/3)/(2/10*1/2+3/10*1/3+4/10*1/4)
+A ~ This shares the chance among four boxes, but box A₁ has no card numbered 2.
+C ~ Three boxes have a card numbered 2, not two.
+D [1-1/3] This is the chance that the box is not A₃.
+# jamprob-q36
+Q Take the chance of 5 or 6 heads from 1.
+= 1-(C(6,5)+C(6,6))/64
+A [(6+1)/64] This is the chance of 5 or 6 heads, the complement.
+C [(1+6+15+20)/64] This is the chance of at most 3 heads. Exactly 4 also counts.
+D [(15+6+1)/64] This is the chance of at least 4 heads.
+# jamprob-q37
+Q Use Bayes' theorem with equal priors, then read off p.
+= 15*4/(1+2+3+4)
+B ~ This needs a chance of 8/15, but the chance is 4/10 = 6/15.
+C ~ This needs a chance of 9/15, but the chance is 4/10 = 6/15.
+D The value p = 6 is listed.
+# jamprob-q40
+Q Find the chance by symmetry, then add its two terms.
+= near(sum(4, 7, k => C(7,k))/2**7, 1/2) ? 1+2 : 0
+B ~ The chance is 1/2, so the sum is 1 + 2 = 3.
+C ~ The chance is 1/2, so the sum is 1 + 2 = 3.
+D The sum is 3, which is listed.
+# jamprob-q42
+Q Find p by symmetry from the chance of a tie, then take the whole part of 2/p.
+= floor(2/((1-sum(1, 6, n => n**4)/91**2)/2))
+B ~ This needs 2/p below 2, so p above 1, which is impossible.
+C [floor(33/91)] This is the whole part of p itself, not of 2/p.
+D 2/p = 5.5…, so the whole part is 5, which is listed.
+# jamprob-q43
+Q Find the largest possible P(A ∩ B), then divide by P(B).
+= 8*0.6/0.8
+A ~ This needs p = 3/8, but A inside B gives 0.6/0.8 = 3/4.
+C ~ This needs p = 5/8, but A inside B gives 0.6/0.8 = 3/4.
+D The value 8p = 6 is listed.
+# jamprob-q44 probability-t8.bounds
+Q Find the smallest and the largest possible P(A ∩ B).
+= [0.65+0.80-1, min(0.65, 0.80)]
+A The upper end is too large: A ∩ B lies inside A, so its chance is at most 0.65. The lower end must be 0.45.
+B The upper end is right, but the lower end is 0.65 + 0.80 − 1 = 0.45.
+C The upper end cannot be above P(A) = 0.65, and the lower end is 0.45.
+# jamprob-q45
+Q Find P(B), test for independence, then the complements.
+= near((1/4*1/2)/(1/4), 1/2) && near(1/4*1/2, 1/8) && near((1-1/4-1/2+1/8)/(3/4), 1/2)
+A This statement is true, but it is not the only one.
+B This statement is true, but it is not the only one.
+C This statement is true, but it is not the only one.
+# jamprob-q46 probability-t8.independence
+Q Find two numbers from their product and their sum.
+= [1/3, 1/4].reduce((a, b) => a*b) > 0 && near(1/3*1/4, 1/12) && near((2/3)*(3/4), 1/2)
+B The product is 5/36, not 1/12.
+C The product is right, but P(E) = 1 makes the chance of neither 0, not 1/2.
+D The product is 1/6, not 1/12, and P(E) must be the larger one.
+# jamprob-q47 probability-t12.conditional
+Q Write the chance of neither event over the chance of Bᶜ.
+= why Neither A nor B occurs with chance 1 − P(A ∪ B); divide by P(Bᶜ).
+A This is P(Aᶜ | B), which is conditional on B, not on Bᶜ.
+B This is P(A | B), which is conditional on B, not on Bᶜ.
+D The top must be the part of Aᶜ outside B, not all of Aᶜ.
+# jamprob-q48
+Q Count the arrangements of 3 successes with a success in the first place.
+= C(4,2)/C(5,3)
+B [1-3/5] This is the chance that the first trial was a failure.
+C ~ One particular trial is 1 of 5, but three of the five trials are successes.
+D The chance is 3/5, which is listed.
+# jamprob-q49 probability-t8.classical
+Q Count the triples between 3 and 7 that contain both ends.
+= near(5**3-2*4**3+3**3, 24) && ![1/12, 1/15, 1/40].some(v => near(v, 24/1000))
+A ~ This is about 83 in 1000, but only 24 of the 1000 triples qualify.
+B ~ This is about 67 in 1000, but only 24 of the 1000 triples qualify.
+C ~ This is 25 in 1000, but 24 of the 1000 triples qualify.
+# jamprob-q50
+Q Among the outcomes with sum 6, count those that contain a 2.
+= [1,2,3,4,5].filter(x => x === 2 || 6-x === 2).length/5
+A [1/5] This counts only one of (2, 4) and (4, 2).
+B ~ Only two of the five outcomes contain a 2.
+C [1-2/5] This is the share of outcomes without a 2.
+== probability_sl_quiz
+# slq-d1-01
+Q Use what independence says about P(A | B).
+= 0.2*0.4/0.4
+B [0.2/0.4] This is P(A)/P(B). The top must be P(A ∩ B) = 0.08.
+C [0.2*0.4] This is P(A ∩ B); divide it by P(B).
+D The answer 0.2 is listed.
+# slq-d1-02 probability-t8.bounds
+Q Test each chain against A ∩ B inside A inside A ∪ B.
+= why P(A ∩ B) ≤ P(A) ≤ P(A ∪ B) for all events; independence turns P(A ∩ B) into P(A)P(B), and exclusion turns it into 0.
+A Its first part puts P(A ∩ B) above P(A ∪ B), but the intersection lies inside the union.
+B Its first part puts P(A ∪ B) below P(A), but A lies inside the union.
+C Its first part puts P(A ∪ B) below P(A ∩ B), but the intersection lies inside the union.
+# slq-d1-03
+Q Find the mean of a binomial count.
+= 2*1/2
+A ~ No tails at all is only one of the possible results, with chance 1/4.
+C [2] This is the largest possible number of tails, not the average.
+D ~ Two tosses cannot give more than 2 tails.
+# slq-d1-04
+Q Add the chances of 0 and 1 defective items.
+= 0.9**10 + 10*0.1*0.9**9
+B ~ The two terms are 0.349 and 0.387, and they add to 0.736.
+C ~ The two terms are 0.349 and 0.387, and they add to 0.736.
+D ~ The two terms are 0.349 and 0.387, and they add to 0.736.
+# slq-d1-05 probability-t12.bayes
+Q Compare "six and red" with all the ways to get red.
+= (1/6*4/12)/(2/6*4/12+4/6*3/8)
+A ~ This is more than the chance of box A given red, 4/13, and a six is only half of that.
+B [(2/6*4/12)/(2/6*4/12+4/6*3/8)] This is the chance that box A was used. It counts the faces 1 and 6 together.
+C ~ The face 6 has half of the chance of box A, which is half of 4/13.
+# slq-d1-06
+Q Use Bayes' theorem with a guess right with chance 1/m.
+= [[0.3,4],[0.6,5]].every(([p,m]) => near(p/(p+(1-p)/m), m*p/(1+p*(m-1))))
+A The factor m on top is missing. At p = 1 this gives 1/m, but it must give 1.
+B At p = 1 this gives (m − 1)/m, but it must give 1.
+D At p = 1 this gives m/(m + 2), but it must give 1. The sign must be m − 1.
+# slq-d1-07
+Q Find the chance that two given numbers are both in the subset.
+= 2**8/2**10
+A [2**9/2**10] This is the chance that one given number is in; here two must be in.
+C [2/10] This is 2 out of 10 numbers, but the choice is among subsets, not numbers.
+D ~ The count is 2⁸ of 2¹⁰ subsets, so the chance is a quarter.
+# slq-d1-08 probability-t8.classical
+Q Count the pairs with one red and one black marble.
+= 3*4/C(10,2)
+B ~ This would need 15 of the 45 pairs; there are 3 × 4 = 12.
+C ~ This would need 9 of the 45 pairs; there are 3 × 4 = 12.
+D [3/10*4/9] This counts only red first, then black. The other order has the same chance.
+# slq-d1-09
+Q Remove the part of B that lies in A.
+= (13-1)/52
+A ~ Take P(A ∩ B) from P(B): 13 − 1 = 12, not 40.
+C [1-4/52] This is P(Aᶜ), all cards that are not in A, not only those in B.
+D [13/52] This is P(B); the part that is also in A must be removed.
+# slq-d1-10 probability-t8.bounds
+Q Find the smallest and the largest possible P(A ∩ B).
+= near(3/4+1/2-1, 1/4) && near(min(3/4, 1/2), 1/2) && 1/2 <= 3/4
+# slq-d23-01
+Q Use that everything inside Aᶜ has probability 0.
+= why Aᶜ ∩ Bᶜ has probability 0, while P(Bᶜ) can be any value from 0 to 1.
+A This holds: the part of B outside A has probability 0.
+B This holds: the part of Bᶜ outside A has probability 0.
+C This holds: Aᶜ ∩ B lies inside Aᶜ, which has probability 0.
+# slq-d23-02
+Q Use that a union with A has probability 1.
+= why A ∪ Bᶜ contains A, so its probability is 1, while P(Bᶜ) can be smaller.
+A This holds: the union contains A.
+B This holds: Aᶜ adds probability 0 to B.
+C This holds: Aᶜ adds probability 0 to Bᶜ.
+# slq-d23-03
+Q Calculate each conditional chance.
+= near((3/4-1/8)/(4/5), 25/32) && near((1/8)/(1/5), 5/8) && near(1-25/32, 7/32)
+A P(A | B) = (1/8)/(1/5) = 5/8.
+C P(Aᶜ | B) = 1 − 5/8 = 3/8.
+D P(Aᶜ | Bᶜ) = 1 − 25/32 = 7/32.
+# slq-d23-04
+Q Remove A ∩ B from B.
+= why B is A ∩ B and Aᶜ ∩ B put together, so the second part is β − γ.
+A This is the chance of A without B, and only for independent events.
+B This is right only for independent events, which is not given.
+C This is the chance of neither, and only for independent events.
+# slq-d23-05
+Q Average P(E | F) and P(E | F′) with the weights of F and F′.
+= 0.5*0.6+0.6*0.4
+A [0.5*0.4+0.6*0.6] The weights are swapped: P(F) = 0.6 goes with 0.5.
+B [1-0.56] This is the complement of the value with swapped weights.
+D [1-0.54] This is the chance that E does not occur.
+# slq-d23-06 probability-t12.bayes
+Q Compare the first die's chance of a five with the total of the three.
+= why The equal priors 1/3 cancel, so the chance is p out of p + q + r.
+A This is the chance of the die whose five has probability r.
+C This is the chance of the die whose five has probability q.
+D This is the total chance of a five, before asking which die gave it.
+# slq-d23-07
+Q Solve for the union from its sum and difference with the intersection.
+= (1/3+2/5+1/5)/2
+A [1/3+2/5] This is the sum of the two chances; the intersection is counted twice.
+B [(1/3+2/5-1/5)/2] This is the intersection.
+C [1/3+1/5] This adds the difference to P(E) alone. Half of the sum 11/15 + 3/15 is needed.
+# slq-d23-08
+Q Find whether a total can be a multiple of both 5 and 6.
+= total([1,2,3,4,5,6].map(a => total([1,2,3,4,5,6].map(b => [1,2,3,4,5,6].filter(c => (a+b+c) % 5 !== 0 || (a+b+c) % 6 !== 0).length))))/216
+B ~ No total is a multiple of both, so the event is certain.
+C ~ No total is a multiple of both, so the event is certain.
+D ~ This is slightly below 1, but no total from 3 to 18 is a multiple of 30.
+# slq-d23-09
+Q Take the chance of exactly n heads from 1.
+= [1,3].every(n => near(1-C(2*n,n)/4**n, sum(0, 2*n, k => k === n ? 0 : C(2*n,k))/4**n))
+B The factor (1/2)²ⁿ is missing. For n = 1 this gives 1 − 2 = −1.
+C This is the chance that the two numbers are equal, the complement.
+D This counts the outcomes with equal numbers; it is not a probability.
+# slq-d4-01
+Q Bound the chance of E ∪ F given G, then take the complement.
+= near(1-(0.05+0.05), 0.90)
+A This needs E and F to be independent given G, which is not given.
+C E ∪ F can have chance up to 0.05 + 0.05 = 0.10 given G.
+D Nothing is given about what happens when G does not occur.
+# slq-d4-02
+Q Write both conditional chances with the same top.
+= why Both have P(A ∩ B) > 0 on top, so the bottoms P(B) and P(A) must be equal.
+A Then P(A | B) is P(A)/P(B) and P(B | A) is 1. They are equal only when the chances are equal, and A ⊂ B is never forced.
+B Equal chances do not make the events equal: with outcomes 1, 2, 3, take {1, 2} and {2, 3}.
+C The events are not mutually exclusive, so they can occur together.
+# slq-d4-04
+Q List the multiples and find the two conditional chances.
+= 1/4+1/6
+A [1/6] This is P(B | A) alone.
+B ~ The two chances are 1/4 and 1/6, and they add to 5/12.
+C ~ The two chances are 1/4 and 1/6, and they add to 5/12.
+# slq-d4-05
+Q Add aces and clubs, counting the ace of clubs once.
+= (4+13-1)/52
+A [(4+13)/52] The ace of clubs is counted twice.
+C [13/52] This is the chance of a club alone; the other three aces also count.
+D ~ This is less than the chance of a club alone, 1/4.
+# slq-d4-06
+Q Find D's chance in one round, then divide by the chance that a round ends the game.
+= (5/6)**3*(1/6)/(1-(5/6)**4)
+A ~ Out of the 671 parts for a round with a six, D has 5³ = 125.
+C ~ The bottom is 6⁴ − 5⁴ = 1296 − 625 = 671.
+D ~ The bottom is 6⁴ − 5⁴ = 1296 − 625 = 671.
+# slq-d4-07
+Q Find the part of B in A ∪ Bᶜ, then divide by the chance of A ∪ Bᶜ.
+= (0.5-0.3)/(0.5+0.7-0.3)
+B ~ The top is P(A ∩ B) = 0.2 and the bottom is 0.9.
+C ~ The top is P(A ∩ B) = 0.2 and the bottom is 0.9.
+D ~ The top is P(A ∩ B) = 0.2 and the bottom is 0.9.
+# slq-d4-08
+Q Compare the white balls of the two urns.
+= (1/2*4/10)/(1/2*4/10+1/2*6/10)
+B [6/(4+6)] This is the chance that urn B was chosen.
+C [1/2] This is the chance before the ball is seen; a white ball makes urn A less likely.
+D ~ Urn A has 4 of the 10 white balls, and that share is the answer.
+# slq-d4-09
+Q Add the chance that all three moved balls are white and the chance that all are black.
+= 4/9*5/10*5/10 + 5/9*6/10*6/10
+B ~ All white alone already gives 1/9, which is more than this.
+C [5/9*6/10*6/10] This is the case of three black balls only.
+D [4/9*5/10*5/10] This is the case of three white balls only.
+# slq-d4-10
+Q Find P({4}) from X ≤ 2, then add P({1}).
+= 1/4+(1-3/4)
+A [1-3/4] This is P({4}) alone; P({1}) must be added.
+B ~ {1} and {4} have chance 1/4 each, so the sum is 1/2.
+D [3/4] This is P(X ≤ 2), the chance of {1, 2, 3}.
