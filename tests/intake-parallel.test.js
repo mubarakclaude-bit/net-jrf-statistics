@@ -103,8 +103,11 @@ expect("new packages on main are installed", p4.wt === p2.wt && npm === 3);
   const res = await Promise.all(waits);
   expect("each job's outcome comes back, and its lock and files are gone", res.every(r => r && r.outcome === "progress") && !W.activeJobs(Date.now()).length && !fs.readdirSync(path.join(DIR, "jobs")).length, JSON.stringify(res));
   // a real job process: a finish step that fails is recorded, and the watcher hears of it
-  const real = await new Promise(r => W.launch({ folder: tmp, bundle: true, done: null }, { kind: "code", action: { kind: "code", task: "finish", pick: pick("d", "learning") } }, (c, x) => r(x)));
+  let heldToTheEnd = null;
+  const watchLock = (cmd, args, o) => { const c = spawn(cmd, args, o); c.on("exit", () => { heldToTheEnd = fs.existsSync(path.join(LK, "code.json")); }); return c; };
+  const real = await new Promise(r => W.launch({ spawnJob: watchLock, folder: tmp, bundle: true, done: null }, { kind: "code", action: { kind: "code", task: "finish", pick: pick("d", "learning") } }, (c, x) => r(x)));
   expect("a job runs in its own process and reports back", real && real.outcome === "rejected" && /No workspace dddddddddddd/.test(real.note), JSON.stringify(real));
+  expect("a job keeps its lock until its process has ended, and then it is released", heldToTheEnd === true && !fs.existsSync(path.join(LK, "code.json")));
   for (let k = 0; k < 5; k++) { try { fs.rmSync(tmp, { recursive: true, force: true }); break; } catch (e) { require(LOCKJS).sleep(200); } }
   console.log((total - failed) + "/" + total + " intake-parallel checks passed");
   process.exit(failed ? 1 : 0);

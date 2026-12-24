@@ -62,6 +62,9 @@ function setLock(fields) {
   let cur = {}; try { cur = JSON.parse(fs.readFileSync(jobLock, "utf8")); } catch (e) { /* the job goes on */ }
   fs.writeFileSync(jobLock, JSON.stringify(Object.assign(cur, { agentPid: fields.pid === process.pid ? undefined : fields.pid, log: fields.log, worktree: fields.worktree })));
 }
+/* A job's lock is released by the watcher once the job's process has ended (launch), never by the job itself: the document
+   could be started again in between, and the new job would lose its lock. If the watcher is gone, activeJobs() clears it. */
+function unlock() { if (!jobLock) { try { fs.unlinkSync(LOCK()); } catch (e) { /* already gone */ } } }
 /* The jobs at work: one file each in locks/. A job lives while its process or the agent it started does, so after a crash of
    the watcher a run still going keeps its document. */
 const LOCKS = () => path.join(DIR, "locks");
@@ -554,7 +557,7 @@ function conclude(opts, P, prep, pick, res, run) {
     ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
   else if (!["nothing", "progress", "bundled"].includes(res.outcome)) noteOnce("## Run " + stamp + ": " + res.outcome + "\n\n" + (res.pr ? "PR: " + res.pr + "\n\n" : "") + res.note +
     (pushed ? "" : res.outcome === "stopped" ? "" : "\n\nThe local branch " + prep.branch + " was kept for inspection."));
-  try { fs.unlinkSync(LOCK()); } catch (e) { /* already gone */ }
+  unlock();
 }
 
 /* A step that needs no model: register a document, finish a learning source, or build and publish a question bank. */
@@ -590,7 +593,7 @@ function runCode(opts, action, onExit) {
       conclude(opts, P, prep, pick, res, { startedAt: t0, agent: false, ids: [id], moved: [false], names: [pick.name] });
     }
   } catch (e) { stuck(e.message.slice(0, 300)); res = { outcome: "rejected", note: e.message }; }
-  try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ }
+  unlock();
   onExit && onExit(0, res);
 }
 
@@ -615,7 +618,7 @@ function flushBundle(opts, onExit) {
     if (until) { try { fs.writeFileSync(PAUSED(), JSON.stringify({ until, reason: "failures", streak, engine: "bundle", message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* log has it */ } }
     noteOnce("## Publishing the bundle failed (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\n" + res.note + "\n\nThe entries stay in .cache/intake/bundle/ and are tried again.");
   } else if (pushed) noteOnce("## Bundle " + stamp + ": " + res.outcome + "\n\nPR: " + res.pr + "\n\n" + res.count + " assessed learning source(s), no lesson changes. " + res.note);
-  try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ }
+  unlock();
   onExit && onExit(0, res);
 }
 
