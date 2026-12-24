@@ -112,6 +112,16 @@ r = W.tick({ folder, settle: 30, max: 6 }, () => { planned = true; return planne
 expect("a file still being copied holds everything back, and the planner is not even asked", !r.start && /fresh\.pdf/.test(r.why) && !planned, JSON.stringify(r));
 fs.unlinkSync(path.join(folder, "fresh.pdf"));
 
+// several source folders: one queue, best first, a copy in both counted once, a missing folder left out
+{ const two = path.join(tmp, "src2"); fs.mkdirSync(two);
+  const o = W.parse([], { folder: [folder, two, path.join(tmp, "gone")] });
+  const rows = { [folder]: [{ name: "a.pdf", file: path.join(folder, "a.pdf"), sha256: "1", score: 1 }, { name: "b.pdf", sha256: "2", score: 5 }],
+    [two]: [{ name: "c.pdf", sha256: "3", score: 3 }, { name: "b2.pdf", sha256: "2", score: 5 }] };
+  expect("a list of folders makes one queue", W.foldersOf(o).length === 2 && o.folder === folder && W.planAll(o, d => ({ todo: rows[d] })).map(t => t.name).join() === "b.pdf,c.pdf,a.pdf");
+  expect("--folder replaces the list for that start", W.foldersOf(W.parse(["--folder", two], { folder: [folder, two] })).join() === two);
+  fs.writeFileSync(path.join(two, "wet.pdf"), "z");
+  expect("a file still being copied in any folder holds the queue", !W.tick(Object.assign({}, o, { settle: 30, max: 6 }), () => ({ todo: [] })).start && /wet\.pdf/.test(W.tick(Object.assign({}, o, { settle: 30, max: 6 }), () => ({ todo: [] })).why)); }
+
 // lock: a live pid blocks, a dead one is cleared
 fs.mkdirSync(process.env.INTAKE_DIR, { recursive: true });
 const lockFile = path.join(process.env.INTAKE_DIR, "run.lock");
