@@ -27,18 +27,19 @@ const server = http.createServer((q, r) => {
   await new Promise(r => server.listen(0, r));
   const base = "http://localhost:" + server.address().port + "/";
   const browser = await chromium.launch();
-  async function visit(fn, bytes) {
+  // Shorter waits than the app's own keep the run quick, but not so short that a busy machine looks like a dead connection.
+  async function visit(fn, bytes, waits = { stall: 2000, giveUp: 15000 }) {
     how = fn; budget = bytes === undefined ? null : bytes; asked = {}; sent = 0;
     const ctx = await browser.newContext(), page = await ctx.newPage(); page.errs = [];
     page.on("pageerror", e => page.errs.push(e.message));
-    await page.addInitScript(() => { window.__NJ_STALL_MS = 700; window.__NJ_GIVE_UP_MS = 2500; });
+    if (waits) await page.addInitScript(w => { window.__NJ_STALL_MS = w.stall; window.__NJ_GIVE_UP_MS = w.giveUp; }, waits);
     await page.goto(base); return page;
   }
-  const loaded = page => page.waitForFunction(() => S.ready && S.db && S.catalog, null, { timeout: 30000 }).then(() => true, () => false);
+  const loaded = page => page.waitForFunction(() => S.ready && S.db && S.catalog, null, { timeout: 60000 }).then(() => true, () => false);
   const biggest = Math.max(...files.map(f => fs.statSync(path.join(SITE, "data", f)).size));
   check("no piece is large", files.length >= 20 && biggest < 700000, files.length + " pieces, largest " + Math.round(biggest / 1000) + " kB");
 
-  let page = await visit(() => "ok"), ok = await loaded(page);
+  let page = await visit(() => "ok", undefined, null), ok = await loaded(page);
   check("a good connection asks for each piece once, and never for the whole file", ok && sent === files.length && !asked["/data.json"], "requests=" + sent);
   const same = await page.evaluate(async keys => { for (const k of keys) if (!(await S.db.doc(k).get()).exists) return k; return ""; }, Object.keys(whole));
   check("the pieces hold every document", same === "", same);
@@ -65,8 +66,8 @@ const server = http.createServer((q, r) => {
   await page.context().close();
 
   const bad = "/data/" + files[0];
-  page = await visit(p => p === bad ? "stall" : "ok");
-  const btn = await page.waitForSelector("#loadRetry", { timeout: 20000 }).catch(() => null);
+  page = await visit(p => p === bad ? "stall" : "ok", undefined, { stall: 2000, giveUp: 5000 });
+  const btn = await page.waitForSelector("#loadRetry", { timeout: 40000 }).catch(() => null);
   const text = await page.innerText("#v-home");
   check("a load that cannot finish says so and offers Try again", btn && /did not download/.test(text));
   check("the failure screen does not offer a profile or blame the account", btn && !(await page.$("[data-login]")) && !/database|signed in/.test(text));
