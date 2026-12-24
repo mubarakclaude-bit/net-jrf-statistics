@@ -1,0 +1,591 @@
+// MLE practice, one JAM matrix question, and the GATE Statistics papers of 2019 and 2020.
+== inference_t4_practice
+# mle-p-01
+Q Say what is held fixed and what varies in L(θ).
+= why The data are fixed and θ varies; the value is the probability (or density) of those data.
+B L(θ) need not integrate to 1 over θ, and θ is not random here.
+C A posterior density also needs a prior for θ.
+D There the data vary and θ is fixed; for the likelihood it is the other way round.
+# mle-p-02
+Q Find the share of successes, then use invariance.
+= near(7/10, 0.7) && near(0.7/0.3, 2.333, 0.001)
+# mle-p-03
+Q Find the smallest θ that the data allow.
+= why θ⁻ⁿ falls as θ grows, and θ cannot be below the largest value.
+A The mean is below the largest value, so the likelihood there is 0.
+C This is the method-of-moments estimator. It can be below the largest value.
+D This is the unbiased version. The likelihood is already smaller there than at the maximum itself.
+# mle-p-04
+Q Divide the number of observations by their sum, then invert.
+= near(5/20, 0.25) && near(20/5, 4)
+# mle-p-05
+Q Test each statement with σ̂² = Σ(xᵢ − x̄)²/n.
+= why The divisor is n, the mean is (n − 1)σ²/n, and the bias −σ²/n goes to 0.
+# mle-p-06
+Q Find the condition that keeps the maximum away from an edge.
+= why If the support moves with θ, the likelihood can jump, and the maximum can sit at the jump.
+A Without independence the likelihood is a joint density, and it can still be differentiated.
+B With several parameters one solves one score equation for each.
+C For a discrete law the likelihood is still smooth in θ, as for the Poisson.
+# mle-p-07
+Q Find the mean, then use invariance.
+= near(36/12, 3) && near(exp(-3), 0.0498, 0.0001)
+# mle-p-08
+Q Test each statement about the MLE.
+= why Invariance, factorisation and the limit law hold, but an MLE can be biased, so it need not be the UMVUE.
+# mle-p-09
+Q Compare n/(n − 1) with 1 at n = 4.
+= near((4/3-1)*100, 33.3, 0.05)
+# mle-p-10
+Q Compare the mean of the estimator with θ, now and for large n.
+= near(integ(x => 5*x**5, 0, 1), 5/6) && 1000/1001 > 0.999
+A The largest value can never be above θ, so its mean is below θ.
+C It is biased; the UMVUE is (n + 1)/n times it.
+D Its mean is nθ/(n + 1), which is not θ.
+# mle-p-11
+Q Find the MLE for each model.
+= why Rate: n/Σxᵢ. Bernoulli: x̄. U(0, θ): the largest value. Normal variance: divisor n.
+# mle-p-12
+Q Put the steps in the order in which each needs the one before.
+= why The likelihood comes first, then its logarithm, then the score equation, and the second derivative confirms the maximum.
+== maths_jam_practice
+# jamprob-q24
+Q Count the sign matrices with ad different from bc.
+= [1,-1].flatMap(a => [1,-1].flatMap(b => [1,-1].flatMap(c => [1,-1].map(d => a*d-b*c)))).filter(x => x !== 0).length/16
+B ~ This is 6 of the 16 matrices; 8 have a non-zero determinant.
+C ~ This is 10 of the 16 matrices; 8 have a non-zero determinant.
+D ~ There are 16 equally likely matrices, and one third of 16 is not a whole number.
+== design_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q014
+Q Find the effect whose sign is the same within each block.
+= why ABC is minus for (1), ab, ac, bc and plus for a, b, c, abc, which are exactly the two blocks.
+A BC is + for (1) and bc but − for ab and ac, so its sign changes within block 1.
+B AC is + for (1) and ac but − for ab and bc, so its sign changes within block 1.
+C AB is + for (1) and ab but − for ac and bc, so its sign changes within block 1.
+# gate-statistics-paper-2019-with-an-q015
+Q Find when ab(r − 1) is zero.
+= why There are abr observations and ab cell means, so ab(r − 1) degrees of freedom are left.
+A With a = 1 there are still b(r − 1) degrees of freedom.
+B With b = 1 there are still a(r − 1) degrees of freedom.
+D The error degrees of freedom are zero when r = 1, which is listed.
+# gate-statistics-paper-2019-with-an-q041
+Q Find the expectation of the mean of group i.
+= why Least squares fits each group by its own mean, and E(Ȳᵢ.) = μ + τᵢ.
+A The group effect enters the mean in full, not by half.
+B The group mean also contains μ.
+D The group mean also contains τᵢ. Without a side condition μ alone cannot be estimated.
+== inference_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q007
+Q Use Basu's theorem for the largest value and a ratio free of scale.
+= 1/3 - (2/3)*(1/2)
+B The two are independent, so the covariance is 0 for every n and θ.
+C The two are independent, so the covariance is 0 for every n and θ.
+D The two are independent, so the covariance is 0 for every n and θ.
+# gate-statistics-paper-2019-with-an-q008
+Q Set the derivative of the log-likelihood to zero.
+= near(2/(-(log(0.5)+log(0.8))) , [...Array(4000).keys()].map(i => (i+1)/1000).reduce((b, t) => 2*log(t)+(t-1)*log(0.4) > 2*log(b)+(b-1)*log(0.4) ? t : b, 1), 0.001)
+B This is the reciprocal, the MLE of 1/θ.
+C This lies between 0 and 1, but θ can be any positive number.
+D A product divided by n does not solve n/θ + Σ ln Xᵢ = 0.
+# gate-statistics-paper-2019-with-an-q020
+Q Find the smallest n with 3.92/√n at most 2.
+= ceil(1.96**2)
+# gate-statistics-paper-2019-with-an-q021
+Q Find the chance of rejection when θ = 1.
+= exp(-log(20))
+# gate-statistics-paper-2019-with-an-q024
+Q Take 1 and the number of estimated parameters from the number of classes.
+= 10-1-2
+# gate-statistics-paper-2019-with-an-q031
+Q Set the mean of X equal to the sample mean.
+= near(3/2*integ(x => 2*x*x, 0, 1), 1)
+B This uses squares, whose mean is θ²/2, so it estimates 3θ²/4, not θ.
+C The mean of X is 2θ/3, so the sample mean is too small on average.
+D Its mean contains θ², so it does not estimate θ.
+# gate-statistics-paper-2019-with-an-q032
+Q Test X for completeness, unbiasedness and the limits on θ.
+= why N(θ, 1) with θ in an interval makes X complete sufficient, and E(X) = θ.
+A X is complete, because θ ranges over a whole interval.
+B X can be below 1 or above 10; the MLE is then the nearest end, 1 or 10.
+D The law of X depends on θ, so X is not ancillary.
+# gate-statistics-paper-2019-with-an-q034
+Q Find where the sum of |xᵢ − θ| is smallest for ten values.
+= [5,5.3,6].every(t => near(total([1,2,3,4,5,6,7,8,9,10].map(x => abs(x-t))), 25)) && total([1,2,3,4,5,6,7,8,9,10].map(x => abs(x-6.5))) > 25
+A The sum of distances does have a smallest value, so an MLE exists.
+C The mean is the smallest point for squared distances, as in a normal sample.
+D At the smallest observation, moving θ up still brings it nearer to nine values.
+# gate-statistics-paper-2019-with-an-q046
+Q Find the variance of the slope, then twice 1.96 standard deviations.
+= 2*1.96/sqrt(1+4+9+4)
+# gate-statistics-paper-2019-with-an-q050
+Q Find the chance of rejection for θ = 2 and for θ = 3.
+= (4-3.5)/2 + (9-3.5)/6
+== maths_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q001
+Q Read the sum as a Riemann sum for 1/(1 + x²).
+= near(sum(1, 100000, k => 100000/(1e10+k*k)), PI/4, 1e-4)
+A e/3 is 0.906, but the sum tends to 0.785.
+B ~ This is 0.833, but the sum tends to 0.785.
+C ~ This is 0.75, but the sum tends to 0.785.
+# gate-statistics-paper-2019-with-an-q002
+Q Use Green's theorem on the triangle in the plane z = 0.
+= 2*25/2
+A [-2*25/2] This is the value for the opposite direction.
+C [2*25] The area of the triangle is half of 25.
+D ~ The integrand is 2 and the area is 25/2, so the length 5 alone is not enough.
+# gate-statistics-paper-2019-with-an-q005
+Q Count the free entries and take away one for each condition.
+= 7*8/2-2
+A [49-2] This starts from all 49 entries; a symmetric matrix has 28 free ones.
+B [7*8/2] The two conditions have not been used.
+C [7*8/2-1] Only one of the two conditions has been used.
+# gate-statistics-paper-2019-with-an-q006
+Q Find the largest block, then split the size that is left.
+= why The largest block has size 4, and the remaining 2 is one block of size 2 or two of size 1.
+A One block would have size 6, with A⁴ not 0. Six blocks would make A = 0.
+C ~ One block of size 4 and three more need size at least 7.
+D ~ One block of size 4 and four more need size at least 8.
+# gate-statistics-paper-2019-with-an-q012
+Q Find the largest Jordan block for each eigenvalue.
+= (A => { const s = c => A.map((r, i) => r.map((x, j) => x-(i === j ? c : 0))), P = mul(s(1), s(2)), z = M => M.flat().every(x => x === 0); return !z(P) && z(mul(s(1), P)); })([[1,1,2,0],[0,2,1,0],[0,0,1,0],[0,0,0,2]])
+A (A − I)(A − 2I) is not the zero matrix.
+C The eigenvalue 1 has the block of size 2, not the eigenvalue 2.
+D This works too, but it is not the smallest: (A − I)²(A − 2I) is already 0.
+# gate-statistics-paper-2019-with-an-q023
+Q Recognise the derivative of a function of sin x.
+= round(integ(x => (1+sin(x)**2)*cos(x), 0, PI)*1e9)/1e9
+# gate-statistics-paper-2019-with-an-q026
+Q Use that partial sums come from multiplying by 1/(1 − x).
+= (b => near(sum(0, 60, n => b(n)*0.3**n), -exp(-0.3)/0.7))(n => sum(0, n, k => (-1)**(k+1)/fact(k)))
+A Partial sums come from the factor 1/(1 − x), not 1/(1 + x).
+B The factor is 1/(1 − x), not 1/(1 − x²).
+D This multiplies by 1 + x, which adds only two neighbouring terms.
+# gate-statistics-paper-2019-with-an-q029
+Q Find when A − I has rank 1.
+= near(sqrt(2)*sqrt(2), 2) && ![[0,0,1],[1,1,0],[sqrt(2),sqrt(2),sqrt(2)]].some(([x,y,z]) => near(z, x*y))
+A Here xy = 0 but z = 1, so A − I has rank 2.
+B Here xy = 1 but z = 0, so A − I has rank 2.
+D Here xy = 2 but z = √2, so A − I has rank 2.
+# gate-statistics-paper-2019-with-an-q042
+Q Use the bounds for xᵗAx over unit vectors.
+= why For every unit x the value lies between the smallest and the largest eigenvalue.
+A λ₁ is the largest possible value.
+B λₙ is the smallest possible value.
+D λ₁ is at most the trace, which is at most nα, so no unit vector goes above nα.
+# gate-statistics-paper-2019-with-an-q044 maths-t7.integration
+Q Add up the square cross-sections along the x-axis.
+= integ(x => (8-2*x*x)**2, -2, 2)
+# gate-statistics-paper-2019-with-an-q052
+Q Expand f near 0 up to h².
+= 2*(3-4/2)
+# gate-statistics-paper-2019-with-an-q053
+Q Find the point of the disc farthest from (1, 2).
+= (sqrt(45)+sqrt(5))**2
+# gate-statistics-paper-2019-with-an-q055
+Q Use the eigenvalues of a matrix of rank one.
+= det([1,2,3,4].map((a, i) => [1,2,3,4].map((b, j) => a*b+(i === j ? 1 : 0))))
+== multivariate_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q013
+Q Find each covariance; for normal vectors, zero means independent.
+= 0-3 !== 0 && near(0.5*(0+0), 0)
+A Statement (i) is false: the covariance of X₂ and X₃ is −3.
+B Statement (ii) is false: the covariance of X₁ + X₃ and X₂ is −3.
+C Statement (i) is false: the covariance of X₂ and X₃ is −3.
+# gate-statistics-paper-2019-with-an-q019
+Q Use the symmetry of X₁ + X₂ about 0.
+= Phi(0)
+# gate-statistics-paper-2019-with-an-q030
+Q Compare each score x₁ + 2x₂ with the score at the midpoint.
+= 2.5+2*2 > 1.5+2*2 && 2+2*1.5 < 1.5+2*2
+B Both are the wrong way round: the scores are 6.5 and 5, and the cut-off is 5.5.
+C z₂ scores 5, which is below the cut-off 5.5, so it goes to P₂.
+D z₁ scores 6.5, which is above the cut-off 5.5, so it goes to P₁.
+# gate-statistics-paper-2019-with-an-q039
+Q Merge the closest pair, update by the smallest distance, and merge again.
+= min(11, 2) === 2 && min(5, 3) === 3 && 2 < min(3, 4)
+A Objects 1 and 2 are merged first, at distance 1, so they stay together.
+C Objects 1 and 2 are merged first, at distance 1, so they stay together.
+D Objects 1 and 2 are merged first, at distance 1, so they stay together.
+# gate-statistics-paper-2019-with-an-q040
+Q Find the mean, then divide the sums of squares and products by n.
+= near(ss([1,4,4])/3, 2) && near(ss([2,4,3])/3, 2/3) && near(ss([1,4,4],[2,4,3])/3, 1)
+B The variance of the second variable is 2/3, not 3/2.
+C This divides some entries by n − 1 = 2; the MLE divides all of them by 3.
+D The entries are not in place: the variances are 2 and 2/3, and the covariance is 1.
+== probability_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q003
+Q Compare each P(A ∩ B) with P(A)P(B).
+= near(1/4, 1/2*1/2) && !near(1/4, 1/2*3/4) && !near(1/2, 1/2*3/4)
+A They are independent: 1/4 = (1/2)(1/2).
+B They are not independent: the intersection {3} has 1/4, but the product is 3/8.
+D They are not independent: the intersection {2, 3} has 1/2, but the product is 3/8.
+# gate-statistics-paper-2019-with-an-q004
+Q Add the known first roll to the mean of the second.
+= 1+mean([1,2,3,4,5,6])
+A ~ The mean of a fair die is 3.5, not 3.
+C ~ The second roll has mean 3.5, not 2.
+D ~ This would need a first roll of 2.
+# gate-statistics-paper-2019-with-an-q016
+Q Use that X_k has mean k.
+= sum(1, 10, k => k*k)
+# gate-statistics-paper-2019-with-an-q017
+Q Find the area of the triangle and make the total 1.
+= 1/(1/2)
+# gate-statistics-paper-2019-with-an-q018
+Q Find where the sample mean settles.
+= round((1-Phi(0.0006*sqrt(1e10)))*1e6)/1e6
+# gate-statistics-paper-2019-with-an-q027
+Q Use that a 0–1 variable does not change under powers.
+= why Xₖᵏ = Xₖ, so this is the sample mean, which tends to p.
+B This is above 1, but an average of zeros and ones is at most 1.
+C This can be above 1, but an average of zeros and ones is at most 1.
+D ~ Powers do not change 0 into 1, so the failures still count as 0.
+# gate-statistics-paper-2019-with-an-q028
+Q Compare the tails of two chi-square laws.
+= exp(-3)*(1+3) > exp(-3) && exp(-0.5)*(1+0.5) > exp(-0.5)
+A It is the other way round: fewer degrees of freedom give the smaller tail.
+C Different degrees of freedom give different tails: for 2 and 4 they are e^(−a/2) and e^(−a/2)(1 + a/2).
+D One of the statements is true: more degrees of freedom give the larger tail.
+# gate-statistics-paper-2019-with-an-q033
+Q Find the limits of the two averages.
+= [0.5,3].every(t => near(t/(t+t*t), 1/(1+t)))
+B The ratio is upside down in part: the limit is θ/(θ + θ²).
+C This forgets the variance: E(X²) is θ + θ², not θ².
+D The limit is θ/(θ + θ²), and θ cancels on top.
+# gate-statistics-paper-2019-with-an-q036
+Q Find the conditional density of Y given X = x.
+= near(integ(y => y*exp(-(y-2)), 2, 50), 3, 1e-5)
+B Y is larger than X, so its mean given X cannot be below X.
+C The regression on X is a function of X, not of Y.
+D The regression on X is a function of X, not of Y.
+# gate-statistics-paper-2019-with-an-q043
+Q Find P(Y ≤ y), then differentiate.
+= near(integ(u => 2*u/(4*u), 0.001, 1.5), 1.5/2, 0.001)
+A The square root belongs below: the density of a square is largest near 0.
+C This integrates to 2/3 over (0, 4), not to 1.
+D This integrates to 4 over (0, 4), not to 1.
+# gate-statistics-paper-2019-with-an-q045
+Q Share the remaining trials between the other two categories.
+= (7-3)*0.2/(0.2+0.2)
+# gate-statistics-paper-2019-with-an-q049
+Q Use the real part of the characteristic function at 2π.
+= why E(1 − cos 2πX) = 0 with a value that is never negative, so cos 2πX = 1 and X is an integer.
+# gate-statistics-paper-2019-with-an-q054
+Q Use that ten equal shares add to 1.
+= 1/10
+== regression_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q009
+Q Divide the residual sum of squares by its degrees of freedom.
+= why Three coefficients are estimated from 10 observations, so 7 degrees of freedom are left.
+A This ignores the three estimated coefficients; its mean is below σ².
+C This counts two coefficients; the intercept is the third.
+D This counts one coefficient; three are estimated.
+# gate-statistics-paper-2019-with-an-q010
+Q Find the two least squares estimates and add them.
+= mean([0.5,2.5,0.5]) + ss([1,1,-2],[0.5,2.5,0.5])/ss([1,1,-2])
+B ~ The estimates are 7/6 and 1/3, and they add to 3/2.
+C ~ The estimates are 7/6 and 1/3, and they add to 3/2.
+D ~ The estimates are 7/6 and 1/3, and they add to 3/2.
+# gate-statistics-paper-2019-with-an-q025
+Q Divide the error variance by the spread of the xᵢ.
+= 3/ss([3,2,-4,-1])
+# gate-statistics-paper-2019-with-an-q035 regression-t7.gls
+Q Choose the weights that give precise observations more influence.
+= near((2/1+6/4)/(1+1/4), 2.8) && 1/(1+1/4) < (1+4)/4 && 1/(1+1/4) < (1*1+0.25*4)/(1.5**2)
+B This is unbiased, but it gives noisy and precise observations the same weight.
+C Its mean is βΣ(1/σᵢ)/n, which is not β in general.
+D This is unbiased, but the weights with least variance are 1/σᵢ², not 1/σᵢ.
+# gate-statistics-paper-2019-with-an-q051
+Q Use the covariance −σ²x̄/Sxx.
+= 0
+== stochastic_gate_statistics_paper_2019_with_an
+# gate-statistics-paper-2019-with-an-q011
+Q Find the states from which the chain may never return.
+= why State 3 keeps the chain for ever, and there is no way back to 1 or 2.
+A State 1 can be left for state 2, with no way back.
+C States 1 and 2 are left for good sooner or later.
+D State 3 is never left, so it is recurrent, and states 1 and 2 are not.
+# gate-statistics-paper-2019-with-an-q022
+Q Find P(X₁ = 2), then follow the path 2 → 3 → 1.
+= (0.5*0.3+0.2*0.2+0.3*0.4)*0.3*0.2
+W Find the first step: P(X₁ = 2) = 0.5(0.3) + 0.2(0.2) + 0.3(0.4) = 0.31.
+W Follow the path: multiply by p₂₃ = 0.3 and p₃₁ = 0.2.
+W The product is 0.31 × 0.3 × 0.2 = 0.0186, which rounds to 0.019.
+# gate-statistics-paper-2019-with-an-q037
+Q Find the stationary distribution; every row tends to it.
+= near(mul([[3/11,8/11]], [[0.2,0.8],[0.3,0.7]])[0], [3/11,8/11])
+B The chain moves between the states, so it does not stay where it started.
+C The chain has no fixed cycle, because it can stay in a state.
+D The two values are swapped: state 2 is left less often, so it has the larger share.
+# gate-statistics-paper-2019-with-an-q047
+Q Find two return times without a common divisor.
+= 3-2
+# gate-statistics-paper-2019-with-an-q048
+Q Find the mean number of arrivals in 18 minutes.
+= exp(-5*18/60)
+== design_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q014
+Q Multiply (rows − 1) by (columns − 1).
+= (5-1)*(4-1)
+A [5*4] This is the number of observations.
+B [5*4-1] This is the total number of degrees of freedom.
+D [20-5-4] This takes away 5 and 4 full sets of means, so the general mean is taken away twice.
+W Read the question: "5 factors" means 5 rows, so the table is 5 × 4 with one observation in each cell.
+W Without interaction the error degrees of freedom are (5 − 1)(4 − 1) = 12.
+W Check: 20 − 1 = 19 in total, and 19 − 4 − 3 = 12.
+# gate-statistics-paper-2020-with-an-q021
+Q Count the squares with first row and first column in natural order.
+= (() => { const p = a => a.length ? a.flatMap((x, i) => p(a.filter((_, j) => j !== i)).map(r => [x, ...r])) : [[]], P = p([1,2,3,4]), ok = (...R) => [0,1,2,3].every(c => new Set(R.map(r => r[c])).size === R.length); let n = 0; for (const a of P) if (a[0] === 2) for (const b of P) if (b[0] === 3) for (const c of P) if (c[0] === 4 && ok([1,2,3,4], a, b, c)) n++; return n; })()
+# gate-statistics-paper-2020-with-an-q039
+Q Find the degrees of freedom and the tail of the test.
+= [3-1, 12-3, 104.45]
+B The degrees of freedom are swapped, and the tail is the lower one.
+C The test uses 2 and 9 degrees of freedom, and large values speak against H₀.
+D The error degrees of freedom are 12 − 3 = 9, not 6.
+== inference_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q006
+Q Find the degrees of freedom of SSE and the quantile that gives an upper limit.
+= why SSE has 18 − 4 = 14 degrees of freedom, and the upper limit divides by the lower 5% point, written χ²₁₄,₀.₉₅ here.
+A The error degrees of freedom are 18 − 4 = 14, not 13.
+B The error degrees of freedom are 14, and this quantile is the upper 5% point.
+C This quantile is the upper 5% point; the limit would then cover σ² only 5% of the time.
+# gate-statistics-paper-2020-with-an-q008
+Q Find the transformation that makes the data exponential.
+= near(integ(x => x**3*3*2*x*x*exp(-2*x**3), 0, 4), 1/2, 1e-6)
+B The sum must be of cubes, and tails of 10% on each side leave only 80%.
+C Ten exponential variables give 20 degrees of freedom, with the factor 2.
+D The sum must be of cubes, with 20 degrees of freedom and the factor 2.
+# gate-statistics-paper-2020-with-an-q009
+Q Find the shortest summary in the likelihood (2θ)⁻ⁿ on |xᵢ| ≤ θ.
+= why The likelihood depends on the data only through the largest |xᵢ|.
+A A very negative observation also limits θ, and the largest value does not show it.
+B This is sufficient, but only the larger of the two numbers matters.
+D The smallest |xᵢ| does not show how large θ must be.
+# gate-statistics-paper-2020-with-an-q010
+Q Look for two different unbiased estimators of θ² from (ΣXᵢ, ΣXᵢ²).
+= [3,5].every(n => near((2*n+n*n)/(n*(n+2)), 1) && near(n*(2+1), 3*n) && !near(3*n, 3*n+1))
+A It is unbiased, but S²/2 is unbiased too, so it is not the only one.
+B E(ΣXᵢ²) = 3nθ², so the divisor must be 3n.
+D X̄ + S²/2 is unbiased for θ + θ².
+# gate-statistics-paper-2020-with-an-q012 regression-t2.blue
+Q Treat xᵢ² as the regressor in a simple regression.
+= (z => (y => near((4*total(z.map((a, i) => a*y[i]))-total(y)*total(z))/(4*total(z.map(a => a*a))-total(z)**2), ss(z, y)/ss(z)))([2,3,7,9]))([1,4,9,16])
+A The factor n is missing from Σxᵢ⁴ below, and 1/n stands in front.
+C The factor n is missing in the top and in the bottom.
+D The factor n multiplies the wrong terms.
+# gate-statistics-paper-2020-with-an-q015
+Q Compare the likelihood ratio region with the most powerful region.
+= why L(1)/L(2) = 2ⁿe^(−Σx/2) is small when Σx is large, which is the Neyman–Pearson region.
+B It rejects for small sums, but a larger mean θ = 2 gives large sums.
+C The ratio of the two likelihoods always exists here.
+D The two tests have the same region, so they have the same power.
+# gate-statistics-paper-2020-with-an-q023
+Q Use Basu's theorem to drop the condition.
+= (3*integ(x => x*exp(-3*(x-2)), 2, 30) - 1/3)/1 > 1.999 ? 2 : 0
+# gate-statistics-paper-2020-with-an-q025
+Q Find the allowed θ nearest to the sample mean.
+= max(2, mean([0,1,2,3]))
+# gate-statistics-paper-2020-with-an-q034
+Q Find what the likelihood needs from the data.
+= [3,5].every(n => near(2*(1+1/n) - (1+1/n)*2, 0))
+A The likelihood also needs the sum of the observations.
+B The likelihood also needs the smallest value, which limits θ.
+C The mean and the minimum have expectations 2θ and (1 + 1/n)θ, so a combination of them has mean 0 for every θ.
+# gate-statistics-paper-2020-with-an-q040
+Q Compare the best test against large θ with the best test against small θ.
+= why Large sums are best against θ > 2 and small sums against θ < 1, so no test is best against both.
+A This rejects when the sum is in the middle, where H₀ is most plausible.
+B This is the best among unbiased tests only; on each side a one-sided test has more power.
+D No such test exists, and a best test never has power below its level.
+# gate-statistics-paper-2020-with-an-q047
+Q Fill the region from the largest ratio f₁/f₀ until the level is used.
+= 0.72*0.1/0.6
+# gate-statistics-paper-2020-with-an-q050 regression-t2.blue
+Q Find the slope and the mean, then predict at x = 5.
+= mean([3,5,8,9,10]) + 5*ss([-2,-1,0,1,2], [3,5,8,9,10])/ss([-2,-1,0,1,2])
+== nonparam_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q049
+Q Count the sets of ranks with a sum of at most 5.
+= 32*Array.from({length:16}, (_, m) => total([1,2,3,4].filter((r, i) => m>>i&1))).filter(s => s <= 5).length/16
+# gate-statistics-paper-2020-with-an-q055
+Q Find the chance of at most 2 positive signs out of 5.
+= (C(5,0)+C(5,1)+C(5,2))/2**5
+== maths_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q001
+Q Use M² = M to test each statement; look for the false one.
+= why (I + M)(I − 2M) = I − 3M, which is I only for M = 0.
+A This holds in the sense that every eigenvalue is 0 or 1, because λ² = λ.
+B This holds: the rank is the number of eigenvalues equal to 1, and so is the trace.
+C This holds: (I − M)² = I − 2M + M = I − M.
+# gate-statistics-paper-2020-with-an-q002
+Q Write b and c in terms of a, then take a = 1 and a = i.
+= why b = −ā and c = a, so a = 1 gives (1, −1, 1) and a = i gives (i, i, i).
+B For a = i the second entry must be −ā = i, not −i.
+C For a = 1 the second entry must be −1, not −i.
+D For a = 1 the second entry must be −1, not −i.
+# gate-statistics-paper-2020-with-an-q003
+Q Replace y² by x² − 4 and complete the square.
+= near(Array.from({length:8001}, (_, i) => -40+i/100).filter(x => abs(x) >= 2).map(x => x*x+6*x-4).reduce((a, b) => min(a, b)), -13)
+A f grows without limit as x grows.
+B f grows without limit, so it has no largest value.
+C f = (x + 3)² − 13 is never below −13.
+# gate-statistics-paper-2020-with-an-q004
+Q Find the limit of f at the origin.
+= near(0.001/(sqrt(0.001+64)-8), 16, 0.001)
+A The limit exists, so one value of c works.
+B The top and the bottom both tend to 0, but their ratio tends to 16.
+C The ratio tends to 16, not to 10.
+# gate-statistics-paper-2020-with-an-q026 maths-t10.partial
+Q Test the sign of the Hessian determinant at the point.
+= (12*4-12*2*4/3)*0 - (-6*4)**2 < 0 && near(4*8-6*4*4/3, 0) && near(16-2*8, 0)
+A The Hessian determinant is −576; a minimum needs a positive one.
+B The Hessian determinant is −576; a maximum needs a positive one.
+D f(x, 0) = x⁴ + 17 grows without limit.
+# gate-statistics-paper-2020-with-an-q027
+Q Find the eigenvalues of a rotation by 30° with one fixed axis.
+= near(2*cos(PI/6), sqrt(3)) && !near(cos(PI/3), 1)
+A The eigenvalues are 1 and e^(±iπ/6), so −1 is not among them.
+B The only real eigenvalue is 1.
+D T² rotates by 60°, so it is not the identity.
+# gate-statistics-paper-2020-with-an-q028
+Q Find the eigenvectors for the eigenvalues 0 and 1.
+= [[2,3,5],[1,-1,4]].every(([a,b,c]) => mul([[a,a*c,0],[1,c,0],[b,b*c,1]], [[-c],[1],[0]]).flat().every(x => near(x, 0)))
+A The second column is c times the first, so the rank is at most 2.
+B Then the eigenvalue 0 occurs twice but has only one eigenvector.
+D Multiplying out gives M² = M in this case.
+# gate-statistics-paper-2020-with-an-q029
+Q Read the characteristic polynomial from the minimal polynomial; look for the false statement.
+= why The minimal polynomial already has degree 4, so 1 and 3 each occur twice.
+A This holds: the roots of the minimal polynomial are the eigenvalues.
+C This holds: the minimal polynomial has repeated roots.
+D This holds: 1 + 1 + 3 + 3 = 8.
+# gate-statistics-paper-2020-with-an-q030
+Q Compare f near (1, 2) with the distance to that point.
+= [1e-2,1e-4,1e-6].every(h => h*sqrt(h)/sqrt(2*h*h) <= sqrt(h))
+B The error divided by the distance is at most √|h|, which tends to 0, so f is differentiable.
+C f is 0 on the whole line y = 2, so this derivative is 0.
+D f is differentiable with derivative 0, so every directional derivative is 0.
+# gate-statistics-paper-2020-with-an-q031
+Q Look for a continuous function that settles down at both ends.
+= near(1**2, 2/(1+1))
+A Its slope grows without limit, so equal steps in x give larger and larger jumps.
+B It grows without limit near 0.
+D At x = −1 it jumps from 1 to −1.
+# gate-statistics-paper-2020-with-an-q051 maths-t12.multiple
+Q Use symmetry and the centre of the simplex.
+= 84*2*(1/4)*(1/6)
+== multivariate_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q013
+Q Turn Hotelling's T² into an F statistic.
+= why (n − p)T²/[p(n − 1)] has the F law with p and n − p degrees of freedom when the mean is 0.
+A This would need the true Σ in place of S; it is only the limit for large n.
+B The factor p(n − 1)/(n − p) is missing.
+D The factor is upside down, and so are the degrees of freedom.
+# gate-statistics-paper-2020-with-an-q017
+Q Check that the sum is not constant, then use symmetry.
+= det([[1,0.7,0.6,0.4],[0.7,1,0.5,0.8],[0.6,0.5,1,0.7],[0.4,0.8,0.7,1]]) > 0 ? Phi(0) : 0
+# gate-statistics-paper-2020-with-an-q022
+Q Find the eigenvalues of an equal-correlation matrix.
+= ((1+3*0.5)+(1-0.5))/4
+# gate-statistics-paper-2020-with-an-q033
+Q Compare x₁ + x₂ with its value at the midpoint.
+= 0.75+0.75 > 1 && 0.25+0.25 < 1
+A Both are the wrong way round: Z₁ is nearer to (1, 1) and Z₂ to (0, 0).
+C Z₁ has sum 1.5, above the cut-off 1, so it goes to P₂.
+D Z₂ has sum 0.5, below the cut-off 1, so it goes to P₁.
+# gate-statistics-paper-2020-with-an-q035
+Q Write the maximum with X + Y and |X − Y|.
+= near(integ(d => d*exp(-d*d/(4*0.7))/sqrt(2*PI*1.4), 0, 15), sqrt(0.7/PI))
+A π must stand inside the square root, because E|Z| = √(2/π).
+C ~ The larger of two values has mean above 0 unless X and Y are always equal.
+D ~ The answer must depend on ρ: it tends to 0 as ρ tends to 1.
+# gate-statistics-paper-2020-with-an-q037
+Q Standardise the vectors, then count dimension and degrees of freedom.
+= why Three independent N₄(0, I₄) vectors give a 4 × 4 matrix with 3 degrees of freedom.
+B The dimension is 4 and the degrees of freedom are 3, not the other way round.
+C It is a sum of 3 × 4 = 12 squared standard normal variables, so it has 12 degrees of freedom.
+D XᵗX is a 4 × 4 matrix with 3 degrees of freedom.
+# gate-statistics-paper-2020-with-an-q038
+Q Find aᵗΣb for each pair; zero means independent.
+= (S => (c => near(c([1,-1,1],[1,1,0]), 0) && !near(c([1,-1,1],[1,0,0]), 0) && !near(c([1,1,0],[-1,0,1]), 0) && !near(c([1,-2,0],[2,1,0]), 0))((a, b) => mul(mul([a], S), b.map(x => [x]))[0][0]))([[1,0.5,0],[0.5,1,0],[0,0,5]])
+A The covariance is 1 − 0.5 = 0.5.
+B The covariance is −(1 + 0.5) = −1.5.
+D The covariance is 2 + 0.5 − 2 − 2 = −1.5.
+# gate-statistics-paper-2020-with-an-q048
+Q Remove the effect of X₁ from the correlation.
+= (1/3-1/9)/(1-1/9)
+== probability_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q005
+Q Read the probabilities as the coefficients of e^(kt).
+= 1/6+1/3+1/3
+A [1/3] This is P(X = 2) alone.
+B [1-5/6] This is P(X = 3), the complement.
+C [1/6+1/3] This is P(X ≤ 1); the value 2 also counts.
+# gate-statistics-paper-2020-with-an-q007
+Q Find the law of one term, then add twenty.
+= 2*20
+A Each of the 20 terms has 2 degrees of freedom, so they add to 40.
+B This gives each term 1 degree of freedom; an exponential variable with mean 2 has 2.
+C Each of the 20 terms has 2 degrees of freedom, so they add to 40.
+# gate-statistics-paper-2020-with-an-q016
+Q Recognise the characteristic function of a uniform law.
+= 1.5/2
+# gate-statistics-paper-2020-with-an-q019
+Q Add the chances of exactly two and of all three.
+= 12*(1/2*1/3*3/4 + 1/2*2/3*1/4 + 1/2*1/3*1/4 + 1/2*1/3*1/4)
+# gate-statistics-paper-2020-with-an-q020
+Q Merge the two categories into one binomial count.
+= 10*0.7*0.3
+# gate-statistics-paper-2020-with-an-q032
+Q Integrate out one variable, then compare with products.
+= near(integ(x => sin(x), 0, 2*PI), 0) && near(2*(2*PI)**2/12, 2*PI**2/3)
+A The joint density contains a sine term, so it is not the product of three uniform densities.
+C The joint density contains a sine term with all three variables, so X₃ depends on the pair.
+D Each variance is (2π)²/12 = π²/3, so the variance of the sum is 2π²/3.
+# gate-statistics-paper-2020-with-an-q043
+Q Find the density of Y given X = 1 up to a constant.
+= integ(y => y**3*exp(-2*y), 0, 40)/integ(y => y**2*exp(-2*y), 0, 40)
+# gate-statistics-paper-2020-with-an-q044
+Q Read the laws of X and Y from the two factors.
+= 2*(1-0.6915)+1
+# gate-statistics-paper-2020-with-an-q046
+Q Find the law of X, then split the variance of Y.
+= sum(1, 80, x => (x/4+x*x/4)/2**x) - sum(1, 80, x => x/2/2**x)**2
+# gate-statistics-paper-2020-with-an-q052 probability-t8.joint
+Q Split F into a factor in x and a factor in y.
+= 16*1+32*(1/4)*(3/4)
+# gate-statistics-paper-2020-with-an-q053
+Q Find the limits of the two parts and add them.
+= 1/((3-1)/3)
+# gate-statistics-paper-2020-with-an-q054 probability-t1.order
+Q Recognise the density of three ordered values.
+= 3*integ(x => 1.5*x**4, -1, 1)
+== regression_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q024
+Q Use the covariance −σ²x̄/Sxx.
+= 0/28
+# gate-statistics-paper-2020-with-an-q036
+Q Find the degrees of freedom of one quadratic form, then add ten.
+= 10*(3-1)
+A Each of the ten forms has 2 degrees of freedom, so they add to 20.
+B This gives each form 1 degree of freedom; the trace of I₃ − J₃/3 is 2.
+D This gives each form 3 degrees of freedom; removing the mean leaves 2.
+== stochastic_gate_statistics_paper_2020_with_an
+# gate-statistics-paper-2020-with-an-q011
+Q Use that one arrival, given its number, is uniform on the interval.
+= 3/2
+A ~ The mean of a uniform time on (0, 3) is the middle of the interval.
+C ~ The rate does not matter once N(3) = 1 is given.
+D [3] This is the end of the interval, not the mean time.
+# gate-statistics-paper-2020-with-an-q018
+Q Move the starting distribution two steps forward.
+= 27*mul(mul([[1/3,2/3]], [[1/2,1/2],[1/3,2/3]]), [[1/2,1/2],[1/3,2/3]])[0][1]
+# gate-statistics-paper-2020-with-an-q041
+Q Add the variances of the five waiting times.
+= 256*sum(0, 4, n => 1/4**n)
+# gate-statistics-paper-2020-with-an-q042
+Q Follow the chain for two steps from state 2.
+= mul([[0,1,0]], [[0,1,0],[0.3,0,0.7],[0,1,0]])[0][2]
+# gate-statistics-paper-2020-with-an-q045
+Q Use the first step from state 1.
+= 6*(1/2)/(1-1/4)
