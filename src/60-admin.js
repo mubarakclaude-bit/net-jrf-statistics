@@ -255,7 +255,7 @@ function stagePrompt(stage,m,t,url,idx,lix){
   const U=url||"<paste the artifact URL here>";
   const x=(idx.modules||{})[m.id]||{total:0,mastery:0,sets:[]};
   const head=[
-  "Author study content for my UGC NET Statistics JRF app and write it into the artifact's database.",
+  "Author study content for my "+examName()+" JRF app and write it into the artifact's database.",
   "",
   "Artifact: "+U,
   "Module: "+m.id+" — "+m.name+"  ("+m.marks+" of "+(m.paper===2?200:100)+" marks, Paper "+m.paper+")",

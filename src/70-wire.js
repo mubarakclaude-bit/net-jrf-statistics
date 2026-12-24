@@ -2,7 +2,7 @@
 function go(tab){
   // Admin is the owner's surface. Guard the route as well as the tab, so a learner
   // cannot reach it by typing the hash or by a route remembered from another session.
-  if(tab==="admin"&&!S.isAdmin)tab="home";
+  if((tab==="admin"&&!S.isAdmin)||HIDDEN_TABS.indexOf(tab)>=0)tab=START_TAB;
   S.route=tab;location.hash=tab;render();window.scrollTo(0,0)}
 function captureText(){
   const L=S.learn,les=L.topicId&&S.lessons[L.topicId];
@@ -164,7 +164,7 @@ function wire(){try{wireAll()}catch(e){
 function wireAll(){
   if(typeof askSelectionWatch==="function")askSelectionWatch();
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.drill=null;go(b.dataset.tab)});
-  const V=$("#v-"+S.route);if(!V)return;
+  const V=$("#v-"+(S.ready&&!S.authed?"home":S.route));if(!V)return;   // the front door is drawn in the home section whatever the route
   const on=(sel,fn)=>V.querySelectorAll(sel).forEach(e=>e.onclick=ev=>fn(e,ev));
   const one=(id,fn)=>{const e=V.querySelector(id);if(e)e.onclick=fn};
 
@@ -426,7 +426,7 @@ function wireAll(){
     if(!S.sampleFn){out.textContent="Claude is not available in this view.";return}
     out.textContent="Thinking…";
     try{const r=await S.sampleFn(
-      "A UGC NET Statistics candidate is working through a lesson on "+les.title+". The scene asked them: \""+sc.ask.q+"\"\n"+
+      "A "+examName()+" candidate is working through a lesson on "+les.title+". The scene asked them: \""+sc.ask.q+"\"\n"+
       "They answered: \""+said+"\"\n\nJudge their reasoning. Say what is right in it first. If something is wrong or missing, name it precisely — but do NOT supply the full answer; ask them one question that would lead them to it. If they have it, say so plainly and add the one refinement that would make it exam-proof. Under 110 words, plain text.",
       {modelTier:"default",onText:({text})=>{out.textContent=text}});
       out.textContent=r.text||out.textContent}
@@ -441,7 +441,7 @@ function wireAll(){
     out.textContent="Checking…";
     try{const r=await S.sampleFn(
       "Problem: "+sc.problem+"\nThe correct answer is: "+sc.answer+"\n"+
-      "A UGC NET Statistics candidate wrote: \""+said+"\"\n\n"+
+      "A "+examName()+" candidate wrote: \""+said+"\"\n\n"+
       "Mark it. If it is right, say so in one line and state the single check that would have confirmed it in the exam. If it is wrong, find the FIRST step that goes wrong and name only that — do not rewrite the whole solution, and do not give the next step away. If they reported the wrong quantity rather than making a maths error, say that explicitly, because that is their recurring failure. Under 120 words, plain text.",
       {modelTier:"complex",onText:({text})=>{out.textContent=text}});
       out.textContent=r.text||out.textContent}
@@ -572,9 +572,9 @@ function wireAll(){
     await importMeta("users",V.querySelector("#usersBox").value,b=>{S.users=b.users||[]})});
   one("#persSave",async()=>{await importMeta("personal",V.querySelector("#persBox").value,b=>{S.personal=b})});
   one("#sylSave",async()=>{await importMeta("syllabus",V.querySelector("#sylBox").value,b=>{S.syl=b;
-    if(b.order&&S.catalog)S.catalog.modules.forEach(m=>{if(b.order[m.id]!=null)m.sylOrder=b.order[m.id]})})});
+    S.syl=b;setCatalog(S.fullCatalog)})});
   const ea=V.querySelector("#exportAll");if(ea)ea.onclick=async()=>{ea.disabled=true;await loadAll();
-    saveFile("net-jrf-backup-"+dayStr(now())+".json",JSON.stringify({catalog:S.catalog,index:S.index,
+    saveFile("net-jrf-backup-"+dayStr(now())+".json",JSON.stringify({catalog:S.fullCatalog,index:S.index,
       lessons:S.lessonIdx,bank:S.bank,attempts:S.att,attemptsQuarantine:S.attQuar||{},mastery:S.mastery,mocks:S.mocks,topics:S.topics,
       errors:S.errs,config:S.cfg},null,1));ea.disabled=false};
   const eg=V.querySelector("#exGo");if(eg)eg.onclick=async()=>{const mid=V.querySelector("#exMod").value;

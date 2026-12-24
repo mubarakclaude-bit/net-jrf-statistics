@@ -1,5 +1,7 @@
 const BUILD="2026-11-06 14:11 UTC";
 /* ===================== constants ===================== */
+/* Tabs built but not shown. A hidden route opens START_TAB instead. To bring Home back, empty this list. */
+const HIDDEN_TABS=["home"],START_TAB="learn";
 const TABS=[["home","Home"],["learn","Learn"],["bank","Question bank"],["mock","Mock tests"],["progress","Progress"],["admin","Admin"]];
 const FMT={
   single:{n:"Single concept",s:"Single",mix:50,base:[18,50],hint:"One fact or formula. Say it before you look at the options."},

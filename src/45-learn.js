@@ -1,7 +1,7 @@
 /* ===================== learn workspace ===================== */
 const MODES={
   syllabus:{n:"Syllabus",d:"The official unit sequence. Complete coverage, no reordering.",tag:"Universal"},
-  pyq:{n:"Exam weightage",d:"Heaviest in the June 2026 paper first. Marks at stake decide the order.",tag:"Exam-focused"},
+  pyq:{n:"Exam weightage",d:"Heaviest modules first. Marks at stake decide the order.",tag:"Exam-focused"},
   personal:{n:"Personal",d:"An order imported for you from an analysis of your own answer sheet.",tag:"Adaptive"}
 };
 const MSTATE={
@@ -37,7 +37,7 @@ function pathOrder(){
   pathPapers().forEach(p=>{out=out.concat(sortPaper(mods(p)))});
   return out;
 }
-const PAPERN={2:"Paper 2 · Statistics",1:"Paper 1 · General paper"};
+const paperName=p=>p===2?"Paper 2 · "+subj().name:"Paper 1 · General paper";
 /* The scope control. Paper 2 is the default because that is the subject paper. */
 function paperPills(){
   const sc=paperScope();
@@ -201,7 +201,7 @@ function treeHTML(){
   '</div>'+
   '<div class="navlist">'+order.map((mo,oi)=>{
     const head=(paperScope()==="all"&&(oi===0||order[oi-1].paper!==mo.paper))
-      ? '<div class="paperhd">'+PAPERN[mo.paper]+'</div>' : "";
+      ? '<div class="paperhd">'+esc(paperName(mo.paper))+'</div>' : "";
     const open=!!S.open[mo.id],ts=topicOrder(mo);
     const done=ts.filter(t=>mrec(t.id).state==="mastered").length;
     const withL=ts.filter(t=>lessonFor(t.id)).length;
@@ -238,7 +238,7 @@ function aideHTML(){
     (used?'<div class="sep"></div><p class="note"><b>'+used+' hint'+(used>1?"s":"")+'</b> opened on this scene. The mastery test records that practice was assisted.</p>':"")+
     '<div class="sep"></div>'+
     askBox("ask-aide","Ask about this scene",
-      "You are tutoring a UGC NET Statistics candidate at JRF level, inside a lesson on "+les.title+". "+
+      "You are tutoring a "+examName()+" candidate at JRF level, inside a lesson on "+les.title+". "+
       "The scene in front of them is: "+(sc?sc.title:"")+". Their learning objective here is: "+(sc&&sc.objective||les.objectives[0])+".\n\n"+
       "They have asked for help. Do NOT give a full worked solution. Give the smallest nudge that would let them continue by themselves: name the quantity to identify, or the condition to check, or the one line of algebra that unlocks it. Under 90 words, plain text.","quick")+
     '<div class="sep"></div>'+
@@ -261,7 +261,7 @@ function tricksHTML(les,sc){
       rem.map(x=>'<div class="dr key">'+richText(x)+'</div>').join("")+'</div>':"")+
     (any?"":'<p class="note">No memory tricks written for this topic yet.</p>')+
     askBox("ask-tricks","Make me a memory hook for this section",
-      "You are helping a UGC NET Statistics (JRF) candidate memorise material in a lesson on "+les.title+". "+
+      "You are helping a "+examName()+" (JRF) candidate memorise material in a lesson on "+les.title+". "+
       "The section in front of them is \""+(sc?sc.title:les.title)+"\"."+
       (sc&&sc.objective?" Its objective: "+sc.objective:"")+"\n\n"+
       "Give at most three memory aids for THIS section only: a mnemonic or acronym, a one-line rule of thumb, "+
@@ -379,13 +379,13 @@ function welcomePane(){
     '<div class="sep"></div>'+
     '<div class="row tight" style="justify-content:space-between;margin-bottom:10px">'+
       '<span class="lbl">'+(paperScope()==="all"?"Both papers"
-          :(paperScope()===2?"Paper 2 — Statistics":"Paper 1 — general paper"))+
+          :(paperScope()===2?"Paper 2 — "+esc(subj().name):"Paper 1 — general paper"))+
         ', '+(S.mode==="syllabus"?"in syllabus order":S.mode==="personal"?"in your order":"heaviest first")+'</span>'+
       '<span class="note num">'+all.filter(([m,t])=>lessonFor(t.id)).length+' of '+
         order.reduce((n,m)=>n+m.topics.length,0)+' topics have a lesson</span></div>'+
     '<div class="modgrid">'+order.map((m,oi)=>
       ((paperScope()==="all"&&(oi===0||order[oi-1].paper!==m.paper))
-        ? '<div class="paperhd">'+PAPERN[m.paper]+'</div>' : "")+modCard(m)).join("")+'</div>'+
+        ? '<div class="paperhd">'+esc(paperName(m.paper))+'</div>' : "")+modCard(m)).join("")+'</div>'+
   '</div>';
 }
 function modCard(m){
@@ -1000,7 +1000,7 @@ function quizResult(Q,les){
       :'<button class="btn p" data-startquiz="'+les.id+'">Retake the test</button><button class="btn" data-sc="0">Restart the lesson</button>')+
       '</div>'+
     askBox("ask-quizres","Ask Claude what to do about this result",
-      "A UGC NET Statistics (JRF) candidate just took a mastery test on "+les.title+" and scored "+Q.pct+"%"+(Q.pass?" (passed)":" (did not pass)")+
+      "A "+examName()+" (JRF) candidate just took a mastery test on "+les.title+" and scored "+Q.pct+"%"+(Q.pass?" (passed)":" (did not pass)")+
       ". By format: "+Object.keys(Q.byFmt).map(f=>f+" "+Q.byFmt[f].c+"/"+Q.byFmt[f].n).join("; ")+
       ". They answered "+over+" questions wrongly while reporting full certainty, and got "+under+" right while guessing."+
       (missed.length?" The questions they missed were about: "+missed.map(r=>String(r.q.stem).slice(0,90)).join(" | "):"")+

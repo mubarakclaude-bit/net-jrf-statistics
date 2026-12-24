@@ -13,7 +13,7 @@ function vBank(){
     '<p class="note" style="margin-top:8px">Questions are fetched one module at a time, so the page opens fast however big the bank gets.</p></div>';
   }
   const list=bankList();
-  const tot=S.index?Object.keys(S.index.modules||{}).reduce((s,k)=>s+S.index.modules[k].total,0):0;
+  const tot=S.index?ms.reduce((s,m)=>s+loadedCount(m.id),0):0;
   const counts={unseen:0,correct:0,wrong:0,flag:0,due:0},t0=now();
   allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isDue(attOf(q),t0))counts.due++});
   const sel=(id,cur,opts)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';
@@ -21,17 +21,17 @@ function vBank(){
     '<div class="sp row tight">'+(list.length?'<button class="btn p sm" id="drillAll">Drill these '+list.length+'</button>':'')+'</div></div>'+
   practiceCard()+
   '<div class="card flat" style="margin-bottom:12px"><label class="fl" for="fQ">Search</label>'+
-    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Words from the question, e.g. rao blackwell" value="'+esc(f.q||"")+'">'+
+    '<input type="search" id="fQ" style="width:100%;margin-bottom:12px" placeholder="Words from the question'+(subj().id==="statistics"?', e.g. rao blackwell':'')+'" value="'+esc(f.q||"")+'">'+
   '<div class="grid g4">'+
     '<div><label class="fl">Module</label><select id="fMod">'+
       '<option value=""'+(f.mod?"":" selected")+'>All modules</option>'+
       [2,1].map(p=>{const l=ms.filter(m=>m.paper===p);if(!l.length)return"";
-        return '<optgroup label="Paper '+p+(p===2?" · Statistics":" · General paper")+'">'+
+        return '<optgroup label="Paper '+p+(p===2?" · "+esc(subj().name):" · General paper")+'">'+
           l.map(m=>'<option value="'+m.id+'"'+(f.mod===m.id?" selected":"")+'>'+
             modNo(m.id)+" · "+esc(m.name)+" ("+loadedCount(m.id)+")"+'</option>').join("")+'</optgroup>'}).join("")+
       '</select></div>'+
     (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
-    '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+FMT[k].mix+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
+    '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+fmtMix(k)+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
     '<div><label class="fl">My result</label>'+sel("fSt",f.st,[["","Any"],["unseen","Unseen ("+counts.unseen+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
   '</div></div>'+

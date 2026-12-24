@@ -395,7 +395,7 @@ function genCtx(m,t){
    "earn more worked examples and more transfer practice.","",AUDIENCE,"",NUMERIC_HONESTY].filter(Boolean).join("\n");
 }
 function pPlan(m,t){
-  return ["You are authoring a lesson for a UGC NET Statistics JRF learning app. Return JSON ONLY — no prose, no code fence.",
+  return ["You are authoring a lesson for a "+examName()+" JRF learning app. Return JSON ONLY — no prose, no code fence.",
   "",genCtx(m,t),"",
   "Produce the PLAN for the lesson, not its content. JSON shape:",
   '{"title","breadcrumb","estMin",',
@@ -431,7 +431,7 @@ function pPlan(m,t){
   "they will be shown to the learner marked as unverified, because this page cannot check them."].join("\n");
 }
 function pScenes(m,t,plan,batch){
-  return ["You are writing scenes for a UGC NET Statistics JRF lesson. Return JSON ONLY — no prose, no code fence.",
+  return ["You are writing scenes for a "+examName()+" JRF lesson. Return JSON ONLY — no prose, no code fence.",
   "",genCtx(m,t),"",
   "Lesson title: "+plan.title,
   "Objectives: "+(plan.objectives||[]).join(" | "),
@@ -484,7 +484,7 @@ function pScenes(m,t,plan,batch){
 }
 function pQuestions(m,t,kind,n,avoid){
   const mastery=kind==="mastery";
-  return ["You are writing questions for a UGC NET Statistics JRF app. Return JSON ONLY — no prose, no code fence.",
+  return ["You are writing questions for a "+examName()+" JRF app. Return JSON ONLY — no prose, no code fence.",
   "",genCtx(m,t),"",
   "Write "+n+" questions. Return {\"items\":[ ... ]}.",
   mastery?("These are a HELD-OUT MASTERY POOL of "+n+": unseen, decisive, machine-scored. Every item MUST be "+

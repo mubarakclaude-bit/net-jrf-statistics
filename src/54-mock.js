@@ -4,8 +4,8 @@ function vMock(){
   if(S.mock)return S.mock.done?mockResult():mockRun();
   const o2=overall(2),o1=overall(1);
   const gaps=o2.ms.concat(o1.ms).filter(x=>x.loaded===0);
-  const hist=S.mocks.slice().reverse().slice(0,12);
-  return '<div class="hd"><h1>Mock tests</h1><p>Sampled by marks and by the format mix of the real paper — '+FORDER.map(k=>FMT[k].mix+"% "+FMT[k].s.toLowerCase()).join(", ")+'.</p></div>'+
+  const hist=subjMocks().reverse().slice(0,12);
+  return '<div class="hd"><h1>Mock tests</h1><p>Sampled by marks and by the format mix of the real paper — '+FORDER.filter(k=>fmtMix(k)).map(k=>fmtMix(k)+"% "+FMT[k].s.toLowerCase()).join(", ")+'.</p></div>'+
   (gaps.length?'<div class="banner"><div><b>'+gaps.length+' module'+(gaps.length>1?"s have":" has")+' no content yet</b> ('+esc(gaps.map(x=>shortName(x.m)).join(", "))+'). A mock will quietly redistribute those questions, so it tests less than the full syllabus until they are loaded.</div></div>':"")+
   '<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:10px">Sit a paper</h3>'+
     '<div class="grid g4" style="margin-bottom:12px">'+
@@ -28,11 +28,12 @@ function vMock(){
       '<td><span class="chip '+(pc(k.c,k.n)>=(k.pass||80)?"ok":pc(k.c,k.n)>=60?"mid":"bad")+' num">'+pc(k.c,k.n)+'%</span></td>'+
       '<td class="num">'+(k.secs?Math.round(k.secs/Math.max(1,k.n))+"s":"—")+'</td>'+
       '<td class="num">'+Object.keys(k.byModule||{}).filter(id=>k.byModule[id].n>=4&&pc(k.byModule[id].c,k.byModule[id].n)>=(k.pass||80)).length+'</td></tr>').join("")+
-    '</tbody></table></div>'+(S.mocks.length>1?mockSpark():"")+'</div>':
-   '<div class="empty"><h3>No mocks yet</h3><p>One mock at 80% is what turns a module green. Accuracy in the bank alone will not do it.</p></div>');
+    '</tbody></table></div>'+(subjMocks().length>1?mockSpark():"")+'</div>':
+   '<div class="empty"><h3>No mocks yet</h3><p>One mock at 80% is what turns a module green. Accuracy in the bank alone will not do it.</p></div>')+
+  settingsCard(examDays());
 }
 function mockSpark(){
-  const d=S.mocks.slice(-16).map(k=>pc(k.c,k.n));
+  const d=subjMocks().slice(-16).map(k=>pc(k.c,k.n));
   const w=260,h=48,n=d.length;
   const pts=d.map((v,i)=>[(n===1?0:i*(w-8)/(n-1))+4,h-4-(h-12)*v/100]);
   const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
@@ -62,7 +63,7 @@ function buildMock(n,scope,pass){
   let gi=0;
   while(used<Math.min(n,avail)&&gi<rem.length*40){const id=rem[gi%rem.length][0];if(alloc[id]<pool[id].length){alloc[id]++;used++}gi++}
   // format mix targets
-  const want={};FORDER.forEach(k=>want[k]=Math.round(n*FMT[k].mix/100));
+  const want={};FORDER.forEach(k=>want[k]=Math.round(n*fmtMix(k)/100));
   const out=[];
   Object.keys(alloc).forEach(id=>{
     const k=alloc[id];if(!k)return;
@@ -121,7 +122,7 @@ function submitMock(){
     const b=byModule[q.moduleId]||(byModule[q.moduleId]={n:0,c:0});b.n++;if(ok)b.c++;
   });
   M.done=true;M.c=c;M.n=M.list.length;M.secs=Math.round((now()-M.t0)/1000);M.byModule=byModule;
-  S.mocks.push({ts:now(),n:M.n,c:c,pass:M.pass,scope:M.scope==="all"?"P1+P2":M.scope==="weak"?"weak":M.scope==="wrong"?"redo":"P2",secs:M.secs,byModule:byModule});
+  S.mocks.push({ts:now(),subject:S.subject,n:M.n,c:c,pass:M.pass,scope:M.scope==="all"?"P1+P2":M.scope==="weak"?"weak":M.scope==="wrong"?"redo":"P2",secs:M.secs,byModule:byModule});
   saveMocks();if(M.tick)clearInterval(M.tick);render();window.scrollTo(0,0);
 }
 function mockResult(){
@@ -162,7 +163,7 @@ function mockResult(){
       '<button class="btn sm" data-q="'+esc(progressKeyOf(q))+'">Open in the bank</button></div></details>'}).join("")+
   '</div>'+
   askBox("ask-mock","Ask Claude what this result says about my preparation",
-    "A UGC NET Statistics candidate preparing for JRF just sat a mock. Score "+M.c+"/"+M.n+" ("+p+"%). By module: "+rows.map(r=>r.name+" "+r.c+"/"+r.n).join("; ")+
+    "A "+examName()+" candidate preparing for JRF just sat a mock. Score "+M.c+"/"+M.n+" ("+p+"%). By module: "+rows.map(r=>r.name+" "+r.c+"/"+r.n).join("; ")+
     ". By question format: "+FORDER.filter(f=>byF[f]).map(f=>FMT[f].n+" "+byF[f].c+"/"+byF[f].n).join("; ")+
     ". Pace: "+Math.round(M.secs/M.n)+" seconds a question against an exam pace of "+PACE+"s. In the real June 2026 paper they scored 31/100 questions in Paper 2, strong on match-the-list and time series, very weak on numerical work (4/21) and multi-statement items (2/19)."+
     "\n\nSay what this mock changes about that picture, name the single biggest leak, and give three specific actions for the next two weeks. Be blunt and concrete, under 220 words, plain text. Do not restate the numbers back.","complex");
