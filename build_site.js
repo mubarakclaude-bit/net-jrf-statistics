@@ -2,7 +2,8 @@
 /* Build the static hosted copy into site/ (gitignored; deploy that folder).
  *   ./build.sh && node build_site.js
  * site/index.html = app.html with web/shim.js inlined ahead of the app script.
- * site/data.json  = every store document the app reads, built from seed/.
+ * site/data/*.json = every store document the app reads, built from seed/, in small pieces (web/shim.js says why).
+ * site/data.json  = the same documents in one file, for the tests and tools; the page does not download it.
  * site/manifest.json = which lessons and pools this deployment holds (version, hash, pool size, commit).
  * Personal data never enters the bundle: the answers/marks in the June paper are scrubbed, lesson or pool text that says
  * what the candidate marked fails the build, and the test-profile list (meta/users) is left out. */
@@ -41,6 +42,19 @@ if (leak) { console.error("FAILED: personal answer data still in the bundle:", l
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify(docs));
+// Pieces of about 250 kB (about 65 kB on the wire). A document's piece depends only on its key, so editing one lesson
+// renames one piece and returning visitors download only that one.
+const pieceDir = path.join(OUT, "data"), PIECES = 40;
+fs.rmSync(pieceDir, { recursive: true, force: true });
+fs.mkdirSync(pieceDir);
+const md5 = s => require("crypto").createHash("md5").update(s).digest("hex");
+const buckets = Array.from({ length: PIECES }, () => ({}));
+Object.keys(docs).sort().forEach(k => { buckets[parseInt(md5(k).slice(0, 8), 16) % PIECES][k] = docs[k]; });
+const pieces = buckets.filter(b => Object.keys(b).length).map(b => {
+  const s = JSON.stringify(b), name = "data/" + md5(s).slice(0, 16) + ".json";
+  fs.writeFileSync(path.join(OUT, name), s);
+  return name;
+});
 
 // site/manifest.json: what this deployment contains, so "is the lesson live?" is answered by one file instead of by opening the
 // app. The hash covers the content only (never a date), so the same repository state always yields the same manifest.
@@ -73,7 +87,7 @@ const pathChecker = require("./tools/storage-paths").browserSource();
 // Ask Claude needs the api/ask.js server function, which exists only on Vercel (VERCEL=1 during its builds).
 // NJ_ASK=1 forces it on for a local server that routes /api/ask itself.
 const askOn = process.env.VERCEL === "1" || process.env.NJ_ASK === "1";
-html = html.slice(0, i) + "<script>\n" + (askOn ? "window.__NJ_ASK=1;\n" : "") + pathChecker + "\n" + shim + "\n</script>\n" + html.slice(i);
+html = html.slice(0, i) + "<script>\n" + (askOn ? "window.__NJ_ASK=1;\n" : "") + "window.__NJ_DATA=" + JSON.stringify(pieces) + ";\n" + pathChecker + "\n" + shim + "\n</script>\n" + html.slice(i);
 // app.html is a fragment (the artifact host supplies the document shell); a standalone page needs its own.
 html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   (/name=["']viewport["']/.test(html) ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">\n') +
@@ -81,7 +95,8 @@ html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "vercel.json"), JSON.stringify({
   cleanUrls: true,
-  headers: [{ source: "/data.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] }]
+  headers: [{ source: "/data.json", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] },
+            { source: "/data/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }]
 }, null, 1));
 
 const n = k => Object.keys(docs).filter(x => x.startsWith(k)).length;
