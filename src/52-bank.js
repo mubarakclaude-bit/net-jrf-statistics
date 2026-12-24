@@ -230,7 +230,7 @@ function introHTML(q){
 const LONGBODY=320;
 function explainQ(q){
   if(!q||!q.explanation)return "";
-  const one=/^Idea:\s*([^]*)$/.exec(q.explanation),x=one?{body:"",tags:[["Idea",one[1]]]}:explSplit(q.explanation),w=workParts(q),idea=x.tags.filter(t=>t[0]==="Idea"),notes=x.tags.filter(t=>t[0]!=="Idea").concat(w.tags);
+  const one=/^Idea:\s*([^]*)$/.exec(q.explanation),x=one?{body:"",tags:[["Idea",one[1]]]}:explSplit(q.explanation),w=workParts(q),idea=x.tags.filter(t=>t[0]==="Idea").map(t=>[t[0],t[1].replace(/^(?:a|[a-z]{2,})(?=[ ,])/,w=>w[0].toUpperCase()+w.slice(1))]),notes=x.tags.filter(t=>t[0]!=="Idea").concat(w.tags);
   // when there are steps, a long derivation is there for whoever wants it, not in the way of whoever does not
   const fold=w.steps.length&&x.body.length>LONGBODY;
   const paras=()=>explParas(q.explanation).map(p=>'<p>'+displayText(p)+'</p>').join("");
