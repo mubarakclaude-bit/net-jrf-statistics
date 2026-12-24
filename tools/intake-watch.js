@@ -47,6 +47,8 @@
  * and a second or later run starts only while "minFreeMemoryMB" (default 800) of memory is free.
  *
  * --once checks one time and exits (for Windows Task Scheduler or any other scheduler). Without it, it keeps watching.
+ * "folder" may also be a list, ["C:/Muhavin/NET JRF", "C:/Muhavin/Physical education"]: one queue over all of them, and
+ * each finished PDF goes to its own folder's Done.
  * Everything it writes stays in .cache/intake/: watch.log, run.lock, runs/<time>.log. Standard library only. */
 const fs = require("fs"), path = require("path"), { spawn, spawnSync } = require("child_process");
 const os = require("os"), F = require("./intake-flow.js"), { alive } = require("./intake-lock.js");
@@ -289,9 +291,20 @@ function listPdfs(folder) {
   return fs.readdirSync(folder).filter(x => /\.pdf$/i.test(x)).map(n => ({ name: n, file: path.join(folder, n), stat: fs.statSync(path.join(folder, n)) }));
 }
 
+/* The source folders that exist now. A folder that is away (an unplugged drive, a renamed folder) is left out, not an error. */
+function foldersOf(opts) { return (opts.folders || [opts.folder]).filter(f => f && fs.existsSync(f)); }
+/* What is left to do in every folder: best first, and a PDF that lies in two folders once. */
+function planAll(opts, planner) {
+  const dirs = foldersOf(opts), seen = new Set();
+  const todo = dirs.flatMap(d => planner(d).todo);
+  if (dirs.length < 2) return todo;
+  return todo.filter(t => !t.sha256 || !seen.has(t.sha256) && seen.add(t.sha256)).sort((a, b) => (b.score || 0) - (a.score || 0));
+}
+const folderOf = (opts, pick) => pick && pick.file ? path.dirname(pick.file) : opts.folder;
+
 function tick(opts, planner) {
   const now = Date.now();
-  const files = listPdfs(opts.folder);
+  const files = foldersOf(opts).flatMap(listPdfs);
   const unsettled = files.filter(f => {
     const again = (() => { try { return fs.statSync(f.file).size; } catch (e) { return -1; } })();
     return !settled(f.stat, now, opts.settle, again);
@@ -300,7 +313,7 @@ function tick(opts, planner) {
   if (ls.stale) { log("removing a stale lock from pid " + ls.stale.pid); try { fs.unlinkSync(LOCK()); } catch (e) { /* gone */ } }
   const act = activeJobs(now);        // read before the open PRs: a run that ends in between has its PR listed by then
   let todo = [];
-  if (!unsettled.length && !ls.locked) todo = F.unparked(DIR, planner(opts.folder).todo);
+  if (!unsettled.length && !ls.locked) todo = F.unparked(DIR, planAll(opts, planner));
   if (opts.actors) return Object.assign({ todo }, lanes(opts, { now, unsettled, locked: ls.locked, act, todo }));
   const today = publishedToday(now), runs = agentRunsToday(now), paused = pausedState(now);
   // without opts.actors (a test's stub planner) the first document goes to the model, one at a time
@@ -434,7 +447,7 @@ function start(opts, onExit, pick, action) {
   }
   const brief = F.briefFor(fs.readFileSync(BRIEF, "utf8"), action && action.task);      // only the steps this task needs
   const ids = (action && action.picks || [pick]).map(F.idOf).filter(Boolean), prints = ids.map(id => F.fingerprint(DIR, id));
-  if (!engineCommand(opts.agent, brief, opts.command, opts.folder)) { log("would start a run now, but no engine is set (--agent claude|codex or --command)"); onExit && onExit(null); return null; }
+  if (!engineCommand(opts.agent, brief, opts.command, folderOf(opts, pick))) { log("would start a run now, but no engine is set (--agent claude|codex or --command)"); onExit && onExit(null); return null; }
   const P = opts.publisher || require("./intake-publish.js");
   let prep;
   try { prep = P.prepare(ROOT, opts.sh); } catch (e) {
@@ -457,9 +470,9 @@ function start(opts, onExit, pick, action) {
     log(a.status === 0 ? "registered " + path.basename(pick.file) + " as " + pick.sha256.slice(0, 12) + " in " + Math.round((Date.now() - t0) / 1000) + " s"
       : "could not register " + path.basename(pick.file) + " beforehand (the agent will try): " + String(a.stderr || a.error || "").trim().slice(0, 200));
   }
-  const eng = engineCommand(opts.agent, brief, opts.command, opts.folder, undefined, opts.model, opts.sandbox, prep.wt, [DIR], opts.effort);
+  const eng = engineCommand(opts.agent, brief, opts.command, folderOf(opts, pick), undefined, opts.model, opts.sandbox, prep.wt, [DIR], opts.effort);
   const out = fs.openSync(path.join(DIR, "runs", stamp + ".log"), "a");
-  const env = Object.assign({}, process.env, { INTAKE_FOLDER: opts.folder, INTAKE_PROMPT_FILE: path.join(prep.wt, "tools", "intake-run.md"),
+  const env = Object.assign({}, process.env, { INTAKE_FOLDER: folderOf(opts, pick), INTAKE_PROMPT_FILE: path.join(prep.wt, "tools", "intake-run.md"),
     INTAKE_DIR: DIR, INTAKE_RESULT: resultFile, INTAKE_WORKTREE: prep.wt,
     // Python writes UTF-8 by default, so ∩, ∪ and ᶜ survive a worksheet saved from a script.
     PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8",
@@ -515,7 +528,7 @@ function conclude(opts, P, prep, pick, res, run) {
   // Moved once the branch is on GitHub, even if the PR or CI then failed: the work is there to finish by hand, and
   // leaving the file would make the next check start the same document again. A bundled source is done too.
   if (pick && pick.file && opts.done !== null && (pushed || res.outcome === "bundled")) {
-    try { const to = moveToDone(opts.folder, pick.file, opts.done || "Done"); log("moved " + path.basename(pick.file) + " to " + to); res.movedTo = to; }
+    try { const to = moveToDone(folderOf(opts, pick), pick.file, opts.done || "Done"); log("moved " + path.basename(pick.file) + " to " + to); res.movedTo = to; }
     catch (e) { log("could not move " + path.basename(pick.file) + " to the Done folder: " + e.message); }
   }
   const quiet = ["nothing", "stopped", "progress", "usage-limit", "bundled"].includes(res.outcome);
@@ -580,7 +593,7 @@ function runCode(opts, action, onExit) {
       const I = opts.intake || require("./intake.js");
       I.finish(id, I.loadSeed(), BUNDLE());
       log("finished " + pick.name + " with no model: nothing partial or missing; it waits in the bundle");
-      if (opts.done !== null) { try { moveToDone(opts.folder, pick.file, opts.done || "Done"); } catch (e) { log("could not move " + pick.name + ": " + e.message); } }
+      if (opts.done !== null) { try { moveToDone(folderOf(opts, pick), pick.file, opts.done || "Done"); } catch (e) { log("could not move " + pick.name + ": " + e.message); } }
       res = { outcome: "bundled", note: "assessed with no lesson change" };
     } else {
       const P = opts.publisher || require("./intake-publish.js"), prep = P.prepare(ROOT, opts.sh);
@@ -695,6 +708,7 @@ const DEFAULTS = { agent: "codex", model: null, effort: "high", merge: null, don
 function normalise(f) {
   const o = {};
   for (const k of ["folder", "agent", "model", "sandbox", "command", "merge", "interval", "settle"]) if (f && f[k] !== undefined) o[k] = f[k];
+  if (Array.isArray(o.folder)) { o.folders = o.folder; o.folder = o.folders[0]; }
   if (f && f.doneFolder !== undefined) o.done = f.doneFolder;
   if (f && f.reasoningEffort !== undefined) o.effort = f.reasoningEffort;
   if (f && f.maxRunsPerDay !== undefined) o.max = f.maxRunsPerDay;            // the old name for the publication limit
@@ -729,7 +743,7 @@ function parse(argv, fileSettings) {
     if (k === "--once") o.once = true;
     else if (k === "--show-settings") o.show = true;
     else if (k === "--status") o.status = true;
-    else if (k === "--folder") o.folder = argv[++i];
+    else if (k === "--folder") { o.folder = argv[++i]; delete o.folders; }
     else if (k === "--agent") o.agent = argv[++i];
     else if (k === "--model") o.model = argv[++i];
     else if (k === "--sandbox") o.sandbox = argv[++i];
@@ -753,11 +767,11 @@ function main(argv) {
   if (opts.error) { console.error(opts.error); return 2; }
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
-    console.log(JSON.stringify({ folder: opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
+    console.log(JSON.stringify({ folder: opts.folders || opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
       merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, parallel: opts.parallel, minFreeMemoryMB: opts.minFree, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, mergeKeyAgreed: opts.mergeKeyAgreed === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
     return 0;
   }
-  if (!opts.folder || !fs.existsSync(opts.folder)) {
+  if (!foldersOf(opts).length) {
     console.log(fs.readFileSync(__filename, "utf8").split("*/")[0].replace(/^#!.*\n\/\* ?/, "").replace(/^ \* ?/gm, ""));
     return 2;
   }
@@ -771,7 +785,7 @@ function main(argv) {
   if (opts.status) {
     const now = Date.now(), p = pausedState(now), b = bundleState();
     const act = activeJobs(now);
-    console.log(F.status(opts.actors(F.unparked(DIR, plan(opts.folder).todo)), DIR, ["At work: " + (act.map(j => j.task + " " + j.name + " (" + Math.round((now - j.started) / 60000) + " min)").join(", ") || "nothing") + "; up to " + opts.parallel + " model run(s) at once",
+    console.log(F.status(opts.actors(F.unparked(DIR, planAll(opts, plan))), DIR, ["At work: " + (act.map(j => j.task + " " + j.name + " (" + Math.round((now - j.started) / 60000) + " min)").join(", ") || "nothing") + "; up to " + opts.parallel + " model run(s) at once",
       "Bundle: " + b.count + " assessed source(s) waiting",
       "Today: " + agentRunsToday(now) + " of " + opts.maxRuns + " model runs, " + publishedToday(now) + " of " + opts.max + " PRs" + (p ? "; paused until " + new Date(p.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "")]));
     return 0;
@@ -802,11 +816,11 @@ function main(argv) {
     }
     if (!draining) checkQueue(reason);
   };
-  log("watching " + opts.folder + " (engine: " + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + (mergeOn(opts) ? ", merging on" : ", merging off") + ", up to " + opts.parallel + " runs at once, every " + opts.interval + " s, settle " + opts.settle + " s)");
+  log("watching " + foldersOf(opts).join(" and ") + " (engine: " + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + (mergeOn(opts) ? ", merging on" : ", merging off") + ", up to " + opts.parallel + " runs at once, every " + opts.interval + " s, settle " + opts.settle + " s)");
   check("start");
   let timer = null;
-  try {
-    fs.watch(opts.folder, (ev, name) => {
+  for (const dir of foldersOf(opts)) try {
+    fs.watch(dir, (ev, name) => {
       if (!name || !/\.pdf$/i.test(name)) return;
       clearTimeout(timer);
       timer = setTimeout(() => check("change to " + name), (opts.settle + 5) * 1000);   // re-check once the copy settles
@@ -834,4 +848,4 @@ function supervise(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { activeJobs, lanes, launch, runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { foldersOf, planAll, activeJobs, lanes, launch, runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };

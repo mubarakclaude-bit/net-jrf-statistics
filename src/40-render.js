@@ -67,7 +67,9 @@ function gate(){
   if(!S.ready)return '<div class="card" style="margin-bottom:12px"><div class="row tight">'+
       '<span class="chip ac">starting up</span><span class="note">'+esc(S.boot||"Connecting…")+'</span></div>'+
       bar(S.boot?60:25,"ac")+
-      '<p class="note" style="margin-top:8px">If this does not clear within about fifteen seconds, this view has not granted the page its database. The message that replaces this will say what to do.</p></div>'+
+      '<p class="note" style="margin-top:8px">'+
+      (typeof claude!=="undefined"&&claude&&claude.hosted?"The first visit downloads the whole course, so a slow connection can take a minute.":
+        "If this does not clear within about fifteen seconds, this view has not granted the page its database. The message that replaces this will say what to do.")+'</p></div>'+
     '<div class="grid g2">'+Array(2).fill('<div class="card"><div class="sk" style="width:40%"></div><div class="sk" style="height:26px;margin-top:10px"></div></div>').join("")+'</div>';
   if(!S.db)return permBanner();
   if(!S.catalog)return '<div class="banner ac"><div><b>The database is reachable but the syllabus is not in it.</b> '+

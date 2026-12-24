@@ -8,7 +8,7 @@ R=Path(__file__).resolve().parent
 L=json.loads((R/"seed/lesson_multivariate_t1.json").read_text(encoding="utf-8"))
 P=json.loads((R/"seed/multivariate_t1_mastery.json").read_text(encoding="utf-8"))
 assert L["id"]=="multivariatet1" and L["topicId"]=="multivariate-t1" and L["moduleId"]=="multivariate"
-assert len(L["scenes"])==16 and L["scenes"][-1]["setId"]=="multivariate_t1_mastery"
+assert len([s for s in L["scenes"] if not s.get("ext")])==16 and L["scenes"][-1]["setId"]=="multivariate_t1_mastery"
 assert len(P["items"])==20
 assert Counter(q["diff"] for q in P["items"])=={"easy":6,"moderate":10,"hard":4}
 assert Counter(q["format"] for q in P["items"])=={"single":12,"numeric":5,"multi":3}

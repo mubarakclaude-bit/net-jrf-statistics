@@ -8,7 +8,7 @@
  *                                          decide what to process next: skips what is already in the app
  *                                          (tools/intake-sources*), personal, unreadable or duplicate files, works out
  *                                          each file's kind and ranks the rest; --add registers the top pick
- *   node tools/intake.js add <file.pdf> --kind questions|learning [--title "..."] [--render all]
+ *   node tools/intake.js add <file.pdf> --kind questions|learning [--title "..."] [--pyq "June 2019"] [--render all]
  *                                          questions: every page is rendered as an image; learning: only pages whose
  *                                          text layer is empty or lost its maths symbols (--render all for every page)
  *   node tools/intake.js list
@@ -540,6 +540,7 @@ function add(file, opts) {
   }
   const src = { schema: 1, id, sha256, file: path.basename(file), path: path.resolve(file), size: bytes.length, pages, kind: opts.kind,
     title: opts.title || path.basename(file, path.extname(file)), imagePages, symbolPages, rendered };
+  if (isStr(opts.pyq)) src.pyq = opts.pyq;                          // a real past paper of this exam: its bank says so
   writeJSON(path.join(dir, "source.json"), src);
   const sheet = opts.kind === "questions" ? { source: id, covers: { from: 1, to: null }, items: [] } : { source: id, items: [] };
   writeJSON(path.join(dir, KINDS[opts.kind]), sheet);
@@ -1078,7 +1079,7 @@ function build(id, opts, S) {
     "sys.path.insert(0, ROOT)",
     "from pyq_bank_common import S, M, N",
     "LABEL = " + JSON.stringify(title),
-    "YEAR = " + (isStr(opts.pyq) ? JSON.stringify(opts.pyq) : "None") + "   # set for a real past paper of this exam: its questions count as previous-year",
+    "YEAR = " + (isStr(opts.pyq || src.pyq) ? JSON.stringify(opts.pyq || src.pyq) : "None") + "   # set for a real past paper of this exam: its questions count as previous-year",
     "OUTS = " + JSON.stringify(outs),
     "QUESTIONS = " + pyLiteral(data),
     "",
