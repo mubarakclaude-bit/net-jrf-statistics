@@ -337,5 +337,9 @@ name the source and pages behind each change in the lesson's `provenance`.
 - Every number is computed, never recalled (`AGENTS.md`, non-negotiable 1).
 - File questions by topic id. Check module numbers against `seed/meta_syllabus.json`.
 - Paper 1 is out of scope.
+- **Subjects.** The syllabus of every subject is in `seed/catalog.json`; a topic id decides the subject, so nothing else
+  in a worksheet names it. Physical Education topics start with `pe`.
+- **Past papers of the exam itself.** `node tools/intake.js build <id> --name <name> --pyq "July 2018"` marks the bank as
+  previous-year questions of that session. Without the flag the questions are practice.
 - One PR per module and one push (`AGENTS.md`, Pull requests). Intake for a 20-document batch still ends in a handful of
   PRs, not twenty.

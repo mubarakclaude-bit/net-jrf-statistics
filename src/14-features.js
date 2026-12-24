@@ -52,10 +52,11 @@ function appApi(){
     gate:()=>gate(),                          /* "" when the app is ready, else the view to show instead */
     overall:paper=>overall(paper),            /* marks, projection and per-module status for paper 1 or 2 */
     formatStats:()=>fmtStats(),               /* accuracy by question format across the loaded bank */
-    errors:()=>S.errs.slice(),                /* the learner's logged errors (a copy) */
+    errors:()=>S.errs.filter(e=>!e.mid||!!modById(e.mid)),   /* the learner's logged errors in this subject (a copy) */
+    subject:()=>Object.assign({},subj()),     /* { id, name, code } of the subject being studied */
     bankLoaded:()=>Object.keys(S.bank).length>0,
     loadAll:onProgress=>loadAll(onProgress),  /* load every module's questions */
-    clearErrors:()=>{S.errs=[];saveErrs()},
+    clearErrors:()=>{S.errs=S.errs.filter(e=>e.mid&&!modById(e.mid));saveErrs()},
     /* v2 */
     version:2,
     settings:Object.freeze({
@@ -76,7 +77,7 @@ function appApi(){
         return done||Promise.resolve();   /* settles when the setting is written */
       }
     }),
-    lessons:()=>{const ix=(S.lessonIdx&&S.lessonIdx.topics)||{};   /* every lesson, as copies: topicId, id, title, moduleId, estMin, scenes, status, version */
+    lessons:()=>{const ix=(S.lessonIdx&&S.lessonIdx.topics)||{};   /* every lesson of every subject, as copies: topicId, id, title, moduleId, estMin, scenes, status, version */
       return Object.keys(ix).sort().map(t=>Object.assign({topicId:t},ix[t]))},
     learnProgress:()=>Object.assign({},learnProgress()),
     navigate:route=>{if(!routeKnown(route))throw new Error("navigate: '"+route+"' is not a route (known: "+allRoutes().join(", ")+")");location.hash="#"+route},

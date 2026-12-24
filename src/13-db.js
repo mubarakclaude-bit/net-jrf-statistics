@@ -33,9 +33,7 @@ async function afterDb(){
   try{
     const [cat,idx,app,les,per,syl,con]=await Promise.all(
       ["meta/catalog","meta/index","meta/app","meta/lessons","meta/personal","meta/syllabus","meta/concepts"].map(rd));
-    S.catalog=cat;S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;S.concepts={};((con&&con.concepts)||[]).forEach(c=>{S.concepts[c.id]=c});
-    if(syl&&syl.order&&S.catalog&&S.catalog.modules)
-      S.catalog.modules.forEach(m=>{if(syl.order[m.id]!=null)m.sylOrder=syl.order[m.id]});
+    S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;setCatalog(cat);S.concepts={};((con&&con.concepts)||[]).forEach(c=>{S.concepts[c.id]=c});
   }catch(e){S.dbMsg="read-failed: "+((e&&e.code)||e)}
   await loadUsers();
   try{if(S.user&&S.user.me){const me=await S.user.me();S.ownerName=(me&&me.name)||""}}catch(e){}
@@ -50,7 +48,7 @@ async function afterDb(){
   S.boot="";S.ready=true;render();
   // live: content written from another chat appears without a reload
   try{
-    S.db.doc("meta/catalog").onSnapshot(s=>{if(s.exists){S.catalog=s.data();if(S.ready)render()}},()=>{});
+    S.db.doc("meta/catalog").onSnapshot(s=>{if(s.exists){setCatalog(s.data());if(S.ready)render()}},()=>{});
     S.db.doc("meta/index").onSnapshot(s=>{if(s.exists){S.index=s.data();if(S.ready)render()}},()=>{});
     S.db.doc("meta/lessons").onSnapshot(s=>{if(s.exists){S.lessonIdx=s.data();if(S.ready)render()}},()=>{});
   }catch(e){}
@@ -97,6 +95,8 @@ async function loadProfileData(){
   S.errs=(er&&er.list)||[];S.cfg=c||{};S.mastery=(ms&&ms.m)||{};S.reqs=(rq&&rq.list)||[];S.notes=(nt&&nt.n)||{};S.asks=(ak&&ak.list)||[];
   if(S.cfg.mode&&MODES[S.cfg.mode])S.mode=S.cfg.mode;
   if(S.cfg.paper===1||S.cfg.paper===2||S.cfg.paper==="all")S.paper=S.cfg.paper;
+  if(S.cfg.subject&&subjects().some(s=>s.id===S.cfg.subject))S.subject=S.cfg.subject;else S.subject=DEFAULT_SUBJECT;
+  setCatalog(S.fullCatalog);
   S.bank=S.bank||{};
   // A failed read of the attempts record is not an empty record: never migrate it and never write over it this session.
   S.attLoadFailed=!!failed.attempts;

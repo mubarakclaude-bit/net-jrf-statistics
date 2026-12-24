@@ -1,3 +1,35 @@
+/* ===================== subjects =====================
+   One app, several subjects. seed/catalog.json lists them in "subjects", and each Paper 2 module names its own in
+   "subject"; a module without one (Paper 1) belongs to every subject. S.catalog holds only the chosen subject's modules,
+   so every list, score and mock built from mods() is scoped by that one filter. S.fullCatalog keeps everything.
+   To add a subject: one entry in "subjects", its modules, and their units in seed/meta_syllabus.json. No code changes. */
+const DEFAULT_SUBJECT="statistics";
+function subjects(){const l=(S.fullCatalog&&S.fullCatalog.subjects)||[];
+  return l.length?l:[{id:DEFAULT_SUBJECT,name:"Statistics",code:"107"}]}
+function subj(){return subjects().find(s=>s.id===S.subject)||subjects()[0]}
+/* "UGC NET Statistics", "UGC NET Physical Education": how prompts name the exam */
+function examName(){return "UGC NET "+subj().name}
+/* the subject's own question-format mix (percent of a paper), when the catalog gives one */
+function fmtMix(k){const m=subj().mix;return m?(m[k]||0):FMT[k].mix}
+function setCatalog(full){
+  S.fullCatalog=full||null;
+  if(!full){S.catalog=null;return}
+  const o=S.syl&&S.syl.order;
+  if(o)(full.modules||[]).forEach(m=>{if(o[m.id]!=null)m.sylOrder=o[m.id]});
+  S.subject=subj().id;
+  S.catalog=Object.assign({},full,{modules:(full.modules||[]).filter(m=>!m.subject||m.subject===S.subject)});
+}
+/* a mock saved before subjects existed is a Statistics mock */
+function subjMocks(){return S.mocks.filter(k=>(k.subject||DEFAULT_SUBJECT)===S.subject)}
+/* Which subject the learner studies is saved with their settings, per profile. */
+function switchSubject(id){
+  if(id===S.subject||!subjects().some(s=>s.id===id))return;
+  if(S.mock&&!S.mock.done&&!confirm("Leave this mock test? Its answers have not been submitted.")){render();return}
+  S.subject=id;setCatalog(S.fullCatalog);
+  S.drill=null;S.mock=null;S.pickMod="";S.filt={mod:"",fmt:"",src:"",st:"",paper:""};resetLearn(null);
+  S.cfg.subject=id;saveCfg();render();window.scrollTo(0,0);
+}
+
 /* ===================== metrics ===================== */
 /* Every list in the app runs in syllabus order once the official units are loaded, so
    the numbers on screen ascend. The learning path overrides this per study mode, and
@@ -96,11 +128,12 @@ function overall(paper){
 }
 function fmtStats(){ // accuracy by question format across everything loaded
   const o={};FORDER.forEach(f=>o[f]={att:0,cor:0});
-  Object.keys(S.bank).forEach(mid=>S.bank[mid].forEach(q=>{
-    const a=attOf(q);if(!a||!a.n)return;const f=o[q.format]||o.single;f.att++;if(a.o)f.cor++}));
+  allQ().forEach(q=>{
+    const a=attOf(q);if(!a||!a.n)return;const f=o[q.format]||o.single;f.att++;if(a.o)f.cor++});
   return o;
 }
 function target(){return S.cfg.target||150}
 function examDays(){if(!S.cfg.exam)return null;const d=new Date(S.cfg.exam+"T00:00:00");return Math.ceil((d-new Date())/86400000)}
-function allQ(){const out=[];Object.keys(S.bank).forEach(mid=>out.push.apply(out,S.bank[mid]));return out}
+/* every loaded question of the current subject */
+function allQ(){const out=[];mods().forEach(m=>out.push.apply(out,S.bank[m.id]||[]));return out}
 

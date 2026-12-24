@@ -565,10 +565,17 @@ const RX = {
   personalText: /application\s*(no|number)|roll\s*(no|number)|date\s*of\s*birth|father'?s\s*name|registration\s*(no|number)|candidate'?s\s*name|aadha+r/i,
   paperName: /\bpyq|previous.?year|question.?paper|\bpaper\b|\bgate\b|\bcsir\b|\bugc\b|\bnet\b|\bjam\b|\b20\d\d\b/i,
   practiceName: /quiz|\btest\b|mock|assignment|practi[cs]e|question|exercise|problem|solution/i,
+  // the printed cover of an unused booklet: its roll-number boxes are blank, so it is a paper, not somebody's document
+  blankCover: /to be filled by the candidate/i,
+  filledIn: /candidate'?s?\s*name\s*[:\-]?\s*[A-Z]|chosen option|exam day photo/i,
+  paperText: /question paper name|\bnet syllabus\b|to be filled by the candidate/i,
+  syllabusDoc: /\bNET SYLLABUS\b/i,
+  // the general paper (Paper 1), which is outside every subject's intake (tools/intake-run.md, Never)
+  paper1Name: /^(paper.?(i|1)[ _.\-]|communication|data.?int|information.?and.?communication|mathematical.?reasoning|people.?development|reading.?comprehension|research.?aptitude|teaching.?aptitude|logical.?reasoning|higher.?education)/i,
   learningName: /notes?|book|guide|course|chapter|cheat|formula|lecture|introduction|methods|theory|handbook/i,
   question: /\bq\.?\s?\d{1,3}\b|question\s*[:\-–]*\s*\d+|^\s*\(\d{1,3}\)|\(\s?[a-d]\s?\)\s/gim,
   numbered: /^\s*\d{1,3}[.)]\s+[A-Z][a-z]/gm,      // "1. Two coins are tossed": counted only when the name says questions
-  syllabus: /probab|statist|distribut|estimat|regress|varian|random|sampl|hypothes|markov|stochastic|inference|time.?series|bayes|anova|design|multivariate|nonparametric/i,
+  syllabus: /probab|statist|distribut|estimat|regress|varian|random|sampl|hypothes|markov|stochastic|inference|time.?series|bayes|anova|design|multivariate|nonparametric|physical.?education|sports?\b|physiolog|kinesiolog|biomechanic|athlet|olympic|\bPE unit\b/i,
 };
 
 /* The register is tools/intake-sources.json (the sources registered before 28 Nov 2026) plus one file per source in
@@ -590,14 +597,16 @@ function classify(f, register, seen) {
   if (banked) return { decision: "skip", why: "already in the app: " + banked.title + " → " + (banked.outputs || []).join(", ") };
   if (seen[f.sha256]) return { decision: "skip", why: "duplicate of " + seen[f.sha256] };
   if (f.bundled) return { decision: "skip", why: "assessed; waits in the next bundled PR (.cache/intake/bundle/)" };
-  if (RX.personalName.test(name) || RX.personalText.test(text.slice(0, 4000))) return { decision: "skip", why: "looks personal (name or first page); never processed" };
+  if (RX.personalName.test(name) || RX.filledIn.test(text) || (RX.personalText.test(text.slice(0, 4000)) && !RX.blankCover.test(text.slice(0, 4000)))) return { decision: "skip", why: "looks personal (name or first page); never processed" };
   if (!f.pages) return { decision: "skip", why: "unreadable PDF (pdfinfo failed); download it again" };
   if (f.inProgress) {
     const p = f.inProgress;
     return { decision: "process", kind: p.kind, score: 100, why: "already started here (" + p.done + " entries" + (p.passes ? ", worksheet passes check" : "") + "); finish it first" };
   }
+  if (RX.paper1Name.test(name)) return { decision: "skip", why: "Paper 1 material; intake covers the subject papers only" };
+  if (RX.syllabusDoc.test(text)) return { decision: "skip", why: "the official syllabus; it is already the catalog" };
   const imageOnly = f.textChars < 300;
-  const paper = RX.paperName.test(name), practice = RX.practiceName.test(name), learning = RX.learningName.test(name);
+  const paper = RX.paperName.test(name) || RX.paperText.test(text), practice = RX.practiceName.test(name), learning = RX.learningName.test(name);
   const qs = (text.match(RX.question) || []).length + (paper || practice ? (text.match(RX.numbered) || []).length : 0);
   const inSyllabus = RX.syllabus.test(name) || RX.syllabus.test(text);
   let kind = null, score = 0, why;
@@ -611,7 +620,7 @@ function classify(f, register, seen) {
     score = 10;
     why = "learning material (" + (learning ? "name says notes, book or course" : "running text, few question markers") + ")";
   } else return { decision: "look", why: "cannot tell what it is from its name or first pages; open it and use add --kind" };
-  if (!inSyllabus) { score -= 8; why += "; no Paper 2 statistics words found, so check it is in the syllabus"; }
+  if (!inSyllabus) { score -= 8; why += "; no words of a Paper 2 subject found, so check it is in the syllabus"; }
   // smaller first within a tier: a finished small document is worth more today than a half-read large one
   score -= Math.min(f.pages, 300) / 100;
   return { decision: "process", kind, score: Math.round(score * 100) / 100, why };
@@ -724,10 +733,14 @@ function checkQuestions(src, sheet, S) {
     if (prose.some(symbolsMangled)) P.push(at + ": maths symbols in its explanation or notes were lost as '?' (not written as UTF-8); write them again and save with Python, encoding='utf-8'");
     if (q.decision !== "keep") { if (!isStr(q.note)) P.push(at + ": a " + (q.decision || "non-kept") + " question needs a note (which item it repeats, or why it is left out)"); return; }
     if (!isStr(q.stem)) P.push(at + ": stem is empty");
-    if ([q.stem].concat(q.options || [], q.statements || []).some(symbolsMangled))
+    if ([q.stem].concat(q.options || [], q.statements || [], q.items || [], ...(q.pairs || [])).some(symbolsMangled))
       P.push(at + ": maths symbols were lost as '?' (the file was not written as UTF-8); transcribe again and save with Python, encoding='utf-8'");
     if (!S.topics[q.topic]) P.push(at + ": topic '" + q.topic + "' is not a topic id in seed/catalog.json");
-    if (q.format === "single") {
+    if (q.format === "match" && !(Array.isArray(q.pairs) && q.pairs.length === 4 && q.pairs.every(p => Array.isArray(p) && p.length === 2 && p.every(isStr))))
+      P.push(at + ": a match question needs pairs: four [List I entry, List II entry] rows as printed, and options like \"A-III, B-IV, C-II, D-I\"");
+    if ((q.format === "order" || q.items !== undefined) && !(Array.isArray(q.items) && q.items.every(isStr) && (q.format === "order" ? q.items.length === 4 : q.items.length > 1)))
+      P.push(at + ": items must list the entries to arrange or choose from (exactly four for format order; use single for any other number)");
+    if (["single", "match", "order"].includes(q.format)) {
       if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(o => !isStr(o))) P.push(at + ": a single-answer question needs its four printed options");
       else if (new Set(q.options.map(o => o.trim())).size !== 4) P.push(at + ": two options are identical; check the reading");
       if (q.printedKey != null && !(typeof q.printedKey === "string" && q.printedKey.length === 1 && LETTERS.includes(q.printedKey))) P.push(at + ": printedKey must be one letter A-D");
@@ -736,7 +749,7 @@ function checkQuestions(src, sheet, S) {
       if (q.printedKey != null && !(typeof q.printedKey === "string" && /^[ABCD]{1,4}$/.test(q.printedKey))) P.push(at + ": printedKey must be the true letters, e.g. AC");
     } else if (q.format === "numeric") {
       if (q.printedKey != null && !isStr(String(q.printedKey))) P.push(at + ": printedKey is empty");
-    } else P.push(at + ": format must be single, multi or numeric");
+    } else P.push(at + ": format must be single, multi, numeric, match or order");
     if (q.answer != null && q.printedKey != null) {
       const norm = x => q.format === "multi" ? [...String(x)].sort().join("") : String(x).trim();
       if (norm(q.answer) !== norm(q.printedKey) && !isStr(q.keyNote)) P.push(at + ": the computed answer " + q.answer + " differs from the printed key " + q.printedKey + ", so it needs a keyNote saying why");
@@ -851,7 +864,7 @@ function explain(id, opts) {
    find its place, and wrote its additions through PowerShell here-strings piped to Python, which turn every non-ASCII
    character (−, ∩, ᶜ) into "?". `next` prints only what this batch needs; `put` merges a batch written as a UTF-8 file
    and refuses one whose symbols were lost, so the worksheet itself is never edited by hand. */
-const BATCH_FIELDS = ["n", "page", "format", "decision", "topic", "stem", "options", "statements", "printedKey", "answer", "keyNote", "note", "explanation", "whys", "check"];
+const BATCH_FIELDS = ["n", "page", "format", "decision", "topic", "stem", "options", "statements", "items", "pairs", "printedKey", "answer", "keyNote", "note", "explanation", "whys", "check"];
 /* The field reference a first batch needs, so a run does not read the 20 KB docs/SOURCE_INTAKE.md for it. */
 const FIELD_GUIDE = [
   "Batch file shape (batch.json): {\"covers\": {\"from\": <first Q printed>, \"to\": <last Q printed>}, \"items\": [ ... ]}; covers only in the first batch.",
@@ -1033,7 +1046,9 @@ function build(id, opts, S) {
   kept.forEach(q => { const m = S.topics[q.topic].module; outs[m] = "seed/" + m + "_" + name + ".json"; });
   const data = kept.map(q => {
     const d = { n: q.n, format: q.format, module: S.topics[q.topic].module, topic: q.topic, stem: q.stem, answer: String(q.answer), explanation: q.explanation };
-    if (q.format === "single") d.options = q.options;
+    if (["single", "match", "order"].includes(q.format)) d.options = q.options;
+    if (q.items) d.items = q.items;
+    if (q.format === "match") d.pairs = q.pairs;
     if (q.format === "multi") { d.statements = q.statements; d.whys = q.whys; }
     if (q.format === "numeric") d.check = q.check;
     return d;
@@ -1050,6 +1065,7 @@ function build(id, opts, S) {
     "sys.path.insert(0, ROOT)",
     "from pyq_bank_common import S, M, N",
     "LABEL = " + JSON.stringify(title),
+    "YEAR = " + (isStr(opts.pyq) ? JSON.stringify(opts.pyq) : "None") + "   # set for a real past paper of this exam: its questions count as previous-year",
     "OUTS = " + JSON.stringify(outs),
     "QUESTIONS = " + pyLiteral(data),
     "",
@@ -1058,14 +1074,16 @@ function build(id, opts, S) {
     "    out = {m: [] for m in OUTS}",
     "    for q in QUESTIONS:",
     "        iid, ref = \"" + prefix + "-q%03d\" % q[\"n\"], LABEL + \", Q%d\" % q[\"n\"]",
-    "        if q[\"format\"] == \"single\":",
-    "            it = S(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"options\"], q[\"answer\"], q[\"explanation\"])",
+    "        if q[\"format\"] in (\"single\", \"match\", \"order\"):",
+    "            it = S(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"options\"], q[\"answer\"], q[\"explanation\"], year=YEAR,",
+    "                   **{k: q[k] for k in (\"items\", \"pairs\") if k in q})",
+    "            it[\"item\"][\"format\"] = q[\"format\"]",
     "        elif q[\"format\"] == \"multi\":",
     "            it = M(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"statements\"], q[\"answer\"], q[\"whys\"], \"ABCD\"[(q[\"n\"] - 1) % 4], q[\"explanation\"])",
     "        else:",
     "            it = N(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"answer\"], q[\"explanation\"], q[\"check\"])",
     "        out[q[\"module\"]].append(it[\"item\"])",
-    "    return {m: {\"moduleId\": m, \"source\": \"variant\", \"label\": LABEL, \"count\": len(items), \"items\": items} for m, items in out.items()}",
+    "    return {m: {\"moduleId\": m, \"source\": \"pyq\" if YEAR else \"variant\", \"label\": LABEL, \"count\": len(items), \"items\": items} for m, items in out.items()}",
     "",
     "",
     "def main():",
