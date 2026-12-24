@@ -60,8 +60,10 @@ learning sources that change no lesson, publishes and reads CI, at no token cost
 named task that needs judgement (skim, transcribe, explain, fix, repeats, edit-lessons), with `INTAKE_TASK` set and
 the brief cut to that task. The work is split so that **the AI agent never touches GitHub**:
 
-1. **The watcher prepares the run.** It fetches `origin`, adds a fresh worktree on a new `content/intake-<time>` branch
-   from `origin/main`, runs `npm ci` in it, and gives the repository a commit identity (`tools/intake-publish.js`).
+1. **The watcher prepares the run.** It fetches `origin`, takes a worktree on a new `content/intake-<time>` branch
+   from `origin/main`, and gives the repository a commit identity (`tools/intake-publish.js`). The worktree is an earlier
+   run's, reset to a clean checkout with its packages kept, or a new one with `npm ci` when there is none to reuse or
+   the packages differ from its own `npm ci`. At most four are kept, listed in `.cache/spares/`.
 2. **The agent does its task** in that worktree, following `tools/intake-run.md`, and saves it in the worksheet with
    `put`. A changed worksheet is the record of a batch; no result file is needed for it. Only a lesson edit ends in a
    result file that **lists the files it changed**. The agent does not commit: Codex's sandbox cannot write git's
@@ -105,7 +107,7 @@ change anything; a startup task does not need to change:
 ```json
 { "folder": "C:/Muhavin/NET JRF", "agent": "codex", "model": null, "sandbox": "workspace-write",
   "reasoningEffort": "high", "merge": null, "doneFolder": "Done", "interval": 300, "settle": 30,
-  "maxPublishesPerDay": 6, "maxAgentRunsPerDay": 30, "maxBatchesInARow": 8 }
+  "maxPublishesPerDay": 6, "maxAgentRunsPerDay": 30, "maxBatchesInARow": 8, "parallel": 3, "minFreeMemoryMB": 800 }
 ```
 
 Write paths with forward slashes. A file that is not valid JSON stops the watcher with the error, rather than being
@@ -117,6 +119,10 @@ ignored.
 - `sandbox` (Codex only): `workspace-write` (the default) lets a run write only inside the repository and the source
   folder, with network on. `danger-full-access` runs Codex with no sandbox, with the owner's full user permissions.
   Only the owner sets that.
+- `parallel`: how many model runs may work at once (1 to 8, default 3; `--parallel` for one start), each on a document of
+  its own. One step that needs no model may run beside them. More runs at once finish the queue sooner; they do not
+  raise the daily caps, but they use the engine's allowance faster, so its limit may come earlier in the day.
+- `minFreeMemoryMB`: a second or later run starts only while this much memory is free (default 800). The first always may.
 - `merge`: `null` uses the engine's default (off for Codex, on for Claude); `true` or `false` sets it.
 - `doneFolder`: once a document's branch is on GitHub (PR left open or merged, or PR or CI failed), the watcher moves its PDF into this
   subfolder of `folder` (default `Done`), so the folder shows only what is left and finished files are not hashed
@@ -138,8 +144,8 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
 `model = "<name>"`. The watcher's `model` setting, when set, wins for intake runs.
 
 - **When it starts a run:** a PDF's last change is at least `--settle` seconds old (default 30) and its size holds
-  steady, so a half-finished download is never read. `scan`'s decisions leave something to process, and no other run
-  is active (`.cache/intake/run.lock`). The watcher hands its pick to the agent (`INTAKE_PICK`, `INTAKE_PICK_KIND`,
+  steady, so a half-finished download is never read. `scan`'s decisions leave something to process, a lane
+  is free (`parallel`), and no other run has the document (one file per job in `.cache/intake/locks/`). The watcher hands its pick to the agent (`INTAKE_PICK`, `INTAKE_PICK_KIND`,
   `INTAKE_PICK_ID`), so the agent does not rescan the folder, and registers a new document first (`add`: page text and
   images), so the agent does not wait that out inside its run.
 - **What triggers a check:** folder events, plus a poll every `--interval` seconds (default 300), because events are
@@ -158,7 +164,7 @@ A Codex default model for every use, not only intake runs, can also go in Codex'
   from the run logs, except runs that cost nothing: one that met the engine's usage limit or sign-in, and one that failed
   within two minutes. Each finished run is a line of `.cache/intake/outcomes.log` (outcome, seconds, `free`). Two runs
   that fail in a row (rejected, checks failed, push failed or stopped) pause the watcher for an hour, then 2, 4 and up to
-  12 hours while failures go on, with one note; delete `.cache/intake/paused.json` to try sooner. A lock older than 8
+  12 hours while failures go on, with one note; delete `.cache/intake/paused.json` to try sooner. Runs still at work count toward both caps. A lock older than 8
   hours is treated as a dead run and cleared.
 - **Learning material in bulk:** a run skims (`skim`: page digests, about 90 pages a run) instead of reading 25 pages
   in full, and opens a page in full only where it may add to a lesson. A learning source that changes no lesson ends with
