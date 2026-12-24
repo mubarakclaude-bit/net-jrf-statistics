@@ -14,6 +14,8 @@ The question pool is the seed named by the lesson's quiz scene (seed/<setId>.jso
 Run from the repository root. Exit 0 means both audits passed."""
 import io, json, os, re, subprocess, sys
 
+TMP = '.cache/_audit_%d_%%s.json' % os.getpid()          # one pair per process, so lessons can be checked side by side
+
 def main(lesson_path):
     L = json.load(io.open(lesson_path, encoding='utf-8'))
     out = []
@@ -28,11 +30,12 @@ def main(lesson_path):
             for x in o: walk(x)
     walk(L)
     os.makedirs('.cache', exist_ok=True)
-    io.open('.cache/_m.json', 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False))
-    run = subprocess.run(['node', 'mathrender.js', '.cache/_m.json', '.cache/_mo.json'], capture_output=True)
-    if run.returncode != 0 or not os.path.exists('.cache/_mo.json'):
+    with io.open(TMP % 'in', 'w', encoding='utf-8') as f: f.write(json.dumps(out, ensure_ascii=False))
+    run = subprocess.run(['node', 'mathrender.js', TMP % 'in', TMP % 'out'], capture_output=True)
+    if run.returncode != 0 or not os.path.exists(TMP % 'out'):
         print('FAILED: mathrender.js did not run: ' + (run.stderr or b'').decode('utf-8', 'replace')[:200]); return 1
-    r = json.load(io.open('.cache/_mo.json', encoding='utf-8'))
+    with io.open(TMP % 'out', encoding='utf-8') as f: r = json.load(f)
+    for k in ('in', 'out'): os.remove(TMP % k)
     bad = [k for k, v in r.items() if not v['ok']]
     print('formulas %d, stacked %d, refusals %d' % (len(r), sum(1 for v in r.values() if 'pfrac' in v['print']), len(bad)))
     for k in bad[:4]: print('  REFUSED:', k[:88])
