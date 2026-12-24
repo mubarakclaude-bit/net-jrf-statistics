@@ -220,6 +220,6 @@ for n, values in WANT.items():
     text = lesson(n)
     json.loads(text)
     for v in values:
-        check('lesson t%d carries %s' % (n, v), v in text)
+        check('lesson t%d carries %s' % (n, v), ''.join(v.split()) in ''.join(text.split()))   # spacing inside a formula does not matter
 
 print('verify_markov_chains_2: %d checks passed' % len(OK))
