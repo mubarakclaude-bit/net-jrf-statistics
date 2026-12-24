@@ -70,5 +70,5 @@ VIS["s14"] = [chart("bin-to-poisson", "bar", "Binomial with np = 2 turns into th
     at=0, xlabels=[str(k) for k in ks], xlab="count k", ylab="probability", ymin=0, ymax=0.4, frames=frames, ms=1300,
     caption="Press play. The binomial bars settle onto the Poisson bars; by n = 1000 they are hard to tell apart.")]
 
-write("seed/lesson_pr5.json", VIS, "1.4",
+write("seed/lesson_pr5.json", VIS, "1.5",
       "visuals added (visuals_pr5.py): the geometric's ratio against p, Poisson additivity, memorylessness, the finite-population correction and an animated binomial-to-Poisson limit. Asserts the exact ratios at p = 0.2 to 0.9, the convolution equal to Poisson(5), the conditional geometric equal to the unconditional, 40/49 and 0.99991, and 0.2852, 0.2734, 0.2709 against 0.2707.")

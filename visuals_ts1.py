@@ -87,7 +87,7 @@ VIS["s14"] = [compare("real-vs-complex", "The two worked points, by the sign of 
      ("(1.2, −0.2)", "bad", ["Discriminant 1.44 − 0.8 = 0.64, positive", "Real roots: 1 and 5", "φ(B) = (1 − B)(1 − 0.2B)", "One root on the unit circle, so not stationary"])],
     at=2, caption="The same φ₁ and a φ₂ that differs by 0.2 land on opposite sides. In the complex case the product of the roots decides, in the real case the edges do.")]
 
-write("seed/lesson_ts1.json", VIS, "1.2",
+write("seed/lesson_ts1.json", VIS, "1.4",
       "visuals added (visuals_ts1.py) — the lag-1 autocorrelation against θ (θ and 1/θ equal), an animated shock decay over φ, "
       "the triangle's edges against φ₁, a comparison of the AR and MA conditions, an animated partial-sum of the infinite-MA variance, "
       "and the two worked points compared. Asserts rho1(0.5) = rho1(2) = -0.4 and rho1(theta) = rho1(1/theta) on the grid, the minimum -1/2 at theta = 1, "
