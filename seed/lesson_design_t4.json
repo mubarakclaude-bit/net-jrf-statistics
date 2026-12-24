@@ -1,1187 +1,1292 @@
 {
-  "id": "designt4",
-  "topicId": "design-t4",
-  "moduleId": "design",
-  "title": "Balanced Incomplete Block Designs and Incidence Matrices",
-  "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
-  "engine": "B",
-  "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.3",
-  "status": "approved",
-  "estMin": 92,
-  "objectives": [
-    "Define BIBD parameters v, b, r, k and λ.",
-    "Apply bk=vr and λ(v−1)=r(k−1).",
-    "Construct and interpret the v×b incidence matrix.",
-    "Verify NN′=(r−λ)I+λJ and pair concurrence.",
-    "Distinguish necessary parameter conditions from existence."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Complete block designs",
-      "why": "BIBDs extend blocking when a block cannot contain every treatment."
-    },
-    {
-      "id": "p2",
-      "name": "Matrix multiplication",
-      "why": "NN′ records replications and pair concurrence."
-    },
-    {
-      "id": "p3",
-      "name": "Combinatorial counting",
-      "why": "The identities count placements and pairs."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform settings, not an NTA rule. Ten items are drawn with a 3/5/2 difficulty mix; retakes draw again."
+ "id": "designt4",
+ "topicId": "design-t4",
+ "moduleId": "design",
+ "title": "Balanced Incomplete Block Designs and Incidence Matrices",
+ "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
+ "engine": "B",
+ "engineName": "NET JRF Statistics lesson engine",
+ "version": "4.4",
+ "status": "approved",
+ "estMin": 109,
+ "objectives": [
+  "Define BIBD parameters v, b, r, k and λ.",
+  "Apply bk=vr and λ(v−1)=r(k−1).",
+  "Construct and interpret the v×b incidence matrix.",
+  "Verify NN′=(r−λ)I+λJ and pair concurrence.",
+  "Distinguish necessary parameter conditions from existence.",
+  "Compute adjusted treatment totals Q_j and the ANOVA of a BIBD.",
+  "Find the efficiency factor λv/(rk) and recognise symmetric and resolvable designs."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Complete block designs",
+   "why": "BIBDs extend blocking when a block cannot contain every treatment."
   },
-  "refs": [
-    {
-      "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
-      "where": "Design of experiments",
-      "site": "NIST",
-      "url": "https://www.itl.nist.gov/div898/handbook/",
-      "type": "reference",
-      "free": true,
-      "why": "Open reference for experimental design.",
-      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-    },
-    {
-      "title": "Cochran and Cox, Experimental Designs",
-      "where": "Incomplete block designs",
-      "site": "Wiley",
-      "url": "https://www.wiley.com/",
-      "type": "book",
-      "free": false,
-      "why": "Classical reference for block-design analysis.",
-      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-    },
-    {
-      "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
-      "where": "Design of experiments and analysis of variance",
-      "site": "NIST",
-      "url": "https://www.itl.nist.gov/div898/handbook/",
-      "type": "reference",
-      "free": true,
-      "why": "Open reference for design structure and ANOVA principles.",
-      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-    }
+  {
+   "id": "p2",
+   "name": "Matrix multiplication",
+   "why": "NN′ records replications and pair concurrence."
+  },
+  {
+   "id": "p3",
+   "name": "Combinatorial counting",
+   "why": "The identities count placements and pairs."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform settings, not an NTA rule. Ten items are drawn with a 3/5/2 difficulty mix; retakes draw again."
+ },
+ "refs": [
+  {
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+   "where": "Design of experiments",
+   "site": "NIST",
+   "url": "https://www.itl.nist.gov/div898/handbook/",
+   "type": "reference",
+   "free": true,
+   "why": "Open reference for experimental design.",
+   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+  },
+  {
+   "title": "Cochran and Cox, Experimental Designs",
+   "where": "Incomplete block designs",
+   "site": "Wiley",
+   "url": "https://www.wiley.com/",
+   "type": "book",
+   "free": false,
+   "why": "Classical reference for block-design analysis.",
+   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+  },
+  {
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+   "where": "Design of experiments and analysis of variance",
+   "site": "NIST",
+   "url": "https://www.itl.nist.gov/div898/handbook/",
+   "type": "reference",
+   "free": true,
+   "why": "Open reference for design structure and ANOVA principles.",
+   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+  }
+ ],
+ "traps": [
+  "Incomplete means k<v.",
+  "r counts blocks containing one treatment; k counts treatments per block.",
+  "λ counts blocks containing a fixed pair, not one treatment.",
+  "bk=vr counts placements in two ways.",
+  "λ(v−1)=r(k−1) fixes one treatment and counts its partners.",
+  "With treatment rows, NN′=(r−λ)I+λJ.",
+  "Integer identities are necessary, not sufficient, for existence."
+ ],
+ "howto": "Write v,b,r,k,λ and their meanings. Check bk=vr and λ(v−1)=r(k−1). Build N with treatments as rows and blocks as columns; row sums are r and column sums k. Check NN′: diagonal r, off-diagonal λ.",
+ "revision": {
+  "sheet": [
+   "v treatments; b blocks; r blocks per treatment.",
+   "k treatments per block; λ blocks containing each pair.",
+   "Incomplete means k<v.",
+   "bk=vr counts all placements.",
+   "λ(v−1)=r(k−1) counts partners of a fixed treatment.",
+   "N is v×b: treatments in rows, blocks in columns.",
+   "Row sums r; column sums k.",
+   "NN′=(r−λ)I_v+λJ_v.",
+   "Necessary identities do not prove existence."
+  ],
+  "cards": [
+   [
+    "v",
+    "Number of treatments"
+   ],
+   [
+    "b",
+    "Number of blocks"
+   ],
+   [
+    "r",
+    "Replications per treatment"
+   ],
+   [
+    "k",
+    "Treatments per block"
+   ],
+   [
+    "λ",
+    "Pair concurrence"
+   ],
+   [
+    "N",
+    "v×b incidence matrix"
+   ],
+   [
+    "bk=vr",
+    "Count placements"
+   ],
+   [
+    "λ(v−1)=r(k−1)",
+    "Count partners"
+   ]
+  ],
+  "tricks": [
+   {
+    "hook": "Rows are treatments",
+    "why": "Each row sums to r."
+   },
+   {
+    "hook": "Columns are blocks",
+    "why": "Each column sums to k."
+   },
+   {
+    "hook": "Fix one treatment",
+    "why": "It meets v−1 others, each λ times."
+   }
+  ],
+  "shortcuts": [
+   "Check bk=vr first; both sides count ones in N.",
+   "Compute λ=r(k−1)/(v−1), then check integrality.",
+   "NN′ diagonal entries are r; off-diagonal entries are λ."
+  ],
+  "remember": [
+   "Every pair occurs together in exactly λ blocks.",
+   "N verifies replication, block size and pair balance."
   ],
   "traps": [
-    "Incomplete means k<v.",
-    "r counts blocks containing one treatment; k counts treatments per block.",
-    "λ counts blocks containing a fixed pair, not one treatment.",
-    "bk=vr counts placements in two ways.",
-    "λ(v−1)=r(k−1) fixes one treatment and counts its partners.",
-    "With treatment rows, NN′=(r−λ)I+λJ.",
-    "Integer identities are necessary, not sufficient, for existence."
-  ],
-  "howto": "Write v,b,r,k,λ and their meanings. Check bk=vr and λ(v−1)=r(k−1). Build N with treatments as rows and blocks as columns; row sums are r and column sums k. Check NN′: diagonal r, off-diagonal λ.",
-  "revision": {
-    "sheet": [
-      "v treatments; b blocks; r blocks per treatment.",
-      "k treatments per block; λ blocks containing each pair.",
-      "Incomplete means k<v.",
-      "bk=vr counts all placements.",
-      "λ(v−1)=r(k−1) counts partners of a fixed treatment.",
-      "N is v×b: treatments in rows, blocks in columns.",
-      "Row sums r; column sums k.",
-      "NN′=(r−λ)I_v+λJ_v.",
-      "Necessary identities do not prove existence."
-    ],
-    "cards": [
-      [
-        "v",
-        "Number of treatments"
-      ],
-      [
-        "b",
-        "Number of blocks"
-      ],
-      [
-        "r",
-        "Replications per treatment"
-      ],
-      [
-        "k",
-        "Treatments per block"
-      ],
-      [
-        "λ",
-        "Pair concurrence"
-      ],
-      [
-        "N",
-        "v×b incidence matrix"
-      ],
-      [
-        "bk=vr",
-        "Count placements"
-      ],
-      [
-        "λ(v−1)=r(k−1)",
-        "Count partners"
-      ]
-    ],
-    "tricks": [
-      {
-        "hook": "Rows are treatments",
-        "why": "Each row sums to r."
-      },
-      {
-        "hook": "Columns are blocks",
-        "why": "Each column sums to k."
-      },
-      {
-        "hook": "Fix one treatment",
-        "why": "It meets v−1 others, each λ times."
-      }
-    ],
-    "shortcuts": [
-      "Check bk=vr first; both sides count ones in N.",
-      "Compute λ=r(k−1)/(v−1), then check integrality.",
-      "NN′ diagonal entries are r; off-diagonal entries are λ."
-    ],
-    "remember": [
-      "Every pair occurs together in exactly λ blocks.",
-      "N verifies replication, block size and pair balance."
-    ],
-    "traps": [
-      "Swapping r and k.",
-      "Treating λ as individual replication.",
-      "Assuming equations guarantee existence."
-    ]
-  },
-  "provenance": "v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
-  "anchors": [],
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 6,
-      "title": "Why incomplete blocks?",
-      "objective": "Explain incomplete block designs.",
-      "body": [
-        "A judge can taste three wines before the palate tires, but there are seven wines to compare. No judge can taste them all.\nEach judge is a block. A block that cannot hold all v treatments, and holds only k of them with k < v, is an incomplete block.",
-        "Which three should each judge taste? If wines 1 and 2 meet often but wines 1 and 7 never meet, some comparisons are sharp and others are weak.\nA balanced incomplete block design (BIBD) makes it fair: every block has k treatments, every treatment appears r times, and every pair meets in exactly λ blocks."
-      ],
-      "items": [
-        {
-          "ask": "What makes a block design incomplete?",
-          "recall": "Each block contains fewer than all treatments: k<v.",
-          "refresh": [
-            "Count what one block holds. If it holds all v treatments, it is complete. If it holds only k of them, with k < v, it is incomplete.",
-            "Example: 7 wines and 3 glasses per judge gives v = 7 and k = 3.",
-            "Incomplete does not mean balanced. Balance is an extra property about pairs."
-          ]
-        },
-        {
-          "ask": "What does an incidence-matrix entry represent?",
-          "recall": "A one records that a treatment occurs in a block; zero records absence.",
-          "refresh": [
-            "Rows represent treatments and columns represent blocks in the convention used here.",
-            "The matrix is a compact record of which treatment is allocated to each block.",
-            "Row sums count treatment replications, while column sums count block sizes.",
-            "This makes matrix multiplication useful for counting pair concurrence."
-          ]
-        },
-        {
-          "ask": "What is pair concurrence?",
-          "recall": "The number of blocks containing a specified pair of distinct treatments.",
-          "refresh": [
-            "Replication r counts blocks containing one treatment; concurrence λ counts blocks containing a pair.",
-            "A BIBD requires the same λ for every distinct treatment pair.",
-            "The pair count is read from an off-diagonal entry of NN′.",
-            "Keeping r and λ separate prevents a common parameter-interpretation error."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "Seven wines, three per judge. Why is it not enough that every wine is tasted equally often?",
-        "nudge": "Think about one particular pair of wines. Does any judge ever compare them directly?"
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 7,
-      "title": "The five BIBD parameters",
-      "objective": "Define v,b,r,k,λ.",
-      "body": [
-        "Five letters describe the design.\nv: number of treatments\nb: number of blocks\nk: treatments in each block\nr: blocks containing each treatment\nλ: blocks containing each pair of treatments",
-        "Sort them by what they count. v and b count the whole design. k looks inside one block. r follows one treatment. λ follows one pair. Most exam slips are a mix-up between the last two."
-      ],
-      "scenario": {
-        "teaser": "A trial has five varieties and blocks of size three.",
-        "title": "Translate the design into symbols",
-        "body": [
-          "An agricultural station has five wheat varieties, but its blocks of uniform soil hold only three plots. It uses ten blocks, one for every possible set of three varieties.",
-          "Follow one variety, say variety 1. It is in 6 of the 10 blocks, so r = 6. Now follow one pair, varieties 1 and 2. A block holding both needs one more variety, and there are three choices, so λ = 3.",
-          "Check by counting plots. Ten blocks of three make 30 plots. Five varieties grown six times each also make 30. The two counts must agree, and that is the first identity in the next scene."
-        ],
-        "q": "Which parameter counts blocks containing a fixed pair?",
-        "answer": "λ, the pair concurrence."
-      },
-      "ask": {
-        "q": "A treatment occurs in six blocks. Which parameter is six?",
-        "nudge": "Replication per treatment."
-      },
-      "visuals": [
-        {
-          "id": "bibd-fano",
-          "kind": "grid",
-          "title": "A BIBD with v = 7, b = 7, r = 3, k = 3, λ = 1",
-          "alt": "A table of seven blocks, one per row, each listing three treatments from 1 to 7. Every treatment appears in three blocks and every pair of treatments shares exactly one block.",
-          "at": 1,
-          "rows": [
-            [
-              "1",
-              "2",
-              "4"
-            ],
-            [
-              "2",
-              "3",
-              "5"
-            ],
-            [
-              "3",
-              "4",
-              "6"
-            ],
-            [
-              "4",
-              "5",
-              "7"
-            ],
-            [
-              "1",
-              "5",
-              "6"
-            ],
-            [
-              "2",
-              "6",
-              "7"
-            ],
-            [
-              "1",
-              "3",
-              "7"
-            ]
-          ],
-          "rowh": [
-            "Block 1",
-            "Block 2",
-            "Block 3",
-            "Block 4",
-            "Block 5",
-            "Block 6",
-            "Block 7"
-          ],
-          "check": "bibd",
-          "bibd": {
-            "v": 7,
-            "b": 7,
-            "r": 3,
-            "k": 3,
-            "lambda": 1
-          },
-          "caption": "All five parameters are counts you can make on this table: 7 treatments, 7 blocks, each treatment 3 times, each block 3 treatments, each pair once."
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s2",
-      "mins": 7,
-      "title": "First identity: bk=vr",
-      "objective": "Derive the placement identity.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Count by blocks",
-          "body": "Count every plot in the experiment, block by block. There are b blocks with k plots each, so there are bk plots."
-        },
-        {
-          "t": "formula",
-          "h": "Count by treatments",
-          "body": "Now count the same plots treatment by treatment. There are v treatments, each used r times, so there are vr plots.\nThe same plots were counted twice, so the two totals are equal:\n    bk = vr"
-        },
-        {
-          "t": "assume",
-          "h": "Consistency check",
-          "body": "If bk and vr differ, no such design exists and you can stop. If they agree, you have checked only the plots. Nothing has been said yet about pairs."
-        }
-      ],
-      "ask": {
-        "q": "Why must bk equal vr?",
-        "nudge": "Count the 1s in N by columns and rows."
-      },
-      "flow": {
-        "title": "From incidence matrix to BIBD checks",
-        "alt": "From incidence matrix to BIBD checks",
-        "nodes": [
-          {
-            "id": "n0",
-            "r": 0,
-            "c": 0,
-            "label": "Construct treatment-by-block matrix N",
-            "kind": "start"
-          },
-          {
-            "id": "n1",
-            "r": 1,
-            "c": 0,
-            "label": "Check row sums r and column sums k",
-            "kind": "step"
-          },
-          {
-            "id": "n2",
-            "r": 2,
-            "c": 0,
-            "label": "Compute pair concurrence NN′",
-            "kind": "step"
-          },
-          {
-            "id": "n3",
-            "r": 3,
-            "c": 0,
-            "label": "Verify parameter identities",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "n0",
-            "to": "n1"
-          },
-          {
-            "from": "n1",
-            "to": "n2"
-          },
-          {
-            "from": "n2",
-            "to": "n3"
-          }
-        ]
-      }
-    },
-    {
-      "kind": "guided",
-      "id": "s3",
-      "mins": 8,
-      "title": "Find a missing replication",
-      "objective": "Use bk=vr.",
-      "problem": "A design has v = 7 treatments, b = 14 blocks and k = 3 treatments per block. Find r, the number of blocks containing each treatment.",
-      "hints": [
-        "Direction: count the plots in two ways, by block and by treatment.",
-        "Method: the two counts give bk = vr.",
-        "Next step: work out bk, then divide by the number of treatments."
-      ],
-      "answer": "r = 6: each treatment appears in six of the 14 blocks.",
-      "check": "bk = 14 × 3 = 42 and vr = 7 × 6 = 42.",
-      "ask": {
-        "q": "If b=8,k=3,v=4, find r.",
-        "nudge": "24=4r."
-      },
-      "steps": [],
-      "solution": [
-        {
-          "say": "Count the plots by blocks.",
-          "math": "bk = 14 × 3 = 42"
-        },
-        {
-          "say": "Count the same plots by treatments.",
-          "math": "vr = 7r"
-        },
-        {
-          "say": "The two counts are equal, so solve for r.",
-          "math": "7r = 42\nr = 6"
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s4",
-      "mins": 8,
-      "title": "Second identity: λ(v−1)=r(k−1)",
-      "objective": "Derive pair concurrence identity.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Fix a treatment",
-          "body": "Follow one treatment, say treatment 1. It appears in r blocks. In each of them it shares the block with k − 1 others. So it has r(k − 1) meetings in all."
-        },
-        {
-          "t": "formula",
-          "h": "Count its partners",
-          "body": "Now count the same meetings partner by partner. Treatment 1 has v − 1 possible partners and meets each of them λ times, which is λ(v − 1) meetings.\nThe two counts are equal:\n    λ(v − 1) = r(k − 1)"
-        },
-        {
-          "t": "assume",
-          "h": "Meaning of λ",
-          "body": "r counts blocks containing one treatment. λ counts blocks containing a pair. A pair cannot meet more often than either member appears, so λ is never larger than r. In a BIBD with k < v it is strictly smaller."
-        }
-      ],
-      "ask": {
-        "q": "For v=7,r=6,k=3, find λ.",
-        "nudge": "6λ=6×2."
-      },
-      "visuals": [
-        {
-          "id": "partners-of-1",
-          "kind": "grid",
-          "title": "Counting treatment 1's partners two ways",
-          "alt": "A table of the three blocks that contain treatment 1, two partner treatments per row. Read together, the six partners are 2, 3, 4, 5, 6 and 7, each exactly once.",
-          "at": 1,
-          "rows": [
-            [
-              "2",
-              "4"
-            ],
-            [
-              "5",
-              "6"
-            ],
-            [
-              "3",
-              "7"
-            ]
-          ],
-          "rowh": [
-            "Block 1",
-            "Block 5",
-            "Block 7"
-          ],
-          "colh": [
-            "partner",
-            "partner"
-          ],
-          "caption": "Count by blocks: r(k − 1) = 3 × 2 = 6 partner slots. Count by treatments: λ(v − 1) = 1 × 6 = 6, each of the six others once. The two counts must agree."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s5",
-      "mins": 8,
-      "title": "Solve λ and b",
-      "objective": "Use both identities.",
-      "problem": "Let v=6,r=5,k=3. Determine λ and b.",
-      "hints": [
-        "Use pair identity.",
-        "Then use placement identity."
-      ],
-      "answer": "λ=2 and b=10.",
-      "check": "λ(v−1)=10=r(k−1); bk=30=vr.",
-      "ask": {
-        "q": "For v=5,r=4,k=2, find λ.",
-        "nudge": "4λ=4."
-      },
-      "steps": [
-        {
-          "say": "Start with the identity that has only one unknown.",
-          "math": "λ(v − 1) = r(k − 1)\n5λ = 5 × 2 = 10\nλ = 2",
-          "why": "v, r and k are given, so the pair identity gives λ at once. The plot identity would give b but tells you nothing about λ."
-        },
-        {
-          "say": "Now count the plots to get b.",
-          "math": "bk = vr\n3b = 6 × 5 = 30\nb = 10",
-          "why": "Both answers are whole numbers. If either had been a fraction, no such design could exist."
-        }
-      ],
-      "after": "λ = 2 and b = 10. Two identities and five letters: give any three letters that fix the rest, and the other two follow. Look for the identity with a single unknown and start there."
-    },
-    {
-      "kind": "intuition",
-      "id": "s6",
-      "mins": 7,
-      "title": "Construct the incidence matrix",
-      "objective": "Interpret matrix orientation.",
-      "body": [
-        "Write the design as a table of 0s and 1s. Give each treatment a row and each block a column. Put 1 where the treatment is in the block and 0 where it is not. This v × b table is the incidence matrix N.",
-        "Read it both ways. Along a row, the 1s count the blocks containing that treatment, so each row adds to r. Down a column, the 1s count the treatments in that block, so each column adds to k. The number of 1s altogether is vr, which is also bk."
-      ],
-      "scenario": {
-        "teaser": "Four treatments are arranged in six pair-blocks.",
-        "title": "Read the incidence matrix",
-        "body": [
-          "Four fertilisers are compared in blocks that hold only two plots. The blocks are all six possible pairs: 12, 13, 14, 23, 24 and 34. So N has 4 rows and 6 columns.",
-          "Row 1 has a 1 under blocks 12, 13 and 14 and a 0 elsewhere: (1, 1, 1, 0, 0, 0). It adds to 3, so fertiliser 1 is used three times. The column for block 13 has a 1 in rows 1 and 3 and adds to 2, the block size.",
-          "The table stores the whole layout in a form a computer can use. Multiply row 1 by row 2, entry by entry, and add: you get 1, the number of blocks where fertilisers 1 and 2 meet. That idea returns in a later scene as NN′."
-        ],
-        "q": "What are the dimensions of N?",
-        "answer": "4×6."
-      },
-      "ask": {
-        "q": "What does each column sum equal?",
-        "nudge": "One column represents one block."
-      },
-      "visuals": [
-        {
-          "id": "incidence-4",
-          "kind": "grid",
-          "title": "The incidence matrix N for the four-treatment design",
-          "alt": "A four by six table of ones and zeros. Rows are treatments 1 to 4, columns are the blocks 12, 13, 14, 23, 24, 34. Each row has three ones and each column has two.",
-          "at": 1,
-          "rows": [
-            [
-              "1",
-              "1",
-              "1",
-              "0",
-              "0",
-              "0"
-            ],
-            [
-              "1",
-              "0",
-              "0",
-              "1",
-              "1",
-              "0"
-            ],
-            [
-              "0",
-              "1",
-              "0",
-              "1",
-              "0",
-              "1"
-            ],
-            [
-              "0",
-              "0",
-              "1",
-              "0",
-              "1",
-              "1"
-            ]
-          ],
-          "rowh": [
-            "Treatment 1",
-            "Treatment 2",
-            "Treatment 3",
-            "Treatment 4"
-          ],
-          "colh": [
-            "12",
-            "13",
-            "14",
-            "23",
-            "24",
-            "34"
-          ],
-          "tones": {
-            "1": "ac",
-            "0": "dim"
-          },
-          "caption": "Rows sum to r = 3, columns sum to k = 2, and the whole matrix holds vr = bk = 12 ones."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s7",
-      "mins": 10,
-      "title": "Worked BIBD with four treatments",
-      "objective": "Verify incidence and pair balance.",
-      "problem": "Use blocks 12,13,14,23,24,34 for treatments 1–4.",
-      "hints": [
-        "Write one column per block.",
-        "Check row and column sums.",
-        "Check pair concurrence."
-      ],
-      "answer": "BIBD parameters: v=4,b=6,r=3,k=2,λ=1.",
-      "check": "There are 12 ones; each pair occurs once.",
-      "ask": {
-        "q": "What are diagonal and off-diagonal entries of NN′?",
-        "nudge": "Self-co-occurrence versus pair concurrence."
-      },
-      "steps": [
-        {
-          "say": "Incidence matrix.",
-          "math": "N = [[1,1,1,0,0,0],[1,0,0,1,1,0],[0,1,0,1,0,1],[0,0,1,0,1,1]]",
-          "why": "The columns are in the order 12, 13, 14, 23, 24, 34. The first column is block 12, so it has 1s in rows 1 and 2."
-        },
-        {
-          "say": "Replication and block size.",
-          "math": "Every row sums to 3, so r=3; every column to 2, so k=2.",
-          "why": "Rows answer questions about a treatment, and columns answer questions about a block. All rows agree and all columns agree, so r and k are properly defined."
-        },
-        {
-          "say": "Pair concurrence.",
-          "math": "Every pair occurs once, so λ=1. NN′ has diagonal 3 and off-diagonal 1: NN′=2I₄+J₄.",
-          "why": "Multiply two different rows entry by entry. A 1 appears only where both treatments are in the block, so the sum counts their shared blocks. Every pair gives the same count, and that is what balanced means."
-        },
-        {
-          "say": "Parameter identities.",
-          "math": "bk=12=vr and λ(v−1)=3=r(k−1).",
-          "why": "These check the arithmetic. They come last because the design was already proved balanced by looking at every pair."
-        }
-      ],
-      "visuals": [
-        {
-          "id": "bibd-4-blocks",
-          "kind": "grid",
-          "title": "The six blocks, checked as a BIBD",
-          "alt": "A table of six blocks of two treatments each, the pairs 12, 13, 14, 23, 24 and 34. Every treatment appears three times and every pair once.",
-          "rows": [
-            [
-              "1",
-              "2"
-            ],
-            [
-              "1",
-              "3"
-            ],
-            [
-              "1",
-              "4"
-            ],
-            [
-              "2",
-              "3"
-            ],
-            [
-              "2",
-              "4"
-            ],
-            [
-              "3",
-              "4"
-            ]
-          ],
-          "rowh": [
-            "Block 1",
-            "Block 2",
-            "Block 3",
-            "Block 4",
-            "Block 5",
-            "Block 6"
-          ],
-          "check": "bibd",
-          "bibd": {
-            "v": 4,
-            "b": 6,
-            "r": 3,
-            "k": 2,
-            "lambda": 1
-          },
-          "caption": "v = 4, b = 6, r = 3, k = 2, λ = 1. Check: bk = 12 = vr, and λ(v − 1) = 3 = r(k − 1) = 3."
-        }
-      ],
-      "after": "This is a BIBD with v = 4, b = 6, r = 3, k = 2 and λ = 1. The one step that proves balance is the third: every pair was checked. The identities alone could not have shown it."
-    },
-    {
-      "kind": "theory",
-      "id": "s8",
-      "mins": 7,
-      "title": "The identity NN′=(r−λ)I+λJ",
-      "objective": "Interpret matrix products.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Diagonal",
-          "body": "Multiply row i of N by itself, entry by entry, and add. Since 1 × 1 = 1 and 0 × 0 = 0, this counts the 1s in the row. That is r, so every diagonal entry of NN′ is r."
-        },
-        {
-          "t": "formula",
-          "h": "Off diagonal",
-          "body": "Multiply row i by a different row j. You get a 1 only for a block containing both treatments. The sum counts their shared blocks, which is λ. So every off-diagonal entry of NN′ is λ."
-        },
-        {
-          "t": "assume",
-          "h": "Matrix form",
-          "body": "A matrix with r on the diagonal and λ everywhere else can be written in one line:\n    NN′ = (r − λ)I + λJ\nI is the identity matrix and J is the matrix of all 1s. λJ puts λ in every cell, and (r − λ)I then lifts the diagonal from λ to r."
-        }
-      ],
-      "ask": {
-        "q": "What does an off-diagonal entry of NN′ represent?",
-        "nudge": "Common blocks for two distinct treatments."
-      },
-      "visuals": [
-        {
-          "id": "nn-transpose",
-          "kind": "grid",
-          "title": "NN′ for the 7-treatment BIBD: r on the diagonal, λ off it",
-          "alt": "A seven by seven table. Every diagonal entry is 3 and every other entry is 1.",
-          "at": 2,
-          "rows": [
-            [
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              }
-            ],
-            [
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "1",
-                "tone": "dim"
-              },
-              {
-                "t": "3",
-                "tone": "ac"
-              }
-            ]
-          ],
-          "rowh": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-          ],
-          "colh": [
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7"
-          ],
-          "caption": "This is (r − λ)I + λJ with r = 3 and λ = 1: 2I + J. Entry (i, j) counts the blocks that hold both treatments i and j."
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s9",
-      "mins": 6,
-      "title": "Necessary conditions are not existence proofs",
-      "objective": "Distinguish feasibility from construction.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Necessary conditions",
-          "body": "Every BIBD must have whole-number parameters with k < v, and must satisfy both identities: bk = vr and λ(v − 1) = r(k − 1). Fail any one of these and the design is impossible."
-        },
-        {
-          "t": "assume",
-          "h": "Do not overclaim",
-          "body": "Passing them proves nothing about existence. Take v = b = 43, r = k = 7, λ = 1. Both identities hold: 43 × 7 = 43 × 7, and 1 × 42 = 7 × 6. Yet it is a proved theorem that no such design exists.\nIn an exam, say the parameters are feasible. Say the design exists only if you can construct it or cite a theorem."
-        }
-      ],
-      "ask": {
-        "q": "Do the two identities alone prove that a BIBD exists?",
-        "nudge": "They are necessary arithmetic conditions."
-      },
-      "visuals": [
-        {
-          "id": "bibd-9-12",
-          "kind": "grid",
-          "title": "A construction for v = 9, k = 3, r = 4: twelve blocks",
-          "alt": "A table of twelve blocks of three treatments from 1 to 9. Every treatment appears in four blocks and every pair of treatments in exactly one block.",
-          "at": 1,
-          "rows": [
-            [
-              "1",
-              "2",
-              "3"
-            ],
-            [
-              "1",
-              "4",
-              "7"
-            ],
-            [
-              "1",
-              "5",
-              "9"
-            ],
-            [
-              "1",
-              "6",
-              "8"
-            ],
-            [
-              "2",
-              "4",
-              "9"
-            ],
-            [
-              "2",
-              "5",
-              "8"
-            ],
-            [
-              "2",
-              "6",
-              "7"
-            ],
-            [
-              "3",
-              "4",
-              "8"
-            ],
-            [
-              "3",
-              "5",
-              "7"
-            ],
-            [
-              "3",
-              "6",
-              "9"
-            ],
-            [
-              "4",
-              "5",
-              "6"
-            ],
-            [
-              "7",
-              "8",
-              "9"
-            ]
-          ],
-          "rowh": [
-            "B1",
-            "B2",
-            "B3",
-            "B4",
-            "B5",
-            "B6",
-            "B7",
-            "B8",
-            "B9",
-            "B10",
-            "B11",
-            "B12"
-          ],
-          "check": "bibd",
-          "bibd": {
-            "v": 9,
-            "b": 12,
-            "r": 4,
-            "k": 3,
-            "lambda": 1
-          },
-          "caption": "The numbers v = 9, k = 3, r = 4 pass both equations (b = vr/k = 12, λ = r(k − 1)/(v − 1) = 1), and here is an actual design. These blocks are the lines of a 3 × 3 grid of points."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s10",
-      "mins": 7,
-      "title": "Diagnose a parameter interpretation",
-      "objective": "Separate r from λ.",
-      "problem": "A student says λ=2 means each treatment appears in two blocks for v=7,b=14,r=6,k=3,λ=2.",
-      "hints": [
-        "Direction: decide whether each symbol follows one treatment or a pair.",
-        "Method: r follows one treatment and λ follows a pair.",
-        "Next step: read off which number answers how many blocks contain a given treatment."
-      ],
-      "solution": [
-        {
-          "say": "Correct the interpretation.",
-          "math": "r=6 counts blocks containing one treatment; λ=2 counts blocks containing a pair."
-        },
-        {
-          "say": "Check feasibility.",
-          "math": "bk=42=vr; λ(v−1)=12=r(k−1)."
-        }
-      ],
-      "answer": "The parameters pass both arithmetic checks, but λ was misinterpreted.",
-      "check": "r is individual replication; λ is pair concurrence.",
-      "ask": {
-        "q": "Which parameter counts blocks containing one treatment?",
-        "nudge": "Use r."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s11",
-      "mins": 6,
-      "title": "Common BIBD examination traps",
-      "objective": "Avoid symbol swaps and false existence claims.",
-      "intro": "Mark each statement TRUE or FALSE. Read the reason after submitting all verdicts.",
-      "items": [
-        {
-          "claim": "A BIBD has one common concurrence λ for every distinct treatment pair.",
-          "tf": true,
-          "why": "Uniform pair concurrence is part of the BIBD definition."
-        },
-        {
-          "claim": "The identity bk=vr counts placements by blocks and by treatments.",
-          "tf": true,
-          "why": "Both sides count the total number of ones in the incidence matrix."
-        },
-        {
-          "claim": "The identity λ(v−1)=r(k−1) proves that a BIBD exists.",
-          "tf": false,
-          "why": "The parameter identities are necessary feasibility conditions, not general existence proofs."
-        },
-        {
-          "claim": "With treatments as rows and blocks as columns, N has dimension v×b.",
-          "tf": true,
-          "why": "Each row indexes one treatment and each column one block."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s12",
-      "mins": 7,
-      "title": "A second parameter calculation",
-      "objective": "Combine identities.",
-      "problem": "A candidate has v=9,k=3,r=4. Find λ and b.",
-      "hints": [
-        "Use pair identity.",
-        "Then use bk=vr."
-      ],
-      "answer": "λ=1 and b=12.",
-      "check": "8=8 and 36=36.",
-      "ask": {
-        "q": "For v=8,r=7,k=4, find b.",
-        "nudge": "4b=56."
-      },
-      "steps": [
-        {
-          "say": "Use the pair identity, which has one unknown.",
-          "math": "λ(9 − 1) = 4(3 − 1)\n8λ = 8\nλ = 1",
-          "why": "Each treatment has 8 partners and 4 × 2 = 8 meetings, so it meets every partner exactly once."
-        },
-        {
-          "say": "Use the plot identity for b.",
-          "math": "3b = 9 × 4 = 36\nb = 12",
-          "why": "Twelve blocks of three hold 36 plots, which is nine treatments grown four times."
-        }
-      ],
-      "after": "λ = 1 and b = 12. You have already seen this design: it is the table of twelve blocks shown with the existence rules. So here the parameters are more than feasible: the design exists."
-    },
-    {
-      "kind": "summary",
-      "id": "s13",
-      "mins": 5,
-      "title": "BIBD mastery checkpoint",
-      "objective": "Consolidate parameters and matrix identities.",
-      "body": [
-        "Name the five counts: v treatments, b blocks, k in a block, r blocks per treatment, λ blocks per pair.",
-        "Rebuild both identities by counting twice: plots give bk = vr, and one treatment's meetings give λ(v − 1) = r(k − 1). In N the rows add to r and the columns to k, and NN′ = (r − λ)I + λJ. Passing the identities does not prove that a design exists."
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s14",
-      "mins": 2,
-      "title": "Unseen mastery test",
-      "objective": "Demonstrate that you can reconstruct and apply the design methods without hints.",
-      "setId": "design_t4_mastery"
-    }
+   "Swapping r and k.",
+   "Treating λ as individual replication.",
+   "Assuming equations guarantee existence."
   ]
+ },
+ "provenance": "v4.4, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
+ "anchors": [],
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 6,
+   "title": "Why incomplete blocks?",
+   "objective": "Explain incomplete block designs.",
+   "body": [
+    "A judge can taste three wines before the palate tires, but there are seven wines to compare. No judge can taste them all.\nEach judge is a block. A block that cannot hold all v treatments, and holds only k of them with k < v, is an incomplete block.",
+    "Which three should each judge taste? If wines 1 and 2 meet often but wines 1 and 7 never meet, some comparisons are sharp and others are weak.\nA balanced incomplete block design (BIBD) makes it fair: every block has k treatments, every treatment appears r times, and every pair meets in exactly λ blocks."
+   ],
+   "items": [
+    {
+     "ask": "What makes a block design incomplete?",
+     "recall": "Each block contains fewer than all treatments: k<v.",
+     "refresh": [
+      "Count what one block holds. If it holds all v treatments, it is complete. If it holds only k of them, with k < v, it is incomplete.",
+      "Example: 7 wines and 3 glasses per judge gives v = 7 and k = 3.",
+      "Incomplete does not mean balanced. Balance is an extra property about pairs."
+     ]
+    },
+    {
+     "ask": "What does an incidence-matrix entry represent?",
+     "recall": "A one records that a treatment occurs in a block; zero records absence.",
+     "refresh": [
+      "Rows represent treatments and columns represent blocks in the convention used here.",
+      "The matrix is a compact record of which treatment is allocated to each block.",
+      "Row sums count treatment replications, while column sums count block sizes.",
+      "This makes matrix multiplication useful for counting pair concurrence."
+     ]
+    },
+    {
+     "ask": "What is pair concurrence?",
+     "recall": "The number of blocks containing a specified pair of distinct treatments.",
+     "refresh": [
+      "Replication r counts blocks containing one treatment; concurrence λ counts blocks containing a pair.",
+      "A BIBD requires the same λ for every distinct treatment pair.",
+      "The pair count is read from an off-diagonal entry of NN′.",
+      "Keeping r and λ separate prevents a common parameter-interpretation error."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "Seven wines, three per judge. Why is it not enough that every wine is tasted equally often?",
+    "nudge": "Think about one particular pair of wines. Does any judge ever compare them directly?"
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 7,
+   "title": "The five BIBD parameters",
+   "objective": "Define v,b,r,k,λ.",
+   "body": [
+    "Five letters describe the design.\nv: number of treatments\nb: number of blocks\nk: treatments in each block\nr: blocks containing each treatment\nλ: blocks containing each pair of treatments",
+    "Sort them by what they count. v and b count the whole design. k looks inside one block. r follows one treatment. λ follows one pair. Most exam slips are a mix-up between the last two."
+   ],
+   "scenario": {
+    "teaser": "A trial has five varieties and blocks of size three.",
+    "title": "Translate the design into symbols",
+    "body": [
+     "An agricultural station has five wheat varieties, but its blocks of uniform soil hold only three plots. It uses ten blocks, one for every possible set of three varieties.",
+     "Follow one variety, say variety 1. It is in 6 of the 10 blocks, so r = 6. Now follow one pair, varieties 1 and 2. A block holding both needs one more variety, and there are three choices, so λ = 3.",
+     "Check by counting plots. Ten blocks of three make 30 plots. Five varieties grown six times each also make 30. The two counts must agree, and that is the first identity in the next scene."
+    ],
+    "q": "Which parameter counts blocks containing a fixed pair?",
+    "answer": "λ, the pair concurrence."
+   },
+   "ask": {
+    "q": "A treatment occurs in six blocks. Which parameter is six?",
+    "nudge": "Replication per treatment."
+   },
+   "visuals": [
+    {
+     "id": "bibd-fano",
+     "kind": "grid",
+     "title": "A BIBD with v = 7, b = 7, r = 3, k = 3, λ = 1",
+     "alt": "A table of seven blocks, one per row, each listing three treatments from 1 to 7. Every treatment appears in three blocks and every pair of treatments shares exactly one block.",
+     "at": 1,
+     "rows": [
+      [
+       "1",
+       "2",
+       "4"
+      ],
+      [
+       "2",
+       "3",
+       "5"
+      ],
+      [
+       "3",
+       "4",
+       "6"
+      ],
+      [
+       "4",
+       "5",
+       "7"
+      ],
+      [
+       "1",
+       "5",
+       "6"
+      ],
+      [
+       "2",
+       "6",
+       "7"
+      ],
+      [
+       "1",
+       "3",
+       "7"
+      ]
+     ],
+     "rowh": [
+      "Block 1",
+      "Block 2",
+      "Block 3",
+      "Block 4",
+      "Block 5",
+      "Block 6",
+      "Block 7"
+     ],
+     "check": "bibd",
+     "bibd": {
+      "v": 7,
+      "b": 7,
+      "r": 3,
+      "k": 3,
+      "lambda": 1
+     },
+     "caption": "All five parameters are counts you can make on this table: 7 treatments, 7 blocks, each treatment 3 times, each block 3 treatments, each pair once."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2",
+   "mins": 7,
+   "title": "First identity: bk=vr",
+   "objective": "Derive the placement identity.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Count by blocks",
+     "body": "Count every plot in the experiment, block by block. There are b blocks with k plots each, so there are bk plots."
+    },
+    {
+     "t": "formula",
+     "h": "Count by treatments",
+     "body": "Now count the same plots treatment by treatment. There are v treatments, each used r times, so there are vr plots.\nThe same plots were counted twice, so the two totals are equal:\n    bk = vr"
+    },
+    {
+     "t": "assume",
+     "h": "Consistency check",
+     "body": "If bk and vr differ, no such design exists and you can stop. If they agree, you have checked only the plots. Nothing has been said yet about pairs."
+    }
+   ],
+   "ask": {
+    "q": "Why must bk equal vr?",
+    "nudge": "Count the 1s in N by columns and rows."
+   },
+   "flow": {
+    "title": "From incidence matrix to BIBD checks",
+    "alt": "From incidence matrix to BIBD checks",
+    "nodes": [
+     {
+      "id": "n0",
+      "r": 0,
+      "c": 0,
+      "label": "Construct treatment-by-block matrix N",
+      "kind": "start"
+     },
+     {
+      "id": "n1",
+      "r": 1,
+      "c": 0,
+      "label": "Check row sums r and column sums k",
+      "kind": "step"
+     },
+     {
+      "id": "n2",
+      "r": 2,
+      "c": 0,
+      "label": "Compute pair concurrence NN′",
+      "kind": "step"
+     },
+     {
+      "id": "n3",
+      "r": 3,
+      "c": 0,
+      "label": "Verify parameter identities",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "n0",
+      "to": "n1"
+     },
+     {
+      "from": "n1",
+      "to": "n2"
+     },
+     {
+      "from": "n2",
+      "to": "n3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "guided",
+   "id": "s3",
+   "mins": 8,
+   "title": "Find a missing replication",
+   "objective": "Use bk=vr.",
+   "problem": "A design has v = 7 treatments, b = 14 blocks and k = 3 treatments per block. Find r, the number of blocks containing each treatment.",
+   "hints": [
+    "Direction: count the plots in two ways, by block and by treatment.",
+    "Method: the two counts give bk = vr.",
+    "Next step: work out bk, then divide by the number of treatments."
+   ],
+   "answer": "r = 6: each treatment appears in six of the 14 blocks.",
+   "check": "bk = 14 × 3 = 42 and vr = 7 × 6 = 42.",
+   "ask": {
+    "q": "If b=8,k=3,v=4, find r.",
+    "nudge": "24=4r."
+   },
+   "steps": [],
+   "solution": [
+    {
+     "say": "Count the plots by blocks.",
+     "math": "bk = 14 × 3 = 42"
+    },
+    {
+     "say": "Count the same plots by treatments.",
+     "math": "vr = 7r"
+    },
+    {
+     "say": "The two counts are equal, so solve for r.",
+     "math": "7r = 42\nr = 6"
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s4",
+   "mins": 8,
+   "title": "Second identity: λ(v−1)=r(k−1)",
+   "objective": "Derive pair concurrence identity.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Fix a treatment",
+     "body": "Follow one treatment, say treatment 1. It appears in r blocks. In each of them it shares the block with k − 1 others. So it has r(k − 1) meetings in all."
+    },
+    {
+     "t": "formula",
+     "h": "Count its partners",
+     "body": "Now count the same meetings partner by partner. Treatment 1 has v − 1 possible partners and meets each of them λ times, which is λ(v − 1) meetings.\nThe two counts are equal:\n    λ(v − 1) = r(k − 1)"
+    },
+    {
+     "t": "assume",
+     "h": "Meaning of λ",
+     "body": "r counts blocks containing one treatment. λ counts blocks containing a pair. A pair cannot meet more often than either member appears, so λ is never larger than r. In a BIBD with k < v it is strictly smaller."
+    }
+   ],
+   "ask": {
+    "q": "For v=7,r=6,k=3, find λ.",
+    "nudge": "6λ=6×2."
+   },
+   "visuals": [
+    {
+     "id": "partners-of-1",
+     "kind": "grid",
+     "title": "Counting treatment 1's partners two ways",
+     "alt": "A table of the three blocks that contain treatment 1, two partner treatments per row. Read together, the six partners are 2, 3, 4, 5, 6 and 7, each exactly once.",
+     "at": 1,
+     "rows": [
+      [
+       "2",
+       "4"
+      ],
+      [
+       "5",
+       "6"
+      ],
+      [
+       "3",
+       "7"
+      ]
+     ],
+     "rowh": [
+      "Block 1",
+      "Block 5",
+      "Block 7"
+     ],
+     "colh": [
+      "partner",
+      "partner"
+     ],
+     "caption": "Count by blocks: r(k − 1) = 3 × 2 = 6 partner slots. Count by treatments: λ(v − 1) = 1 × 6 = 6, each of the six others once. The two counts must agree."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s5",
+   "mins": 8,
+   "title": "Solve λ and b",
+   "objective": "Use both identities.",
+   "problem": "Let v=6,r=5,k=3. Determine λ and b.",
+   "hints": [
+    "Use pair identity.",
+    "Then use placement identity."
+   ],
+   "answer": "λ=2 and b=10.",
+   "check": "λ(v−1)=10=r(k−1); bk=30=vr.",
+   "ask": {
+    "q": "For v=5,r=4,k=2, find λ.",
+    "nudge": "4λ=4."
+   },
+   "steps": [
+    {
+     "say": "Start with the identity that has only one unknown.",
+     "math": "λ(v − 1) = r(k − 1)\n5λ = 5 × 2 = 10\nλ = 2",
+     "why": "v, r and k are given, so the pair identity gives λ at once. The plot identity would give b but tells you nothing about λ."
+    },
+    {
+     "say": "Now count the plots to get b.",
+     "math": "bk = vr\n3b = 6 × 5 = 30\nb = 10",
+     "why": "Both answers are whole numbers. If either had been a fraction, no such design could exist."
+    }
+   ],
+   "after": "λ = 2 and b = 10. Two identities and five letters: give any three letters that fix the rest, and the other two follow. Look for the identity with a single unknown and start there."
+  },
+  {
+   "kind": "intuition",
+   "id": "s6",
+   "mins": 7,
+   "title": "Construct the incidence matrix",
+   "objective": "Interpret matrix orientation.",
+   "body": [
+    "Write the design as a table of 0s and 1s. Give each treatment a row and each block a column. Put 1 where the treatment is in the block and 0 where it is not. This v × b table is the incidence matrix N.",
+    "Read it both ways. Along a row, the 1s count the blocks containing that treatment, so each row adds to r. Down a column, the 1s count the treatments in that block, so each column adds to k. The number of 1s altogether is vr, which is also bk."
+   ],
+   "scenario": {
+    "teaser": "Four treatments are arranged in six pair-blocks.",
+    "title": "Read the incidence matrix",
+    "body": [
+     "Four fertilisers are compared in blocks that hold only two plots. The blocks are all six possible pairs: 12, 13, 14, 23, 24 and 34. So N has 4 rows and 6 columns.",
+     "Row 1 has a 1 under blocks 12, 13 and 14 and a 0 elsewhere: (1, 1, 1, 0, 0, 0). It adds to 3, so fertiliser 1 is used three times. The column for block 13 has a 1 in rows 1 and 3 and adds to 2, the block size.",
+     "The table stores the whole layout in a form a computer can use. Multiply row 1 by row 2, entry by entry, and add: you get 1, the number of blocks where fertilisers 1 and 2 meet. That idea returns in a later scene as NN′."
+    ],
+    "q": "What are the dimensions of N?",
+    "answer": "4×6."
+   },
+   "ask": {
+    "q": "What does each column sum equal?",
+    "nudge": "One column represents one block."
+   },
+   "visuals": [
+    {
+     "id": "incidence-4",
+     "kind": "grid",
+     "title": "The incidence matrix N for the four-treatment design",
+     "alt": "A four by six table of ones and zeros. Rows are treatments 1 to 4, columns are the blocks 12, 13, 14, 23, 24, 34. Each row has three ones and each column has two.",
+     "at": 1,
+     "rows": [
+      [
+       "1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "0",
+       "1",
+       "0",
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1"
+      ]
+     ],
+     "rowh": [
+      "Treatment 1",
+      "Treatment 2",
+      "Treatment 3",
+      "Treatment 4"
+     ],
+     "colh": [
+      "12",
+      "13",
+      "14",
+      "23",
+      "24",
+      "34"
+     ],
+     "tones": {
+      "1": "ac",
+      "0": "dim"
+     },
+     "caption": "Rows sum to r = 3, columns sum to k = 2, and the whole matrix holds vr = bk = 12 ones."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s7",
+   "mins": 10,
+   "title": "Worked BIBD with four treatments",
+   "objective": "Verify incidence and pair balance.",
+   "problem": "Use blocks 12,13,14,23,24,34 for treatments 1–4.",
+   "hints": [
+    "Write one column per block.",
+    "Check row and column sums.",
+    "Check pair concurrence."
+   ],
+   "answer": "BIBD parameters: v=4,b=6,r=3,k=2,λ=1.",
+   "check": "There are 12 ones; each pair occurs once.",
+   "ask": {
+    "q": "What are diagonal and off-diagonal entries of NN′?",
+    "nudge": "Self-co-occurrence versus pair concurrence."
+   },
+   "steps": [
+    {
+     "say": "Incidence matrix.",
+     "math": "N = [[1,1,1,0,0,0],[1,0,0,1,1,0],[0,1,0,1,0,1],[0,0,1,0,1,1]]",
+     "why": "The columns are in the order 12, 13, 14, 23, 24, 34. The first column is block 12, so it has 1s in rows 1 and 2."
+    },
+    {
+     "say": "Replication and block size.",
+     "math": "Every row sums to 3, so r=3; every column to 2, so k=2.",
+     "why": "Rows answer questions about a treatment, and columns answer questions about a block. All rows agree and all columns agree, so r and k are properly defined."
+    },
+    {
+     "say": "Pair concurrence.",
+     "math": "Every pair occurs once, so λ=1. NN′ has diagonal 3 and off-diagonal 1: NN′=2I₄+J₄.",
+     "why": "Multiply two different rows entry by entry. A 1 appears only where both treatments are in the block, so the sum counts their shared blocks. Every pair gives the same count, and that is what balanced means."
+    },
+    {
+     "say": "Parameter identities.",
+     "math": "bk=12=vr and λ(v−1)=3=r(k−1).",
+     "why": "These check the arithmetic. They come last because the design was already proved balanced by looking at every pair."
+    }
+   ],
+   "visuals": [
+    {
+     "id": "bibd-4-blocks",
+     "kind": "grid",
+     "title": "The six blocks, checked as a BIBD",
+     "alt": "A table of six blocks of two treatments each, the pairs 12, 13, 14, 23, 24 and 34. Every treatment appears three times and every pair once.",
+     "rows": [
+      [
+       "1",
+       "2"
+      ],
+      [
+       "1",
+       "3"
+      ],
+      [
+       "1",
+       "4"
+      ],
+      [
+       "2",
+       "3"
+      ],
+      [
+       "2",
+       "4"
+      ],
+      [
+       "3",
+       "4"
+      ]
+     ],
+     "rowh": [
+      "Block 1",
+      "Block 2",
+      "Block 3",
+      "Block 4",
+      "Block 5",
+      "Block 6"
+     ],
+     "check": "bibd",
+     "bibd": {
+      "v": 4,
+      "b": 6,
+      "r": 3,
+      "k": 2,
+      "lambda": 1
+     },
+     "caption": "v = 4, b = 6, r = 3, k = 2, λ = 1. Check: bk = 12 = vr, and λ(v − 1) = 3 = r(k − 1) = 3."
+    }
+   ],
+   "after": "This is a BIBD with v = 4, b = 6, r = 3, k = 2 and λ = 1. The one step that proves balance is the third: every pair was checked. The identities alone could not have shown it."
+  },
+  {
+   "kind": "theory",
+   "id": "s8",
+   "mins": 7,
+   "title": "The identity NN′=(r−λ)I+λJ",
+   "objective": "Interpret matrix products.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Diagonal",
+     "body": "Multiply row i of N by itself, entry by entry, and add. Since 1 × 1 = 1 and 0 × 0 = 0, this counts the 1s in the row. That is r, so every diagonal entry of NN′ is r."
+    },
+    {
+     "t": "formula",
+     "h": "Off diagonal",
+     "body": "Multiply row i by a different row j. You get a 1 only for a block containing both treatments. The sum counts their shared blocks, which is λ. So every off-diagonal entry of NN′ is λ."
+    },
+    {
+     "t": "assume",
+     "h": "Matrix form",
+     "body": "A matrix with r on the diagonal and λ everywhere else can be written in one line:\n    NN′ = (r − λ)I + λJ\nI is the identity matrix and J is the matrix of all 1s. λJ puts λ in every cell, and (r − λ)I then lifts the diagonal from λ to r."
+    }
+   ],
+   "ask": {
+    "q": "What does an off-diagonal entry of NN′ represent?",
+    "nudge": "Common blocks for two distinct treatments."
+   },
+   "visuals": [
+    {
+     "id": "nn-transpose",
+     "kind": "grid",
+     "title": "NN′ for the 7-treatment BIBD: r on the diagonal, λ off it",
+     "alt": "A seven by seven table. Every diagonal entry is 3 and every other entry is 1.",
+     "at": 2,
+     "rows": [
+      [
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       }
+      ],
+      [
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "1",
+        "tone": "dim"
+       },
+       {
+        "t": "3",
+        "tone": "ac"
+       }
+      ]
+     ],
+     "rowh": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ],
+     "colh": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ],
+     "caption": "This is (r − λ)I + λJ with r = 3 and λ = 1: 2I + J. Entry (i, j) counts the blocks that hold both treatments i and j."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s9",
+   "mins": 6,
+   "title": "Necessary conditions are not existence proofs",
+   "objective": "Distinguish feasibility from construction.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Necessary conditions",
+     "body": "Every BIBD must have whole-number parameters with k < v, and must satisfy both identities: bk = vr and λ(v − 1) = r(k − 1). Fail any one of these and the design is impossible."
+    },
+    {
+     "t": "assume",
+     "h": "Do not overclaim",
+     "body": "Passing them proves nothing about existence. Take v = b = 43, r = k = 7, λ = 1. Both identities hold: 43 × 7 = 43 × 7, and 1 × 42 = 7 × 6. Yet it is a proved theorem that no such design exists.\nIn an exam, say the parameters are feasible. Say the design exists only if you can construct it or cite a theorem."
+    }
+   ],
+   "ask": {
+    "q": "Do the two identities alone prove that a BIBD exists?",
+    "nudge": "They are necessary arithmetic conditions."
+   },
+   "visuals": [
+    {
+     "id": "bibd-9-12",
+     "kind": "grid",
+     "title": "A construction for v = 9, k = 3, r = 4: twelve blocks",
+     "alt": "A table of twelve blocks of three treatments from 1 to 9. Every treatment appears in four blocks and every pair of treatments in exactly one block.",
+     "at": 1,
+     "rows": [
+      [
+       "1",
+       "2",
+       "3"
+      ],
+      [
+       "1",
+       "4",
+       "7"
+      ],
+      [
+       "1",
+       "5",
+       "9"
+      ],
+      [
+       "1",
+       "6",
+       "8"
+      ],
+      [
+       "2",
+       "4",
+       "9"
+      ],
+      [
+       "2",
+       "5",
+       "8"
+      ],
+      [
+       "2",
+       "6",
+       "7"
+      ],
+      [
+       "3",
+       "4",
+       "8"
+      ],
+      [
+       "3",
+       "5",
+       "7"
+      ],
+      [
+       "3",
+       "6",
+       "9"
+      ],
+      [
+       "4",
+       "5",
+       "6"
+      ],
+      [
+       "7",
+       "8",
+       "9"
+      ]
+     ],
+     "rowh": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9",
+      "B10",
+      "B11",
+      "B12"
+     ],
+     "check": "bibd",
+     "bibd": {
+      "v": 9,
+      "b": 12,
+      "r": 4,
+      "k": 3,
+      "lambda": 1
+     },
+     "caption": "The numbers v = 9, k = 3, r = 4 pass both equations (b = vr/k = 12, λ = r(k − 1)/(v − 1) = 1), and here is an actual design. These blocks are the lines of a 3 × 3 grid of points."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s10",
+   "mins": 7,
+   "title": "Diagnose a parameter interpretation",
+   "objective": "Separate r from λ.",
+   "problem": "A student says λ=2 means each treatment appears in two blocks for v=7,b=14,r=6,k=3,λ=2.",
+   "hints": [
+    "Direction: decide whether each symbol follows one treatment or a pair.",
+    "Method: r follows one treatment and λ follows a pair.",
+    "Next step: read off which number answers how many blocks contain a given treatment."
+   ],
+   "solution": [
+    {
+     "say": "Correct the interpretation.",
+     "math": "r=6 counts blocks containing one treatment; λ=2 counts blocks containing a pair."
+    },
+    {
+     "say": "Check feasibility.",
+     "math": "bk=42=vr; λ(v−1)=12=r(k−1)."
+    }
+   ],
+   "answer": "The parameters pass both arithmetic checks, but λ was misinterpreted.",
+   "check": "r is individual replication; λ is pair concurrence.",
+   "ask": {
+    "q": "Which parameter counts blocks containing one treatment?",
+    "nudge": "Use r."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s11",
+   "mins": 6,
+   "title": "Common BIBD examination traps",
+   "objective": "Avoid symbol swaps and false existence claims.",
+   "intro": "Mark each statement TRUE or FALSE. Read the reason after submitting all verdicts.",
+   "items": [
+    {
+     "claim": "A BIBD has one common concurrence λ for every distinct treatment pair.",
+     "tf": true,
+     "why": "Uniform pair concurrence is part of the BIBD definition."
+    },
+    {
+     "claim": "The identity bk=vr counts placements by blocks and by treatments.",
+     "tf": true,
+     "why": "Both sides count the total number of ones in the incidence matrix."
+    },
+    {
+     "claim": "The identity λ(v−1)=r(k−1) proves that a BIBD exists.",
+     "tf": false,
+     "why": "The parameter identities are necessary feasibility conditions, not general existence proofs."
+    },
+    {
+     "claim": "With treatments as rows and blocks as columns, N has dimension v×b.",
+     "tf": true,
+     "why": "Each row indexes one treatment and each column one block."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s12",
+   "mins": 7,
+   "title": "A second parameter calculation",
+   "objective": "Combine identities.",
+   "problem": "A candidate has v=9,k=3,r=4. Find λ and b.",
+   "hints": [
+    "Use pair identity.",
+    "Then use bk=vr."
+   ],
+   "answer": "λ=1 and b=12.",
+   "check": "8=8 and 36=36.",
+   "ask": {
+    "q": "For v=8,r=7,k=4, find b.",
+    "nudge": "4b=56."
+   },
+   "steps": [
+    {
+     "say": "Use the pair identity, which has one unknown.",
+     "math": "λ(9 − 1) = 4(3 − 1)\n8λ = 8\nλ = 1",
+     "why": "Each treatment has 8 partners and 4 × 2 = 8 meetings, so it meets every partner exactly once."
+    },
+    {
+     "say": "Use the plot identity for b.",
+     "math": "3b = 9 × 4 = 36\nb = 12",
+     "why": "Twelve blocks of three hold 36 plots, which is nine treatments grown four times."
+    }
+   ],
+   "after": "λ = 1 and b = 12. You have already seen this design: it is the table of twelve blocks shown with the existence rules. So here the parameters are more than feasible: the design exists."
+  },
+  {
+   "kind": "theory",
+   "id": "s15",
+   "mins": 8,
+   "title": "Analysing a BIBD: adjusted totals Q and the ANOVA",
+   "objective": "Run the intrablock analysis of a BIBD.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Adjusted treatment total",
+     "body": "Treatment j has total T_j, but the blocks it sat in may be generous or poor. Remove each block's average from the treatments it held: Q_j = T_j − (1/k)·Σ B_i over the blocks containing j. Q_j is the treatment total with block differences taken out, so it is the right raw material for comparing treatments."
+    },
+    {
+     "t": "formula",
+     "h": "Estimates and sums of squares",
+     "body": "Because every pair of treatments meets λ times, the information matrix collapses to C = (λv/k)(I − J/v). Solving gives τ̂_j = kQ_j/(λv). The adjusted treatment sum of squares is SS_Treat(adj) = Σ k·Q_j²/(λv) on v−1 df. The block sum of squares is the plain unadjusted one, Σ B_i²/k − G²/(bk), on b−1 df."
+    },
+    {
+     "t": "step",
+     "h": "Error and the F test",
+     "body": "Error SS is the total minus the block SS minus the adjusted treatment SS. Its df is bk − b − v + 1, which is the total df bk−1 less (b−1) and (v−1). Test treatments with F = [SS_Treat(adj)/(v−1)] / [SSE/(bk−b−v+1)]."
+    },
+    {
+     "t": "assume",
+     "h": "Order of fitting matters",
+     "body": "Blocks are fitted first (unadjusted), then treatments adjusted for blocks. Treatment and block sums of squares are not orthogonal in an incomplete block design, so fitting treatments first would give a different split. Adjusted treatments plus unadjusted blocks plus error is the one that adds to the total."
+    }
+   ],
+   "ask": {
+    "q": "Why is the block sum of squares unadjusted while the treatment sum is adjusted?",
+    "nudge": "Which effect is fitted first?"
+   }
+  },
+  {
+   "kind": "worked",
+   "id": "s16",
+   "mins": 10,
+   "title": "Worked BIBD analysis: v = b = 7, r = k = 3, λ = 1",
+   "objective": "Compute Q_j, the ANOVA table and F for a BIBD.",
+   "problem": "A BIBD has v = 7 treatments in b = 7 blocks of size 3 (blocks 013, 124, 235, 346, 450, 561, 602, treatments numbered 0–6). The block totals are 37, 38, 46, 33, 46, 38, 45 and the treatment totals T_0..T_6 are 38, 42, 40, 36, 41, 47, 39. The grand total is 283 and the total sum of squares is 135.24. Test equality of treatments.",
+   "steps": [
+    {
+     "say": "Parameters and error df.",
+     "math": "bk = 21 = vr, λ(v−1) = 6 = r(k−1). Error df = bk − b − v + 1 = 21 − 7 − 7 + 1 = 8.",
+     "why": "The identities confirm the layout is a BIBD with λ = 1. The df count is fixed before any sum of squares is computed, and 6 + 6 + 8 = 20 = bk − 1."
+    },
+    {
+     "say": "Adjusted totals.",
+     "math": "Q_0 = 38 − (37+45+46)/3 = −4.667, and similarly Q = (−4.667, 4.333, −3.000, −2.667, 2.000, 3.667, 0.333).",
+     "why": "Treatment 0 sat in blocks 1, 5 and 7 (totals 37, 46, 45). Subtracting their mean per plot removes block effects. The Q_j sum to zero, which is a quick check on the arithmetic."
+    },
+    {
+     "say": "Sums of squares.",
+     "math": "SS_Treat(adj) = k·ΣQ²/(λv) = 3 × 74.22/7 = 31.81. SS_Block = ΣB²/3 − 283²/21 = 53.90. SSE = 135.24 − 53.90 − 31.81 = 49.52.",
+     "why": "ΣQ² = 74.22 is the sum of the seven squared adjusted totals. Blocks use the unadjusted formula because treatments are adjusted for blocks and not the other way round."
+    },
+    {
+     "say": "F test.",
+     "math": "MS_Treat = 31.81/6 = 5.30, MSE = 49.52/8 = 6.19, F = 0.856 on (6, 8) df.",
+     "why": "F is below 1, so there is no evidence that the treatments differ. The adjusted estimate τ̂_j = 3Q_j/7 would be used only if F had been significant."
+    }
+   ],
+   "after": "F = 0.856 on (6, 8) df: no evidence of a treatment difference. The Q_j step is what separates a BIBD from a complete block analysis.",
+   "ask": {
+    "q": "What is the error df for v = 7, b = 7, k = 3?",
+    "nudge": "bk − b − v + 1."
+   },
+   "ext": true
+  },
+  {
+   "kind": "theory",
+   "id": "s17",
+   "mins": 8,
+   "title": "Efficiency, contrast variance and the structure of BIBDs",
+   "objective": "Compare a BIBD with an RBD and recognise symmetric and resolvable designs.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Variance of a pairwise contrast",
+     "body": "In a BIBD every elementary contrast has the same variance: Var(τ̂_j − τ̂_j′) = 2kσ²/(λv). Test H₀: τ_j = τ_j′ with t = (τ̂_j − τ̂_j′)/√(2k·MSE/(λv)) on bk − b − v + 1 df. This equal variance is exactly what balance buys."
+    },
+    {
+     "t": "formula",
+     "h": "Efficiency factor",
+     "body": "An RBD with r replicates has Var = 2σ²/r. The ratio of that to the BIBD variance is E = λv/(rk) = (1 − 1/k)/(1 − 1/v), which is always below 1 for an incomplete design. Here v = 7, r = k = 3, λ = 1 gives E = 7/9: 2kσ²/(λv) = 6σ²/7 against 2σ²/3. The price of smaller blocks is that each comparison is 9/7 times as noisy as in a complete block with the same r."
+    },
+    {
+     "t": "def",
+     "h": "Symmetric and resolvable designs",
+     "body": "A BIBD is symmetric when b = v, which forces r = k. Then N is square and |N|² = rk(r−λ)^(v−1) = k²(k−λ)^(v−1). If v is even the exponent v−1 is odd, so k − λ must be a perfect square: (16, 6, 2) passes since 4 = 2², while a design with v = 22, k = 7, λ = 2 fails since 5 is not. A design is resolvable if its blocks split into r complete replicates; Bose's inequality says b ≥ v + r − 1 for such designs, with equality for the affine plane v = 9, k = 3, r = 4, b = 12."
+    },
+    {
+     "t": "assume",
+     "h": "Check by example",
+     "body": "The Fano design has |N|² = 3·3·2⁶ = 576, so |det N| = 24, which agrees with direct computation of the 7×7 determinant."
+    }
+   ],
+   "ask": {
+    "q": "A symmetric BIBD has v = 12. What must be true of k − λ?",
+    "nudge": "The exponent v − 1 is odd."
+   },
+   "ext": true
+  },
+  {
+   "kind": "summary",
+   "id": "s13",
+   "mins": 5,
+   "title": "BIBD mastery checkpoint",
+   "objective": "Consolidate parameters and matrix identities.",
+   "body": [
+    "Name the five counts: v treatments, b blocks, k in a block, r blocks per treatment, λ blocks per pair.",
+    "Rebuild both identities by counting twice: plots give bk = vr, and one treatment's meetings give λ(v − 1) = r(k − 1). In N the rows add to r and the columns to k, and NN′ = (r − λ)I + λJ. Passing the identities does not prove that a design exists."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s14",
+   "mins": 2,
+   "title": "Unseen mastery test",
+   "objective": "Demonstrate that you can reconstruct and apply the design methods without hints.",
+   "setId": "design_t4_mastery"
+  }
+ ]
 }
