@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Sequential testing",
  "engine": "C",
  "engineName": "Testing — deciding after every observation instead of at a fixed sample size",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -209,7 +209,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is nil and that is stated plainly: the June 2026 paper contains no question on sequential testing, and no practice variant in the bank mentions the SPRT, Wald's boundaries, the OC function or the average sample number. It is the only one of the seven lessons built in this run with no previous-year anchor. It was built because the syllabus lists it and the catalog assigns it 0.46 expected questions per paper, 0.9 marks — the lowest weight in the module, which is why it was scheduled last — and because it completes Module 4 at 17 of 17 topics. It is also the first lesson to use the `sprt` visualisation, which had been built and tested but never used. Every numerical value was computed rather than recalled: A = 18 and B = 0.10526 with logarithms 2.890372 and −2.251292; the per-observation steps 0.693147 and −0.559616 and their difference k = 1.252763 = log 3.5; the slope 0.44671 and intercepts 2.3072 and −1.7971; the stopping point n = 6 for the sequence 1, 1, 0, 1, 1, 1 with the near-miss at n = 5 where S₅ = 4 against a boundary of 4.541; the earliest possible decision at n = 5 for either verdict; E₀[Z] = −0.183787 and E₁[Z] = 0.192042 giving average sample numbers 10.85 and 12.37; and the fixed-sample comparison of 21.22 rounding to 22, a saving of about 51% under H₀. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is nil and that is stated plainly: the June 2026 paper contains no question on sequential testing, and no practice variant in the bank mentions the SPRT, Wald's boundaries, the OC function or the average sample number. It is the only one of the seven lessons built in this run with no previous-year anchor. It was built because the syllabus lists it and the catalog assigns it 0.46 expected questions per paper, 0.9 marks — the lowest weight in the module, which is why it was scheduled last — and because it completes Module 4 at 17 of 17 topics. It is also the first lesson to use the `sprt` visualisation, which had been built and tested but never used. Every numerical value was computed rather than recalled: A = 18 and B = 0.10526 with logarithms 2.890372 and −2.251292; the per-observation steps 0.693147 and −0.559616 and their difference k = 1.252763 = log 3.5; the slope 0.44671 and intercepts 2.3072 and −1.7971; the stopping point n = 6 for the sequence 1, 1, 0, 1, 1, 1 with the near-miss at n = 5 where S₅ = 4 against a boundary of 4.541; the earliest possible decision at n = 5 for either verdict; E₀[Z] = −0.183787 and E₁[Z] = 0.192042 giving average sample numbers 10.85 and 12.37; and the fixed-sample comparison of 21.22 rounding to 22, a saving of about 51% under H₀. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -603,7 +603,7 @@
       ],
       "hint": "For rejection you need Sₙ ≥ a + sn with Sₙ at most n, so n(1 − s) ≥ a. For acceptance you need the lower boundary to reach zero."
      },
-     "why": "Rejection needs n(1 − 0.44671) ≥ 2.3072, so n ≥ 4.17 and therefore n = 5 with all five defective. Acceptance needs −1.7971 + 0.44671n ≥ 0, so n ≥ 4.02 and therefore n = 5 with none defective. No SPRT can decide before its boundaries come within reach of the attainable counts."
+     "why": "Rejection with every item defective needs n(1 − 0.44671) ≥ 2.3072, so n ≥ 4.17. That means n = 5, with all five defective.\nAcceptance with none defective needs −1.7971 + 0.44671n ≥ 0, so n ≥ 4.02. That means n = 5, with none defective.\nNo SPRT can decide before its boundaries come within reach of the attainable counts."
     },
     {
      "say": "Now continue through the sequence to n = 5.",
@@ -1336,7 +1336,7 @@
     {
      "t": "step",
      "h": "The exact argument, as far as it goes",
-     "body": "Let R be the set of sample paths on which the test stops by rejecting H₀. On every path in R the ratio satisfies Λ ≥ A at the stopping point, which means the probability of that path under H₁ is at least A times its probability under H₀. Summing over R gives P₁(R) ≥ A P₀(R), that is 1 − β ≥ A α. So A ≤ (1 − β)/α exactly, as an inequality."
+     "body": "Let R be the set of sample paths on which the test stops by rejecting H₀. On every path in R, Λ ≥ A at the stopping point. So the probability of that path under H₁ is at least A times its probability under H₀.\nSum over R:\n    P₁(R) ≥ A P₀(R)\n    1 − β ≥ A α\nSo A ≤ (1 − β)/α exactly, as an inequality."
     },
     {
      "t": "step",
@@ -1351,7 +1351,7 @@
     {
      "t": "step",
      "h": "Reading that inequality",
-     "body": "The test is never worse than advertised in TOTAL error, but the split can move: the realised α' might exceed α slightly while β' falls below β by at least as much. For α = 0.05 and β = 0.10 the bounds are α' ≤ 0.0556 and β' ≤ 0.1053 — close enough that the nominal values are reported in practice. For large error rates, or for a discrete observation whose step size is comparable with the corridor width, the discrepancy is worth computing."
+     "body": "In TOTAL error the test is never worse than advertised, but the split can move. The realised α' might exceed α slightly, while β' falls below β by at least as much.\nFor α = 0.05 and β = 0.10 the bounds are α' ≤ 0.0556 and β' ≤ 0.1053. They are so close that the nominal values are reported in practice.\nCompute the discrepancy when the error rates are large, or when one observation can move the ratio by about the width of the corridor."
     },
     {
      "t": "step",

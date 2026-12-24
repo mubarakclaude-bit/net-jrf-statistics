@@ -68,4 +68,4 @@ VIS["s7"].append(chart("periodic-starts", "bar", "The five start-specific means 
     caption="Both frames have a population mean near %s and %s. For the trending frame the systematic variance is %s against %s for SRSWOR, so ordering helps. For the cycling frame it is %s against %s: about %.0f times as large (the standard error about %.0f times), since the interval 5 locks onto the cycle." % (r(Yt, 1), r(Yp, 1), r(vt, 2), r(vst, 2), r(vp, 2), r(vsp, 2), float(vp / vsp), float(vp / vsp) ** 0.5)))
 assert abs(Yt - Yp) < 3
 
-write("seed/lesson_sampling_t5.json", VIS, "1.3", "visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated")
+write("seed/lesson_sampling_t5.json", VIS, "1.4", "visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated")

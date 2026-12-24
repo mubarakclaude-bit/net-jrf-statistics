@@ -42,4 +42,4 @@ VIS["s5"] = [compare("g-vs-h", "A hitting probability and an expected hitting ti
     "Two columns comparing hitting probability g and expected hitting time h: boundary g equals 1 versus h equals 0, range between 0 and 1 versus zero to infinity, and the equation form.",
     [("Hitting probability gᵢ", "ac", ["Boundary: gⱼ = 1", "Lies in [0, 1]", "gᵢ = Σₖ pᵢₖ gₖ (no +1: nothing is counted)", "Answers: will it get there?"]),
      ("Expected time hᵢ", "ok", ["Boundary: hⱼ = 0", "Any value ≥ 0, possibly infinite", "hᵢ = 1 + Σₖ pᵢₖ hₖ (each step costs 1)", "Answers: how long if it does?"])], at=1)]
-write("seed/lesson_stochastic_t3.json", VIS, "4.4", "visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py")
+write("seed/lesson_stochastic_t3.json", VIS, "4.5", "visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py")

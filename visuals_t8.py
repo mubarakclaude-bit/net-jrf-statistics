@@ -53,5 +53,5 @@ VIS["s8"] = [chart("binomial-flat", "line", "Binomial n = 9: the MLE's risk agai
     caption="The flat rule is worse than the MLE near 0 and 1 and better in the middle, so neither dominates. Its worst case, 1/64 = 0.0156, is well below the MLE's worst case, 1/36 = 0.0278. Flat risk plus Bayes gives minimax.")]
 assert float(F(1, 64)) == 0.015625 and round(1 / 36, 4) == 0.0278
 
-write("seed/lesson_t8.json", VIS, "1.3",
+write("seed/lesson_t8.json", VIS, "1.4",
       "visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p.")
