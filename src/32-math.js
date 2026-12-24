@@ -471,7 +471,7 @@ function isMathTok(t) {
   const c = mathNoSubs(t).replace(/[,.;:?]+$/, "");
   if (!c || /^[aAI]$/.test(c)) return false;
   if (/^[,.;:]/.test(c)) return false;
-  return (c.match(/[A-Za-z]{2,}/g) || []).every(w => MWORD.test(w) || /^[A-Z]{2}$/.test(w) || (w.length === 2 && !/^(is|as|of|or|if|so|to|in|at|by|we|an|be|on|no|it|do|id|vs|up|us|my|he|me)$/i.test(w)));
+  return (c.match(/[A-Za-z]{2,}/g) || []).every(w => MWORD.test(w) || /^[A-Z]{2}$/.test(w) || (w.length === 2 && !/^(is|as|of|or|if|so|to|in|at|by|we|an|be|on|no|it|do|id|vs|up|us|my|he|me)$/i.test(w[1] < "a" ? "" : w)));   // aT₁ is a times T₁, not "at"
 }
 function mathRuns(s) {
   const toks = [];
@@ -486,7 +486,7 @@ function mathRuns(s) {
   const runs = [];
   let r = null;
   for (let k = 0; k < toks.length; k++) {
-    const t = toks[k], named = /^[aAI]$/.test(t.v) && /^[=~∝≤≥<>]/.test((toks[k + 1] || {}).v || "");   // "Define A = …": A is a symbol here
+    const t = toks[k], named = /^[aAI]$/.test(t.v) && /^([=~∝≤≥<>]|[+−·×]$)/.test((toks[k + 1] || {}).v || "");   // "Define A = …": A is a symbol here
     if (named || isMathTok(t.v)) { if (!r) runs.push(r = { from: t.from, to: t.to }); else r.to = t.to; if (/[.;:?]$/.test(t.v)) r = null; }
     else r = null;
   }

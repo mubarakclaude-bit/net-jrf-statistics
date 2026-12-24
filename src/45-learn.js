@@ -653,7 +653,61 @@ function revSheetHTML(les){
 }
 
 /* ---- scene renderers ---- */
-function paras(a){return (a||[]).map(x=>'<p>'+richText(x)+'</p>').join("")}
+/* Teaching text. An author's line break starts a new line, an indented or all-formula line is set as a formula, a formula
+   inside a sentence gets its own line when it is long enough to be read on its own, and a paragraph over TEACHMAX words is
+   shown as shorter ones, broken only between sentences. Layout only: no character is added or lost (tests/learn-text.test.js). */
+const TEACHMAX=60,TEACHPART=42;
+const wordsIn=t=>(String(t).match(/\S+/g)||[]).length;
+function teachParts(s){
+  if(wordsIn(s)<=TEACHMAX)return [s];
+  // a full stop after an initial ("J. Neyman") or inside open brackets does not end a sentence
+  const sents=[];let open="";
+  s.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ωα-ω(“"'‘])/).forEach(x=>{
+    open=open?open+" "+x:x;
+    const d=[...open].reduce((n,c)=>n+("([{".includes(c)?1:")]}".includes(c)?-1:0),0);
+    if(d<=0){sents.push(open);open=""}
+  });
+  if(open)sents.push(open);
+  const out=[];
+  sents.forEach(x=>{const k=out.length-1;
+    if(k>=0&&wordsIn(out[k])+wordsIn(x)<=TEACHPART+8&&wordsIn(out[k])<TEACHPART)out[k]+=" "+x;else out.push(x)});
+  if(out.length>1&&wordsIn(out[out.length-1])<9){const last=out.pop();out[out.length-1]+=" "+last}
+  return out;
+}
+/* A chain "a = b = c" reads best one relation to a line. Relations inside brackets are left alone. */
+function chainLines(v){
+  const cut=[];let d=0;
+  for(let i=1;i<v.length-1;i++){const c=v[i];
+    if(MOPEN[c])d++;else if(/[)\]}]/.test(c))d--;
+    else if(!d&&/[=≤≥≈⟹⇒⟺]/.test(c)&&v[i-1]===" "&&v[i+1]===" ")cut.push(i)}
+  const lines=[];let at=0;
+  cut.forEach((c,k)=>{if(k&&c-at>=30){lines.push(v.slice(at,c));at=c}});
+  lines.push(v.slice(at));
+  return lines;
+}
+function formulaLine(v){
+  const L=chainLines(airy(v.trim()));
+  return L.length<2?'<span class="dm">'+richText(L[0])+'</span>'
+    :'<span class="dm chain">'+L.map(x=>'<span class="dml">'+richText(x)+'</span>').join("")+'</span>';
+}
+const worthALine=v=>statesIt(v)&&v.length>=20;
+const keyLine=v=>v.length>=12&&/[=~∝≤≥]/.test(v.replace(/\([^()]*\)/g,""));      // a Key result block shows every relation it states
+const LEADIN=/(^|[\s(])(from|if|for|when|with|since|because|as|under|where|whenever|while)\s$/i;   // "From y = …, multiply by": the formula is a clause
+function teachSentence(s,key){
+  if(/\\[a-z]+[_{]/.test(s))return richText(s);
+  let out="",at=0;
+  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
+    out+=(r.from>at?richText(s.slice(at,r.from)):"")+formulaLine(r.v);at=r.to});
+  return out+(at<s.length?richText(s.slice(at)):"");
+}
+function teachHTML(t,key){
+  return String(t==null?"":t).split(/\n+/).filter(x=>x.trim()).map(line=>{
+    const s=line.trim(),words=(mathNoSubs(s).match(/[A-Za-z]{3,}/g)||[]).filter(w=>!MWORD.test(w)).length;
+    if(/^\s{2,}/.test(line)&&words<3)return '<p class="feq">'+formulaLine(s)+'</p>';
+    return teachParts(s).map(p=>'<p>'+teachSentence(p,key)+'</p>').join("");
+  }).join("");
+}
+function paras(a){return (a||[]).map(x=>teachHTML(x)).join("")}
 function askPane(sc){
   // An ask carrying only a pre-written Claude prompt (the legacy {label, prompt, tier}
   // shape, still in 4.5 and 4.9) has no question to put in the box. Without this guard
@@ -761,15 +815,15 @@ function vizState(sc){
   if(!L.viz[sc.id])L.viz[sc.id]=VIZ[sc.viz.type]?VIZ[sc.viz.type].init(sc.viz):{};
   return L.viz[sc.id];
 }
-const BT={def:["Definition","ac"],formula:["",""],step:["",""],assume:["Condition","mid"],note:["Note","dim"],trap:["Trap","bad"]};
+const BT={def:"Definition",formula:"Key result",step:"",assume:"Condition",note:"Note",trap:"Common trap"};
 function scTheory(sc){
   return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
-    const after=sc.visuals?visualsAt(sc,i):"";
+    const after=sc.visuals?visualsAt(sc,i):"",name=b.t==="formula"&&!/[=≤≥<>~∝→]/.test(b.body)?"Key fact":BT[b.t],tag=name?'<span class="btag">'+name+'</span>':"";
     if(b.t==="formula"||b.t==="step")
-      return '<div class="fblock"><div class="fh">'+richText(b.h)+'</div>'+
-        '<div class="fbody">'+richText(b.body)+'</div></div>'+after;
-    return '<div class="expl '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+
-      '<h4>'+richText(b.h)+'</h4>'+richText(b.body)+'</div>'+after}).join("");
+      return '<div class="fblock'+(b.t==="formula"?" key":"")+'">'+tag+'<h3 class="fh">'+richText(b.h)+'</h3>'+
+        '<div class="fbody">'+teachHTML(b.body,b.t==="formula")+'</div></div>'+after;
+    return '<div class="expl tb '+(b.t==="trap"?"bad":b.t==="assume"?"och":b.t==="def"?"":"dim")+'">'+tag+
+      '<h4>'+richText(b.h)+'</h4>'+teachHTML(b.body)+'</div>'+after}).join("");
 }
 function scWorked(sc){
   const L=S.learn,shown=(L.steps||{})[sc.id]||1;

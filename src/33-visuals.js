@@ -267,7 +267,7 @@ function visualsAt(sc,at){
     .map(([v,i])=>visualHTML(v,sc.id+"-"+(v.id||i))).join("");
 }
 function parasV(sc,a){
-  return(a||[]).map((x,i)=>'<p>'+richText(x)+'</p>'+(sc.visuals?'</div>'+visualsAt(sc,i)+'<div class="prose">':"")).join("");
+  return(a||[]).map((x,i)=>teachHTML(x)+(sc.visuals?'</div>'+visualsAt(sc,i)+'<div class="prose">':"")).join("");
 }
 
 /* Behaviour. The chart redraws in place (its path d attribute is transitioned in CSS),
