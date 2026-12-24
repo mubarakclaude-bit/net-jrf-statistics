@@ -44,4 +44,5 @@ check("questions in parts show one part to a line (" + parts + ")", parts > 100,
 check("(b) in running text is not a part", api.partLines("Use (a) as in (b) above, where f(a) = 1.") === "Use (a) as in (b) above, where f(a) = 1.", api.partLines("Use (a) as in (b) above, where f(a) = 1."));
 check("a working with line breaks shows one relation to a line", (api.formulaHTML("G = 120\nCF = 120²/12 = 1200").match(/class="fline"/g) || []).length === 2, api.formulaHTML("G = 120\nCF = 120²/12 = 1200"));
 check("a matrix named A stays inside its product", /&#39; A \(.*− ψ₀\),<\/span> with A/.test(api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE.")), api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE."));
+check("a limit is not cut before its arrow", !/dm">→/.test(api.teachHTML("Hence nVar(ȳₙ) → γ₀ + 2Σγₖ = Σ(k=−∞..∞)γₖ. Without summability the argument fails.")), "formula starts at the arrow");
 process.exit(failed ? 1 : 0);

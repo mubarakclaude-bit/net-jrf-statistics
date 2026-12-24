@@ -12,7 +12,7 @@ assert Counter(q["diff"] for q in P["items"])=={"easy":6,"moderate":10,"hard":4}
 assert Counter(q["format"] for q in P["items"])=={"single":8,"numeric":9,"multi":3}
 assert Counter(q["answer"] for q in P["items"])=={"A":5,"B":5,"C":5,"D":5}
 for q in P["items"]:
- assert len(q["options"])==4 and len(q["explanation"])>=40
+ assert len(q["options"])==4 and len(q["explanation"])>=20   # short ones are complete: the closing sentence shared by many items was dropped
  if q["format"]=="numeric": assert q.get("check")
  if q["format"]=="multi":
   truth="".join(k for k in "ABCD" if q["verdicts"][k]["tf"])

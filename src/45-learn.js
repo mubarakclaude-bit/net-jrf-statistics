@@ -696,7 +696,7 @@ const LEADIN=/(^|[\s(])(from|if|for|when|with|since|because|as|under|where|whene
 function teachSentence(s,key){
   if(/\\[a-z]+[_{]/.test(s))return richText(s);
   let out="",at=0;
-  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
+  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
     out+=(r.from>at?richText(s.slice(at,r.from)):"")+formulaLine(r.v);at=r.to});
   return out+(at<s.length?richText(s.slice(at)):"");
 }
