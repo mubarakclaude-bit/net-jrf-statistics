@@ -75,10 +75,10 @@ put("t11", "s1", chart(
 put("t13", "s16", flow(
     "which", "Which interval for two means?",
     "Decision diagram: linked samples use the paired t interval; independent samples use z when the variances are known, pooled t when they are unknown but equal, and Welch t otherwise.",
-    [("a", 0, 1, "Are the two samples linked?", "decision"), ("p", 1, 0, "Paired t on the differences, n − 1 df", "end"),
-     ("b", 1, 2, "Are both variances known?", "decision"), ("z", 2, 1, "z interval", "end"),
-     ("c", 2, 3, "Can equal variances be assumed?", "decision"), ("q", 3, 2, "Pooled t, nx + ny − 2 df", "end"),
-     ("w", 3, 4, "Welch t, df from the formula", "end")],
+    [("a", 0, 0, "Are the two samples linked?", "decision"), ("p", 1, 1, "Paired t on the differences, n − 1 df", "end"),
+     ("b", 1, 0, "Are both variances known?", "decision"), ("z", 2, 1, "z interval", "end"),
+     ("c", 2, 0, "Can equal variances be assumed?", "decision"), ("q", 3, 1, "Pooled t, nx + ny − 2 df", "end"),
+     ("w", 3, 0, "Welch t, df from the formula", "end")],
     [("a", "p", "yes"), ("a", "b", "no"), ("b", "z", "yes"), ("b", "c", "no"), ("c", "q", "yes"), ("c", "w", "no")],
     at=0, caption="Ask about the design first and the variances second. The example below follows all four endings."))
 
@@ -369,9 +369,9 @@ put("ts11", "s17", chart(
 put("t14", "s7", flow(
     "repair", "An expected count is below 5: what now?",
     "Decision diagram: with all expected counts at least 5 use the chi-square test; otherwise merge adjacent categories if that keeps the question intact, and use an exact test if not.",
-    [("a", 0, 1, "Is every EXPECTED count at least 5?", "decision"), ("ok", 1, 0, "Chi-square test as planned", "end"),
-     ("b", 1, 2, "Can neighbouring categories merge sensibly?", "decision"), ("m", 2, 1, "Merge, then recount k and the df", "step"),
-     ("x", 2, 3, "Use an exact test", "end")],
+    [("a", 0, 0, "Is every EXPECTED count at least 5?", "decision"), ("ok", 1, 1, "Chi-square test as planned", "end"),
+     ("b", 1, 0, "Can neighbouring categories merge sensibly?", "decision"), ("m", 2, 1, "Merge, then recount k and the df", "step"),
+     ("x", 2, 0, "Use an exact test", "end")],
     [("a", "ok", "yes"), ("a", "b", "no"), ("b", "m", "yes"), ("b", "x", "no")],
     at=2, caption="Look at expected counts, never observed ones. After a merge, check the new expected counts against 5 again."))
 
