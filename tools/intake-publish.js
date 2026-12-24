@@ -5,20 +5,25 @@
  * main repository's .git, outside the sandbox. So the agent only prepares content in a worktree this module creates and
  * lists its files in the result; this module commits them, re-checks the work itself and publishes it:
  *
- *   prepare()  fetch origin, create a fresh worktree on a new branch from origin/main, npm ci in it, set the commit identity
+ *   prepare()  fetch origin, take a worktree on a new branch from origin/main (a finished run's, reset, or a new one with
+ *              npm ci), set the commit identity
  *   publish()  read the agent's result file; commit the files it lists (or accept the one commit an engine made itself);
  *              require a clean tree; re-run the agent's
  *              verification script (only a plain `python <script>.py` is accepted) and check.sh; then push, open the PR,
  *              wait for the Validate workflow on that exact commit, and merge only when it is green and merging is on
- *   cleanup()  remove the worktree (and the local branch, unless it was kept for the owner to inspect); a run that failed
+ *   cleanup()  reset the worktree for the next run, or remove it (and the local branch, unless it was kept for the owner to inspect); a run that failed
  *              with unpublished changes keeps its worktree, so no work is thrown away
  *
  * A long document is done in batches: a run that adds part of the worksheet returns {status: "progress", done, total},
  * and a run that explains and re-solves part of a finished worksheet adds stage: "explain"; nothing is published, and the
  * watcher starts the next batch.
  *
+ * Several runs may be at work at once, each in its own process: what changes the clone's worktrees and refs happens one at
+ * a time (repoLock), and so do the re-checks, which use most of the machine (checkLock).
+ *
  * Every command goes through an injectable runner, so tests drive it with a fake git, gh and npm. Standard library only. */
-const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawnSync } = require("child_process");
+const { withLock } = require("./intake-lock.js");
 
 const WIN = process.platform === "win32";
 
@@ -39,12 +44,64 @@ function bashPath(env) {
 
 const stampOf = d => d.toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-");
 
+const repoLock = (root, fn) => withLock(path.join(root, ".cache", "intake-repo.lock"), fn);
+const checkLock = (wt, fn) => withLock(path.join(path.dirname(wt), "intake-check.lock"), fn);
+
+/* A run's stamp names its branch, log and result, so two runs prepared in the same second must not share one. */
+function nextStamp(root, now) {
+  const f = path.join(root, ".cache", "last-stamp"); let last = 0, t = Math.floor(now.getTime() / 1000);
+  try { last = +fs.readFileSync(f, "utf8") || 0; } catch (e) { /* the first run */ }
+  if (t === last || (t < last && last - t < 60)) t = last + 1;
+  fs.writeFileSync(f, String(t));
+  return stampOf(new Date(t * 1000));
+}
+
+/* Spare worktrees. Preparing a run took over two minutes, 99 s of it `npm ci` installing the same packages (25 Dec 2026).
+   So a finished run's worktree is reset and kept, with its node_modules, and the next run checks out origin/main in it.
+   It is reused only while the lockfile and the installed tree are exactly those of its own `npm ci`; CI always installs
+   from scratch. */
+const MAX_SPARES = 4;
+const SPARES = root => path.join(root, ".cache", "spares");
+const hashOf = f => { try { return crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex"); } catch (e) { return null; } };
+const MARK = wt => path.join(wt, "node_modules", ".intake-installed.json");
+const installedNow = wt => ({ lock: hashOf(path.join(wt, "package-lock.json")), tree: hashOf(path.join(wt, "node_modules", ".package-lock.json")) });
+function markInstalled(wt) { const n = installedNow(wt); if (n.lock && n.tree) fs.writeFileSync(MARK(wt), JSON.stringify(n)); }
+function installed(wt) {
+  try { const m = JSON.parse(fs.readFileSync(MARK(wt), "utf8")), n = installedNow(wt); return !!n.lock && !!n.tree && m.lock === n.lock && m.tree === n.tree; } catch (e) { return false; }
+}
+function spareNames(root) { try { return fs.readdirSync(SPARES(root)).filter(f => /^run-[\w-]+\.json$/.test(f)).sort(); } catch (e) { return []; } }
+function takeSpare(root, branch, sh) {
+  for (const n of spareNames(root)) {
+    const wt = path.join(root, ".cache", n.replace(/\.json$/, "")), g = (...a) => sh("git", a, { cwd: wt });
+    fs.unlinkSync(path.join(SPARES(root), n));
+    if (!fs.existsSync(path.join(wt, ".git"))) continue;
+    if (g("checkout", "-q", "-B", branch, "origin/main").code === 0) { const st = g("status", "--porcelain"); if (st.code === 0 && !st.out.trim()) return wt; }
+    g("checkout", "-q", "--detach");
+    sh("git", ["worktree", "remove", "--force", wt], { cwd: root });
+    sh("git", ["branch", "-D", branch], { cwd: root });
+  }
+  return null;
+}
+/* Back to a clean checkout with no branch. Ignored files go too (an earlier run's caches), except node_modules. */
+function keepAsSpare(root, wt, sh) {
+  if (path.dirname(wt) !== path.join(root, ".cache") || !installed(wt) || spareNames(root).length >= MAX_SPARES) return false;
+  for (const a of [["reset", "-q", "--hard"], ["checkout", "-q", "--detach"], ["clean", "-fdxq", "-e", "node_modules"]]) if (sh("git", a, { cwd: wt }).code !== 0) return false;
+  fs.mkdirSync(SPARES(root), { recursive: true });
+  fs.writeFileSync(path.join(SPARES(root), path.basename(wt) + ".json"), "{}");
+  return true;
+}
+
 function prepare(root, sh, now) {
   sh = sh || realSh;
-  const stamp = stampOf(now || new Date()), branch = "content/intake-" + stamp, wt = path.join(root, ".cache", "run-" + stamp);
   const step = (what, cmd, args, cwd) => { const r = sh(cmd, args, { cwd }); if (r.code !== 0) throw new Error(what + " failed: " + (r.error || r.out).slice(0, 400)); return r; };
+  const prep = repoLock(root, () => {
+  const stamp = nextStamp(root, now || new Date()), branch = "content/intake-" + stamp;
   step("git fetch", "git", ["fetch", "origin", "main"], root);
-  step("git worktree add", "git", ["worktree", "add", wt, "-b", branch, "origin/main"], root);
+  let wt = takeSpare(root, branch, sh);
+  if (!wt) {
+    wt = path.join(root, ".cache", "run-" + stamp);
+    step("git worktree add", "git", ["worktree", "add", wt, "-b", branch, "origin/main"], root);
+  }
   // The sandbox user cannot see the owner's global git config, so give the repository its own commit identity.
   for (const k of ["user.name", "user.email"]) {
     const local = sh("git", ["config", "--local", "--get", k], { cwd: root });
@@ -53,8 +110,13 @@ function prepare(root, sh, now) {
       if (g.code === 0 && g.out) step("git config " + k, "git", ["config", "--local", k, g.out], root);
     }
   }
-  step("npm ci", "npm", ["ci", "--no-audit", "--no-fund"], wt);
   return { stamp, branch, wt };
+  });
+  if (!installed(prep.wt)) {                 // outside the lock: other runs need not wait for it
+    step("npm ci", "npm", ["ci", "--no-audit", "--no-fund"], prep.wt);
+    markInstalled(prep.wt);
+  }
+  return prep;
 }
 
 /* Windows PowerShell writes UTF-8 with a byte-order mark (Set-Content) or UTF-16LE (Out-File, >). Accept all three. */
@@ -147,6 +209,7 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
   const dirty = sh("git", ["status", "--porcelain"], { cwd: wt });
   if (dirty.code !== 0 || dirty.out.trim()) return { outcome: "rejected", note: "changes not in the commit (list them in files): " + dirty.out.trim().slice(0, 300) };
 
+  const failedCheck = checkLock(wt, () => {
   if (r.verify) {
     const script = r.verify.split(" ")[1];
     const v = sh("python", ["-X", "utf8", script], { cwd: wt, timeout: 20 * 60 * 1000 });
@@ -154,6 +217,9 @@ function publish(prep, resultFile, mergeOn, sh, opts) {
   }
   const c = sh(opts.bash || bashPath(), ["check.sh"], { cwd: wt, timeout: 20 * 60 * 1000 });
   if (c.code !== 0) return { outcome: "checks-failed", note: "check.sh failed when re-run: " + c.out.slice(-600) };
+  return null;
+  });
+  if (failedCheck) return failedCheck;
 
   const sha = sh("git", ["rev-parse", "HEAD"], { cwd: wt }).out.trim();
   const push = sh("git", ["push", "-u", "origin", branch], { cwd: wt });
@@ -227,13 +293,17 @@ function publishBundle(root, bundleDir, mergeOn, sh, opts) {
   return Object.assign({ count: names.length, prep }, res);
 }
 
-/* Remove the worktree. Keep the local branch when the work was not published, so the owner can look at it. */
+/* Keep the worktree for the next run, or remove it. Keep the local branch when the work was not published, so the owner can look at it. */
 function cleanup(root, prep, keepBranch, sh, keepTree) {
   sh = sh || realSh;
   if (keepTree) return;
-  sh("git", ["worktree", "remove", "--force", prep.wt], { cwd: root });
-  sh("git", ["worktree", "prune"], { cwd: root });
-  if (!keepBranch) sh("git", ["branch", "-D", prep.branch], { cwd: root });
+  repoLock(root, () => {
+    if (!keepAsSpare(root, prep.wt, sh)) {
+      sh("git", ["worktree", "remove", "--force", prep.wt], { cwd: root });
+      sh("git", ["worktree", "prune"], { cwd: root });
+    }
+    if (!keepBranch) sh("git", ["branch", "-D", prep.branch], { cwd: root });
+  });
 }
 
 /* Whether a run's worktree holds work that was not published (so it is worth keeping). */
@@ -242,4 +312,4 @@ function hasChanges(prep, sh) {
   return st.code === 0 && !!st.out.trim();
 }
 
-module.exports = { publishBundle, isRegisterEntry, prepare, publish, cleanup, hasChanges, okPath, readResult, decodeText, realSh, bashPath, stampOf };
+module.exports = { repoLock, installed, markInstalled, nextStamp, publishBundle, isRegisterEntry, prepare, publish, cleanup, hasChanges, okPath, readResult, decodeText, realSh, bashPath, stampOf };
