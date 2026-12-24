@@ -469,6 +469,9 @@ function wireAll(){
     // from the bank, next and prev stay inside the filtered list; from a mock review there is no list to stay in
     let all=S.mock?allQ():bankList(),i=at(all);if(i<0){all=allQ();i=at(all)}
     if(i<0){toast("Load that module first");return}S.mock=null;startDrill(all,i)});
+  on("[data-qdone]",e=>{const k=e.dataset.qdone,q=S.drill?S.drill.list[S.drill.i]:allQ().find(x=>progressKeyOf(x)===k);if(!q)return;
+    const t=V.querySelector("#freeAns");if(t&&S.drill)S.drill.free=t.value;   // a half-written answer survives the redraw
+    doneQ(q);render()});
   one("#drillAll",()=>startDrill(bankList()));
   const fq=V.querySelector("#fQ");if(fq)fq.onchange=()=>{S.filt.q=fq.value.trim();render()};   // on Enter, on leaving the box
   on("[data-practice]",async e=>{const was=e.textContent;e.disabled=true;e.textContent="Loading…";await startPractice(+e.dataset.practice);e.disabled=false;e.textContent=was});

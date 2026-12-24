@@ -42,7 +42,7 @@ function drillHTML(){
   const writeIn=free?'<label class="fl">Your answer — write it down before you look at the solution</label>'+
     '<textarea id="freeAns" placeholder="θ̂ = … , and the quantity asked is …" style="min-height:76px"'+(D.shown?" readonly":"")+'>'+esc(D.free||"")+'</textarea>':"";
   return '<div class="hd"><button class="btn sm" data-exit="1">‹ Bank</button>'+
-    '<p>'+esc(m?m.name:q.moduleId)+' · '+esc(F.n)+(q.source==="pyq"?" · previous year"+(q.year?" "+esc(String(q.year)):""):"")+(q.pno?" · Q"+esc(String(q.pno)):"")+'</p>'+
+    '<p><b class="qno num">'+esc(refOf(q))+'</b> · '+esc(m?m.name:q.moduleId)+' · '+esc(F.n)+(q.source==="pyq"?" · previous year"+(q.year?" "+esc(String(q.year)):""):"")+(q.pno?" · Q"+esc(String(q.pno)):"")+'</p>'+
     '<div class="sp row tight"><span class="chip dim num">'+(D.i+1)+' / '+total+'</span>'+
       '<button class="btn sm" data-flag="'+esc(progressKeyOf(q))+'">'+(a.f?"★ flagged":"☆ flag")+'</button></div></div>'+
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span class="lbl">this set</span><b>'+done+' / '+total+' answered</b></div>'+bar(pc(done,total),"ac",true)+'</div>'+
@@ -66,7 +66,7 @@ function drillHTML(){
       (D.shown&&!free?'<span class="chip '+(ok?"ok":"bad")+'">'+(ok?"correct":"wrong — answer "+esc(q.answer))+'</span>':"")+
       (D.shown&&free&&D.self==null?'<span class="chip och">mark yourself</span><button class="btn g sm" data-self="1">I had this</button><button class="btn sm" data-self="0">I missed it</button>':"")+
       (D.shown&&free&&D.self!=null?'<span class="chip '+(ok?"ok":"bad")+'">'+(ok?"you marked it right":"you marked it wrong")+'</span>':"")+
-      '<span class="sp"></span>'+
+      '<span class="sp"></span>'+doneBtn(q,true)+
       (D.i>0?'<button class="btn sm" data-nav="-1">‹ prev</button>':"")+
       (D.i<total-1?'<button class="btn sm" data-nav="1">next ›</button>':(Object.keys(D.log||{}).length?'<button class="btn sm" data-sum="1">finish</button>':'<button class="btn sm" data-exit="1">finish</button>'))+
     '</div>'+

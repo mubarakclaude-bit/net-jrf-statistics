@@ -12,7 +12,7 @@ function exportMd(mid,what){
     const m=modById(id);L.push("## "+(m?m.name+" — "+m.marks+" marks":id),"");
     byM[id].forEach((q,k)=>{
       const ML=matchLists(q);
-      L.push("**"+(k+1)+". "+String(ML?ML.lead:q.stem).replace(/\s+/g," ")+"**","");
+      L.push("**"+(k+1)+". ("+refOf(q)+") "+String(ML?ML.lead:q.stem).replace(/\s+/g," ")+"**","");
       (q.statements||[]).forEach((s,j)=>L.push("- ("+String.fromCharCode(65+j)+") "+s));
       if(ML){const cellOf=x=>x?x.k+". "+String(x.t).replace(/\|/g,"\|"):"";L.push("","| "+ML.hA+" | "+ML.hB+" |","|---|---|");
         for(let j=0;j<Math.max(ML.a.length,ML.b.length);j++)L.push("| "+cellOf(ML.a[j])+" | "+cellOf(ML.b[j])+" |");
@@ -31,9 +31,9 @@ function exportMd(mid,what){
   return L.join("\n");
 }
 function exportCsv(){
-  const rows=[["module","qid","format","source","topic","answered","last_result","attempts","flagged","progress_key"]];
+  const rows=[["module","qid","format","source","topic","answered","last_result","attempts","flagged","progress_key","number","done"]];
   mods().forEach(m=>(S.bank[m.id]||[]).forEach(q=>{const a=attOf(q)||{};
-    rows.push([m.name,q.id,q.format,q.source,q.topic||"",a.n?"yes":"no",a.n?(a.o?"correct":"wrong"):"",a.n||0,a.f?"yes":"no",progressKeyOf(q)])}));
+    rows.push([m.name,q.id,q.format,q.source,q.topic||"",a.n?"yes":"no",a.n?(a.o?"correct":"wrong"):"",a.n||0,a.f?"yes":"no",progressKeyOf(q),q.no||"",a.d?"yes":"no"])}));
   return rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
 }
 async function saveFile(name,data){

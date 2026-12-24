@@ -60,10 +60,13 @@ function bankList(){
   if(f.paper)l=l.filter(q=>{const m=modById(q.moduleId);return m&&String(m.paper)===f.paper});
   if(f.fmt==="free")l=l.filter(isFree);else if(f.fmt)l=l.filter(q=>q.format===f.fmt&&!isFree(q));
   if(f.src)l=l.filter(q=>q.source===f.src);
-  if(f.st){const t=now();l=l.filter(q=>f.st==="flag"?isFlagged(q):f.st==="due"?isDue(attOf(q),t):statusOf(q)===f.st)}
+  if(f.st){const t=now();l=l.filter(q=>f.st==="flag"?isFlagged(q):f.st==="done"?isQDone(q):f.st==="todo"?!isQDone(q):f.st==="tried"?statusOf(q)!=="unseen":f.st==="due"?isDue(attOf(q),t):statusOf(q)===f.st)}
   if(f.mod&&f.topic)l=l.filter(q=>lessonsFor(q).some(e=>e[0]===f.topic));
-  if(f.q){const w=foldText(f.q).split(" ").filter(Boolean);l=l.filter(q=>{const s=searchText(q);return w.every(x=>s.indexOf(x)>=0)})}
-  return l;
+  // "#127" or "127" goes to that question; "#127 130" lists both
+  const nos=/^\s*(#?\d+[\s,]*)+$/.test(f.q||"")?f.q.match(/\d+/g).map(Number):null;
+  if(nos&&l.some(q=>nos.includes(q.no)))l=l.filter(q=>nos.includes(q.no));
+  else if(f.q){const w=foldText(f.q).split(" ").filter(Boolean);l=l.filter(q=>{const s=searchText(q);return w.every(x=>s.indexOf(x)>=0)})}
+  return l.slice().sort((a,b)=>(a.no||1e9)-(b.no||1e9));   // in number order, so a number is easy to find by eye
 }
 /* The module's topics that have questions in the bank, with how many. */
 function topicChoices(mid){

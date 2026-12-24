@@ -8,9 +8,9 @@ const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + name + (ok || !detail ? "" : "  — " + detail)); };
 const data = JSON.parse(fs.readFileSync(path.join(SITE, "data.json"), "utf8")), docs = data.docs || data;
 const S = { filt: {}, bank: {}, att: {} };
-const api = Function("S", "allQ", "modById", "isFree", "isFlagged", "statusOf", "attOf", "now", "lessonsFor", "progressKeyOf",
+const api = Function("S", "allQ", "modById", "isFree", "isFlagged", "isQDone", "statusOf", "attOf", "now", "lessonsFor", "progressKeyOf",
   fs.readFileSync(path.join(ROOT, "src", "51-practice.js"), "utf8") + "\nreturn {isDue, reviewGap, pickSet, familyOf, bankList, DAY};")(
-  S, () => Object.values(S.bank).flat(), id => ({ id, paper: 2 }), q => !(q.options || []).length, q => !!(S.att[q.id] || {}).f,
+  S, () => Object.values(S.bank).flat(), id => ({ id, paper: 2 }), q => !(q.options || []).length, q => !!(S.att[q.id] || {}).f, q => !!(S.att[q.id] || {}).d,
   q => { const a = S.att[q.id]; return !a || !a.n ? "unseen" : a.o ? "correct" : "wrong"; }, q => S.att[q.id], () => T,
   q => String(q.topic).split(" · ").map(t => [t]), q => q.id);
 const T = 1.8e12, D = api.DAY;
@@ -51,6 +51,19 @@ const t = find({ mod: "nonparam", topic: "nonparam-t5" });
 check("the topic filter keeps only that topic (" + t.length + ")", t.length && t.every(q => /nonparam-t5(?!\d)/.test(q.topic)));
 check("the topic filter is ignored when no module is chosen", find({ topic: "nonparam-t5" }).length === qs.length);
 S.att = att; check("the due filter lists what a set would review", find({ st: "due" }).length === 60, String(find({ st: "due" }).length));
+
+/* numbers and the done mark */
+const byNo = {}; for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/"))) for (const q of docs[k].items) if (q.no) (byNo[q.no] = byNo[q.no] || new Set()).add(docs[k].moduleId + " " + q.id);
+check("a number names one question", Object.keys(byNo).length > 4000 && Object.values(byNo).every(v => v.size === 1), Object.keys(byNo).length + " numbers");
+S.att = {}; const q127 = qs.find(q => q.no === 127);
+check("searching #127 or 127 finds that question alone", ["#127", " 127 "].every(x => { const r = find({ q: x }); return r.length === 1 && r[0] === q127; }));
+check("several numbers list several questions", find({ q: "#127, 130" }).length === 2);
+check("a number that is no question is searched as text", find({ q: "999999" }).length === 0);
+S.att = { [q127.id]: { n: 0, d: T }, [qs[0].id]: { n: 1, o: 1, t: T } };
+check("the done mark filters, and is not an attempt", find({ st: "done" }).length === 1 && find({ st: "todo" }).length === qs.length - 1 && find({ st: "tried" }).length === 1 && !api.isDue(S.att[q127.id], T));
+const N = require("../tools/question-numbers.js"), set = (stem, source, ids) => ({ stem, data: { source, moduleId: "m", items: ids.map(id => ({ id })) } }), cat = { modules: [{ id: "m" }] };
+const k1 = N.missing(N.wanted([set("b", "variant", ["b1"]), set("a", "mastery", ["a1"])], cat), []), k2 = k1.concat(N.missing(N.wanted([set("0new", "pyq", ["n1"]), set("b", "variant", ["b0", "b1"]), set("a", "mastery", ["a1"])], cat), k1));
+check("new questions take the next numbers and old ones keep theirs", k1.join() === "b1,a1" && k2.slice(0, 2).join() === "b1,a1" && k2.length === 4);
 
 const failed = results.filter(x => !x).length;
 console.log(failed ? "\nFAILED: " + failed + " of " + results.length : "\nAll " + results.length + " practice checks passed.");
