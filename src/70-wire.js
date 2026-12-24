@@ -473,6 +473,8 @@ function wireAll(){
   const fq=V.querySelector("#fQ");if(fq)fq.onchange=()=>{S.filt.q=fq.value.trim();render()};   // on Enter, on leaving the box
   on("[data-practice]",async e=>{const was=e.textContent;e.disabled=true;e.textContent="Loading…";await startPractice(+e.dataset.practice);e.disabled=false;e.textContent=was});
 
+  wireQViz(V);
+
   /* --- drill --- */
   if(S.drill){const D=S.drill,q=D.list[D.i];
     // each question keeps its working while the set is open, so going back shows what you answered instead of asking again

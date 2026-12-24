@@ -59,13 +59,14 @@ function qrow(q){
    The text stays the single source: formulas are laid out by richText, and any sentence that opens
    with "Shortcut:", "Trap:" or "Check:" is lifted into its own callout, so the exam habit stands out
    from the working. Nothing is reworded; a sentence that does not open with a tag stays in place. */
-const XTAGS={Shortcut:"och",Trap:"bad",Check:"ok"};
+const XTAGS={Shortcut:"och",Trap:"bad",Check:"ok",Idea:"ac"};
+/* "Idea:" is the answer in one plain sentence. It opens the explanation; the other notes close it. */
 function explSplit(text){
   const s=String(text==null?"":text).trim();
   // a sentence ends at . ! or ? followed by space and a capital, a bracket or a digit-free start
   const sents=s?s.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/):[];
   const body=[],tags=[];
-  for(const t of sents){const m=/^(Shortcut|Trap|Check):\s*([^]*)$/.exec(t);
+  for(const t of sents){const m=/^(Shortcut|Trap|Check|Idea):\s*([^]*)$/.exec(t);
     if(m&&m[2])tags.push([m[1],m[2]]);else body.push(t)}
   return {body:body.join(" "),tags:tags};
 }
@@ -82,27 +83,116 @@ function explHTML(text){
 // A step may open with a short label ("Rule: …"), shown bold. A sentence with a colon in it is not a label: one with a verb, a
 // relation or an open bracket before the colon, or with only the answer letter after it ("Equal: B."), stays as written.
 const stepLabel=(l,rest)=>!/[=<>≤≥≠⇒→]|\([^)]*$|\b(is|are|has|have|gives|need|needs|must|be|on|so)\b/i.test(l)&&!/^(option )?[A-D](?=[.,;]|$)/.test(rest);
+// the text sits under its label, on a line of its own, so an ordinary first word takes a capital; x, λ and log do not
+function capFirst(s){return /^(?!(?:log|ln|exp|max|min|var|sup|inf|lim|df|iid|det|cov)\b)[a-z]{2,}[ ,’'-]/.test(s)||/^a /.test(s)?s[0].toUpperCase()+s.slice(1):s}
 function workHTML(q){
-  if(!q||!Array.isArray(q.work)||!q.work.length)return "";
-  return '<ol class="xwork">'+q.work.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(String(s));
-    return '<li>'+(m&&stepLabel(m[1],m[2])?'<b>'+richText(m[1])+'</b> '+richText(m[2]):richText(String(s)))+'</li>'}).join("")+'</ol>';
+  const w=workParts(q);if(!w.steps.length)return "";
+  return '<ol class="xwork">'+w.steps.map(s=>{const m=/^([A-Z][^:]{0,28}):\s+([^]*)$/.exec(s);
+    return '<li>'+(m&&stepLabel(m[1],m[2])?'<b>'+richText(m[1])+'</b> '+displayText(capFirst(m[2]),chainIt):displayText(s,chainIt))+'</li>'}).join("")+'</ol>';
+}
+/* A note written inside a step ("... Trap: B estimates θ.") is a note, not a step: it joins the callouts. */
+function workParts(q){
+  const steps=[],tags=[];
+  if(q&&Array.isArray(q.work))q.work.forEach(s=>{const x=explSplit(s);if(x.body)steps.push(x.body);tags.push(...x.tags)});
+  return {steps:steps,tags:tags};
 }
 function vizShow(v){return (Array.isArray(v.show)?v.show:String(v.show||"").split("|")).map(x=>String(x).trim()).filter(Boolean)}
+/* A chart starts at the question's own numbers. If its library chart has controls, the learner can move them or play the
+   first one through its range; QVIZ holds the numbers of the charts on screen, by the key in data-qviz. */
+const QVIZ={};
 function vizHTML(q){
   const v=q&&q.viz,C=v&&typeof VIZ!=="undefined"&&VIZ[v.type];
   if(!C)return "";
-  let out;try{out=C.draw(C.init(v))}catch(e){return ""}
-  if(!out||!out.svg)return "";
-  const want=vizShow(v);
-  const rows=(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0);
-  return '<div class="vizbox xviz"><div class="vizsvg">'+out.svg+'</div>'+
-    (rows.length?'<div class="vizread">'+rows.map(r=>'<div class="vr"><span>'+richText(String(r[0]))+'</span><b class="num">'+richText(String(r[1]))+'</b></div>').join("")+'</div>':"")+
-    (v.cap?'<p class="vnote">'+richText(v.cap)+'</p>':"")+'</div>';
+  let st,parts;try{st=C.init(v);parts=vizParts(C,st,v)}catch(e){return ""}
+  if(!parts.svg)return "";
+  const key=String(q.id||v.type),ctl=C.controls?C.controls(st):[];
+  QVIZ[key]={v:v,st:st};
+  return '<div class="vizbox xviz" data-qviz="'+esc(key)+'"><div class="vizsvg">'+parts.svg+'</div>'+
+    '<div class="vizread">'+parts.read+'</div>'+
+    (v.cap?'<p class="vnote">'+richText(v.cap)+(C.legend?' '+richText(C.legend):"")+'</p>':"")+
+    (ctl.length?'<details class="xtry"'+(ctl.length===1?" open":"")+'><summary>Try other values</summary>'+ctl.map((c,i)=>'<label class="xsl"><span>'+esc(c.label)+' <b class="num">'+esc(String(c.fmt(c.val)))+'</b></span>'+
+      '<input type="range" data-qv="'+esc(c.k)+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'">'+
+      '</label>').join("")+'<div class="row tight"><button class="btn sm" data-qplay="1">▶ Play</button><button class="btn sm" data-qreset="1">Back to this question</button></div></details>':"")+
+    '</div>';
 }
+function vizParts(C,st,v){
+  const out=C.draw(st)||{},want=v.show?vizShow(v):C.shows?C.shows(out.read||[]):vizShow(v);
+  return {svg:out.svg||"",read:(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0)
+    .map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")};
+}
+function wireQViz(root){
+  root.querySelectorAll("[data-qviz]").forEach(box=>{
+    const key=box.dataset.qviz,h=QVIZ[key];if(!h||!box.querySelector("[data-qv]"))return;
+    const C=VIZ[h.v.type],ins=[...box.querySelectorAll("[data-qv]")],play=box.querySelector("[data-qplay]");let tick=null;
+    const draw=()=>{const p=vizParts(C,h.st,h.v);box.querySelector(".vizsvg").innerHTML=p.svg;box.querySelector(".vizread").innerHTML=p.read;
+      C.controls(h.st).forEach(c=>{const el=ins.find(x=>x.dataset.qv===c.k);if(el){el.value=c.val;el.previousElementSibling.querySelector("b").textContent=c.fmt(c.val)}})};
+    const stop=()=>{if(tick)clearInterval(tick);tick=null;play.textContent="▶ Play"};
+    ins.forEach(el=>el.oninput=()=>{stop();h.st[el.dataset.qv]=+el.value;draw()});
+    play.onclick=()=>{if(tick){stop();return}
+      const el=ins[0],lo=+el.min,hi=+el.max,step=+el.step,N=Math.max(1,Math.round((hi-lo)/step)),jump=Math.max(1,Math.ceil(N/40));let i=0;
+      play.textContent="❚❚ Pause";
+      tick=setInterval(()=>{if(!box.isConnected||i>N){stop();return}
+        h.st[el.dataset.qv]=+(lo+i*step).toFixed(6);draw();i+=jump},90)};
+    box.querySelector("[data-qreset]").onclick=()=>{stop();h.st=C.init(h.v);draw()};
+  });
+}
+/* ---- statements ---- options that say "Statements 1 and 3" need statements numbered 1 to 4, not lettered */
+function stmtNumbered(q){return (q.options||[]).some(o=>/\b(statements?|sequences?)\s+\d/i.test(o))}
+function stmtLabel(q,k){return stmtNumbered(q)?String(k+1):String.fromCharCode(65+k)}
+/* Which statements an option claims, as letters; null when the option does not read as a list of statements. */
+function optionSet(q,o){
+  const s=String(o);
+  if(/\ball (four|the|of|statements)\b|^all\b/i.test(s))return "ABCD";
+  if(/\bnone\b/i.test(s))return "";
+  const num=stmtNumbered(q),rest=s.replace(/\b(statements?|sequences?|only|and|are|is|true|correct)\b|[\s,.&()]/gi," ").trim().split(/\s+/).filter(Boolean);
+  if(!rest.length||!rest.every(x=>num?/^[1-4]$/.test(x):/^[A-D]$/.test(x)))return null;
+  return [...new Set(rest.map(x=>num?"ABCD"[x-1]:x))].sort().join("");
+}
+/* The elimination, as a grid: options down, statements across, each statement marked true or false. An option goes as soon as
+   it claims a false statement or leaves out a true one. */
+function elimHTML(q){
+  const V=q&&q.verdicts;if(!V||q.format!=="multi"||(q.options||[]).length!==4)return "";
+  const L=["A","B","C","D"].filter(l=>V[l]),tf={};L.forEach(l=>tf[l]=V[l].tf===true||V[l].tf==="T");
+  const sets=q.options.map(o=>optionSet(q,o)),truth=L.filter(l=>tf[l]).join("");
+  if(L.length!==4||sets.some(s=>s===null)||sets.filter(s=>s===truth).length!==1||sets.indexOf(truth)!=="ABCD".indexOf(q.answer))return "";
+  const lab=l=>stmtLabel(q,"ABCD".indexOf(l));
+  // "Which are NOT true?": the marks then say which statements the question is asking for
+  const neg=/\b(NOT|INCORRECT|FALSE)\b/.test(q.stem||""),yes=neg?"fits":"true",no=neg?"does not fit":"false";
+  return '<div class="scroll"><table class="elim"><caption>Which option survives</caption><thead><tr><th>Option</th>'+
+    L.map(l=>'<th class="'+(tf[l]?"t":"f")+'">'+lab(l)+' <span>'+(tf[l]?yes:no)+'</span></th>').join("")+'<th></th></tr></thead><tbody>'+
+    sets.map((s,i)=>{const bad=L.find(l=>s.indexOf(l)>=0&&!tf[l]),miss=L.find(l=>s.indexOf(l)<0&&tf[l]),win=s===truth;
+      return '<tr class="'+(win?"win":"out")+'"><th>'+"ABCD"[i]+'</th>'+L.map(l=>{const on=s.indexOf(l)>=0;
+        return '<td class="'+(on!==tf[l]?"clash":"")+'">'+(on?"●":"–")+'</td>'}).join("")+
+        '<td class="why">'+(win?"matches every verdict":bad?"claims "+lab(bad)+", which "+(neg?"does not fit":"is false"):"leaves out "+lab(miss)+", which "+(neg?"fits":"is true"))+'</td></tr>'}).join("")+
+    '</tbody></table></div>';
+}
+/* A stem that carries its own list ("A. … B. … C. … Choose the correct answer …") is shown as a list. Nothing is reworded. */
+function stemHTML(src){
+  const s=String(src||""),at=[];
+  let from=0;
+  for(const L of "ABCDE"){const m=new RegExp("(^|\\s)"+L+"\\.\\s+(?=\\S)").exec(s.slice(from));if(!m)break;at.push([from+m.index+m[1].length,from+m.index+m[0].length]);from+=m.index+m[0].length}
+  if(at.length<3||/LIST[- ]?I/i.test(s))return displayText(s);
+  const end=/\s(Choose the (correct|most)|Which (of|one|combination|option)|Select the)\b/.exec(s.slice(from)),stop=end?from+end.index:s.length;
+  return displayText(s.slice(0,at[0][0]))+'<span class="slist">'+at.map((a,i)=>'<span class="sli"><b>'+"ABCDE"[i]+'.</b><span>'+
+    richText(s.slice(a[1],i+1<at.length?at[i+1][0]:stop).trim())+'</span></span>').join("")+'</span>'+(stop<s.length?richText(s.slice(stop).trim()):"");
+}
+const LONGBODY=320;
 function explainQ(q){
   if(!q||!q.explanation)return "";
-  const x=explSplit(q.explanation);
-  return richText(x.body)+workHTML(q)+vizHTML(q)+x.tags.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("");
+  const one=/^Idea:\s*([^]*)$/.exec(q.explanation),x=one?{body:"",tags:[["Idea",one[1]]]}:explSplit(q.explanation),w=workParts(q),idea=x.tags.filter(t=>t[0]==="Idea"),notes=x.tags.filter(t=>t[0]!=="Idea").concat(w.tags);
+  // when there are steps, a long derivation is there for whoever wants it, not in the way of whoever does not
+  const fold=w.steps.length&&x.body.length>LONGBODY;
+  const paras=()=>explParas(q.explanation).map(p=>'<p>'+displayText(p)+'</p>').join("");
+  return idea.map(t=>'<p class="xidea">'+richText(t[1])+'</p>').join("")+(fold?"":richText(x.body))+workHTML(q)+elimHTML(q)+vizHTML(q)+
+    notes.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("")+
+    (fold?'<details class="xfull"><summary>Read the full derivation</summary>'+paras()+'</details>':"")+
+    (q.keyNote?'<details class="xfull"><summary>About the printed answer key</summary><p>'+richText(q.keyNote)+'</p></details>':"");
+}
+/* the long text as paragraphs: where the author broke it, else three sentences at a time */
+function explParas(text){
+  const out=[];String(text).split(/\n+/).forEach(p=>{const b=explSplit(p).body;if(!b)return;
+    const s=b.split(/(?<=[.!?])\s+(?=[A-Z(“"'])/);for(let i=0;i<s.length;i+=3)out.push(s.slice(i,i+3).join(" "))});
+  return out;
 }
 function srcKeyOf(q){
   if(!q)return "";

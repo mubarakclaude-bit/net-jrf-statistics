@@ -15,6 +15,12 @@ FILES = (
 )
 
 
+# The long derivations and the source-scan audit (page numbers, printed keys) that used to be shown to learners. The seed now
+# carries a short idea, the worked steps and, where the printed key differs, a keyNote; the audit trail is kept here.
+SOURCE_NOTES = json.loads((ROOT / "csir_source_notes.json").read_text(encoding="utf-8"))
+CLUTTER = re.compile(r"relevance|audit|the bank|supplied|cross-check|PDF|page \d|\\n|\*\*", re.I)
+
+
 def option_statement_set(option: str) -> str:
     if "all four" in option.lower():
         return "ABCD"
@@ -47,10 +53,14 @@ def load_banks():
             for topic_id in re.findall(r"\b[a-z]+-t\d+\b", item.get("topic", "")):
                 assert topic_id in lesson_topics, f"{item_id}: no lesson covers {topic_id}"
             explanation = item["explanation"]
-            assert "Other-exam relevance:" in explanation, f"{item_id}: missing other-exam note"
-            assert "not a claim that this exact" in explanation, (
-                f"{item_id}: other-exam attribution caveat missing"
-            )
+            assert re.match(r"Idea: \S", explanation), f"{item_id}: the explanation must open with its idea"
+            assert len(explanation) <= 260, f"{item_id}: the idea is too long ({len(explanation)}); put detail in the steps"
+            assert len(item.get("work", [])) >= 2, f"{item_id}: worked steps missing"
+            for text in [explanation, item.get("keyNote", ""), *item["work"]]:
+                assert not CLUTTER.search(text), f"{item_id}: source-audit text shown to the learner: {text[:80]}"
+            assert item_id in SOURCE_NOTES, f"{item_id}: no source note"
+            if re.search(r"key discrepancy|flags the printed|conflicts? with the", SOURCE_NOTES[item_id]):
+                assert item.get("keyNote"), f"{item_id}: the printed key differs, so the learner needs a keyNote"
             if item["format"] == "multi":
                 statements = item.get("statements", [])
                 verdicts = item.get("verdicts", {})
@@ -66,7 +76,9 @@ def load_banks():
                     f"{item_id}: option/verdict mismatch; true statements={true_set}, "
                     f"matching options={matching}, answer={item['answer']}"
                 )
-        banks.append(data)
+        # the per-question checks below read the full derivation as well as what is shown
+        banks.append({**data, "items": [
+            {**x, "explanation": " ".join([SOURCE_NOTES[x["id"]], x["explanation"], *x["work"]])} for x in data["items"]]})
     return banks
 
 

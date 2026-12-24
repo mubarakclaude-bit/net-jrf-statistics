@@ -1378,3 +1378,127 @@ VIZ["binom-test"]={
      read:[["p under H₀",vdec(st.p0)],["p under H₁",vdec(st.p1)],["size = P(reject | H₀)",both(a)],["power = P(reject | H₁)",both(b)]],
      note:"Left bar of each pair: H₀; right bar: H₁. Size adds the H₀ bars in the shaded region, power adds the H₁ bars there."};
  }};
+
+/* ---- charts for estimation questions: move the sample size or θ, or press Play ---- */
+/* Each estimator in a question, by its average and its spread at sample size n, against the value it should hit.
+   v: the target value; t: its name; rows(n): [label, mean, standard deviation]. The numbers are exact formulas;
+   tests/explain.test.js re-derives every one of them by simulation. */
+// A question names its row by position (viz.k = 1 for the first), so add new ones at the end.
+const c4n=n=>Math.sqrt(2/(n-1))*Math.exp(lgamma(n/2)-lgamma((n-1)/2));
+const maxU=n=>[n/(n+1),Math.sqrt(n/((n+1)*(n+1)*(n+2)))];
+const ESTK={
+  "power-mean":{t:"1/θ",v:0.5,lo:3,rows:n=>[["A: −(1/n)∑ ln Xᵢ",0.5,0.5/Math.sqrt(n)],["B: −n/(∑ ln Xᵢ)",2*n/(n-1),2*n/((n-1)*Math.sqrt(n-2))],["C: −(n − 1)/(∑ ln Xᵢ)",2,2/Math.sqrt(n-2)],["D: −(2/n)∑ ln Xᵢ",1,1/Math.sqrt(n)]]},
+  "shift-min":{t:"θ",v:1,lo:2,rows:n=>[["X̄",2,1/Math.sqrt(n)],["X₍₁₎",1+1/n,1/n],["X₍₁₎ − 1/n",1,1/n]]},
+  "two-n":{t:"μ",v:1,lo:2,rows:n=>[["T₁: n values ÷ n",1,1/Math.sqrt(n)],["T₂: 2n values ÷ n",2,Math.sqrt(2/n)],["T₃: n odd values ÷ n",1,1/Math.sqrt(n)]]},
+  "pair-var":{t:"σ²",v:1,lo:2,rows:n=>[["1: squared pair gaps ÷ n",2,Math.sqrt(8/n)],["2: ∑(Xᵢ − X̄)²/n",(n-1)/n,Math.sqrt(2*(n-1))/n],["3: ∑Xᵢ²/n",1,Math.sqrt(2/n)],["4: ∑(Xᵢ − X̄)²/(n − 1)",1,Math.sqrt(2/(n-1))]]},
+  "known-mean":{t:"σ²",v:1,lo:2,rows:n=>[["A: ∑Xᵢ²/n",1,Math.sqrt(2/n)],["B: ∑Xᵢ²/(n − 1)",n/(n-1),Math.sqrt(2*n)/(n-1)],["C: ∑(Xᵢ − X̄)²/n",(n-1)/n,Math.sqrt(2*(n-1))/n],["D: ∑(Xᵢ − X̄)²/(n − 1)",1,Math.sqrt(2/(n-1))]]},
+  "var-div":{t:"σ²",v:1,lo:2,rows:n=>[["divide by n − 1",1,Math.sqrt(2/(n-1))],["divide by n",(n-1)/n,Math.sqrt(2*(n-1))/n],["divide by n + 1",(n-1)/(n+1),Math.sqrt(2*(n-1))/(n+1)]]},
+  "square-div":{t:"σ²",v:1,lo:2,rows:n=>[["C = 1/(n − 1)",n/(n-1),Math.sqrt(2*n)/(n-1)],["C = 1/n",1,Math.sqrt(2/n)],["C = 1/(n + 1)",n/(n+1),Math.sqrt(2*n)/(n+1)],["C = 1/(n + 2)",n/(n+2),Math.sqrt(2*n)/(n+2)]]},
+  "circle":{t:"πR²",v:4*Math.PI,lo:2,rows:n=>{const b=4*4/n+2/(n*n),p=Math.PI;return [["A: πX̄²",p*(4+1/n),p*Math.sqrt(b)],["B: (π/n)∑Xᵢ²",p*5,p*Math.sqrt(18/n)],["C: π[∑Xᵢ²/n − s²]",p*4,p*Math.sqrt(b+2/((n-1)*n*n))],["D: π(X̄² − s²)",p*(3+1/n),p*Math.sqrt(b+2/(n-1))]]}},
+  "max-third":{t:"θ",v:1,lo:1,rows:n=>{const m=maxU(n);return [["max/3",m[0],m[1]],["(n + 1)/n × max/3",1,m[1]*(n+1)/n]]}},
+  "max-shift":{t:"θ",v:2,lo:1,rows:n=>{const m=maxU(n);return [["max",3*m[0],3*m[1]],["max − 1",3*m[0]-1,3*m[1]]]}},
+  "min-max-unit":{t:"θ",v:1,lo:1,rows:n=>{const m=maxU(n);return [["min",1+1/(n+1),m[1]],["max",1+m[0],m[1]]]}},
+  "root-var":{t:"σ",v:1,lo:2,rows:n=>[["S",c4n(n),Math.sqrt(1-c4n(n)*c4n(n))],["S² (aims at σ² = 1)",1,Math.sqrt(2/(n-1))]]},
+  "exp-rate":{t:"θ",v:1,lo:3,rows:n=>[["1/X̄",n/(n-1),n/((n-1)*Math.sqrt(n-2))],["(n − 1)/(nX̄)",1,1/Math.sqrt(n-2)]]},
+  "gamma-rate":{t:"λ",v:1,lo:2,rows:n=>[["(2/n)∑(1/Xᵢ)",1,1/Math.sqrt(n)],["3n/∑Xᵢ",3*n/(3*n-1),3*n/((3*n-1)*Math.sqrt(3*n-2))]]},
+  "cut-zero":{t:"μ",v:0.2,lo:1,rows:n=>{const r=Math.sqrt(n),h=0.2*r,f=Math.exp(-h*h/2)/Math.sqrt(2*Math.PI),e=0.2*nphi(h)+f/r,e2=(0.04+1/n)*nphi(h)+0.2*f/r;return [["X̄",0.2,1/r],["max(X̄, 0)",e,Math.sqrt(e2-e*e)]]}},
+  "noisy":{t:"μ",v:0,lo:1,rows:n=>{let h=0;for(let i=1;i<=n;i++)h+=1/i;return [["X̄ₙ",0,Math.sqrt((n+1)/(2*n))],["Sₙ (weights 1/i)",0,1/Math.sqrt(h)]]}}
+};
+VIZ["est-compare"]={
+ shows:r=>r.map(x=>String(x[0])).filter(x=>x!=="target"&&x!=="your θ"&&x!=="your N"),
+ title:"Where each estimator lands",
+ legend:"Dot: the average over many samples, green if it is on the target. Bar: one standard deviation each way.",
+ init:c=>{const k=Object.keys(ESTK)[c.k-1];return {k:k,n:Math.max(c.n||8,ESTK[k].lo)}},
+ controls:st=>[{k:"n",label:"sample size n",min:ESTK[st.k].lo,max:120,step:1,val:st.n,fmt:v=>v}],
+ draw(st){
+   const E=ESTK[st.k],n=st.n,R=E.rows(n),all=E.rows(E.lo).concat(E.rows(Math.max(8,E.lo)));
+   let a=E.v,b=E.v;all.forEach(r=>{const w=Math.min(r[2],1.2*Math.max(Math.abs(E.v),0.5));a=Math.min(a,r[1]-w);b=Math.max(b,r[1]+w)});
+   const pad=(b-a)*0.04;a-=pad;b+=pad;
+   const L=14,VB=400,W=VB-14,H=26+R.length*44,X=x=>L+(W-L)*(Math.min(Math.max(x,a),b)-a)/(b-a),tx=X(E.v).toFixed(1);
+   let s='<svg viewBox="0 0 '+VB+' '+(H+4)+'" class="viz vsmall" role="img" aria-label="Average and spread of each estimator against the target">'+
+     '<line x1="'+tx+'" y1="20" x2="'+tx+'" y2="'+H+'" class="vmark"/><text x="'+tx+'" y="13" text-anchor="middle" class="vt vl">target '+svgText(E.t)+'</text>';
+   R.forEach((r,i)=>{const y=56+i*44,hit=Math.abs(r[1]-E.v)<1e-9;
+     s+='<text x="'+L+'" y="'+(y-14)+'" class="vt" style="fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:5px">'+svgText(r[0])+'</text><line x1="'+X(r[1]-r[2]).toFixed(1)+'" y1="'+y+'" x2="'+X(r[1]+r[2]).toFixed(1)+'" y2="'+y+'" stroke="var(--line2)" stroke-width="7" stroke-linecap="round"/>'+
+       '<circle cx="'+X(r[1]).toFixed(1)+'" cy="'+y+'" r="6" fill="'+(hit?"var(--ok)":"var(--bad)")+'"/>'});
+   return {svg:s+'</svg>',read:R.map(r=>[r[0],vdec4(r[1])+" ± "+vdec4(r[2])]).concat([["target",vdec4(E.v)]]),
+     note:"Dot: the average over many samples. Bar: one standard deviation each way. Green dots sit exactly on the target."};
+ }};
+function vdec4(x){return (x<0?"−":"")+String(+Math.abs(x).toFixed(3))}
+
+/* A distribution that lives on a window (a₁θ + b₁, a₂θ + b₂). Slide θ: the window must cover every observation, and among
+   the windows that do, the likelihood is (its size)⁻ⁿ. cube = 1 is the density (1 + x²)/[3θ(1 + θ²)]; pw is the power of the size. */
+VIZ["window-mle"]={
+ shows:r=>r.map(x=>String(x[0])).filter(x=>x!=="target"&&x!=="your θ"&&x!=="your N"),
+ title:"Slide the window over the data",
+ init:c=>({X:c.X||[1,2,3],a1:c.a1||0,b1:c.b1||0,a2:c.a2===undefined?1:c.a2,b2:c.b2||0,cube:c.cube||0,pw:c.pw||1,from:c.from===undefined?0:c.from,to:c.to||10,th:c.th===undefined?1:c.th,step:c.step||0.05}),
+ controls:st=>[{k:"th",label:"candidate θ",min:st.from,max:st.to,step:st.step,val:st.th,fmt:v=>+(+v).toFixed(2)}],
+ draw(st){
+   const lo=t=>st.a1*t+st.b1,hi=t=>st.a2*t+st.b2,mn=Math.min(...st.X),mx=Math.max(...st.X),n=st.X.length,e=1e-9;
+   const size=t=>st.cube?3*t*(1+t*t):hi(t)-lo(t),ok=t=>hi(t)>lo(t)&&lo(t)<=mn+e&&hi(t)>=mx-e;
+   // the θ allowed by the data, as an interval: each end of the window gives one linear condition
+   let tL=st.from,tH=st.to;const cond=(a,b,up)=>{if(!a)return;const v=b/a;if((a>0)===up)tH=Math.min(tH,v);else tL=Math.max(tL,v)};
+   cond(st.a1,mn-st.b1,true);cond(st.a2,mx-st.b2,false);
+   const flat=Math.abs(size(tL)-size(tH))<1e-9,best=flat?null:(size(tL)<size(tH)?tL:tH),ref=size(flat?tL:best);
+   const L=t=>ok(t)?Math.pow(ref/size(t),n*st.pw):0,t=st.th,A=ok(t);
+   const x0=Math.min(mn,lo(st.from),lo(st.to)),x1=Math.max(mx,hi(st.from),hi(st.to)),pd=(x1-x0)*0.03;
+   const X=x=>VP.l+(VW-VP.l-VP.r)*(x-x0+pd)/(x1-x0+2*pd),wl=X(Math.min(lo(t),hi(t))),wr=X(Math.max(lo(t),hi(t)));
+   const p=plot(L,st.from,st.to,{ymin:0,ymax:1.2}),off=78,col=A?"var(--ok)":"var(--bad)";
+   let s='<svg viewBox="0 0 '+VW+' '+(VH+off)+'" class="viz" role="img" aria-label="A window over the data and the likelihood of theta">'+
+     '<text x="'+VP.l+'" y="12" class="vt">the data, and the window for your θ</text>'+
+     '<rect x="'+wl.toFixed(1)+'" y="22" width="'+Math.max(1,wr-wl).toFixed(1)+'" height="30" rx="4" fill="'+col+'" fill-opacity=".16" stroke="'+col+'"/>'+
+     '<line x1="'+VP.l+'" y1="37" x2="'+(VW-VP.r)+'" y2="37" stroke="var(--line2)"/>'+
+     st.X.map(x=>{const inb=x>=lo(t)-e&&x<=hi(t)+e;return '<circle cx="'+X(x).toFixed(1)+'" cy="37" r="5" fill="'+(inb?"var(--accent)":"var(--bad)")+'"/>'}).join("")+
+     '<text x="'+wl.toFixed(1)+'" y="66" text-anchor="middle" class="vt">'+vdec4(lo(t))+'</text><text x="'+wr.toFixed(1)+'" y="66" text-anchor="middle" class="vt">'+vdec4(hi(t))+'</text>'+
+     '<g transform="translate(0 '+off+')">'+axes(p,"candidate θ","likelihood ÷ its peak",ticks(st.from,st.to,6))+'<path d="'+p.d+'" class="vcurve"/>'+
+     (best===null?"":vline(p,best,"vmark","θ̂ = "+vdec4(best)))+
+     '<circle cx="'+p.X(t).toFixed(1)+'" cy="'+p.Y(L(t)).toFixed(1)+'" r="5" class="vdot"/></g></svg>';
+   return {svg:s,read:[["your θ",vdec4(t)],["window",vdec4(lo(t))+" to "+vdec4(hi(t))],["covers all the data?",A?"yes":"no, so the likelihood is 0"],["allowed θ",vdec4(tL)+" to "+(tH>=st.to?"any larger value":vdec4(tH))],
+     ["best θ",best===null?"every allowed value ties":vdec4(best)]],note:""};
+ }};
+
+/* L(θ) ∝ θᵃ(1 − kθ)ᵇ, with its peak at a/[k(a + b)] */
+VIZ["power-lik"]={
+ shows:r=>r.map(x=>String(x[0])).filter(x=>x!=="target"&&x!=="your θ"&&x!=="your N"),
+ title:"The likelihood of θ",
+ init:c=>({a:c.a||1,b:c.b||1,k:c.k||1,th:c.th===undefined?0.3:c.th}),
+ controls:st=>[{k:"th",label:"candidate θ",min:0.01,max:0.99,step:0.01,val:st.th,fmt:v=>(+v).toFixed(2)}],
+ draw(st){
+   const l=t=>st.a*Math.log(t)+st.b*Math.log(1-st.k*t),pk=st.a/(st.k*(st.a+st.b)),f=t=>Math.exp(l(t)-l(pk)),p=plot(f,0.001,0.999,{ymin:0,ymax:1.2}),t=st.th;
+   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Likelihood curve with its peak">'+axes(p,"candidate θ","likelihood ÷ its peak",ticks(0,1,5))+
+     '<path d="'+p.d+'" class="vcurve"/>'+vline(p,pk,"vmark","peak "+vdec4(pk))+'<circle cx="'+p.X(t).toFixed(1)+'" cy="'+p.Y(f(t)).toFixed(1)+'" r="5" class="vdot"/></svg>',
+     read:[["your θ",(+t).toFixed(2)],["likelihood ÷ peak",(100*f(t)).toFixed(1)+"%"],["peak at",vfrac(pk)]],note:""};
+ }};
+
+/* Capture–recapture: x marked in n drawn from N, m of them marked */
+VIZ["hyper-lik"]={
+ shows:r=>r.map(x=>String(x[0])).filter(x=>x!=="target"&&x!=="your θ"&&x!=="your N"),
+ title:"The likelihood of N",
+ init:c=>({m:c.m||40,n:c.n||30,x:c.x||10,N:c.N||90}),
+ controls:st=>[{k:"N",label:"candidate N",min:st.m+st.n-st.x,max:260,step:1,val:st.N,fmt:v=>v}],
+ draw(st){
+   const C=(a,b)=>lgamma(a+1)-lgamma(b+1)-lgamma(a-b+1),l=N=>C(N-st.m,st.n-st.x)-C(N,st.n),pk=Math.floor(st.m*st.n/st.x),lo=st.m+st.n-st.x;
+   const f=N=>Math.exp(l(N)-l(pk)),p=plot(f,lo,260,{ymin:0,ymax:1.25}),N=st.N,r=(N+1-st.m)*(N+1-st.n)/((N+1-st.m-st.n+st.x)*(N+1));
+   const tie=Math.abs(l(pk)-l(pk-1))<1e-9;
+   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Likelihood of the population size">'+axes(p,"candidate N","likelihood ÷ its peak",ticks(lo,260,5).map(Math.round))+
+     '<path d="'+p.d+'" class="vcurve"/>'+vline(p,pk,"vmark",tie?(pk-1)+" and "+pk+" tie":"peak "+pk)+'<circle cx="'+p.X(N).toFixed(1)+'" cy="'+p.Y(f(N)).toFixed(1)+'" r="5" class="vdot"/></svg>',
+     read:[["your N",String(N)],["likelihood ÷ peak",(100*f(N)).toFixed(2)+"%"],["L(N + 1)/L(N)",r.toFixed(4)+(Math.abs(r-1)<1e-9?" (level)":r>1?" (still rising)":" (falling)")]],note:""};
+ }};
+
+/* Points with their least-squares line; a second group is fitted on its own and pooled with the first */
+VIZ["scatter-fit"]={
+ shows:r=>r.map(x=>String(x[0])).filter(x=>x!=="target"&&x!=="your θ"&&x!=="your N"),
+ title:"The points and the fitted line",
+ init:c=>({x:c.x||[0,1],y:c.y||[0,1],x2:c.x2||[],y2:c.y2||[]}),
+ controls:()=>[],
+ draw(st){
+   const fit=(x,y)=>{const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;x.forEach((v,i)=>{sxy+=(v-mx)*(y[i]-my);sxx+=(v-mx)*(v-mx)});const b=sxy/sxx;return {a:my-b*mx,b:b}};
+   const two=st.x2.length>1,ax=st.x.concat(st.x2),ay=st.y.concat(st.y2),x0=Math.min(...ax),x1=Math.max(...ax),d=(x1-x0)*0.08,y0=Math.min(0,...ay),y1=Math.max(...ay),q=fit(ax,ay);
+   const p=plot(()=>0,x0-d,x1+d,{ymin:y0-(y1-y0)*0.05,ymax:y1+(y1-y0)*0.15});
+   const line=(f,a,b,c,w)=>'<line x1="'+p.X(a).toFixed(1)+'" y1="'+p.Y(f.a+f.b*a).toFixed(1)+'" x2="'+p.X(b).toFixed(1)+'" y2="'+p.Y(f.a+f.b*b).toFixed(1)+'" stroke="'+c+'" stroke-width="2"'+(w?' stroke-dasharray="6 5"':"")+'/>';
+   const dots=(x,y,c)=>x.map((v,i)=>'<circle cx="'+p.X(v).toFixed(1)+'" cy="'+p.Y(y[i]).toFixed(1)+'" r="5" fill="'+c+'"/>').join("");
+   const f1=fit(st.x,st.y),f2=two?fit(st.x2,st.y2):null;
+   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Scatter of the points with fitted lines">'+axes(p,"x","y",(k=>Array.from({length:Math.floor((x1-x0)/k)+1},(_,i)=>x0+i*k))(Math.max(1,Math.ceil((x1-x0)/6))))+
+     (two?line(f1,x0-d,Math.max(...st.x)+d,"var(--accent)")+line(f2,Math.min(...st.x2)-d,x1+d,"var(--ok)")+line(q,x0,x1,"var(--bad)",1):line(q,x0-d,x1+d,"var(--accent)"))+
+     dots(st.x,st.y,"var(--accent)")+dots(st.x2,st.y2,"var(--ok)")+'</svg>',
+     read:two?[["slope in set 1",vdec4(f1.b)],["slope in set 2",vdec4(f2.b)],["slope of all points together",vdec4(q.b)]]:[["slope",vdec4(q.b)],["height at x = 0",vdec4(q.a)]],note:""};
+ }};
