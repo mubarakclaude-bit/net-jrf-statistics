@@ -6,7 +6,7 @@
  "breadcrumb": "Module 9 · R Programming · Scoping Rules",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.1",
+ "version": "1.2",
  "status": "review",
  "estMin": 60,
  "objectives": [
@@ -166,7 +166,7 @@
   "note": "Platform mastery settings; not an NTA rule."
  },
  "anchors": [],
- "provenance": "v1.1, December 2026: added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
+ "provenance": "v1.2, December 2026: teaching rewrite (teach_misc1.py): one stock hint shown under all thirteen questions replaced by a hint for each; repeated prerequisite notes and rules rewritten; problems no longer give their answers away. v1.1, December 2026: added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -175,37 +175,37 @@
    "title": "An environment stores named bindings",
    "objective": "Understand environment bindings.",
    "body": [
-    "An environment maps names to objects and has a parent. Lookup starts in the current evaluation environment and follows parent links until the first matching binding is found. A nearer binding masks a same-named binding farther up the chain."
+    "Think of an environment as a labelled shelf. Each label is a name and each label points to an object. Every shelf also knows its parent shelf.\nTo find a name, R looks on the current shelf first. If the name is not there, it goes to the parent, then the parent's parent. It stops at the first match. A nearer name hides a farther one."
    ],
    "items": [
     {
      "ask": "Where does name lookup begin?",
      "recall": "The current evaluation environment.",
      "refresh": [
-      "R begins by checking the environment in which the expression is currently evaluated. If the name is absent, it follows the parent link to the next environment and continues outward. This ordered search is the basis of lexical name resolution, and it stops as soon as a matching binding is found.",
-      "An environment is more than a list of variable names: it stores bindings from names to objects and records a parent environment. The parent relationship forms a chain that R follows when a name is not found locally. To solve exam traces, write the environments in order and mark the first one containing the requested name."
+      "R looks first in the environment where the code is running now. Inside a function call, that is the call's own environment.",
+      "Example: x = 1 outside, and f = function(){x = 2; x}. Inside f, x is found at once, so f() is 2. R never needs to look outside."
      ]
     },
     {
      "ask": "What is masking?",
      "recall": "A nearer binding hides a same-named parent binding.",
      "refresh": [
-      "A binding in the current environment takes precedence over a same-named binding in a parent environment. The parent value is not deleted or overwritten; it is simply masked for this lookup. When the local environment is no longer the active evaluation context, the parent binding can be visible again.",
-      "R begins by checking the environment in which the expression is currently evaluated. If the name is absent, it follows the parent link to the next environment and continues outward. This ordered search is the basis of lexical name resolution, and it stops as soon as a matching binding is found."
+      "Hidden does not mean changed. In the example x = 1 outside and x = 2 inside f, the outer x is still 1 after f() has run.",
+      "Exam use: when a question asks for the global value after a call, check whether the function only masked it."
      ]
     },
     {
      "ask": "What does an environment contain?",
      "recall": "Name–value bindings and a parent relationship.",
      "refresh": [
-      "An environment is more than a list of variable names: it stores bindings from names to objects and records a parent environment. The parent relationship forms a chain that R follows when a name is not found locally. To solve exam traces, write the environments in order and mark the first one containing the requested name.",
-      "R begins by checking the environment in which the expression is currently evaluated. If the name is absent, it follows the parent link to the next environment and continues outward. This ordered search is the basis of lexical name resolution, and it stops as soon as a matching binding is found."
+      "The names point to objects: numbers, vectors, functions. The parent link says where to look next.",
+      "Draw it as a box with a list of names and one arrow going out to the parent box. Scoping questions become a matter of following arrows."
      ]
     }
    ],
    "ask": {
     "q": "If x is in both local and parent environments, which is used?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Which one does R reach first?"
    }
   },
   {
@@ -215,7 +215,7 @@
    "title": "The caller does not control lexical lookup",
    "objective": "Distinguish caller from enclosing environment.",
    "body": [
-    "A function remembers the environment in which it was created. That is its enclosing environment. Its calling environment is where it was invoked. R follows the enclosing chain for free variables; the caller's local bindings are not automatically searched."
+    "Two environments are easy to confuse.\nEnclosing: where the function was created.\nCalling: where the function was used.\nR looks up free names through the enclosing one. Who called the function makes no difference. This rule is called lexical scoping."
    ],
    "scenario": {
     "teaser": "A reusable pricing function",
@@ -229,7 +229,7 @@
    },
    "ask": {
     "q": "What determines a function's enclosing environment?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Was it fixed when the function was written, or when it was called?"
    },
    "visuals": [
     {
@@ -310,12 +310,12 @@
     {
      "t": "formula",
      "h": "Lexical lookup follows the parent chain",
-     "body": "Check arguments and local bindings first. For a free variable, follow the function's enclosing environment chain. The first matching binding supplies the value. A local binding can mask a global or other parent binding."
+     "body": "Follow the search in order.\nFirst: the arguments and names made inside the function.\nThen: the environment where the function was created.\nThen: that environment's parent, and so on up to the global environment and the loaded packages."
     },
     {
      "t": "step",
      "h": "Exam tracing rule",
-     "body": "Write the environment chain explicitly. Mark local arguments and assignments, then follow parent links and stop at the first matching binding."
+     "body": "Draw a box for each environment, write its names inside, and draw the arrow to its parent. Then follow the arrows and stop at the first box that holds the name."
     }
    ],
    "flow": {
@@ -367,7 +367,7 @@
    },
    "ask": {
     "q": "What is the difference between caller and enclosing environment?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "One is where the function was used, the other is where it was made. Which one is searched?"
    },
    "visuals": [
     {
@@ -427,7 +427,7 @@
    "mins": 7,
    "title": "Trace lexical scoping in nested calls",
    "objective": "Predict a nested function result.",
-   "problem": "Global x=10. Define g=function() x. Define f=function(){x=20; g()}. Calling f() returns 10: g was created globally, so its lexical lookup finds global x. f's local x is only in g's calling environment.",
+   "problem": "Global x = 10. Define g = function() x. Define f = function(){x = 20; g()}. What does f() return?",
    "steps": [
     {
      "say": "Find where g was created.",
@@ -447,8 +447,9 @@
    ],
    "ask": {
     "q": "How do you resolve a free variable?",
-    "nudge": "Use the environment chain and the first matching binding."
-   }
+    "nudge": "Start from where the function was created."
+   },
+   "after": "f() returns 10. The tempting answer is 20, because 20 is the most recent x. But g was made in the global environment, so g looks there. Ask where a function was born, not who called it."
   },
   {
    "kind": "recall",
@@ -477,7 +478,7 @@
    ],
    "ask": {
     "q": "What is a closure?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "It is a function plus one more thing that travels with it."
    }
   },
   {
@@ -490,17 +491,17 @@
     {
      "t": "formula",
      "h": "Local assignment with <-",
-     "body": "Inside a function, x <- value normally creates or updates x in the current evaluation environment. If a global x exists, the local x masks it inside the function; the global binding remains unchanged."
+     "body": "Inside a function, x <- value makes or changes x in that function call only. A global x with the same name is hidden while the function runs, and is unchanged afterwards."
     },
     {
      "t": "step",
      "h": "Exam tracing rule",
-     "body": "Write the environment chain explicitly. Mark local arguments and assignments, then follow parent links and stop at the first matching binding."
+     "body": "When you see <- inside a function, write the new value in the function's own box. Do not touch any other box."
     }
    ],
    "ask": {
     "q": "What does <- do inside a function?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Whose box does it write in?"
    }
   },
   {
@@ -509,14 +510,14 @@
    "mins": 6,
    "title": "Trace local masking",
    "objective": "Trace local masking.",
-   "problem": "Global score=80. Evaluate f=function(){score=25; score+5}. The local score becomes 25, so f() returns 30. The global score remains 80 because ordinary assignment acted in the function evaluation environment.",
+   "problem": "Global score = 80. Define f = function(){score = 25; score + 5}. What does f() return, and what is the global score afterwards?",
    "hints": [
-    "Identify the function's local environment and its enclosing environment.",
-    "Find the first matching binding along the relevant chain.",
-    "Evaluate the final expression after applying the assignment rule."
+    "Direction: there are two boxes here, the global one and the one for the call to f.",
+    "Method: = inside a function writes in the function's own box, as <- does.",
+    "Next step: read score inside f, add 5, then look back at the global box."
    ],
    "answer": "30; global score remains 80.",
-   "check": "The first matching binding in the lexical environment chain is the one used or updated.",
+   "check": "The two scores are different bindings with the same name. Only the one inside f was set to 25.",
    "solution": [
     {
      "say": "Locate the assignment.",
@@ -536,7 +537,7 @@
    ],
    "ask": {
     "q": "Which operator searches outward?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "It has two angle brackets instead of one."
    }
   },
   {
@@ -549,17 +550,17 @@
     {
      "t": "formula",
      "h": "Superassignment with <<-",
-     "body": "Within a function, <<- searches enclosing environments for an existing binding and updates the first match. If no existing binding is found in the enclosing chain, it assigns in .GlobalEnv. This can create hidden side effects."
+     "body": "x <<- value does not write in the function's own box. It starts at the enclosing environment, goes outward, and changes the first x it finds. If it finds none, it creates x in the global environment."
     },
     {
      "t": "step",
      "h": "Exam tracing rule",
-     "body": "Write the environment chain explicitly. Mark local arguments and assignments, then follow parent links and stop at the first matching binding."
+     "body": "When you see <<-, skip the function's own box. Follow the arrows and change the first match. This can change values far from the code you are reading, which is why it is used sparingly."
     }
    ],
    "ask": {
     "q": "What is the fallback for <<-?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Suppose no enclosing environment has that name. Where does R put it?"
    },
    "visuals": [
     {
@@ -624,14 +625,14 @@
    "mins": 7,
    "title": "Trace <<- through nested environments",
    "objective": "Trace nested superassignment.",
-   "problem": "Global level=1. outer=function(){level=2; inner=function(){level <<- 9}; inner(); level}. inner was created inside outer, so <<- finds outer's local level first. outer() returns 9; global level remains 1.",
+   "problem": "Global level = 1. Define outer = function(){level = 2; inner = function(){level <<- 9}; inner(); level}. What does outer() return, and what is the global level afterwards?",
    "hints": [
-    "Identify the function's local environment and its enclosing environment.",
-    "Find the first matching binding along the relevant chain.",
-    "Evaluate the final expression after applying the assignment rule."
+    "Direction: there are three boxes: global, the call to outer, and the call to inner.",
+    "Method: <<- skips inner's own box and changes the first level it meets going outward.",
+    "Next step: inner was created inside outer, so which box comes first?"
    ],
    "answer": "outer() returns 9; global level remains 1.",
-   "check": "The first matching binding in the lexical environment chain is the one used or updated.",
+   "check": "The search stopped at outer's level, so it never reached the global one.",
    "solution": [
     {
      "say": "Draw the environments.",
@@ -661,7 +662,7 @@
    },
    "ask": {
     "q": "Which binding is updated by nested superassignment?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "The search goes outward and stops at the first match."
    }
   },
   {
@@ -674,17 +675,17 @@
     {
      "t": "formula",
      "h": "Closures retain their environment",
-     "body": "A closure is a function plus its enclosing environment. make_counter=function(){n=0; function(){n <<- n+1; n}} returns an inner function that retains the environment containing n. Calls return 1, then 2, then 3."
+     "body": "make_counter = function(){n = 0; function(){n <<- n + 1; n}}\nCalling make_counter() returns the inner function. That function keeps its enclosing environment, where n lives. So successive calls give 1, 2, 3.\nA function together with its enclosing environment is a closure."
     },
     {
      "t": "step",
      "h": "Exam tracing rule",
-     "body": "Write the environment chain explicitly. Mark local arguments and assignments, then follow parent links and stop at the first matching binding."
+     "body": "Every call to make_counter() makes a new environment with its own n. Two counters therefore count separately. In a trace, draw one box for each time the factory was called."
     }
    ],
    "ask": {
     "q": "Why can a closure retain state?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Where does n live after make_counter() has finished?"
    },
    "visuals": [
     {
@@ -786,7 +787,7 @@
    ],
    "ask": {
     "q": "Which claim about dynamic lookup is false?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "It is the claim that makes the caller matter."
    }
   },
   {
@@ -796,11 +797,11 @@
    "title": "The scoping exam checklist",
    "objective": "Consolidate name lookup.",
    "body": [
-    "R uses lexical scoping. Lookup starts locally and follows parent environments. The function's enclosing environment is where it was created, not where it was called. <- normally creates a local binding. <<- searches outward and updates the first match, or falls back to .GlobalEnv. Closures retain their enclosing environments."
+    "Lookup: own box, then where the function was created, then outward. First match wins.\n<- writes in the function's own box.\n<<- skips the own box and changes the first match outside, or creates a global.\nA closure keeps the environment it was created in."
    ],
    "ask": {
     "q": "How should you trace a scoping question?",
-    "nudge": "Use the environment chain and the first matching binding."
+    "nudge": "Draw the boxes, then the arrows, then search."
    }
   },
   {

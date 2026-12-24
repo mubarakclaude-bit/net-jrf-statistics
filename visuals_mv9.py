@@ -88,4 +88,4 @@ VIS["s9"].append(chart("mv-elbow", "line", "An elbow plot: WSS against k",
     "and then flattens." % (wss[0], wss[2]),
     ks, [series("within-cluster sum of squares", wss)], at=3, xlab="k", ylab="WSS", ymin=0, marks=[{"x": 3, "label": "elbow, k = 3"}],
     caption="WSS always falls as k grows, so the lowest value is not the goal. The bend where extra clusters stop paying (k = 3 here) is a hint, not a rule."))
-write(SEED, VIS, "1.1", "visuals added: factor rotation, linkage comparison, k-means steps, elbow plot; every number computed in visuals_mv9.py")
+write(SEED, VIS, "1.2", "visuals added: factor rotation, linkage comparison, k-means steps, elbow plot; every number computed in visuals_mv9.py")
