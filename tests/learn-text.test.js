@@ -9,14 +9,15 @@ const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
 const learn = read("45-learn.js"), from = learn.indexOf("const TEACHMAX"), to = learn.indexOf("function paras(");
 if (from < 0 || to < from) { console.error("FAILED: teachHTML not found in src/45-learn.js"); process.exit(1); }
 const api = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + learn.slice(from, to) +
-  "\nreturn {teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
+  "\nreturn {partLines, partsHTML, teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
 let failed = 0;
 const check = (name, ok, detail) => { if (!ok) failed++; console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  - " + detail)); };
-const texts = [];
+const texts = [], asked = [];
 for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f))) {
   for (const sc of JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) {
     const add = a => (a || []).forEach(t => texts.push([f + " " + sc.id, t]));
     if (sc.kind !== "summary") add(sc.body);
+    asked.push(...[sc.problem, sc.after, sc.answer, sc.check, ...(sc.steps || []).map(s => s.why)].filter(Boolean).map(t => [f + " " + sc.id, t]));
     add((sc.blocks || []).map(b => b.body)); add(sc.scenario && sc.scenario.body);
     (sc.items || []).forEach(i => add(Array.isArray(i.refresh) ? i.refresh : i.refresh ? [i.refresh] : []));
   }
@@ -36,4 +37,9 @@ check("an initial does not end a sentence", api.teachParts("The design is due to
 check("a chain breaks at relations, not inside brackets", api.chainLines("Var(aX₁ + (1 − a)X₂) = a²σ² + (1 − a)²σ² = σ²[a² + (1 − a)²]").length === 2, "wrong lines");
 check("aT₁ + (1 − a)T₂ stays in one formula", /<span class="dm">aT₁ \+/.test(api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows.")), api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows."));
 check("a formula block sets its result on its own line", /class="dm/.test(api.teachHTML("Var(η) ≤ Var(δ) for every θ.", true)), "inline");
+const bad = asked.filter(([, t]) => api.mathBare(api.mathVis(api.partsHTML(t))) !== api.mathBare(t));
+check("problems, reasons, takeaways and answers keep every character (" + asked.length + ")", asked.length > 1500 && !bad.length, bad.length + ": " + bad.slice(0, 4).map(x => x[0]).join(", "));
+const parts = asked.filter(([, t]) => /^\(b\) /m.test(api.partLines(t))).length;
+check("questions in parts show one part to a line (" + parts + ")", parts > 100, parts);
+check("(b) in running text is not a part", api.partLines("Use (a) as in (b) above, where f(a) = 1.") === "Use (a) as in (b) above, where f(a) = 1.", api.partLines("Use (a) as in (b) above, where f(a) = 1."));
 process.exit(failed ? 1 : 0);

@@ -707,6 +707,17 @@ function teachHTML(t,key){
     return teachParts(s).map(p=>'<p>'+teachSentence(p,key)+'</p>').join("");
   }).join("");
 }
+/* A question or answer in parts, "(a) … (b) … (c) …", reads one part to a line. Only a run that starts at (a) and goes up in
+   order counts, and only where a part starts a clause, so "as in (b)" and "f(a)" are left alone. */
+function partLines(t){
+  const s=String(t==null?"":t),at=[];let want=97,m;
+  const re=/(^|[.;:,?!)]\s+|\s(?:and|or)\s+)\(([a-h])\)\s/g;
+  while((m=re.exec(s))){if(m[2].charCodeAt(0)!==want)continue;at.push(m.index+m[1].length);want++;re.lastIndex=m.index+m[1].length+3}
+  if(at.length<2)return s;
+  let out="",p=0;at.forEach(i=>{out+=s.slice(p,i).replace(/ +$/,"")+(i?"\n":"");p=i});
+  return out+s.slice(p);
+}
+function partsHTML(t){return teachHTML(partLines(t))}
 function paras(a){return (a||[]).map(x=>teachHTML(x)).join("")}
 function askPane(sc){
   // An ask carrying only a pre-written Claude prompt (the legacy {label, prompt, tier}
@@ -827,15 +838,15 @@ function scTheory(sc){
 }
 function scWorked(sc){
   const L=S.learn,shown=(L.steps||{})[sc.id]||1;
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     sc.steps.slice(0,shown).map((s,k)=>
       '<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
         '<div class="ws1">'+richText(s.say)+'</div>'+
         formulaHTML(s.math)+
-        '<div class="wy">'+richText(s.why)+'</div></div></div>').join("")+
+        '<div class="wy">'+partsHTML(s.why)+'</div></div></div>').join("")+
     (shown<sc.steps.length
       ?'<button class="btn p" data-step="'+sc.id+'">Next step ('+shown+' of '+sc.steps.length+')</button>'
-      :(sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+richText(sc.after)+'</div>':""));
+      :(sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+partsHTML(sc.after)+'</div>':""));
 }
 function scRecall(sc){
   const L=S.learn,rv=(L.reveal||{})[sc.id]||{};
@@ -848,7 +859,7 @@ function scRecall(sc){
 }
 function scCompletion(sc){
   const L=S.learn,bl=(L.blanks||{})[sc.id]||{};
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     sc.steps.map((s,k)=>{
       const b=s.blank,v=bl[k]||{};
       return '<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
@@ -865,13 +876,13 @@ function scCompletion(sc){
             :'<div class="fm'+(v.ok?" ok":"")+'">'+richText(b.answer)+'</div>'+
              '<div class="note">'+(v.ok?"✓ you had it":"shown — count this as assisted")+'</div>')
           :formulaHTML(s.math))+
-        ((b&&v.ok===undefined)?"":'<div class="wy">'+richText(s.why)+'</div>')+
+        ((b&&v.ok===undefined)?"":'<div class="wy">'+partsHTML(s.why)+'</div>')+
       '</div></div>'}).join("")+
-    (sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+richText(sc.after)+'</div>':"");
+    (sc.after?'<div class="expl ok"><h4>What to take from it</h4>'+partsHTML(sc.after)+'</div>':"");
 }
 function scGuided(sc){
   const L=S.learn,h=(L.hints||{})[sc.id]||0,sol=(L.solShown||{})[sc.id];
-  return '<div class="prob">'+richText(sc.problem)+'</div>'+
+  return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
     '<div class="hintlad">'+
       sc.hints.slice(0,h).map((x,k)=>'<div class="hint"><span class="hn">Hint '+(k+1)+'</span>'+richText(x)+'</div>').join("")+
       (h<sc.hints.length&&!sol?'<button class="btn" data-hint="'+sc.id+'">'+(h?"Another hint ("+(h+1)+" of "+sc.hints.length+")":"I need a hint")+'</button>':"")+
@@ -885,8 +896,8 @@ function scGuided(sc){
     (sol?'<div class="sep"></div>'+
       sc.solution.map((s,k)=>'<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
         '<div class="ws1">'+richText(s.say)+'</div>'+formulaHTML(s.math)+'</div></div>').join("")+
-      '<div class="expl ok"><h4>Answer</h4>'+richText(sc.answer)+'</div>'+
-      (sc.check?'<div class="expl och"><h4>Terminal check</h4>'+richText(sc.check)+'</div>':"")+
+      '<div class="expl ok"><h4>Answer</h4>'+partsHTML(sc.answer)+'</div>'+
+      (sc.check?'<div class="expl och"><h4>Terminal check</h4>'+partsHTML(sc.check)+'</div>':"")+
       (h?'<p class="note">You used '+h+' hint'+(h>1?"s":"")+' here. That is recorded — the mastery test is hint-free, and this is how the two stay distinguishable.</p>':"")
     :"");
 }
