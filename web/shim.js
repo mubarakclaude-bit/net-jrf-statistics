@@ -1,6 +1,6 @@
 /* Static-hosting stand-in for the Claude artifact runtime.
  * The app asks `claude.use("db")`, "user", "sample", "downloads", "permissions".
- * Here: db = the bundled data.json (read-only content) plus this browser's own writes in
+ * Here: db = the bundled course (read-only content, sent in pieces) plus this browser's own writes in
  * localStorage; user = a stable anonymous learner id; AI ("sample") goes through api/ask.js when the site
  * has a key, and downloads are off, so the app disables them exactly as it does in a view without them. */
 (function () {
@@ -94,32 +94,54 @@
     if (!id) { id = "l" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); lsSet("njuid", id); }
     return id;
   }
-  // data.json is the whole course, several megabytes, so one dropped connection must not end the visit. Each try is
-  // abandoned only when nothing has arrived for STALL_MS (a slow but moving download is left alone), then tried again.
-  var TRIES = 4, STALL_MS = window.__NJ_STALL_MS || 10000;
-  function download() {
+  // The course is several megabytes, and on some networks a connection to the host freezes after a random few hundred
+  // kilobytes and never resumes. So build_site.js cuts it into small pieces (window.__NJ_DATA). Each piece is asked for
+  // again until it arrives and finished pieces are kept, so every connection moves the download forward. Piece names carry
+  // a content hash and are cached by the browser for good: a later visit downloads only what changed.
+  var PIECES = window.__NJ_DATA || ["data.json"], got = {};
+  var STALL_MS = window.__NJ_STALL_MS || 5000;       // one request: abandoned when nothing arrives for this long
+  var GIVE_UP_MS = window.__NJ_GIVE_UP_MS || 60000;  // the whole load: fails when no piece has finished for this long
+  async function piece(name, tries) {
     var ctl = new AbortController(), timer = null;
     function alive() { clearTimeout(timer); timer = setTimeout(function () { ctl.abort(); }, STALL_MS); }
     alive();
-    return (async function () {
-      var r = await fetch("data.json", { cache: "no-cache", signal: ctl.signal });
-      if (!r.ok) throw new Error("data.json " + r.status);
+    try {
+      // Browsers keep separate connections for requests with and without credentials. Alternating moves a retry off the
+      // frozen connection at once, instead of queueing behind it until the browser notices that it is dead.
+      var r = await fetch(name, { cache: name === "data.json" ? "no-cache" : "default", signal: ctl.signal,
+                                  credentials: tries % 2 ? "omit" : "same-origin" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
       if (!r.body || !r.body.getReader) return await r.json();
       var reader = r.body.getReader(), chunks = [];
       for (;;) { alive(); var c = await reader.read(); if (c.done) break; chunks.push(c.value); }
       return await new Response(new Blob(chunks)).json();
-    })().finally(function () { clearTimeout(timer); });
+    } finally { clearTimeout(timer); }
   }
   async function load() {
-    for (var n = 1; n <= TRIES; n++) {
-      try { bundle = await download(); return { doc: mkDoc, collection: function (p) { return mkColl(p); } }; }
-      catch (e) {
-        try { console.warn("data.json, try " + n + " of " + TRIES + ": " + (e && e.message || e)); } catch (x) {}
-        if (n === TRIES) return null;
-        try { if (window.claude.onRetry) window.claude.onRetry(n + 1, TRIES); } catch (x) {}
-        await new Promise(function (ok) { setTimeout(ok, 500 * n); });
+    var todo = PIECES.filter(function (n) { return !got[n]; }), last = Date.now(), retrying = false;
+    function tell() { try { if (window.claude.onProgress) window.claude.onProgress(Object.keys(got).length, PIECES.length, retrying); } catch (x) {} }
+    async function worker() {
+      while (todo.length) {
+        var name = todo.shift();
+        for (var tries = 0; !got[name]; tries++) {
+          try { got[name] = await piece(name, tries); last = Date.now(); retrying = false; tell(); }
+          catch (e) {
+            if (Date.now() - last > GIVE_UP_MS) {
+              try { console.warn("course download stopped at " + name + ": " + (e && e.message || e)); } catch (x) {}
+              throw e;
+            }
+            retrying = true; tell();
+            await new Promise(function (ok) { setTimeout(ok, Math.min(300 * (tries + 1), 2000)); });
+          }
+        }
       }
     }
+    tell();
+    var done = await Promise.allSettled([1, 2, 3, 4, 5, 6].map(worker));
+    if (done.some(function (d) { return d.status === "rejected"; })) return null;   // finished pieces stay for the next try
+    var all = {}; PIECES.forEach(function (n) { Object.assign(all, got[n]); });
+    bundle = all; got = {};
+    return { doc: mkDoc, collection: function (p) { return mkColl(p); } };
   }
   var dbPromise = null;
   function db() {
@@ -129,7 +151,7 @@
   }
   window.claude = {
     hosted: true,      // the app words its loading and failure messages for a website, and waits for the retries above
-    onRetry: null,     // set by the app: called with (try number, tries) before each new try
+    onProgress: null,  // set by the app: called with (pieces here, pieces in all, whether a request is being retried)
     use: async function (n) {
       if (n === "db") return db();
       if (n === "user") return {
