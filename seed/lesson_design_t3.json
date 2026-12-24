@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Factorial layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.2",
+  "version": "4.3",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -168,7 +168,7 @@
       "Confusing the AB interaction contrast with the average main effect of A or B."
     ]
   },
-  "provenance": "v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
+  "provenance": "v4.3, December 2026: teaching rewrite (teach_de1.py): each step of both worked examples now has its own reason, the contrast that gives each sum of squares is shown (12, 8, 4 giving 72, 32, 8), and the two conventions for the size of an interaction are separated. v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
   "anchors": [],
   "scenes": [
     {
@@ -178,7 +178,7 @@
       "title": "Why study factors together?",
       "objective": "Define factors, levels, treatment combinations and factorial structure.",
       "body": [
-        "A factor is a controllable explanatory variable, such as temperature, pressure, fertiliser type or machine speed. A level is a selected setting of that factor. A treatment combination specifies one level of every factor in the experiment.",
+        "Bake a cake at two temperatures and for two lengths of time. The best time depends on the temperature, so testing one at a time will mislead you.\nThree words name the parts. A factor is something you control, such as temperature. A level is a chosen setting of it, such as 180°. A treatment combination is one level of every factor: 180° for 30 minutes.",
         "A factorial experiment studies the combinations together. This reveals not only how each factor changes the response on average, but also whether the effect of one factor depends on the level of another. That dependence is an interaction."
       ],
       "items": [
@@ -212,8 +212,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “Why study factors together?”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "You change temperature alone, then pressure alone. Which question can these two experiments never answer?",
+        "nudge": "What happens when both are high?"
       }
     },
     {
@@ -284,7 +284,7 @@
       "objective": "Calculate the main effects from the four cell means.",
       "body": [
         "The main effect of A compares the average response at A+ with the average response at A−, averaging over both B levels. The main effect of B is defined similarly, averaging over A.",
-        "With cell means y₁₁, y₂₁, y₁₂ and y₂₂, the A effect is [(y₂₁+y₂₂)−(y₁₁+y₁₂)]/2. The B effect is [(y₁₂+y₂₂)−(y₁₁+y₂₁)]/2. These are differences of marginal means."
+        "Write the cell means as y₁₁ (both low), y₂₁ (A high only), y₁₂ (B high only) and y₂₂ (both high).\n    A effect = [(y₂₁ + y₂₂) − (y₁₁ + y₁₂)]/2\n    B effect = [(y₁₂ + y₂₂) − (y₁₁ + y₂₁)]/2\nRead the first one aloud: the average of the two A-high cells, minus the average of the two A-low cells. The 2 is there because each average covers two cells."
       ],
       "ask": {
         "q": "If A+ has average 16 and A− has average 10, what is the main effect of A?",
@@ -349,7 +349,7 @@
         {
           "t": "formula",
           "h": "Difference-in-differences",
-          "body": "AB interaction contrast = (A effect at B+)−(A effect at B−). If this is non-zero, the A effect changes with B."
+          "body": "AB contrast = (A effect at B+) − (A effect at B−)\nIf this is not zero, the A effect changes with B. If it is zero, the two lines of an interaction plot are parallel. The lines below are not.\nBooks differ on scale: many divide this difference by 2 and call that the AB effect. The sign, the F test and the conclusion are the same. Check which one the question defines."
         },
         {
           "t": "assume",
@@ -633,26 +633,27 @@
       "answer": "The marginal main effects are A=6 and B=4; the AB difference-in-differences is 4.",
       "check": "The A effect changes from 4 at B− to 8 at B+; hence the interaction is non-zero.",
       "ask": {
-        "q": "What is the main decision or result in “Worked 2² example: calculate the effects”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "Look back at the four cell means. Does raising the temperature help by the same amount at both pressures?",
+        "nudge": "Compare 13 − 9 with 19 − 11."
       },
       "steps": [
         {
           "say": "Main effect A.",
           "math": "A effect = (13+19)/2 − (9+11)/2 = 16−10 = 6.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "why": "Average the two A-high cells, average the two A-low cells, and subtract. Each average contains one low-pressure and one high-pressure cell, so pressure is balanced out."
         },
         {
           "say": "Main effect B.",
           "math": "B effect = (11+19)/2 − (9+13)/2 = 15−11 = 4.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "why": "The same four numbers, now split by pressure instead of temperature. Nothing new is measured. This is why a factorial is efficient."
         },
         {
           "say": "Interaction AB.",
           "math": "A effect at B− = 13−9=4; at B+ = 19−11=8. AB = 8−4=4.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "why": "Raising the temperature adds 4 at low pressure but 8 at high pressure. The gap, 4, is the interaction. If both had been 6, it would be 0."
         }
-      ]
+      ],
+      "after": "A = 6 and B = 4 are averages. The interaction, 4, warns that neither average holds everywhere: raising the temperature is worth 4 or 8, never 6.\nThe habit to keep: compute the simple effects first, and quote a main effect only after comparing them."
     },
     {
       "kind": "theory",
@@ -740,25 +741,31 @@
       "steps": [
         {
           "say": "Find the grand total and total SS.",
-          "math": "G=104; N=8; CF=104²/8=1352. Σy²=1472; SS_Total=1472−1352=120.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "math": "G = 104, N = 8\nCF = 104²/8 = 1352\nSS_Total = 1472 − 1352 = 120",
+          "why": "The squares of the eight readings add to 1472."
         },
         {
-          "say": "Use the orthogonal factorial contrasts.",
-          "math": "SS_A=72; SS_B=32; SS_AB=8; therefore SS_Treat=112.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Write the three contrasts in the cell means 9, 13, 11, 19.",
+          "math": "C_A = −9 + 13 − 11 + 19 = 12\nC_B = −9 − 13 + 11 + 19 = 8\nC_AB = 9 − 13 − 11 + 19 = 4",
+          "why": "Each contrast gives a plus or a minus to every cell. The AB signs are the A signs times the B signs."
         },
         {
-          "say": "Find pure error.",
-          "math": "Each of four cells contributes (−1)²+(1)²=2, so SS_E=8. Check: 72+32+8+8=120.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Turn each contrast into a sum of squares.",
+          "math": "SS = r·C²/4, with r = 2\nSS_A = 2 × 144/4 = 72\nSS_B = 2 × 64/4 = 32\nSS_AB = 2 × 16/4 = 8",
+          "why": "The 4 is the sum of the squared signs. These contrasts are orthogonal, so the three add up exactly: SS_Treat = 112."
+        },
+        {
+          "say": "Find pure error from inside the cells.",
+          "math": "Each cell gives (−1)² + (+1)² = 2\nSS_E = 4 × 2 = 8",
+          "why": "Two units with the same treatment differ only by chance. Check: 72 + 32 + 8 + 8 = 120."
         },
         {
           "say": "Complete the F tests.",
-          "math": "df A=B=AB=1; error df=4; total df=7. MS_E=8/4=2, so F_A=36, F_B=16, F_AB=4.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "math": "df: A, B and AB have 1 each; error 4; total 7\nMS_E = 8/4 = 2\nF_A = 72/2 = 36\nF_B = 32/2 = 16\nF_AB = 8/2 = 4",
+          "why": "Each effect has 1 df, so its mean square equals its sum of squares."
         }
-      ]
+      ],
+      "after": "The 5% critical value of F(1, 4) is 7.71. So A (36) and B (16) are significant, and the interaction (4) is not.\nThe cell means did show an interaction of 4. With only four error df, this experiment cannot tell it from chance. Not significant does not mean absent."
     },
     {
       "kind": "guided",
@@ -863,9 +870,9 @@
         "teaser": "A hospital compares two training methods and two reminder systems.",
         "title": "Two factors, one response",
         "body": [
-          "A hospital evaluates training method (standard/intensive) and reminder system (text/no text). Every combination is assigned to independent teams, with equal replication.",
-          "The intensive method improves performance substantially when text reminders are absent, but adds little when reminders are present. The reminder effect also differs by training method.",
-          "The design should estimate both main effects and their interaction. If the interaction is important, the team-specific cell means and simple effects explain the result more clearly than a single average effect."
+          "The hospital wants better record-keeping. It compares a standard and an intensive training course, with and without text reminders. Four combinations, and every one is given to several independent teams, so this is a replicated 2² factorial.",
+          "The result: without reminders, intensive training helps a lot. With reminders, it adds almost nothing, because the reminders already prevent most of the mistakes that training would have prevented.",
+          "Now read a single average training effect. It would say that intensive training helps a moderate amount, which is true for no team in the hospital. The useful answer has two parts: train intensively where there are no reminders, and save the cost where there are."
         ],
         "q": "Which design and which effect should receive special attention?",
         "answer": "A replicated 2² factorial design; examine the training-by-reminder interaction and then interpret simple effects."

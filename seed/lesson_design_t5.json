@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Core principles",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.2",
+  "version": "4.3",
   "status": "approved",
   "estMin": 88,
   "objectives": [
@@ -167,7 +167,7 @@
       "Claiming randomisation removes all error."
     ]
   },
-  "provenance": "v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
+  "provenance": "v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and repeated paragraphs replaced; the guided solution now shows its working; added a computed example of what blocking protects against (24 against a true 4) and of what replication buys. v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
   "anchors": [],
   "scenes": [
     {
@@ -177,17 +177,17 @@
       "title": "What makes an experiment well designed?",
       "objective": "Identify the role of design before data collection.",
       "body": [
-        "An experiment compares treatments by assigning them to experimental units and measuring responses. The design specifies which units receive which treatments and how assignment is carried out.",
-        "A sound design protects comparisons from systematic bias, provides a basis for estimating experimental error, and controls known nuisance variation where possible."
+        "You grow fertiliser A on the sunny side of a garden and B on the shady side. A wins. Was it the fertiliser or the sun?\nNo calculation can answer that afterwards. The answer had to be protected before planting, by deciding which plot gets which treatment.",
+        "That decision is the experimental design. A good one does three jobs. It keeps comparisons fair, it gives an honest estimate of experimental error, and it removes known sources of unwanted variation."
       ],
       "items": [
         {
           "ask": "What is the purpose of experimental design?",
           "recall": "Plan treatment allocation so comparisons are fair, precise and interpretable.",
           "refresh": [
-            "Define the experimental unit before counting observations.",
-            "Allocation determines which treatment is applied to which unit.",
-            "Good design supports valid estimation and inference.  This rebuild makes the prerequisite explicit before the new design method is used. Identify what is being counted, which units are independent, and which assumptions allow the calculation. Then explain how that idea supports the next step rather than memorising the symbol alone."
+            "A design is a plan for which unit receives which treatment, and how that is decided.",
+            "Fair: no treatment is given the better units on purpose. Precise: unwanted variation is small. Interpretable: a difference can be traced to the treatment.",
+            "Example: tossing a coin to decide which of two plots gets fertiliser A is already a design decision."
           ]
         },
         {
@@ -212,8 +212,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “What makes an experiment well designed?”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "Fertiliser A was tested on sunny plots and B on shady plots. Why can no analysis rescue this experiment?",
+        "nudge": "Two things changed together. Can the data tell them apart?"
       }
     },
     {
@@ -223,16 +223,16 @@
       "title": "Fisher's three principles",
       "objective": "Name and distinguish replication, randomisation and local control.",
       "body": [
-        "The classical principles are replication, randomisation and local control (often implemented through blocking). They address different needs: repeated independent applications, chance allocation, and control of nuisance heterogeneity.",
-        "They work together. A design may replicate and randomise while also blocking units that share a known nuisance condition."
+        "Fisher's three principles each answer a different worry.\nReplication: could this difference be luck? Repeat each treatment on several units.\nRandomisation: did someone favour a treatment? Let chance decide the allocation.\nLocal control: is something else varying? Group similar units and compare inside the groups.",
+        "They work together. Replicating without randomising repeats the same bias many times. Randomising without replicating leaves no way to measure error. Blocking takes out the variation you know about, and randomisation handles the rest."
       ],
       "scenario": {
         "teaser": "A field trial compares four fertilisers across a sloping field.",
         "title": "Identify the three principles",
         "body": [
-          "Each fertiliser is applied to several separate plots (replication). Fertilisers are assigned by a random procedure (randomisation). Similar plots are grouped into blocks along the slope (local control).",
-          "The slope is a nuisance source because it may affect yield independently of fertiliser.",
-          "The choice should be made before data collection, because the allocation structure determines which comparisons are protected and which error term supports inference. Replication, randomisation and local control solve different problems; using one does not make the others unnecessary. Count independent units rather than repeated measurements when planning the experiment."
+          "The team wants to compare four fertilisers, and the top of the field is richer than the bottom.",
+          "Replication: each fertiliser goes on several separate plots, so the ordinary plot-to-plot variation can be measured. Randomisation: inside each group of plots, a random draw decides which fertiliser goes where, so nobody can give a favourite the best corner.",
+          "Local control: plots at the same height on the slope are grouped, and every fertiliser is grown in every group. The slope still affects yield, but it affects all four fertilisers equally. Leave out any one principle and a different thing goes wrong."
         ],
         "q": "Which principle is implemented by grouping similar plots?",
         "answer": "Local control, through blocking."
@@ -257,12 +257,12 @@
         {
           "t": "formula",
           "h": "Replication",
-          "body": "Replication applies the same treatment to multiple independent experimental units. It provides information about experimental variability and improves precision."
+          "body": "Replication applies the same treatment to several independent units. It does two things. It shows how much units vary when treated alike, which is the experimental error. It also makes each treatment mean more precise, because var(ȳ) = σ²/r."
         },
         {
           "t": "assume",
           "h": "Repeated readings are different",
-          "body": "Several measurements on one treated unit are subsamples or repeated measurements, not automatically independent replications. Treating them as independent can underestimate uncertainty."
+          "body": "Weigh one plot's harvest five times and you learn about the scale, not about plots. Those are repeated measurements on one unit, not automatically independent replicates. Counting them as five replicates makes the error look far too small, and chance differences then look significant."
         }
       ],
       "ask": {
@@ -358,36 +358,29 @@
       "objective": "Calculate units from treatments and replication.",
       "problem": "A completely randomised experiment compares five treatments with four independent units per treatment. How many experimental units are required?",
       "hints": [
-        "Multiply treatment count by independent replicates per treatment.",
-        "Use the formula for this layout, then verify the result against the design identity.",
-        "Use the formula for this layout, then verify the result against the design identity."
+        "Direction: each treatment needs its own separate units.",
+        "Method: number of units = treatments × replicates per treatment.",
+        "Next step: multiply 5 by 4."
       ],
       "answer": "20 experimental units.",
-      "check": "Five treatments each applied to four independent units.",
+      "check": "4 + 4 + 4 + 4 + 4 = 20, one group of four for each treatment.",
       "ask": {
         "q": "Six treatments with three independent replicates each require how many units?",
         "nudge": "6×3."
       },
-      "steps": [
-        {
-          "say": "Count the allocation units.",
-          "math": "N=t×r=5×4=20.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        },
-        {
-          "say": "Interpret.",
-          "math": "There are 20 independently treated experimental units.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "20 experimental units."
+          "say": "Count the treatments and the units each one gets.",
+          "math": "t = 5, r = 4"
         },
         {
-          "say": "Apply the rule.",
-          "math": "Five treatments each applied to four independent units."
+          "say": "No unit receives two treatments, so multiply.",
+          "math": "N = t × r = 5 × 4 = 20"
+        },
+        {
+          "say": "See what this buys in the analysis of a CRD.",
+          "math": "Error df = N − t = 20 − 5 = 15"
         }
       ]
     },
@@ -406,12 +399,12 @@
         {
           "t": "formula",
           "h": "Why it matters",
-          "body": "It prevents investigators from systematically assigning favourable units to preferred treatments and supports probability-based inference under the model."
+          "body": "People favour good units without noticing. Randomisation removes the choice. It also gives the analysis its foundation: because the allocation was made by chance, you can ask how often chance alone would give a difference this large."
         },
         {
           "t": "assume",
           "h": "What it does not do",
-          "body": "Randomisation does not guarantee identical groups, eliminate all variation, or repair a fundamentally unsuitable design. It protects against systematic allocation bias in expectation."
+          "body": "Randomisation does not make the groups identical. One group may still get slightly better units by luck. The promise is about the method: over all possible allocations no treatment is favoured, and the standard error already allows for the luck."
         }
       ],
       "ask": {
@@ -502,16 +495,16 @@
       "title": "Local control: block similar units",
       "objective": "Explain blocking as nuisance-variation control.",
       "body": [
-        "Local control groups experimental units that are similar with respect to a known nuisance variable, such as soil fertility, operator, batch or day. Treatments are then compared within these relatively homogeneous groups.",
-        "Blocking accounts for systematic nuisance variation and can reduce residual error, increasing precision of treatment comparisons when blocks are effective."
+        "Suppose one part of the field is richer than the rest, and you know it. Do not leave that to luck. Put similar plots together in a block and grow every treatment inside every block. This is local control.",
+        "Treatments are now compared under like conditions. The differences between blocks get their own row in the ANOVA table instead of inflating the error. Blocking helps when units are alike within blocks and different between them."
       ],
       "scenario": {
         "teaser": "A field has a fertility gradient from north to south.",
         "title": "Use blocks to control the gradient",
         "body": [
-          "If the gradient is ignored, one fertiliser may receive more fertile plots by chance or through poor allocation. Divide the field into blocks of nearby, similar plots and randomise all treatments within each block when using a complete RBD.",
-          "The block effect is separated from treatment variation in the analysis.",
-          "The choice should be made before data collection, because the allocation structure determines which comparisons are protected and which error term supports inference. Replication, randomisation and local control solve different problems; using one does not make the others unnecessary. Count independent units rather than repeated measurements when planning the experiment."
+          "Say the north strip yields 60 with fertiliser B, the south strip yields 40 with B, and A adds 4 anywhere. The true difference is 4.",
+          "Badly placed: A gets the two north plots and B the two south plots. A averages 64 and B averages 40, a difference of 24. Most of that is soil.",
+          "Blocked: each strip grows both. The north gives 64 against 60 and the south gives 44 against 40. The difference is 4 in each strip, so the average is 4. The strips still differ by 20, but that gap never enters the comparison. Within each strip, a random draw still decides which plot gets A."
         ],
         "q": "What nuisance source is local control addressing?",
         "answer": "The soil-fertility gradient."
@@ -602,21 +595,22 @@
       },
       "steps": [
         {
-          "say": "No known nuisance direction.",
-          "math": "Use a completely randomised design (CRD).",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Ask the first question: is there a known source of unwanted variation?",
+          "math": "Units are homogeneous; no blocking variable",
+          "why": "The design should follow the nuisance variation, so look for that before counting anything."
         },
         {
-          "say": "If one nuisance factor existed.",
-          "math": "A randomised block design (RBD) would control one blocking direction.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "None, so randomise over all the units.",
+          "math": "Completely randomised design (CRD)",
+          "why": "Blocking here would spend error degrees of freedom and remove nothing in return."
         },
         {
-          "say": "If two orthogonal nuisance factors existed.",
-          "math": "A Latin square could control row and column effects, subject to its structural restrictions.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Compare with the two cases it is not.",
+          "math": "One nuisance direction: RBD\nTwo crossed nuisance directions: Latin square",
+          "why": "The rule is to count the nuisance directions: none, one or two."
         }
-      ]
+      ],
+      "after": "A CRD. With homogeneous units it is the best choice, not a poor relation of the others: it leaves the most degrees of freedom for error."
     },
     {
       "kind": "theory",
@@ -638,7 +632,7 @@
         {
           "t": "assume",
           "h": "Latin square randomisation",
-          "body": "A Latin square requires randomisation that preserves one occurrence of each treatment in every row and column; arbitrary independent assignment would destroy the layout."
+          "body": "In a Latin square each treatment must appear once in every row and every column. So you may shuffle whole rows, whole columns and the letters. You may not draw each cell separately, because that breaks the pattern."
         }
       ],
       "ask": {
@@ -808,17 +802,17 @@
         {
           "t": "def",
           "h": "Precision",
-          "body": "Precision concerns the variability of an estimator. Effective replication and blocking can reduce uncertainty."
+          "body": "Precision is about spread: how much would the estimate change if the experiment were repeated? With r units per treatment, a difference of two means has standard error σ√(2/r).\nTake σ = 6. With r = 4 it is 4.24. With r = 16 it is 2.12. Four times the units halves it."
         },
         {
           "t": "formula",
           "h": "Bias protection",
-          "body": "Randomisation protects against systematic allocation bias; it does not guarantee a small standard error."
+          "body": "Bias is about aim: is the estimate centred on the truth? Randomisation protects the aim. It does nothing for the spread. A tiny randomised experiment is fair but vague."
         },
         {
           "t": "assume",
           "h": "External validity",
-          "body": "A well-randomised experiment can still have limited generalisability if units, settings or treatment implementation do not represent the target population."
+          "body": "Validity is about reach. An experiment on one farm in one wet year can be precise and unbiased for that farm and that year, and still say little about a dry district."
         }
       ],
       "ask": {
@@ -834,14 +828,14 @@
       "objective": "Apply principles to practical scenarios.",
       "problem": "A researcher applies three treatments to one plot each, measures every plot ten times, and assigns the preferred treatment to the best-looking plot.",
       "hints": [
-        "Identify independent experimental units.",
-        "Identify allocation bias.",
-        "Identify missing replication."
+        "Direction: check the three principles one at a time.",
+        "Method: ask how many plots were separately given each treatment, and who chose the plots.",
+        "Next step: count the error df with 3 plots and 3 treatments."
       ],
       "solution": [
         {
-          "say": "Replication problem.",
-          "math": "There is only one independently treated plot per treatment; ten readings do not create ten independent plots."
+          "say": "Replication: count plots, not readings.",
+          "math": "Units = 3, treatments = 3, error df = 3 − 3 = 0. Thirty readings, but no information about plot-to-plot error."
         },
         {
           "say": "Randomisation problem.",
@@ -908,16 +902,22 @@
       },
       "steps": [
         {
-          "say": "Identify nuisance structure.",
-          "math": "There are two blocking directions.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Count the nuisance directions.",
+          "math": "North–south fertility and east–west irrigation: two",
+          "why": "They are crossed: a plot has a position on each. One set of blocks can handle only one of them."
         },
         {
-          "say": "Choose layout.",
-          "math": "A Latin square controls row and column effects, with each treatment appearing once in every row and column.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Group by both at once.",
+          "math": "Rows for fertility, columns for irrigation: a Latin square",
+          "why": "Each treatment appears once in every row and every column, so both gradients affect all treatments equally."
+        },
+        {
+          "say": "Name the principle.",
+          "math": "Local control",
+          "why": "The question asks for the principle, not the design. Grouping similar units is local control, whether it uses one direction or two."
         }
-      ]
+      ],
+      "after": "Local control, carried out by a Latin square. Keep the two levels apart in an answer: replication, randomisation and local control are principles; CRD, RBD and Latin square are designs that use them."
     },
     {
       "kind": "summary",

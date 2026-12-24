@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Plumbing for teach_<module>.py: rewriting the teaching text of merged lessons (docs/CONTENT_GUIDE.md, 3a).
+
+    from teach_lib import *
+    with lesson("seed/lesson_x.json", "4.5", "what changed") as L:
+        L["s1.body.0"] = "new text"          # scene s1, body paragraph 0
+        L["s5.steps.2.why"] = "..."
+
+A path must already exist, except that a missing last key of an object may be added (such as "after"). Scene ids, scene order
+and the number of body paragraphs and theory blocks cannot change, because visuals are placed by those positions and learners'
+progress is stored by scene id. Values are set, not appended, so running a script twice gives the same file."""
+import copy, datetime, io, json, re
+
+class lesson:
+    def __init__(self, seed, version, note):
+        self.seed, self.version, self.note = seed, version, note
+    def __enter__(self):
+        with io.open(self.seed, encoding="utf-8") as f: self.raw = f.read()
+        self.L = json.loads(self.raw); self.before = copy.deepcopy(self.L)
+        self.sc = {s["id"]: s for s in self.L["scenes"]}
+        return self
+    def _at(self, path):
+        head, *rest = path.split("."); o = self.sc[head] if head in self.sc else self.L[head]
+        if not rest: raise KeyError(path)
+        for k in rest[:-1]: o = o[int(k)] if isinstance(o, list) else o[k]
+        return o, (int(rest[-1]) if isinstance(o, list) else rest[-1])
+    def __getitem__(self, path):
+        o, k = self._at(path); return o[k]
+    def __setitem__(self, path, v):
+        o, k = self._at(path)
+        if isinstance(o, list): o[k]                      # must exist
+        o[k] = v
+    def __exit__(self, et, *_):
+        if et: return False
+        for a, b in zip(self.before["scenes"], self.L["scenes"]):
+            assert a["id"] == b["id"] and a["kind"] == b["kind"], "scene ids and kinds are fixed"
+            for k in ("body", "blocks"):
+                assert len(a.get(k) or []) == len(b.get(k) or []), (a["id"], k, "count changed: visuals are placed by position")
+        assert len(self.before["scenes"]) == len(self.L["scenes"])
+        head = "v%s, " % self.version
+        line = head + datetime.date.today().strftime("%B %Y") + ": " + self.note + " "
+        prov = self.L["provenance"]; mine = re.match(re.escape(head) + r"[A-Z][a-z]+ \d{4}: " + re.escape(self.note) + " ", prov)
+        if mine: self.L["provenance"] = line + prov[mine.end():]
+        elif not prov.startswith(head): self.L["provenance"] = line + prov
+        self.L["version"] = self.version
+        m = re.search(r"\n( +)\S", self.raw)
+        out = json.dumps(self.L, ensure_ascii=False, indent=len(m.group(1)) if m else 1) + ("\n" if self.raw.endswith("\n") else "")
+        with io.open(self.seed, "w", encoding="utf-8", newline="\n") as f: f.write(out)
+        print("wrote", self.seed, "v" + self.version)
+        return False
+
+def step(say, math, why=None):
+    return {"say": say, "math": math, "why": why} if why else {"say": say, "math": math}

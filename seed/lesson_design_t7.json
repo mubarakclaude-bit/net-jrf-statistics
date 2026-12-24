@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Missing observations",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.3",
+  "version": "4.4",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -167,7 +167,7 @@
       "Forgetting the one-df error adjustment."
     ]
   },
-  "provenance": "v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
+  "provenance": "v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
   "anchors": [],
   "scenes": [
     {
@@ -177,17 +177,17 @@
       "title": "Why a plot value may be missing",
       "objective": "Understand missing observations in designed experiments.",
       "body": [
-        "An experimental unit may be lost because of crop failure, equipment damage, sample destruction or recording error. The resulting missing cell disrupts the balance of the original design.",
-        "Classical missing plot techniques estimate a value under the design model so that the ANOVA can be completed with an adjustment. The estimate is not a recovered measurement."
+        "A cow walks through one plot the night before harvest. You planned nine yields and have eight. The simple RBD formulas need every treatment in every block, and one cell is now empty.",
+        "The classical repair is to fill the cell with the value the model itself would predict, finish the ANOVA, and then pay for it with one error degree of freedom. The filled value is a calculation aid. It is not the lost harvest."
       ],
       "items": [
         {
           "ask": "Why does a missing plot matter in a balanced block design?",
           "recall": "It breaks the complete treatment-by-block layout and affects sums of squares.",
           "refresh": [
-            "The original design expects a value in every planned cell.",
-            "The missing cell changes treatment and block totals.",
-            "A classical estimate allows a model-based ANOVA completion.  This rebuild makes the prerequisite explicit before the new design method is used. Identify what is being counted, which units are independent, and which assumptions allow the calculation. Then explain how that idea supports the next step rather than memorising the symbol alone."
+            "In a complete RBD every treatment meets every block once, so block differences cancel out of treatment totals.",
+            "Lose one cell, and one treatment total has a block missing. It is no longer comparable with the others.",
+            "Example: if the lost plot was in the best block, that treatment looks worse than it is."
           ]
         },
         {
@@ -212,8 +212,8 @@
         }
       ],
       "ask": {
-        "q": "What is the main decision or result in “Why a plot value may be missing”?",
-        "nudge": "State the rule in your own words, then connect it to the calculation or design example in this scene."
+        "q": "One treatment lost its plot in the most fertile block. If you just averaged the plots that are left, would that treatment look better or worse than it should?",
+        "nudge": "It misses the block where every other treatment did well."
       }
     },
     {
@@ -223,16 +223,16 @@
       "title": "Locate the missing cell and identify the design",
       "objective": "Distinguish RBD and Latin square omissions.",
       "body": [
-        "First identify the layout. In a randomised block design, each block contains every treatment. In a Latin square, each treatment occurs once in every row and column.",
+        "Start with the layout, because the formula depends on it.\nRBD: the lost plot sits in one block and has one treatment. You need two totals.\nLatin square: it sits in one row and one column and has one treatment. You need three.",
         "The formula depends on the layout and the totals surrounding the missing cell. Never choose a formula before identifying the design."
       ],
       "scenario": {
         "teaser": "One crop plot is lost in a complete RBD.",
         "title": "Identify the required totals",
         "body": [
-          "The missing observation lies in treatment i and block j. Let t be the number of treatments and r the number of blocks. Let B be the affected block total, T the affected treatment total and G the grand total, each excluding the missing value.",
-          "The RBD estimator combines these totals with the design dimensions.",
-          "The estimator is derived for a particular layout and uses only observed totals. Once the value is estimated, the completed table supports recalculation of the design sums of squares, but the estimate does not become a new independent observation. State the design, define each total, and apply the degrees-of-freedom adjustment explicitly."
+          "Three treatments are grown in three blocks, and the plot with treatment 2 in block 3 is lost. Two totals pass through the empty cell.",
+          "B is the block total: add the two plots that survive in block 3. T is the treatment total: add the two plots that survive for treatment 2. G is the total of all eight surviving plots.",
+          "All three are sums of real harvests. Nothing has been guessed yet. The number of treatments is t = 3 and the number of blocks is r = 3. Write these five values down first, with their labels. Most lost marks come from swapping t with r, or B with T."
         ],
         "q": "Which two totals correspond to the missing cell's row and column in an RBD?",
         "answer": "Its treatment total T and its block total B."
@@ -252,17 +252,17 @@
         {
           "t": "formula",
           "h": "One missing observation",
-          "body": "x̂=(rB+tT−G)/[(t−1)(r−1)]. Here t is the number of treatments and r the number of blocks."
+          "body": "    x̂ = (rB + tT − G)/[(t − 1)(r − 1)]\nt is the number of treatments and r is the number of blocks."
         },
         {
           "t": "def",
           "h": "Totals excluding x",
-          "body": "B is the affected block total, T is the affected treatment total and G is the grand total, all calculated without the missing observation."
+          "body": "B is the total of the affected block, T the total of the affected treatment, and G the grand total. All three leave out the missing plot.\nWatch the cross-pairing: B is multiplied by r and T by t."
         },
         {
           "t": "assume",
           "h": "Scope",
-          "body": "This is the classical single-missing-value estimator for a balanced RBD under its usual additive model assumptions."
+          "body": "Where it comes from. Choose x so that the empty cell fits the model exactly:\n    x = (block mean) + (treatment mean) − (grand mean)\n    x = (B + x)/t + (T + x)/r − (G + x)/(rt)\nMultiply by rt and collect x, and the formula appears. A cell that fits exactly adds nothing to the error, so this x also makes the error SS as small as possible.\nIt assumes the usual additive model and one missing plot."
         }
       ],
       "ask": {
@@ -511,36 +511,33 @@
       "objective": "Substitute the correct totals in the RBD formula.",
       "problem": "An RBD has t=3 treatments and r=3 blocks. For one missing value, the affected block total is B=20, affected treatment total T=18 and grand total G=48, all excluding the missing value. Estimate x.",
       "hints": [
-        "Write the formula first.",
-        "Substitute the dimensions and totals.",
-        "Use the formula for this layout, then verify the result against the design identity."
+        "Direction: this is an RBD, so two totals pass through the empty cell.",
+        "Method: x̂ = (rB + tT − G)/[(t − 1)(r − 1)].",
+        "Next step: the numerator is 3 × 20 + 3 × 18 − 48."
       ],
       "answer": "The estimated missing value is 16.5.",
-      "check": "Numerator 66; denominator 4; x̂=16.5.",
+      "check": "The value fits the model exactly, so its residual is 0.",
       "ask": {
         "q": "If t=4,r=3,B=22,T=18,G=60, calculate the numerator.",
         "nudge": "4×22+3×18−60."
       },
-      "steps": [
-        {
-          "say": "Write the RBD estimator.",
-          "math": "x̂=(rB+tT−G)/[(t−1)(r−1)].",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        },
-        {
-          "say": "Substitute.",
-          "math": "x̂=(3×20+3×18−48)/[(2)(2)]=(60+54−48)/4=66/4=16.5.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
-        }
-      ],
+      "steps": [],
       "solution": [
         {
-          "say": "Identify the structure.",
-          "math": "The estimated missing value is 16.5."
+          "say": "Work out the numerator.",
+          "math": "rB + tT − G = 60 + 54 − 48 = 66"
         },
         {
-          "say": "Apply the rule.",
-          "math": "Numerator 66; denominator 4; x̂=16.5."
+          "say": "Work out the denominator.",
+          "math": "(t − 1)(r − 1) = 2 × 2 = 4"
+        },
+        {
+          "say": "Divide.",
+          "math": "x̂ = 66/4 = 16.5"
+        },
+        {
+          "say": "Test it: the filled value should equal block mean + treatment mean − grand mean.",
+          "math": "Block mean = 36.5/3 = 12.17\nTreatment mean = 34.5/3 = 11.5\nGrand mean = 64.5/9 = 7.17\n12.17 + 11.5 − 7.17 = 16.5"
         }
       ]
     },
@@ -554,7 +551,7 @@
         {
           "t": "formula",
           "h": "One missing observation",
-          "body": "x̂=[p(R+C+T)−2G]/[(p−1)(p−2)], where p is the order of the square."
+          "body": "    x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]\np is the number of rows, which is also the number of columns and of treatments."
         },
         {
           "t": "def",
@@ -564,7 +561,7 @@
         {
           "t": "assume",
           "h": "Why the formula differs",
-          "body": "The Latin square has three balancing classifications—rows, columns and treatments—so its estimator differs from the RBD formula. The classical single-missing-value estimator requires p≥3. At p=2, (p−1)(p−2)=0 and the Latin-square error df (p−1)(p−2) is zero, so the missing value is not estimable from this saturated design by the classical formula."
+          "body": "The idea is the same: the cell should fit the model exactly. A Latin square has three classifications, so the fit is row mean + column mean + treatment mean − 2 × grand mean. That is where the 2G comes from.\nThe formula requires p≥3. At p = 2 the denominator, which is also the error df, is zero, so this method cannot give an estimate."
         }
       ],
       "ask": {
@@ -677,16 +674,22 @@
       },
       "steps": [
         {
-          "say": "Write the formula.",
-          "math": "x̂=[p(R+C+T)−2G]/[(p−1)(p−2)].",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Add the three totals that pass through the cell.",
+          "math": "R + C + T = 14 + 12 + 13 = 39",
+          "why": "An RBD would need two totals. The square has rows, columns and treatments, so it needs three."
         },
         {
-          "say": "Substitute.",
-          "math": "x̂=[3(14+12+13)−2(30)]/[(2)(1)]=(117−60)/2=28.5.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Work out the numerator.",
+          "math": "p(R + C + T) − 2G = 3 × 39 − 2 × 30 = 57",
+          "why": "G is subtracted twice. Forgetting the 2 gives 87, the usual wrong option."
+        },
+        {
+          "say": "Divide.",
+          "math": "x̂ = 57/[(3 − 1)(3 − 2)] = 57/2 = 28.5",
+          "why": "The denominator is also the error df of the complete square, here only 2."
         }
-      ]
+      ],
+      "after": "The estimate is 28.5. Test it: with x filled in, the row, column and treatment means add to 41.5 and the grand mean is 58.5/9 = 6.5. Then 41.5 − 2 × 6.5 = 28.5, so the cell fits the model exactly."
     },
     {
       "kind": "intuition",
@@ -695,16 +698,16 @@
       "title": "Why all totals exclude the missing value",
       "objective": "Avoid double counting the unknown cell.",
       "body": [
-        "The missing value is the unknown being estimated. If B, T, R, C or G already included a guessed value, the formula would count that value again and become circular.",
-        "Construct each required total from observed values only. Substitute the estimate only after solving the formula."
+        "Every total in the formula means the plots you actually harvested. The algebra has already allowed for the empty cell. If you add a guess to a total, the unknown is counted twice.",
+        "Keep the order fixed. First totals from real plots, then the formula, then fill the cell, then recompute the totals for the ANOVA."
       ],
       "scenario": {
         "teaser": "A student adds a provisional x=10 to the grand total before applying the formula.",
         "title": "Spot the double count",
         "body": [
-          "The classical formula is derived with the missing cell removed from each relevant total. Adding a guessed x to G before substitution violates that definition.",
-          "The correct procedure is to compute totals from observed entries, solve for x, then insert the estimate for the ANOVA completion.",
-          "The estimator is derived for a particular layout and uses only observed totals. Once the value is estimated, the completed table supports recalculation of the design sums of squares, but the estimate does not become a new independent observation. State the design, define each total, and apply the degrees-of-freedom adjustment explicitly."
+          "Go back to the worked RBD: r = 3, t = 3, B = 20, T = 18 and G = 48, and the correct estimate is 66/4 = 16.5.",
+          "The student writes G = 48 + 10 = 58, because ten looked like a reasonable yield. The numerator becomes 60 + 54 − 58 = 56, and the estimate is 56/4 = 14.",
+          "Nothing in the working looks wrong, and 14 is a believable yield. That is what makes the slip dangerous. The answer now depends on the guess: start from a different guess and you get a different estimate. A correct method gives 16.5 whatever anyone guessed."
         ],
         "q": "Should the missing value be included in G when calculating the estimate?",
         "answer": "No. G must exclude the missing observation."
@@ -724,17 +727,17 @@
         {
           "t": "def",
           "h": "Insert and recompute",
-          "body": "After estimating x, place it in the missing cell and recompute the relevant treatment, block, row or column totals and sums of squares according to the design."
+          "body": "Put x̂ in the empty cell. Recompute the totals that contain it: the block, the treatment and the grand total. Then calculate the sums of squares in the usual way."
         },
         {
           "t": "formula",
           "h": "Error degrees of freedom",
-          "body": "For one estimated missing observation, reduce the error degrees of freedom by one in the classical ANOVA adjustment."
+          "body": "Subtract one from the error df, and one from the total df. You planned rt plots but observed only rt − 1. The treatment and block df do not change."
         },
         {
           "t": "assume",
           "h": "Do not count it as observed",
-          "body": "The estimate completes the calculation but is not an independently observed replicate. Report that a missing value was estimated."
+          "body": "The filled cell fits the model perfectly by construction, so it adds nothing to the error. Treating it as a real observation would make the error mean square too small.\nThe completed table also slightly overstates the treatment SS, so read a borderline F with care. Always report that a value was estimated."
         }
       ],
       "ask": {
@@ -804,16 +807,22 @@
       },
       "steps": [
         {
-          "say": "Apply the adjustment.",
-          "math": "Adjusted error df=12−1=11.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Start from the complete design.",
+          "math": "Error df = (t − 1)(r − 1) = 12",
+          "why": "For example, 5 treatments in 4 blocks: 4 × 3 = 12."
         },
         {
-          "say": "Interpret.",
-          "math": "The estimated value is not an extra independent observation.",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Take one away for the estimated plot.",
+          "math": "Adjusted error df = 12 − 1 = 11",
+          "why": "The estimate was calculated from the other plots, so it brings no new information."
+        },
+        {
+          "say": "Check the whole table.",
+          "math": "4 + 3 + 11 = 18 = 19 − 1",
+          "why": "With 5 treatments and 4 blocks, 20 plots were planned and 19 observed. So the total df is 18."
         }
-      ]
+      ],
+      "after": "Adjusted error df is 11. Only error and total change. Use 11 both when dividing SS_E and when looking up the critical value."
     },
     {
       "kind": "theory",
@@ -825,17 +834,17 @@
         {
           "t": "def",
           "h": "More than one omission",
-          "body": "With multiple missing values, the estimating equations may depend on one another because several row, column, treatment or block totals are incomplete."
+          "body": "Lose two plots in the same block, and the block total for one cell now lacks the other cell as well. Each estimate needs the other one first."
         },
         {
           "t": "formula",
           "h": "Simultaneous or iterative estimation",
-          "body": "Use the appropriate simultaneous equations or iterative procedure, updating estimates until stable under the chosen model."
+          "body": "Two ways out. Write one equation for each missing cell and solve them together. Or iterate: guess the second value, estimate the first, use it to re-estimate the second, and repeat until neither changes. Take one error df off for each estimated plot."
         },
         {
           "t": "assume",
           "h": "Avoid blind repetition",
-          "body": "Do not apply a one-missing formula separately to each omission without checking the dependency structure and design assumptions."
+          "body": "Do not use the one-plot formula once for each gap and stop. Each answer would treat the other gap as a harvest of zero."
         }
       ],
       "ask": {
@@ -851,18 +860,22 @@
       "objective": "Select formula by design and identify totals.",
       "problem": "A missing observation occurs in a p×p Latin square. A student proposes the RBD formula because both designs are blocked. Is that correct?",
       "hints": [
-        "Identify all balancing classifications.",
-        "Count the totals required by each formula.",
-        "Identify the design structure, apply the relevant relationship, and check the interpretation."
+        "Direction: ask what the empty cell belongs to.",
+        "Method: a Latin square cell has a row, a column and a treatment.",
+        "Next step: which formula uses three totals and 2G?"
       ],
       "solution": [
         {
-          "say": "Identify the design.",
-          "math": "A Latin square has rows, columns and treatments as three classifications."
+          "say": "List the classifications.",
+          "math": "RBD: blocks and treatments\nLatin square: rows, columns and treatments"
         },
         {
-          "say": "Choose the formula.",
-          "math": "Use x̂=[p(R+C+T)−2G]/[(p−1)(p−2)], not the RBD estimator."
+          "say": "See what the RBD formula would ignore.",
+          "math": "It uses two totals, so either the row effect or the column effect would be left out."
+        },
+        {
+          "say": "Use the formula with three totals.",
+          "math": "x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]"
         }
       ],
       "answer": "Use the Latin-square missing-value estimator.",
@@ -921,16 +934,22 @@
       },
       "steps": [
         {
-          "say": "RBD.",
-          "math": "x̂=(rB+tT−G)/[(t−1)(r−1)].",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "RBD: two classifications, two totals.",
+          "math": "x̂ = (rB + tT − G)/[(t − 1)(r − 1)]",
+          "why": "Block mean + treatment mean − grand mean. One grand mean is taken off, so G appears once."
         },
         {
-          "say": "Latin square.",
-          "math": "x̂=[p(R+C+T)−2G]/[(p−1)(p−2)].",
-          "why": "This step applies the stated design rule to the quantities in the problem and keeps the calculation aligned with the experimental layout."
+          "say": "Latin square: three classifications, three totals.",
+          "math": "x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]",
+          "why": "Three means each contain the grand mean, and only one should stay. So two are taken off, which gives 2G."
+        },
+        {
+          "say": "Look at the denominators.",
+          "math": "(t − 1)(r − 1) and (p − 1)(p − 2)",
+          "why": "Each one is the error df of its own complete design. This is the quickest way to remember them."
         }
-      ]
+      ],
+      "after": "To rebuild either formula in the exam: the denominator is the error df, there is one total for each classification, and G is multiplied by one less than the number of classifications."
     },
     {
       "kind": "summary",
@@ -939,8 +958,8 @@
       "title": "Missing plot mastery checkpoint",
       "objective": "Consolidate estimators and ANOVA adjustments.",
       "body": [
-        "For one RBD omission use x̂=(rB+tT−G)/[(t−1)(r−1)]. For one Latin-square omission use x̂=[p(R+C+T)−2G]/[(p−1)(p−2)]. All totals exclude the missing cell.",
-        "Insert the estimate, recompute the ANOVA components and reduce error df by one. Multiple omissions generally need simultaneous or iterative estimation; the estimate is not a recovered observation."
+        "    RBD: x̂ = (rB + tT − G)/[(t − 1)(r − 1)]\n    Latin square: x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]\nBoth pick the value that fits the model exactly. All totals leave out the missing cell.",
+        "Then fill the cell, recompute the ANOVA and take one off the error df. Several missing plots need simultaneous equations or iteration. The estimate is never a recovered observation."
       ]
     },
     {
