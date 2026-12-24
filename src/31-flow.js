@@ -5,6 +5,8 @@
      edges: [{from, to, label?, side?: "l"|"r"}]
 */
 const FW={cell:168,gapx:26,rowh:66,gapy:34,pad:14};
+// a diagram shrinks to fit a phone while its text stays readable (about 8px); only a wider one scrolls
+const flowMin=W=>Math.min(430,Math.round(W*0.65));
 function flowSVG(d){
   const nodes=d.nodes||[],edges=d.edges||[];
   if(!nodes.length)return"";
@@ -45,7 +47,7 @@ function flowSVG(d){
     return shape+lines.map((t,i)=>
       '<text class="fnt" x="'+b.cx+'" y="'+(y0+i*16)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(t)+'</text>').join("");
   }).join("");
-  return'<svg class="flow" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(d.alt||d.title||"flow diagram")+'">'+
+  return'<svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+flowMin(W)+'px" role="img" aria-label="'+esc(d.alt||d.title||"flow diagram")+'">'+
     '<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
       '<path d="M0 0 L10 5 L0 10 z" class="fam"/></marker></defs>'+ed+nd+'</svg>';
 }

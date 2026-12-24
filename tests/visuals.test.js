@@ -196,5 +196,25 @@ listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visu
   l.data.scenes.forEach((s, i) => { const e = V.vScene(s, i); ok(!e.length, l.stem + " " + s.id + ": " + e.join("; ")); });
 });
 
+// on a phone the same chart is drawn on a narrower canvas, so nothing has to scroll sideways
+{
+  const box = svg => svg.match(/viewBox="0 0 ([0-9.]+)/)[1], N5 = [1, 2, 3, 4, 5];
+  const bars = { id: "b", kind: "chart", type: "bar", title: "t", alt: ALT, x: N5, series: [{ y: N5 }], marks: [{ x: 1, label: "a long label at the edge" }, { x: 1.2, label: "a second label beside it" }] };
+  const named = Object.assign({}, bars, { xlabels: N5.map(i => "a long category name " + i) });
+  const wide = R.visChartSVG(bars, -1).svg;
+  ok(box(wide) === "620", "a desktop chart keeps the wide canvas");
+  R.window = { innerWidth: 390 };
+  const phone = R.visChartSVG(bars, -1).svg;
+  ok(box(phone) === "380" && /min-width:0/.test(phone), "a phone chart is drawn narrow with no minimum width");
+  ok((phone.match(/<rect/g) || []).length === 5 && !BADOUT.test(phone), "a phone chart draws every bar");
+  ok(box(R.visChartSVG(named, -1).svg) === "620", "bars with long names keep the wide canvas");
+  const L = [...phone.matchAll(/class="vt vl" x="([0-9.]+)" y="([0-9.]+)"/g)];
+  ok(L.length === 2 && L[0][2] !== L[1][2], "labels that would touch go on two lines");
+  ok(+L[0][1] - "a long label at the edge".length * 2.8 >= 0, "a label at the edge stays inside the drawing");
+  delete R.window;
+  const two = R.visualHTML({ kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a", kind: "decision" }, { id: "b", r: 1, c: 1, label: "b", kind: "end" }], edges: [{ from: "a", to: "b" }] }, "k");
+  ok(+two.match(/min-width:(\d+)px/)[1] <= 300, "a two-column diagram fits a phone");
+}
+
 console.log((fail ? "FAIL" : "PASS") + " visuals: " + pass + " checks, " + fail + " failed");
 process.exit(fail ? 1 : 0);
