@@ -25,7 +25,7 @@ function vAuth(){
   const us=S.users||[];
   const err=S.authErr;
   return '<div class="gatewrap"><div class="gatecard">'+
-    '<div class="gatebrand"><span class="gw">NET JRF</span><span class="gs">Statistics · Paper 1 + 2</span></div>'+
+    '<div class="gatebrand"><span class="gw">NET JRF</span><span class="gs">'+esc(subjects().map(s=>s.name).join(" · "))+'</span></div>'+
     '<p class="gatelede">Pick whose progress to open. Lessons and the question bank are shared; answers, scores and mastery are kept apart per profile.</p>'+
     (!S.db&&S.dbMsg==="slow"?'<div class="banner" style="margin:0 0 14px"><div>Still downloading the lessons. On a slow connection the first visit can take a minute. This page continues by itself.</div></div>':
      !S.db?'<div class="banner bad" style="margin:0 0 14px"><div>This view has no database, so nothing can be loaded or saved. Open the page signed in to the account that owns it.</div></div>':
@@ -69,6 +69,6 @@ function signOut(){
   S.authed=false;S.askPass="";S.passVal="";S.authErr="";
   rememberProfile("");
   S.att={};S.attPk=PK_VERSION;S.attQuar={};S.attLoadFailed=false;S.mocks=[];S.topics={};S.errs=[];S.mastery={};S.cfg=Object.assign({},S.cfg);
-  resetLearn(null);S.drill=null;S.mock=null;S.route="home";
+  resetLearn(null);S.drill=null;S.mock=null;S.route=START_TAB;
   render();
 }

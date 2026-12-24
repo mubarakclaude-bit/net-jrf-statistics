@@ -11,7 +11,7 @@ function render(){
   document.body.classList.toggle("focus",
     S.focus!==false && S.route==="learn" && !!S.learn.topicId &&
     (S.learn.i>=0 || !!S.learn.quiz) && !!S.lessons[S.learn.topicId]);
-  renderNav();
+  renderNav();renderSubject();
   measureTop();
   const o=S.ready&&S.catalog?overall(2):null;
   $("#hdScore").textContent=o?("projected "+Math.round(o.proj)+"/200 · P2"):"—";
@@ -30,6 +30,15 @@ function render(){
   wire();
   featureAfterRender();
 }
+/* the subject switch in the header: shown once there is more than one subject to choose from */
+function renderSubject(){
+  const el=$("#subjSel");if(!el)return;
+  const l=subjects(),h=l.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join("");
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
+  el.hidden=!S.ready||l.length<2;el.value=S.subject;
+  el.onchange=()=>switchSubject(el.value);
+  document.title="NET JRF "+subj().name;
+}
 function measureTop(){
   const t=$("#top");if(!t)return;
   const h=document.body.classList.contains("focus")?0:Math.round(t.getBoundingClientRect().height);
@@ -38,11 +47,11 @@ function measureTop(){
 function renderNav(){
   const o=S.ready&&S.catalog?overall():null;
   const lp=o?learnProgress():null;
-  const html=TABS.concat(featureTabs()).filter(([k])=>k!=="admin"||S.isAdmin).map(([k,n])=>{
+  const html=TABS.concat(featureTabs()).filter(([k])=>HIDDEN_TABS.indexOf(k)<0&&(k!=="admin"||S.isAdmin)).map(([k,n])=>{
     let b="";
     if(k==="learn"&&lp)b=' <span class="chip '+(lp.mastered?"ok":"dim")+' num">'+lp.mastered+'/'+lp.withLesson+'</span>';
     if(k==="bank"&&o)b=' <span class="chip dim num">'+o.loaded+'</span>';
-    if(k==="mock"&&S.mocks.length)b=' <span class="chip dim num">'+S.mocks.length+'</span>';
+    if(k==="mock"&&subjMocks().length)b=' <span class="chip dim num">'+subjMocks().length+'</span>';
     return '<button data-tab="'+k+'" aria-current="'+(S.route===k)+'">'+n+b+'</button>'}).join("");
   const nav=$("#nav");
   if(nav.dataset.h===html)return;          // nothing changed — leave the scroll position alone
@@ -119,7 +128,7 @@ function vHome(){
     stat("Questions answered",o2.att+o1.att,"of "+oA.loaded+" in the bank")+
     stat("Accuracy so far",oA.att?fmtPct(oA.acc):"—",oA.cor+" of "+oA.att)+
     stat("Modules green",o2.green+o1.green,"of "+oA.ms.length+" · 80% + a mock")+
-    stat("Mocks taken",S.mocks.length,S.mocks.length?("last "+pc(S.mocks[S.mocks.length-1].c,S.mocks[S.mocks.length-1].n)+"%"):"none yet")+
+    stat("Mocks taken",subjMocks().length,subjMocks().length?("last "+pc(subjMocks()[subjMocks().length-1].c,subjMocks()[subjMocks().length-1].n)+"%"):"none yet")+
   '</div>'+
   '<div class="card" style="margin-bottom:12px"><div class="kv"><span class="lbl">Paper 2 by weightage — width is marks, colour is status</span><span class="note">click a block</span></div>'+
     stripHTML(o2.ms.slice().sort((a,b)=>(b.m.marks||0)-(a.m.marks||0)))+
@@ -139,7 +148,7 @@ function vHome(){
 function learnProgress(){
   const ix=(S.lessonIdx&&S.lessonIdx.topics)||{};
   let scenes=0,scenesTot=0,mastered=0,withLesson=0,ready=0;
-  Object.keys(ix).forEach(tid=>{
+  Object.keys(ix).filter(tid=>modById(ix[tid].moduleId)).forEach(tid=>{
     withLesson++;scenesTot+=ix[tid].scenes||1;
     scenes+=((S.topics[tid]||{}).seen||[]).length;
     const st=mrec(tid).state;
@@ -160,7 +169,7 @@ function nextAction(o2,lp){
   const out=[],ix=(S.lessonIdx&&S.lessonIdx.topics)||{};
   // 1. a lesson part-read
   let resume=null,due=null,totest=null;
-  Object.keys(ix).forEach(tid=>{
+  Object.keys(ix).filter(tid=>modById(ix[tid].moduleId)).forEach(tid=>{
     const seen=((S.topics[tid]||{}).seen||[]).length,tot=ix[tid].scenes||1,r=mrec(tid);
     if(r.state==="mastered"&&r.retestDue&&r.retestDue<now()&&!due)due=[tid,ix[tid]];
     if(seen>0&&seen<tot&&r.state!=="mastered"&&!resume)resume=[tid,ix[tid],seen,tot];

@@ -117,6 +117,10 @@ expect("a registered file name is skipped even when the copy's hash differs", de
 expect("a second copy of the same file is a duplicate", /duplicate of first\.pdf/.test(dec(fact("second.pdf", { sha256: "s" }), { s: "first.pdf" }).why));
 expect("a receipt is personal and never processed", /personal/.test(dec(fact("Online Application Receipt.pdf")).why));
 expect("a first page with a roll number is personal", /personal/.test(dec(fact("scan 01.pdf", { text: "Roll No: 1234  Date of Birth: 01-01-2000" })).why));
+expect("a blank question booklet, with empty roll-number boxes, is a paper and not personal", dec(fact("S-47-13-II (Physical Education).pdf", { text: "OMR Sheet No. ....... (To be filled by the Candidate) Roll No. PHYSICAL EDUCATION" })).kind === "questions");
+expect("a candidate's own response sheet stays personal, whatever its name", ["View Question Paper.pdf", "x.pdf"].every(n => /personal/.test(dec(fact(n, { text: "Roll No AB01 Candidate Name SOMEONE Module Name Physical Education 1 (Chosen Option)" })).why)));
+expect("a testing-agency paper is a question document even when its name does not say so", dec(fact("physical_education_78.pdf", { text: "National Testing Agency Question Paper Name : 47 Physical Education" })).kind === "questions");
+expect("Paper 1 material and the syllabus itself are skipped", /Paper 1/.test(dec(fact("RESEARCH APTITUDE .NEW.pdf")).why) && /syllabus/.test(dec(fact("Physical-Education_English.pdf", { text: "NET BUREAU NET SYLLABUS Subject : Physical Education" })).why));
 expect("an unreadable PDF is skipped with advice", /download it again/.test(dec(fact("broken.pdf", { pages: 0 })).why));
 expect("a document already started here comes first", dec(fact("half done.pdf", { inProgress: { kind: "questions", done: 4 } })).score === 100);
 const gate = dec(fact("GATE statistics paper 2025.pdf", { text: "Q.1 Even though ... Q.2 ... (A) (B)" }));

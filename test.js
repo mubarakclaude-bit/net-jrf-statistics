@@ -118,7 +118,10 @@ window.claude = { use: async (n) => {
   say('index totals=' + JSON.stringify(await page.evaluate(() => {
     const m = S.index.modules; const o = {}; Object.keys(m).forEach(k => o[k] = m[k].total); return o; })));
 
-  // ---- home numbers
+  // ---- home numbers. Home is hidden (HIDDEN_TABS in src/10-const.js): the bar must not offer it and the app opens on Learn.
+  // Unhide it here so the view behind it stays tested.
+  if (await page.locator('[data-tab="home"]').count() || await page.evaluate(() => S.route) !== 'learn') errs.push('Home should be hidden and the app should open on Learn');
+  await page.evaluate(() => { HIDDEN_TABS.length = 0; render(); go('home'); }); await page.waitForTimeout(300);
   say('hdScore="' + (await page.textContent('#hdScore')) + '"');
   const hm = await page.evaluate(() => { const o = overall(2); return { proj: Math.round(o.proj), base: Math.round(o.base), marks: o.marks, target: o.target }; });
   say('home: projected=' + hm.proj + '/200  baseline=' + hm.base + '  marks=' + hm.marks + '  targetQ=' + hm.target);

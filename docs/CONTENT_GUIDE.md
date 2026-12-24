@@ -144,3 +144,15 @@ Every question has a permanent number (`#127` in the app), kept in `seed/meta_nu
 `node tools/question-audit.js` scores every question on what is shown; `--weak 20` lists the sets to do next, `--write` refreshes
 `reports/question_audit.csv`. All fields are optional, so a question without them still works. The header of `tools/teach.js`
 describes the whole format.
+
+## Adding a subject
+
+The switch at the top of the app lists `subjects` in `seed/catalog.json`. No app code changes for a new one:
+
+1. Add `{ "id", "name", "code" }` to `subjects`.
+2. Add its Paper 2 modules, each with `"subject": "<id>"`, and their topics. Module and topic ids are unique across
+   subjects, so give them a prefix (Physical Education uses `pe`). A module without `subject` (Paper 1) shows under all.
+3. Add the modules to `seed/meta_syllabus.json`.
+4. Add banks and lessons as usual. Their module id places them under the subject.
+
+`HIDDEN_TABS` in `src/10-const.js` lists tabs that are switched off (Home, since 25 Dec 2026); empty it to show them.
