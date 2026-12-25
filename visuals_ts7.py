@@ -116,7 +116,18 @@ VIS["s7"].append(chart("cumulative-periodogram", "line", "The cumulative periodo
     [float(x) for x in lin], [series("white noise", cw), series("AR(1), φ = 0.8", ca, "alt"), series("straight line: flat spectrum", lin, "aux")], at=5, xlab="fraction of the frequency range 0 to π", ylab="cumulative share of the periodogram", ymin=0, ymax=1,
     caption="Largest gap from the line: %.2f for white noise, %.2f for the AR(1). The test bound is about ±%.2f. The AR(1) piles its variance at low frequencies, so its curve starts steeply." % (dw, da, bound)))
 
-write("seed/lesson_ts7.json", VIS, "1.7",
+u = np.linspace(0, 1, 41)
+bart = 1 - u
+hann = (1 + np.cos(np.pi * u)) / 2
+parz = np.where(u <= .5, 1 - 6 * u**2 + 6 * u**3, 2 * (1 - u)**3)
+assert bart[0] == hann[0] == parz[0] == 1 and max(bart[-1], hann[-1], parz[-1]) < 1e-12 and abs(bart[20] - .5) < 1e-9 and abs(hann[20] - .5) < 1e-9 and abs(parz[20] - .25) < 1e-9
+VIS["s14"] = [chart("lag-windows", "line", "The three lag windows: how much weight each lag keeps",
+    "Weight against lag divided by the cut-off M. All three windows start at 1 and end at 0. Bartlett falls in a straight line, Tukey-Hanning as a raised cosine, and Parzen falls fastest: halfway they stand at 0.5, 0.5 and 0.25.",
+    [round(float(v), 4) for v in u], [series("Bartlett", bart), series("Tukey–Hanning", hann, "alt"), series("Parzen", parz, "aux")],
+    at=3, xlab="lag k / cut-off M", ylab="weight on γ̂ₖ", ymin=0, ymax=1,
+    caption="Each window trusts the short lags and removes the long ones. Halfway to the cut-off Parzen keeps 0.25 of the weight and the other two keep 0.5, so at the same M Parzen smooths the most.")]
+
+write("seed/lesson_ts7.json", VIS, "1.11",
       "visuals added (visuals_ts7.py) — a seeded 12-period cycle in noise as an ACF and as a periodogram, the MA(1) spectrum under both sign conventions, "
       "the periodogram's non-shrinking spread, the 1/sqrt(m) smoothing, and the cumulative periodogram. All simulations use a fixed numpy seed. "
       "Asserts the periodogram peak at j = 20 (omega = 2 pi/12), 0.09 and 2.89 for the MA(1) density x 2 pi, area 1.49, mean near 1/(2 pi) and sd in 0.13-0.19 for each n, "

@@ -40,11 +40,12 @@ def lab(c):
     return "c = %g: %s" % (c, "cuts the circle twice" if meets(c) else "misses the circle")
 assert [meets(c) for c in cs] == [False, True, True, True, True, True, False]
 fr = [frame(lab(c), [cy, seg(c)[1]], xs=[None, seg(c)[0]],
-      note=("f takes the value %.4f at the touching point (%.4f, %.4f)." % (c, c / 2, c / 2)) if abs(abs(c) - np.sqrt(2)) < 1e-9 else None) for c in cs]
+      note=("f takes the value %.4f at the touching point (%.4f, %.4f)." % (c, c / 2, c / 2)) if abs(abs(c) - np.sqrt(2)) < 1e-9 else
+      "Two points of the circle give f = %s, so f can still be pushed further." % ("%g" % c).replace("-", "−") if meets(c) else "No point of the circle gives f = %s." % ("%g" % c).replace("-", "−")) for c in cs]
 x0, y0 = seg(cs[0])
 VIS["s6"].append(chart("tangency", "line", "Slide the level line x + y = c across the circle x² + y² = 1",
     "Animated plane picture with equal axes: the unit circle stays fixed while the straight line x + y = c moves from c = -2 to c = 2. It misses the circle at c = ±2, cuts it twice for |c| < √2 and just touches it at c = ±√2, at the points ±(0.7071, 0.7071).",
     None, [series("constraint x² + y² = 1", cy, x=cx), series("level line x + y = c", y0, "alt", x=x0)],
     at=1, equal=True, xmin=-2, xmax=2, ymin=-2, ymax=2, xlab="x", ylab="y", frames=fr, ms=1300,
     caption="Press play. While the line cuts the circle, a larger c is still reachable. The largest c that meets the circle is where the line only touches it: there the circle's normal ∇g and the line's normal ∇f = (1, 1) point the same way."))
-write("seed/lesson_ma11.json", VIS, "1.4", "visual added: level line sliding across the constraint circle, animated; computed with numpy.")
+write("seed/lesson_ma11.json", VIS, "1.6", "a note for every position of the level line; visual added: level line sliding across the constraint circle, animated; computed with numpy.")

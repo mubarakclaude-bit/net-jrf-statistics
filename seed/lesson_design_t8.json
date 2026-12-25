@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.5",
+  "version": "4.6",
   "status": "approved",
   "estMin": 100,
   "objectives": [
@@ -168,7 +168,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -516,7 +516,112 @@
             "to": "n3"
           }
         ]
-      }
+      },
+      "visuals": [
+        {
+          "id": "play-1",
+          "kind": "chart",
+          "title": "Add blocks one at a time and count the non-zero eigenvalues of C",
+          "alt": "Four bars, the eigenvalues of the information matrix for four treatments. With blocks {1,2} and {3,4} only two are non-zero. Adding {2,3} makes three non-zero, which is v − 1, so the design is connected.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "eigenvalue of C",
+              "y": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "frames": [
+            {
+              "label": "{1,2}",
+              "series": [
+                {
+                  "y": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Rank 1 of the 3 needed. Not connected."
+            },
+            {
+              "label": "+ {3,4}",
+              "series": [
+                {
+                  "y": [
+                    1.0,
+                    1.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Rank 2 of the 3 needed. Not connected."
+            },
+            {
+              "label": "+ {2,3}",
+              "series": [
+                {
+                  "y": [
+                    1.707107,
+                    1.0,
+                    0.292893,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Rank 3 of the 3 needed. Connected."
+            },
+            {
+              "label": "+ {1,4}",
+              "series": [
+                {
+                  "y": [
+                    2.0,
+                    1.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Rank 3 of the 3 needed. Connected."
+            },
+            {
+              "label": "all six pairs",
+              "series": [
+                {
+                  "y": [
+                    2.0,
+                    2.0,
+                    2.0,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Rank 3 of the 3 needed. Connected."
+            }
+          ],
+          "xlab": "eigenvalue, largest first",
+          "ylab": "size",
+          "ymin": 0,
+          "ymax": 2.2,
+          "caption": "One eigenvalue is always 0. The design is connected when the other three are not. With all six pairs they are also equal, which is balance."
+        }
+      ]
     },
     {
       "kind": "theory",

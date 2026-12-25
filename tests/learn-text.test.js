@@ -3,6 +3,7 @@
  *   1. no character of any paragraph, theory block, refresher or scenario is added, lost or moved by the layout
  *   2. an authored line break is never run into the line before it
  *   3. a long paragraph is shown as short ones; only a single long sentence may stay long
+ *   4. every entry of Ways to remember is shown, whether it is a string or {hook, why}
  * Run: node tests/learn-text.test.js   (exit 1 on any failure). No browser and no build needed. */
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
@@ -34,6 +35,19 @@ for (const [id, t] of texts) {
 check("layout keeps every character (" + texts.length + " texts)", texts.length > 5000 && !lost.length, lost.length + ": " + lost.slice(0, 5).join(", "));
 check("every authored line break is shown", !ran.length, ran.slice(0, 5).join(", "));
 check("long paragraphs are broken between sentences", !long.length, long.length + ": " + long.slice(0, 4).join(" | "));
+// Ways to remember: an entry is a plain string (the current standard) or {hook, why} (the older shape)
+const tFrom = learn.indexOf("function tricksHTML("), tTo = learn.indexOf("\nfunction ", tFrom + 1);
+const aids = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\nconst askBox=()=>'',reqBox=()=>'',examName=()=>'';\n" + learn.slice(tFrom, tTo) + "\nreturn {tricksHTML, richText};")();
+const blank = [], shapes = { string: 0, object: 0 };
+for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f))) {
+  const les = JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")), h = aids.tricksHTML(les, null);
+  for (const x of les.revision.tricks) {
+    shapes[typeof x]++;
+    const inner = typeof x === "string" ? "<b>" + aids.richText(x) + "</b>" : "<b>" + aids.richText(x.hook) + "</b><span>" + aids.richText(x.why) + "</span>";
+    if (!h.includes('<div class="trick">' + inner + "</div>")) blank.push(f + ": " + (x.hook || x));
+  }
+}
+check("every way to remember is shown (" + shapes.string + " strings, " + shapes.object + " with a reason)", shapes.string > 400 && shapes.object > 50 && !blank.length, blank.length + ": " + blank.slice(0, 3).join(" | "));
 check("an initial does not end a sentence", api.teachParts("The design is due to J. Neyman. " + "Words fill this sentence up. ".repeat(14).trim())[0].startsWith("The design is due to J. Neyman."), "split after J.");
 check("a chain breaks at relations, not inside brackets", api.chainLines("Var(aX₁ + (1 − a)X₂) = a²σ² + (1 − a)²σ² = σ²[a² + (1 − a)²]").length === 2, "wrong lines");
 check("aT₁ + (1 − a)T₂ stays in one formula", /<span class="dm">aT₁ \+/.test(api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows.")), api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows."));
@@ -56,4 +70,17 @@ for (const [id, sc] of guided) {
   if ((shown.match(/class="wy"/g) || []).length !== why.length || why.some(s => !shown.includes(api.partsHTML(s.why))) || /class="wy"/.test(closed)) hidden.push(id);
 }
 check("a guided solution shows the reason of every step (" + reasons + "), only once it is opened", reasons > 400 && !hidden.length, hidden.length + ": " + hidden.slice(0, 4).join(", "));
+check("a product of bracketed fractions keeps its brackets; a lone one drops them", /\(<span class="frac">/.test(api.teachHTML("It is (1/2)(1/3) here.")) && !/\(<span class="frac">/.test(api.teachHTML("It is (1/2) here.")), "brackets");
+// vcheck.js: an explore scene is about its own subject, and a drawing sits where the app shows it
+{
+  const cp = require("child_process"), os = require("os"), F = require("fs"), P = require("path"), ROOT = P.join(__dirname, "..");
+  const run = edit => { const L = JSON.parse(F.readFileSync(P.join(ROOT, "seed/lesson_rg1.json"), "utf8")); edit(L);
+    const f = P.join(F.mkdtempSync(P.join(os.tmpdir(), "vc-")), "lesson_rg1.json"); F.writeFileSync(f, JSON.stringify(L));
+    const r = cp.spawnSync("node", ["vcheck.js", f], { cwd: ROOT, encoding: "utf8" }); return r.stdout + r.stderr; };
+  const ex = L => L.scenes.find(s => s.kind === "explore");
+  check("an explore scene may carry its own playable drawing", !/\(explore\)/.test(run(() => {})), "refused");
+  check("a slider from another subject is refused", /belongs to another subject/.test(run(L => { ex(L).viz = { type: "rank-null" }; })), "accepted");
+  check("an explore scene with nothing to change is refused", /nothing to change/.test(run(L => { ex(L).visuals.forEach(v => { delete v.frames; }); })), "accepted");
+  check("a drawing placed after a paragraph that is never shown is refused", /shows no paragraphs/.test(run(L => { L.scenes.find(s => s.kind === "guided").visuals = [Object.assign({}, ex(L).visuals[0], { id: "x", at: 0 })]; })), "accepted");
+}
 process.exit(failed ? 1 : 0);

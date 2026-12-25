@@ -512,7 +512,11 @@ def q77():
 def q78():
     import math
     from fractions import Fraction
-    return 'B' if Fraction(1,math.comb(4,2))==Fraction(1,6) else 'D'
+    # the first two tests settle it when both machines are faulty or both are good
+    from itertools import combinations
+    first=[set(c) for c in combinations(range(4),2)]
+    settled=sum(c=={0,1} or c=={2,3} for c in first)
+    return 'A' if Fraction(settled,math.comb(4,2))==Fraction(1,3) else 'D'
 
 
 def q79():
@@ -1306,7 +1310,8 @@ def q214():
 
 def q215():
     from fractions import Fraction as F
-    return 'A' if (1-F(1,5))*(1-F(1,4))==F(3,5) else 'D'
+    # one race, one winner: the two wins exclude each other
+    return 'C' if 1-(F(1,5)+F(1,4))==F(11,20) else 'D'
 
 
 def q216():

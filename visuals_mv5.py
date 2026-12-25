@@ -51,4 +51,4 @@ VIS["s6"] = [anatomy("mv-W-add", "Adding independent Wisharts on a common scale"
     "Two independent Wishart matrices with the same scale Σ add up to a Wishart matrix with the degrees of freedom added: 4 plus 6 gives 10.",
     [("W₁ ~ W₃(4, 2I)", "n₁ = 4", "ac"), ("+", None, None), ("W₂ ~ W₃(6, 2I)", "n₂ = 6", "och"), ("=", None, None), ("W₁+W₂ ~ W₃(10, 2I)", "n = 10, mean 10·2I = 20I", "ok")],
     at=0, caption="The scale matrix must match; only the degrees of freedom add. This is the matrix form of χ²ₘ + χ²ₙ = χ²ₘ₊ₙ.")]
-write(SEED, VIS, "1.2", "visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py")
+write(SEED, VIS, "1.4", "visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py")

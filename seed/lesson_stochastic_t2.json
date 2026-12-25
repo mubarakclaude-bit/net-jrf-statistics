@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Stationary distributions",
  "engine": "B",
  "engineName": "A stationary distribution is a probability distribution that is unchanged by one transition.",
- "version": "4.8",
+ "version": "4.10",
  "status": "approved",
  "estMin": 122,
  "objectives": [
@@ -121,10 +121,6 @@
    "mins": 7,
    "title": "Read the stationary equation",
    "objective": "Translate the definition into a matrix equation.",
-   "viz": {
-    "type": "disc-pmf",
-    "caption": "A probability distribution is stationary when one transition leaves every state probability unchanged."
-   },
    "body": [
     "Use row vectors throughout this lesson. If the current distribution is π, the next distribution is πP.",
     "Stationarity requires πP=π. This says that the probability mass arriving at each state equals the mass assigned to that state in π.",
@@ -490,20 +486,24 @@
    "answer": "π=(1/3,1/3,1/3).",
    "solution": [
     {
-     "say": "The first coordinate gives x=x/2+z/2, so x=z.",
-     "why": "Use the first column of P: state 1 is entered from states 1 and 3, each with probability 1/2."
+     "say": "Read the first coordinate of πP = π.",
+     "why": "Use the first column of P: state 1 is entered from states 1 and 3, each with probability 1/2.",
+     "math": "x = x/2 + z/2 ⟹ x = z"
     },
     {
-     "say": "The second gives y=x/2+y/2, so y=x.",
-     "why": "The second column gives entries from states 1 and 2. The third equation is implied by the first two."
+     "say": "Read the second coordinate.",
+     "why": "The second column gives entries from states 1 and 2. The third equation is implied by the first two.",
+     "math": "y = x/2 + y/2 ⟹ y = x"
     },
     {
-     "say": "Thus x=y=z. Since x+y+z=1, each equals 1/3.",
-     "why": "The equations fix only the ratios. The total probability of 1 fixes the values."
+     "say": "All three are equal, and they must add up to 1.",
+     "why": "The equations fix only the ratios. The total probability of 1 fixes the values.",
+     "math": "x = y = z,  x + y + z = 1 ⟹ x = y = z = 1/3"
     },
     {
-     "say": "Multiplication confirms (1/3,1/3,1/3)P=(1/3,1/3,1/3).",
-     "why": "The columns of P also add to 1, so P is doubly stochastic. For such a chain the uniform distribution is always stationary."
+     "say": "Multiply to confirm that the vector does not change.",
+     "why": "The columns of P also add to 1, so P is doubly stochastic. For such a chain the uniform distribution is always stationary.",
+     "math": "(1/3, 1/3, 1/3)P = (1/3, 1/3, 1/3)"
     }
    ],
    "scenario": {
@@ -575,20 +575,24 @@
    "answer": "Every vector π=(t,1−t,0), 0≤t≤1, is stationary; the stationary distribution is not unique.",
    "solution": [
     {
-     "say": "Multiplication gives πP=(x+z/3,y+z/3,z/3).",
-     "why": "Each entry uses one column of P. State 3 sends a third of its probability to each state."
+     "say": "Multiply the unknown vector by P.",
+     "why": "Each entry uses one column of P. State 3 sends a third of its probability to each state.",
+     "math": "πP = (x + z/3, y + z/3, z/3)"
     },
     {
-     "say": "Equating to (x,y,z) gives z/3=z, hence z=0.",
-     "why": "State 3 loses probability at every step and nothing returns. In the long run it holds none."
+     "say": "Set the third coordinate equal to z.",
+     "why": "State 3 loses probability at every step and nothing returns. In the long run it holds none.",
+     "math": "z/3 = z ⟹ z = 0"
     },
     {
-     "say": "The first two equations then impose no restriction beyond x+y=1.",
-     "why": "With z = 0 the equations become x = x and y = y. States 1 and 2 are both absorbing, so they keep whatever they have."
+     "say": "With z = 0 the first two equations hold for any x and y. Only the total is left as a condition.",
+     "why": "With z = 0 the equations become x = x and y = y. States 1 and 2 are both absorbing, so they keep whatever they have.",
+     "math": "x + y = 1"
     },
     {
-     "say": "Nonnegativity gives 0≤x≤1. Write x=t and y=1−t. Every such vector is stationary.",
-     "why": "There are two closed classes, so the stationary distribution is not unique. The starting point decides how the probability is shared."
+     "say": "Probabilities cannot be negative, so t runs from 0 to 1. Every such vector is stationary.",
+     "why": "There are two closed classes, so the stationary distribution is not unique. The starting point decides how the probability is shared.",
+     "math": "x = t,  y = 1 − t,  z = 0,  0 ≤ t ≤ 1"
     }
    ],
    "ask": {
@@ -1043,7 +1047,7 @@
    "why": "Mathematical foundations of Markov chains and invariant measures."
   }
  ],
- "provenance": "v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v4.3, December 2026: visuals added: stationarity bars, solve recipe; verified in visuals_st2.py Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning. Version 4.2 adds time reversal, detailed balance, walks on graphs, the Ehrenfest model, the convergence and ergodic theorems and invariant measures on infinite chains in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 27 to 31, 34 to 38 and 41 to 45. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.10, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.9, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v4.3, December 2026: visuals added: stationarity bars, solve recipe; verified in visuals_st2.py Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning. Version 4.2 adds time reversal, detailed balance, walks on graphs, the Ehrenfest model, the convergence and ergodic theorems and invariant measures on infinite chains in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 27 to 31, 34 to 38 and 41 to 45. Numerical examples are checked by verify_markov_chains_2.py.",
  "mastery": {
   "minQ": 10,
   "pass": 80,

@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.3 ANOVA decomposition and overall F test",
  "engine": "B",
  "engineName": "Decompose total variation into explained and residual parts, then derive the overall regression F test and its expression through R².",
- "version": "1.4",
+ "version": "1.6",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Matrix basis for sums-of-squares decomposition."
   }
  ],
- "provenance": "v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -221,8 +221,8 @@
      "If the model explains little relative to residual noise, F tends to be small. If it explains a substantial amount relative to residual variation, F tends to be large.",
      "The test evaluates the joint contribution of all slope terms, not one selected predictor."
     ],
-    "q": "Which two components add to corrected total sum of squares?",
-    "answer": "Regression sum of squares and residual sum of squares."
+    "q": "Which two components add to corrected total sum of squares?\nThen try: n = 23 observations and 2 predictors give corrected TSS = 100 and RegSS = 60. Find F and R².",
+    "answer": "Regression sum of squares and residual sum of squares.\nRSS = 100 − 60 = 40 on 23 − 2 − 1 = 20 degrees of freedom. So F = (60/2)/(40/20) = 15 and R² = 0.60."
    },
    "ask": {
     "q": "What does the overall F test compare?",
@@ -553,10 +553,6 @@
     "OLS residuals are orthogonal to the fitted space. With an intercept, e is also orthogonal to the constant vector, so e′(ŷ−ȳ1)=0.",
     "Taking squared lengths gives (y−ȳ1)′(y−ȳ1)=(ŷ−ȳ1)′(ŷ−ȳ1)+e′e. This is TSS=RegSS+RSS."
    ],
-   "viz": {
-    "type": "rank-null",
-    "caption": "Orthogonal fitted and residual components give an additive sum-of-squares decomposition."
-   },
    "ask": {
     "q": "Which cross-product disappears when the squared norm is expanded?",
     "nudge": "It is twice the inner product between fitted deviations and residuals."
@@ -592,6 +588,106 @@
       }
      ],
      "caption": "A right-angled triangle in n dimensions: TSS is the hypotenuse squared, RegSS and RSS the legs squared."
+    },
+    {
+     "id": "play-cross",
+     "kind": "chart",
+     "title": "The cross-product goes to zero at the least-squares fit",
+     "alt": "Three bars for a line through the mean with a changing slope: squared fitted deviations, squared residuals and twice the cross-product. They always add to 10. At the least-squares slope 0.9 they are 8.1, 1.9 and 0.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "sum of squares",
+       "y": [
+        0.9,
+        5.5,
+        3.6
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "frames": [
+      {
+       "label": "slope 0.3",
+       "series": [
+        {
+         "y": [
+          0.9,
+          5.5,
+          3.6
+         ]
+        }
+       ],
+       "note": "0.9 + 5.5 + 3.6 = 10. The cross-product is still there."
+      },
+      {
+       "label": "slope 0.5",
+       "series": [
+        {
+         "y": [
+          2.5,
+          3.5,
+          4.0
+         ]
+        }
+       ],
+       "note": "2.5 + 3.5 + 4 = 10. The cross-product is still there."
+      },
+      {
+       "label": "slope 0.7",
+       "series": [
+        {
+         "y": [
+          4.9,
+          2.3,
+          2.8
+         ]
+        }
+       ],
+       "note": "4.9 + 2.3 + 2.8 = 10. The cross-product is still there."
+      },
+      {
+       "label": "slope 0.9",
+       "series": [
+        {
+         "y": [
+          8.1,
+          1.9,
+          0.0
+         ]
+        }
+       ],
+       "note": "8.1 + 1.9 + 0 = 10. The cross-product is zero, so TSS = RegSS + RSS."
+      },
+      {
+       "label": "slope 1.1",
+       "series": [
+        {
+         "y": [
+          12.1,
+          2.3,
+          -4.4
+         ]
+        }
+       ],
+       "note": "12.1 + 2.3 − 4.4 = 10. The cross-product is still there."
+      }
+     ],
+     "xlabels": [
+      "fitted",
+      "residual",
+      "2 × cross"
+     ],
+     "ylab": "sum of squares",
+     "ymin": -6,
+     "ymax": 13,
+     "caption": "Data (1, 2), (2, 3), (3, 5), (4, 4), (5, 6), with TSS = 10. For other slopes the expansion needs the third bar. The two-term split belongs to the least-squares fit."
     }
    ]
   },

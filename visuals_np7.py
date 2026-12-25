@@ -87,6 +87,6 @@ VIS["s11"] = [compare("pointwise-uniform", "Pointwise or uniform?",
                           "This is the quantity the KS statistic measures"])],
     at=1, caption="Pointwise statements are about one place on the curve. The uniform statement controls the whole curve at once.")]
 
-write("seed/lesson_nonparam_t7.json", VIS, "1.4",
+write("seed/lesson_nonparam_t7.json", VIS, "1.5",
       "visuals added: staircase for 2, 3, 3, 4, 6, Glivenko-Cantelli frames, variance arches, pointwise vs uniform compare; "
       "verified Fn(3) = 3/5, Fn(3-) = 1/5, jump 2/5, variance peaks 1/(4n) at F = 0.5, sup gap falls across the frames.")

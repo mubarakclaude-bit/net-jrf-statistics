@@ -650,7 +650,7 @@ for L, (y, t) in yr.items():
 out[q["id"]] = dict(work=order_work(q, yr) + ["Remember: the NSO (2019) is the newest; it was formed by merging the CSO and the NSSO."])
 q = osrc["j26-id114593"]
 out[q["id"]] = dict(work=match_work(q, {"A": "IV", "B": "III", "C": "I", "D": "II"},
-                                    {"A": "Mahalanobis distance", "B": "Sukhatme, sampling with varying probabilities (by elimination)",
+                                    {"A": "Mahalanobis distance", "B": "Des Raj, ordered estimates in sampling with varying probabilities",
                                      "C": "Bose with Nair introduced PBIB designs", "D": "Roy's union–intersection multivariate tests"}))
 
 

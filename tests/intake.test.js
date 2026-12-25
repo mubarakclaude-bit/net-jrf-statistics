@@ -363,6 +363,8 @@ w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ c
 expect("state gives a gap to the model as a lesson edit", T.actor(id7, T.loadSeed()).task === "edit-lessons");
 expect("a bank name comes from the title, and never one already taken",
   T.bankName("JAM 2024 — Probability (set 2)", "abcdef123456") === "jam_2024_probability_set_2" && T.bankName("12", "abcdef123456") === "source_abcdef");
+expect("two papers whose long titles start alike get different names",
+  T.bankName("UGC NET Physical Education Paper II, September 2013", "96c47e08f105") !== T.bankName("UGC NET Physical Education Paper III, September 2013", "9eaf93679199"));
 expect("a document waiting in the bundle is skipped by the planner",
   T.classify({ name: "x.pdf", sha256: "9".repeat(64), pages: 3, text: "", textChars: 900, bundled: true }, [], {}).decision === "skip");
 const id5 = "def0def0def0";

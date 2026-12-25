@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Conditioning → Conditional expectation and total variance",
  "engine": "B",
  "engineName": "Probability — splitting variability into the part a variable explains and the rest",
- "version": "1.6",
+ "version": "1.10",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -196,7 +196,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.10, December 2026: a summary table for the text-only s10 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -267,7 +267,7 @@
    "objective": "See why the total variance splits into a within part and a between part before any algebra.",
    "body": [
     "Suppose you are told the average number of defects per batch is 3.2. How variable is it? The answer depends on something the average does not reveal: whether all batches are alike.",
-    "If every batch comes off the same machine running at rate 3.2, the variability is whatever that one machine produces. But if some batches come off a careful machine at rate 2 and others off a rough one at rate 5, there are two sources of variability stacked on each other — the scatter each machine produces on its own, and the swing between machines.",
+    "If every batch comes off the same machine running at rate 3.2, the variability is whatever that one machine produces.\nBut if some batches come off a careful machine at rate 2 and others off a rough one at rate 5, there are two sources of variability stacked on each other — the scatter each machine produces on its own, and the swing between machines.",
     "Both contribute, and they contribute additively. That is the law of total variance: the average of the within-machine variances, plus the variance of the machine averages. Neither term alone is the answer and neither can be ignored.",
     "The practical consequence is that ignoring the second term understates the variability — often badly. A model fitted as though there were one homogeneous population will produce intervals that are too narrow and will be surprised more often than it predicts."
    ],
@@ -282,7 +282,7 @@
      "Checking averages could not reveal this, because both models have the same mean. Compare the variance with the mean instead."
     ],
     "q": "Why did the Poisson model get the mean right and the variance wrong?",
-    "answer": "Because the tower property makes the mean insensitive to the heterogeneity: E(Y) = E[E(Y|X)] = E(X), so the portfolio mean is the average rate whether or not rates vary. The variance has no such property — it picks up both E[Var(Y|X)] and Var[E(Y|X)], and the Poisson model silently set the second term to zero. Heterogeneity in the population affects the variance and leaves the mean untouched, so a model can be calibrated correctly on averages and still be badly wrong about risk."
+    "answer": "Because the tower property makes the mean insensitive to the heterogeneity: E(Y) = E[E(Y|X)] = E(X), so the portfolio mean is the average rate whether or not rates vary.\nThe variance has no such property — it picks up both E[Var(Y|X)] and Var[E(Y|X)], and the Poisson model silently set the second term to zero. Heterogeneity in the population affects the variance and leaves the mean untouched, so a model can be calibrated correctly on averages and still be badly wrong about risk."
    },
    "ask": {
     "q": "If every policyholder had exactly the same claim rate, what would Var[E(Y | X)] be, and what would the law of total variance reduce to?",
@@ -654,7 +654,7 @@
      "why": "The decomposition and the direct calculation agree exactly, as they must. Note that 5.36 exceeds the mean of 3.2 — the mixture is overdispersed relative to a Poisson, and by exactly the between term."
     }
    ],
-   "after": "The structure to carry away: Var(Y) = 5.36 while a single Poisson with mean 3.2 would have variance 3.2. The excess of 2.16 is precisely the variance of the machine rates. So heterogeneity in the population shows up entirely in the variance and not at all in the mean — which is the insurer's problem from the previous section, now with numbers."
+   "after": "The structure to carry away: Var(Y) = 5.36 while a single Poisson with mean 3.2 would have variance 3.2.\nThe excess of 2.16 is precisely the variance of the machine rates. So heterogeneity in the population shows up entirely in the variance and not at all in the mean — which is the insurer's problem from the previous section, now with numbers."
   },
   {
    "kind": "recall",
@@ -769,7 +769,7 @@
     {
      "t": "def",
      "h": "Poisson over a Gamma gives a negative binomial",
-     "body": "Mixing a Poisson over a Gamma-distributed mean produces a negative binomial marginal. This is the classical result behind modelling count data with a negative binomial whenever it is more variable than a Poisson allows — insurance claims, accident counts, species abundance. The Gamma is chosen partly because it makes the integral tractable and partly because it is flexible enough to be plausible."
+     "body": "Mixing a Poisson over a Gamma-distributed mean produces a negative binomial marginal. This is the classical result behind modelling count data with a negative binomial whenever it is more variable than a Poisson allows — insurance claims, accident counts, species abundance.\nThe Gamma is chosen partly because it makes the integral tractable and partly because it is flexible enough to be plausible."
     },
     {
      "t": "def",
@@ -784,7 +784,7 @@
     {
      "t": "step",
      "h": "The common pattern",
-     "body": "In every case the within term is the average of the conditional variances and the between term is the variance of the conditional means, and the marginal is more variable than the conditional family at the same mean. What differs is whether the resulting marginal has a convenient name. Poisson–Gamma, Binomial–Beta and Normal–Normal do; most pairings do not, and then you compute the two moments by the law and stop there — which is exactly what Q45 asks for."
+     "body": "In every case the within term is the average of the conditional variances and the between term is the variance of the conditional means, and the marginal is more variable than the conditional family at the same mean.\nWhat differs is whether the resulting marginal has a convenient name. Poisson–Gamma, Binomial–Beta and Normal–Normal do; most pairings do not, and then you compute the two moments by the law and stop there — which is exactly what Q45 asks for."
     }
    ],
    "ask": {
@@ -1683,7 +1683,7 @@
     "For (d), think about what X is in a model where each group has its own intercept."
    ],
    "answer": "(a) E(Y) = 0 and Var(Y) = 1 + σ². (b) N(0, 1 + σ²). (c) √5 ≈ 2.24 times wider. (d) The between-group variance component.",
-   "check": "Two things worth being exact about. In (a) the within term is E[Var(Y|X)] = E(1) = 1, because the conditional variance here is a constant and does not depend on X at all — which is the case that makes the arithmetic easy and also the case people over-think. And in (c) the factor is √5, not 5: variances add, so standard deviations and interval widths grow with the square root. Ignoring a variance component of 4 against a residual variance of 1 makes intervals less than half the width they should be, which is why random-effects models exist.",
+   "check": "Check (a): the within term is E[Var(Y|X)] = E(1) = 1. The conditional variance is a constant here and does not depend on X.\nCheck (c): the factor is √5, not 5. Variances add, so standard deviations and interval widths grow with the square root.\nIgnoring a variance component of 4 beside a residual variance of 1 makes intervals less than half the width they should be. This is why random-effects models exist.",
    "scenario": {
     "teaser": "A multi-centre trial reports an interval that is far too narrow, and the reason is a term set to zero.",
     "title": "Why a random effect is not optional",
@@ -1696,7 +1696,7 @@
      "The general lesson is the insurer's again in a different setting: pooling heterogeneous groups gets the mean right and the uncertainty wrong, and the error is always in the direction of overconfidence."
     ],
     "q": "Why does pooling heterogeneous centres leave the estimated mean roughly right while making the interval badly wrong?",
-    "answer": "Because the tower property makes the mean insensitive to the grouping — averaging the centre means recovers the grand mean whether or not the centres differ. The variance has no such property: pooling discards Var[E(Y | centre)] entirely, so the reported uncertainty omits the between-centre component. The estimate is near-unbiased and the interval around it is too narrow, which is the worst combination because the result looks both correct and precise."
+    "answer": "Because the tower property makes the mean insensitive to the grouping — averaging the centre means recovers the grand mean whether or not the centres differ.\nThe variance has no such property: pooling discards Var[E(Y | centre)] entirely, so the reported uncertainty omits the between-centre component. The estimate is near-unbiased and the interval around it is too narrow, which is the worst combination because the result looks both correct and precise."
    },
    "solution": [
     {
@@ -1767,14 +1767,14 @@
    "mins": 7,
    "title": "On your own — four quick conditional expectations",
    "objective": "Apply the two laws to cases where one term or the other is the whole answer.",
-   "problem": "In each case give what is asked. (a) Y | X ~ Poisson(X), X ~ Gamma with mean 3 and variance 6: find E(Y) and Var(Y). (b) Y | X ~ Binomial(10, X), X ~ Beta(2, 3): find E(Y). (c) X and Y independent with E(Y) = 7: find E(Y | X) and Var[E(Y | X)]. (d) Y | X ~ N(X, X²) with X taking the values 1 and 3 with equal probability: find Var(Y).",
+   "problem": "In each case give what is asked.\n(a) Y | X ~ Poisson(X), X ~ Gamma with mean 3 and variance 6: find E(Y) and Var(Y).\n(b) Y | X ~ Binomial(10, X), X ~ Beta(2, 3): find E(Y).\n(c) X and Y independent with E(Y) = 7: find E(Y | X) and Var[E(Y | X)].\n(d) Y | X ~ N(X, X²) with X taking the values 1 and 3 with equal probability: find Var(Y).",
    "hints": [
     "For (a) and (b), identify E(Y|X) and Var(Y|X) as functions of X, then take the required moments of X.",
     "For (c), independence makes the conditional mean a constant. What is the variance of a constant?",
     "For (d) both conditional moments depend on X, so both terms need work. Compute E(X²) and Var(X) for a two-point variable."
    ],
    "answer": "(a) E(Y) = 3, Var(Y) = 9. (b) E(Y) = 4. (c) E(Y | X) = 7 and Var[E(Y | X)] = 0. (d) Var(Y) = 6.",
-   "check": "Three points. In (a) the answer Var(Y) = E(X) + Var(X) = 3 + 6 = 9 again exceeds the mean, as every Poisson mixture must. In (c) the whole point is that the between term vanishes under independence, so the law degenerates to an identity — and a question offering a non-zero value there is testing whether you know that. In (d) both terms contribute: the within term is E(X²) = 5 and the between term is Var(X) = 1, giving 6; forgetting that Var(Y|X) = X² depends on X and treating it as a constant is the error.",
+   "check": "Check (a): Var(Y) = E(X) + Var(X) = 3 + 6 = 9 exceeds the mean, as in every Poisson mixture where X varies.\nCheck (c): the between term vanishes under independence. An option with a non-zero value there tests whether you know that.\nCheck (d): both terms contribute. The within term is E(X²) = 5 and the between term is Var(X) = 1, giving 6. The usual error is to treat Var(Y|X) = X² as a constant.",
    "solution": [
     {
      "say": "(a) A Poisson mixed over a Gamma.",
@@ -1829,6 +1829,35 @@
    "ask": {
     "q": "Rao–Blackwell improves an estimator by conditioning. In terms of the two terms, where does the improvement come from?",
     "nudge": "Which of the two terms is the variance of the conditioned estimator, and which is the part that gets discarded?"
+   },
+   "table": {
+    "caption": "The total variance is always the sum of the last two columns.",
+    "head": [
+     "setting",
+     "condition on",
+     "explained part",
+     "left-over part"
+    ],
+    "rows": [
+     [
+      "Rao–Blackwell",
+      "Sufficient statistic S",
+      "Var[E(T|S)], kept",
+      "E[Var(T|S)], removed"
+     ],
+     [
+      "Posterior prediction",
+      "The parameter",
+      "Posterior variance of the mean",
+      "Average sampling variance"
+     ],
+     [
+      "Random effects",
+      "The group label",
+      "Between groups",
+      "Within groups"
+     ]
+    ]
    }
   },
   {
@@ -1970,7 +1999,7 @@
     {
      "t": "def",
      "h": "The geometric reading",
-     "body": "That calculation is a Pythagorean identity. In the space of random variables with finite variance, with inner product E(UV), the functions of X form a subspace, and E(Y | X) is the orthogonal PROJECTION of Y onto it. The residual Y − E(Y|X) is orthogonal to every function of X, which is what the vanishing cross term says. Prediction error decomposes like the squared sides of a right triangle."
+     "body": "That calculation is a Pythagorean identity. In the space of random variables with finite variance, with inner product E(UV), the functions of X form a subspace, and E(Y | X) is the orthogonal PROJECTION of Y onto it.\nThe residual Y − E(Y|X) is orthogonal to every function of X, which is what the vanishing cross term says. Prediction error decomposes like the squared sides of a right triangle."
     },
     {
      "t": "step",
@@ -1980,7 +2009,7 @@
     {
      "t": "step",
      "h": "What this buys",
-     "body": "Three things become unsurprising. The between term is non-negative because it is a squared length. Rao–Blackwell works because projecting onto a smaller subspace cannot increase a norm. And linear regression is the same construction restricted to LINEAR functions of X — projection onto a smaller subspace, which is why least squares and conditional expectation coincide exactly when the true conditional mean happens to be linear."
+     "body": "Three things become unsurprising. The between term is non-negative because it is a squared length. Rao–Blackwell works because projecting onto a smaller subspace cannot increase a norm.\nAnd linear regression is the same construction restricted to LINEAR functions of X — projection onto a smaller subspace, which is why least squares and conditional expectation coincide exactly when the true conditional mean happens to be linear."
     }
    ],
    "ask": {

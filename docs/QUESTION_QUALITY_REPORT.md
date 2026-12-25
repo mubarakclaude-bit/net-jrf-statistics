@@ -1,0 +1,93 @@
+# Question bank quality report, 25 December 2026
+
+Figures come from `node tools/question-audit.js` and `node tools/lesson-coverage.js`; the row for each question is in
+`reports/question_audit.csv`. "Checked" means the answer was worked out again or argued for in writing. It does not mean that the
+original exam paper was read again.
+
+## A. Audit
+
+| | Start (4,906 questions) | Now (5,548 questions) |
+|---|---|---|
+| Mean score out of 100 | 45.9 | 90.9 |
+| Questions at 80 or more | 0 | 5,079 |
+| Answers checked with notes | 0 | 5,548 |
+| Marked complete | 0 | 3,910 |
+| Answer in doubt | 0 | 0 |
+| Without a concept card | 4,906 | 0 |
+| Without notes on wrong options, where the format has them | 4,155 | 0 |
+
+469 questions score below 80, the lowest 70. All of them are in Physical Education. What most of them lack is a written set of steps.
+
+### Statistics against each requirement of the brief
+
+5,078 of the questions are Statistics. The total score can hide a gap, so each requirement is counted on its own.
+
+| Requirement | Met | Not met |
+|---|---|---|
+| Answer worked out again and recorded; none in doubt | 5,078 | 0 |
+| Formulas drawn without a fault | 5,078 | 0 |
+| Fact to remember, idea, how to recognise it, tip, two or more mistakes | 5,078 | 0 |
+| What is asked, in plain words | 5,078 | 0 |
+| Note on every wrong option, or a check of each statement | 5,078 | 0 |
+| Linked to a lesson | 5,078 | 0 |
+| Lesson covers all that the concept needs | 5,004 | 74 |
+| At least two solution steps | 5,078 | 0 |
+| At least three solution steps | 3,348 | 1,730 |
+| Its own chart or statement table | 987 | 4,091 |
+| "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
+
+The original paper was compared only for the June 2026 key and 173 CSIR questions.
+
+## B. Mathematical quality
+
+- 2,481 answers are backed by an independent calculation that `tools/teach.js check` repeats. 3,067 are backed by a written reason.
+- Wrong keys and faulty questions found on the way were corrected. The last two: `inf-t12-m-10` (0.8023 to 0.6387) and
+  `csir-est-q106`, which had two correct options and is now a statement question.
+- Formula drawing is tested: no question, lesson or answer loses a character when it is drawn.
+
+## C. Learning experience
+
+- Every question shows what is asked, a concept card (idea, how to spot it, common mistakes), the answer with its reason, and where
+  the question came from. Exam relevance is shown apart from the origin.
+- 448 questions have a chart of their own. The others have none.
+- By `tools/lesson-coverage.js`, 5,423 questions have a lesson that teaches and practises what the card needs, 74 have one that
+  does so partly, and 51 belong to units without a lesson. This looks for the needed ideas in the lesson; nobody has judged the lessons one by one.
+
+## D. Technical
+
+- The checks run on every pull request: content contract, all calculations, card formulas, worked answers, the app, every lesson by
+  clicking, and acceptance on desktop and phone sizes. `tests/explain.test.js` was added to CI on 25 December, after it was found failing on main.
+
+## E. Remaining work
+
+**Corrected on the owner's instruction (9).** Each question was wrong or ambiguous as printed. The learner sees what the source says
+under "About the printed answer key".
+
+| Question | Correction |
+|---|---|
+| `j26-id114512` | Density (1/4)(1 + cy) is now (1/4)(1 + xy); key unchanged. |
+| `j26-id114593` | P. V. Sukhatme is now Des Raj; key unchanged. |
+| `j26-id114598` | The keyed choice is now the general answer (q²/s, pq/s, p²/s), s = q² + pq + p². |
+| `j26-id114604` | The keyed choice is now 1.49 − 1.4cos(2πω), which fits the printed model. |
+| `jamprob-q13` | The garbled last line is reworded; key unchanged. |
+| `probability-assignment-315-q078` | Key changed from 1/6 to 1/3. |
+| `probability-assignment-315-q081` | The two inequalities are now strict; key unchanged. |
+| `probability-assignment-315-q141` | "Dependent" is replaced by "Equally likely"; key unchanged. |
+| `probability-assignment-315-q215` | Key changed from 3/5 to 11/20, which replaces the choice 2/3. |
+
+**Needs outside material.** Original papers were compared only for the June 2026 key and 173 CSIR questions.
+
+**Not done.**
+
+- 1,638 questions have thin steps by the audit's measure: 1,169 in Statistics and 469 in Physical Education.
+- Steps often say what is done without naming the theorem or the reason.
+- "What is given" and "what can be ignored" are not shown as separate parts.
+- 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
+  `design-t2.basic`, `design-t4.bibd`, `maths-t4.countable`, `probability-t4.data`.
+- State SET syllabuses are not mapped.
+- 54 questions repeat another one. Their answers agree.
+
+## F. Delivery
+
+Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above) and 263, and the pull request that
+gave 572 more Statistics questions full steps.

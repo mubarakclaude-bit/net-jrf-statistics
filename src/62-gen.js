@@ -284,7 +284,7 @@ function vScene(s,i){
   const e=[],at="scene "+(i+1)+" ("+(s&&s.kind||"?")+")";
   if(!s||!s.kind)return [at+" has no kind"];
   if(!s.title)e.push(at+" has no title");
-  const need={foundation:["body","items"],intuition:["body"],explore:["body","viz"],theory:["blocks"],
+  const need={foundation:["body","items"],intuition:["body"],explore:["body"].concat(s.visuals&&s.visuals.length?[]:["viz"]),theory:["blocks"],
     worked:["problem","steps"],recall:["intro","items"],completion:["problem","steps"],
     guided:["problem","hints","solution","answer"],trapcheck:["intro","items"],summary:["body"],quiz:["setId"]}[s.kind];
   if(!need)return [at+" is not a kind this app renders"];

@@ -86,5 +86,5 @@ VIS["s13"] = [chart("mse-parabola", "line", "Squared-error cost of missing the c
     ymin=0, ymax=8, hline=[{"y": 5.36, "label": "constant predictor 3.2: 5.36"}], marks=[{"x": 0, "label": "E(Y | X): 3.2"}],
     caption="The minimum is the within term, 3.2. A constant predictor costs 5.36, the total variance: the within term plus the between term, 2.16.")]
 
-write("seed/lesson_pr3.json", VIS, "1.6",
+write("seed/lesson_pr3.json", VIS, "1.10",
       "visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36.")

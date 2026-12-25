@@ -42,4 +42,4 @@ VIS["s10"] = [chart("delta-needed", "line", "Largest δ that keeps |f(x + δ) �
     "Two curves against x from 0 to 10. For f(x) = 2x the allowed δ is constant at 0.5. For f(x) = x² the allowed δ falls from 1 at x = 0 to about %.3f at x = 10." % need[-1],
     xg, [series("f(x) = 2x: δ = 0.5 for all x", [0.5] * len(xg)), series("f(x) = x²: δ shrinks like 1/(2x)", need, "alt")], at=1, xlab="x", ylab="δ allowed", ymin=0, ymax=1.1,
     caption="Uniform continuity needs one positive δ below the whole curve. The line has one; for x² the curve falls towards 0, so no single δ works.")]
-write("seed/lesson_ma9.json", VIS, "1.3", "visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy.")
+write("seed/lesson_ma9.json", VIS, "1.4", "visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy.")

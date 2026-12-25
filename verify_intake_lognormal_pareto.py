@@ -55,5 +55,5 @@ scenes = {s["id"]: s for s in lesson["scenes"]}
 text = json.dumps([scenes["s13"], scenes["s14"]], ensure_ascii=False)
 for token in ("0.8413", "0.125", "2.5198", "8/27", "(xₘ/x)^α"):
     assert token in text, token
-assert lesson["version"] == "1.1"
+assert tuple(map(int, lesson["version"].split("."))) >= (1, 1)   # later edits raise it
 print("Lognormal and Pareto Type I additions: PASS")

@@ -88,6 +88,8 @@ because its seed exists.
 6. **Writing:** open every idea in plain words and a concrete case before any symbol; name the tool the first time you
    use it; never write *clearly*, *obviously*, *recall that* or *as we know*; carry every algebraic step; short
    sentences, no filler.
+   Two rules are checked by `vcheck.js`: every worked, fill-in and guided step has a `why`, and no paragraph runs past 90 words
+   (aim for 30 to 60; start a new line inside the text for a new paragraph).
 
 **A lesson pull request touches only its own files:** `seed/lesson_<stem>.json`, its `seed/*_mastery.json`, and its
 authoring and verification scripts. If your PR edits `test.js` or adds `seed/meta_lessons.json` you are on an old

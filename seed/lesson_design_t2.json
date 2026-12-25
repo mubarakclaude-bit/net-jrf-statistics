@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.7",
+  "version": "4.10",
   "status": "approved",
   "estMin": 99,
   "objectives": [
@@ -175,7 +175,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.10, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -246,7 +246,109 @@
       "ask": {
         "q": "Why is a Latin square not automatically better than an RBD?",
         "nudge": "A design should match the nuisance structure, not maximise the number of rows in the ANOVA table."
-      }
+      },
+      "visuals": [
+        {
+          "id": "play-1",
+          "kind": "chart",
+          "title": "How much field variation is left in the error of each layout",
+          "alt": "Three bars: the error variance of a plot in a CRD, an RBD and a Latin square. With no gradient all are 1. With row and column gradients of variance 4 each they are 9, 5 and 1.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "variance left in the error",
+              "y": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "frames": [
+            {
+              "label": "no gradient",
+              "series": [
+                {
+                  "y": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "Uniform field: all three have the same error, and the CRD keeps the most error degrees of freedom."
+            },
+            {
+              "label": "rows differ",
+              "series": [
+                {
+                  "y": [
+                    3.0,
+                    1.0,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "Row variance 2. Blocking the rows removes it."
+            },
+            {
+              "label": "rows differ more",
+              "series": [
+                {
+                  "y": [
+                    5.0,
+                    1.0,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "Row variance 4. The RBD and the Latin square are still level."
+            },
+            {
+              "label": "rows and columns",
+              "series": [
+                {
+                  "y": [
+                    7.0,
+                    3.0,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "Row variance 4 and column variance 2. One block factor is no longer enough."
+            },
+            {
+              "label": "both strong",
+              "series": [
+                {
+                  "y": [
+                    9.0,
+                    5.0,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "Row and column variance 4 each. Only the Latin square removes both."
+            }
+          ],
+          "xlabels": [
+            "CRD",
+            "RBD",
+            "Latin square"
+          ],
+          "ylab": "error variance",
+          "ymin": 0,
+          "ymax": 10,
+          "caption": "The best layout is the one that matches the field. Plot variance 1 is assumed, with row and column variances added to it."
+        }
+      ]
     },
     {
       "kind": "intuition",
@@ -468,8 +570,8 @@
           "Operating teams may differ in experience and routine. Treating team as a block makes the protocol comparison within a team before combining information across teams.",
           "This is a complete RBD, not a Latin square: only one nuisance factor is blocked. A Latin square would require a second crossed nuisance direction with the same number of levels as treatments."
         ],
-        "q": "Why is a complete RBD appropriate here rather than a Latin square?",
-        "answer": "There is one planned nuisance factor, operating team. Each team receives all three protocols once. A Latin square requires two crossed blocking factors and equal numbers of treatments, rows and columns."
+        "q": "Why is a complete RBD appropriate here rather than a Latin square?\nThen try: how many runs does this design use, and what is its error df? How many runs would a Latin square for three protocols need?",
+        "answer": "There is one planned nuisance factor, operating team. Each team receives all three protocols once. A Latin square requires two crossed blocking factors and equal numbers of treatments, rows and columns.\nIt uses 3 × 4 = 12 runs with error df (3 − 1)(4 − 1) = 6. A 3 × 3 Latin square uses 9 runs and leaves only (3 − 1)(3 − 2) = 2."
       },
       "visuals": [
         {
@@ -647,12 +749,12 @@
         {
           "t": "step",
           "h": "On the RBD worked above",
-          "body": "EMS = 5/36 on 6 df and r = b = 4, so SE(d) = √(2 × (5/36)/4) = √(5/72) = 0.2635. At the 5% level t(0.025, 6) = 2.447, giving CD = 0.645.\nThe means are A = 9, B = 11.5 and C = 10.25. The gaps B − A = 2.5, C − A = 1.25 and B − C = 1.25 all exceed 0.645, so every pair differs and the order is B > C > A."
+          "body": "EMS = 5/36 on 6 df and r = b = 4, so SE(d) = √(2 × (5/36)/4) = √(5/72) = 0.2635. At the 5% level t(0.025, 6) = 2.447, giving CD = 0.645.\nThe means are A = 9, B = 11.5 and C = 10.25.\nThe gaps B − A = 2.5, C − A = 1.25 and B − C = 1.25 all exceed 0.645, so every pair differs and the order is B > C > A."
         },
         {
           "t": "assume",
           "h": "Use it with care",
-          "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α. Using it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
+          "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α.\nUsing it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
         }
       ],
       "ask": {

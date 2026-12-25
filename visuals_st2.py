@@ -33,4 +33,4 @@ VIS["s3"] = [steps("solve-recipe", "The recipe, run once on a three-state chain"
      ("Solve", "Then 2y = 1... that is, ½y + y + ½y = 2y = 1.", "y = ½,  x = z = ¼"),
      ("Verify", "Substitute into the dropped equation: ½·¼ + ½·½ + ½·¼ = ½ = y.", "πP = π ✓")], at=2)]
 VIS["s3"][0]["items"][3]["body"] = "Then ½y + y + ½y = 2y = 1."
-write("seed/lesson_stochastic_t2.json", VIS, "4.8", "visuals added: stationarity bars, solve recipe; verified in visuals_st2.py")
+write("seed/lesson_stochastic_t2.json", VIS, "4.10", "visuals added: stationarity bars, solve recipe; verified in visuals_st2.py")

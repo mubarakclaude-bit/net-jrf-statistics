@@ -4,6 +4,13 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const pc=(a,b)=>b?Math.round(100*a/b):0;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const now=()=>Date.now();
+// true when a drawing has little room: a phone, or a lesson column squeezed between the two side panels on a small laptop
+const tightRoom=()=>{
+  const w=(typeof window!=="undefined"&&window.innerWidth)||1200;
+  if(w<620)return true;
+  if(w<=980||typeof S==="undefined"||S.route!=="learn")return false;
+  return w-(S.navOpen?(S.navW||286)+7:0)-(S.aideOpen?(S.aideW||300)+7:0)<660;
+};
 const narrow=()=>((typeof window!=="undefined"&&window.innerWidth)||1200)<=980;
 const fmtPct=v=>(v*100).toFixed(0)+"%";
 function toast(m,ms){const t=document.createElement("div");t.id="toast";t.textContent=m;$("#toast")&&$("#toast").remove();document.body.appendChild(t);setTimeout(()=>t.remove(),ms||2200)}

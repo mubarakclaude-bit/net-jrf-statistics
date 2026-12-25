@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → PPSWOR → Variance estimation and ordered estimators",
   "engine": "B",
   "engineName": "Check pairwise variance coefficients and distinguish ordered from unordered estimators.",
-  "version": "1.7",
+  "version": "1.9",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -99,8 +99,8 @@
           "Take a fixed-size design in which every pair has a positive joint inclusion probability πᵢⱼ. Each pair in the sample adds one term to the SYG estimate:\n    [(πᵢπⱼ − πᵢⱼ)/πᵢⱼ] × (yᵢ/πᵢ − yⱼ/πⱼ)²\nThe square is never negative, so the sign comes from the first bracket. If πᵢⱼ ≤ πᵢπⱼ for every pair, no term is negative, and neither is the estimate, for any sample.\nIf some pair breaks that condition, its term is negative. The total may still be positive. So the correct statement carries a condition: SYG is not always nonnegative.",
           "The design's joint inclusion probabilities, not merely its first-order probabilities, control this property."
         ],
-        "q": "What inequality gives nonnegative pair coefficients?",
-        "answer": "π_ij≤π_iπ_j for every relevant pair."
+        "q": "What inequality gives nonnegative pair coefficients?\nThen try: πᵢ = 0.5 and πⱼ = 0.4. Find the bracket when πᵢⱼ = 0.10 and when πᵢⱼ = 0.25.",
+        "answer": "π_ij≤π_iπ_j for every relevant pair.\nπᵢπⱼ = 0.20. The bracket is (0.20 − 0.10)/0.10 = 1 in the first case. In the second it is (0.20 − 0.25)/0.25 = −0.2, so that pair pulls the estimate down."
       },
       "ask": {
         "q": "Does one negative pair coefficient guarantee the entire estimate is negative?",
@@ -113,10 +113,6 @@
       "mins": 7,
       "title": "Check a pair coefficient",
       "objective": "Calculate the SYG pair coefficient.",
-      "viz": {
-        "type": "disc-pmf",
-        "caption": "The coefficient (π_iπ_j−π_ij)/π_ij is nonnegative when π_ij≤π_iπ_j."
-      },
       "body": [
         "Suppose π_i=0.4, π_j=0.5 and π_ij=0.15. Then π_iπ_j=0.20 and the SYG coefficient is (0.20−0.15)/0.15=1/3.",
         "The coefficient is positive, and the squared difference cannot be negative. This pair's contribution is therefore nonnegative.",
@@ -249,6 +245,106 @@
             }
           ],
           "caption": "Pairs that are selected together less often than independence would give (π_ij below 0.20) get a positive coefficient. Pairs selected together more often get a negative one, and then the pair's contribution can be negative."
+        },
+        {
+          "id": "play-pair",
+          "kind": "chart",
+          "title": "Raise the joint probability and watch the sign",
+          "alt": "Three bars: the product 0.20, the joint inclusion probability and the SYG coefficient. As the joint probability goes 0.10, 0.15, 0.20, 0.25, 0.30 the coefficient goes 1, 0.333, 0, −0.2, −0.333.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "value",
+              "y": [
+                0.2,
+                0.1,
+                1.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "frames": [
+            {
+              "label": "π_ij = 0.10",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.1,
+                    1.0
+                  ]
+                }
+              ],
+              "note": "(0.20 − 0.10)/0.10 = 1. Positive."
+            },
+            {
+              "label": "π_ij = 0.15",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.15,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "(0.20 − 0.15)/0.15 = 0.333. Positive."
+            },
+            {
+              "label": "π_ij = 0.20",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.2,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "(0.20 − 0.20)/0.20 = 0. Zero: the pair adds nothing."
+            },
+            {
+              "label": "π_ij = 0.25",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.25,
+                    -0.2
+                  ]
+                }
+              ],
+              "note": "(0.20 − 0.25)/0.25 = −0.2. Negative."
+            },
+            {
+              "label": "π_ij = 0.30",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.3,
+                    -0.333333
+                  ]
+                }
+              ],
+              "note": "(0.20 − 0.30)/0.30 = −0.333. Negative."
+            }
+          ],
+          "xlabels": [
+            "π_iπ_j",
+            "π_ij",
+            "coefficient"
+          ],
+          "ylab": "value",
+          "ymin": -0.5,
+          "ymax": 1.05,
+          "caption": "π_i = 0.4 and π_j = 0.5 stay fixed. The coefficient is positive only while the pair is selected together less often than the product."
         }
       ]
     },
@@ -964,7 +1060,7 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.4, December 2026: corrected the SYG statement in s1 (intuition), which put one half in front of the sum over unordered pairs. That sum has no half, as the s3 formula already says; the half belongs to a sum over ordered pairs i≠j. Exact check on an N = 4, n = 2 design: the unordered-pair sum averages to the true variance 184/5; with the half it would average to 92/5. v1.3, December 2026: visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py.",
+  "provenance": "v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.8, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.4, December 2026: corrected the SYG statement in s1 (intuition), which put one half in front of the sum over unordered pairs. That sum has no half, as the s3 formula already says; the half belongs to a sum over ordered pairs i≠j. Exact check on an N = 4, n = 2 design: the unordered-pair sum averages to the true variance 184/5; with the half it would average to 92/5. v1.3, December 2026: visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py.",
   "anchors": [
     {
       "paper": "j26",

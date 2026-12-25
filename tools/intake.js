@@ -410,7 +410,9 @@ function taskText(id, a) {
 }
 /* A bank name from the title: lower case, digits kept, never one already used. */
 function bankName(title, id) {
-  let n = String(title || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "").slice(0, 34).replace(/_+$/, "");
+  const full = String(title || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "");
+  // a cut title can be the same for two papers that wait side by side (Paper II and Paper III): the id keeps them apart
+  let n = full.length > 34 ? full.slice(0, 29).replace(/_+$/, "") + "_" + id.slice(0, 4) : full;
   if (n.length < 3) n = "source_" + id.slice(0, 6);
   const taken = x => fs.existsSync(path.join(ROOT, x + "_bank.py")) || fs.existsSync(path.join(ROOT, "verify_" + x + ".py"));
   return taken(n) ? n + "_" + id.slice(0, 4) : n;

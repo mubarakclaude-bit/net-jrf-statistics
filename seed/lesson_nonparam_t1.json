@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Two independent samples → Mann–Whitney U",
  "engine": "B",
  "engineName": "Pool observations, rank together, compare rank sums.",
- "version": "1.2",
+ "version": "1.5",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70. June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
+ "provenance": "v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70. June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
  "scenes": [
   {
    "kind": "foundation",
@@ -182,7 +182,7 @@
      "ask": "What information does a rank preserve?",
      "recall": "Order, not numerical distance.",
      "refresh": [
-      "Ranking replaces a measurement by its position in an ordered list. The operation keeps which observation is larger and discards how far apart the two values are. For example, scores 51 and 52 are adjacent just as scores 90 and 99 may be adjacent; their numerical gaps do not enter the rank calculation. This is why the pooled order is central to the test.",
+      "Ranking replaces a measurement by its position in an ordered list. The operation keeps which observation is larger and discards how far apart the two values are.\nFor example, scores 51 and 52 are adjacent just as scores 90 and 99 may be adjacent; their numerical gaps do not enter the rank calculation. This is why the pooled order is central to the test.",
       "A nominal variable consists of labels with no natural smallest-to-largest arrangement. Assigning numbers to labels does not create a meaningful order: coding blood groups as 1, 2, 3 and 4 would be arbitrary. An ordinal variable has a defensible order, such as mild, moderate and severe. The rank procedure requires that defensible ordering."
      ]
     },
@@ -245,11 +245,233 @@
     "teaser": "Two independent groups receive different teaching methods.",
     "title": "An executive training comparison",
     "body": [
-     "A training manager randomly assigns executives to two teaching methods. Each executive contributes one final score, and no executive appears in both groups. The samples are independent. Scores may be skewed and a few unusually high values could distort a mean-based comparison. A rank procedure uses the ordering of all scores without requiring normal populations. Independence remains essential, and the result must be interpreted with attention to the shapes of the two distributions."
+     "A training manager randomly assigns executives to two teaching methods. Each executive contributes one final score, and no executive appears in both groups. The samples are independent. Scores may be skewed and a few unusually high values could distort a mean-based comparison.\nA rank procedure uses the ordering of all scores without requiring normal populations. Independence remains essential, and the result must be interpreted with attention to the shapes of the two distributions."
     ],
-    "q": "What feature makes a two-independent-sample rank test relevant?",
-    "answer": "Different executives appear in the two groups, so the samples are independent."
-   }
+    "q": "What feature makes a two-independent-sample rank test relevant?\nThen try: method A scores 12, 15, 18 and method B scores 14, 20, 95. Find the rank sum and U for A. What changes if 95 becomes 950?",
+    "answer": "Different executives appear in the two groups, so the samples are independent.\nA holds ranks 1, 3 and 4, so its rank sum is 8 and U = 8 − 6 = 2. Changing 95 to 950 changes nothing, because it is still the largest."
+   },
+   "visuals": [
+    {
+     "id": "play-1",
+     "kind": "chart",
+     "title": "Slide group A to the right and count the wins",
+     "alt": "Two rows of dots, four values in each group. As group A moves right by 9.5 units, the number of pairs with A above B, out of 16, goes from 8 to 16.",
+     "at": 0,
+     "type": "scatter",
+     "series": [
+      {
+       "label": "group A",
+       "x": [
+        2.0,
+        5.0,
+        7.0,
+        11.0
+       ],
+       "y": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "group B",
+       "x": [
+        3.0,
+        4.0,
+        8.0,
+        10.0
+       ],
+       "y": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "frames": [
+      {
+       "label": "A + 0",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ],
+         "x": [
+          2.0,
+          5.0,
+          7.0,
+          11.0
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "x": [
+          3.0,
+          4.0,
+          8.0,
+          10.0
+         ]
+        }
+       ],
+       "note": "A is larger in 8 of the 16 pairs: U = 8."
+      },
+      {
+       "label": "A + 1.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ],
+         "x": [
+          3.5,
+          6.5,
+          8.5,
+          12.5
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "x": [
+          3.0,
+          4.0,
+          8.0,
+          10.0
+         ]
+        }
+       ],
+       "note": "A is larger in 10 of the 16 pairs: U = 10."
+      },
+      {
+       "label": "A + 3.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ],
+         "x": [
+          5.5,
+          8.5,
+          10.5,
+          14.5
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "x": [
+          3.0,
+          4.0,
+          8.0,
+          10.0
+         ]
+        }
+       ],
+       "note": "A is larger in 13 of the 16 pairs: U = 13."
+      },
+      {
+       "label": "A + 6.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ],
+         "x": [
+          8.5,
+          11.5,
+          13.5,
+          17.5
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "x": [
+          3.0,
+          4.0,
+          8.0,
+          10.0
+         ]
+        }
+       ],
+       "note": "A is larger in 15 of the 16 pairs: U = 15."
+      },
+      {
+       "label": "A + 9.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+         ],
+         "x": [
+          11.5,
+          14.5,
+          16.5,
+          20.5
+         ]
+        },
+        {
+         "y": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "x": [
+          3.0,
+          4.0,
+          8.0,
+          10.0
+         ]
+        }
+       ],
+       "note": "A is larger in 16 of the 16 pairs: U = 16."
+      }
+     ],
+     "xmin": 0,
+     "xmax": 22,
+     "ymin": 0.5,
+     "ymax": 2.5,
+     "xlab": "value (upper row A, lower row B)",
+     "caption": "Only the order matters. Once every A is above every B, U is 16, and moving A further changes nothing."
+    }
+   ]
   },
   {
    "kind": "intuition",
@@ -984,10 +1206,10 @@
     "teaser": "An ordinal outcome in two independent treatment groups.",
     "title": "A clinical comparison",
     "body": [
-     "A researcher allocates different patients to two independent treatment groups and records an ordinal symptom score after treatment. Each patient contributes one score and no patient appears in both groups. The response has a meaningful order, but equal numerical gaps between categories are not guaranteed. A rank-sum procedure is a reasonable candidate for a distributional comparison. If the same patients were measured before and after treatment, the data would be paired and Mann–Whitney would not respect that pairing."
+     "A researcher allocates different patients to two independent treatment groups and records an ordinal symptom score after treatment. Each patient contributes one score and no patient appears in both groups. The response has a meaningful order, but equal numerical gaps between categories are not guaranteed.\nA rank-sum procedure is a reasonable candidate for a distributional comparison. If the same patients were measured before and after treatment, the data would be paired and Mann–Whitney would not respect that pairing."
     ],
-    "q": "What design change would make Mann–Whitney inappropriate?",
-    "answer": "Using the same patients for both measurements would make the data paired."
+    "q": "What design change would make Mann–Whitney inappropriate?\nThen try: the groups have 4 and 6 patients. What is the largest possible U, and what is its mean if the two distributions are the same?",
+    "answer": "Using the same patients for both measurements would make the data paired.\nThe largest U is 4 × 6 = 24, one for each cross-group pair. Its null mean is half of that, 12."
    },
    "solution": [
     {

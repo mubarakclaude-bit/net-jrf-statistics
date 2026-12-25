@@ -89,3 +89,30 @@ def apply_file(txt, base, note, extra=None):
                 assert len(hit) == 1, (stem, path, start, now[:80])
                 lines[hit[0]] = text; L[path] = "\n".join(lines)
         sync_visual_scripts(seed, ver)
+
+
+def apply_cuts(fixes_txt, cuts_txt, base, note):
+    """Reword, then cut, passages of several lessons. Running it again changes nothing.
+
+    fixes_txt  "@@ stem path | old words", then the new words on the next line (⏎ starts a new paragraph)
+    cuts_txt   "stem path | first words of the new paragraph"; no word changes
+    note       has one %s, which becomes ", and wording corrected" for a lesson with a fix"""
+    import collections
+    todo = collections.OrderedDict()
+    for part in io.open(fixes_txt, encoding="utf-8").read().split("@@ ")[1:]:
+        head, new = part.rstrip("\n").split("\n"); where, old = head.split(" | ", 1); stem, path = where.split()
+        todo.setdefault(stem, ([], []))[0].append((path, old, new.replace("⏎", "\n")))
+    for line in io.open(cuts_txt, encoding="utf-8").read().strip().split("\n"):
+        where, start = line.split(" | ", 1); stem, path = where.split(); todo.setdefault(stem, ([], []))[1].append((path, start))
+    for stem, (fixes, cuts) in todo.items():
+        seed = "seed/lesson_%s.json" % stem; ver = next_version(seed, base)
+        with lesson(seed, ver, note % (", and wording corrected" if fixes else "")) as L:
+            for path, old, new in fixes:
+                now = L[path]; flat = " ".join(now.split())            # cuts may have broken the new words over lines
+                if " ".join(new.split()) in flat and (old not in now or old in new): continue
+                assert now.count(old) == 1, (stem, path, old[:60]); L[path] = now.replace(old, new)
+            for path, start in cuts:
+                now = L[path]
+                if re.search(r"\n" + r"\s+".join(map(re.escape, start.split())), now): continue   # a later cut may fall inside `start`
+                assert now.count(" " + start) == 1, (stem, path, start); L[path] = now.replace(" " + start, "\n" + start)
+        sync_visual_scripts(seed, ver)

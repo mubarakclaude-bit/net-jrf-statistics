@@ -76,6 +76,6 @@ VIS["s11"] = [compare("paired-tests", "Sign test or signed-rank test?",
                                    "Assumes: independent pairs, differences roughly symmetric", "Choose when symmetry is plausible and size matters"])],
     at=2, caption="The same pairs, two questions. The sign test asks how many went up. The signed-rank test also asks by how much.")]
 
-write("seed/lesson_nonparam_t2.json", VIS, "1.2",
+write("seed/lesson_nonparam_t2.json", VIS, "1.5",
       "visuals added: signed-rank grid, sign-test binomial null, exact W+ null, paired-test compare; "
       "verified W+ 12, W- 9, binomial tail 37/256, W+ null mean 10.5 and variance 22.75 by enumeration of 64 patterns.")

@@ -44,4 +44,4 @@ VIS["s11"] = [chart("lambda-powers", "line", "What repeated updates do to one ei
     "Three curves over 10 updates: lambda 0.5 shrinks towards zero, lambda 1.2 grows to about 6.2, and lambda -0.8 shrinks while alternating sign.",
     t, [series("λ = 0.5", s1), series("λ = 1.2", s2, "alt"), series("λ = −0.8", s3, "aux")], at=1, xlab="update number t", ylab="λᵗ",
     caption="Size below 1 shrinks, size above 1 grows, a negative sign alternates. After 10 updates: 0.5 gives %.4f, 1.2 gives %.2f, −0.8 gives %.3f." % (s1[-1], s2[-1], s3[-1]))]
-write("seed/lesson_ma2.json", VIS, "1.4", "visuals added: turning-angle chart, char poly, multiplicity compare, CH check, inverse anatomy, eigen powers; computed with numpy.")
+write("seed/lesson_ma2.json", VIS, "1.7", "visuals added: turning-angle chart, char poly, multiplicity compare, CH check, inverse anatomy, eigen powers; computed with numpy.")

@@ -76,5 +76,5 @@ VIS["s13"] = [chart("bonferroni-partial", "line", "Truncating inclusion–exclus
     caption="Odd stops sit above the exact value and even stops below, as the text says. The first two bound it as 0.56 ≤ P ≤ 1.4; the fuller sums tighten it, "
             "and all seven give 0.7903 exactly.")]
 
-write("seed/lesson_pr8.json", VIS, "1.8",
+write("seed/lesson_pr8.json", VIS, "1.12",
       "visuals added (visuals_pr8.py): the sum against the complement for at least one, independent versus exclusive, Bernstein's coins as a tree, false positives across m tests and the inclusion-exclusion partial sums. Asserts 0.9718 and 0.0282, the pairwise 1/4 and triple 1/4 against 1/8, 0.6415 at m = 20, and the partial sums 1.4, 0.56 alternating about 0.7903.")

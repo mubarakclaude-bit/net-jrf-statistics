@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.2 Gauss–Markov, BLUE and estimability",
  "engine": "B",
  "engineName": "Move from the linear model to unbiased estimators, least squares and estimable functions.",
- "version": "4.6",
+ "version": "4.8",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -74,7 +74,7 @@
    "why": "Foundational reference for linear estimation."
   }
  ],
- "provenance": "v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v4.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -209,8 +209,8 @@
      "Under the Gauss–Markov assumptions, OLS is the minimum-variance choice within that class. If the team wants likelihood-based efficiency among nonlinear estimators, or exact small-sample distributional statements, additional assumptions and theory are needed.",
      "This is why BLUE is a precise theorem statement, not a general claim that OLS is universally optimal."
     ],
-    "q": "What is the comparison class in BLUE?",
-    "answer": "All linear unbiased estimators of the regression parameter."
+    "q": "What is the comparison class in BLUE?\nThen try: two independent observations have mean μ and variance σ². Compare the estimators (y₁ + y₂)/2 and 0.8y₁ + 0.2y₂.",
+    "answer": "All linear unbiased estimators of the regression parameter.\nBoth are linear, and both are unbiased because the weights add to 1. The variances are 0.5σ² and (0.64 + 0.04)σ² = 0.68σ². The equal weights win, and they are the OLS choice."
    },
    "ask": {
     "q": "Does BLUE require normally distributed errors?",
@@ -259,14 +259,378 @@
     "OLS chooses β̂ so that the fitted vector Xβ̂ is as close as possible to y in squared Euclidean distance. The residual e=y−Xβ̂ is orthogonal to every column of X.",
     "That orthogonality gives the normal equations X′e=0, or X′Xβ̂=X′y. When X has full column rank, solve them by multiplying by (X′X)⁻¹."
    ],
-   "viz": {
-    "type": "rank-null",
-    "caption": "Projection geometry: fitted values lie in the column space of X; residuals are orthogonal to it."
-   },
    "ask": {
     "q": "What equation expresses the residual orthogonality condition?",
     "nudge": "Multiply e=y−Xβ̂ by X′ and set it equal to zero."
-   }
+   },
+   "visuals": [
+    {
+     "id": "play-line",
+     "kind": "chart",
+     "title": "Turn the fitted line and watch the residual sum of squares",
+     "alt": "Five data points and a line through their mean (3, 4), with a vertical stroke from the line to each point. As the slope goes 0.3, 0.6, 0.9, 1.2, 1.5 the residual sum of squares goes 5.5, 2.8, 1.9, 2.8, 5.5. The smallest is at slope 0.9.",
+     "at": 1,
+     "type": "line",
+     "series": [
+      {
+       "label": "line and residuals",
+       "x": [
+        1.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        3.0,
+        3.0,
+        3.0,
+        4.0,
+        4.0,
+        4.0,
+        5.0,
+        5.0,
+        5.0
+       ],
+       "y": [
+        3.4,
+        2.0,
+        3.4,
+        3.7,
+        3.0,
+        3.7,
+        4.0,
+        5.0,
+        4.0,
+        4.3,
+        4.0,
+        4.3,
+        4.6,
+        6.0,
+        4.6
+       ],
+       "style": "main"
+      },
+      {
+       "label": "data",
+       "x": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+       ],
+       "y": [
+        2.0,
+        3.0,
+        5.0,
+        4.0,
+        6.0
+       ],
+       "style": "alt",
+       "dots": true
+      }
+     ],
+     "frames": [
+      {
+       "label": "slope 0.3",
+       "series": [
+        {
+         "y": [
+          3.4,
+          2.0,
+          3.4,
+          3.7,
+          3.0,
+          3.7,
+          4.0,
+          5.0,
+          4.0,
+          4.3,
+          4.0,
+          4.3,
+          4.6,
+          6.0,
+          4.6
+         ],
+         "x": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.0,
+          5.0,
+          4.0,
+          6.0
+         ],
+         "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+         ]
+        }
+       ],
+       "note": "RSS = 5.5 and Σxᵢeᵢ = 6."
+      },
+      {
+       "label": "slope 0.6",
+       "series": [
+        {
+         "y": [
+          2.8,
+          2.0,
+          2.8,
+          3.4,
+          3.0,
+          3.4,
+          4.0,
+          5.0,
+          4.0,
+          4.6,
+          4.0,
+          4.6,
+          5.2,
+          6.0,
+          5.2
+         ],
+         "x": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.0,
+          5.0,
+          4.0,
+          6.0
+         ],
+         "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+         ]
+        }
+       ],
+       "note": "RSS = 2.8 and Σxᵢeᵢ = 3."
+      },
+      {
+       "label": "slope 0.9",
+       "series": [
+        {
+         "y": [
+          2.2,
+          2.0,
+          2.2,
+          3.1,
+          3.0,
+          3.1,
+          4.0,
+          5.0,
+          4.0,
+          4.9,
+          4.0,
+          4.9,
+          5.8,
+          6.0,
+          5.8
+         ],
+         "x": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.0,
+          5.0,
+          4.0,
+          6.0
+         ],
+         "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+         ]
+        }
+       ],
+       "note": "RSS = 1.9 and Σxᵢeᵢ = 0. Both conditions meet here: smallest RSS, zero cross-product."
+      },
+      {
+       "label": "slope 1.2",
+       "series": [
+        {
+         "y": [
+          1.6,
+          2.0,
+          1.6,
+          2.8,
+          3.0,
+          2.8,
+          4.0,
+          5.0,
+          4.0,
+          5.2,
+          4.0,
+          5.2,
+          6.4,
+          6.0,
+          6.4
+         ],
+         "x": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.0,
+          5.0,
+          4.0,
+          6.0
+         ],
+         "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+         ]
+        }
+       ],
+       "note": "RSS = 2.8 and Σxᵢeᵢ = −3."
+      },
+      {
+       "label": "slope 1.5",
+       "series": [
+        {
+         "y": [
+          1.0,
+          2.0,
+          1.0,
+          2.5,
+          3.0,
+          2.5,
+          4.0,
+          5.0,
+          4.0,
+          5.5,
+          4.0,
+          5.5,
+          7.0,
+          6.0,
+          7.0
+         ],
+         "x": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0
+         ]
+        },
+        {
+         "y": [
+          2.0,
+          3.0,
+          5.0,
+          4.0,
+          6.0
+         ],
+         "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+         ]
+        }
+       ],
+       "note": "RSS = 5.5 and Σxᵢeᵢ = −6."
+      }
+     ],
+     "xmin": 0,
+     "xmax": 6,
+     "ymin": 0,
+     "ymax": 8,
+     "xlab": "x",
+     "ylab": "y",
+     "caption": "The data are (1, 2), (2, 3), (3, 5), (4, 4), (5, 6). RSS is smallest at the slope where the residuals are orthogonal to x. That is what X′e = 0 says."
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -433,8 +797,9 @@
    "problem": "Given β̂=β+(X′X)⁻¹X′u and V(u|X)=σ²I, complete the variance calculation.",
    "steps": [
     {
-     "say": "Let A=(X′X)⁻¹X′. Then β̂−β=Au.",
-     "why": "The estimation error is a linear transformation of u."
+     "say": "Name the matrix that turns y into β̂. Then the error of β̂ depends only on u.",
+     "why": "The estimation error is a linear transformation of u.",
+     "math": "A = (X′X)⁻¹X′\nβ̂ − β = Au"
     },
     {
      "say": "Use the variance rule for a matrix times a random vector.",
@@ -2379,10 +2744,6 @@
     "A linear function a′β is estimable if it can be written as a linear combination of the rows of X. Equivalently, a belongs to the column space of X′, also called the row space of X.",
     "This is a rank-space question. It is not answered by asking whether X is square."
    ],
-   "viz": {
-    "type": "rank-null",
-    "caption": "Estimability is a row-space membership question: is a in C(X′)?"
-   },
    "scenario": {
     "teaser": "Two predictors are exact duplicates",
     "title": "A coefficient pair that cannot be separated",
@@ -2392,8 +2753,8 @@
      "A researcher can still estimate the common fitted contribution even though the individual parameter labels are not separately identifiable. The correct question is therefore whether the requested linear function lies in the row space.",
      "This distinction prevents a common error: concluding that nothing can be estimated whenever X′X is singular."
     ],
-    "q": "If two design columns are identical, which combination is naturally identified?",
-    "answer": "The sum of the two corresponding coefficients."
+    "q": "If two design columns are identical, which combination is naturally identified?\nThen try: the data determine β₁ + β₂ = 5. Give three pairs that fit equally well. What do they say about β₁?",
+    "answer": "The sum of the two corresponding coefficients.\n(2, 3), (5, 0) and (−1, 6) all fit equally well. β₁ is 2, 5 or −1, so the data say nothing about it alone. The sum is 5 every time."
    },
    "ask": {
     "q": "What space must contain a for a′β to be estimable?",
@@ -2429,6 +2790,168 @@
       }
      ],
      "caption": "Test any a′β the same way: stack a under the rows of X and see whether the rank rises. If it does, a is outside the row space."
+    },
+    {
+     "id": "play-rowspace",
+     "kind": "chart",
+     "title": "Pick a combination a and test it against the row space",
+     "alt": "A plane with the row space drawn as the line through (1, 2). Five choices of a are plotted. (1, 2) and (1.5, 3) are on the line and estimable. (1, 0), (0, 1) and (2, 1) are off it and not estimable.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "row space of X",
+       "x": [
+        -0.5,
+        2.0
+       ],
+       "y": [
+        -1.0,
+        4.0
+       ],
+       "style": "aux"
+      },
+      {
+       "label": "a",
+       "x": [
+        1.0
+       ],
+       "y": [
+        2.0
+       ],
+       "style": "main",
+       "dots": true
+      }
+     ],
+     "frames": [
+      {
+       "label": "a = (1, 2)",
+       "series": [
+        {
+         "y": [
+          -1.0,
+          4.0
+         ],
+         "x": [
+          -0.5,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          2.0
+         ],
+         "x": [
+          1.0
+         ]
+        }
+       ],
+       "note": "a′β is 5 at β = (5, 0) and 5 at β = (1, 2). Same value: estimable."
+      },
+      {
+       "label": "a = (1.5, 3)",
+       "series": [
+        {
+         "y": [
+          -1.0,
+          4.0
+         ],
+         "x": [
+          -0.5,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          3.0
+         ],
+         "x": [
+          1.5
+         ]
+        }
+       ],
+       "note": "a′β is 7.5 at β = (5, 0) and 7.5 at β = (1, 2). Same value: estimable."
+      },
+      {
+       "label": "a = (1, 0)",
+       "series": [
+        {
+         "y": [
+          -1.0,
+          4.0
+         ],
+         "x": [
+          -0.5,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          0.0
+         ],
+         "x": [
+          1.0
+         ]
+        }
+       ],
+       "note": "a′β is 5 at β = (5, 0) and 1 at β = (1, 2). The data cannot tell these two β apart, so a′β is not estimable."
+      },
+      {
+       "label": "a = (0, 1)",
+       "series": [
+        {
+         "y": [
+          -1.0,
+          4.0
+         ],
+         "x": [
+          -0.5,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          1.0
+         ],
+         "x": [
+          0.0
+         ]
+        }
+       ],
+       "note": "a′β is 0 at β = (5, 0) and 2 at β = (1, 2). The data cannot tell these two β apart, so a′β is not estimable."
+      },
+      {
+       "label": "a = (2, 1)",
+       "series": [
+        {
+         "y": [
+          -1.0,
+          4.0
+         ],
+         "x": [
+          -0.5,
+          2.0
+         ]
+        },
+        {
+         "y": [
+          1.0
+         ],
+         "x": [
+          2.0
+         ]
+        }
+       ],
+       "note": "a′β is 10 at β = (5, 0) and 4 at β = (1, 2). The data cannot tell these two β apart, so a′β is not estimable."
+      }
+     ],
+     "xmin": -1,
+     "xmax": 3,
+     "ymin": -1,
+     "ymax": 4,
+     "xlab": "a₁",
+     "ylab": "a₂",
+     "caption": "X has rows (1, 2) and (2, 4). The vectors β = (5, 0) and β = (1, 2) give the same mean Xβ = (5, 10). A combination that differs between them cannot be learned from the data."
     }
    ]
   },

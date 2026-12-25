@@ -87,5 +87,5 @@ V.add("s14", chart("break-even", "line", "Adjusted R² rises exactly when |t| of
     xlab="|t| of the added predictor", ylab="change in adjusted R²", ymin=-0.03, ymax=0.1, hline=[{"y": 0, "label": "no change"}], marks=[{"x": 1, "label": "|t| = 1"}],
     caption="Adding a predictor with |t| < 1 lowers adjusted R²; with |t| > 1 it raises it."))
 
-write("seed/lesson_rg4.json", V.out(), "1.3",
+write("seed/lesson_rg4.json", V.out(), "1.5",
       "visuals added (visuals_rg4.py): the R-squared anatomy, RSS across seven nested models, the adjusted R-squared anatomy with exact 19/55, adjusted R-squared against k and against R-squared (zero at 3/11), a three-yardstick comparison and the break-even at |t| = 1. Asserts RSS never rises, adjusted R-squared 0.51 at k = 5, the zero at 3/11 and the exact break-even at t squared = 1.")

@@ -6,7 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 INDEX = json.loads((ROOT / "seed/meta_index.json").read_text(encoding="utf-8"))
-LESSONS = json.loads((ROOT / "seed/meta_lessons.json").read_text(encoding="utf-8"))
+LESSONS = {"topics": {}}   # read from the lessons themselves: the old hand-kept index file is retired
+for path in (ROOT / "seed").glob("lesson_*.json"):
+    lesson = json.loads(path.read_text(encoding="utf-8")); LESSONS["topics"][lesson["topicId"]] = lesson
 CATALOG = json.loads((ROOT / "seed/catalog.json").read_text(encoding="utf-8"))
 prob_topics = [t["id"] for m in CATALOG["modules"] if m["id"] == "probability" for t in m["topics"]]
 assert len(prob_topics) == 13 and len(set(prob_topics)) == 13
