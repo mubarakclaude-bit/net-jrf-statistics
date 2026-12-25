@@ -69,4 +69,4 @@ VIS["s6"].append(chart("mv-qda", "line", "QDA: unequal covariances bend the boun
     None, [lines("group 1 (small spread)", e1), lines("group 2 (large spread)", e2, "alt"), series("QDA boundary", by, "aux", x=bx)],
     at=2, equal=True, xmin=-7, xmax=7, ymin=-7, ymax=7, xlab="x₁", ylab="x₂",
     caption="Group 2 has four times the variance, so far-out points are more likely to come from it. The boundary closes around the tighter group instead of cutting straight across."))
-write(SEED, VIS, "1.4", "visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py")
+write(SEED, VIS, "1.5", "visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py")

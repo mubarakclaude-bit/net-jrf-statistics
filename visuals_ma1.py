@@ -24,8 +24,8 @@ VIS["s2"].append(steps("spot-order", "Spot the dependence before you row-reduce"
      ("Proportional rows or columns?", "The second row of [[1,2],[2,4]] is twice the first.", "rank [[1,2],[2,4]] = %d" % rk(np.array([[1, 2], [2, 4]]))),
      ("All rows equal?", "Then there is one independent row.", "rank (6 x 6 ones) = %d" % rk(np.ones((6, 6)))),
      ("A row that is a combination of others?", None, None),
-     ("Rows in arithmetic progression?", "Each row is the one before plus the same step d = %s. Every row lies in span{R1, d}." % list(d), "rank = %d" % rk(A))],
-    at=3, caption="The 4 x 4 matrix of the worked question steps by %s each row, so its rank is %d, not 4." % (list(d), rk(A))))
+     ("Rows in arithmetic progression?", "Each row is the one before plus the same step d = %s. Every row lies in span{R1, d}." % [int(t) for t in d], "rank = %d" % rk(A))],
+    at=3, caption="The 4 x 4 matrix of the worked question steps by %s each row, so its rank is %d, not 4." % ([int(t) for t in d], rk(A))))
 # s6 blocks[2]: Sylvester bounds, A 5x5 of rank 3, as rank(B) varies
 rB = list(range(6)); lo = [max(0, 3 + b - 5) for b in rB]; hi = [min(3, b) for b in rB]
 assert lo == [0, 0, 0, 1, 2, 3] and hi == [0, 1, 2, 3, 3, 3]
@@ -53,4 +53,4 @@ VIS["s13"] = [steps("factorisation", "A = C R, shown on a 3 x 3 matrix of rank 2
      ("Multiply", "C R rebuilds A exactly.", "C R = %s" % (Cc @ R).tolist()),
      ("Read A = CR by columns", "Every column of A is a combination of the %d columns of C, so column rank <= %d. Apply to the transpose for the reverse." % (Cc.shape[1], Cc.shape[1]), None)],
     at=1, caption="The same small matrix has column rank %d too." % rk(A2.T))]
-write("seed/lesson_ma1.json", VIS, "1.7", "visuals added: rank-nullity bars, spotting order, Sylvester band, skew ranks, A=CR; computed with numpy.")
+write("seed/lesson_ma1.json", VIS, "1.8", "visuals added: rank-nullity bars, spotting order, Sylvester band, skew ranks, A=CR; computed with numpy.")

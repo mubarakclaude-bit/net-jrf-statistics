@@ -247,11 +247,11 @@ def render(d):
 def main(argv):
     files = OrderedDict((f, render(d)) for f, d in build().items())
     if "--check" in argv:
-        bad = [f for f, t in files.items()
-               if not os.path.exists(os.path.join(ROOT, f))
-               or io.open(os.path.join(ROOT, f), encoding="utf-8", newline="").read().replace("\r\n", "\n") != t]
-        for f in bad:
-            print("differs from the build: " + f)
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        from bank_check import differences   # teaching notes added after the merge are allowed; everything built must still match
+        bad = [d for f, bank in build().items() for d in differences(os.path.join(ROOT, f), bank)]
+        for d in bad:
+            print("differs from the build: " + d)
         return 1 if bad else 0
     for f, t in files.items():
         p = os.path.join(ROOT, f)

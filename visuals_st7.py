@@ -46,4 +46,4 @@ VIS["s1"] = [states("rate-diagram", "A birth–death process: up at rate λₙ, 
     [("0", "1", "λ₀"), ("1", "2", "λ₁"), ("2", "3", "λ₂"), ("3", "n", "λ₃"), ("1", "0", "μ₁"), ("2", "1", "μ₂"), ("3", "2", "μ₃"), ("n", "3", "μ₄")],
     at=2, layout="row",
     caption="Only neighbours are joined: one birth or one death at a time. State 0 has no left arrow because μ₀ = 0. For M/M/1, every λₙ = λ and every μₙ = μ.")]
-write("seed/lesson_stochastic_t7.json", VIS, "4.5", "visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")
+write("seed/lesson_stochastic_t7.json", VIS, "4.6", "visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")

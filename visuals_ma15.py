@@ -40,4 +40,4 @@ VIS["s6"].append(compare("rot-vs-ref", "The two kinds of orthogonal matrix in th
     [("Rotation by 30°", "ok", ["QᵀQ = I: %s" % bool(np.allclose(Qr.T @ Qr, np.eye(2))), "det Q = %.0f" % np.linalg.det(Qr), "Keeps orientation"]),
      ("Reflection diag(1, −1)", "och", ["QᵀQ = I: %s" % bool(np.allclose(Rf.T @ Rf, np.eye(2))), "det Q = %.0f" % np.linalg.det(Rf), "Flips orientation"])],
     at=2, caption="Both have det² = 1. The sign tells rotation from reflection."))
-write("seed/lesson_ma15.json", VIS, "1.3", "visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy.")
+write("seed/lesson_ma15.json", VIS, "1.4", "visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy.")

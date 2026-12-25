@@ -72,6 +72,6 @@ VIS["s7"] = [steps("friedman-steps", "Friedman, one move at a time", "Four steps
     at=1)]
 assert 4 * 3 * 4 // 2 == 24
 
-write("seed/lesson_nonparam_t3.json", VIS, "1.3",
+write("seed/lesson_nonparam_t3.json", VIS, "1.4",
       "visuals added: ranking-design compare, within-block ranks grid, chi-square reference, rank-sum bars, Friedman steps; "
       "verified grid totals add to 24, 5% point of chi-square(2) is 5.99, H = 9.846 for rank sums 10, 26, 42 (p about 0.0073).")

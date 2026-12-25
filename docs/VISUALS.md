@@ -86,10 +86,11 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 9. **Labels inside a chart are plain text.** `xlab`, `ylab` and mark, line and shade labels are printed as typed, so
    write `exp(−λ)` or `x²`, never `e^(−λ)`. Titles, captions, notes, series labels and steps go through the formula
    renderer and may use `^` and `/`.
-10. **Flow diagrams read top to bottom.** Every edge goes to a lower row. A loop ("difference again", "back to
-   identification") is a `note` node saying where to return, not an edge going back up.
-11. **Short names under bars.** On a phone a chart is redrawn on a narrower canvas so that all of it shows. Bars whose
-   `xlabels` do not fit side by side there (about 60 characters in total) keep the wide drawing, which has to scroll.
+10. **Flow diagrams read top to bottom.** Edges go to a lower row. One short loop back up is allowed ("take the next
+   observation"): it is drawn in the gap beside the boxes. On a phone, or in a narrow lesson column, a diagram of three or
+   more columns is laid out again in narrower, taller boxes, and a decision becomes a hexagon, so call it "the decision box".
+11. **Short names under bars.** On a phone a chart is redrawn on a narrower canvas so that all of it shows. Names in
+   `xlabels` wrap there onto two or three lines; a single long word that cannot wrap keeps the wide drawing, which scrolls.
 12. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
    including the key numbers, for a screen reader.
 

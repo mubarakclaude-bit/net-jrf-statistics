@@ -93,7 +93,14 @@ VIS["s9"] = [steps("ratio-method", "The ratio method, on the coin",
                           "Uniform(θ, θ + 1): (min, max) is minimal, not complete"])],
     at=2, caption="The exam's multi-statement items test exactly these boundaries.")]
 
-write("seed/lesson_t1.json", VIS, "4.10",
+VIS["s1b"] = [compare("three-words", "Statistic, estimator, estimate: ten tosses, seven heads",
+    "Three columns. A statistic is any quantity computed from the sample, such as 7 heads, 0.7 or the largest value. An estimator is a statistic chosen to guess a parameter, such as the proportion of heads for p. An estimate is its value for this sample, 0.7.",
+    [("Statistic", "ac", ["Any quantity computed from the sample", "Uses no unknown parameter", "ΣXᵢ, X̄ and the maximum all qualify"]),
+     ("Estimator", "ok", ["A statistic chosen to guess a parameter", "A rule, fixed before the data arrive", "X̄ for p"]),
+     ("Estimate", "och", ["The number the rule gives for this sample", "Known only after the data arrive", "7/10 = 0.7"])],
+    at=1, caption="Read it from left to right. Every estimator is a statistic, but ΣXᵢ = 7 is a statistic that cannot be an estimate of p.")]
+
+write("seed/lesson_t1.json", VIS, "4.11",
       "visuals added (visuals_t1.py) — a chart of p⁷(1 − p)³ against the flat 1/120 in s1, an animated bar chart of the "
       "definition over p in s5, two formula anatomies, two comparisons and a stepped ratio method. Every plotted value is "
       "computed in the script, which also asserts C(10,7) = 120, the exact cancellation to 1/120 at p = 0.1, 0.5, 0.9, the "

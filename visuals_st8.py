@@ -59,4 +59,4 @@ VIS["s9"] = [compare("regimes", "Three regimes and what the mean does and does n
      ("m = 1: critical", "och", ["Extinction probability 1 (unless K = 1 always)", "Mean size stays at 1, yet the family dies out", "Poisson(1): q = 1"]),
      ("m > 1: supercritical", "ac", ["Survival has positive probability if p₀ > 0", "Extinction probability is the smallest root of s = f(s)", "Poisson(1.5): q = %.3f" % qlim(1.5)])], at=3,
     caption="The mean sorts the cases; only the fixed-point equation gives the value of q.")]
-write("seed/lesson_stochastic_t8.json", VIS, "4.7", "visuals added: PGF anatomy, extinction by generation, fixed-point animation, regimes; verified in visuals_st8.py")
+write("seed/lesson_stochastic_t8.json", VIS, "4.8", "visuals added: PGF anatomy, extinction by generation, fixed-point animation, regimes; verified in visuals_st8.py")
