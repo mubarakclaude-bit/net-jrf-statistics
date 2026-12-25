@@ -12,12 +12,13 @@ const api = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.j
   "\nreturn {formulaHTML, partLines, partsHTML, teachHTML, teachParts, wordsIn, mathBare, mathVis, chainLines, TEACHMAX};")();
 let failed = 0;
 const check = (name, ok, detail) => { if (!ok) failed++; console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : "  - " + detail)); };
-const texts = [], asked = [];
+const texts = [], asked = [], guided = [];
 for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f))) {
   for (const sc of JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) {
     const add = a => (a || []).forEach(t => texts.push([f + " " + sc.id, t]));
     if (sc.kind !== "summary") add(sc.body);
-    asked.push(...[sc.problem, sc.after, sc.answer, sc.check, ...(sc.steps || []).map(s => s.why)].filter(Boolean).map(t => [f + " " + sc.id, t]));
+    if (sc.kind === "guided") guided.push([f + " " + sc.id, sc]);
+    asked.push(...[sc.problem, sc.after, sc.answer, sc.check, ...(sc.steps || []).concat(sc.solution || []).map(s => s.why)].filter(Boolean).map(t => [f + " " + sc.id, t]));
     add((sc.blocks || []).map(b => b.body)); add(sc.scenario && sc.scenario.body);
     (sc.items || []).forEach(i => add(Array.isArray(i.refresh) ? i.refresh : i.refresh ? [i.refresh] : []));
   }
@@ -45,4 +46,14 @@ check("(b) in running text is not a part", api.partLines("Use (a) as in (b) abov
 check("a working with line breaks shows one relation to a line", (api.formulaHTML("G = 120\nCF = 120²/12 = 1200").match(/class="fline"/g) || []).length === 2, api.formulaHTML("G = 120\nCF = 120²/12 = 1200"));
 check("a matrix named A stays inside its product", /&#39; A \(.*− ψ₀\),<\/span> with A/.test(api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE.")), api.teachHTML("Wald: W = n (ψ̂ − ψ₀)' A (ψ̂ − ψ₀), with A evaluated at the MLE."));
 check("a limit is not cut before its arrow", !/dm">→/.test(api.teachHTML("Hence nVar(ȳₙ) → γ₀ + 2Σγₖ = Σ(k=−∞..∞)γₖ. Without summability the argument fails.")), "formula starts at the arrow");
+// the shown solution of a guided problem: every step's reason is on the page (it used to be dropped)
+const gFrom = learn.indexOf("function scGuided("), gTo = learn.indexOf("\nfunction ", gFrom + 1);
+const scGuided = Function("S", read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + learn.slice(from, to) + "\n" + learn.slice(gFrom, gTo) + "\nreturn scGuided;");
+const hidden = []; let reasons = 0;
+for (const [id, sc] of guided) {
+  const shown = scGuided({ learn: { solShown: { [sc.id]: 1 } } })(sc), closed = scGuided({ learn: {} })(sc);
+  const why = sc.solution.filter(s => s.why); reasons += why.length;
+  if ((shown.match(/class="wy"/g) || []).length !== why.length || why.some(s => !shown.includes(api.partsHTML(s.why))) || /class="wy"/.test(closed)) hidden.push(id);
+}
+check("a guided solution shows the reason of every step (" + reasons + "), only once it is opened", reasons > 400 && !hidden.length, hidden.length + ": " + hidden.slice(0, 4).join(", "));
 process.exit(failed ? 1 : 0);

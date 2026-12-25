@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Orthogonality and orthonormal bases",
  "engine": "B",
  "engineName": "Mathematics — projections and orthogonal coordinates",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
+ "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). Corrected: the length of (1, 1) is √2. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -628,7 +628,19 @@
    "answer": "An orthonormal basis is ((1,1)/√2,(1,−1)/√2).",
    "solution": [
     {
-     "say": "u₁=(1,1), u₂=(1,0)−(1/2)(1,1)=(1/2,−1/2). Both norms are 1 and 1/√2 respectively, giving q₁=(1,1)/√2 and q₂=(1,−1)/√2."
+     "say": "Keep the first vector.",
+     "math": "u₁ = (1, 1)",
+     "why": "Any non-zero first vector is accepted. The others will be adjusted to it."
+    },
+    {
+     "say": "Subtract from v₂ its projection on u₁.",
+     "math": "u₂ = (1, 0) − (1/2)(1, 1) = (1/2, −1/2)",
+     "why": "The coefficient is (v₂·u₁)/(u₁·u₁) = 1/2. Check: u₁·u₂ = 1/2 − 1/2 = 0."
+    },
+    {
+     "say": "Divide each vector by its length.",
+     "math": "‖u₁‖ = √2, ‖u₂‖ = 1/√2 ⟹ q₁ = (1, 1)/√2, q₂ = (1, −1)/√2",
+     "why": "Dividing changes the length to 1 and keeps the direction, so the vectors stay orthogonal."
     }
    ],
    "ask": {
@@ -849,7 +861,19 @@
    "answer": "QᵀQ=I, so Q is orthogonal.",
    "solution": [
     {
-     "say": "The columns are unit vectors and mutually orthogonal. Therefore QᵀQ=I and Q is orthogonal."
+     "say": "Check the length of each column.",
+     "math": "(1/√2)²(1² + 1²) = 1 and (1/√2)²((−1)² + 1²) = 1",
+     "why": "An orthogonal matrix has orthonormal columns, so orthogonal columns alone are not enough."
+    },
+    {
+     "say": "Check the dot product of the columns.",
+     "math": "(1/2)[(1)(−1) + (1)(1)] = 0",
+     "why": "The columns are perpendicular."
+    },
+    {
+     "say": "Conclude.",
+     "math": "QᵀQ = I ⟹ Q⁻¹ = Qᵀ, so Q is orthogonal",
+     "why": "The entries of QᵀQ are exactly these lengths and dot products. This Q is a rotation by 45°, with determinant 1."
     }
    ],
    "ask": {

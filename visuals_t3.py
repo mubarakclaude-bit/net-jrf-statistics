@@ -69,5 +69,5 @@ VIS["s7"].append(compare("not-invariant", "The MLE is invariant under g; the UMV
     at=4, caption="Unbiasedness is not preserved by squaring, so the UMVUE of a function is not that function of the UMVUE."))
 assert F(6, 5) ** 2 != F(7, 5)                          # n = 5: ((n+1)/n)^2 = 1.44, (n+2)/n = 1.4
 
-write("seed/lesson_t3.json", VIS, "1.8",
+write("seed/lesson_t3.json", VIS, "1.9",
       "visuals added (visuals_t3.py) — the Rao–Blackwellised Poisson estimator, the variance-split anatomy, the blend variance curve, the alternating UMVUE of e^(−2λ), the MSE of three divisors and the MLE-versus-UMVUE invariance comparison. Asserts that the conditional (4/5)^t does not depend on λ, that Σ(−1)^x P(x) = e^(−2λ), the minimum ½ at a = ½, and the MSE ordering for n = 3 to 20.")

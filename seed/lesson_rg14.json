@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -1919,7 +1919,8 @@
        "measurement error"
       ],
       "hint": "Use v for the error component."
-     }
+     },
+     "why": "Classical error means that v has mean zero and is unrelated to X and to the regression error."
     },
     {
      "say": "The reliability ratio is the true variance divided by observed variance.",
@@ -1930,7 +1931,8 @@
        "measurement error"
       ],
       "hint": "The denominator includes the noise variance."
-     }
+     },
+     "why": "X and v are uncorrelated, so their variances add in the denominator. The ratio is the share of the observed variation that is real."
     },
     {
      "say": "The naive slope is attenuated.",
@@ -1941,7 +1943,8 @@
        "beta"
       ],
       "hint": "Multiply the reliability ratio by the true slope."
-     }
+     },
+     "why": "The noise adds to the variance of W but not to its covariance with Y. The slope is a covariance over a variance, so it shrinks."
     },
     {
      "say": "The reliability ratio lies below one when error variance is positive.",
@@ -1952,7 +1955,8 @@
        "0"
       ],
       "hint": "Its magnitude is reduced."
-     }
+     },
+     "why": "The sign is kept and the size is reduced. A larger sample does not help, because λ does not depend on n."
     }
    ]
   },
@@ -2237,19 +2241,23 @@
    "solution": [
     {
      "say": "Relevance must provide variation in the true regressor.",
-     "math": "Cov(Z,X)≠0"
+     "math": "Cov(Z,X)≠0",
+     "why": "Without this, Z would carry no information about schooling and the IV ratio would divide by zero."
     },
     {
      "say": "The instrument must be orthogonal to the structural disturbance.",
-     "math": "Cov(Z,u)=0"
+     "math": "Cov(Z,u)=0",
+     "why": "If Z affected the outcome by another route, that effect would be credited to schooling."
     },
     {
      "say": "The instrument must not predict measurement noise.",
-     "math": "Cov(Z,v)=0"
+     "math": "Cov(Z,v)=0",
+     "why": "If Z were related to the noise v, the instrument would bring back the measurement error that it is meant to remove. A second, independent report of schooling is a common choice."
     },
     {
      "say": "Then Z can isolate variation in X not contaminated by v.",
-     "math": "IV moment condition E[Z(Y−βX)]=0"
+     "math": "IV moment condition E[Z(Y−βW)]=0",
+     "why": "The usable condition contains the observed W. Its error is Y − βW = u − βv, and Z is uncorrelated with both u and v, so the condition holds at the true β. (Variables are measured from their means.)"
     }
    ],
    "ask": {
