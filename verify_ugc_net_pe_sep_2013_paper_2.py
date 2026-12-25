@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Independent recomputation of every answer in ugc_net_physical_education_paper_i_bank.py.
+"""Independent recomputation of every answer in ugc_net_pe_sep_2013_paper_2_bank.py.
 
 Each q<n>() below was written while solving question n, by a route of its own (it never reads the bank). The generated
 check at the end runs them all against the written seed files."""
@@ -235,7 +235,7 @@ def _check():
     import json as _json, os as _os
     root = _os.path.dirname(_os.path.abspath(__file__))
     items = {}
-    for rel in ["seed/pe10_ugc_net_physical_education_paper_i.json","seed/pe4_ugc_net_physical_education_paper_i.json","seed/pe9_ugc_net_physical_education_paper_i.json","seed/pe8_ugc_net_physical_education_paper_i.json","seed/pe7_ugc_net_physical_education_paper_i.json","seed/pe2_ugc_net_physical_education_paper_i.json","seed/pe6_ugc_net_physical_education_paper_i.json","seed/pe1_ugc_net_physical_education_paper_i.json","seed/pe3_ugc_net_physical_education_paper_i.json"]:
+    for rel in ["seed/pe10_ugc_net_pe_sep_2013_paper_2.json","seed/pe4_ugc_net_pe_sep_2013_paper_2.json","seed/pe9_ugc_net_pe_sep_2013_paper_2.json","seed/pe8_ugc_net_pe_sep_2013_paper_2.json","seed/pe7_ugc_net_pe_sep_2013_paper_2.json","seed/pe2_ugc_net_pe_sep_2013_paper_2.json","seed/pe6_ugc_net_pe_sep_2013_paper_2.json","seed/pe1_ugc_net_pe_sep_2013_paper_2.json","seed/pe3_ugc_net_pe_sep_2013_paper_2.json"]:
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
@@ -244,7 +244,7 @@ def _check():
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
         assert _same(it["format"], want, got), (n, want, got)
-    print("Verified %d answers independently against seed/pe10_ugc_net_physical_education_paper_i.json, seed/pe4_ugc_net_physical_education_paper_i.json, seed/pe9_ugc_net_physical_education_paper_i.json, seed/pe8_ugc_net_physical_education_paper_i.json, seed/pe7_ugc_net_physical_education_paper_i.json, seed/pe2_ugc_net_physical_education_paper_i.json, seed/pe6_ugc_net_physical_education_paper_i.json, seed/pe1_ugc_net_physical_education_paper_i.json, seed/pe3_ugc_net_physical_education_paper_i.json" % len(items))
+    print("Verified %d answers independently against seed/pe10_ugc_net_pe_sep_2013_paper_2.json, seed/pe4_ugc_net_pe_sep_2013_paper_2.json, seed/pe9_ugc_net_pe_sep_2013_paper_2.json, seed/pe8_ugc_net_pe_sep_2013_paper_2.json, seed/pe7_ugc_net_pe_sep_2013_paper_2.json, seed/pe2_ugc_net_pe_sep_2013_paper_2.json, seed/pe6_ugc_net_pe_sep_2013_paper_2.json, seed/pe1_ugc_net_pe_sep_2013_paper_2.json, seed/pe3_ugc_net_pe_sep_2013_paper_2.json" % len(items))
 
 
 if __name__ == "__main__":
