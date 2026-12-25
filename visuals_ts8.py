@@ -128,7 +128,7 @@ VIS["s14"] = [chart("transfer-function", "line", "How a 12-term average treats e
     marks=[{"x": round(2 * pi / 12, 4), "label": "annual cycle 2π/12"}, {"x": round(4 * pi / 12, 4), "label": "4π/12"}],
     caption="Slow movements pass, with a gain near 1. The gain is exactly zero at 2π/12 and at every multiple of it, which are the seasonal frequency and its harmonics. That is why the filter erases a seasonal component of period 12.")]
 
-write("seed/lesson_ts8.json", VIS, "1.10",
+write("seed/lesson_ts8.json", VIS, "1.11",
       "visuals added (visuals_ts8.py) — a seeded white-noise path against its 5-term average, an animated triangular ACF of moving averages, additive against multiplicative "
       "seasonality, centred filter weights, exponential smoothing weights with half-lives, a seeded SES animation and the 12-term transfer function. "
       "Asserts rho1 = 2/3, 4/5, 11/12 and the triangle, filter weights summing to exactly 1 with 13 and 5 terms, half-lives 6.579, 1.943, 1.0 and average ages 9, 2.333, 1, "

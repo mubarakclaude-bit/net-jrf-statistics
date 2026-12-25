@@ -95,4 +95,4 @@ VIS["s7"] = [plotgrid("steering-timeline", "The 2024 Steering Committee on a dat
     rows, at=1, colh=["Date", "What", "Detail"],
     caption="The committee's tenure was two years from June 2024, so it ended in June 2026. With no later order found, it cannot be called active.")]
 
-write(SEED, VIS, "1.7", "visuals added: Rangarajan recommended-versus-result compare, two Rangarajan bodies, poverty-line table, 2008 Act and 2017 amendment compare, Steering Committee date line; every fact quote-checked against the lesson text.")
+write(SEED, VIS, "1.8", "visuals added: Rangarajan recommended-versus-result compare, two Rangarajan bodies, poverty-line table, 2008 Act and 2017 amendment compare, Steering Committee date line; every fact quote-checked against the lesson text.")

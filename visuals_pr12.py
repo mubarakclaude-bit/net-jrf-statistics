@@ -46,5 +46,5 @@ VIS["s2"].append(chart("ppv-curve", "line", "The same test, read at different pr
     at=5, xlab="prevalence", ylab="P(D | +)", ymin=0, ymax=1, marks=[{"x": 0.01, "label": "1%: 0.0876"}],
     caption="Nothing about the test changes along the curve. Only the base rate does. At low prevalence the false positives dominate."))
 
-write("seed/lesson_pr12.json", VIS, "1.2",
+write("seed/lesson_pr12.json", VIS, "1.3",
       "visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%.")

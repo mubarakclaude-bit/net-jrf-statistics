@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood families, and what makes one rich enough to pin an estimator down",
  "estMin": 51,
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "provenance": "v1.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.10, December 2026: a drawing for the text-only s3 (visuals_text.py). v1.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
  "objectives": [
   "State completeness as a property of a family of distributions, and say why it is not a property of a statistic on its own.",
   "Prove a statistic complete by the standard route: set E[g(T)] = 0, and use uniqueness of a power series, a polynomial or an integral.",
@@ -491,7 +491,38 @@
    "ask": {
     "q": "In the definition of completeness, why must Eθ[g(T)] = 0 hold for every θ in the parameter space, rather than just one value of θ?",
     "nudge": "A single equation may have many non-zero solutions. Completeness requires the zero-expectation condition across the whole family."
-   }
+   },
+   "visuals": [
+    {
+     "id": "look-1",
+     "kind": "steps",
+     "title": "The route, run once: the largest of two U(0, θ) values",
+     "alt": "Four steps showing that T, the maximum of two uniform values, is complete: write the integral, drop the constant, differentiate, conclude.",
+     "at": 3,
+     "items": [
+      {
+       "h": "Write the expectation",
+       "body": "The density of T is 2t/θ² on (0, θ).",
+       "math": "E[g(T)] = ∫₀^θ g(t)·2t/θ² dt"
+      },
+      {
+       "h": "Drop what does not involve t",
+       "body": "The factor 2/θ² is never 0, so it can go.",
+       "math": "∫₀^θ g(t)·t dt = 0 for all θ > 0"
+      },
+      {
+       "h": "Differentiate in θ",
+       "body": "The integral is 0 for every upper limit, so its derivative is 0.",
+       "math": "g(θ)·θ = 0"
+      },
+      {
+       "h": "Conclude",
+       "body": "θ > 0, so g(θ) = 0 at every θ, except perhaps on a set of probability 0. T is complete."
+      }
+     ],
+     "caption": "Knowing the integral is 0 at one θ would allow no differentiation. The words 'for all θ' do the work in step 3."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -1891,7 +1922,7 @@
     {
      "say": "Conclude.",
      "math": "A non-zero function of T has mean zero for every θ, so T is not complete. Basu's theorem therefore does not apply to this family.",
-     "why": "One such function is enough to break completeness. T and R are clearly related, since R is computed from T, so Basu's conclusion would be false here."
+     "why": "One such function is enough to break completeness. T and R are related, since R is computed from T, so Basu's conclusion would be false here."
     }
    ],
    "answer": "g(T) = (X₍ₙ₎ − X₍₁₎) − (n−1)/(n+1) is a non-trivial unbiased estimator of zero, so T = (X₍₁₎, X₍ₙ₎) is not complete.",

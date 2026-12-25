@@ -139,7 +139,8 @@ def write(seed, vis, version, note):
         span = len((sc.get("blocks") if sc.get("kind") == "theory" else (sc.get("body") or sc.get("blocks"))) or [])
         for v in vs:
             assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
-        ids[sid]["visuals"] = vs
+        # visuals_play.py owns the playable visuals (ids starting "play-"): they stay, after the lesson's own
+        ids[sid]["visuals"] = vs + [v for v in ids[sid].get("visuals") or [] if v["id"].startswith("play-")]
     head = "v%s, " % version
     line = head + datetime.date.today().strftime("%B %Y") + ": " + note + " "
     prov = L.get("provenance", "")

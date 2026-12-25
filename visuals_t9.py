@@ -85,5 +85,5 @@ VIS["s7"].append(chart("mlr-vs-cauchy", "line", "Log of f(x; 1)/f(x; 0): monoton
     xc, [series("normal: x − ½", norm_lr), series("Cauchy", cau_lr, "alt")], at=6, xlab="x", ylab="log likelihood ratio", ymin=-4, ymax=4,
     caption="For the normal, 'ratio large' always means 'x large'. For the Cauchy, a very large x looks no more like θ = 1 than a typical one, so the region that is best against θ = 1 is not the one best against θ = 5. That is why MLR matters."))
 
-write("seed/lesson_t9.json", VIS, "1.9",
+write("seed/lesson_t9.json", VIS, "1.10",
       "visuals added (visuals_t9.py) — the Neyman–Pearson region with α shaded (σ = 3, n = 9, 0 versus 2), the likelihood ratio rising with x̄, the Binomial(10, 0.5) sizes, three power functions crossing (σ = 10, n = 25, μ₀ = 50), and the log ratio for the normal against the Cauchy. Asserts c = 1.645 gives α = 0.05 and power 0.639, Λ increasing with k = 3.63, sizes 0.0107 and 0.0547 with γ = 0.893, every power curve equal to 0.05 at μ₀ and each one-sided test below α on the wrong side, the two-sided test never below α, and the Cauchy ratio not monotone.")

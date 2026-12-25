@@ -108,6 +108,6 @@ VIS["s7"].append({"id": "which-plot", "kind": "flow", "title": "Which plot for w
               {"from": "b", "to": "e"}, {"from": "c", "to": "f"}, {"from": "d", "to": "g"}],
     "caption": "Start from the question, not the function name. The data you have and the thing you want to see together decide the call."})
 
-write("seed/lesson_rprog_t8.json", VIS, "1.5",
+write("seed/lesson_rprog_t8.json", VIS, "1.6",
       "added 6 visuals (data frame columns and types, row condition, drop=FALSE table, write.csv comparison, histogram bins, plot-choice flow); "
       "every R output shown was run in R and asserted equal to the value displayed.")

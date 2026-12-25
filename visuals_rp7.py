@@ -92,6 +92,6 @@ VIS["s7"] = [plotgrid("display-vs-number", "Rounded to look the same, but not th
     key=[("ok", "a number you can compute with"), ("bad", "text only")],
     caption="Both print as 2.72. The difference is the class: a formatted string is text for display, so arithmetic on it fails. The stored x is 2.71828 throughout.")]
 
-write("seed/lesson_rprog_t7.json", VIS, "1.5",
+write("seed/lesson_rprog_t7.json", VIS, "1.6",
       "added 4 visuals (extraction types, nested extraction chain, levels and codes, display versus number); "
       "every R output shown was run in R and asserted equal to the value displayed.")
