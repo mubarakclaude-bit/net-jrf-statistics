@@ -20,8 +20,9 @@
    "answer": "C",
    "explanation": "φₖₖ is the coefficient on yₜ₋ₖ in a regression of yₜ on its first k lags, and an AR(p) has no dependence on lags beyond p, so that coefficient is zero for k > p. The ACF, by contrast, decays forever.",
    "work": [
-    "AR(p): no direct effect beyond lag p.",
-    "PACF cuts off after lag p: C."
+    "The PACF at lag k is the coefficient of yₜ₋ₖ when all shorter lags are already in the regression.",
+    "In an AR(p), lags beyond p have no direct effect.",
+    "So the PACF is 0 after lag p, while the ACF only dies away."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Ask how far a direct effect reaches.",
@@ -51,8 +52,9 @@
    "answer": "B",
    "explanation": "yₜ and yₜ₋ₖ involve disjoint windows of the shock sequence once k > q, so they share no εⱼ and the covariance is exactly zero. The cut-off is an algebraic fact rather than an approximation.",
    "work": [
-    "MA(q): yₜ and yₜ₋ₖ share no shock once k > q.",
-    "ACF cuts off after lag q: B."
+    "yₜ uses only the shocks from time t − q to time t.",
+    "If k > q, yₜ and yₜ₋ₖ have no shock in common.",
+    "So their covariance is exactly 0, and the ACF cuts off after lag q."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Ask when two values share a shock.",
@@ -181,8 +183,9 @@
    "answer": "D",
    "explanation": "The ACF cuts off for an MA and the PACF cuts off for an AR, so each function identifies the OTHER letter's order. Getting this the wrong way round is the commonest error in the topic.",
    "work": [
-    "ACF cuts off for MA; PACF cuts off for AR.",
-    "ACF reads q, PACF reads p: D."
+    "The ACF cuts off for an MA process, so it shows the order q.",
+    "The PACF cuts off for an AR process, so it shows the order p.",
+    "The letters are crossed: the ACF goes with MA, the PACF with AR."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Ask which function stops for which model.",
@@ -343,9 +346,9 @@
    "answer": "B",
    "explanation": "The ACF is φᵏ = −0.7, +0.49, −0.343, so the alternation comes from the sign of φ and carries no information about order. The PACF still shows exactly one stem. Sign pattern and cut-off point answer different questions and should be read separately.",
    "work": [
-    "ρₖ = (−0.7)ᵏ alternates because φ < 0.",
-    "The PACF still has one stem.",
-    "So B."
+    "For an AR(1), ρₖ = φᵏ = (−0.7)ᵏ = −0.7, 0.49, −0.343, …",
+    "The signs alternate because φ is negative.",
+    "The order is still 1, so the PACF has a single spike at lag 1."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Look at the powers of −0.7.",
@@ -459,9 +462,9 @@
    "answer": "C",
    "explanation": "Each lag has about a 5% chance of falling outside its band by chance, so over 20 lags one or two excursions are the expected number. An isolated spike at an uninterpretable lag is noise. A spike at lag 12 on monthly data would be different — interpretability is what distinguishes real structure from an accidental excursion.",
    "work": [
-    "Bands are pointwise: ~5% per lag.",
-    "One spike in 20 lags is expected noise.",
-    "So C."
+    "Each lag has about a 5% chance of falling outside the band even if nothing is there.",
+    "With 20 lags, about 20 × 0.05 = 1 such value is expected.",
+    "Lag 7 has no meaning for these data, so treat the spike as chance."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Count how many false alarms to expect.",
@@ -639,9 +642,9 @@
    "answer": "B",
    "explanation": "The AR(1) is the ARMA(1,1) with the MA coefficient set to zero, so the larger model can never fit worse and a higher likelihood is guaranteed whether or not the extra parameter corresponds to anything real. AIC penalises 2 per parameter and BIC log n per parameter, and a marginal improvement typically fails both — as does the estimated MA coefficient's confidence interval, which will cover zero.",
    "work": [
-    "The bigger model can never fit worse.",
-    "Keep AR(1) unless AIC/BIC rewards the extra parameter.",
-    "So B."
+    "The AR(1) is the ARMA(1,1) with θ = 0, so the larger model can never have a lower likelihood.",
+    "A small gain is therefore expected even if θ is really 0.",
+    "Keep the AR(1) unless the gain is larger than the penalty in AIC or BIC."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Ask whether the gain is worth one more parameter.",
@@ -671,8 +674,9 @@
    "answer": "D",
    "explanation": "From yₜ = φyₜ₋₁ + εₜ, repeated substitution gives yₜ = Σφʲεₜ₋ⱼ, so yₜ and yₜ₋ₖ share infinitely many shocks for every k and the covariance is non-zero at every lag. This is topic 7.1's duality, and it is the structural reason the ACF cannot identify AR order while the PACF can.",
    "work": [
-    "yₜ = Σφʲεₜ₋ⱼ: yₜ and yₜ₋ₖ share infinitely many shocks.",
-    "So ρₖ ≠ 0 at every lag: D."
+    "Substitute the model into itself: yₜ = εₜ + φεₜ₋₁ + φ²εₜ₋₂ + ⋯.",
+    "So yₜ and yₜ₋ₖ share all shocks up to time t − k, for every k.",
+    "For an AR(1) this gives ρₖ = φᵏ, which gets small but is never exactly 0."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Ask which shocks two values share.",

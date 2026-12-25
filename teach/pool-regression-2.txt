@@ -43,12 +43,18 @@ C This breaks the condition.
 D The shape of Z does not matter.
 # regression-t8-m-06
 Q Ask what the first stage measures.
+W The first stage regresses X on the instrument Z.
+W A strong result shows that Z predicts X, which is relevance.
+W It cannot show that Z has no direct effect on Y, so exclusion remains an assumption.
 = why It shows how well Z predicts X.
 A A direct path from Z to Y does not appear in this stage.
 C It says nothing about the shape of the errors.
 D It says nothing about what is left out.
 # regression-t8-m-07
 Q Divide Cov(X, Y) by Var(X).
+W The OLS slope tends to Cov(X, Y)/Var(X).
+W Cov(X, βX + u) = βVar(X) + Cov(X, u).
+W Divide by Var(X): the limit is β + Cov(X, u)/Var(X).
 = why Cov(X, βX + u) = βVar(X) + Cov(X, u).
 A The ratio is upside down and has the wrong sign.
 B The covariance with the error is needed, scaled by Var(X).
@@ -61,12 +67,18 @@ B [2+.8] The covariance has not been divided by Var(X).
 C [2*2] This multiplies β by Var(X).
 # regression-t8-m-09
 Q Test the two conditions one at a time.
+W Predicting X strongly means that the variable is relevant.
+W Exclusion says that the instrument may affect Y only through X.
+W A direct effect on Y breaks this, so it is relevant but violates exclusion.
 = why It moves X, but it also has its own path to Y.
 B It does predict X.
 C The direct path breaks validity.
 D Prediction alone is not enough.
 # regression-t8-m-10
 Q Put the effect on Y over the effect on X.
+W Changing Z from 0 to 1 changes the mean outcome by ȳ₁ − ȳ₀.
+W It changes the treatment rate by x̄₁ − x̄₀.
+W The effect of one unit of treatment is the first divided by the second.
 = why The change in Y is scaled by the change in treatment.
 A This is upside down.
 C That ignores the instrument.
@@ -79,12 +91,18 @@ B [.9-.3] This subtracts.
 D [.9+.3] This adds.
 # regression-t8-m-12
 Q Ask what weak refers to.
+W The IV slope is Cov(Z, Y)/Cov(Z, X).
+W A weak instrument makes the denominator close to 0.
+W Small sampling errors then change the ratio a lot, so the inference is unstable.
 = why The bottom of the ratio is close to 0, so small errors matter a lot.
 A Weakness is about relevance, not exclusion.
 B It does nothing for least squares.
 C There is a relation, but a small one.
 # regression-t8-m-13
 Q Count instruments against endogenous regressors.
+W One instrument for each endogenous regressor is just enough to estimate the model.
+W Extra instruments give extra conditions that can be checked against each other.
+W So the test needs more excluded instruments than endogenous regressors.
 = why The spare instruments can be compared with one another.
 B Then nothing is left over to test.
 C Then the model cannot be estimated by instruments.
@@ -92,9 +110,15 @@ D Then the instruments are irrelevant.
 # regression-t8-m-14
 T Which statements correctly distinguish IV conditions?
 Q Test each claim.
+W Start from the rule: relevance (Z predicts X) and exclusion (no direct Z → Y path) are separate conditions.
+W A is the first-stage condition. C is the meaning of exclusion. D is false for the same reason as B: strength is not validity.
+W Statement B is false: relevance cannot prove exclusion. Only one choice fits that.
 = why Predicting X well says nothing about a direct path to Y.
 # regression-t8-m-15
 Q Read the sign of the bias.
+W The OLS limit is β + Cov(X, u)/Var(X).
+W Var(X) is positive, so the second term has the sign of Cov(X, u).
+W This is negative, so the limit is below β.
 = why Var(X) is positive, so the bias has the sign of the covariance.
 A That needs a positive covariance.
 B It is zero only when the covariance is zero.
@@ -114,9 +138,15 @@ D ~ The ratio is 48/8, and 0.48 − 0.08 = 0.4 is a subtraction.
 # regression-t8-m-18
 T Consider a proposed instrument. Which statements are valid?
 Q Test each claim.
+W Start from the rule: the F statistic speaks to relevance; exclusion is an assumption no test proves.
+W A holds as F measures how well Z predicts X. C holds as exclusion bars a direct path. D is false: all the instruments could share the same fault.
+W Statement B is false: first-stage F says nothing about exclusion. Only one choice fits that.
 = why Neither a large F nor a quiet J test can prove validity.
 # regression-t8-m-19
 Q Ask whose treatment the instrument changes.
+W The instrument changes treatment only for some people, the compliers.
+W Others take the treatment always or never, so Z tells nothing about them.
+W With independence, exclusion, relevance and monotonicity, the ratio is the average effect for compliers.
 = why Only the people moved by the instrument give information.
 A Others may respond in a different way.
 B It divides by the change in treatment, which is not zero.
@@ -148,6 +178,9 @@ C These have been solved out.
 D A coefficient matrix alone is not an equation.
 # regression-t9-m-03
 Q Ask how the price is set.
+W Price is fixed where demand equals supply.
+W A shock to either equation moves the price, so price is correlated with both error terms.
+W A variable correlated with the error is endogenous.
 = why It is found where demand meets supply.
 A It depends on both disturbances.
 B It is set inside the system.
@@ -169,18 +202,27 @@ C The sample size plays no part.
 D The sample size plays no part.
 # regression-t9-m-06
 Q Ask what a count cannot see.
+W The order condition only counts excluded exogenous variables.
+W Enough variables may still carry the same information, so the count can pass while the rank fails.
+W So it is necessary but not sufficient.
 = why Enough variables may still move together.
 A The rank condition is needed too.
 C Without it the equation cannot be identified.
 D A good fit is a different matter.
 # regression-t9-m-07
 Q Compare the two counts.
+W k is the number of excluded exogenous variables and m the number of endogenous right-hand variables.
+W Each endogenous variable needs at least one excluded variable.
+W With k < m there are too few, so the equation is underidentified.
 = why There are fewer instruments than unknown effects.
 A That needs k = m.
 B That needs k > m.
 D A good fit does not help.
 # regression-t9-m-08
 Q Compare the two counts.
+W Compare k, the excluded exogenous variables, with m, the endogenous right-hand variables.
+W Here k = 2 and m = 2, so they are equal.
+W By the order count the equation is exactly identified; the rank condition must still be checked.
 = 2 === 2
 A That needs k < m.
 B That needs k > m.
@@ -196,6 +238,9 @@ C The shape of the errors plays no part.
 D A good fit is a different matter.
 # regression-t9-m-10
 Q Count the independent columns.
+W Proportional means that one column is a number times the other.
+W So the second column adds no new direction.
+W Only one independent column is left: the rank is one.
 = why One column is a multiple of the other.
 A That would need both columns to be zero.
 C That would need columns that are not proportional.
@@ -208,12 +253,18 @@ B [2] The second column is twice the first.
 D [4] This is the number of entries.
 # regression-t9-m-12
 Q Compare the counts, then use the rank.
+W Full rank means that the equation is identified.
+W k > m means that there are more excluded variables than needed.
+W The extra ones give overidentifying restrictions, so the equation is overidentified.
 = why There are more instruments than needed, and they work.
 A That needs k < m, or a failed rank.
 B That needs k = m.
 C The rank condition holds.
 # regression-t9-m-13
 Q Ask what moves the price without moving demand.
+W To trace the demand curve, the price must move while demand stays fixed.
+W A variable that shifts supply but is not in the demand equation does this.
+W It must really move the price, so its coefficient in the rank condition must not be 0.
 = why A shift in supply traces out the demand curve.
 B Then it is not excluded.
 C Then it is not a valid instrument.
@@ -221,9 +272,15 @@ D Then it cannot move the price.
 # regression-t9-m-14
 T Which statements about the identification conditions are correct?
 Q Test each claim.
+W Start from the rule: order (count) is necessary only; rank decides.
+W A holds as it compares k with m. C holds as rank asks for independent columns. D is false: k < m is underidentified.
+W Statement B is false: order is necessary, not sufficient. Only one choice fits that.
 = why Too few excluded variables means underidentified.
 # regression-t9-m-15
 Q Compare the counts, then use the rank.
+W The rank condition holds, so the equation is identified.
+W k = m means that there are just enough excluded variables and none to spare.
+W So it is exactly identified.
 = why There is just enough information, with none to spare.
 A That needs k < m, or a failed rank.
 B That needs k > m.
@@ -237,9 +294,15 @@ C [4] This is the coefficient on W.
 # regression-t9-m-18
 T For an equation with two endogenous right-hand-side variables, which statements are correct?
 Q Test each claim.
+W Start from the rule: the order count is necessary; proportional columns have rank one, not two.
+W A holds as k = 2 = m. C holds as two endogenous variables need two independent directions. D is false: the count alone is not enough.
+W Statement B is false: proportional columns have rank one. Only one choice fits that.
 = why Proportional columns have rank one, and a count alone is not proof.
 # regression-t9-m-19
 Q Ask which condition decides.
+W The order condition is only a count.
+W The rank condition asks whether the excluded variables give enough independent variation, and here it fails.
+W So the coefficients cannot be recovered: the equation is underidentified.
 = why The rank condition is needed for identification.
 A That needs the rank condition too.
 B That needs the rank condition too.
@@ -296,12 +359,18 @@ C This is not a projection.
 D The sizes do not match.
 # regression-t10-m-06
 Q Put one instrument into the formula.
+W With one instrument and one endogenous regressor, X′Z and Z′Z are single numbers.
+W 2SLS is (X′P_ZX)⁻¹X′P_ZY, and the common factors cancel.
+W What remains is Z′Y/Z′X, the reduced form over the first stage: the IV or Wald ratio.
 = why Both reduce to Cov(Z, Y)/Cov(Z, X).
 A They agree only when X is exogenous, or by chance.
 C This is only the bottom of the ratio.
 D An intercept is not the effect.
 # regression-t10-m-07
 Q Put the fitted regressors into least squares.
+W Stage one replaces X by its fitted values P_ZX.
+W Stage two is OLS of Y on P_ZX, which gives (X′P_Z′P_ZX)⁻¹X′P_Z′Y.
+W P_Z is symmetric and idempotent, so this is (X′P_ZX)⁻¹X′P_ZY.
 = why P_ZX replaces X, and P_Z² = P_Z.
 A This is ordinary least squares.
 B This is the reduced form.
@@ -314,18 +383,27 @@ B [2] This is the sum of squares of Z.
 C [3] This is the sum of products, not yet divided.
 # regression-t10-m-09
 Q Ask what to do with a clean control.
+W W is exogenous, so it is a valid instrument for itself.
+W Leaving it out would give fitted values that are still correlated with the part of W left in the error.
+W So Z contains W together with the excluded instruments.
 = why It acts as its own instrument.
 B Leaving it out makes the second stage inconsistent.
 C The excluded instruments are needed too.
 D The outcome must not enter.
 # regression-t10-m-10
 Q Ask which part of the regressor is kept.
+W X is made of a part explained by Z and a part linked to the error u.
+W The first-stage fitted value keeps only the part explained by Z.
+W Z is exogenous, so this part is not correlated with u and can be used in stage two.
 = why It is the part that does not move with the error.
 A Sampling variation stays.
 C Exclusion must be argued, not made.
 D The shape of the errors does not change.
 # regression-t10-m-12
 Q Ask which residuals are used.
+W The error variance must come from the residuals y − Xβ̂, with the original X.
+W Running OLS in stage two uses y − X̂β̂ instead.
+W So the printed standard errors are generally wrong, and the 2SLS formula is needed.
 = why They must use the actual regressors, not the fitted ones.
 A They differ, since the residuals differ.
 B They can be larger or smaller.
@@ -342,6 +420,9 @@ D It is not known, and it is not an instrument.
 # regression-t10-m-14
 T Which statements about 2SLS are correct?
 Q Test each claim.
+W Start from the rule: Z holds controls plus excluded instruments; stage 2 uses fitted values.
+W A holds as an exogenous control is its own instrument. C is the definition of stage two. D is false: those residuals use X̂ instead of X.
+W Statement B is false: included controls also belong in Z. Only one choice fits that.
 = why Controls belong in Z, and the simple second-stage errors are wrong.
 # regression-t10-m-15
 Q Ask what happens when the first stage is almost flat.
@@ -368,6 +449,9 @@ D ~ The ratio is 84/28.
 # regression-t10-m-18
 T Which statements about the 2SLS matrix estimator are correct?
 Q Test each claim.
+W Start from the rule: P_Z is symmetric and idempotent; it projects onto col(Z).
+W A and C hold since P_Z = Z(Z′Z)⁻¹Z′ is a projection. D is false: the projection is onto the columns of Z.
+W Statement B is false: P_Z P_Z = P_Z, so it is idempotent. Only one choice fits that.
 = why P_Z is a projection onto the columns of Z.
 # regression-t10-m-19
 Q Use the least squares formula with the fitted regressors.
@@ -424,6 +508,9 @@ B [5] This falls into the dummy trap.
 C [5+1] There are only 5 categories.
 # regression-t11-m-05
 Q Add the indicator columns.
+W Every observation belongs to exactly one category.
+W So the k indicators add up to 1 in every row, which is the intercept column.
+W One column is an exact sum of the others: exact multicollinearity, the dummy-variable trap.
 = why Their sum is the column of ones.
 B This is about unequal variances.
 C This is about errors over time.
@@ -439,6 +526,9 @@ C A coefficient is not a variance.
 D A coefficient is not a correlation.
 # regression-t11-m-07
 Q Put D = 1 and collect x.
+W Put D = 1 in the model.
+W y = β₀ + β₁x + δ + γx = (β₀ + δ) + (β₁ + γ)x.
+W The number multiplying x is the slope, β₁ + γ.
 = why β₁x + γx = (β₁ + γ)x.
 A This is the slope for D = 0.
 B δ belongs to the height.
@@ -475,6 +565,9 @@ B [10] This is the reference group.
 D [10*3] The shift is added, not multiplied.
 # regression-t11-m-12
 Q Ask what stays the same.
+W Each group has its own fitted mean, whichever group is the reference.
+W Changing the reference changes which differences the coefficients show.
+W So the coefficients change, but the fitted values stay the same.
 = why Each group keeps its own fitted mean.
 A The fitted values stay the same.
 B The data stay the same.
@@ -491,6 +584,9 @@ D [-.5] This is the change in slope.
 # regression-t11-m-14
 T Which statements about dummy variables are correct?
 Q Test each claim.
+W Start from the rule: k − 1 dummies; the reference group lives in the intercept.
+W A avoids the exact dependence. C holds as the intercept is the reference group's mean. D is false: k dummies sum to the intercept column.
+W Statement B is false: the reference group is carried by the intercept. Only one choice fits that.
 = why The omitted category is still there, inside the intercept.
 # regression-t11-m-15
 Q Compare the two slopes.
@@ -516,15 +612,24 @@ D [5+2*4+3] This leaves out the interaction.
 # regression-t11-m-18
 T Which statements about interactions are correct?
 Q Test each claim.
+W Start from the rule: with an interaction, the group gap δ + γx depends on x; δ is the gap at x = 0.
+W A holds: put D = 1 and collect the terms in x. C is the group-1 line minus the group-0 line. D is false: the baseline slope is β₁.
+W Statement B is false: δ is the gap only at x = 0. Only one choice fits that.
 = why δ is the gap only at x = 0, and γ is a difference of slopes.
 # regression-t11-m-19
 Q Turn the change in logs into a ratio.
+W In a log model, D = 1 adds β to log y.
+W So y itself is multiplied by e^β.
+W The percentage change is 100(e^β − 1)%, and 100β% is only an approximation for small β.
 = why y is multiplied by exp(β).
 A This is close only for small β.
 B The factor 100 is in the wrong place, and 1 is not taken away.
 D This has no meaning here.
 # regression-t11-m-20
 Q Take one prediction from the other.
+W Both predictions are at the same x, so the only difference is the group.
+W Group difference = prediction for group 1 − prediction for the baseline.
+W 14 − 13 = 1, which is δ + 4γ in the model.
 = 14-13
 A [13-14] The order is reversed.
 B [4] This is the value of x.
@@ -532,6 +637,9 @@ C [13+14] This adds.
 == regression_t12_mastery
 # regression-t12-m-01
 Q Ask which scale has no limits.
+W A probability must stay between 0 and 1, but Xβ can be any number.
+W The log-odds log[p/(1 − p)] can also be any number.
+W Logistic regression sets log[p/(1 − p)] = Xβ, so it is linear in the log-odds.
 = why Xβ can be any number, and so can the log-odds.
 B A probability must stay between 0 and 1.
 C This is one number, exp(β).
@@ -559,12 +667,18 @@ B [1] This belongs to p = 0.5.
 C [round(1/(1-.8))] This is 1/(1 − p).
 # regression-t12-m-05
 Q Add β to the log-odds, then undo the log.
+W log(odds) = β₀ + βx.
+W Raising x by 1 adds β to the log-odds.
+W So the odds are multiplied by e^β, and that factor is the odds ratio.
 = why Adding on the log scale multiplies on the plain scale.
 B A coefficient is not a percentage here.
 C This has no meaning here.
 D β is already on the log scale.
 # regression-t12-m-06
 Q Ask how to fit a yes or no outcome.
+W The response is 0 or 1, so each observation is Bernoulli with chance pᵢ.
+W The likelihood is the product of pᵢ^yᵢ(1 − pᵢ)^(1 − yᵢ).
+W The coefficients that maximise it are found by iteration: maximum likelihood.
 = why Choose the coefficients that make the data most likely.
 A This suits a continuous outcome with equal variances.
 C This is not the usual method here.
@@ -589,6 +703,9 @@ B [round(10*exp(-log(2)))/10] This is for a fall of one unit.
 C [round(exp(2*log(2)))] This is for a rise of two units.
 # regression-t12-m-09
 Q Differentiate the probability in x.
+W p = 1/(1 + e^(−η)) with η = β₀ + βx.
+W dp/dη = p(1 − p) and dη/dx = β.
+W By the chain rule, dp/dx = βp(1 − p).
 = why The S-curve has slope p(1 − p) in η.
 B This is the effect on the log-odds.
 C This is the odds ratio.
@@ -610,6 +727,9 @@ B [round(1e4/(1+exp(1)))/1e4] This is for η = −1.
 D [round(1e4/(1+exp(-2)))/1e4] This is for η = 2.
 # regression-t12-m-12
 Q Ask what a perfect split does to the curve.
+W Complete separation means some cut on x splits the 0s and 1s perfectly.
+W A steeper curve then always fits better, so the likelihood keeps rising as |β| grows.
+W There is no finite maximum, so the estimates diverge.
 = why A steeper curve always fits better, so no largest value is reached.
 A They are pushed towards 0 and 1.
 B It keeps rising towards its limit.
@@ -623,6 +743,9 @@ D [.5*.5] This leaves out β.
 # regression-t12-m-14
 T Which statements about logistic regression are correct?
 Q Test each claim.
+W Start from the rule: logit is linear in log-odds; the inverse logit keeps p in (0, 1); fit by ML.
+W A is the model. C holds as the odds are multiplied by e^β. D is false: the fit is by maximum likelihood.
+W Statement B is false: the inverse logit keeps p inside (0, 1). Only one choice fits that.
 = why The curve stays between 0 and 1, and maximum likelihood is the usual method.
 # regression-t12-m-15
 Q Ask which model is the perfect fit.
@@ -648,6 +771,9 @@ D [round(1e4/(1+exp(2)))/1e4] This is for η = −2.
 # regression-t12-m-18
 T Which statements about odds and probability are correct?
 Q Test each claim.
+W Start from the rule: odds = p/(1 − p) range over (0, ∞); an odds ratio multiplies odds, not p.
+W A is the definition. C is what a ratio of 2 means. D is false: odds going from 1 to 2 move p from 1/2 to 2/3 only.
+W Statement B is false: odds can exceed one. Only one choice fits that.
 = why Odds can pass 1, and doubling them does not double the probability.
 # regression-t12-m-19
 Q Ask which model has the higher log-likelihood.
@@ -676,6 +802,9 @@ C The value on the right need not be 0.
 D The restriction acts on β, not on r.
 # regression-t13-m-02
 Q Ask which rows add something new.
+W Each row of Rβ = r is one equation about β.
+W A row that is a combination of the others says nothing new.
+W So the number of independent restrictions is the rank of R.
 = why A repeated row says nothing new.
 A The sample size plays no part.
 C There can be fewer restrictions than regressors.
@@ -697,6 +826,9 @@ B The sum is 4, but the distance from (2, 3) is larger.
 C The sum is 4, but the distance from (2, 3) is larger.
 # regression-t13-m-05
 Q Ask what a condition does to a minimum.
+W OLS finds the smallest RSS over all β.
+W The restricted fit may only use the β that satisfy the restrictions.
+W A minimum over fewer choices cannot be smaller, so RSS_R ≥ RSS_U.
 = why Fewer choices cannot give a smaller minimum.
 B It can never be smaller.
 C It is equal only when the free fit already obeys the restrictions.
@@ -768,9 +900,15 @@ D ~ The ratio is exactly 5.
 # regression-t13-m-14
 T Which statements about restricted regression are correct?
 Q Test each claim.
+W Start from the rule: RSS_R ≥ RSS_U; q = rank(R); one restriction gives F = t².
+W A holds as fewer choices of β remain. C holds as repeated rows add nothing. D is false: F = t² for one restriction.
+W Statement B is false: only independent rows count: q = rank(R). Only one choice fits that.
 = why q counts independent rows only, and for one restriction F = t².
 # regression-t13-m-15
 Q Ask which model gives the error variance.
+W F = [(RSS_R − RSS_U)/q]/[RSS_U/(n − k)].
+W The denominator estimates σ² from the unrestricted model, which has k coefficients.
+W So its degrees of freedom are n − k.
 = why The free model has n − k residual degrees of freedom.
 A This belongs to the top.
 B This belongs to the overall test on top.
@@ -794,9 +932,15 @@ D [3-.5] This is the second coefficient.
 # regression-t13-m-18
 T Which statements distinguish exact and stochastic restrictions?
 Q Test each claim.
+W Start from the rule: exact restrictions fix Rβ = r; stochastic ones allow a random deviation with known covariance.
+W A is Rβ = r. C is r = Rβ + v, with v random. D is false: mixed estimation uses both the sample and the outside information.
+W Statement B is false: stochastic restrictions carry an error term. Only one choice fits that.
 = why A stochastic restriction carries its own variance and is joined with the sample.
 # regression-t13-m-19
 Q Ask what raises the top of the ratio.
+W F = [(RSS_R − RSS_U)/q]/[RSS_U/(n − k)].
+W The top is the increase in RSS caused by the restrictions, and the bottom is the noise level.
+W A large F means that the restricted model fits much worse, so the restrictions are doubtful.
 = why The error rises a lot when the restrictions are forced.
 A It fits worse.
 B It is evidence against them.
@@ -810,18 +954,27 @@ C [2*2.5**2] This doubles the square.
 == regression_t14_mastery
 # regression-t14-m-01
 Q Ask what is seen and what is true.
+W X is the true value and W is what is recorded.
+W Classical error is added to the true value and is independent of it.
+W So W = X + v.
 = why The observed value is the true value plus noise.
 B This is Berkson error.
 C This brings in the outcome.
 D There is no noise here.
 # regression-t14-m-02
 Q Divide the true variation by the observed variation.
+W The recorded value is W = X + v with X and v independent.
+W Its variance is Var(X) + Var(v).
+W Reliability is the share due to the true value: Var(X)/[Var(X) + Var(v)].
 = why Var(W) = Var(X) + Var(v).
 A This compares noise with signal.
 C This compares the total with the noise.
 D This is the total, not a share.
 # regression-t14-m-03
 Q Multiply β by a number between 0 and 1.
+W Regressing Y on W = X + v gives the limit Cov(W, Y)/Var(W) = βVar(X)/[Var(X) + Var(v)].
+W This is λβ with λ between 0 and 1.
+W So the slope is pulled towards 0, which is called attenuation.
 = why The noise spreads X out and flattens the line.
 A It moves towards zero.
 B The noise makes it biased.
@@ -834,12 +987,18 @@ B ~ This needs equal variances.
 C ~ A share cannot pass 1.
 # regression-t14-m-05
 Q Ask where noise in Y goes.
+W Let the recorded outcome be Y + e, with e independent of X.
+W Cov(X, Y + e) = Cov(X, Y), so the slope is not affected.
+W The error e adds to the residual variance, so the slope is only less precise.
 = why It joins the disturbance and does not move with X.
 B That happens with noise in X.
 C The noise does not move with X.
 D The regressors are not changed.
 # regression-t14-m-06
 Q Ask which value is set and which one varies.
+W In the Berkson case, a value W is set or assigned.
+W The true value scatters around it, with v independent of W.
+W So X = W + v, the reverse of the classical W = X + v.
 = why The set value W is fixed and the true value scatters around it.
 A This is classical error.
 C This brings in the outcome.
@@ -870,6 +1029,9 @@ C [3] This leaves out the noise.
 D [.8] This leaves out β.
 # regression-t14-m-10
 Q Put zero noise into the formula.
+W Reliability is λ = Var(X)/[Var(X) + Var(v)].
+W Now put Var(v) = 0 into it.
+W λ = Var(X)/Var(X) = 1, so there is no attenuation.
 = why All the observed variation is true.
 A That needs no true variation.
 C That needs equal variances.
@@ -882,6 +1044,9 @@ B [2-.5] This subtracts.
 D [2+.5] This adds.
 # regression-t14-m-12
 Q Ask what the instrument must follow and what it must avoid.
+W After replacing X by W, the error term contains both u and v.
+W The instrument must move with the true X, or it gives no information.
+W It must also be uncorrelated with v and with u, so that it brings in no bias.
 = why It must follow the truth, but not the noise.
 A Then it carries the same noise.
 B Then it is useless.
@@ -895,9 +1060,15 @@ D [(16+4)/16] This is upside down.
 # regression-t14-m-14
 T Which statements about measurement error are correct?
 Q Test each claim.
+W Start from the rule: error in X attenuates; independent error in Y only adds noise.
+W A is the definition. C holds since the limit is λβ with λ < 1. D is false: that is the classical form, and Berkson is X = W + v.
+W Statement B is false: independent error in Y leaves the slope unbiased. Only one choice fits that.
 = why Noise in Y does not flatten the slope, and Berkson error is X = W + v.
 # regression-t14-m-15
 Q Ask what the other regressors do when one is noisy.
+W Each OLS coefficient depends on all the regressors through (X′X)⁻¹.
+W If one regressor is measured badly, its lost effect is partly picked up by the regressors correlated with it.
+W So several coefficients can be biased, not only its own.
 = why They pick up part of its effect.
 A The simple rule holds for one regressor only.
 B Related regressors are affected.
@@ -917,6 +1088,9 @@ D [5/(5+15)*4] The sign of β stays.
 # regression-t14-m-18
 T Which statements distinguish classical and Berkson error?
 Q Test each claim.
+W Start from the rule: classical W = X + v; Berkson X = W + v; their bias formulas differ.
+W A and C are the two definitions. D is false: pure Berkson error leaves the linear slope unbiased, so there is no attenuation.
+W Statement B is false: Berkson is X = W + v. Only one choice fits that.
 = why In a linear model Berkson error does not flatten the slope.
 # regression-t14-m-19
 Q List what the instrument must avoid.
@@ -936,18 +1110,27 @@ C [1.5*2] This would need a reliability of 0.5.
 == regression_t15_mastery
 # regression-t15-m-01
 Q Take the projection from the identity.
+W P_Z = Z(Z′Z)⁻¹Z′ gives the part of a vector explained by Z.
+W The residual is what is left: y − P_Zy = (I − P_Z)y.
+W So the residual-maker is M_Z = I − P_Z.
 = why What is left is the residual part.
 B This gives the fitted part.
 C This is not of size n × n in general.
 D This is not of size n × n in general.
 # regression-t15-m-02
 Q Put κ = 0 into the formula.
+W The k-class estimator is [X′(I − κM_Z)X]⁻¹X′(I − κM_Z)Y.
+W With κ = 0 the matrix in the middle is I.
+W This leaves (X′X)⁻¹X′Y, which is OLS.
 = why The part with M_Z disappears.
 A That needs κ = 1.
 C That uses a κ of at least 1.
 D That uses a κ close to the LIML value.
 # regression-t15-m-03
 Q Put κ = 1 into the formula.
+W The k-class estimator is [X′(I − κM_Z)X]⁻¹X′(I − κM_Z)Y.
+W With κ = 1 the matrix in the middle is I − M_Z = P_Z.
+W This leaves (X′P_ZX)⁻¹X′P_ZY, which is 2SLS.
 = why I − M_Z is the projection onto Z.
 A That needs κ = 0.
 B That regresses on Z itself.
@@ -960,6 +1143,9 @@ B [10] This is the bottom alone.
 C [20] This is the top alone.
 # regression-t15-m-05
 Q Ask what κ chooses.
+W In the k-class formula, κ multiplies M_Z.
+W Different values give different estimators: 0 gives OLS and 1 gives 2SLS.
+W So κ is a setting of the estimator, not a count of regressors.
 = why It picks one member of a family of estimators.
 B That is n.
 C That is a count, and κ need not be whole.
@@ -975,6 +1161,9 @@ C That is two-stage least squares.
 D It does use them.
 # regression-t15-m-07
 Q Solve M_Z = I − P_Z for P_Z.
+W The residual-maker is defined as M_Z = I − P_Z.
+W Move the terms: I − M_Z = I − (I − P_Z).
+W So the result is equal to P_Z.
 = why Move M_Z and P_Z to opposite sides.
 A The sign is wrong.
 B This gives −P_Z.
@@ -1012,6 +1201,9 @@ B [20-5] This is for κ = 1.
 D [20-.5*4] This uses the part from the bottom.
 # regression-t15-m-12
 Q Put κ = 0 into the formula.
+W The k-class estimator is [X′(I − κM_Z)X]⁻¹X′(I − κM_Z)Y.
+W Setting κ = 0 removes the M_Z term.
+W What remains, (X′X)⁻¹X′Y, is OLS.
 = why The part with M_Z disappears.
 A That needs κ = 1.
 B That uses a κ of at least 1.
@@ -1026,6 +1218,9 @@ D [4] This is X′M_ZX alone.
 # regression-t15-m-14
 T Which statements about k-class estimators are correct?
 Q Test each claim.
+W Start from the rule: κ = 0 gives OLS, κ = 1 gives 2SLS; κ is an estimator parameter.
+W A and C come from putting these values into I − κM_Z. D is false: LIML is the k-class member whose κ is found from the data.
+W Statement B is false: κ indexes the estimator, not the regressor count. Only one choice fits that.
 = why κ is a chosen number, and LIML is one way to choose it.
 # regression-t15-m-15
 Q Take the projection from the identity.
@@ -1052,9 +1247,15 @@ D ~ This is X′M_ZY.
 # regression-t15-m-18
 T Which statements about LIML and Fuller are correct?
 Q Test each claim.
+W Start from the rule: LIML picks κ from the likelihood; Fuller tweaks it for small samples; neither fixes invalid instruments.
+W A describes LIML, and C describes Fuller's change to it. D is false: weak instruments remain a concern for any of them.
+W Statement B is false: no estimator turns an invalid instrument into a valid one. Only one choice fits that.
 = why No choice of κ can repair a bad instrument.
 # regression-t15-m-19
 Q Ask what an estimator cannot repair.
+W Relevance and exclusion are facts about the instruments, not about the formula.
+W LIML and Fuller only choose κ differently from 2SLS.
+W So both still need valid instruments.
 = why Relevance and exclusion are facts about the instruments.
 A The restriction is still needed.
 B With irrelevant instruments nothing is identified.

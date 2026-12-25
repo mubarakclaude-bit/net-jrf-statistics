@@ -16,18 +16,27 @@ C The left side is 1.
 D The left side is 1.
 # csir-std-27
 Q Ask which part decides the end.
+W A parallel system works as long as at least one part works, so its lifetime is the maximum.
+W Maximum + minimum = X₁ + X₂, and the minimum of the two has mean 1/2.
+W So E(max) = 1 + 1 − 1/2 = 3/2.
 = 1+1-1/2
 A ~ This is the mean of one part.
 B ~ This is the mean of the shorter life.
 D ~ This is the sum of both lives.
 # csir-std-28
 Q Ask how one value can be counted.
+W Each value falls in any one class with probability 1/k, so the counts are multinomial.
+W For a multinomial, Cov(Nᵢ, Nⱼ) = −npᵢpⱼ.
+W With both probabilities 1/k, this is −n/k².
 = why One value cannot fall into two classes, so more in one means fewer in the other.
 A ~ The counts share the same n values.
 C The sign is wrong, since the counts compete.
 D ~ It must depend on n and k.
 # csir-std-29
 Q Compare 3/4 with the point where the average settles.
+W Divide by n: the event says that the average of the Uᵢ is at most 3/4.
+W By the law of large numbers, the average tends to E(U) = 1/2.
+W 1/2 is below 3/4, so the probability tends to 1.
 = 0.5 < 0.75
 A The law of large numbers gives a limit.
 B That would need a bound below 1/2.
@@ -40,6 +49,9 @@ Q Find the law of the third smallest value.
 = near(integ(x=>30*x**3*(1-x)**2,0,1,400), 0.5, 1e-9) && near(integ(x=>30*x**4*(1-x)**2,0,1,400)-0.25, 1/28, 1e-9)
 # csir-std-32
 Q Look for two different laws with this property.
+W Look for laws whose mean equals their variance.
+W Every Poisson law has this property, and so do N(μ, μ) and the exponential law with mean 1.
+W There are many such laws, so the distribution cannot be identified.
 = why An exponential law with mean 1 also has it.
 A Other laws have equal mean and variance too.
 B Only the one with mean 1 has it, and others do as well.
@@ -70,6 +82,9 @@ Q Use the symmetry about the middle.
 = 2.5/12.5*100 === 20
 # csir-uni-05
 Q Find the area under each one.
+W A density must be non-negative and have total area 1.
+W Put u = 2x: the area under f(2x) is (1/2)∫f(u)du = 1/2.
+W This is not 1, so f(2x) is not a density.
 = why Squeezing the curve to half its width halves the area.
 A A shift keeps the area.
 C The factor 2 repairs the halved area.
@@ -82,6 +97,9 @@ C It falls below 1/2 for some x.
 D It starts at 1/4, below the value 1/2 on the left.
 # csir-uni-11
 Q Find the three chances from one of them.
+W Let P(X = 0) = a. Then P(X = 1) = ca and P(X = 2) = c²a.
+W The total is 1, so a = 1/(1 + c + c²).
+W E(X) = ca + 2c²a = (c + 2c²)/(1 + c + c²).
 = near((0*1+1*3+2*9)/(1+3+9), (3+18)/13, 1e-12)
 A This is the chance of 0.
 C The total of the chances is not 1 + 2c.
@@ -103,6 +121,9 @@ Q Check each one for the jumps.
 = why A mixture and a product of two such functions are again of this kind.
 # csir-uni-18
 Q Ask when the whole part is at most 25.
+W Y is X rounded down to a whole number.
+W So Y ≤ 25 happens exactly when X < 26.
+W X is uniform on [0, 100], so the probability is 26/100.
 = near(26/100, 0.26, 1e-12)
 A The values between 25 and 26 are missing.
 C The mean is 49.5.
@@ -112,12 +133,18 @@ Q Use only the mean and the variance.
 = 1+1 === 2
 # csir-uni-20
 Q Ask when a bent curve gives equality.
+W By Jensen's inequality, E[e^X] ≥ e^(E[X]), because e^x is convex.
+W e^x is strictly convex, so equality holds only when X is a constant c.
+W Then E[X³] = c³ = (E[X])³.
 = why Equality leaves only one possible value.
 A It fails for a above that value.
 C The variance is 0.
 D The one value can be negative.
 # csir-uni-21
 Q Count the orders of the other four.
+W The variables are i.i.d. and continuous, so all orders are equally likely.
+W Given that X₁ is the largest, the other four can be in any of 4! orders.
+W Only one of them is X₂ > X₃ > X₄ > X₅, so the probability is 1/4!.
 = near((1/fact(5))/(1/5), 1/fact(4), 1e-12)
 A ~ This is the chance that X₂ is second.
 B ~ This is the chance that X₁ is the largest.
@@ -130,6 +157,9 @@ C This is for the third power.
 D This turns the factor 1/4 over.
 # csir-uni-24
 Q Check that the whole space gets 1 and the empty set 0.
+W A probability measure is never negative, adds up over disjoint events, and gives Ω the value 1.
+W Q(B) = E(X·I_B) is at least 0 because X ≥ 0, and it adds up over disjoint events.
+W Q(Ω) = E(X) = 1, so all conditions hold.
 = why The whole space gets the mean of X, which is 1.
 A The whole space gets less than 1.
 B The empty set gets more than 0.
@@ -139,6 +169,9 @@ Q Ask how large the covariance can be.
 = 9+4+2*3*2 === 25 && (3+2)**2 === 25
 # csir-uni-29
 Q Ask what a product and an average stand for.
+W e^(−|t|) is the characteristic function of a Cauchy variable, and e^(−t²/2) that of N(0, 1).
+W The product ψ belongs to the sum of the two when they are independent.
+W The average φ belongs to a 50 : 50 mixture, so both are characteristic functions.
 = why A product belongs to a sum, and an average belongs to a mixture.
 A The average is one as well.
 B The product is one as well.
@@ -169,18 +202,27 @@ B This is correct: each value of Y leaves W even.
 C This is correct: the covariance is 0.
 # csir-uni-35
 Q Watch the chance of the single point x.
+W By symmetry, F(−x) = P(X ≤ −x) = P(X ≥ x).
+W P(X ≥ x) = 1 − F(x) + P(X = x), because F(x) already includes the point x.
+W Add F(x): F(x) + F(−x) = 1 + P(X = x).
 = why The point x is counted on both sides.
 A This fails when x has positive chance.
 B This holds at x = 0 only.
 D The sign is wrong.
 # csir-uni-36
 Q Write out the first few terms.
+W Work out the terms, using Y² = 1: Y₁, Y₂, Y₁Y₂, Y₁, Y₂, Y₁Y₂, …, which repeats every 3 terms.
+W So X₈ = Y₂, X₉ = Y₁Y₂ and X₁₀ = Y₁.
+W All three are 1 exactly when Y₁ = Y₂ = 1, with probability 1/4.
 = near(1/2*1/2, 1/4, 1e-12)
 A This pattern cannot happen.
 C This pattern cannot happen.
 D Two free signs give 1/4, not 1/8.
 # csir-uni-37
 Q Ask which rule needs a second part.
+W The full rule is V(X) = E[V(X|Y)] + V[E(X|Y)].
+W The formula in question keeps only the first part.
+W Take X = Y: then V(X|Y) = 0, but V(X) need not be 0, so the formula is false.
 = why The spread of the conditional means is missing.
 A This is the rule of total expectation.
 C This is the rule of total probability.
@@ -193,6 +235,9 @@ Q Check the value at 0 first.
 = why At 0 the value must be 1, and the shifted function has another value there.
 # csir-uni-43
 Q Find the chance of an even number.
+W X and Y are independent, each with P(k) = (1/2)ᵏ⁺¹ for k = 0, 1, 2, ….
+W P(even) = 1/2 + 1/8 + 1/32 + ⋯ = 2/3, so P(odd) = 1/3.
+W P(even, even) = 4/9, which is larger than P(even, odd) = 2/9.
 = near((1/2)/(1-1/4), 2/3, 1e-12) && 4/9 > 2/9
 A The chances are 4/9 and 1/9.
 B The chances are 4/9 and 2/9.
@@ -202,6 +247,9 @@ Q Find where the line meets the axes.
 = [1,2,3,4].flatMap(u=>[1,2,3,4].map(v=>u*v)).filter(p=>p<4).length === 5
 # csir-uni-46
 Q Look for a single value with positive chance.
+W A cdf is continuous when no single value has positive probability.
+W Given X₂ = x, X₁ + X₂ = c needs X₁ = c − x, which has probability 0 when F₁ is continuous.
+W So no value of the sum has positive probability, and G is continuous.
 = why For any value of the second, the first hits one point with chance 0.
 B The product can be 0 with positive chance.
 C A continuous second part smooths the sum.
@@ -211,6 +259,9 @@ Q Split the variance into its two parts.
 = why Each part is at least 0, so neither passes the whole.
 # csir-uni-48
 Q Find when the roots are real, then count.
+W Real roots need (2U)² − 4V ≥ 0, which is U² ≥ V.
+W U = 1 allows only V = 1; U = 2 and U = 3 allow all three values of V.
+W That is 1 + 3 + 3 = 7 of the 9 pairs: 7/9.
 = [1,2,3].flatMap(u=>[1,2,3].map(v=>u*u>=v)).filter(Boolean).length === 7
 A ~ This would need six pairs.
 B ~ Half of nine pairs is not a whole number.
@@ -247,6 +298,9 @@ B ~ The jump at 0 is 12/36, so the sum is larger.
 C ~ This does not match 5/36 + 12/36.
 # csir-uni-59
 Q Write the difference with one variable.
+W Z₁ is uniform on (0, α) and Z₂ = α − Z₁, so |Z₁ − Z₂| = |2Z₁ − α|.
+W 2Z₁ − α is uniform on (−α, α), so its absolute value is uniform on (0, α).
+W So the mean is α/2.
 = near(integ(z=>abs(2*z-1),0,1,2000), 1/2, 1e-6)
 A This is the largest possible difference.
 B The difference can never pass the whole length.
@@ -277,6 +331,9 @@ Q Ask what the given facts really fix.
 = why Only means, variances and covariances are given, so only the bound follows.
 # csir-mv-15
 Q Add two sources of spread.
+W For a random number of terms, Var(Y) = E(N)Var(X) + Var(N)[E(X)]².
+W Here E(N) = Var(N) = 4, E(X) = 2 and Var(X) = 3.
+W Var(Y) = 4 × 3 + 4 × 4 = 28.
 = 4*3+4*2**2
 A ~ This leaves out the spread of the number of terms.
 B ~ This leaves out the spread of the terms.
@@ -301,6 +358,9 @@ Q Look for a change of sign that keeps the law.
 = 2*3-3*2 === 0
 # csir-mv-23
 Q Count the terms: it is N + 1.
+W The number of terms is M = N + 1, with mean 3 and variance 2.
+W The variance of the sum is E(M)Var(X) + Var(M)[E(X)]².
+W This is 3 × 1 + 2 × 1 = 5.
 = 3*1+2*1**2
 A ~ This leaves out the spread of the number of terms.
 B ~ This uses 2 terms on average in place of 3.
@@ -316,6 +376,9 @@ B Its tails are much heavier.
 C Its tails are much heavier.
 # csir-mv-31
 Q Ask when one number fixes the whole table.
+W For Bernoulli variables, correlation 0 means P(X₁ = 1, X₂ = 1) = θ².
+W With the margins fixed, this fixes the other three cells too, and each is a product of its margins.
+W So X₁ and X₂ are independent; for uniform or normal margins this need not hold.
 = why With two values each, the covariance fixes all four cells.
 A A tent-shaped link gives no correlation, but one fixes the other.
 C The pair X and its square show that this fails.
@@ -337,12 +400,18 @@ Q Add up over x for a fixed y.
 = near(integ(x=>6*(1-x),0.3,1,200), 3*(0.3-1)**2, 1e-9)
 # csir-mv-45
 Q Find the mean of the product.
+W Condition on X: E(XY) = E[X × E(Y | X)] = E(X⁴).
+W For N(0, 1), E(X⁴) = 3, and E(X) = 0.
+W So Cov(X, Y) = 3 > 0, and the correlation is positive.
 = near(integ(x=>x**4*exp(-x*x/2)/sqrt(2*PI),-9,9,9000), 3, 1e-5)
 A The covariance is 3.
 C The covariance is 3.
 D The mean of Y changes with x.
 # csir-mv-47
 Q Follow the shift, the half and the minus.
+W Write itZ = 3it + i(t/2)X − i(t/2)Y.
+W X and Y are independent, so the mean of the product is the product of the means.
+W This gives θ(t) = e^(i3t)φ(t/2)Ψ(−t/2).
 = why The shift gives a factor, and the half goes to both arguments.
 A The half must stand in the arguments, not a double.
 C The shift is +3, and Y has a minus.
@@ -364,6 +433,9 @@ B Z is negative with chance 1/4 only.
 C W is negative with chance 1/4 only.
 # csir-mv-58
 Q Ask whether the size tells the sign.
+W U tells only the sign of D, and |D| tells only its size.
+W For a normal law centred at 0, sign and size are independent.
+W So the correlation is 0.
 = near(1/sqrt(2*PI), sqrt(2/PI)*0.5, 1e-12)
 A ~ The size does not tell the sign.
 B ~ The size does not tell the sign.
@@ -379,12 +451,18 @@ Q Ask how many points of F the two codes see.
 = why They see only the one point (a, b).
 # csir-mv-65
 Q Ask which one speaks about all pairs of limits.
+W The condition says that knowing Y < b never changes the probability of X > a.
+W Multiply by P(Y < b): P(X > a, Y < b) = P(X > a)P(Y < b) for all a and b.
+W So the joint cdf is the product of the margins, which is independence.
 = why All pairs a and b fix the whole joint law.
 A It uses the same limit for both.
 C It speaks about straight-line links only.
 D It says only that the covariance is 0.
 # csir-mv-67
 Q Look at what is not said about X and Y.
+W Nothing is said about independence, so use only facts that hold without it.
+W E(X²) = Var(X) + 0² = 1, and E(Y) = n for χ² with n df.
+W Means always add: E(X² + Y) = 1 + n.
 = why Means always add, also without independence.
 A This needs independence.
 B This needs independence.
@@ -447,6 +525,9 @@ B ~ This leaves out the 10 cargo planes.
 D ~ This does not match 10 + 54.
 # csir-uni-07
 Q Ask where the largest value ends up.
+W The running maximum never falls, and each roll shows 6 with probability p₆ > 0, so the chain is absorbed at 6.
+W Once at 6 the chain stays there, so every state below 6 is transient.
+W Bound: staying at 4 or below needs no 5 or 6 in n rolls: P(Xₙ = 4 | X₀ = 3) ≤ (1 − p₅ − p₆)ⁿ → 0.
 = why Sooner or later a 6 appears, and then the largest value stays 6.
 A This is the chance of one roll.
 B ~ In the long run it is 6, not 4.
@@ -468,6 +549,9 @@ Q Find the mean for each interval.
 = near(1-2/12, 5/6, 1e-12) && 2+10 === 12
 # csir-mv-50
 Q Read the sums as arrival times.
+W Sₙ are the arrival times of a Poisson process with rate λ.
+W N is the first index with Sₙ > 1, so N − 1 arrivals fall in [0, 1].
+W This count is Poisson(λ), and taking away 1 does not change a variance: Var(N) = Var(N − 1) = λ.
 = why N is one more than a Poisson count with mean λ.
 A ~ This would hold only for λ = 1.
 C The variance of a Poisson count is λ, not its square.

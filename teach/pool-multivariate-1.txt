@@ -16,6 +16,9 @@ C This belongs to the other block and is inverted.
 D This is a cross-covariance.
 # mv-t1-m-03
 Q Take away what the known block explains.
+W Predict X₂ from X₁ by the linear rule with matrix Σ₂₁Σ₁₁⁻¹.
+W The part of Cov(X₂) explained by X₁ is Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W What remains is Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂, the conditional covariance.
 = why What is left is the unexplained part.
 A This is the marginal one.
 B This belongs to the known block.
@@ -32,6 +35,9 @@ B Only the cross part is 0.
 C The blocks on the diagonal can be invertible.
 # mv-t1-m-05
 Q Look for x₁ in the formula.
+W The conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁), which contains x₁.
+W The conditional covariance is Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂, which does not.
+W So the observed value shifts the mean but not the spread.
 = why Only the mean moves with x₁.
 B The value does not appear.
 C Something usually stays unexplained.
@@ -50,12 +56,18 @@ B ~ This ignores what is known about X.
 D ~ This uses a slope of 2.
 # mv-t1-m-08
 Q Read the first index as rows.
+W Start from the formula Σ₂₁ = Cov(X₂, X₁).
+W Its rows come from X₂, which has q coordinates, and its columns from X₁, which has p.
+W So Σ₂₁ is q × p.
 = why Rows come from X₂ and columns from X₁.
 A This is the transpose.
 B This is the block of X₁.
 C This is the block of X₂.
 # mv-t1-m-09
 Q Read off the mean and the block of X₁.
+W X₁ is a linear function of the whole vector, so it is also normal.
+W Its mean is the matching part μ₁ and its covariance is the matching block Σ₁₁.
+W So X₁ ~ Nₚ(μ₁, Σ₁₁); the other blocks play no part.
 = why Both carry the index 1.
 B The covariance is not inverted.
 C This block belongs to X₂.
@@ -95,6 +107,9 @@ C That is made of second derivatives.
 D That is a triangular root of a matrix.
 # mv-t1-m-15
 Q Ask which matrix holds all the others fixed.
+W For a normal vector, "independent given the rest" means the partial correlation is 0.
+W With K = Σ⁻¹, that partial correlation is −Kᵢⱼ/√(KᵢᵢKⱼⱼ).
+W It is 0 exactly when the (i, j) entry of Σ⁻¹ is 0. A zero in Σ itself means marginal independence.
 = why The inverse does.
 A That is marginal independence.
 B Equal variances say nothing about links.
@@ -107,6 +122,9 @@ B Its entries do not match the subtraction.
 C The entry off the diagonal is 1 − 4.
 # mv-t1-m-17
 Q Put 0 into both adjustments.
+W The conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁), and the covariance is Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W Σ₁₂ = 0 makes Σ₂₁ = 0 as well, so both correction terms vanish.
+W What is left is mean μ₂ and covariance Σ₂₂.
 = why Nothing is learned from X₁.
 B The value of X₁ does not matter.
 C These belong to X₁.
@@ -122,28 +140,43 @@ Q Test each claim.
 = why Σ₂₂ is the marginal covariance.
 # mv-t1-m-20
 Q Test each claim.
+W Start from the rule: check invertibility, shapes (q×p) and symmetry.
+W A is needed for Σ₁₁⁻¹ to exist. B follows from Cov(X₂, X₁). C holds as every covariance matrix is symmetric.
+W Statement D is false: Σ₂₁Σ₁₁⁻¹Σ₁₂ is (q×p)(p×p)(p×q) = q×q. Only one choice fits that.
 = why The adjustment has the size of Σ₂₂, which is q × q.
 == multivariate_t2_mastery
 # mv-t2-m-01
 Q Ask which one leaves the others alone.
+W Partial and multiple correlation both involve further variables.
+W The question holds none of them fixed.
+W The plain pairwise measure is the simple correlation.
 = why Only two variables enter it.
 B It holds another variable fixed.
 C It links one variable to a set.
 D It links two sets.
 # mv-t2-m-02
 Q Read what stands after the dot.
+W In r₁₂·₃ the numbers before the dot name the pair being correlated: X₁ and X₂.
+W The number after the dot names what is held fixed.
+W So the coefficient controls for X₃.
 = why That variable is held fixed.
 A It is one of the pair.
 B It is one of the pair.
 D Only one is held fixed.
 # mv-t2-m-03
 Q Take away the route through X₃.
+W X₃ makes X₁ and X₂ move together by an amount r₁₃r₂₃.
+W Take this shared part away from r₁₂.
+W So the numerator is r₁₂ − r₁₃r₂₃; the denominator is √[(1 − r₁₃²)(1 − r₂₃²)].
 = why The product r₁₃r₂₃ is the part due to X₃.
 A The part must be taken away.
 C This is for the pair 1 and 3.
 D This is for the pair 2 and 3.
 # mv-t2-m-04
 Q Remove the control first.
+W Regress X₁ on the control variable and keep the residuals.
+W Do the same for X₂.
+W The correlation of the two sets of residuals is the partial correlation.
 = why What is left of each variable is then compared.
 A A determinant is one number for a matrix.
 B Residuals have mean 0.
@@ -189,6 +222,9 @@ C The response is missing.
 D The response is missing.
 # mv-t2-m-10
 Q Find the determinant of the 2 × 2 matrix.
+W R² uses the inverse of the predictors' correlation matrix [[1, r₁₂], [r₁₂, 1]].
+W That inverse has the determinant 1 − r₁₂² below the line.
+W So R² = (r_Y1² + r_Y2² − 2r_Y1r_Y2r₁₂)/(1 − r₁₂²).
 = why The inverse divides by it.
 A The sign is wrong.
 B This stands in the numerator.
@@ -201,6 +237,9 @@ B ~ The product is taken away four times.
 D ~ This is the denominator.
 # mv-t2-m-12
 Q Put r₁₂ = 0.
+W Start from R² = (r_Y1² + r_Y2² − 2r_Y1r_Y2r₁₂)/(1 − r₁₂²).
+W Put r₁₂ = 0: the cross term is 0 and the denominator is 1.
+W So R² = r_Y1² + r_Y2².
 = why Each predictor adds its own share.
 A The squares are missing.
 B Shares are added, not multiplied.
@@ -210,6 +249,9 @@ Q Test each claim.
 = why Outside normality a zero shows only that no linear link is left.
 # mv-t2-m-14
 Q Recall the meaning of precision.
+W In one dimension, precision is 1/σ²: small variance, high precision.
+W For a vector, the matching idea is the matrix inverse.
+W So the precision matrix is Σ⁻¹.
 = why It is the inverse of the covariance.
 A A square is not an inverse.
 B The transpose is Σ itself.
@@ -222,12 +264,18 @@ B ~ The square is missing.
 C ~ The sign is wrong, and the square is missing.
 # mv-t2-m-16
 Q Work out the determinant.
+W The matrix is [[1, r₁₂], [r₁₂, 1]].
+W Its determinant is 1 − r₁₂², which is 0 when |r₁₂| = 1.
+W A zero determinant means that the matrix is singular, so R² cannot be computed with its inverse.
 = 1-1 === 0
 B The entries off the diagonal are not 0.
 C The diagonal entries are both 1.
 D One eigenvalue is 0.
 # mv-t2-m-17
 Q Watch the sign when the matrix is inverted.
+W Let K = Σ⁻¹ be the precision matrix.
+W Given all the other variables, the pair (Xᵢ, Xⱼ) has covariance [[Kᵢᵢ, Kᵢⱼ], [Kᵢⱼ, Kⱼⱼ]]⁻¹, and inverting a 2 × 2 matrix changes the sign of the off-diagonal entry.
+W So the partial correlation is −Kᵢⱼ/√(KᵢᵢKⱼⱼ).
 = why Inverting turns the sign round.
 A The minus sign is missing.
 C This uses Σ, not its inverse.
@@ -265,18 +313,27 @@ B ~ This would need two variables.
 C ~ This is the number of entries.
 # mv-t3-m-03
 Q Ask what orthogonal directions give.
+W Two scores are a₁′X and a₂′X, with covariance a₁′Σa₂.
+W a₂ is an eigenvector, so this is λ₂a₁′a₂, and orthogonal eigenvectors make it 0.
+W So the components are uncorrelated; independence would also need normality.
 = why The covariance between two scores is 0.
 A That needs normality.
 C Their variances differ.
 D The first one has the largest variance.
 # mv-t3-m-04
 Q Ask what the first component makes as large as possible.
+W The variance of a′X is a′Σa, with a of unit length.
+W The largest possible value of a′Σa is the largest eigenvalue of Σ.
+W It is reached at that eigenvalue's eigenvector, which is the first component.
 = why It makes the variance as large as possible.
 A That is the last component.
 C That is the product of all of them.
 D That is their sum.
 # mv-t3-m-05
 Q Ask how to remove the units.
+W PCA follows variance, and variance depends on the units.
+W A variable measured in small units would dominate the first component.
+W Standardising removes the units, and this is the same as using the correlation matrix.
 = why Standardising puts all variables on one scale.
 B The variable with the largest numbers would win.
 C It keeps the units.
@@ -301,6 +358,9 @@ B ~ The two are not equal.
 D ~ This does not match 6/8.
 # mv-t3-m-09
 Q Ask which variable varies most.
+W Σ is diagonal, so its eigenvectors are the coordinate axes.
+W The eigenvalues are the variances 9, 4 and 1.
+W The largest is 9, which belongs to X₁, so PC1 is X₁.
 = max(9,4,1) === 9
 A It has the smallest variance.
 B It has the second variance.
@@ -328,6 +388,9 @@ C Their variances are the eigenvalues.
 D That needs normal data.
 # mv-t3-m-13
 Q Ask what an eigenvalue stands for.
+W For a unit eigenvector a, λ = a′Σa = Var(a′X).
+W A variance is never negative, so λ ≥ 0.
+W A matrix with a′Σa ≥ 0 for every a is called positive semidefinite.
 = why It is a variance, so it is never below 0.
 A That does not fix the sign.
 C They are usually not diagonal.
@@ -343,9 +406,15 @@ B ~ This is the first and the last.
 C ~ This does not match 7/10.
 # mv-t3-m-15
 Q Test each claim.
+W Start from the rule: λ = variance of its score; orthonormal eigenbasis; Σλ = trace.
+W A holds as Var(a′X) = a′Σa = λ. B is the spectral theorem. D holds as the trace is the sum of the eigenvalues.
+W Statement C is false: zero covariance implies independence only under joint normality. Only one choice fits that.
 = why Independence needs more than zero covariance.
 # mv-t3-m-16
 Q Divide the trace by p.
+W A p × p correlation matrix has 1 in each diagonal place, so its trace is p.
+W The eigenvalues add up to the trace.
+W Their average is p/p = 1.
 = why The trace is p.
 A This is the sum.
 C ~ The sum is not 0.
@@ -358,6 +427,9 @@ B ~ The two are not equal.
 D ~ This does not match 6/10.
 # mv-t3-m-18
 Q Test each claim.
+W Start from the rule: a repeated eigenvalue fixes a subspace, not a unique basis.
+W A holds as Var(a′X) = λ for every unit a there. C and D hold as the subspace is fixed, while the axes in it can be turned.
+W Statement B is false: any orthonormal basis of the eigenspace is valid, so no particular basis is unique. Only one choice fits that.
 = why The basis can be turned inside the eigenspace.
 # mv-t3-m-19
 Q Add the first two and divide by the total.
@@ -367,6 +439,9 @@ B ~ This does not match 4/4.
 C ~ This is the first one alone.
 # mv-t3-m-20
 Q Test each claim.
+W Start from the rule: a repeated top eigenvalue gives a whole maximising subspace.
+W A and D say that every unit vector there gives variance λ. C holds as axes can be turned inside the subspace.
+W Statement B is false: the basis of a repeated eigenspace is not unique. Only one choice fits that.
 = why The basis can be turned inside the eigenspace.
 == multivariate_t4_mastery
 # mv-t4-m-01
@@ -380,6 +455,9 @@ C Other tests do that.
 D It works with means.
 # mv-t4-m-02
 Q Compare with the square of a t statistic.
+W The one-variable statistic is t² = n(x̄ − μ₀)²/s².
+W Replace 1/s² by S⁻¹ and the square by a quadratic form.
+W T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀), so the factor is n.
 = why t² has the factor n as well.
 A That is the divisor of S.
 C That is the factor of t before squaring.
@@ -395,18 +473,27 @@ B That is the number of variables.
 D That is the second F degree of freedom.
 # mv-t4-m-04
 Q Ask how many means are tested.
+W The statistic is turned into F by F = (n − p)T²/[p(n − 1)].
+W Under H₀ this has an F law with p and n − p df.
+W The numerator df is p, the number of means being tested.
 = why There is one for each variable.
 A That is the sample size.
 B That is the other one.
 C No degree is lost here.
 # mv-t4-m-05
 Q Take the number of variables from the sample size.
+W For the one-sample test, F = (n − p)T²/[p(n − 1)] has p and n − p df.
+W The denominator df is n − p.
+W Here 9 − 2 = 7.
 = 9-2
 B ~ This is the first one.
 C ~ This is the sample size.
 D ~ They are taken away, not added.
 # mv-t4-m-06
 Q Ask how to use the pairing.
+W Each unit gives two linked vectors xᵢ and yᵢ.
+W Subtract them to get one vector dᵢ = xᵢ − yᵢ per unit.
+W The dᵢ are one sample, so test whether their mean is 0 with the one-sample T².
 = why One difference per pair gives one sample.
 A That loses the pairing.
 C That is a rank method.
@@ -419,12 +506,18 @@ B ~ This does not match 64/18.
 D ~ This is T² itself.
 # mv-t4-m-08
 Q Turn each diagonal entry upside down.
+W S has zeros off the diagonal, so it only scales each coordinate.
+W To undo the scaling, take reciprocals: 1/4 and 1/1.
+W So S⁻¹ = [[1/4, 0], [0, 1]], and multiplying by S gives I.
 = 4*(1/4) === 1 && 1*1 === 1
 A This is S itself.
 B The entries have left the diagonal.
 C The entries have changed places.
 # mv-t4-m-09
 Q Ask what the inverse needs.
+W T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀) contains S⁻¹.
+W An inverse exists only for a nonsingular matrix.
+W So S must be nonsingular, which needs n − 1 ≥ p.
 = why It must exist.
 B Then no inverse exists.
 C Correlated variables are allowed.
@@ -446,6 +539,9 @@ B That is the case of one variable, before squaring.
 D The two degrees are swapped.
 # mv-t4-m-12
 Q Test each claim.
+W Start from the rule: T² = n d′S⁻¹d, S on divisor n − 1, F on (p, n − p).
+W A gives the statistic, C the usual unbiased S, and D the df used for the F table.
+W Statement B is false: the statistic carries the factor n. Only one choice fits that.
 = why The factor n must be there.
 # mv-t4-m-13
 Q Multiply by (n − p)/[p(n − 1)].
@@ -479,15 +575,24 @@ B ~ This does not match 40/10.
 C ~ This only divides by p.
 # mv-t4-m-17
 Q Test each claim.
+W Start from the rule: one-sample uses S; two-sample pools S with its own scaling and df (p, N − p − 1).
+W A is the one-sample case. C holds as differences form one sample. D has N − p − 1 since two means are estimated.
+W Statement B is false: the pooled two-sample statistic has its own scaling, n₁n₂/(n₁ + n₂). Only one choice fits that.
 = why Two samples need the factor n₁n₂/(n₁ + n₂).
 # mv-t4-m-18
 Q Recall the meaning of positive definite.
+W S positive definite means that all its eigenvalues are positive.
+W Those of S⁻¹ are their reciprocals, so they are positive as well.
+W So d′S⁻¹d > 0 for every d ≠ 0.
 = why The inverse has the same property.
 A It cannot be negative.
 C It is 0 only for d = 0.
 D The inverse exists.
 # mv-t4-m-19
 Q Test each claim.
+W Start from the rule: S symmetric, invertible, and the factor n present.
+W A holds as Cov(X, Y) = Cov(Y, X). B holds as S⁻¹ must exist. D guards against leaving out n.
+W Statement C is false: the off-diagonal covariances are what S⁻¹ adjusts for. Only one choice fits that.
 = why The entries off the diagonal change the result.
 # mv-t4-m-20
 Q Take the number of variables from the sample size.
@@ -501,6 +606,9 @@ C ~ This is the sample size.
 == multivariate_t5_mastery
 # mv-t5-m-01
 Q Multiply a column by a row.
+W Z is a column with p rows and 1 column.
+W Z′ is a row with 1 row and p columns.
+W (p × 1)(1 × p) gives a p × p matrix.
 = why It gives a square matrix.
 B This is Z′Z.
 C This is Z′.
@@ -516,42 +624,63 @@ C It is not a mean.
 D That is one number made from the matrix.
 # mv-t5-m-03
 Q Count the terms in the sum.
+W The definition is W = Z₁Z₁′ + … + ZₙZₙ′.
+W Each independent vector adds one term, like one squared normal in a χ².
+W So the degrees of freedom are the number of vectors, n.
 = why Each vector gives one.
 A That is the size of the matrix.
 B That is for deviations from the sample mean.
 D That counts all the entries.
 # mv-t5-m-04
 Q Swap rows and columns of ZZ′.
+W Transpose one term: (ZZ′)′ = ZZ′, so it is symmetric.
+W A sum of symmetric matrices is symmetric.
+W So W is always symmetric.
 = why Nothing changes.
 A Its diagonal would be 0.
 B Its columns need not have length 1.
 C The other entries are usually not 0.
 # mv-t5-m-05
 Q Count the vectors.
+W The degrees of freedom count the independent vectors added.
+W Here there are 5 of them.
+W The 3 is the length of each vector, which sets the order of the matrix, not its df.
 = 5
 B ~ This is the size of the matrix.
 C ~ This adds the two numbers.
 D ~ This multiplies the two numbers.
 # mv-t5-m-06
 Q Average each term, then add.
+W Each Zᵢ has mean 0, so E(ZᵢZᵢ′) = Cov(Zᵢ) = Σ.
+W W adds n such terms.
+W This means that E(W) = nΣ.
 = why Each term has mean Σ.
 A The terms are added, not averaged.
 C This leaves out Σ.
 D This is one term.
 # mv-t5-m-07
 Q Add the two counts of vectors.
+W The first matrix is a sum of 3 outer products and the second a sum of 4.
+W They are independent and share the same Σ, so together they are one sum of outer products.
+W Its df are 3 + 4 = 7.
 = 3+4
 A ~ This is the size of the matrix.
 B ~ This is the first one alone.
 D ~ This is the second one alone.
 # mv-t5-m-08
 Q Multiply Σ by its root inverse on both sides.
+W For a linear map A, Cov(AZ) = AΣA′.
+W Take A = Σ⁻¹ᐟ², which is symmetric.
+W Cov = Σ⁻¹ᐟ²ΣΣ⁻¹ᐟ² = Iₚ.
 = why It leaves the identity.
 A Nothing would have changed.
 B That needs the full inverse in front of Z.
 C ~ The vector still varies.
 # mv-t5-m-09
 Q Ask how many deviations are free.
+W (n − 1)S = Σ(xᵢ − x̄)(xᵢ − x̄)′.
+W The n deviations add to 0, so they carry only n − 1 independent vectors.
+W So (n − 1)S ~ Wₚ(n − 1, Σ).
 = why The mean uses up one.
 B That is for a known mean.
 C That is the size of the matrix.
@@ -576,6 +705,9 @@ B Nothing is inverted.
 D The change must show.
 # mv-t5-m-12
 Q Test each claim.
+W Start from the rule: Wₚ(n, Σ) — p the order, n the count, Σ the scale.
+W A holds as each ZZ′ is symmetric. B and C are read from the definition W = ΣZᵢZᵢ′ with Zᵢ ~ Nₚ(0, Σ).
+W Statement D is false: the order is p; n counts vectors, and they need not match. Only one choice fits that.
 = why Size and count are separate numbers.
 # mv-t5-m-13
 Q Add the counts, then multiply by Σ.
@@ -619,6 +751,9 @@ Q Test each claim.
 = why The degrees of freedom may differ.
 # mv-t5-m-18
 Q Ask what whitening changes.
+W W = ΣZᵢZᵢ′ with 9 vectors Zᵢ ~ N₄(0, Σ).
+W Σ⁻¹ᐟ²WΣ⁻¹ᐟ² is the same sum for Yᵢ = Σ⁻¹ᐟ²Zᵢ, and Yᵢ ~ N₄(0, I₄).
+W There are still 9 vectors of length 4, so the law is W₄(9, I₄).
 = why Only the scale becomes the identity.
 B The scale has changed.
 C Size and count are swapped.
@@ -656,24 +791,36 @@ C Means play no part.
 D Determinants play no part.
 # mv-t6-m-03
 Q Read the two indices.
+W Stack X above Y and write the covariance matrix in blocks.
+W Row block 1 belongs to X and column block 2 to Y.
+W So Σ₁₂ = Cov(X, Y), the cross-covariances.
 = why One is for X and the other for Y.
 A That is Σ₁₁.
 B That is Σ₂₂.
 D Nothing is inverted.
 # mv-t6-m-04
 Q Ask what is left after both sets are whitened.
+W Standardise both sets with Σ₁₁⁻¹ᐟ² and Σ₂₂⁻¹ᐟ².
+W C is then the covariance between the two standardised sets.
+W The largest value of u′Cv over unit vectors is its largest singular value, so singular values are the canonical correlations.
 = why Only the links between the sets are left.
 A A determinant is one number.
 B Their squares are.
 C Sizes play no part.
 # mv-t6-m-05
 Q Take the root.
+W The eigenvalues of C′C are the squared singular values of C.
+W The singular values are the canonical correlations, so 0.81 = ρ².
+W ρ = √0.81 = 0.90.
 = sqrt(.81)
 B ~ This is the square.
 C ~ This does not match √0.81.
 D ~ A correlation cannot be above 1.
 # mv-t6-m-06
 Q Put the identity on both sides.
+W Start from the formula C = Σ₁₁⁻¹ᐟ²Σ₁₂Σ₂₂⁻¹ᐟ².
+W With Σ₁₁ = I and Σ₂₂ = I, both outer factors are I.
+W This means that C = Σ₁₂.
 = why Nothing changes.
 A Nothing is inverted.
 C This gives 2I or does not even fit.
@@ -698,6 +845,9 @@ B ~ This is the second correlation.
 C ~ This is a square.
 # mv-t6-m-09
 Q Multiply the sizes in order.
+W X has p variables and Y has q, so Σ₁₂ is p × q.
+W The outer factors are p × p and q × q.
+W (p × p)(p × q)(q × q) gives p × q.
 = why The outer sizes stay.
 B This is the transpose.
 C This is CC′.
@@ -719,9 +869,15 @@ B ~ This does not match 1/2.
 D ~ The variances are not both 1.
 # mv-t6-m-12
 Q Test each claim.
+W Start from the rule: canonical ρ maximises correlation over composites; 0 ≤ ρ ≤ 1; at most min(p, q).
+W A is the definition. B holds as signs can be chosen to make each one non-negative. C holds as the rank of C is at most min(p, q).
+W Statement D is false: an optimised composite correlation need not equal any raw pairwise correlation. Only one choice fits that.
 = why The best weights can beat every single pair.
 # mv-t6-m-13
 Q Take the root of each.
+W The squared roots are ρ₁² = 0.36 and ρ₂² = 0.04.
+W Canonical correlations are the non-negative square roots.
+W √0.36 = 0.6 and √0.04 = 0.2.
 = near(sqrt(.36), .6, 1e-12) && near(sqrt(.04), .2, 1e-12)
 B These are the squares.
 C The roots come from 1 minus the first value.
@@ -746,6 +902,9 @@ B ~ This is the second one.
 D ~ This is a square.
 # mv-t6-m-16
 Q Ask whether a square is wanted.
+W The eigenvalues of C′C are ρ₁², ρ₂², …
+W The question asks for the squared correlation, so no square root is needed.
+W Report the largest eigenvalue of C′C.
 = why It is, so no root is taken.
 A This is not squared.
 B This is not a correlation.
@@ -761,6 +920,9 @@ C ~ This is the square.
 D ~ This doubles it.
 # mv-t6-m-18
 Q Test each claim.
+W Start from the rule: eigenvalues of C′C are squared canonical correlations.
+W A follows from Σ₁₂ being p × q. B is a general fact about C′C and CC′. D is the usual ordering.
+W Statement C is false: the eigenvalues are ρ², not ρ. Only one choice fits that.
 = why The eigenvalues are the squares.
 # mv-t6-m-19
 Q Take the root of the larger eigenvalue.
@@ -784,12 +946,18 @@ C That suits another law.
 D That measures spread.
 # mv-t7-m-02
 Q Ask what maximum likelihood divides by.
+W Maximise the normal log-likelihood over Σ, with μ replaced by x̄.
+W The solution is the average of the centred outer products over all n observations.
+W So the divisor is n; dividing by n − 1 gives the unbiased version instead.
 = why It takes a plain average.
 A That is the unbiased version.
 B That makes it even smaller.
 D That is the number of variables.
 # mv-t7-m-03
 Q Multiply a column by a row.
+W d is a column of p numbers, so it is p × 1.
+W d′ is 1 × p.
+W The product (p × 1)(1 × p) is p × p, while d′d would be a single number.
 = why It gives a square matrix.
 A This is d′d.
 B This is d′.
@@ -814,6 +982,9 @@ C ~ This is upside down.
 D ~ The two differ.
 # mv-t7-m-06
 Q Ask what nonsingular adds.
+W Every covariance matrix is symmetric and has a′Σa ≥ 0.
+W Nonsingular rules out the value 0 for a ≠ 0.
+W So Σ is symmetric positive definite, and its density exists.
 = why Every direction has positive variance.
 A Links between variables are allowed.
 B This is the opposite.
@@ -862,9 +1033,15 @@ B ~ This divides by n − 1.
 C ~ This is another entry.
 # mv-t7-m-12
 Q Test each claim.
+W Start from the rule: μ̂ = x̄, Σ̂ on divisor n, S on divisor n − 1.
+W A comes from setting the derivative in μ to 0. B is the maximum over Σ. C corrects the divisor for the estimated mean.
+W Statement D is false: E(Σ̂) = [(n − 1)/n]Σ, so the MLE is biased downward. Only one choice fits that.
 = why Its mean is (n − 1)/n times Σ.
 # mv-t7-m-13
 Q Swap rows and columns of dd′.
+W Write d = xᵢ − x̄. Then (dd′)′ = dd′, so each outer product is symmetric.
+W Adding symmetric matrices and dividing by n keeps symmetry.
+W So the covariance MLE is symmetric.
 = why Nothing changes.
 A The mean plays no part.
 C It holds for every n.
@@ -898,6 +1075,9 @@ C The two variables are swapped.
 D The link between the variables is missing.
 # mv-t7-m-18
 Q Test each claim.
+W Start from the rule: Σ̂ is symmetric PSD with rank ≤ min(p, n − 1).
+W A and B hold for any average of terms dd′. D holds as the n deviations add to 0, so at most n − 1 are independent.
+W Statement C is false: when n − 1 < p the rank is below p, so Σ̂ is singular. Only one choice fits that.
 = why Too few observations leave a direction with no spread.
 # mv-t7-m-19
 Q Divide n − 1 by n.
@@ -924,12 +1104,18 @@ C This ignores the point.
 D This is not a distance.
 # mv-t8-m-02
 Q Ask what plain distance ignores.
+W D² = (x − μ)′Σ⁻¹(x − μ).
+W The diagonal part of Σ⁻¹ divides out each variable's own spread.
+W The off-diagonal part allows for variables that move together, so scale and correlation are both adjusted.
 = why It ignores different spreads and links.
 A The sample size does not enter.
 C The mean is taken away before.
 D Groups do not enter.
 # mv-t8-m-03
 Q Turn it into a sum of squares.
+W Put Z = Σ⁻¹ᐟ²(X − μ), so Z ~ Nₚ(0, I).
+W Then D² = Z′Z = Z₁² + … + Zₚ².
+W A sum of p independent squared standard normals is χ² with p df.
 = why There are p independent standard normal squares.
 A That is one variable with estimated variance.
 B That needs an estimated covariance.
@@ -969,24 +1155,36 @@ B ~ This leaves out the second term and the variance.
 D ~ This leaves out the variances.
 # mv-t8-m-08
 Q Ask what cancels.
+W The LDA boundary is where the two log-densities, plus log priors, are equal.
+W With a common Σ, the term x′Σ⁻¹x is the same on both sides and cancels.
+W Only terms linear in x remain, so the boundary is linear.
 = why The squared terms do.
 A No cubes appear.
 B Curves need different covariances.
 C It depends on x.
 # mv-t8-m-09
 Q Find the one from another subject.
+W Wilks' lambda, Pillai's trace, the Hotelling–Lawley trace and Roy's root all compare B with W.
+W The Durbin–Watson statistic looks for autocorrelation in regression residuals.
+W So it is not a MANOVA criterion.
 = why It tests residuals of a regression over time.
 B It is a standard one.
 C It is a standard one.
 D It is a standard one.
 # mv-t8-m-10
 Q Ask what stands above and below.
+W Λ = |W|/|B + W|, which lies between 0 and 1.
+W Strong group differences make B large, so the denominator grows.
+W A small Λ therefore means that groups are well separated compared with the variation within them.
 = why Within stands above the total.
 A Small values speak against the null.
 C Small values give small p-values.
 D There are several responses.
 # mv-t8-m-11
 Q Turn each variance upside down.
+W For diagonal Σ, Σ⁻¹ = diag(1/σ₁², …, 1/σₚ²).
+W Then D² = Σdᵢ²/σᵢ², with no cross terms.
+W This is the sum of squared deviations, each divided by its variance.
 = why Each square is divided by its own variance.
 A The terms are added.
 B Squares and variances are missing.
@@ -1032,6 +1230,9 @@ B ~ This is the square.
 C ~ This squares again.
 # mv-t8-m-17
 Q Test each claim.
+W Start from the rule: LDA common Σ, QDA separate Σₖ, MANOVA joint mean vectors.
+W A holds as D² uses Σ⁻¹. B is what makes the LDA boundary linear. C holds as all the means are tested together.
+W Statement D is false: QDA allows group-specific covariances; it does not require equal ones. Only one choice fits that.
 = why QDA is made for unequal covariances.
 # mv-t8-m-18
 Q Test each claim.
@@ -1075,6 +1276,9 @@ B That belongs to components.
 D That belongs to clustering.
 # mv-t9-m-04
 Q Recall the variance of a standardised variable.
+W In the factor model, a variable's variance is hᵢ² (from common factors) + ψᵢ (its own part).
+W A standardised variable has variance 1.
+W So communality + uniqueness = 1.
 = why The two parts make up the whole variance.
 A The variance is not 0.
 B It is the same for every number of factors.
@@ -1105,18 +1309,27 @@ B ~ This is one of the two squares.
 D ~ The squares are missing.
 # mv-t9-m-08
 Q Ask which variance each one explains.
+W PCA builds components from all the variance of the variables.
+W Factor analysis first splits each variance into a shared part and a unique part.
+W It then explains only the shared part, and that is the difference.
 = why One takes all of it, and the other only the shared part.
 A It uses no groups.
 B It uses covariances.
 C It does not separate that part.
 # mv-t9-m-09
 Q Ask which rule needs only one close pair.
+W Single linkage joins two clusters if their closest points are near.
+W A row of points with small gaps can then link groups that are far apart.
+W This is called chaining, and it belongs to single linkage.
 = why One near neighbour is enough to join.
 B It needs all pairs to be close.
 C It watches the spread inside clusters.
 D It uses centres.
 # mv-t9-m-10
 Q Think of the farthest pair.
+W Take every pair with one point in each cluster.
+W Single linkage uses the smallest distance, average linkage the mean, and complete linkage the largest.
+W So complete linkage uses the maximum pairwise distance.
 = why All pairs must be within that distance.
 A That is the centroid method.
 C That is single linkage.
@@ -1147,6 +1360,9 @@ C ~ This is one of the two squares.
 D ~ The squares are missing.
 # mv-t9-m-14
 Q Take the communality from 1.
+W A standardised variable has variance 1.
+W Its variance is communality + uniqueness.
+W Uniqueness = 1 − 0.72 = 0.28.
 = near(1-.72, .28, 1e-12)
 A ~ This is the communality.
 C ~ The two are taken away, not added.
@@ -1172,9 +1388,15 @@ B ~ This is neither the smallest nor the largest.
 C ~ This is average linkage.
 # mv-t9-m-17
 Q Test each claim.
+W Start from the rule: loadings link to factors; h² = Σ loading²; ψ = 1 − h².
+W A is the model X = LF + ε. B holds as h² is the sum of a variable's squared loadings. C describes ψ.
+W Statement D is false: uniqueness is 1 − communality, the part factors do not explain. Only one choice fits that.
 = why One is the shared part and the other is the rest.
 # mv-t9-m-18
 Q Test each claim.
+W Start from the rule: single = min, complete = max, Ward = within-SS increase.
+W A is what a dendrogram shows. C and D are the definitions of complete linkage and Ward's method.
+W Statement B is false: single linkage uses the minimum distance. Only one choice fits that.
 = why Single linkage uses the smallest distance.
 # mv-t9-m-19
 Q Test each claim.

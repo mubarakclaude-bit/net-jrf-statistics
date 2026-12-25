@@ -1,24 +1,36 @@
 == timeseries_t1_mastery
 # ts-t1-m-01
 Q Ask where the roots must lie.
+W Write the model as φ(B)yₜ = εₜ.
+W To express yₜ by past shocks, 1/φ(B) must have a convergent expansion.
+W This needs every root of φ(B) = 0 to have |B| > 1, that is, to lie outside the unit circle.
 = why Roots outside the circle make old shocks fade.
 A This is not the test for higher orders.
 B The side of the circle is wrong.
 D A sum of 1 gives a unit root.
 # ts-t1-m-02
 Q Ask when powers of φ die out.
+W The AR polynomial is 1 − φB, and its root is B = 1/φ.
+W Stationarity needs the root outside the unit circle: |1/φ| > 1.
+W This is the same as |φ| < 1.
 = why Only a modulus below 1 makes them fade.
 A This allows −2.
 C This allows 5.
 D This allows a random walk.
 # ts-t1-m-03
 Q Test the AR polynomial at 1 and −1, and its root product.
+W The roots of 1 − φ₁B − φ₂B² must lie outside the unit circle.
+W For order 2 this becomes three inequalities: φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1.
+W All three are needed: (0.6, 0.4) has small coefficients, but its sum is 1, which gives a unit root.
 = why The three edges make the stationarity triangle.
 A The pair (0.6, 0.4) passes this but has a unit root.
 B The product plays no part.
 C A sum of 1 gives a unit root.
 # ts-t1-m-04
 Q Ask how many shocks enter.
+W yₜ is a weighted sum of a fixed number of shocks.
+W So its mean is 0 and its variance σ²(1 + Σθᵢ²) is finite and constant; the covariances depend only on the lag.
+W This is true for any coefficients, so a finite MA is always stationary.
 = why A finite sum of shocks has a fixed, finite variance.
 A Its mean and variance never change.
 B That is the invertibility condition.
@@ -35,6 +47,9 @@ C The sum alone does not settle it.
 D The variance is finite in any case.
 # ts-t1-m-06
 Q Ask whether shocks can be read from the data.
+W Invertibility is a condition on the roots of the MA polynomial θ(B).
+W A pure AR process has θ(B) = 1, which has no roots.
+W Nothing can go wrong, so it is always invertible.
 = why The shock is already written in terms of the data.
 A No condition on φ is needed.
 B Even a random walk gives back its shocks.
@@ -86,6 +101,9 @@ B Both are negative.
 D Lag 1 is not zero.
 # ts-t1-m-15
 Q Test the two sides one by one.
+W Check the AR side: |φ| = 0.3 < 1, so the process is stationary.
+W Check the MA side: |θ| = 1.5 > 1, so it is not invertible.
+W The two checks are separate: stationary but not invertible.
 = abs(.3) < 1 && abs(1.5) > 1
 A The two answers are swapped.
 C The MA side fails.
@@ -107,12 +125,18 @@ B ~ This is 2 × 0.95.
 D ~ This is 0.95 squared.
 # ts-t1-m-19
 Q Ask what sits at θ = 1.
+W θ = 1 is the edge of the invertible region.
+W The likelihood is nearly flat there, and a flat top gives a very large standard error.
+W Differencing a series once too often puts such a unit root in the MA part, so check for over-differencing.
 = why The likelihood is flat there, so the error is large.
 A The value is a common one, not a failure.
 C More differencing makes it worse.
 D An MA side cannot make a series explode.
 # ts-t1-m-20
 Q Compare θ with 1/θ.
+W For an MA(1), ρ₁ = −θ/(1 + θ²).
+W θ = 0.5 gives −0.4, and θ = 2 gives −2/5 = −0.4, so the data cannot tell them apart.
+W Only |θ| < 1 is invertible, so report θ = 0.5.
 = near(.5/(1+.25), 2/(1+4), 1e-12)
 A Their autocorrelations are equal.
 B Both are right.
@@ -120,12 +144,18 @@ C A finite MA is always stationary.
 == timeseries_t2_mastery
 # ts-t2-m-01
 Q Ask how far a direct effect reaches.
+W The PACF at lag k is the coefficient of yₜ₋ₖ when all shorter lags are already in the regression.
+W In an AR(p), lags beyond p have no direct effect.
+W So the PACF is 0 after lag p, while the ACF only dies away.
 = why Beyond lag p there is no direct effect.
 A That is the ACF.
 B That is true only for p = 1.
 D The first p values are generally not zero.
 # ts-t2-m-02
 Q Ask when two values share a shock.
+W yₜ uses only the shocks from time t − q to time t.
+W If k > q, yₜ and yₜ₋ₖ have no shock in common.
+W So their covariance is exactly 0, and the ACF cuts off after lag q.
 = why Beyond lag q they share none.
 A That is the PACF.
 C That is true only for q = 1.
@@ -154,6 +184,9 @@ C This grows with the lag.
 D This has no lag in it.
 # ts-t2-m-06
 Q Ask which function stops for which model.
+W The ACF cuts off for an MA process, so it shows the order q.
+W The PACF cuts off for an AR process, so it shows the order p.
+W The letters are crossed: the ACF goes with MA, the PACF with AR.
 = why The ACF stops for MA and the PACF stops for AR.
 A Each reads one.
 B These are swapped.
@@ -184,6 +217,9 @@ B This is not invertible.
 D This gives +0.4.
 # ts-t2-m-11
 Q Look at the powers of −0.7.
+W For an AR(1), ρₖ = φᵏ = (−0.7)ᵏ = −0.7, 0.49, −0.343, …
+W The signs alternate because φ is negative.
+W The order is still 1, so the PACF has a single spike at lag 1.
 = why Odd powers are negative and even powers are positive.
 A A pure AR(1) already does this.
 C The modulus is below 1.
@@ -199,6 +235,9 @@ B ~ This is φ₁ alone.
 C ~ This is the sum.
 # ts-t2-m-14
 Q Count how many false alarms to expect.
+W Each lag has about a 5% chance of falling outside the band even if nothing is there.
+W With 20 lags, about 20 × 0.05 = 1 such value is expected.
+W Lag 7 has no meaning for these data, so treat the spike as chance.
 = 20*.05 === 1
 A One stray spike does not justify seven lags.
 B One stray spike does not justify seven lags.
@@ -229,12 +268,18 @@ B ρ₁ is not −θ itself.
 D The limit is 0.5, and 0.49 is below it.
 # ts-t2-m-19
 Q Ask whether the gain is worth one more parameter.
+W The AR(1) is the ARMA(1,1) with θ = 0, so the larger model can never have a lower likelihood.
+W A small gain is therefore expected even if θ is really 0.
+W Keep the AR(1) unless the gain is larger than the penalty in AIC or BIC.
 = why A bigger model always fits at least as well.
 A A better fit is certain, so it proves little.
 C They still differ in form and in cost.
 D The likelihood never stops rising.
 # ts-t2-m-20
 Q Ask which shocks two values share.
+W Substitute the model into itself: yₜ = εₜ + φεₜ₋₁ + φ²εₜ₋₂ + ⋯.
+W So yₜ and yₜ₋ₖ share all shocks up to time t − k, for every k.
+W For an AR(1) this gives ρₖ = φᵏ, which gets small but is never exactly 0.
 = why They share all the older shocks.
 A That is about another function.
 B It is negative at some lags for some models.
@@ -242,12 +287,18 @@ C This holds for the true values too.
 == timeseries_t3_mastery
 # ts-t3-m-01
 Q Use the lag-1 equation.
+W For an AR(1), the first Yule–Walker equation is ρ₁ = φ.
+W Replace the unknown ρ₁ with its sample value r₁.
+W The estimate is φ̂ = r₁.
 = why ρ₁ = φ, so the sample value estimates it.
 A This is the implied value at lag 2.
 B Lag 2 estimates φ².
 D Nothing is taken from 1.
 # ts-t3-m-02
 Q Take one step at a time.
+W Multiply yₜ = φyₜ₋₁ + εₜ by yₜ₋ₖ and take means: γₖ = φγₖ₋₁.
+W Divide by γ₀: ρₖ = φρₖ₋₁, with ρ₀ = 1.
+W Repeat k times: ρₖ = φᵏ.
 = why Each step multiplies by φ.
 A This is true only at lag 1.
 B This grows with the lag.
@@ -272,6 +323,9 @@ B Squaring gives the variance.
 C Differencing changes the series.
 # ts-t3-m-06
 Q Ask when two values share a shock.
+W An MA(1) value uses only two shocks, εₜ and εₜ₋₁.
+W The next value shares one of them; values two or more periods apart share none.
+W So the ACF is non-zero at lag 1 only.
 = why Only neighbours share one.
 A At lag 2 nothing is shared.
 B At lag 2 nothing is shared.
@@ -311,12 +365,18 @@ Q Test each claim.
 = why ρ₁ is φ₁/(1 − φ₂), and φ₁ can be above 1.
 # ts-t3-m-13
 Q Ask how far a direct effect reaches.
+W The PACF at lag k is the direct effect of yₜ₋ₖ after the shorter lags are taken into account.
+W An AR(2) has direct effects at lags 1 and 2 only.
+W So its PACF is non-zero at lags 1 and 2 and zero after that; it is the ACF that decays.
 = why There is none beyond lag 2.
-A That is the ACF.
+B That is the ACF.
 C The first two are not both zero.
 D That is an AR(1).
 # ts-t3-m-14
 Q Put z = 1 into the polynomial.
+W Put z = 1 in the AR polynomial 1 − φ₁z − φ₂z².
+W This gives 1 − (φ₁ + φ₂) = 0, so z = 1 is a root.
+W A root on the unit circle is a unit root, so the process is not stationary.
 = why It gives 0, so 1 is a root.
 A A unit root breaks stationarity.
 C The variance grows in a straight line, not geometrically.
@@ -335,15 +395,24 @@ C That stops after lag 1.
 D That is 0 from lag 1.
 # ts-t3-m-17
 Q Test each claim.
+W Start from the rule: Yule–Walker is method of moments; its solution is always stationary.
+W A holds as εₜ is uncorrelated with earlier values. B holds as sample correlations replace the true ones. D is the definition of the PACF.
+W Statement C is false: the YW solution always lies inside the stationary region. Only one choice fits that.
 = why Yule–Walker estimates always give a stationary model.
 # ts-t3-m-18
 Q Work out a 2 × 2 determinant.
+W For a 2 × 2 matrix, the determinant is 1 × 1 − ρ₁ × ρ₁ = 1 − ρ₁².
+W Solving Rφ = r divides by the determinant.
+W So 1 − ρ₁² is the denominator in the formulas for both φ₁ and φ₂.
 = why Both estimates are divided by it.
 B The product off the diagonal is taken away.
 C ρ₂ is not in the matrix.
 D The sign is reversed.
 # ts-t3-m-19
 Q Ask what an AR(1) gives at lag 2.
+W An AR(1) already gives a correlation at lag 2, through lag 1: ρ₂ = ρ₁².
+W So r₂ far from 0 does not show a second lag effect.
+W The right question is whether r₂ differs from r₁², since φ̂₂ = (r₂ − r₁²)/(1 − r₁²).
 = why It gives r₁², which can be far from 0.
 B It can be large.
 C It is estimated like any other.
@@ -390,6 +459,9 @@ C σ² cancels.
 D The coefficients set the shape.
 # ts-t4-m-06
 Q Multiply the equation by an earlier value and average.
+W Multiply yₜ = φ₁yₜ₋₁ + φ₂yₜ₋₂ + εₜ by yₜ₋ₖ and take means.
+W For k ≥ 1, εₜ is uncorrelated with yₜ₋ₖ, so the shock term is 0.
+W What is left is γₖ = φ₁γₖ₋₁ + φ₂γₖ₋₂.
 = why Today's shock is unrelated to the past.
 A The second lag is missing.
 B The shock term is 0 for k ≥ 1.
@@ -414,6 +486,9 @@ B ~ This is ρ₁ squared.
 C ~ This is φ₂.
 # ts-t4-m-10
 Q Ask whether the sign survives the formula.
+W The variance of an AR(1) is γ₀ = σ²/(1 − φ²).
+W Here φ² = 0.49 for both signs.
+W So the variances are identical: σ²/0.51 ≈ 1.96σ². Only the ACF changes, as it alternates for −0.7.
 = (-.7)**2 === .7**2
 A The square removes the sign.
 B The square removes the sign.
@@ -441,6 +516,9 @@ B ~ This is ρ₁.
 D ~ The sign of φ₂ is lost.
 # ts-t4-m-15
 Q Ask which roots give waves.
+W The ACF of an AR(2) follows ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂.
+W It swings like a wave when the characteristic roots are complex, that is when φ₁² + 4φ₂ < 0.
+W The wave shrinks by the factor √|φ₂| at each lag.
 = why Complex roots give a wave that fades.
 A An MA part would only change the first lags.
 C The wave fades, so it is stationary.
@@ -468,6 +546,9 @@ C Real roots work as well.
 D It fixes the shape, not the size.
 # ts-t4-m-20
 Q Ask how much independent information there is.
+W Neighbouring values are almost copies, so the 200 values carry the information of about 200 × (0.05/1.95) ≈ 5 independent ones.
+W So few give widely scattered estimates.
+W Also, a persistent series stays close to its own sample mean, which makes the sample variance too small on average.
 = round(200*.05/1.95) === 5
 A Normal shocks would show the same thing.
 B The formula is right.
@@ -499,6 +580,9 @@ C The middle number is not 0.
 D Logarithms are not part of the order.
 # ts-t5-m-05
 Q Ask when powers of θ die out.
+W The MA polynomial is 1 − θz, and its root is 1/θ.
+W Invertibility needs the root outside the unit circle: |1/θ| > 1.
+W This is the same as |θ| < 1.
 = why Only then can the shocks be recovered.
 A Then the powers grow.
 B It depends on θ.
@@ -539,12 +623,18 @@ C The AR side passes.
 D The AR side passes.
 # ts-t5-m-11
 Q Ask how many shocks enter.
+W A finite MA is a weighted sum of a fixed number of shocks.
+W Its variance is finite, and its covariances depend only on the lag, whatever the weights are.
+W So it is always stationary; |θ| < 1 is the condition for invertibility.
 = why A finite sum of shocks has a fixed, finite variance.
 A Its mean and variance never change.
 B That is the invertibility condition.
 D It is a property of the process.
 # ts-t5-m-12
 Q Test each claim.
+W Start from the rule: a unit root is the boundary case — variance grows linearly, not geometrically.
+W A: a random walk has variance tσ². B: the correlations change with t, so there is no function of the lag alone. D is the well-known spurious regression.
+W Statement C is false: explosive needs a root inside the unit circle; a unit root is on it. Only one choice fits that.
 = why The variance grows in a straight line, not geometrically.
 # ts-t5-m-13
 Q Take yₜ₋₁ from both sides of the AR(1).
@@ -554,12 +644,18 @@ B δ > 0 would be explosive.
 D The two are swapped.
 # ts-t5-m-14
 Q Compare the p-value with 0.05.
+W The null hypothesis of the Dickey–Fuller test is that there is a unit root.
+W The p-value of 0.31 is large, so the null is not rejected.
+W So treat the series as non-stationary and difference it, though this does not prove a unit root.
 = .31 > .05
 A The unit root is not rejected.
 C Failing to reject is not a proof.
 D A large p-value is a normal result.
 # ts-t5-m-15
 Q Ask what the extra 1 − B does.
+W Differencing multiplies the model by (1 − B).
+W For a stationary series this factor has nothing to cancel with, so it stays on the MA side.
+W Its root is B = 1, so the MA part now has a unit root.
 = why It lands on the MA side, with a root at 1.
 B It adds dependence.
 C It creates a new one at lag 1.
@@ -572,15 +668,24 @@ C These are swapped.
 D The MA side is invertible.
 # ts-t5-m-17
 Q Test each claim.
+W Start from the rule: DF critical values are more negative than t values, because the regressor is non-stationary.
+W A is the reason for the special tables. B: about −2.9 at 5% with a constant, against about −1.65. D holds as KPSS takes stationarity as its null.
+W Statement C is false: the t table rejects too easily, not too rarely. Only one choice fits that.
 = why The ordinary table rejects too often.
 # ts-t5-m-18
 Q Take out the factor 1 − B from each.
+W Factor out the unit root: 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B), and 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).
+W (1 − B)yₜ is the differenced series Δyₜ.
+W So Δyₜ = −0.4Δyₜ₋₁ + εₜ in the first case and Δyₜ = 0.2Δyₜ₋₁ + εₜ in the second.
 = near(.6-1, -.4, 1e-12) && near(1.2-1, .2, 1e-12)
 B The first one has −0.4.
 C These are the old coefficients.
 D One factor remains in each.
 # ts-t5-m-19
 Q Ask what a finite variance leaves open.
+W To forecast with an MA model, the shocks must be found from the observed data.
+W That needs the MA part to be inverted, and the sum settles only if |θ| < 1.
+W Also, θ and 1/θ give the same ACF, so invertibility chooses one of the two.
 = why Two values of θ fit equally well, and only one gives back the shocks.
 A The variance is finite in any case.
 B Its ACF stops after lag q in any case.
@@ -600,6 +705,9 @@ B These are for one step.
 C The variance grows as well.
 # ts-t6-m-02
 Q Put μ = 0.
+W With no drift, yₜ = ε₁ + ε₂ + ⋯ + εₜ, starting from 0.
+W Each shock has mean 0, so E(yₜ) = 0.
+W The shocks are uncorrelated with variance σ², so the variances add to tσ².
 = why The mean stays at 0 and the variances add.
 A There is no drift.
 C There is no drift, and the variance grows.
@@ -615,12 +723,18 @@ B That would change with time.
 D It may differ from lag to lag.
 # ts-t6-m-04
 Q Take yₜ₋₁ from both sides.
+W Take the first difference: Δyₜ = yₜ − yₜ₋₁ = μ + εₜ.
+W This is a constant plus white noise.
+W Its mean and variance do not change with t, so one differencing is enough.
 = why One differencing leaves only a shock.
 A Once is enough.
 B Logarithms do not remove the sum.
 C Squaring does not remove the sum.
 # ts-t6-m-05
 Q Follow one shock forward.
+W In yₜ = yₜ₋₁ + εₜ, the coefficient of the past value is 1.
+W So a shock is carried forward in full: after k periods its effect is 1ᵏ = 1.
+W The effect is permanent; in a stationary AR(1) it would fade as φᵏ.
 = why It is carried on with weight 1.
 A Its sign never changes.
 C It stays in every later value.
@@ -651,12 +765,18 @@ B The mean rises with time.
 D Its shocks do not build up.
 # ts-t6-m-10
 Q Difference white noise and look.
+W Take the simplest stationary series, white noise εₜ.
+W Its difference is εₜ − εₜ₋₁, an MA(1) with θ = 1.
+W Invertibility needs |θ| < 1, so this MA part is not invertible.
 = why It gives an MA(1) with θ = 1.
 A It has dependence at lag 1.
 B The root lands on the MA side.
 C It adds noise.
 # ts-t6-m-11
 Q Ask what fixes a Gaussian process.
+W Weak stationarity means that the mean and the covariances do not change with time.
+W A Gaussian process is completely described by its means and covariances.
+W So all its joint distributions stay the same too, which is strict stationarity.
 = why Its mean and covariances fix the whole law.
 A Ergodicity is a separate property.
 C The values can be correlated.
@@ -666,18 +786,27 @@ Q Test each claim.
 = why One differencing is enough.
 # ts-t6-m-13
 Q Multiply both by the time.
+W Starting from 0, y₁₀ is the sum of 10 steps, each with mean 0.3 and variance 4.
+W The mean is 10 × 0.3 = 3.
+W The variance is 10 × 4 = 40.
 = near(10*.3, 3, 1e-9) && 10*4 === 40
 A The variance grows as well.
 B These are for one step.
 D The mean is ten times too large.
 # ts-t6-m-14
 Q Use the formula twice.
+W For a driftless random walk, Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)).
+W Lag 1: √(100/101) ≈ 0.995.
+W Lag 20: √(100/120) ≈ 0.913.
 = near(sqrt(100/101), .995, 5e-4) && near(sqrt(100/120), .913, 5e-4)
 A They are a little below 1.
 B This is an AR(1) with φ = 0.9.
 C The second value falls too fast.
 # ts-t6-m-15
 Q Find two series whose means rise alike.
+W Look at the means: 5 + 0.2t rises by 0.2 per period, and so does a random walk with drift 0.2.
+W The first has constant variance around a line, so remove the trend.
+W The second has variance tσ², so take differences.
 = why One needs a line removed, and the other a difference.
 A Both have mean 0 and need no repair.
 C The second one is explosive.
@@ -699,12 +828,18 @@ B The two shocks both count.
 C The shared shock has opposite signs.
 # ts-t6-m-19
 Q Count the shocks still to come.
+W The k-step forecast of a random walk is the current value.
+W The error is the sum of the next k shocks, which are uncorrelated.
+W So its variance is kσ², which grows without limit as k grows.
 = why There are k of them, each with variance σ².
 A That is for one step only.
 C That is for a stationary AR(1).
 D The next shock is unknown.
 # ts-t6-m-20
 Q Ask what differencing white noise gives.
+W Difference white noise: εₜ − εₜ₋₁ is an MA(1) with θ = 1.
+W Its lag-1 autocorrelation is −θ/(1 + θ²) = −1/2.
+W The model shows both signs, so the series was already stationary and should not have been differenced.
 = why It gives exactly these two values.
 A The AR side is not the cause.
 B That makes it worse.
@@ -722,6 +857,9 @@ B It works by lag, not by frequency.
 C It works by lag, not by frequency.
 # ts-t7-m-02
 Q Ask what is split by frequency.
+W The spectral density is f(ω) = (1/2π)Σγₖe^(−iωk).
+W A sum of values times e^(−iωk) is a Fourier transform.
+W The values here are the γₖ, so it is the transform of the autocovariance function.
 = why The variance and covariances are.
 A One number has no spectrum.
 B That finds the AR order.
@@ -734,6 +872,9 @@ B No frequency stands out.
 D The area must equal the variance.
 # ts-t7-m-04
 Q Ask what the area stands for.
+W The autocovariances come back from the density by γₖ = ∫f(ω)e^(iωk)dω.
+W Put k = 0: the exponential is 1.
+W So ∫f(ω)dω = γ₀, the variance of the process.
 = why All frequencies together make up the variance.
 A ~ That holds only after dividing by the variance.
 B The mean plays no part.
@@ -746,6 +887,9 @@ C The denominator is largest there.
 D Only white noise is flat.
 # ts-t7-m-06
 Q Ask what smooths a periodogram.
+W The raw periodogram is too rough, so nearby frequencies are averaged with weights.
+W A set of such weights is called a spectral window.
+W Bartlett, Tukey–Hanning and Parzen are the standard choices.
 = why They are sets of weights over nearby frequencies.
 A Those are written with three numbers.
 B Those have other names.
@@ -764,18 +908,27 @@ B More data gives more frequencies, not more precision.
 D That works by lag.
 # ts-t7-m-09
 Q Square the modulus of the MA polynomial.
+W For yₜ = εₜ − θεₜ₋₁, f(ω) is proportional to |1 − θe^(−iω)|².
+W Expand this: 1 + θ² − 2θ cos ω.
+W With θ = 0.7 it is 1 + 0.49 − 1.4 cos ω = 1.49 − 1.4 cos ω.
 = near(1+.49, 1.49, 1e-12) && near(2*.7, 1.4, 1e-12)
 A This is for an AR(1).
 B The sign is wrong for this convention.
 D The constant term is missing.
 # ts-t7-m-10
 Q Ask which model makes it stop.
+W The PACF at lag k is the effect of yₜ₋ₖ after the shorter lags are allowed for.
+W For an AR(p) it is 0 after lag p.
+W So the last lag with a clear spike gives the order of the AR process.
 = why It stops after lag p for an AR(p).
 A The periodogram does that.
 C Other tests do that.
 D The sample mean does that.
 # ts-t7-m-11
 Q Ask when the running total is a straight line.
+W White noise has a flat spectrum: every frequency has the same share of the variance.
+W So the cumulative periodogram should rise along a straight line.
+W A large departure from the line is evidence against white noise.
 = why A flat spectrum adds up evenly.
 A Invertibility is about MA roots.
 B A season is one way to depart from the line, not the thing tested.
@@ -812,6 +965,9 @@ Q Test each claim.
 = why A smooth look can hide real peaks.
 # ts-t7-m-18
 Q Count the numbers behind each value.
+W At each frequency, the periodogram uses just two numbers: a sine and a cosine coefficient.
+W So each ordinate behaves like a χ² variable with 2 degrees of freedom, whatever n is.
+W A longer series gives more frequencies, not a more precise value at each one.
 = why There are always two of them.
 A Nothing is lost.
 B The bias goes away with more data.
@@ -840,24 +996,36 @@ B These describe a distribution.
 D These mix a model with components.
 # ts-t8-m-02
 Q Ask how the swing changes with the level.
+W In an additive model, the seasonal swing has the same size at every level.
+W In a multiplicative model, it is a fixed percentage of the level.
+W So choose the multiplicative one when the swings grow in proportion to the series.
 = why A fixed proportion means a product.
 A That suits an additive form.
 C It is about the season, not the trend.
 D A changing swing is not stationary.
 # ts-t8-m-03
 Q Unroll the updating formula.
+W Start from Ŝₜ = αyₜ + (1 − α)Ŝₜ₋₁ and put in the same formula for Ŝₜ₋₁.
+W Each step back multiplies the weight by another (1 − α).
+W So the observation j periods ago has weight α(1 − α)ʲ.
 = near(sum(0,300,j=>.3*.7**j), 1, 1e-9)
 A The fall is geometric.
 B The two factors are swapped.
 C The weight 1 − α is missing.
 # ts-t8-m-04
 Q Ask when effects leave the level alone.
+W Additive effects are added to the trend.
+W If they did not add up to zero over a cycle, part of the level would be hidden in them.
+W So they are adjusted to sum to zero; multiplicative ones are made to average 1.
 = why The rises and falls must cancel.
 A That suits weights.
 B That suits a multiplicative form.
 D Some seasons lie below the level.
 # ts-t8-m-05
 Q Find the middle of four points.
+W Take 12 months: the middle of their average lies between month 6 and month 7.
+W No observation belongs to that point in time.
+W Averaging two neighbouring averages moves the result onto a month, which is called centring.
 = why It is half-way between the second and the third.
 A The weights sum to 1.
 C That is what the average is for.
@@ -886,6 +1054,9 @@ C This is a 5-term mean.
 D The weights are not symmetric.
 # ts-t8-m-09
 Q Match the error-correction form.
+W Smoothing gives Ŝₜ = Ŝₜ₋₁ + αeₜ, where eₜ is the one-step error.
+W The next value is yₜ₊₁ = Ŝₜ + eₜ₊₁, so yₜ₊₁ − yₜ = eₜ₊₁ − (1 − α)eₜ.
+W The first difference is an MA(1) with θ = 1 − α: an ARIMA(0,1,1).
 = why The old estimate keeps the weight 1 − α.
 A That is Holt's method.
 B This is the weight of the new value, not of the old one.
@@ -913,18 +1084,27 @@ B ~ This is not normalised.
 C ~ This is the second quarter before normalising.
 # ts-t8-m-14
 Q Ask whether the filter could make the cycle.
+W A five-term average gives even pure noise a lag-1 correlation of 4/5 = 0.8.
+W So smooth waves can come from the filter alone.
+W Filter simulated white noise in the same way and compare, and look at the ACF of the raw data.
 = why A filter can turn pure noise into waves.
 A A longer filter makes even smoother waves.
 B The cycle may not be real.
 D Nothing here shows that.
 # ts-t8-m-15
 Q Ask what each step needs.
+W Estimate the trend first, because it would otherwise mix with the seasonal pattern.
+W Remove it, and average what is left for each season.
+W Last, adjust the seasonal figures so that they sum to zero, or average one.
 = why A season can be averaged only after the trend is gone.
 A The trend would spoil the averages.
 C There is nothing to normalise at the start.
 D The classical method works in steps.
 # ts-t8-m-16
 Q Ask what a flat forecast lacks.
+W Simple smoothing follows only the level, so its forecast is flat.
+W Holt adds a second smoothed quantity, the slope.
+W The k-step forecast is level + k × slope, a straight line.
 = why It lacks a slope.
 A That is a way to choose α.
 B That is the method of Holt and Winters.
@@ -940,12 +1120,18 @@ B Neighbours share terms.
 D The divisor is 12, not its square.
 # ts-t8-m-19
 Q Read the formula in words.
+W eₜ = yₜ − Ŝₜ₋₁ is the error of the last forecast.
+W The new estimate is the old one plus α times this error.
+W So the method corrects itself by a fraction α of the error just made.
 = why New estimate = old estimate + a part of the error.
 A The old estimate is the starting point.
 C Only the last estimate is needed.
 D Its weights are not equal.
 # ts-t8-m-20
 Q Ask what theory later showed.
+W Box–Jenkins looks for the model that gives the best forecasts.
+W Simple smoothing gives exactly the best forecasts of an ARIMA(0,1,1), and Holt's method those of an ARIMA(0,2,2).
+W So it rests on a definite model and is not just a rule of thumb.
 = why It gives the best forecasts for one ARIMA model.
 A It makes them without saying so.
 B Speed alone would not save it.
@@ -969,6 +1155,9 @@ C A Gaussian random level is a counterexample too.
 D The mean plays no part.
 # ts-t9-m-03
 Q Ask when far-off values stop agreeing.
+W The variance of the sample mean is an average of the γₖ over all pairs of times.
+W If γₖ → 0, distant values are nearly uncorrelated, and this average goes to 0.
+W Then ȳₙ settles at the true mean, which is ergodicity for the mean.
 = why Then averaging brings new information.
 A A Gaussian random level fails.
 B That can keep the link for ever.
@@ -987,6 +1176,9 @@ C This multiplies where it should divide.
 D The sign is wrong, and the square is missing.
 # ts-t9-m-06
 Q Average Z and the noise apart.
+W Average the process: ȳₙ = Z + ε̄ₙ, since Z is the same at every time.
+W The average of the noise, ε̄ₙ, goes to 0.
+W So ȳₙ → Z, the value drawn for that realisation, not to the mean of Z.
 = why Z is the same in every term.
 A It settles.
 B Z does not average out.
@@ -1005,6 +1197,9 @@ C This is not the right factor.
 D This would raise it.
 # ts-t9-m-09
 Q Find what two values share.
+W The two values are Z + εₜ and Z + εₜ₋ₖ.
+W The noise terms are independent of each other and of Z, so only Z is shared.
+W The covariance is Var(Z) = 1 for every k ≥ 1.
 = why They share only Z.
 A ~ This is the correlation.
 B ~ They share Z.
@@ -1032,6 +1227,9 @@ B They all share the same offset.
 C They all share the same offset.
 # ts-t9-m-14
 Q Ask what a limit needs.
+W Ergodicity describes what happens as n → ∞.
+W With φ = 0.99 the series is ergodic, but over 20 lags its correlations fall only to 0.99²⁰ ≈ 0.82.
+W A finite sample can look the same in both cases, so it cannot prove ergodicity.
 = why Any finite record is too short to be sure.
 A That tests for a unit root.
 B Autocorrelations need not be 0.
@@ -1044,6 +1242,9 @@ C Only one side of lag 1 is counted.
 D The sign is wrong for this convention.
 # ts-t9-m-16
 Q Ask for which processes the word is defined.
+W Ergodicity asks whether a sample mean finds the constant mean of a stationary process.
+W A random walk has variance tσ², which changes with t.
+W It is not stationary, so the question does not arise.
 = why The process must be stationary first.
 A Its variance grows for ever.
 B Its values are not stationary, though its steps are.
@@ -1065,6 +1266,9 @@ C One of them cannot be corrected this way.
 D Size is not a reason.
 # ts-t9-m-20
 Q Ask why one record can stand for many.
+W There is usually only one realisation of a series.
+W The sample ACF, the Yule–Walker estimates and the periodogram are all averages over time from this one series.
+W Ergodicity is what allows such averages to stand for the true values.
 = why Every later method uses time averages.
 A It needs stationarity as well.
 B Difficulty is not the reason.
@@ -1121,6 +1325,9 @@ C It may need infinitely many terms.
 D The shocks need only be uncorrelated.
 # ts-t10-m-06
 Q Send in one shock and watch.
+W Put one shock of size 1 at time t and set all others to 0.
+W It adds ψ₀ at time t, ψ₁ one period later, ψ₂ two periods later, and so on.
+W So the ψ weights trace the response to a single unit shock: the impulse response.
 = why After j steps its effect is ψⱼ.
 A Those are the shocks.
 B That is built from products of the weights.
@@ -1151,6 +1358,9 @@ B ~ Lag 3 is still within reach.
 D ~ This is the variance.
 # ts-t10-m-11
 Q Recall how weak the condition is.
+W The Wold form is built from linear one-step prediction errors.
+W By construction these are uncorrelated, with mean 0 and constant variance.
+W Uncorrelated does not mean independent, so independence is not required.
 = why Independence is more than the theorem gives.
 A This is too strong.
 C This is too strong.
@@ -1172,6 +1382,9 @@ B The MA factor cancels it.
 D The AR side passes.
 # ts-t10-m-15
 Q Double the weights and halve σ.
+W The autocovariances are γₖ = σ²Σψⱼψⱼ₊ₖ.
+W Multiply every ψⱼ by c and divide σ by c: the factors c² and 1/c² cancel.
+W Data cannot tell these pairs apart, so ψ₀ = 1 is fixed to choose one of them.
 = why Nothing seen in the data changes.
 A The weights can have any sum.
 C The squares must converge for that.
@@ -1187,18 +1400,27 @@ Q Test each claim.
 = why After the first lag both fall by the factor φ.
 # ts-t10-m-18
 Q Add the squares, then the weights.
+W For an AR(1), ψⱼ = φʲ with φ = 0.95.
+W Σψⱼ² = 1/(1 − 0.95²) = 1/0.0975 ≈ 10.2564.
+W Σψⱼ = 1/(1 − 0.95) = 20.
 = near(1/(1-.95**2), 10.2564, 5e-5) && near(1/(1-.95), 20, 1e-9)
 A The two sums differ.
 B These are swapped.
 D 400 is the square of the second sum.
 # ts-t10-m-19
 Q Ask which weights each one uses.
+W The one-step forecast error uses only ψ₀ = 1.
+W The long-run multiplier is Σψⱼ, which adds the weights at all lags.
+W Weights at long lags are estimated with little information, and small errors in φ build up there.
 = why Data say least about the far weights.
 A The same data serve for both.
 C It is identified.
 D That is not a general rule.
 # ts-t10-m-20
 Q Ask what the theorem leaves unknown.
+W Wold's theorem says that the weights ψⱼ exist, but it does not give their values.
+W Infinitely many weights cannot be estimated from a finite series.
+W A finite ARMA model describes them all with a few parameters, for example ψⱼ = φʲ.
 = why It does not give the infinitely many weights.
 A The values are still unknown.
 B An AR model is another way to describe the weights.
@@ -1231,18 +1453,27 @@ B This is the part that is known.
 C This is one term only.
 # ts-t11-m-04
 Q Add one more squared weight each time.
+W The k-step error variance is σ²(ψ₀² + ψ₁² + … + ψₖ₋₁²).
+W Each further step adds a term that is never negative, so it increases.
+W The full sum is σ²Σψⱼ² = γ₀, so it approaches the variance of the process.
 = why The sum rises to the full variance.
 A It cannot fall.
 B That is for a unit root.
 D That is one step only.
 # ts-t11-m-05
 Q Ask how long a known shock lasts.
+W yₜ₊ₖ contains the shocks from time t + k − q to time t + k.
+W If k ≤ q, some of these are already known; if k > q, all lie in the future and have mean 0.
+W So forecasts differ from the mean for exactly q steps.
 = why After q steps none is left.
 A One step too many.
 C The shocks run out.
 D That is only for q = 1.
 # ts-t11-m-06
 Q Ask what the forecast formula uses.
+W The one-step forecast of an MA(1) is −θεₜ, and εₜ is not observed.
+W It has to be worked out from the data: εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯.
+W This sum settles only when |θ| < 1, which is invertibility.
 = why It uses shocks that nobody observes.
 A Bias is not the issue.
 B The variance is finite in any case.
@@ -1273,6 +1504,9 @@ B The sign is wrong for this convention.
 C After one step nothing is left.
 # ts-t11-m-10
 Q Ask where the forecasts of a stationary model go.
+W For a stationary model, the forecast moves towards the mean as the horizon grows.
+W With φ = 0.6, the weight at twelve steps is 0.6¹² ≈ 0.002, so the forecast is almost the mean.
+W Doing no better than the mean is what the model itself predicts.
 = .6**12 < .003
 A It is stationary.
 B This is what a good model does.
@@ -1288,6 +1522,9 @@ C This is the sum of the weights.
 D This is upside down.
 # ts-t11-m-13
 Q Ask when later weights are all 0.
+W The interval is the forecast ± z√(σ²(ψ₀² + … + ψₖ₋₁²)).
+W The sum grows with k, so the interval should widen with the horizon.
+W It stays the same only if ψ₁ = ψ₂ = … = 0, which is white noise.
 = why Only then does the error stay the same.
 A Invertibility does not stop the growth.
 B Most stationary processes show growth.
@@ -1300,12 +1537,18 @@ B The second lag is missing at step two.
 D The second step is a new sum.
 # ts-t11-m-15
 Q Read the formula in words.
+W eₜ(1) is the surprise: the new value minus its one-step forecast.
+W The old forecast for the same date changes by ψₖ₋₁ times this surprise.
+W So every forecast is revised in proportion to it, and distant ones hardly change.
 = why New forecast = old forecast + weight × surprise.
 A The last term revises them.
 C It holds for every k.
 D The weight decides, not the horizon.
 # ts-t11-m-16
 Q Count the shocks still to come.
+W The next changes of a random walk have mean 0, so every forecast is the current value, 7.
+W The four-step error is the sum of the next 4 shocks.
+W Its variance is kσ² = 4 × 1 = 4.
 = 4*1 === 4
 A The count is not squared.
 B The forecast stays at the last value.
@@ -1321,12 +1564,18 @@ B Only about 34% is reached.
 D It is reached long before.
 # ts-t11-m-19
 Q Ask what the parameters have already seen.
+W A fair test uses only what was known when the forecast was made.
+W Here the parameters were fitted on data that include the periods being forecast.
+W Information from the future leaks in, so the model looks better than it really is.
 = why They have seen the values to be forecast.
 A Nothing makes them so.
 C The error looks too small.
 D Stationarity does not remove the leak.
 # ts-t11-m-20
 Q Split the error at the conditional mean.
+W Let m = E(Y | X), and let g(X) be any predictor.
+W Given X, Y − m has mean 0, so the cross term vanishes: E(Y − g)² = E(Y − m)² + E(m − g)².
+W The last term is never negative, so g = m is best among all functions, linear or not.
 = why The first part is fixed, and the second is smallest at 0.
 A It is a square, not a line.
 B Some predictors are not linear.

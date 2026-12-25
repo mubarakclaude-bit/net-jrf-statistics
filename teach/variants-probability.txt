@@ -2,48 +2,72 @@
 == probability_pyq_variants
 # j26v-q06-01 probability-t5.waiting
 Q Find the discrete distribution in which past failures do not change the future.
+W For a geometric law, P(X > n) = qⁿ.
+W P(X > m + n | X > m) = qᵐ⁺ⁿ/qᵐ = qⁿ, the same as P(X > n).
+W So the waiting so far is forgotten, and no other discrete law has this property.
 = near(pow(0.7, 5)/pow(0.7, 2), pow(0.7, 3))
 B Poisson counts events in a fixed interval. P(X > s + t | X > s) depends on s.
 C It waits for several successes, so knowing how many have come already matters. It has no such property for r > 1.
 D With n trials fixed, using up some of them leaves fewer for the future.
 # j26v-q06-02 probability-t5.poisson
 Q Compare the mean and the variance of a Poisson distribution.
+W A Poisson law has one parameter, λ.
+W Its mean is equal to λ.
+W Its variance is also λ, so the two are equal.
 = why E[X(X − 1)] = λ², so Var(X) = λ² + λ − λ² = λ, the same as the mean.
 A This is true for the negative binomial.
 C This is true for the binomial.
 D Both equal the single parameter λ.
 # j26v-q06-03 probability-t5.binomial
 Q Compare the variance of a binomial distribution with its mean.
+W The mean of a binomial is np, and its variance is npq.
+W So the variance is q times the mean.
+W q is less than 1, so the variance is less than the mean.
 = why npq = (np)q, and q = 1 − p is below 1.
 A They are equal for a Poisson distribution.
 B The variance is npq, and pq is at most 1/4.
 D A variance above the mean belongs to the negative binomial.
 # j26v-q06-04 probability-t5.waiting
 Q Put r = 1 into the negative binomial.
+W The negative binomial describes the waiting for the r-th success.
+W With r = 1, it is the waiting for the first success.
+W That is the geometric law.
 = why Waiting for the first success is the geometric distribution.
 A The probabilities pqˣ fall with x. They are not equal.
 B The number of trials is random here, not fixed.
 C The Poisson distribution has no trials with a success probability p.
 # j26v-q06-05 probability-t5.poisson
 Q Find the limit of a binomial with many trials and rare successes.
+W There are many trials, and success is rare in each of them.
+W The mean np stays fixed at λ.
+W Then the binomial probabilities tend to e^(−λ)λᵏ/k!, which is the Poisson law.
 = why C(n, k)(λ/n)ᵏ(1 − λ/n)ⁿ⁻ᵏ → λᵏe^(−λ)/k!.
 B A geometric variable is a waiting time, but this one counts successes.
 C The normal limit needs npq to grow, but here np stays at λ.
 D The limit of a count is still a count, so it is discrete.
 # j26v-q06-06 probability-t5.waiting
 Q Find the average number of trials up to the first success.
+W Look at the first trial: it always costs 1, and with probability q we start again.
+W So E = 1 + qE, which gives E(1 − q) = 1.
+W E = 1/p; for a six on a die this is 6 throws.
 = why E = 1 + qE gives E = 1/p.
 A This is the chance of success in one trial, and it is below 1.
 C This is the average number of failures before the first success.
 D This is the variance.
 # j26v-q06-07 probability-t5.poisson
 Q Add two independent Poisson variables.
+W The sum of independent Poisson variables is again Poisson.
+W The parameters are the means, so they add.
+W 2 + 3 = 5, so the sum is Poisson(5).
 = 2 + 3
 A [2*3] The rates were multiplied. They must be added.
 B The product of the MGFs e^(2(eᵗ − 1)) and e^(3(eᵗ − 1)) is again of Poisson form.
 D [(2 + 3)/2] The rates were averaged. They must be added.
 # j26v-q06-08 probability-t5.binomial
 Q Name the distribution of successes when items are not put back.
+W Without replacement, the chance of success changes from draw to draw.
+W So the draws are not independent, and the binomial does not apply.
+W Counting the possible samples with combinations gives the hypergeometric law.
 = why P(X = k) = C(M, k)C(N − M, n − k)/C(N, n).
 A Here the number of draws is fixed. A geometric variable waits for a success.
 B A binomial needs the same chance at every draw, so the items must be put back.
@@ -56,12 +80,18 @@ C At t = 0 this is 1, but its derivative at 0 is log(1 − p), which is negative
 D This is the MGF of a Poisson distribution.
 # j26v-q06-10 probability-t5.waiting
 Q Compare the variance of a negative binomial with its mean.
+W Counting failures before the r-th success, the mean is rq/p and the variance is rq/p².
+W Variance divided by mean is 1/p.
+W This is more than 1, so the variance is larger than the mean.
 = why For the number of failures the variance rq/p² is the mean rq/p divided by p, and p < 1.
 A This is true for the binomial.
 C This is true for the Poisson.
 D The number of failures varies, so the variance is positive.
 # j26v-q13-01 probability-t1.order
 Q Find the average of the second smallest of four uniform values.
+W For uniform variables on (0, 1), the mean of the r-th smallest of n is r/(n + 1).
+W Here r = 2 and n = 4.
+W So the mean is 2/5.
 = 2/5
 A [1/4] The divisor is n + 1 = 5, and the rank is 2.
 B [1/2] This uses 2/n in place of 2/(n + 1).
@@ -74,198 +104,297 @@ B A gamma variable can exceed 1.
 C Only a single observation (n = 1) is uniform.
 # j26v-q13-03 probability-t1.order
 Q Find the average of the largest of five uniform values.
+W For uniform variables on (0, 1), the mean of the r-th smallest of n is r/(n + 1).
+W Here r = 5 and n = 5, so it is the maximum.
+W So the mean is 5/6.
 = 5/6
 B ~ This is the mean of a single value, or of the median.
 C ~ The largest value is always below 1, so its mean is below 1.
 D [1/6] This is the mean of the smallest value.
 # j26v-q13-04 probability-t1.order
 Q Find the chance that the largest value is at most x.
+W The largest value is at most x only if every value is at most x.
+W Each of the n independent values satisfies this with probability F(x).
+W Multiply these n probabilities: [F(x)]ⁿ.
 = why All n values must be at most x, and they are independent.
 A At large x this tends to 1/n, not 1.
 C This is the distribution function of the smallest value.
 D For large x this tends to n, which is above 1.
 # j26v-q13-05 probability-t1.order
 Q Find the chance that the largest of seven exponential values is at most x.
+W In a sample of 7, X₍₇₎ is the largest value.
+W It is at most x only if all 7 values are, so its cdf is [F(x)]⁷.
+W For the density e^(−x), F(x) = 1 − e^(−x), which gives (1 − e^(−x))⁷.
 = why F(x) = 1 − e^(−x), and all seven values must be at most x.
 A This is P(X₍₁₎ > x), the chance that every value exceeds x.
 B This is the distribution function of the smallest value.
 D This is the density of the smallest value.
 # j26v-q13-06 probability-t1.order
 Q Find the mean of the smallest of n exponential values.
+W The smallest value exceeds x only if all n values do: [e^(−x/θ)]ⁿ = e^(−nx/θ).
+W This is again an exponential law.
+W So its mean is equal to θ/n.
 = why P(X₍₁₎ > x) = (e^(−x/θ))ⁿ = e^(−nx/θ), an exponential with mean θ/n.
 A The smallest value is less than a single one, not n times as large.
 B This is the mean of a single value.
 C n + 1 is the divisor for uniform values.
 # j26v-q13-07 probability-t1.order
 Q Find the mean of the sample median for a symmetric population.
+W Reflect every value about μ, so that x becomes 2μ − x.
+W The sample has the same law as before, and its median is reflected too.
+W So the median is symmetric about μ, and its expectation is μ.
 = why The median and its mirror image 2μ − median have the same distribution, so its mean is μ whenever it exists.
 B ~ This is right only when μ = 0.
 C For the usual symmetric populations the mean of the median exists.
 D Reflection about μ leaves the centre at μ, not at half of it.
 # j26v-q13-08 probability-t1.order
 Q Find the average gap between the largest and the smallest uniform value.
+W The largest value has mean n/(n + 1) and the smallest has mean 1/(n + 1).
+W The range is the largest minus the smallest.
+W Its mean is (n − 1)/(n + 1).
 = why n/(n + 1) − 1/(n + 1) = (n − 1)/(n + 1).
 A ~ The range is always below 1.
 C This is the mean of the largest value alone.
 D This is the mean of the smallest value alone.
 # j26v-q13-09 probability-t1.order
 Q Write the joint density of the sorted sample.
+W One set of ordered values can come from n! different orders of the sample.
+W Each order has the same density ∏f(xᵢ).
+W Add them: n!∏f(xᵢ), only where x₁ < x₂ < ⋯ < xₙ.
 = why Each sorted sample comes from n! different orders of the original one.
 A This is the density of the unsorted sample.
 B This is the density of a single value.
 D The number of orders of n values is n!, not nⁿ.
 # j26v-q13-10 probability-t1.order
 Q Find the variance of the middle of three uniform values.
+W The median of 3 uniform values is X₍₂₎, which has the Beta(2, 2) law.
+W The variance of Beta(a, b) is ab/[(a + b)²(a + b + 1)].
+W This is 4/(16 × 5) = 1/20.
 = 2*2/(4*4*5)
 A [1/12] This is the variance of a single uniform value.
 B ~ No variable on (0, 1) has a variance above 1/4, and that value needs all the mass at 0 and 1.
 C ~ The median varies less than a single value, whose variance is 1/12.
 # j26v-q15-01 inference-t9.np
 Q Name the conditions under which the Karlin–Rubin theorem works.
+W With MLR, the likelihood ratio rises with a statistic T.
+W So the best test rejects for T > c, with the same region for every θ above θ₀.
+W For alternatives on both sides, no single region is best, so the alternative must be one-sided.
 = why With a monotone likelihood ratio the same region is best for every θ on one side.
 B The theorem is about a family with one parameter.
 C A simple alternative is covered by the Neyman–Pearson lemma.
 D On two sides, two different regions are best, so usually no UMP test exists.
 # j26v-q15-02 probability-t13.chi
 Q Name the distribution of 2θX for an exponential X with rate θ.
+W X has mean 1/θ, so 2θX has mean 2.
+W Multiplying by a constant keeps the law exponential.
+W The exponential law with mean 2 is χ² with 2 df.
 = why Y = 2θX has density ½e^(−y/2), which is χ² with 2 degrees of freedom.
 A Y is never negative, so it cannot be normal.
 C Its mean is 2, so its rate is 1/2, not 2.
 D χ² with 1 degree of freedom has mean 1, but Y has mean 2.
 # j26v-q15-03 inference-t2.complete
 Q Find the complete sufficient statistic for an exponential sample.
+W The likelihood is θⁿe^(−θΣxᵢ), which contains the data only through Σxᵢ.
+W This means that ΣXᵢ is sufficient.
+W The law is a one-parameter exponential family with θ filling an interval, so ΣXᵢ is also complete.
 = why The joint density θⁿe^(−θΣxᵢ) depends on the data only through Σxᵢ.
 A The likelihood does not contain the squares.
 B The square of X̄ carries the same information, since X̄ > 0, but the natural statistic asked for is the sum.
 D The minimum alone loses the information in the other values.
 # j26v-q15-04 regression-t4.r2
 Q Say what happens to R² when a variable is added.
+W Least squares chooses the coefficients with the smallest RSS.
+W The larger model can set the new coefficient to 0 and copy the smaller model.
+W So RSS cannot rise, and R² increases or stays the same.
 = why The old fit is still available, with coefficient 0 for the new variable, so RSS cannot rise.
 A Least squares over a larger model can never fit worse.
 B It stays the same only when the new coefficient is exactly 0.
 C With an intercept R² lies between 0 and 1.
 # j26v-q15-05 regression-t4.r2
 Q Say what the adjustment in R² does.
+W R² never falls when a regressor is added, even a useless one.
+W Adjusted R² divides RSS by n − k, which gets smaller with every new parameter.
+W So it rises only if RSS falls enough: extra parameters are penalised.
 = why Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k), which falls when k grows and R² stays.
 B The two do agree when only an intercept is fitted, but that is a special case, not the purpose.
 C It is computed from R², n and k.
 D It is never larger than R², because (n − 1)/(n − k) ≥ 1.
 # j26v-q15-06 regression-t4.r2
 Q Compare the residual sum of squares of a model and a part of it.
+W The submodel is the larger model with some coefficients forced to be 0.
+W The larger model is free to choose those values too.
+W Its minimum RSS is therefore never larger.
 = why The larger model includes every fit of the smaller one.
 A More parameters give more freedom to fit, not less.
 C The models are nested, so their minima are ordered.
 D They are equal only when the extra coefficients are estimated as 0.
 # j26v-q15-07 regression-t4.r2
 Q Explain how adjusted R² can fall when a variable is added.
+W Adjusted R² falls when RSS/(n − k) rises.
+W Adding a regressor never raises RSS, but it lowers n − k by 1.
+W If RSS falls only a little, the loss of one df outweighs it.
 = why RSS/(n − k) rises when RSS falls by a smaller share than n − k does.
 A R² never falls when a variable is added.
 B The number of observations stays the same.
 D RSS never rises when a variable is added.
 # j26v-q15-08 regression-t3.anova
 Q Relate the F test for one coefficient to its t test.
+W q = 1 means that a single coefficient is tested.
+W The same hypothesis can be tested with t.
+W The square of t with ν df is F(1, ν), so the two agree: F = t².
 = why F(1, ν) is the distribution of the square of a t variable with ν degrees of freedom.
 A The relation is a square, not a square root.
 B χ² appears only for large samples.
 C t can be negative, but F cannot.
 # j26v-q15-09 regression-t4.r2
 Q Find the residual sum of squares of a curve through every point.
+W A polynomial of degree n − 1 has n coefficients.
+W It can pass exactly through n points with different x values.
+W Every residual is 0, so RSS = 0.
 = why A polynomial of degree n − 1 has n coefficients, enough to pass through n points with different x.
 B ~ Every residual is 0, so the sum does not depend on n.
 C No residual is left from which σ² could be estimated.
 D ~ Every residual is 0, so the sum is 0.
 # j26v-q15-10 regression-t4.r2
 Q Compare the penalties for extra parameters.
+W For each extra parameter, AIC adds 2 and BIC adds ln n.
+W ln n is more than 2 as soon as n ≥ 8.
+W So for large n, BIC penalises more heavily.
 = log(100) > 2 && log(8) > 2
 A The penalties differ: 2 per parameter for AIC, log n for BIC.
 C They would be equal only at n = e² = 7.39.
 D AIC charges 2 per parameter for every n. BIC charges log n, which grows.
 # j26v-q15-11 regression-t4.r2
 Q Compare two fits when the extra coefficient comes out as zero.
+W B is the smallest RSS among all quadratics, and straight lines are included, so B ≤ A.
+W If the estimated γ is 0, the best quadratic is itself a straight line.
+W Then it is also the best line, so A = B.
 = why With γ̂ = 0 the quadratic fit is a straight line, so it is the least squares line itself.
 A This happens when γ̂ is not 0.
 B B is 0 only for a perfect fit.
 D The larger model can never have the larger residual sum.
 # j26v-q15-12 regression-t4.r2
 Q Say what Mallows' Cₚ is for.
+W Mallows' Cₚ is RSSₚ/σ̂² − n + 2p for a model with p parameters.
+W It balances the fit against the number of parameters.
+W Comparing it between subsets of regressors is variable selection.
 = why It compares subsets of regressors. A good subset has Cₚ close to p.
 A That is the work of the Durbin–Watson statistic.
 B It uses an estimate of σ² from the full model. It does not aim at σ.
 C That is the work of the Shapiro–Wilk or Jarque–Bera test.
 # j26v-q17-01 multivariate-t5.wishart
 Q Name the distribution of a sum of squares and products of normal vectors.
+W ZᵢZᵢ′ is a p × p matrix, so the Wishart has dimension p.
+W There are m independent terms with mean 0, so there are m df.
+W Each has covariance Σ, so the sum is W_p(m, Σ).
 = why This is the definition of the Wishart distribution with m degrees of freedom.
 B χ² is for a single number. This sum is a p × p matrix.
 C This is the distribution of one vector.
 D The size p and the degrees of freedom m have changed places.
 # j26v-q17-02 multivariate-t5.wishart
 Q Name the distribution of (n − 1)S.
+W (n − 1)S = Σ(xᵢ − x̄)(xᵢ − x̄)′.
+W The mean is estimated by x̄, which costs one df, so n − 1 are left.
+W The covariance matrix is still Σ: W_p(n − 1, Σ).
 = why Removing the mean costs one degree of freedom, and the scale matrix stays Σ.
 A The scale matrix is Σ. It is I only after standardising.
 C The size is p × p, not n × n.
 D n degrees of freedom need deviations from the true μ, not from x̄.
 # j26v-q17-03 multivariate-t5.wishart
 Q Write the Wishart distribution for a single variable.
+W With p = 1, each Zᵢ is a single N(0, σ²) variable.
+W The sum is ΣZᵢ² = σ²Σ(Zᵢ/σ)².
+W This is σ² times a χ² variable with m df: a scaled chi-square.
 = why With p = 1 it is ΣZᵢ² with Zᵢ ~ N(0, σ²), which is σ²χ² with m degrees of freedom.
 A F is a ratio of two such sums.
 B A sum of squares is never negative.
 D A beta variable stays below 1.
 # j26v-q17-04 multivariate-t5.wishart
 Q Add two independent Wishart matrices.
+W Independent Wishart matrices with the same Σ can be added.
+W The dimension stays 3, and the df add up.
+W 4 + 6 = 10, so the sum is W₃(10, Σ).
 = 4 + 6 === 10
 A The size of the matrix stays 3 × 3. Only the degrees of freedom add.
 B The degrees of freedom were multiplied.
 C With the same Σ, the sum is again a sum of squares and products of normal vectors.
 # j26v-q17-05 multivariate-t5.wishart
 Q Find the mean of a Wishart matrix.
+W W is a sum of m terms ZᵢZᵢ′.
+W Each Zᵢ has mean 0 and covariance Σ, so E(ZᵢZᵢ′) = Σ.
+W Add the m terms: E(W) = mΣ.
 = why E(ΣZᵢZᵢ′) = mE(ZZ′) = mΣ.
 B The sum has m terms, so the mean is multiplied by m, not divided.
 C This is the mean of a single term.
 D Σ enters once, not squared.
 # j26v-q17-06 multivariate-t5.wishart
 Q Find the distribution of CWC′.
+W Put C inside the sum: CWC′ = Σ(CZᵢ)(CZᵢ)′.
+W Each CZᵢ is normal with q components and covariance CΣC′.
+W There are still m terms, so the law is W_q(m, CΣC′).
 = why CZᵢ ~ N_q(0, CΣC′), and CWC′ = Σ(CZᵢ)(CZᵢ)′.
 A A linear map of normal vectors is normal, so the result is Wishart.
 C The degrees of freedom stay m, and the scale matrix changes to CΣC′.
 D The new matrix is q × q, not p × p.
 # j26v-q17-07 multivariate-t5.wishart
 Q Find how many degrees of freedom give an invertible matrix.
+W W is a sum of m matrices of rank 1, so its rank is at most m.
+W To be non-singular, a p × p matrix needs rank p.
+W So m must be at least p, and then the rank is p with probability 1.
 = why m vectors span at most m dimensions, and p are needed.
 A Then the rank is at most m < p, and the matrix is singular.
 B One vector gives rank 1, enough only when p = 1.
 D It fails when m < p.
 # j26v-q17-08 multivariate-t5.wishart
 Q Find the distribution after standardising the matrix.
+W For a constant matrix C, CWC′ is W_p(m, CΣC′).
+W Take C = Σ^(−1/2): then CΣC′ = Σ^(−1/2)ΣΣ^(−1/2) = I_p.
+W The df stay m, so the law is W_p(m, I_p).
 = why Take C = Σ^(−1/2) in CWC′. Then CΣC′ = I.
 A The result is still a p × p matrix, not a number.
 B The scale matrix has changed from Σ to I.
 C This is a vector distribution, not a matrix one.
 # j26v-q17-09 multivariate-t1.mvn
 Q Say how the sample mean and covariance are related for normal data.
+W x̄ has covariance 0 with every deviation xᵢ − x̄.
+W All of them are jointly normal, so x̄ is independent of the deviations.
+W S is computed from the deviations only, so x̄ and S are independent.
 = why x̄ has zero covariance with each xᵢ − x̄, and for normal data that means independence.
 B Independent variables cannot be correlated.
 C One is a vector and the other a matrix.
 D They come from the same data, but for normal data they are independent.
 # j26v-q17-10 multivariate-t5.wishart
 Q Say what Wilks' Λ is built from.
+W MANOVA splits the variation into an error matrix E and a hypothesis matrix H.
+W Under H₀ these are independent Wishart matrices.
+W Wilks' Λ = |E|/|E + H|, a ratio of determinants.
 = why Λ = |E|/|E + H|, with E and H independent Wishart matrices under H₀.
 A A normal vector alone gives no comparison of two variations.
 C Two matrices are compared: within groups and between groups.
 D A χ² appears only as a large-sample approximation to −log Λ, after scaling.
 # j26v-q19-01 multivariate-t1.mvn
 Q Say what zero covariance means for jointly normal variables.
+W The joint normal density contains the covariance only in the product term.
+W With zero covariance, this term disappears.
+W The density becomes a product of an x part and a y part, so X and Y are independent.
 = why With ρ = 0 the joint density splits into the product of the two marginal densities.
 A For jointly normal variables it has a strong consequence.
 B That is all one can say for other distributions. Here more is true.
 D Two variables with zero covariance are not equal, unless constant.
 # j26v-q19-02 multivariate-t1.mvn
 Q Find the distribution of a linear map of a normal vector.
+W A linear function of a normal vector is normal, and AX has q components.
+W Its mean is equal to Aμ.
+W Its covariance is AΣA′, so AX ~ N_q(Aμ, AΣA′).
 = why E(AX) = Aμ and Cov(AX) = AΣA′.
 A The result has q components, not p, and A has not been applied.
 B Every linear combination of a normal vector is normal.
 C A must act on the mean and on the covariance too.
 # j26v-q19-03 multivariate-t1.mvn
 Q Find when two linear combinations of a normal vector are independent.
+W The covariance of a′X and b′X is a′Σb.
+W The two are jointly normal.
+W For jointly normal variables, independence is the same as zero covariance: a′Σb = 0.
 = why Cov(a′X, b′X) = a′Σb, and for normal variables zero covariance is independence.
 B With Σ = I one still needs a′b = 0.
 C This is right only when Σ is a multiple of I.
@@ -278,54 +407,81 @@ C [-1/2] This is the ratio upside down. The equation is 2 + c × 1 = 0.
 D [2/1] The sign is lost. The covariance would be 2 + 2 = 4.
 # j26v-q19-05 multivariate-t1.mvn
 Q Find the variance of X₂ once X₁ is known.
+W Knowing X₁ removes the part of X₂ that is explained by X₁.
+W The explained share of the variance is ρ².
+W What remains is σ₂²(1 − ρ²).
 = why σ₂² − (ρσ₁σ₂)²/σ₁² = σ₂²(1 − ρ²).
 A The conditional mean depends on x₁. The variance does not.
 B This is the variance before X₁ is known.
 D This is the part explained by X₁, which is removed.
 # j26v-q19-06 multivariate-t1.mvn
 Q Name the distribution of the squared distance from μ.
+W Put Z = Σ^(−1/2)(X − μ), which is N_p(0, I).
+W The expression equals Z′Z = Z₁² + ⋯ + Z_p².
+W This is a sum of p squared standard normals: χ² with p df.
 = why With Z = Σ^(−1/2)(X − μ) it is Z₁² + … + Z_p², a sum of p independent squares.
 A Nothing is estimated, so no degree of freedom is lost.
 B F appears when Σ is replaced by an estimate.
 C A sum of squares is never negative.
 # j26v-q19-07 multivariate-t1.mvn
 Q Say what a part of a normal vector looks like.
+W A marginal keeps some components of X and drops the others.
+W This is AX, where the rows of A pick out the components.
+W A linear function of a normal vector is normal.
 = why Take A in AX as the matrix that picks the wanted components.
 B A linear map of a normal vector is normal.
 C The converse is what can fail: normal marginals do not guarantee a joint normal.
 D χ² comes from squares, not from picking components.
 # j26v-q19-08 multivariate-t1.mvn
 Q Say what normal marginals and zero correlation allow.
+W Take X ~ N(0, 1) and Y = SX, where S = ±1 is an independent random sign.
+W Y is also N(0, 1), and the two are uncorrelated, but |Y| = |X|, so they are dependent.
+W So independence follows only if the two are jointly normal.
 = why With X normal and Y = ±X, the sign tossed by a fair coin, both are normal and uncorrelated, but |X| = |Y|.
 A Y = ±X with a random sign is a counterexample.
 C Their means and variances can differ.
 D When they are jointly normal they are independent.
 # j26v-q19-09 multivariate-t1.mvn
 Q Say what a diagonal covariance matrix means for a normal vector.
+W A diagonal Σ means that every covariance is 0.
+W The components are jointly normal.
+W So the density is a product, and the components are mutually independent.
 = why The joint density splits into three factors, one for each component.
 A All covariances are 0, and the vector is normal, so they are independent.
 B The means and variances may differ.
 D For a normal vector the two words mean the same.
 # j26v-q19-10 multivariate-t1.mvn
 Q Write the mean of one part of a normal vector given the other.
+W Start from the ordinary mean μ₂.
+W Correct it by how far x₁ is from its own mean, using the regression matrix Σ₂₁Σ₁₁⁻¹.
+W This gives μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁).
 = why It is the regression of X⁽²⁾ on X⁽¹⁾, which passes through (μ₁, μ₂).
 A The means are missing. It is right only when μ₁ = 0 and μ₂ = 0.
 B The value x₁ must appear.
 C This is right only when Σ₂₁ = 0, or at x₁ = μ₁.
 # j26v-q25-01 probability-t10.jacobian
 Q Name the distribution of one share of the sum of two exponentials.
+W An exponential(λ) variable is Gamma(1, λ).
+W For independent Gammas with the same rate, X/(X + Y) is Beta with the two shapes, here Beta(1, 1).
+W Its density is constant on (0, 1), so it is Uniform(0, 1).
 = why It is Beta(1, 1), which is the uniform distribution on (0, 1).
 B The ratio stays below 1, but an exponential does not.
 C A gamma variable can exceed 1. Gamma(2, λ) is the distribution of X + Y.
 D This would be the share for two Gamma(2, λ) variables.
 # j26v-q25-02 probability-t6.exponential
 Q Name the distribution of a sum of exponential variables.
+W The mgf of one exponential is λ/(λ − t).
+W For n independent ones, multiply: [λ/(λ − t)]ⁿ.
+W This is the mgf of Gamma(n, λ).
 = why The MGFs multiply: [λ/(λ − t)]ⁿ.
 A Normal is only the limit for large n.
 C This is the distribution of the smallest of the n values.
 D χ² with 2n degrees of freedom belongs to 2λ times the sum.
 # j26v-q25-03 probability-t6.exponential
 Q Name the distribution of the smallest of n exponentials.
+W The minimum exceeds x only if all n variables do.
+W The probability is (e^(−λx))ⁿ = e^(−nλx).
+W This is an exponential law with rate nλ.
 = why P(min > x) = (e^(−λx))ⁿ = e^(−nλx).
 A This is the distribution of the sum.
 B The rates add, so the rate is nλ. The mean is 1/(nλ).
@@ -338,72 +494,108 @@ B [pow(2/3, 3)] This is only the chance that three given events are from the sec
 C [pow(2/3, 4)] This is the chance that no event is from the first process.
 # j26v-q25-05 probability-t6.exponential
 Q Find the continuous distribution in which the past does not matter.
+W Let G(t) = P(X > t). Memoryless means G(s + t) = G(s)G(t).
+W The only decreasing continuous functions that do this are G(t) = e^(−λt).
+W This is the exponential law.
 = near(exp(-0.5*5)/exp(-0.5*2), exp(-0.5*3))
 B Its tail falls faster and faster, so the chance of lasting longer drops with age.
 C Near the upper end little time is left.
 D Only the case with shape 1, the exponential itself, has the property.
 # j26v-q25-06 probability-t13.chi
 Q Name the distribution of 2λX.
+W X has mean 1/λ, so 2λX has mean 2.
+W Multiplying by a constant keeps the law exponential.
+W The exponential law with mean 2 is χ² with 2 df.
 = why Its density is ½e^(−y/2), which is χ² with 2 degrees of freedom.
 A Its mean is 2, so the rate is 1/2, not 2.
 C This also has mean 2, but its density is 0 at 0. The density of 2λX is 1/2 there.
 D χ² with 1 degree of freedom has mean 1, but 2λX has mean 2.
 # j26v-q25-07 probability-t10.jacobian
 Q Find the mean of one part when the total of two is known.
+W X and Y have the same law, so given their sum they have the same conditional mean.
+W The two conditional means add up to s.
+W So each of them is s/2.
 = why The two parts have equal conditional means, and these add to s.
 A Then nothing would be left for Y.
 B This is the mean before the total is known.
 D This has units of time squared, so it cannot be a mean time.
 # j26v-q25-08 probability-t5.binomial
 Q Find the distribution of X when the total number of successes is known.
+W Given k successes in all, every choice of k of the m + n trials is equally likely, and p drops out.
+W X counts how many of them lie among the first m trials.
+W P(X = x) = C(m, x)C(n, k − x)/C(m + n, k), the hypergeometric law.
 = why P(X = x | X + Y = k) = C(m, x)C(n, k − x)/C(m + n, k). The factor in p cancels.
 A A Poisson count has no upper limit, but X is at most k.
 B This is the answer for two Poisson variables, not for two binomials.
 C No waiting for successes takes place here.
 # j26v-q32-01 probability-t1.order
 Q Find the chance that all values are at most x.
+W The maximum is at most x only if every observation is at most x.
+W Each one satisfies this with probability F(x).
+W They are independent, so the probability is [F(x)]ⁿ.
 = why P(max ≤ x) = P(X₁ ≤ x)⋯P(X_n ≤ x).
 B This is for the minimum.
 C At large x this tends to 1/n, not 1.
 D This can exceed 1.
 # j26v-q32-02 probability-t1.order
 Q Find the chance that at least one value is at most x.
+W The minimum exceeds x only if every observation exceeds x.
+W This has probability [1 − F(x)]ⁿ.
+W The cdf is the opposite event: 1 − [1 − F(x)]ⁿ.
 = why P(min > x) = [1 − F(x)]ⁿ, and the complement is wanted.
 A This is for the maximum.
 C This can exceed 1.
 D This is P(min > x), the complement.
 # j26v-q32-03 probability-t6.exponential
 Q Name the distribution of the smallest of n exponentials.
+W The minimum exceeds x only if all n variables do.
+W The probability is (e^(−λx))ⁿ = e^(−nλx).
+W This is an exponential law with rate nλ.
 = why P(min > x) = e^(−nλx).
 A The rates add. They are not divided.
 B This is the distribution of the sum.
 D This is the distribution of a single value.
 # j26v-q32-04 probability-t1.order
 Q Find the density of the largest value.
+W The cdf of the maximum is [F(x)]ⁿ.
+W The pdf is its derivative.
+W By the chain rule it is n[F(x)]^(n−1)f(x).
 = why It is the derivative of [F(x)]ⁿ.
 A This is the distribution function, not yet differentiated.
 B The factor [F(x)]ⁿ⁻¹, for the other values below x, is missing.
 C This is the density of the minimum.
 # j26v-q32-05 inference-t4.boundary
 Q Find the value of θ that makes the uniform sample most likely.
+W The likelihood is θ⁻ⁿ if θ is at least the largest observation, and 0 otherwise.
+W θ⁻ⁿ gets smaller as θ grows.
+W So take the smallest allowed value: X₍ₙ₎.
 = why L(θ) = θ⁻ⁿ falls with θ, and θ cannot be below X₍ₙ₎.
 B X̄ is near θ/2, and some data would then lie above the estimate.
 C All other data would lie above this value, so the likelihood would be 0.
 D This is the moment estimator. It can fall below the largest observation.
 # j26v-q32-06 inference-t3.umvue
 Q Correct the largest value so that it is unbiased.
+W X₍ₙ₎ is complete and sufficient, with mean nθ/(n + 1).
+W Multiply by (n + 1)/n to make it unbiased.
+W By Lehmann–Scheffé, ((n + 1)/n)X₍ₙ₎ is the UMVUE.
 = why E(X₍ₙ₎) = nθ/(n + 1), and X₍ₙ₎ is complete and sufficient.
 A The factor n is far too large. The mean would be n²θ/(n + 1).
 C This is unbiased, but it is not a function of X₍ₙ₎ and has a larger variance.
 D This is the MLE. Its mean nθ/(n + 1) is a little too small.
 # j26v-q32-07 probability-t1.order
 Q Find the average time until the last of n units fails.
+W Think of n lamps. The first failure comes after a mean time θ/n.
+W Then n − 1 are left, so the next takes θ/(n − 1), and so on; the last takes θ.
+W Add them: θ(1 + 1/2 + ⋯ + 1/n).
 = near(integ(x => 1 - pow(1 - exp(-x), 3), 0, 40), 1 + 1/2 + 1/3, 1e-4)
 A This is the average time until the first failure.
 B This is the mean of the sum of all lifetimes.
 D This is the mean of a single lifetime.
 # j26v-q32-08 probability-t6.density
 Q Give the value of a continuous distribution function at the start of its range.
+W F(x) is the probability of a value up to x.
+W Below the lower end of the support there is no probability.
+W So F must start at 0 there, and it ends at 1.
 = why No probability lies below the lower end.
 A A distribution function is defined for every real x.
 B This value is reached at the median.
@@ -419,216 +611,324 @@ C [0.5] This is the chance for a single value.
 D [pow(0.5, 2)] This is for two values.
 # j26v-q32-10 probability-t1.order
 Q Find the constant in the joint density of the smallest and largest value.
+W Any of the n observations can be the smallest.
+W Then any of the other n − 1 can be the largest.
+W So the density contains the factor n(n − 1).
 = why There are n choices for the smallest and then n − 1 for the largest.
 A This counts only one of the two choices.
 C This is the constant for all n order statistics together.
 D ~ This is right only for n = 2.
 # j26v-q34-01 probability-t8.independence
 Q Find the chance that at least one of two independent events happens.
+W P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
+W By independence, P(A ∩ B) = 0.3 × 0.4 = 0.12.
+W 0.3 + 0.4 − 0.12 = 0.58.
 = 0.3 + 0.4 - 0.3*0.4
 A [(1 - 0.3)*(1 - 0.4)] This is the chance that neither happens.
 B [0.3 + 0.4] The overlap 0.12 is counted twice.
 D [0.3*0.4] This is the chance that both happen.
 # j26v-q34-02 probability-t8.independence
 Q Find the chance that at least one of n independent events happens.
+W It is easier to find the probability that none occurs.
+W Each fails with probability 1 − p, so all n fail with probability (1 − p)ⁿ.
+W At least one: 1 − (1 − p)ⁿ.
 = why P(none) = (1 − p)ⁿ.
 A This is the chance that at least one does not happen.
 B This is the chance that all happen.
 C This is the expected number of events, and it can exceed 1.
 # j26v-q34-03
 Q Add the first n whole numbers.
+W Write the sum twice, once forwards and once backwards.
+W Each of the n pairs adds up to n + 1, so twice the sum is n(n + 1).
+W The sum is n(n + 1)/2.
 = sum(1, 10, k => k) === 10*11/2
 A For n = 2 this gives 4, but 1 + 2 = 3.
 C This is the sum up to n − 1.
 D For n = 3 this gives 8, but 1 + 2 + 3 = 6.
 # j26v-q34-04 probability-t8.independence
 Q Say how A is related to the complement of B when A and B are independent.
+W P(A ∩ Bᶜ) = P(A) − P(A ∩ B) = P(A) − P(A)P(B).
+W Take out P(A): P(A)[1 − P(B)].
+W This is P(A)P(Bᶜ), so A and Bᶜ are independent.
 = why P(A ∩ Bᶜ) = P(A) − P(A)P(B) = P(A)P(Bᶜ).
 A Then P(A ∩ Bᶜ) would be 0, but it is P(A)P(Bᶜ).
 C They are different events in general.
 D The product rule holds, so they are independent.
 # j26v-q34-05 probability-t8.independence
 Q Find the chance that at least one of the three events happens.
+W The events fail with probabilities 1/2, 1/4 and 1/8.
+W All three fail with probability 1/2 × 1/4 × 1/8 = 1/64.
+W At least one occurs with probability 1 − 1/64 = 63/64.
 = 1 - (1/2)*(1/4)*(1/8)
 A [(1/2)*(1/4)*(1/8)] This is the chance that none happens.
 B [7/8] This is only the largest single probability. The other events add to it.
 D [(1/2)*(3/4)*(7/8)] This is the chance that all three happen.
 # j26v-q34-06 probability-t8.bounds
 Q Bound the probability of a union from above without knowing the overlaps.
+W Adding all the P(Aᵢ) counts the overlaps more than once.
+W So the sum is at least as large as the probability of the union.
+W The upper bound is ΣP(Aᵢ).
 = why Adding the P(Aᵢ) counts every overlap at least once, so the sum is not smaller.
 A The product is the chance of all happening, when the events are independent.
 B The union is at least as likely as its largest part, so this is a lower bound.
 C ~ This is true but says nothing.
 # j26v-q44-01 multivariate-t1.mvn
 Q Write the slope of the regression of Y on X.
+W The slope of the regression of Y on X is Cov(X, Y)/Var(X).
+W Cov(X, Y) = ρσ_Xσ_Y and Var(X) = σ_X².
+W So the ratio is ρσ_Y/σ_X.
 = why Cov(X, Y)/Var(X) = ρσ_Xσ_Y/σ_X².
 B This is the slope only when both standard deviations are equal.
 C This is the slope of X on Y.
 D The correlation is missing.
 # j26v-q44-02 multivariate-t1.mvn
 Q Name the type of a conditional distribution inside a normal vector.
+W The conditional density is the joint density divided by the marginal density of X⁽¹⁾.
+W With x₁ fixed, the exponent is still a quadratic in x₂.
+W An exponent of this form belongs to a normal law.
 = why The joint density divided by the marginal is again the exponential of a quadratic form.
 A It holds for every split of a normal vector.
 C The conditional density has the bell shape, not a constant height.
 D The conditional variable can be negative.
 # j26v-q44-03 multivariate-t1.mvn
 Q Say how the conditional covariance depends on the given value.
+W Read the formula Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W It contains only parts of the covariance matrix, and x₁ does not appear.
+W So the conditional spread is the same for every x₁.
 = why The formula contains only blocks of Σ.
 A x₁ enters the conditional mean only.
 B This is right only when Σ₂₁ = 0.
 D Components of X⁽²⁾ can stay correlated after conditioning.
 # j26v-q44-04 multivariate-t1.mvn
 Q Say what kind of function of x₁ the conditional mean is.
+W The conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁).
+W Here x₁ is multiplied by a constant matrix, and a constant is added.
+W So the mean is linear in x₁.
 = why μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁) contains x₁ only to the first power.
 A No square of x₁ appears.
 B It is constant only when Σ₂₁ = 0.
 C It equals μ₂ only when Σ₂₁ = 0 or x₁ = μ₁.
 # j26v-q44-05 multivariate-t1.mvn
 Q Find what knowing one part tells when the two parts are uncorrelated.
+W Put Σ₂₁ = 0 into the conditional mean: it becomes μ₂.
+W Put it into the conditional covariance: it becomes Σ₂₂.
+W These are the mean and covariance of the marginal law of X⁽²⁾.
 = why With Σ₂₁ = 0 the conditional mean is μ₂ and the conditional covariance is Σ₂₂.
 B The distribution asked for is that of the second part.
 C The covariance stays Σ₂₂. It does not vanish.
 D The mean μ₂ and covariance Σ₂₂ need not be 0 and I.
 # j26v-q44-06 multivariate-t1.mvn
 Q Say what knowing one part does to the variance of the other.
+W The conditional covariance is Σ₂₂ minus Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W The matrix that is taken away has no negative variances.
+W So conditioning reduces the variance, or leaves it unchanged when Σ₂₁ = 0.
 = why Σ₂₁Σ₁₁⁻¹Σ₁₂ is subtracted, and it is never negative.
 A The amount is given by a formula.
 C It stays the same only when Σ₂₁ = 0.
 D For a normal vector, more information never adds variance.
 # j26v-q44-07 multivariate-t1.mvn
 Q Find the variance of Y left after X is known.
+W For a bivariate normal, Var(Y | X) = σ_Y²(1 − ρ²).
+W σ_Y² = 25 and 1 − ρ² = 1 − 0.36 = 0.64.
+W 25 × 0.64 = 16.
 = 25*(1 - 0.36)
 A [25*0.6] This multiplies the variance by ρ.
 B [25*0.36] This is the part explained by X.
 D [25] This is the variance before X is known.
 # j26v-q44-08 multivariate-t2.partial
 Q Name the matrix that is left after conditioning.
+W Σ₂₂ is the covariance of X⁽²⁾, and the second term is the part explained by X⁽¹⁾.
+W The difference is the covariance that is left after removing X⁽¹⁾.
+W It is called the partial covariance matrix, and in matrix algebra the Schur complement.
 = why It is the covariance of X⁽²⁾ once the linear effect of X⁽¹⁾ is removed.
 A A correlation matrix has 1 on its diagonal.
 B The marginal covariance is Σ₂₂, with nothing subtracted.
 C The precision matrix is Σ⁻¹. The inverse of this matrix is one block of it.
 # j26v-q44-09 multivariate-t1.mvn
 Q Find the mean of X₂ when X₁ = 3.
+W The conditional mean is μ₂ + (σ₁₂/σ₁₁)(x₁ − μ₁).
+W Here σ₁₂/σ₁₁ = 2/4 = 0.5 and x₁ − μ₁ = 3 − 1 = 2.
+W 2 + 0.5 × 2 = 3.
 = 2 + (2/4)*(3 - 1)
 B [1 + (2/4)*3] This starts from μ₁ = 1 and does not subtract the mean from 3.
 C [2] This is μ₂. The information X₁ = 3 was not used.
 D [2 + (3 - 1)] The slope 2/4 is missing.
 # j26v-q46-01 probability-t3.tower
 Q Split the variance of Y by conditioning on X.
+W Split the values of Y into groups by X.
+W The first part is the average variance inside the groups, E[Var(Y|X)].
+W The second part is the variance between the group means, Var[E(Y|X)]; the total is their sum.
 = why E[Var(Y | X)] is the variation inside groups and Var[E(Y | X)] the variation between them.
 A The two parts are added, not subtracted.
 C This is only the variation between groups.
 D This is only the variation inside groups.
 # j26v-q46-02 probability-t3.tower
 Q Find the mean of a Poisson count whose rate is random.
+W First find the mean when X is known: a Poisson(X) variable has mean X.
+W So E(Y | X) = X.
+W Average over X: E(Y) = E(X).
 = why E(Y) = E[E(Y | X)] and E(Y | X) = X.
 A ~ Nothing fixes the mean at 1.
 B Var(X) is one part of Var(Y), not of the mean.
 D This is E[X²], but the conditional mean is X itself.
 # j26v-q46-03 probability-t3.mixture
 Q Name the mixture of Poisson counts over a gamma rate.
+W For a fixed λ, P(Y = y) = e^(−λ)λʸ/y!.
+W Average this over a Gamma law for λ; the integral is again of Gamma type.
+W The result is the pmf of the negative binomial.
 = why Integrating λʸe^(−λ)/y! against a gamma density gives C(y + a − 1, y)pᵃqʸ.
 A A binomial has variance below its mean. A Poisson mixture has it above.
 B The result still counts events, so it is discrete.
 C The random rate adds variance, so mean and variance are no longer equal.
 # j26v-q46-04 probability-t6.exponential
 Q Find the variance of an exponential from its mean.
+W For this law, E(X) = 1/λ and E(X²) = 2/λ².
+W The variance is E(X²) − [E(X)]².
+W 2/λ² − 1/λ² = 1/λ².
 = why E(X²) = 2/λ², and 2/λ² − 1/λ² = 1/λ².
 B λ is the rate.
 C This is the square of the rate, not of the mean.
 D This is the mean, which is also the standard deviation.
 # j26v-q46-05 probability-t3.mixture
 Q Compare the variance and the mean of a mixture of Poisson distributions.
+W Let the Poisson mean λ itself vary. Then E(Y) = E(λ).
+W By the law of total variance, Var(Y) = E(λ) + Var(λ).
+W Var(λ) > 0, so the variance is greater than the mean.
 = why Var(Y) = E(X) + Var(X), and Var(X) > 0 when the rate really varies.
 A They are equal only when the rate is fixed.
 C A Poisson count varies even with a fixed rate.
 D Var(X) is added, so the variance cannot fall below the mean.
 # j26v-q46-06 probability-t3.tower
 Q Say what kind of object E(Y | X) is.
+W For each value x, E(Y | X = x) is a number g(x).
+W Now put the random X in place of x.
+W g(X) is a random variable, and it is a function of X.
 = why For each value x it gives E(Y | X = x), so it is random through X.
 A It is defined for continuous X as well.
 B That holds under independence, and for some other pairs, but not always.
 D E(Y | X = x) is a number for a fixed x. With X random it varies.
 # j26v-q46-07 probability-t3.tower
 Q Find the conditional mean when X tells nothing about Y.
+W Independence means that knowing X does not change the law of Y.
+W So the mean of Y given X is the same for every value of X.
+W It is the ordinary mean, E(Y).
 = why The conditional distribution of Y is the same for every x.
 A E(Y | Y) equals Y, but here X is given.
 B ~ The mean of Y need not be 0.
 C X carries no information about Y here.
 # j26v-q46-08 probability-t3.mixture
 Q Name the mixture of binomial counts over a beta probability.
+W For a fixed p, Y is binomial.
+W Here p is not fixed; it is drawn from a Beta law.
+W Averaging the binomial over this Beta law gives the beta-binomial law.
 = why P(Y = y) = C(n, y)B(a + y, b + n − y)/B(a, b).
 B With a random success chance the trials are no longer independent, and the variance is larger.
 C Y cannot exceed n, but a negative binomial has no upper limit.
 D Y cannot exceed n.
 # j26v-q46-09 probability-t3.tower
 Q Find the total variance of a normal variable with a random mean.
+W Use the law of total variance: Var(Y) = E[Var(Y|X)] + Var[E(Y|X)].
+W Given X, the variance is 1 and the mean is X.
+W Var(Y) = 1 + Var(X) = 1 + σ².
 = why E[Var(Y | X)] = 1 and Var[E(Y | X)] = Var(X) = σ².
 A ~ This is only the part inside groups.
 C This is the share, or the regression slope of X on Y, not the total variance.
 D This is only the part from the random mean.
 # j26v-q46-10 probability-t13.correlation
 Q Write the exact statistic for testing zero correlation.
+W ρ = 0 is the same as a zero slope in the regression of Y on X.
+W The t test of the slope can be written with r alone.
+W It is r√(n − 2)/√(1 − r²), with n − 2 df.
 = why It equals the t statistic of the regression slope, with n − 2 degrees of freedom.
 A This gets smaller as n grows, so it could never show a real correlation.
 B This is a large-sample approximation, without the factor √(1 − r²).
 D The exact test uses t.
 # j26v-q46-11 probability-t13.correlation
 Q Find the null distribution of r for four pairs.
+W For ρ = 0, the density of r is proportional to (1 − r²)^((n − 4)/2).
+W With n = 4, the exponent is 0.
+W The density is constant, so r is uniform on (−1, 1).
 = why The density is proportional to (1 − r²)^((n − 4)/2), and with n = 4 the power is 0.
 A This is the case n = 3.
 B r is close to normal only for large n.
 C r is degenerate for n = 2, where it is always ±1.
 # j26v-q46-12 probability-t13.correlation
 Q Find the null distribution of r for three pairs.
+W For ρ = 0, the density of r is proportional to (1 − r²)^((n − 4)/2).
+W With n = 3, the exponent is −1/2, so the density is proportional to 1/√(1 − r²).
+W It rises towards both ends: the U-shaped arcsine law.
 = why The density is proportional to (1 − r²)^(−1/2), which is highest near −1 and 1.
 B This is the case n = 4.
 C No sample size gives a triangular shape.
 D r is close to normal only for large n.
 # j26v-q46-13 probability-t13.correlation
 Q Write Fisher's transformation of a correlation.
+W r is limited to (−1, 1), so its law is skewed when ρ is near an end.
+W The transformation should stretch both ends to ±∞ and keep 0 at 0.
+W ½log[(1 + r)/(1 − r)] does this.
 = why It is the inverse hyperbolic tangent of r.
 A This is the coefficient of determination.
 C This is undefined for r ≤ 0.
 D This is undefined for r < 0.
 # j26v-q46-14 probability-t13.correlation
 Q Give the approximate variance of Fisher's z.
+W The z transformation is chosen so that the variance hardly depends on ρ.
+W For large n, z is nearly normal.
+W Its variance is about 1/(n − 3).
 = why It is close to 1/(n − 3) for every ρ, which is the reason for the transformation.
 A The usual correction subtracts 3 from n.
 B This is the approximate variance of r itself, and it depends on ρ.
 D n − 1 belongs to the sample variance.
 # j26v-q46-15 probability-t13.correlation
 Q Say how the shape of the distribution of r changes near ρ = 1.
+W r cannot be larger than 1.
+W When ρ is near 1, values above ρ have little room, but values below can spread far.
+W So the law of r gets a long left tail: it becomes more skewed.
 = why r cannot pass 1, so the values crowd below it and leave a long left tail.
 A It is symmetric at ρ = 0.
 B The spread, about (1 − ρ²)/√n, gets smaller.
 C It is uniform only for n = 4 and ρ = 0.
 # j26v-q46-16 probability-t13.correlation
 Q Find the distribution of r when the correlation is perfect.
+W ρ = 1 means that all points lie exactly on one rising line.
+W So every sample also lies on this line.
+W Then r = 1 in every sample: the law is degenerate at 1.
 = why With ρ = 1 every pair lies on one rising line, so r = 1 in every sample.
 B r does not vary at all.
 C This is the case n = 3 and ρ = 0.
 D This is the case n = 4 and ρ = 0.
 # j26v-q46-17 probability-t13.correlation
 Q Say what a correlation of zero tells.
+W r measures only how well a straight line fits.
+W Take x = −2, −1, 0, 1, 2 and y = x²: r = 0, although y is fixed by x.
+W So r = 0 rules out only a linear association.
 = why r measures only how close the points are to a straight line.
 A Then r would be 1.
 C With x symmetric about 0 and y = x², r is 0 but y is fixed by x.
 D Then r would be undefined, since it divides by the standard deviation of Y.
 # j26v-q46-18 probability-t13.correlation
 Q Relate the correlation to the two regression slopes.
+W The two slopes are b_yx = r s_y/s_x and b_xy = r s_x/s_y.
+W Multiply them: the standard deviations cancel.
+W What is left is r².
 = why (r s_y/s_x)(r s_x/s_y) = r².
 A The slopes are multiplied, not added.
 B The ratio of the slopes is s_y²/s_x², which does not contain r.
 D This is right only when s_x = s_y.
 # j26v-q46-19 probability-t13.correlation
 Q Find the hypothesis for which Fisher's z is needed.
+W The t test uses the law of r under ρ = 0, so it can test only that value.
+W For ρ = 0.6, the law of r is skewed.
+W Fisher's z is nearly normal for any ρ, so it is the right choice here.
 = why The t statistic has a t distribution only when ρ = 0.
 A Normality is checked by other tests, and Fisher's z assumes it.
 B For normal data independence means ρ = 0, where the exact t test works.
 C Here the exact t test is available, so no approximation is needed.
 # j26v-q26-01 probability-t6.exponential
 Q Four minutes have passed without an event. Find the chance of at least two more.
+W The time between events is exponential with rate 2, and it is memoryless.
+W So P(T > 6 | T > 4) = P(T > 2).
+W This is e^(−2 × 2) = e^(−4).
 E Interarrival times are exponential with rate 2. By the memoryless property, P(T > 6 | T > 4) = P(T > 2) = e^(−2 × 2) = e^(−4). Without the condition the answer would be P(T > 6) = e^(−12).
 = near(exp(-2*6)/exp(-2*4), exp(-4))
 A This uses 6 as the exponent. The rate 2 and the condition are both ignored.
@@ -636,18 +936,27 @@ C This is e^(−2/2): the 2 extra minutes were divided by the rate instead of mu
 D This is a complement as well, and it is above 1/2, but the correct chance is only 0.018.
 # j26v-q35-01 probability-t8.independence
 Q Find the chance that all the events fail.
+W Event Aᵢ fails with probability 1 − 1/2ⁱ.
+W None occurs when all of them fail.
+W The events are independent, so multiply: ∏(1 − 1/2ⁱ).
 = why P(Aᵢᶜ) = 1 − 1/2ⁱ, and the complements are independent too.
 B This is the chance that all the events happen.
 C This is the chance of the last event alone.
 D This is the chance that the last event alone fails.
 # j26v-q35-02 probability-t8.independence
 Q Say whether independence in pairs is enough for three events.
+W Toss two coins: A = first is head, B = second is head, C = both show the same.
+W Every pair occurs with probability 1/4 = 1/2 × 1/2, so the events are pairwise independent.
+W All three occur with probability 1/4, not 1/8, so they are not mutually independent.
 = why Toss two coins. "First is a head", "second is a head" and "both show the same" are independent in pairs, but P(all three) = 1/4, not 1/8.
 A In the two-coin example all three events have chance 1/2, and it still fails.
 C It can hold, for example with three separate coins.
 D The two-coin example shows that it can fail.
 # j26v-q35-03 probability-t8.independence
 Q Say how two events that exclude each other are related.
+W Mutually exclusive means P(A ∩ B) = 0.
+W Independence would need P(A ∩ B) = P(A)P(B), which is more than 0 here.
+W The two do not agree, so the events are dependent.
 = why P(A ∩ B) = 0, but P(A)P(B) > 0.
 A Independence would need P(A ∩ B) = P(A)P(B) > 0.
 C Identical events happen together. These never do.

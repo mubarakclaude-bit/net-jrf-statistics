@@ -52,8 +52,9 @@
    "answer": "B",
    "explanation": "If the swings widen as the series grows, the seasonal effect is proportional and the model should be multiplicative. Taking logarithms converts it to an additive one, which is usually the easiest route in practice.",
    "work": [
-    "Swings proportional to the level.",
-    "Multiplicative: B."
+    "In an additive model, the seasonal swing has the same size at every level.",
+    "In a multiplicative model, it is a fixed percentage of the level.",
+    "So choose the multiplicative one when the swings grow in proportion to the series."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask how the swing changes with the level.",
@@ -84,8 +85,9 @@
    "explanation": "Unrolling Ŝₜ = αyₜ + (1−α)Ŝₜ₋₁ gives weights α(1−α)ʲ, which form a geometric series summing to exactly 1 — verified to eight decimals at α = 0.1, 0.3 and 0.5.",
    "check": "At j = 0 the weight must be α, the weight on the current observation, which it is.",
    "work": [
-    "Ŝₜ = αyₜ + (1 − α)Ŝₜ₋₁, unrolled.",
-    "Weight on yₜ₋ⱼ: α(1 − α)ʲ."
+    "Start from Ŝₜ = αyₜ + (1 − α)Ŝₜ₋₁ and put in the same formula for Ŝₜ₋₁.",
+    "Each step back multiplies the weight by another (1 − α).",
+    "So the observation j periods ago has weight α(1 − α)ʲ."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Unroll the updating formula.",
@@ -115,8 +117,9 @@
    "answer": "C",
    "explanation": "Additive deviations redistribute the level without changing it, so they must sum to zero over a full cycle. It is the MULTIPLICATIVE indices that average to one, and mixing the two normalisations is a common error.",
    "work": [
-    "Additive effects shift without changing the level.",
-    "Sum to zero over a cycle: C."
+    "Additive effects are added to the trend.",
+    "If they did not add up to zero over a cycle, part of the level would be hidden in them.",
+    "So they are adjusted to sum to zero; multiplicative ones are made to average 1."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask when effects leave the level alone.",
@@ -146,8 +149,9 @@
    "answer": "B",
    "explanation": "The average of twelve consecutive months belongs at the midpoint between the sixth and seventh, which is not an observation time. A second averaging of two consecutive such values places the result on a time point, giving the 2×k filter.",
    "work": [
-    "An even-order average sits between two times.",
-    "Centring puts it on a time point: B."
+    "Take 12 months: the middle of their average lies between month 6 and month 7.",
+    "No observation belongs to that point in time.",
+    "Averaging two neighbouring averages moves the result onto a month, which is called centring."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Find the middle of four points.",
@@ -277,9 +281,9 @@
    "answer": "D",
    "explanation": "The coefficient is 1 − α, not α — at α = 0.3 the equivalent MA coefficient is 0.7. This equivalence says exactly when the method is appropriate: the series should have a unit root and its first difference should be an MA(1). Holt's method corresponds to ARIMA(0,2,2).",
    "work": [
-    "SES ≡ ARIMA(0, 1, 1).",
-    "With θ = 1 − α.",
-    "So D."
+    "Smoothing gives Ŝₜ = Ŝₜ₋₁ + αeₜ, where eₜ is the one-step error.",
+    "The next value is yₜ₊₁ = Ŝₜ + eₜ₊₁, so yₜ₊₁ − yₜ = eₜ₊₁ − (1 − α)eₜ.",
+    "The first difference is an MA(1) with θ = 1 − α: an ARIMA(0,1,1)."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Match the error-correction form.",
@@ -459,9 +463,9 @@
    "answer": "C",
    "explanation": "A five-term filter gives white noise a lag-1 autocorrelation of 0.8, which traced on a chart looks like smooth multi-year waves whose apparent period comes from the filter width. Filtering simulated noise settles whether the waves are real, and a genuine cycle of period p would also show in the RAW autocorrelations near lag p, which filtering can neither create nor remove. Applying a longer filter would make the artefact worse, not clearer.",
    "work": [
-    "A 5-term filter gives white noise ρ₁ = 0.8 (Slutsky–Yule).",
-    "Filter simulated noise and compare; check the raw ACF.",
-    "So C."
+    "A five-term average gives even pure noise a lag-1 correlation of 4/5 = 0.8.",
+    "So smooth waves can come from the filter alone.",
+    "Filter simulated white noise in the same way and compare, and look at the ACF of the raw data."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask whether the filter could make the cycle.",
@@ -491,9 +495,9 @@
    "answer": "B",
    "explanation": "The seasonal figures are obtained from the DETRENDED values, so the trend must come first. Averaging the raw values by season would confound the seasonal effect with whatever the trend was doing in those months. The normalisation comes last, once all the seasonal averages are in hand.",
    "work": [
-    "Trend first, then detrend.",
-    "Average by season, then normalise.",
-    "So B."
+    "Estimate the trend first, because it would otherwise mix with the seasonal pattern.",
+    "Remove it, and average what is left for each season.",
+    "Last, adjust the seasonal figures so that they sum to zero, or average one."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask what each step needs.",
@@ -523,9 +527,9 @@
    "answer": "D",
    "explanation": "Holt adds a trend component with its own smoothing parameter β, so the k-step forecast becomes level plus k times slope rather than a constant. It corresponds to ARIMA(0,2,2). Adding a SEASONAL term as well, with parameter γ, gives Holt–Winters.",
    "work": [
-    "Holt adds a smoothed slope.",
-    "Forecast = level + k × slope.",
-    "So D."
+    "Simple smoothing follows only the level, so its forecast is flat.",
+    "Holt adds a second smoothed quantity, the slope.",
+    "The k-step forecast is level + k × slope, a straight line."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask what a flat forecast lacks.",
@@ -639,9 +643,9 @@
    "answer": "B",
    "explanation": "The method is an error-correction rule: a large α means it responds strongly to its own mistakes and so adapts quickly; α = 0 would mean learning nothing. This is also the form in which the method generalises, since Holt and Holt–Winters add further error-correction terms for trend and season.",
    "work": [
-    "Ŝₜ = Ŝₜ₋₁ + α(yₜ − Ŝₜ₋₁).",
-    "Old estimate plus α × the latest error.",
-    "So B."
+    "eₜ = yₜ − Ŝₜ₋₁ is the error of the last forecast.",
+    "The new estimate is the old one plus α times this error.",
+    "So the method corrects itself by a fraction α of the error just made."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Read the formula in words.",
@@ -671,9 +675,9 @@
    "answer": "D",
    "explanation": "Simple exponential smoothing gives exactly the ARIMA(0,1,1) forecast with θ = 1 − α, and Holt's method the ARIMA(0,2,2) forecast. So the classical recursions were already optimal for well-defined models, which is why they remained respectable rather than merely convenient. Computational cheapness mattered historically but is not the reason the methods are still taught.",
    "work": [
-    "SES is the optimal ARIMA(0, 1, 1) forecast; Holt is ARIMA(0, 2, 2).",
-    "Optimal for a model, not ad hoc.",
-    "So D."
+    "Box–Jenkins looks for the model that gives the best forecasts.",
+    "Simple smoothing gives exactly the best forecasts of an ARIMA(0,1,1), and Holt's method those of an ARIMA(0,2,2).",
+    "So it rests on a definite model and is not just a rule of thumb."
    ],
    "concept": "timeseries-t8.components",
    "asked": "Ask what theory later showed.",

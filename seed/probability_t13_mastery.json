@@ -20,9 +20,9 @@
    "answer": "C",
    "explanation": "The statistic is exact, not asymptotic, and the degrees of freedom are n − 2 because a mean was fitted for each of the two variables. Option B uses the wrong degrees of freedom and option A the wrong reference distribution.",
    "work": [
-    "Under ρ = 0 (bivariate normal): t = r√(n − 2)/√(1 − r²).",
-    "Exact t with n − 2 df (two means fitted).",
-    "So C."
+    "The correlation test is the same as testing for zero slope in the regression of y on x.",
+    "That slope test has a t statistic with n − 2 df, since two coefficients are fitted.",
+    "Written with r, it is t = r√(n − 2)/√(1 − r²)."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Recall the statistic and its degrees of freedom.",
@@ -84,9 +84,9 @@
    "answer": "B",
    "explanation": "At n = 3 the exponent (n − 4)/2 equals −½, so the density is proportional to (1 − r²)^(−½) and the constant is 1/π. It is unbounded at ±1 and lowest at zero — U-shaped, and the reason a high correlation from three pairs means nothing.",
    "work": [
-    "n = 3: exponent −1/2.",
-    "Density 1/(π√(1 − r²)), U-shaped.",
-    "So B."
+    "Under ρ = 0 the density of r is proportional to (1 − r²)^((n − 4)/2).",
+    "For n = 3 the exponent is −1/2.",
+    "The density is 1/(π√(1 − r²)): lowest at 0 and very high near ±1, the U-shaped arcsine law."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Put n = 3 into the null density.",
@@ -116,9 +116,9 @@
    "answer": "C",
    "explanation": "Equivalently z = arctanh(r). Option B omits the factor ½, and option A is its negative. The transformation stretches the ends of (−1, 1) to the whole real line, which removes both the skew and the dependence of the variance on ρ.",
    "work": [
-    "z = ½ ln((1 + r)/(1 − r)) = arctanh r.",
-    "Trap: B drops the ½; A has the sign flipped.",
-    "So C."
+    "r lives in (−1, 1), and its variance depends on ρ.",
+    "Fisher stretches it to the whole line by z = ½ ln((1 + r)/(1 − r)).",
+    "This is arctanh(r), so r = 0 gives z = 0 and r near 1 gives a large z."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Recall the transformation.",
@@ -149,9 +149,9 @@
    "explanation": "The key property is that it does not depend on ρ, which is what makes a confidence interval possible. Simulation at n = 12 gives 0.1107 against 1/9 = 0.1111, and at n = 30 gives 0.0368 against 1/27 = 0.0370.",
    "check": "At n = 12 the standard error is 1/√9 = 1/3 exactly. Using n − 1 would give 1/√11 and an interval that is too narrow.",
    "work": [
-    "Var(z) ≈ 1/(n − 3).",
-    "Free of ρ: that is the point.",
-    "So D."
+    "The variance of r itself depends on the unknown ρ.",
+    "After z = ½ ln((1 + r)/(1 − r)), the variance is close to 1/(n − 3) for every ρ.",
+    "For example n = 12 gives 1/9 ≈ 0.111."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Recall the number taken from n.",
@@ -181,9 +181,9 @@
    "answer": "B",
    "explanation": "An exact linear relationship puts every possible sample on the same line, so r = 1 with probability one and the distribution is a single point. This is what makes the claim that r is non-degenerate throughout false — the statement that cost the mark on June 2026 Q46.",
    "work": [
-    "ρ = 1: every sample lies on a line.",
-    "r = 1 with probability 1: degenerate.",
-    "So B."
+    "ρ = 1 means that Y is an exact increasing linear function of X.",
+    "So the points of every sample lie on one line, and r = 1 each time.",
+    "A law with all its probability at one value is degenerate."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Ask where the points lie.",
@@ -237,8 +237,9 @@
     }
    },
    "work": [
-    "Tool: null density ∝ (1 − r²)^((n−4)/2); at ρ = ±1 the law is a point mass.",
-    "Settle statement B (false: degenerate at ρ = ±1): only option C is left."
+    "Start from the rule: null density ∝ (1 − r²)^((n−4)/2); at ρ = ±1 the law is a point mass.",
+    "A holds as r cannot go above 1. C is the exponent −1/2 for n = 3. D is the exponent 0 for n = 4, a constant density.",
+    "Statement B is false: degenerate at ρ = ±1. Only one choice fits that."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Test each claim about r.",
@@ -329,9 +330,9 @@
    "answer": "D",
    "explanation": "The hard boundary at 1 leaves no room above, so the distribution compresses against it and trails off downwards. Simulation at n = 12 gives skewness about −2.1 at ρ = 0.9 and −2.9 at ρ = 0.99. This is exactly why Fisher's z, not r, is the scale for a confidence interval.",
    "work": [
-    "The boundary at 1 leaves no room above.",
-    "So r piles up near 1 and trails down: skewed.",
-    "So D."
+    "r can never be larger than 1.",
+    "When ρ is near 1, r is usually near 1, with no room above and plenty of room below.",
+    "So the values pile up near 1 with a long tail to the left: strongly skewed."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Ask how much room is left above ρ.",
@@ -393,9 +394,9 @@
    "answer": "B",
    "explanation": "The exact t test relies on the null distribution of r being symmetric and free of nuisance parameters, which holds only at ρ = 0. For any other null value, for an interval, or for comparing two independent correlations, the transformation to z — whose variance 1/(n − 3) does not depend on ρ — is what makes inference possible.",
    "work": [
-    "The t test needs a symmetric, parameter-free null: only ρ = 0.",
-    "For ρ₀ ≠ 0, or an interval, use z (variance 1/(n − 3)).",
-    "So B."
+    "The exact t test uses the law of r at ρ = 0, which contains no unknown.",
+    "For ρ₀ ≠ 0, or for a confidence interval, the law of r is skewed and depends on ρ.",
+    "Fisher's z is nearly normal with variance 1/(n − 3) for every ρ, so it is used there."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Ask when the t test cannot be used.",
@@ -458,9 +459,9 @@
    "answer": "D",
    "explanation": "Zero correlation rules out a linear association and nothing more. Y = X² on data symmetric about zero gives r near zero with complete dependence. Independence follows from zero correlation only under bivariate normality, and even then it is ρ = 0 rather than the sample r = 0 that delivers it.",
    "work": [
-    "r = 0 rules out a linear association only.",
-    "Y = X² can give r ≈ 0 with full dependence.",
-    "So D."
+    "r measures how close the points are to a straight line.",
+    "For x = −1, 0, 1 and y = x² = 1, 0, 1, r = 0 although y is fixed by x.",
+    "So r = 0 rules out only a linear relationship in the sample."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Say what a zero correlation rules out.",
@@ -491,9 +492,9 @@
    "explanation": "Exactly 1/(n − 1), confirmed by integrating the exact null density: 0.3333 at n = 4, 0.0909 at n = 12, 0.0345 at n = 30. Option A is the variance of Fisher's z, which is a different quantity and a common confusion.",
    "check": "At n = 4 the null is Uniform(−1, 1), whose variance is (2)²/12 = 1/3 — matching 1/(n − 1) = 1/3.",
    "work": [
-    "Var(r) under ρ = 0 is 1/(n − 1).",
-    "Check n = 4: Uniform(−1, 1) has variance 4/12 = 1/3.",
-    "So C."
+    "Under ρ = 0, r² has a beta law with mean 1/(n − 1).",
+    "E(r) = 0, so Var(r) = E(r²) = 1/(n − 1).",
+    "Check n = 4: r is Uniform(−1, 1), with variance 4/12 = 1/3."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Check the candidates with n = 4.",
@@ -671,9 +672,9 @@
    "answer": "B",
    "explanation": "The t transform works precisely because the ρ = 0 null density is symmetric and depends on nothing but n. At any other ρ the density is skewed and depends on ρ in a way no elementary transformation removes exactly, so there is no pivotal quantity — which is why Fisher's z, with its ρ-free variance 1/(n − 3), is needed instead.",
    "work": [
-    "At ρ = 0 the null law is symmetric and depends only on n.",
-    "At ρ = 0.5 it is skewed and depends on ρ: no exact pivot.",
-    "So B."
+    "A test needs a null distribution without unknown quantities.",
+    "At ρ = 0 the law of r is symmetric and depends only on n, and it turns exactly into a t law.",
+    "At ρ = 0.5 the law is skewed, so this exact change to t no longer works."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Compare the null laws at 0 and at 0.5.",

@@ -119,9 +119,9 @@
    "answer": "C",
    "explanation": "Each extra horizon adds a non-negative term σ²ψₖ₋₁², and the total converges to σ²Σψⱼ² = γ₀. Unbounded growth is the NON-stationary case: a random walk has error variance kσ².",
    "work": [
-    "Each horizon adds σ²ψₖ₋₁².",
-    "Total → σ²Σψⱼ² = γ₀.",
-    "So C."
+    "The k-step error variance is σ²(ψ₀² + ψ₁² + … + ψₖ₋₁²).",
+    "Each further step adds a term that is never negative, so it increases.",
+    "The full sum is σ²Σψⱼ² = γ₀, so it approaches the variance of the process."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Add one more squared weight each time.",
@@ -151,8 +151,9 @@
    "answer": "B",
    "explanation": "For k > q, yₜ₊ₖ = εₜ₊ₖ − θ₁εₜ₊ₖ₋₁ − ⋯ involves only shocks dated after t, all with expectation zero, so the forecast is the mean. Beyond q steps the error variance is exactly γ₀ — attained, not approached.",
    "work": [
-    "Beyond q steps only future shocks remain.",
-    "Forecastable for exactly q steps: B."
+    "yₜ₊ₖ contains the shocks from time t + k − q to time t + k.",
+    "If k ≤ q, some of these are already known; if k > q, all lie in the future and have mean 0.",
+    "So forecasts differ from the mean for exactly q steps."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask how long a known shock lasts.",
@@ -182,9 +183,9 @@
    "answer": "D",
    "explanation": "The forecast involves εₜ, which is never observed, so it must be computed as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯ — convergent only when |θ| < 1. Without invertibility no forecast can be formed from observables at all. A finite MA has finite variance whatever its coefficients.",
    "work": [
-    "The forecast uses εₜ, never observed.",
-    "εₜ = yₜ + θyₜ₋₁ + … needs |θ| < 1.",
-    "So D."
+    "The one-step forecast of an MA(1) is −θεₜ, and εₜ is not observed.",
+    "It has to be worked out from the data: εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯.",
+    "This sum settles only when |θ| < 1, which is invertibility."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask what the forecast formula uses.",
@@ -313,9 +314,9 @@
    "answer": "C",
    "explanation": "For an AR(1) with φ = 0.6 the twelve-step multiplier is 0.6¹² = 0.0022, so the model's own best forecast is numerically the mean. Comparing them at that horizon tests nothing. If a long-horizon forecast DID beat the mean, that would be the warning sign — of a mishandled trend or of information leaking from the future into the evaluation.",
    "work": [
-    "0.6¹² ≈ 0.002: the 12-step forecast is the mean.",
-    "Matching the mean is expected.",
-    "So C."
+    "For a stationary model, the forecast moves towards the mean as the horizon grows.",
+    "With φ = 0.6, the weight at twelve steps is 0.6¹² ≈ 0.002, so the forecast is almost the mean.",
+    "Doing no better than the mean is what the model itself predicts."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask where the forecasts of a stationary model go.",
@@ -429,9 +430,9 @@
    "answer": "D",
    "explanation": "The interval is ŷ ± z√(σ²Σ(j<k)ψⱼ²), which increases with k towards ±z√γ₀. A flat band reports the one-step width at every horizon, understating long-horizon uncertainty by up to 1/√(1 − φ²) — a factor of 2.29 at φ = 0.9. Only white noise, where γ₀ = σ², has a genuinely flat band.",
    "work": [
-    "Widths should grow towards ±z√γ₀.",
-    "Flat only for white noise (ψⱼ = 0, j ≥ 1).",
-    "So D."
+    "The interval is the forecast ± z√(σ²(ψ₀² + … + ψₖ₋₁²)).",
+    "The sum grows with k, so the interval should widen with the horizon.",
+    "It stays the same only if ψ₁ = ψ₂ = … = 0, which is white noise."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask when later weights are all 0.",
@@ -494,9 +495,9 @@
    "answer": "B",
    "explanation": "eₜ(1) is the one-step error just observed, and the weight ψₖ₋₁ determines how much of that surprise is carried into the horizon-(k−1) forecast. Since ψⱼ decays for a stationary process, very long-horizon forecasts are barely revised — consistent with their being near the mean already. This is the error-correction structure exponential smoothing exhibits in its simplest form.",
    "work": [
-    "New error eₜ(1) revises every forecast.",
-    "By weight ψₖ₋₁.",
-    "So B."
+    "eₜ(1) is the surprise: the new value minus its one-step forecast.",
+    "The old forecast for the same date changes by ψₖ₋₁ times this surprise.",
+    "So every forecast is revised in proportion to it, and distant ones hardly change."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Read the formula in words.",
@@ -527,8 +528,9 @@
    "explanation": "The forecast is the current value at every horizon, since the best prediction of the next change is zero, and the error variance is kσ² = 4 — growing without bound. Both limits of the stationary case fail: there is no mean to revert to and γ₀ is infinite.",
    "check": "At k = 1 the variance must be σ² = 1, which kσ² gives, so the formula is consistent with the universal one-step floor.",
    "work": [
-    "Random walk forecast = current value: 7.",
-    "Error variance kσ² = 4."
+    "The next changes of a random walk have mean 0, so every forecast is the current value, 7.",
+    "The four-step error is the sum of the next 4 shocks.",
+    "Its variance is kσ² = 4 × 1 = 4."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Count the shocks still to come.",
@@ -642,8 +644,9 @@
    "answer": "B",
    "explanation": "Parameters fitted partly on the forecast period encode information not available when the forecast would have been made, so the measured accuracy exceeds what the model could achieve in use. Each forecast should be made from parameters estimated only on preceding data. This is also one explanation to check when a long-horizon forecast appears to beat the unconditional mean, which for a stationary process should not be possible.",
    "work": [
-    "Parameters fitted on the forecast period know the future.",
-    "Leakage flatters the model: B."
+    "A fair test uses only what was known when the forecast was made.",
+    "Here the parameters were fitted on data that include the periods being forecast.",
+    "Information from the future leaks in, so the model looks better than it really is."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask what the parameters have already seen.",
@@ -673,9 +676,9 @@
    "answer": "D",
    "explanation": "Writing m(X) = E(Y | X) and expanding, the cross term 2E[(Y − m)(m − g)] is zero by conditioning on X, since E(Y − m | X) = 0 and (m − g) is a function of X. So E(Y − g)² = E(Y − m)² + E(m − g)² ≥ E(Y − m)², with equality only when g = m. No linearity or normality is used. For a general linear process the conditional expectation happens to be linear, which is why the weight-based formula is exact rather than merely best-in-class.",
    "work": [
-    "E(Y − g)² = E(Y − m)² + E(m − g)² (cross term 0).",
-    "Minimised at g = m.",
-    "So D."
+    "Let m = E(Y | X), and let g(X) be any predictor.",
+    "Given X, Y − m has mean 0, so the cross term vanishes: E(Y − g)² = E(Y − m)² + E(m − g)².",
+    "The last term is never negative, so g = m is best among all functions, linear or not."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Split the error at the conditional mean.",

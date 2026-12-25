@@ -1,6 +1,9 @@
 == stochastic_t1_mastery
 # stochastic-t1-m-01
 Q Ask what adds no news once the present is known.
+W The chain moves on using only the state where it is now.
+W Once Xₙ is known, knowing X₀, …, Xₙ₋₁ does not change the law of Xₙ₊₁.
+W So the next state is conditionally independent of the past states.
 = why The present holds all that matters for the next step.
 A This is the thing being predicted.
 B The next state does depend on the present one.
@@ -8,6 +11,9 @@ C The matrix gives the probabilities.
 # stochastic-t1-m-02
 T Under the row convention, which probability does pᵢⱼ denote?
 Q Read the first letter as now and the second as next.
+W Under the row convention, the row i is where the chain is now.
+W The column j is where it goes next.
+W So pᵢⱼ = P(Xₙ₊₁ = j | Xₙ = i).
 = why The row is the present state and the column is the next one.
 A Now and next are swapped.
 B This has no condition on the present.
@@ -20,18 +26,27 @@ B ~ The row would add to 0.9.
 D ~ The row would add to 1.1.
 # stochastic-t1-m-04
 Q Remember that each entry is a probability.
+W Every entry of the matrix is a probability.
+W A probability is never negative, so pᵢⱼ ≥ 0.
+W Each row must also add up to 1, but the columns need not.
 = why No probability is negative.
 A No probability is negative.
 B The rows add to one, not the diagonal.
 C The rows add to one, and the columns need not.
 # stochastic-t1-m-05
 Q Say what multiplying by P twice does.
+W Start from the formula (P²)ᵢⱼ = Σₖ pᵢₖpₖⱼ.
+W Each term is the chance of going from i to k and then from k to j.
+W Adding over all k gives the probability of moving from i to j in two steps.
 = why It adds up over every middle state.
 A This counts visits at any time.
 B This needs infinitely many steps.
 C This is one step in the wrong direction.
 # stochastic-t1-m-06
 Q Test each claim.
+W Start from the rule: row-stochastic = non-negative entries, rows sum to 1.
+W A and B are the two conditions. D holds as row i is the law of the next state, given that the chain is at i.
+W Statement C is false: columns need not sum to 1, e.g. [[1/2,1/2],[1/4,3/4]] has column sums 3/4 and 5/4. Only one choice fits that.
 = why Columns can have any sum.
 # stochastic-t1-m-07
 Q Multiply row 1 by column 1.
@@ -47,12 +62,18 @@ B ~ This is the one-step probability.
 D ~ This is the one-step entry (2, 2).
 # stochastic-t1-m-09
 Q Split the journey at time m.
+W To go from i to j in m + n steps, the chain is in some state k after m steps.
+W Add over k: Σₖ pᵢₖ⁽ᵐ⁾pₖⱼ⁽ⁿ⁾.
+W This sum is the rule for multiplying matrices: P⁽ᵐ⁺ⁿ⁾ = P⁽ᵐ⁾P⁽ⁿ⁾.
 = why Adding over the middle state is matrix multiplication.
 A Probabilities along a path are multiplied.
 B A difference has no meaning here.
 C Steps add, they do not multiply.
 # stochastic-t1-m-10
 Q Test each claim.
+W Start from the rule: time-homogeneous ⇒ P fixed, P⁽ⁿ⁾ = Pⁿ.
+W A is the meaning of time-homogeneous. B and C are the Chapman–Kolmogorov equation used one step at a time.
+W Statement D is false: successive states are dependent through P. Only one choice fits that.
 = why Each state depends on the one before.
 # stochastic-t1-m-11
 Q Multiply row 2 by column 2.
@@ -62,12 +83,18 @@ B ~ This is only the path 2, 2, 2.
 D ~ This does not match 2/16 + 9/16.
 # stochastic-t1-m-12
 Q Multiply by P once for each step.
+W Write the distribution as a row vector.
+W One step multiplies it on the right by P: α₁ = α₀P.
+W Three steps multiply three times: α₃ = α₀P³.
 = why The row vector stands on the left.
 A A row vector cannot stand on the right here.
 C A vector and a matrix cannot be added.
 D The shapes do not match.
 # stochastic-t1-m-13
 Q Ask what one step changes.
+W After one step, a chain with distribution π has distribution πP.
+W Stationary means that this is the same as before.
+W So πP = π, where the entries of π are nonnegative and add to 1.
 = why The distribution stays the same.
 B With this convention the vector stands on the left.
 C The entries must still add to 1.
@@ -102,12 +129,18 @@ B ~ This does not balance the two equal flows.
 D ~ This is a.
 # stochastic-t1-m-18
 Q Look for a 1 on the diagonal.
+W The first row is (1, 0), so p₁₁ = 1.
+W From state 1 the chain never leaves, so state 1 is absorbing.
+W From state 2 it can move to state 1 with probability 1/3, so state 2 is not absorbing.
 = why State 1 returns to itself for sure.
 B State 2 leaves with probability 1/3.
 C State 2 can leave.
 D State 1 is visited again at every step.
 # stochastic-t1-m-19
 Q Split the journey at time m.
+W Split the journey at time m, at whatever state k the chain has reached.
+W By the Markov property, the last n steps depend only on k, not on how it got there.
+W By time homogeneity they use P⁽ⁿ⁾; adding over k gives the product.
 = why After time m only the middle state matters.
 A The entries can differ.
 C The states depend on one another.
@@ -130,6 +163,9 @@ C A vector and a matrix cannot be added.
 D The entries must still add to 1.
 # stochastic-t2-m-02
 Q Remember that π is a distribution.
+W A stationary distribution is first of all a distribution.
+W So its entries are probabilities, πᵢ ≥ 0, and they add up to 1.
+W The other condition is πP = π.
 = why Its entries are probabilities.
 A P can have any rows that add to 1.
 C It is uniform only for special chains.
@@ -142,15 +178,24 @@ B ~ The two flows out are not equal.
 D ~ This does not balance: 0.2 × 3/4 is not 0.4 × 1/4.
 # stochastic-t2-m-04
 Q Put the row vector where it fits.
+W The probability of being at j after one step is Σᵢ αᵢpᵢⱼ.
+W This multiplies the row α into column j of P.
+W So the new distribution is αP.
 = why A row times a matrix gives a row.
 A A row vector cannot stand on the right.
 B A vector and a matrix cannot be added.
 C This is for column vectors.
 # stochastic-t2-m-05
 Q Test each claim.
+W Start from the rule: stationary = probability vector with πP = π.
+W A and B are the definition. D holds as πP = π can be applied again at every step.
+W Statement C is false: π = (2/3, 1/3) for [[0.8,0.2],[0.4,0.6]] is stationary and not uniform. Only one choice fits that.
 = why (1/3, 2/3) is stationary for some chains.
 # stochastic-t2-m-06
 Q Separate one from only one.
+W The rows of P add to 1, so P1 = 1 and 1 is an eigenvalue of P.
+W For a finite chain, there is a matching left eigenvector whose entries are nonnegative.
+W Scaled to add up to 1, it is a stationary distribution, so there is at least one.
 = why A finite chain always has one, but it may have more.
 A The identity matrix has many.
 C An alternating chain does not settle.
@@ -163,6 +208,9 @@ B ~ The two flows out are not equal.
 D ~ This is the probability of state 2.
 # stochastic-t2-m-08
 Q Set the flow out of state 1 equal to the flow in.
+W In equilibrium, the flow from 1 to 2 equals the flow from 2 to 1.
+W With π₁ = x this is x(1 − a) = (1 − x)b.
+W Solve for x: x(1 − a + b) = b, so x = b/(b + 1 − a).
 = why π₁(1 − a) = (1 − π₁)b.
 A This is the probability of state 2.
 B The flow out of state 1 is 1 − a, not a.
@@ -175,6 +223,9 @@ C ~ The two flows out are not equal.
 D ~ This does not balance the flows.
 # stochastic-t2-m-10
 Q Test each claim.
+W Start from the rule: finite + irreducible ⇒ unique π; add aperiodic ⇒ convergence.
+W A and B hold as a finite irreducible chain has exactly one stationary distribution. C adds the aperiodic condition.
+W Statement D is false: [[0,1],[1,0]] is finite and irreducible but has period 2. Only one choice fits that.
 = why An alternating chain is irreducible but has period 2.
 # stochastic-t2-m-11
 Q Add up each column.
@@ -184,24 +235,36 @@ B ~ This would leave 1/2 for two equal states.
 D ~ This would leave 1/3 for two equal states.
 # stochastic-t2-m-12
 Q Separate having one from settling to it.
+W A finite irreducible chain has exactly one stationary distribution, periodic or not.
+W If it is periodic, it visits groups of states in turn.
+W So the distribution at time n can keep changing in a cycle and need not converge.
 = why The chain keeps a rhythm, though one vector stays fixed.
 A Every finite chain has one.
 B The rhythm can go on for ever.
 C An irreducible finite chain has only one.
 # stochastic-t2-m-13
 Q Ask what the identity matrix changes.
+W I₂ is the identity matrix, so the chain never moves.
+W Then πI₂ = π holds for every π.
+W So all probability vectors (t, 1 − t) with 0 ≤ t ≤ 1 are stationary.
 = why It changes nothing.
 B Other vectors stay fixed too.
 C Other vectors stay fixed too.
 D Every distribution stays fixed.
 # stochastic-t2-m-14
 Q Remember that π is a distribution.
+W The chain must be in one of its three states.
+W So the probabilities of the states add up to 1.
+W For π = (x, y, z) this is x + y + z = 1.
 = why Probabilities add to 1.
 A Every sign must be plus.
 C They are added, not multiplied.
 D They are added without squaring.
 # stochastic-t2-m-15
 Q Apply P again and again.
+W Stationary means πP = π.
+W Then πP² = (πP)P = πP = π, and the same holds for every further step.
+W So πPⁿ = π for every n.
 = why Each step gives the same vector.
 A This is a matrix.
 B The entries would add to n.
@@ -214,18 +277,27 @@ B ~ This does not match 1 : 2 : 3/2.
 C ~ This does not match 1 : 2 : 3/2.
 # stochastic-t2-m-17
 Q Ask which states are never left.
+W States 1 and 2 are absorbing, as their rows are (1, 0, 0) and (0, 1, 0).
+W The third equation is π₃ = π₃/3, so π₃ = 0.
+W Then π₁ and π₂ can be any nonnegative numbers that add up to 1.
 = why State 3 empties, and the other two keep what they have.
 B State 3 loses probability at every step.
 C State 3 loses probability at every step.
 D State 2 can keep some too.
 # stochastic-t2-m-18
 Q Separate having one from settling to it.
+W πP = π gives π₁ = π₂, so (1/2, 1/2) is the only stationary distribution.
+W From state 1 the chain moves 1, 2, 1, 2, … with certainty.
+W Its distribution alternates between (1, 0) and (0, 1), so it does not converge.
 = why The chain jumps back and forth.
 A One vector stays fixed.
 C A start at state 1 never settles.
 D Each state is left at every step.
 # stochastic-t2-m-19
 Q Test each claim.
+W Start from the rule: existence (finite), uniqueness (+ irreducible), convergence (+ aperiodic).
+W A needs only a finite chain. B adds irreducible, and C adds aperiodic as well.
+W Statement D is false: the flip chain [[0,1],[1,0]] has a unique π but does not converge. Only one choice fits that.
 = why An alternating chain has only one, but does not settle.
 # stochastic-t2-m-20
 Q Balance the flow between the two states.
@@ -236,6 +308,9 @@ C ~ This does not balance the flows.
 == stochastic_t3_mastery
 # stochastic-t3-m-01
 Q Ask how many steps are left.
+W The hitting time counts the steps needed to reach j.
+W The chain is already at j.
+W No steps are needed, so the expected remaining time is 0.
 = why The chain has already arrived.
 B ~ That counts a step that is not needed.
 C It has already arrived.
@@ -257,6 +332,9 @@ B ~ This does not solve h = 1 + h/2.
 D ~ That needs a chance of 1/4.
 # stochastic-t3-m-04
 Q Ask whether the start counts as a return.
+W At time 0 the chain is at i, but that is the start, not a return.
+W To come back, it has to make at least one step.
+W So the first-return time looks only at n ≥ 1.
 = why At least one step must be made.
 A Then the return time would always be 0.
 B A return can take an odd number of steps.
@@ -273,6 +351,9 @@ C The start is fixed.
 D The number of states plays no part.
 # stochastic-t3-m-06
 Q Remember that it is a probability.
+W A hitting probability is the chance that the chain ever reaches the target.
+W Every probability lies between 0 and 1.
+W Both ends are possible: 0 if the target cannot be reached, 1 if it is certain.
 = why It cannot be negative or above 1.
 A It cannot be negative.
 C That suits a time.
@@ -285,6 +366,9 @@ B ~ This leaves out the weight 3/4.
 D ~ This does not match 1 + 3/2.
 # stochastic-t3-m-08
 Q Average over the next state.
+W From i, the chain first moves to some state k, with probability pᵢₖ.
+W From k, the chance of hitting j is gₖ.
+W Add over k: gᵢ = Σpᵢₖgₖ. No 1 is added, as steps are not being counted.
 = why No step is counted for a probability.
 A The 1 belongs to a time.
 B That is true only if the target cannot be reached.
@@ -297,6 +381,9 @@ C ~ This uses the chance 2/3 in place of 1/3.
 D ~ That needs a sure visit to state 2.
 # stochastic-t3-m-10
 Q Average over a wait that may never end.
+W Suppose that with probability c > 0 the chain never reaches the target.
+W On those paths the hitting time is infinite.
+W An average that includes ∞ with positive probability is infinite.
 = why An endless wait with positive chance makes the mean infinite.
 A Steps are still needed.
 C Nothing fixes it at 1.
@@ -306,6 +393,9 @@ Q Test each claim.
 = why A return needs at least one step.
 # stochastic-t3-m-12
 Q Count one step, then average the rest.
+W The first move always uses one step.
+W It leads to k with probability pᵢₖ, and from there hₖ more steps are expected.
+W So hᵢ = 1 + Σₖpᵢₖhₖ for i ≠ j.
 = why The step just made adds 1.
 A This is for a probability.
 B The step is not counted, and the letters are swapped.
@@ -322,12 +412,18 @@ C ~ That needs a chance of 1/4.
 D ~ That needs a sure move.
 # stochastic-t3-m-14
 Q Remember that it is a time.
+W hᵢ is the average number of steps to the target.
+W A number of steps is 0, 1, 2, …, so it is never negative.
+W Its average is then at least 0; it need not be a whole number.
 = why A mean of times cannot be negative.
 A A time cannot be negative.
 C That is for a probability.
 D A mean such as 5/2 is possible.
 # stochastic-t3-m-15
 Q Ask whether the start counts as a return.
+W The chain is in state 1 at time 0, but that does not count as a return.
+W So look only at the times n ≥ 1.
+W The first of them with Xₙ = 1 is inf{n ≥ 1 : Xₙ = 1}.
 = why The search begins after one step.
 A This is always 0.
 B This is the time of leaving.
@@ -340,12 +436,18 @@ B ~ This leaves out the return to state 1.
 C ~ This does not solve the two equations.
 # stochastic-t3-m-17
 Q Ask what happens inside a closed class.
+W A closed class cannot be left once it is entered.
+W It does not contain j, so from inside it the chain never reaches j.
+W This happens with positive probability, so the hitting probability can be less than 1.
 = why The chain can be trapped away from the target.
 B Some paths never arrive.
 C Steps are still needed.
 D Recurrence depends on the class of the target.
 # stochastic-t3-m-18
 Q Ask whether staying uses time.
+W A self-loop is a move from i back to i, and it still uses one step.
+W After it, the chain is again at i and expects hᵢ more steps.
+W So the term pᵢᵢhᵢ stays in the equation, and it is moved to the left when solving.
 = why A step is made, and the same wait begins again.
 A Staying still takes one step.
 C The remaining time must stay in the term.
@@ -355,6 +457,9 @@ Q Test each claim.
 = why A mean such as 5/2 is possible.
 # stochastic-t3-m-20
 Q Compare the units.
+W An expected time is an average number of steps, so it can be any value ≥ 0, even ∞.
+W A hitting probability is the chance of ever arriving, so it lies in [0, 1].
+W The first equation has a "+ 1" for the step; the second does not.
 = why One is a number of steps and the other is a chance.
 A A time can be above 1.
 B A chance counts nothing.
@@ -417,6 +522,9 @@ C ~ 6 is not a multiple of 4.
 D ~ 4 is not a multiple of 10.
 # stochastic-t4-m-07
 Q Ask which set cannot be left.
+W States 1 and 2 can reach each other, so they form one class.
+W From 2 the chain can move to 3 with probability 1/2, so this class is not closed.
+W From 3 the chain stays at 3, so {3} is closed.
 = why State 3 returns to itself for sure.
 A State 2 can go to 3.
 B State 1 goes to 2.
@@ -424,6 +532,9 @@ D State 2 can go to 1.
 # stochastic-t4-m-08
 T For the chain P=[[0,1,0],[1/2,0,1/2],[0,0,1]], which states are transient?
 Q Ask which states can be left for ever.
+W From state 2 the chain can move to state 3, and it never comes back from there.
+W So a return to 1 or 2 is not certain.
+W States 1 and 2 are transient, while state 3 is absorbing and so recurrent.
 = why From 1 and 2 the chain can go to 3 and never come back.
 A State 2 can be left for ever too.
 B State 1 can be left for ever too.
@@ -451,6 +562,9 @@ Q Test each claim.
 = why Travel must be possible in both directions.
 # stochastic-t4-m-12
 Q Count the classes that cannot be left.
+W In a finite chain, every closed communicating class is recurrent.
+W The two classes are disjoint, so they count separately.
+W There are at least two recurrent classes; there may be more.
 = why Each of them is recurrent.
 A Each closed class is recurrent.
 B There are two already.
@@ -495,6 +609,9 @@ B ~ 10 is not a multiple of 6.
 C ~ 6 is not a multiple of 4.
 # stochastic-t4-m-17
 Q Ask whether the chain must come back.
+W The chain cannot leave a closed class.
+W The class has finitely many states, so some state in it is visited infinitely often.
+W States that communicate are of the same type, so all of them are recurrent.
 = why It is shut in with finitely many states.
 B It cannot escape.
 C An alternating class has period 2.
@@ -569,12 +686,18 @@ C That suits the place of an event inside a fixed interval.
 D That is the version for whole steps.
 # stochastic-t5-m-06
 Q Put both numbers in hours.
+W The rate is per hour, so change 30 minutes to 0.5 hour.
+W The expected count is λt.
+W = 4 × 0.5 = 2.
 = 4*.5
 A ~ This is for 15 minutes.
 C ~ This is for one hour.
 D ~ This is for two hours.
 # stochastic-t5-m-07
 Q Find the mean count, then the chance of 0.
+W The count in 2 hours is Poisson with mean λt = 3 × 2 = 6.
+W P(N = 0) = e^(−mean) × mean⁰/0! = e^(−mean).
+W So the probability is e^(−6).
 = 3*2 === 6
 A This is for one hour.
 C This is the chance of at least one event.
@@ -587,12 +710,18 @@ C This is the chance of an event within 30 seconds.
 D This has an extra factor 2.
 # stochastic-t5-m-09
 Q Compare mean and variance for a Poisson count.
+W For a homogeneous process with rate λ, N(t) is Poisson with mean λt.
+W A Poisson variable has its variance equal to its mean.
+W This means that Var(N(t)) = λt.
 = why They are equal.
 A This leaves out the time.
 C This is the square of the mean.
 D More time should give more spread.
 # stochastic-t5-m-10
 Q Add three waits.
+W The gaps between events are independent and exponential with rate λ.
+W T₃ is the sum of the first three gaps.
+W A sum of 3 such gaps has the Gamma law with shape 3 and rate λ.
 = why A sum of independent exponential waits is Gamma.
 A This is one wait.
 C A time is not a count.
@@ -608,6 +737,9 @@ B This is for a whole hour.
 D This is the chance of exactly one event, times 5.
 # stochastic-t5-m-13
 Q Use the length of the interval.
+W N(t) − N(s) counts the events in (s, t].
+W The increments are stationary, so only the length t − s matters.
+W The count is Poisson with mean λ(t − s).
 = why Only the length t − s matters.
 A This is for the interval up to s.
 B This is for the interval up to t.
@@ -617,6 +749,9 @@ Q Test each claim.
 = why The mean gap is 1/λ.
 # stochastic-t5-m-15
 Q Ask how many events have come by time t.
+W T_k > t says that the kth event comes after time t.
+W So by time t, at most k − 1 events have happened.
+W The two events are the same, so P(T_k > t) = P(N(t) ≤ k − 1).
 = why The kth has not come, so there are at most k − 1.
 A This says that the kth has come.
 B Then the kth has come.
@@ -629,12 +764,18 @@ B This leaves out the case of no event.
 C This is the opposite chance.
 # stochastic-t5-m-17
 Q Add three waits.
+W T₃ is the sum of 3 independent exponential gaps with rate 4.
+W Each gap has mean 1/4 and variance 1/16.
+W Add three of them: mean 3/4 hour and variance 3/16 hour².
 = 3/4 === .75 && 3/16 === 3*(1/4)**2
 A The mean is 3/4, not 4/3.
 B This is a variance for a count, not for a wait.
 C This is for one wait.
 # stochastic-t5-m-18
 Q Test each claim.
+W Start from the rule: stationary and independent increments for disjoint intervals only.
+W A, B and C are parts of the definition of a homogeneous Poisson process.
+W Statement D is false: overlapping intervals share arrivals, so their counts are dependent. Only one choice fits that.
 = why Overlapping intervals share events.
 # stochastic-t5-m-19
 Q Put the time in hours, then use the opposite event.
@@ -645,30 +786,45 @@ C This uses a mean count of 2, for no event.
 == stochastic_t6_mastery
 # stochastic-t6-m-01
 Q Average the two moves.
+W The step is +1 with probability p and −1 with probability q.
+W The mean is (+1)p + (−1)q.
+W This is equal to p − q.
 = why (+1)p + (−1)q = p − q.
 B This is always 1.
 C This multiplies the chances.
 D The sign is reversed.
 # stochastic-t6-m-02
 Q Take the downs from the ups.
+W X steps go up and the other n − X steps go down.
+W The net displacement is X − (n − X).
+W This is equal to 2X − n.
 = why X − (n − X) = 2X − n.
 A The sign is reversed.
 C This is minus the number of downs.
 D The two letters are swapped.
 # stochastic-t6-m-03
 Q Ask what happens after ruin.
+W State 0 means that the gambler has no money left.
+W No further bet is possible, so the game stops there.
+W A state that is never left is absorbing.
 = why The game stops there.
 A Then the gambler would get money back.
 B It is never left.
 D It returns at every step, so its period is 1.
 # stochastic-t6-m-04
 Q Ask whether the goal has been reached.
+W u_i is the chance of reaching N before 0 when starting at i.
+W If i = N, the target is already reached.
+W So the chance is 1: u_N = 1.
 = why The walk is already there.
 A This is the value at 0.
 B Nothing is left to chance.
 C Nothing is left to chance.
 # stochastic-t6-m-05
 Q Draw a straight line from 0 to 1.
+W For a fair walk, u_i = ½u_{i+1} + ½u_{i−1}, so the values lie on a straight line.
+W The ends are u₀ = 0 and u_N = 1.
+W The line through them is u_i = i/N.
 = why With no drift the chance rises evenly.
 B This is the chance of ruin.
 C This is for a start at 1.
@@ -696,6 +852,9 @@ B ~ This is for a start in the middle.
 C ~ This is for a start at 1.
 # stochastic-t6-m-09
 Q Look one step ahead.
+W From i, the first step goes up to i + 1 with probability p or down to i − 1 with probability q.
+W From there, the chances of reaching N first are u_{i+1} and u_{i−1}.
+W Average them: u_i = pu_{i+1} + qu_{i−1}.
 = why Up has chance p and down has chance q.
 B The two chances are swapped.
 C The walk must move.
@@ -711,9 +870,15 @@ C ~ This is q alone.
 D ~ This is 1/q.
 # stochastic-t6-m-11
 Q Test each claim.
+W Start from the rule: fair walk: drift 0, ups ~ Bin(n, 1/2), Var(Sₙ) = n.
+W A: ½ − ½ = 0. B counts n fair trials. C: each step has variance 1, and n independent steps add up to n.
+W Statement D is false: after two steps it can be at +2 or −2. Only one choice fits that.
 = why After two steps it can be at 2 or −2.
 # stochastic-t6-m-12
 Q Multiply the distances to the two barriers.
+W For a fair walk, first-step equations give E(time) = i(N − i).
+W Here i = 3 and N = 7.
+W 3 × (7 − 3) = 12 steps.
 = 3*(7-3)
 A ~ This is the distance between the barriers.
 B ~ This is the square of the start.
@@ -730,6 +895,9 @@ C This is for a fair walk.
 D This is ruin for a fair walk.
 # stochastic-t6-m-14
 Q Test each claim.
+W Start from the rule: boundaries u₀ = 0, u_N = 1, first-step recurrence; i/N only if p = q.
+W A and B hold as the game is already over at 0 and at N. C averages over the first step.
+W Statement D is false: i/N holds only for the fair walk. Only one choice fits that.
 = why The straight line holds only for a fair walk.
 # stochastic-t6-m-15
 Q Multiply the distances to the two barriers.
@@ -757,6 +925,9 @@ C One barrier is one step away.
 D The walk has already stopped.
 # stochastic-t6-m-18
 Q Test each claim.
+W Start from the rule: fair → linear in i; biased → powers of q/p; both ends absorbing.
+W A is the formula i/N. B comes from the ratio q/p of a down step to an up step. D holds as the game stops at 0 and at N.
+W Statement C is false: one is a probability, the other an expected number of steps. Only one choice fits that.
 = why One is a number of steps and the other is a chance.
 # stochastic-t6-m-19
 Q Take the chance of success from 1.
@@ -777,12 +948,18 @@ C The distances are missing.
 == stochastic_t7_mastery
 # stochastic-t7-m-01
 Q Ask what one arrival does.
+W The state n is the size of the population or queue.
+W A birth adds exactly one to it.
+W So the state moves from n to n + 1.
 = why The count rises by one.
 B This is a death.
 C The count changes.
 D ~ Only one unit is involved.
 # stochastic-t7-m-02
 Q Ask what happens to the count.
+W The state is the number of customers in the system.
+W When a service is completed, one customer leaves and the state falls by one.
+W In a birth–death process, a move down by one is a death.
 = why One customer leaves.
 B That is an arrival.
 C The count changes.
@@ -798,12 +975,18 @@ C This adds two rates.
 D This multiplies two rates.
 # stochastic-t7-m-04
 Q Ask when the queue does not grow for ever.
+W Customers arrive at rate λ and can be served at rate μ.
+W If λ ≥ μ, the queue does not settle down.
+W So a stable queue needs λ < μ, that is ρ = λ/μ < 1.
 = why Service must be faster than arrival.
 B The queue grows without limit.
 C At equal rates no steady state exists.
 D Equality must be left out.
 # stochastic-t7-m-05
 Q Ask when the server is idle.
+W For a stable M/M/1 queue, πₙ = (1 − ρ)ρⁿ.
+W An empty system means n = 0.
+W Then ρ⁰ = 1, so P₀ = 1 − ρ.
 = why It is busy for a share ρ of the time.
 B This is the chance that the server is busy.
 C This is above 1.
@@ -819,24 +1002,36 @@ C ~ This does not match 3/6.
 D ~ This is upside down.
 # stochastic-t7-m-07
 Q Compare flow up with flow down.
+W The process passes from n to n + 1 at the long-run rate πₙλₙ.
+W It passes back from n + 1 to n at the rate πₙ₊₁μₙ₊₁.
+W In equilibrium the two flows are equal: πₙλₙ = πₙ₊₁μₙ₊₁.
 = why In the steady state they are equal.
 A The flow up uses the birth rate.
 C The states need not be equally likely.
 D The rates need not be equal.
 # stochastic-t7-m-08
 Q Use the geometric shape.
+W For a stable M/M/1 queue, πₙ = (1 − ρ)ρⁿ.
+W P(N = 2) is the term with n = 2.
+W This is equal to (1 − ρ)ρ².
 = why Each extra customer brings a factor ρ.
 A The factor 1 − ρ is missing.
 C This is for one customer.
 D This is the chance of fewer than two.
 # stochastic-t7-m-09
 Q Take the mean of the geometric shape.
+W L is the mean number of customers in the whole system.
+W With πₙ = (1 − ρ)ρⁿ, L = Σnπₙ, the mean of a geometric law that starts at 0.
+W This is ρ/(1 − ρ).
 = near(sum(0,300,n=>n*.5*.5**n), 1, 1e-9)
 A This is the mean number waiting.
 C This is the mean time in the system.
 D This is the mean number being served.
 # stochastic-t7-m-10
 Q Read the letter q.
+W L counts everyone in the system: those waiting and the one being served.
+W Lq counts only those waiting in the queue.
+W So Lq leaves out the customer in service.
 = why It counts only those who are waiting.
 A This includes the one being served.
 C This is a time that includes service.
@@ -846,6 +1041,9 @@ Q Test each claim.
 = why Service must be faster than arrival.
 # stochastic-t7-m-12
 Q Find ρ, then take it from 1.
+W The utilisation is ρ = λ/μ = 4/8 = 0.5.
+W It is less than 1, so the queue is stable.
+W P₀ = 1 − ρ = 1 − 0.5 = 0.5.
 = 1-4/8
 A ~ This is the chance of exactly one customer.
 B ~ This does not match 1 − 1/2.
@@ -885,6 +1083,9 @@ B ~ This is for exactly two customers.
 C ~ This is for exactly one customer.
 # stochastic-t7-m-18
 Q Compare flow up with flow down.
+W Local balance between n − 1 and n: πₙ₋₁λₙ₋₁ = πₙμₙ.
+W This means that πₙ/πₙ₋₁ = λₙ₋₁/μₙ.
+W Put in λₙ₋₁ = λ and μₙ = nμ: the ratio is λ/(nμ).
 = why λπₙ₋₁ = nμπₙ.
 A This is upside down.
 B The factor n is missing.
@@ -919,6 +1120,9 @@ C This is one probability.
 D The power must be the random count K.
 # stochastic-t8-m-03
 Q Put s = 1.
+W The generating function is f(s) = Σpₖsᵏ.
+W At s = 1 every power sᵏ is 1, so f(1) = Σpₖ.
+W The offspring probabilities add up to 1.
 = why It adds all the probabilities.
 B ~ This would need no probability at all.
 C That is f′(1).
@@ -952,6 +1156,9 @@ C ~ This is the mean number of failures.
 D ~ This is double the right value.
 # stochastic-t8-m-07
 Q Ask what is known at generation 0.
+W qₙ is the chance that the population is extinct by generation n; one founder is alive at time 0, so q₀ = 0.
+W If the founder has k children, all k lines must die out within n generations, with chance qₙᵏ.
+W Average over k: qₙ₊₁ = Σpₖqₙᵏ = f(qₙ).
 = why One founder is alive, so the first value is 0.
 A The founder is alive at the start.
 C The square holds only for f(s) = s².
@@ -968,12 +1175,18 @@ C Only one of them is right.
 D That is the mean.
 # stochastic-t8-m-09
 Q Write the function for one trial, then square it.
+W One trial has generating function (1 − p) + ps.
+W Binomial(2, p) is the sum of two independent trials, so the functions multiply.
+W f(s) = (1 − p + ps)².
 = why One trial gives (1 − p) + ps.
 A The two chances are swapped.
 C This is not a square, so it lacks the middle term.
 D This has no term for a count of 1.
 # stochastic-t8-m-10
 Q Follow the mean size.
+W The mean size of generation n is mⁿ.
+W With m < 1 this tends to 0.
+W P(alive at n) ≤ E(Zₙ) = mⁿ → 0, so extinction is certain.
 = why E[Zₙ] = mⁿ tends to 0.
 A The size shrinks on average.
 C The chance is 1.
@@ -983,12 +1196,18 @@ Q Test each claim.
 = why Only the children form the next generation.
 # stochastic-t8-m-12
 Q Differentiate, then put s = 1.
+W The mean number of offspring is m = f′(1).
+W Differentiate: f′(s) = 0.5 + 0.6s.
+W At s = 1 this is 0.5 + 0.6 = 1.1.
 = .5+2*.3
 A ~ This leaves out part of the sum.
 B ~ This is f(1).
 D ~ This does not match 0.5 + 0.6.
 # stochastic-t8-m-13
 Q Multiply by m at every generation.
+W Each individual has m children on average.
+W So the expected size is multiplied by m in every generation.
+W Starting from z, E[Zₙ] = z mⁿ.
 = why Each member brings m on average.
 A The growth is by a factor, not by adding.
 B The letters are mixed up.
@@ -1059,6 +1278,9 @@ C They must also be independent.
 D That special case is the Poisson process.
 # stochastic-t9-m-03
 Q Ask what has happened by time t.
+W Sₙ is the time of the nth renewal.
+W N(t) is the largest n with Sₙ ≤ t.
+W So it counts the renewals completed by time t.
 = why It is a count of past renewals.
 B It counts renewals, not long gaps.
 C That is a time.
@@ -1092,12 +1314,18 @@ C ~ This needs a gap of 2 hours.
 D ~ This needs a gap of 8 hours.
 # stochastic-t9-m-07
 Q Ask when the nth renewal comes.
+W N(t) ≥ n says that at least n renewals happened by time t.
+W This is true exactly when the nth one happened by t.
+W So it is the same as Sₙ ≤ t.
 = why It must have come by time t.
 A Then it has not come yet.
 C An epoch cannot come before the one ahead of it.
 D All the gaps count, not only the last.
 # stochastic-t9-m-08
 Q Ask which process has gaps without memory.
+W A renewal process has independent gaps with one common law.
+W Exponential gaps are memoryless, so what happens next does not depend on the past.
+W The result is a Poisson process with constant rate λ.
 = why This is the usual way to build it.
 A That runs in whole steps.
 C That moves up and down.
@@ -1113,6 +1341,9 @@ C This is exact only for special laws.
 D The count is random, and μ is a time.
 # stochastic-t9-m-10
 Q Divide reward by time.
+W Each cycle earns E[R] on average and lasts E[X] on average.
+W In a long time t there are about t/E[X] cycles.
+W The reward per unit time is therefore E[R]/E[X].
 = why Both are taken per cycle.
 A This is upside down.
 C This multiplies.
@@ -1140,6 +1371,9 @@ B ~ This needs 2 hours.
 D ~ This multiplies.
 # stochastic-t9-m-16
 Q Place t between two renewals.
+W N(t) = n means exactly n renewals by time t.
+W So the nth has happened: Sₙ ≤ t.
+W The next one has not: Sₙ₊₁ > t. Together, Sₙ ≤ t < Sₙ₊₁.
 = why The nth has come and the next has not.
 A The two epochs are swapped.
 B Then the count is below n.
@@ -1155,6 +1389,9 @@ B ~ The fourth comes at 10.
 C ~ The fifth comes at 12.5.
 # stochastic-t9-m-18
 Q Compare the long run with the short run.
+W In the long run, N(t)/t → 1/μ, which depends only on the mean gap μ.
+W Both models have the same μ, so their long-run rates agree.
+W At a finite t, the count depends on the whole law of the gaps, so it can differ.
 = why The long run uses only the mean.
 A The full law matters over a short time.
 B Epochs are random.

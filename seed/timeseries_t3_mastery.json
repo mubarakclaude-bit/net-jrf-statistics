@@ -20,8 +20,9 @@
    "answer": "C",
    "explanation": "With p = 1 the system reduces to the single equation ρ₁ = φ, so matching the sample value gives φ̂ = r₁ directly. It is the simplest method-of-moments estimator in time-series analysis.",
    "work": [
-    "p = 1: ρ₁ = φ.",
-    "φ̂ = r₁."
+    "For an AR(1), the first Yule–Walker equation is ρ₁ = φ.",
+    "Replace the unknown ρ₁ with its sample value r₁.",
+    "The estimate is φ̂ = r₁."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Use the lag-1 equation.",
@@ -51,8 +52,9 @@
    "answer": "D",
    "explanation": "One coefficient determines the whole ACF: ρₖ = φᵏ. With |φ| < 1 this decays geometrically, and when φ is negative it alternates in sign while decaying, so the even lags are positive.",
    "work": [
-    "γₖ = φγₖ₋₁.",
-    "ρₖ = φᵏ."
+    "Multiply yₜ = φyₜ₋₁ + εₜ by yₜ₋ₖ and take means: γₖ = φγₖ₋₁.",
+    "Divide by γ₀: ρₖ = φρₖ₋₁, with ρ₀ = 1.",
+    "Repeat k times: ρₖ = φᵏ."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Take one step at a time.",
@@ -180,8 +182,9 @@
    "answer": "C",
    "explanation": "An MA(1) is a weighted combination of only two shocks, so observations more than one period apart share no shock and are uncorrelated: ρ₁ ≠ 0 and ρₖ = 0 for every k ≥ 2. That sharp cut-off is the identifying signature of an MA process, in contrast to the AR's geometric decay.",
    "work": [
-    "MA(1) involves only εₜ and εₜ₋₁.",
-    "Non-zero at lag 1 only: C."
+    "An MA(1) value uses only two shocks, εₜ and εₜ₋₁.",
+    "The next value shares one of them; values two or more periods apart share none.",
+    "So the ACF is non-zero at lag 1 only."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Ask when two values share a shock.",
@@ -423,16 +426,17 @@
     "is zero at every lag",
     "cuts off after lag 1"
    ],
-   "answer": "B",
+   "answer": "A",
    "explanation": "For an AR(p) the PACF cuts off at lag p, because beyond p there is no direct effect left once the intervening lags are accounted for. So an AR(2) has a PACF that is non-zero at lags 1 and 2 and zero thereafter — which is precisely how the order is identified. It is the ACF of an AR that decays geometrically.",
    "work": [
-    "AR(p) PACF cuts off at lag p.",
-    "Non-zero at 1 and 2, zero after: B."
+    "The PACF at lag k is the direct effect of yₜ₋ₖ after the shorter lags are taken into account.",
+    "An AR(2) has direct effects at lags 1 and 2 only.",
+    "So its PACF is non-zero at lags 1 and 2 and zero after that; it is the ACF that decays."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Ask how far a direct effect reaches.",
    "optNotes": {
-    "A": "That is the ACF.",
+    "B": "That is the ACF.",
     "C": "The first two are not both zero.",
     "D": "That is an AR(1)."
    },
@@ -457,8 +461,9 @@
    "answer": "B",
    "explanation": "Setting z = 1 in the AR polynomial 1 − φ₁z − φ₂z² gives 1 − φ₁ − φ₂ = 0, so z = 1 is a root — a unit root. The process is not stationary, has no finite variance and no ACF, and must be differenced before any ACF-based method applies. An explosive process would need the coefficients to sum to more than 1.",
    "work": [
-    "z = 1: 1 − φ₁ − φ₂ = 0.",
-    "A unit root, not stationary: B."
+    "Put z = 1 in the AR polynomial 1 − φ₁z − φ₂z².",
+    "This gives 1 − (φ₁ + φ₂) = 0, so z = 1 is a root.",
+    "A root on the unit circle is a unit root, so the process is not stationary."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Put z = 1 into the polynomial.",
@@ -577,8 +582,9 @@
     }
    },
    "work": [
-    "Tool: Yule–Walker is method of moments; its solution is always stationary.",
-    "Settle statement C (false: the YW solution always lies inside the stationary region): only option C is left."
+    "Start from the rule: Yule–Walker is method of moments; its solution is always stationary.",
+    "A holds as εₜ is uncorrelated with earlier values. B holds as sample correlations replace the true ones. D is the definition of the PACF.",
+    "Statement C is false: the YW solution always lies inside the stationary region. Only one choice fits that."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Test each claim.",
@@ -604,9 +610,9 @@
    "explanation": "The determinant of a 2 by 2 matrix [[1, ρ₁], [ρ₁, 1]] is 1 − ρ₁², and inverting the system puts it in the denominator of both φ₁ and φ₂ — which is exactly where the 1 − ρ₁² in the closed-form solutions comes from. It vanishes only if |ρ₁| = 1, which no stationary process has.",
    "check": "The determinant must be positive for a stationary process, since |ρ₁| < 1. That is why it never affects the sign of either coefficient.",
    "work": [
-    "det[[1, ρ₁], [ρ₁, 1]] = 1 − ρ₁².",
-    "It is the common denominator of φ̂₁, φ̂₂.",
-    "So A."
+    "For a 2 × 2 matrix, the determinant is 1 × 1 − ρ₁ × ρ₁ = 1 − ρ₁².",
+    "Solving Rφ = r divides by the determinant.",
+    "So 1 − ρ₁² is the denominator in the formulas for both φ₁ and φ₂."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Work out a 2 × 2 determinant.",
@@ -636,9 +642,9 @@
    "answer": "A",
    "explanation": "A pure AR(1) produces a non-zero lag-2 correlation through the indirect route — exactly ρ₁². So an r₂ far from zero is no evidence of a lag-2 effect, and an r₂ near zero can be strong evidence of one when r₁² is large. The informative comparison is r₂ against r₁², which is precisely the numerator of the φ₂ formula.",
    "work": [
-    "An AR(1) already gives ρ₂ = ρ₁².",
-    "Compare r₂ with r₁², not with 0.",
-    "So A."
+    "An AR(1) already gives a correlation at lag 2, through lag 1: ρ₂ = ρ₁².",
+    "So r₂ far from 0 does not show a second lag effect.",
+    "The right question is whether r₂ differs from r₁², since φ̂₂ = (r₂ − r₁²)/(1 − r₁²)."
    ],
    "concept": "timeseries-t3.yulewalker",
    "asked": "Ask what an AR(1) gives at lag 2.",

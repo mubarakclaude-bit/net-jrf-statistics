@@ -113,6 +113,9 @@ C ~ The nullity is at most 2 + 3 = 5.
 D ~ The nullity is at least the larger one, 3. This is their difference.
 # j26v-g05-01 regression-t1.hat
 Q Take the trace of the projection from the trace of the identity matrix.
+W P is idempotent: PP = P.
+W For an idempotent matrix, the trace equals the rank.
+W tr(P) = tr(I) − tr(X(X′X)⁻¹X′) = 10 − 3 = 7.
 = 10-3
 A [3] This is the trace of X(X′X)⁻¹X′.
 B [10] This is the trace of the identity matrix.
@@ -231,6 +234,9 @@ C [5*5] This is the number of pairs, the sum of the two U values.
 == nonparam_pyq_j26_rs
 # j26-id114554 nonparam-t5.match
 Q Match each test with the design it is made for.
+W The chi-square test works on counts in a contingency table, so A goes with II; the signed-rank test needs related pairs, so B goes with IV.
+W Mann–Whitney compares two independent samples, so C goes with III; Kruskal–Wallis is one-way ANOVA on ranks, so D goes with I.
+W The full match is A-II, B-IV, C-III, D-I.
 = why Table of counts: chi-square. Paired samples: signed rank. Two independent samples: Mann–Whitney. Several independent samples: Kruskal–Wallis.
 B B goes with IV, not III: the signed rank test is for two related samples. C goes with III, not IV: Mann–Whitney is for two independent samples.
 C A goes with II, not IV: chi-square is used for tables of counts. B goes with IV, not I: the signed rank test is for two related samples.
@@ -257,12 +263,18 @@ D A goes with IV, not II: Mahalanobis is known for the distance measure. C goes 
 == probability_j26fill_pyq_variants
 # j26v-g25-01 probability-t10.jacobian
 Q Given the sum, X is uniform on (0, 4).
+W For two independent exponentials with the same λ, the joint density λ²e^(−λ(x + y)) depends only on the sum.
+W So, given X + Y = 4, X is uniform on (0, 4).
+W P(X ≤ 1) = 1/4.
 = 1/4
 B ~ This is P(X ≤ 2 | X + Y = 4), the half of the interval.
 C This is P(X ≤ 1) without the condition; given the sum, λ cancels.
 D This is P(X > 1) without the condition; given the sum, λ cancels.
 # j26v-g34-01 probability-t8.bounds
 Q Find the chance that none occurs and take it from 1.
+W At least one occurs unless all of them fail.
+W Aᵢ fails with probability 1/3ⁱ, and the events are independent, so all fail with probability 1/3^(1 + 2 + ⋯ + n).
+W 1 + 2 + ⋯ + n = n(n + 1)/2, so the answer is 1 − 1/3^(n(n+1)/2).
 = why P(none) = (1/3)(1/9)…(1/3ⁿ), and the exponents add to n(n + 1)/2.
 B This is P(Aₙ) alone; the other events also count.
 C This is the chance that none occurs; take it from 1.
@@ -288,6 +300,9 @@ C ~ 2 is the variance of X itself, or E(X²). For |X| both values are 1.
 D ~ The mean is right. The variance is E(X²) − 1 = 2 − 1 = 1.
 # j26-id114508 probability-t4.cumulants
 Q Read σ² from the t² term, then use the fourth central moment of a normal law.
+W The normal mgf is e^(μt + σ²t²/2), and this mgf has the same form.
+W Compare the terms: μ = 2 and σ²/2 = 2. So σ² = 4, and X is N(2, 4).
+W The normal fourth central moment is 3σ⁴ = 3 × 4² = 48.
 = 3*(2*2)**2
 A [0] This is the third central moment; the fourth is positive.
 B [3] This is the value for σ² = 1; here σ² = 4.
@@ -348,6 +363,9 @@ C B goes with IV, not I: waiting for the first success is the geometric. C goes 
 D A goes with III, not I: a fixed number of trials is the binomial. C goes with I, not III: failures before the rth success follow the negative binomial.
 # j26-q07 timeseries-t7.spectral
 Q Name the direct sample estimate of the spectral density.
+W The spectral density describes a series by frequency, not by time.
+W Its natural estimate from the data is the periodogram, I(ω) = (1/n)|Σyₜe^(−iωt)|².
+W The ACF, the PACF and the Yule–Walker equations work with time lags, so the periodogram is the one to use.
 = why The periodogram is the squared modulus of the Fourier transform of the data, the sample version of the spectral density.
 A This works in the time domain; it helps to choose the order of an autoregression.
 B This works in the time domain. The spectrum is its Fourier transform, which still has to be taken.
@@ -522,6 +540,9 @@ C ~ This needs Σd² ≈ 90, but the rank differences give 108.
 D ~ This needs Σd² ≈ 72, but the rank differences give 108.
 # j26-q36 official-t4.surveys
 Q Recall how the national surveys choose households.
+W India has no single list of all households, so sampling goes in stages: villages or urban blocks first, then households.
+W Regions differ, so the first-stage units are first divided into strata.
+W Together this is stratified multi-stage sampling.
 = why Strata are formed first, then villages or urban blocks are drawn, then households inside them.
 A This would need one list of all households in the country.
 B This is used inside a stage to pick units, but it is not the design as a whole.
@@ -590,6 +611,9 @@ B Statement B is false: with n = 2 the value of r is always 1 or −1. Statement
 D Statement B is false: with n = 2 the value of r is always 1 or −1. Statement C is true and missing: the exponent (n − 4)/2 is −1/2, the arcsine shape.
 # j26-q47 official-t1.system
 Q Match the commission with its subject.
+W Connect each name with its subject: Kelkar with taxes, Kothari with education.
+W The commission on the statistical system was led by C. Rangarajan and reported in 2001.
+W It recommended a permanent National Statistical Commission.
 = why The Rangarajan Commission reported on the statistical system in 2001 and proposed a permanent statistical commission.
 A This name goes with tax reform.
 B This committee worked on national income, around 1950.
@@ -651,6 +675,9 @@ B This does happen: generalised least squares has a smaller variance.
 D This does happen: d is about 2(1 − ρ), and ρ is positive.
 # j26v-g38-03 regression-t5.vif
 Q Decide what is still unique when the columns of X are dependent.
+W With perfect multicollinearity, X′X has no inverse.
+W So the separate coefficients are not unique, and their variances have no finite value.
+W All the solutions give the same fitted values ŷ, so ŷ can still be computed.
 = why The projection of y on the columns of X is unique even when the coefficients are not.
 A This does happen: dependent columns make the determinant of X′X zero.
 B This does happen: many coefficient vectors give the same fit.
@@ -663,6 +690,9 @@ C This does happen: the bias does not shrink as n grows.
 D This does happen: the omitted effect goes into the residuals.
 # j26v-g38-05 regression-t5.vif
 Q Decide which property an extra regressor leaves alone.
+W An irrelevant regressor has true coefficient 0, so the larger model is still correct.
+W OLS in a correct model is unbiased.
+W What gets worse is the precision, so bias is not a consequence.
 = why The larger model is still correct, with a true coefficient 0, so E(b) = β.
 A This does happen: the model is still correct, with one coefficient equal to 0.
 C This does happen: the extra column competes with the others for the same information.
@@ -713,60 +743,90 @@ D [[1.32/5.28, 2*1.32/5.28]] The second value is 2ρ; d is about 2(1 − ρ).
 == rprog_j26fill_pyq_variants
 # j26v-g22-01 rprog-t2.loops
 Q Follow the variable through the loop.
+W The function starts with x = 1 and multiplies by i in each pass.
+W For i = 1, 2, 3, 4, x becomes 1, 2, 6, 24.
+W The last line returns x, so R prints [1] 24.
 = [1, fact(4)]
 A [[1, 4]] This is n, the last value of i.
 B [[1, 1+2+3+4]] This adds the values; the loop multiplies them.
 D [[1, 1]] This is the starting value of x.
 # j26v-g22-02 rprog-t2.loops
 Q Follow the variable through the loop.
+W The function starts with s = 0 and adds i² in each pass.
+W For i = 1, 2, 3, s becomes 1, 5, 14.
+W The last line returns s, so R prints [1] 14.
 = [1, 1+4+9]
 A [[1, 1+2+3]] This adds the numbers without squaring them.
 B [[1, 3**2]] This is the last square only.
 C [[1, (1+2+3)**2]] This squares the sum; the loop adds the squares.
 # j26v-g22-03 rprog-t2.loops
 Q Follow the variable through the loop.
+W The function starts with x = 0 and adds 2 in each pass.
+W There are five passes, and i itself is not used.
+W x = 5 × 2 = 10, so R prints [1] 10.
 = [1, 5*2]
 B [[1, 5]] This is the number of rounds; each round adds 2.
 C [[1, 1+2+3+4+5]] This adds i; the loop adds 2 each time.
 D [[1, 2**5]] This multiplies by 2 each time; the loop adds 2.
 # j26v-g22-04 rprog-t2.loops
 Q Double x until it is no longer below 20.
+W The loop doubles x as long as x < 20.
+W x becomes 2, 4, 8, 16, and 16 is still below 20, so it doubles once more to 32.
+W Now 32 < 20 is false, so the loop ends and 32 is returned.
 = [1, 2**5]
 A [[1, 2**4]] 16 is still below 20, so the loop runs once more.
 C [[1, 20]] This is n; x takes only powers of 2.
 D [[1, 2**6]] The loop stops at 32, because 32 is not below 20.
 # j26v-g22-05 rprog-t2.loops
 Q Add only the elements that pass the test.
+W The loop looks at each value and adds it only if it is positive.
+W The positive values are 3, 4 and 2.
+W Their sum is 9, so R prints [1] 9.
 = [1, 3+4+2]
 A [[1, 3-1+4-5+2]] This adds all the elements.
 B [[1, -1-5]] This adds the negative elements, the ones that are skipped.
 D [[1, 3+1+4+5+2]] This adds the absolute values; negative elements are skipped.
 # j26v-g22-06 rprog-t2.loops
 Q Count how often the inner loop runs in total.
+W The inner loop runs i times and adds 1 each time.
+W So the passes i = 1, 2, 3, 4 add 1, 2, 3 and 4.
+W So the total is 10.
 = [1, 1+2+3+4]
 A [[1, 4*4]] This takes 4 inner rounds each time; the inner loop runs i times.
 B [[1, 4]] This counts the outer rounds only.
 C [[1, fact(4)]] This multiplies the inner counts; they add.
 # j26v-g22-07 rprog-t2.loops
 Q List the values that seq() gives, then multiply them.
+W seq(1, 7, by = 2) gives the values 1, 3, 5, 7.
+W The loop multiplies x by each of them.
+W 1 × 3 × 5 × 7 = 105.
 = [1, 1*3*5*7]
 B [[1, fact(7)]] This multiplies all the numbers from 1 to 7.
 C [[1, 1+3+5+7]] This adds the values; the loop multiplies them.
 D [[1, 2*4*6]] This multiplies the even numbers; the sequence starts at 1.
 # j26v-g22-08 rprog-t2.loops
 Q Write out v at the end of the loop, then add.
+W Each pass adds i × i to the end of v.
+W After four passes, v is 1 4 9 16.
+W So the sum is 30.
 = [1, 1+4+9+16]
 A [[1, 1+2+3+4]] This adds the numbers without squaring them.
 C [[1, 4*4]] This is the last element only.
 D [[1, (1+2+3+4)**2]] This squares the sum; v holds the squares.
 # j26v-g22-09 rprog-t2.loops
 Q Follow the variable through the loop.
+W The function starts with x = 10 and takes away i in each pass.
+W For i = 1, 2, 3, 4, x becomes 9, 7, 4, 0.
+W So R prints the value [1] 0.
 = [1, 10-1-2-3-4]
 A [[1, 10-4]] This subtracts the last i only.
 B [[1, -(1+2+3+4)]] This starts from 0; x starts at 10.
 D [[1, 10]] This is the starting value of x.
 # j26v-g22-10 rprog-t2.loops
 Q Find the first k whose square is above 30.
+W The loop raises k by 1 and stops when k² > 30.
+W At k = 5, k² = 25, so it goes on; at k = 6, k² = 36, so it stops.
+W So the function returns k = 6.
 = [1, [1,2,3,4,5,6,7].find(k => k*k > 30)]
 A [[1, 5]] 25 is not above 30, so the loop goes on.
 B [[1, 30]] This is n, not k.
@@ -817,6 +877,9 @@ C Statement A is false: sampling without replacement has the smaller variance. S
 D Statement D is false: the correlation must be less than −1/(kn − 1). Statement B is true and missing: it is a ratio of two random quantities, with a bias of order 1/n.
 # j26-id114535 sampling-t10.choose
 Q Match each method with the population it is made for.
+W The match for simple random sampling is a homogeneous population, so A goes with III; stratification is for a heterogeneous one, so B goes with IV.
+W Clusters are used when there is no frame of the elementary units, so C goes with II; PPS gives larger units a larger chance, so D goes with I.
+W The full match is A-III, B-IV, C-II, D-I.
 = why Similar units: simple random. Different groups: stratified. No list: cluster. Unequal sizes: varying probabilities.
 A B goes with IV, not I: strata are for a heterogeneous population. D goes with I, not IV: varying probabilities give larger units more weight.
 B A goes with III, not IV: simple random sampling suits a homogeneous population. B goes with IV, not III: strata are for a heterogeneous population.
@@ -891,6 +954,9 @@ C p is a probability below 1, but at least one step is needed.
 == timeseries_j26fill_pyq_variants
 # j26v-g23-01 timeseries-t6.walk
 Q Count the shocks between the two times.
+W Go back three steps: yₜ = yₜ₋₃ + 3μ + εₜ + εₜ₋₁ + εₜ₋₂.
+W So the difference is a constant plus three uncorrelated shocks.
+W Its variance is 3σ² = 3 × 4 = 12.
 = 3*4
 A [4] This is the variance of one step; there are three.
 B [3**2*4] This is the variance of 3ε. Three separate shocks add their variances, so the factor is 3.

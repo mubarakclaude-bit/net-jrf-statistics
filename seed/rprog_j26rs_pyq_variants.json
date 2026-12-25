@@ -84,8 +84,9 @@
    "answer": "A",
    "explanation": "A default argument may refer to another argument: b defaults to a * 2 = 6, so f(3) = 3 + 6 = 9. Trap: 3 ignores the default for b. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Call f(3): a = 3, and b is missing, so its default a * 2 is evaluated lazily, with a = 3: b = 6.",
-    "Return: a + b = 3 + 6 = 9."
+    "The call f(3) sets a = 3 and gives no value for b.",
+    "So R uses the default b = a * 2 = 6.",
+    "The result is 3 + 6 = 9."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Work out the default value of b first.",
@@ -115,8 +116,9 @@
    "answer": "B",
    "explanation": "x > 2 is the logical vector (FALSE, FALSE, TRUE, TRUE), so y = c(3, 4) and sum(y) = 7. Trap: 2 counts the selected elements instead of adding them. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Filter: x > 2 gives FALSE FALSE TRUE TRUE, so x[x > 2] keeps 3 and 4.",
-    "Sum: 3 + 4 = 7."
+    "x > 2 gives FALSE FALSE TRUE TRUE.",
+    "So x[x > 2] keeps the values 3 and 4.",
+    "So their sum is 7."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Keep only the elements above 2, then add them.",
@@ -146,8 +148,9 @@
    "answer": "C",
    "explanation": "The loop adds 1 + 2 + 3 + 4 = 10, and the last expression s is returned. Trap: 24 is 4! (a product, not a sum). (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Loop: s starts at 0 and adds i = 1, 2, 3, 4: 1, 3, 6, 10.",
-    "Return: the last expression, s = 10."
+    "The function starts with s = 0 and adds i in each pass.",
+    "For i = 1, 2, 3, 4, s becomes 1, 3, 6, 10.",
+    "The last line returns s, which is 10."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Follow the loop from 1 to 4.",
@@ -177,8 +180,9 @@
    "answer": "D",
    "explanation": "R passes arguments by value: h works on its own copy of x and returns 6, but the global x is untouched. The last line prints 5. Trap: 6 is what h(x) returns, not the new value of x. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Call h(x): the argument is copied in, so the local x = 5 becomes 6 and h returns 6.",
-    "Last line: the global x was never changed; it is still 5."
+    "Inside h, x is a local copy; it changes from 5 to 6.",
+    "So h(x) prints 6, but the x outside the function is not touched.",
+    "The last line prints the outer x, which is still 5."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Decide whether the call changes the global x.",
@@ -208,8 +212,9 @@
    "answer": "A",
    "explanation": "The shorter vector is recycled: 1:4 * c(1, 2, 1, 2) = c(1, 4, 3, 8), whose sum is 16. Trap: 30 multiplies the two sums, and 20 treats 1:2 as the single number 2; R multiplies element by element after recycling. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Recycle: 1:4 * 1:2 recycles the shorter vector: (1, 2, 3, 4) × (1, 2, 1, 2) = (1, 4, 3, 8).",
-    "Sum: 1 + 4 + 3 + 8 = 16."
+    "The vector 1:2 is shorter, so R uses it again: 1, 2, 1, 2.",
+    "Multiply element by element: 1, 4, 3, 8.",
+    "So the sum is 16."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Recycle the shorter vector, multiply, then add.",
@@ -239,8 +244,9 @@
    "answer": "B",
    "explanation": "f calls itself on n − 1 until the base case n ≤ 1 returns 1: f(4) = 4 × f(3) = 4 × 3 × f(2) = 4 × 3 × 2 × f(1) = 24, the factorial of 4. Trap: 10 adds the numbers instead of multiplying them. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Recurse: f(4) = 4 × f(3) = 4 × 3 × f(2) = 4 × 3 × 2 × f(1).",
-    "Base case: f(1) = 1, so f(4) = 24, i.e. 4!."
+    "The function calls itself: f(4) = 4 × f(3), f(3) = 3 × f(2), f(2) = 2 × f(1).",
+    "It stops at f(1) = 1.",
+    "So f(4) = 4 × 3 × 2 × 1 = 24."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Follow the recursion down to n = 1.",
@@ -270,8 +276,9 @@
    "answer": "C",
    "explanation": "After x[2] <- 10 the vector is c(2, 10, 6), whose mean is 18/3 = 6. Trap: 4 is the mean before the change; 18 is the sum. (Output confirmed by running the code in R 4.5.1.)",
    "work": [
-    "Replace: x[2] <- 10 changes the second element, so x = (2, 10, 6).",
-    "Mean: (2 + 10 + 6)/3 = 6."
+    "x[2] <- 10 replaces the second value.",
+    "x is now 2, 10, 6.",
+    "The mean is 18/3 = 6."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Replace the second element, then take the mean.",

@@ -53,8 +53,9 @@
    "answer": "D",
    "explanation": "f(ω) = (1/2π)Σₖ γₖe^(−iωk), and inverting recovers the autocovariances — so the two descriptions carry exactly the same information. Because γₖ = γ₋ₖ the density is real and even, which is why plotting it on [0, π] loses nothing.",
    "work": [
-    "f(ω) = (1/2π)Σγₖe^(−iωk).",
-    "Fourier transform of the autocovariances: D."
+    "The spectral density is f(ω) = (1/2π)Σγₖe^(−iωk).",
+    "A sum of values times e^(−iωk) is a Fourier transform.",
+    "The values here are the γₖ, so it is the transform of the autocovariance function."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Ask what is split by frequency.",
@@ -116,8 +117,9 @@
    "answer": "D",
    "explanation": "Putting k = 0 in the inversion formula gives exactly the process variance. So the spectral density decomposes the variance across frequencies, and the area under it is that variance. It equals 1 only when the variance happens to be 1, which is why option A is a trap.",
    "work": [
-    "Inversion at k = 0: γ₀ = ∫f(ω)dω.",
-    "Area = variance: D."
+    "The autocovariances come back from the density by γₖ = ∫f(ω)e^(iωk)dω.",
+    "Put k = 0: the exponential is 1.",
+    "So ∫f(ω)dω = γ₀, the variance of the process."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Ask what the area stands for.",
@@ -179,8 +181,9 @@
    "answer": "D",
    "explanation": "They are the standard weighting schemes for smoothing a periodogram — equivalently lag windows, since weighting neighbouring frequencies corresponds to tapering the sample autocovariances. They differ in how sharply they cut off and therefore in how much they smear genuine peaks.",
    "work": [
-    "Bartlett, Tukey–Hanning, Parzen smooth the periodogram.",
-    "Spectral windows: D."
+    "The raw periodogram is too rough, so nearby frequencies are averaged with weights.",
+    "A set of such weights is called a spectral window.",
+    "Bartlett, Tukey–Hanning and Parzen are the standard choices."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Ask what smooths a periodogram.",
@@ -274,9 +277,9 @@
    "answer": "C",
    "explanation": "|1 − θe^(−iω)|² = 1 + θ² − 2θcos ω = 1.49 − 1.4cos ω, giving 0.09 at ω = 0 and 2.89 at ω = π. Option B is what the PLUS convention yₜ = εₜ + θεₜ₋₁ would give, so the convention must be read from the question; option A has the AR form, with the polynomial in the denominator.",
    "work": [
-    "|1 − θe^(−iω)|² = 1 + θ² − 2θcos ω.",
-    "= 1.49 − 1.4cos ω.",
-    "So C."
+    "For yₜ = εₜ − θεₜ₋₁, f(ω) is proportional to |1 − θe^(−iω)|².",
+    "Expand this: 1 + θ² − 2θ cos ω.",
+    "With θ = 0.7 it is 1 + 0.49 − 1.4 cos ω = 1.49 − 1.4 cos ω."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Square the modulus of the MA polynomial.",
@@ -306,8 +309,9 @@
    "answer": "B",
    "explanation": "The PACF cuts off after lag p for an AR(p), which is what identifies the order; the ACF cuts off after lag q for an MA(q). Neither estimates a spectrum — that is the periodogram's job, and offering both as distractors is exactly what June 2026's question did.",
    "work": [
-    "PACF cuts off after lag p for AR(p).",
-    "Identifies AR order: B."
+    "The PACF at lag k is the effect of yₜ₋ₖ after the shorter lags are allowed for.",
+    "For an AR(p) it is 0 after lag p.",
+    "So the last lag with a clear spike gives the order of the AR process."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Ask which model makes it stop.",
@@ -337,9 +341,9 @@
    "answer": "D",
    "explanation": "Under white noise the spectral density is flat, so the cumulative sum of periodogram ordinates should rise linearly in frequency; the maximum departure from that line is compared with Kolmogorov–Smirnov-type bounds. It is the frequency-domain counterpart of the Ljung–Box test and is applied to residuals after fitting.",
    "work": [
-    "White noise: flat spectrum, linear cumulative periodogram.",
-    "Departure from the line tests whiteness.",
-    "So D."
+    "White noise has a flat spectrum: every frequency has the same share of the variance.",
+    "So the cumulative periodogram should rise along a straight line.",
+    "A large departure from the line is evidence against white noise."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Ask when the running total is a straight line.",
@@ -602,9 +606,9 @@
    "answer": "C",
    "explanation": "At each Fourier frequency there are only ever two sample quantities available, so the ordinate behaves like a scaled χ²₂ with two degrees of freedom whatever n is. Doubling n halves the spacing between frequencies, giving more ordinates rather than better ones — extra resolution rather than extra precision. Smoothing is what converts the one into the other.",
    "work": [
-    "Each ordinate uses one sine and one cosine coefficient.",
-    "Two degrees of freedom whatever n is.",
-    "So C."
+    "At each frequency, the periodogram uses just two numbers: a sine and a cosine coefficient.",
+    "So each ordinate behaves like a χ² variable with 2 degrees of freedom, whatever n is.",
+    "A longer series gives more frequencies, not a more precise value at each one."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Count the numbers behind each value.",

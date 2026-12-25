@@ -667,7 +667,7 @@ I.append(q(13, "single", "moderate",
  "The partial autocorrelation function of an AR(2) process:",
  ["is non-zero at lags 1 and 2 and zero beyond", "decays geometrically at every lag",
   "is zero at every lag", "cuts off after lag 1"],
- "B",
+ "A",
  "For an AR(p) the PACF cuts off at lag p, because beyond p there is no direct effect left once the intervening lags are accounted for. So an AR(2) has a PACF that is non-zero at lags 1 and 2 and zero thereafter — which is precisely how the order is identified. It is the ACF of an AR that decays geometrically."))
 
 I.append(q(14, "single", "moderate",

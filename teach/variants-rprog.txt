@@ -17,102 +17,153 @@ C Reading elements 2, 1, 3 gives 1, 3, 2, which is not in increasing order.
 D This is the output of rank(): the place of each element, not the order in which to read them.
 # j26v-q16-03
 Q Say which place each element takes in the sorted order.
+W rank() gives the place of each value in the sorted order.
+W 1 is the smallest, 2 is next, and 3 is the largest.
+W Written in the order of the original values 3, 1, 2, the ranks are 3 1 2.
 = [3,1,2].map((v,i,a)=>a.filter(w=>w<=v).length)
 A This is the output of order(): which element comes next.
 B This ranks 1 as the second smallest, but 1 is the smallest value.
 D These are the sorted values, not the place of each element.
 # j26v-q16-04
 Q Say what range() prints. It is not the statistical range.
+W range() returns two numbers: the smallest and the largest value.
+W The smallest is −154 and the largest is 6.
+W So R prints -154 6; the difference 160 needs diff(range(x)).
 = [min(1,6,-14,-154,0), max(1,6,-14,-154,0)]
 A [6] This is only the maximum.
 B [-154] This is only the minimum.
 C [6+154] This is the statistical range, which R gives with diff(range(x)).
 # j26v-q16-05
 Q Find what which() returns when some elements are negative.
+W The comparison gives FALSE FALSE TRUE TRUE FALSE.
+W which() returns the positions of the TRUE values, not the values themselves.
+W They are at positions 3 and 4.
 = [1,6,-14,-154,0].map((v,i)=>v<0?i+1:0).filter(Boolean)
 B These are the negative values, given by x[x < 0]. which() returns positions.
 C which() turns TRUE values into positions. It does not return TRUE.
 D [[1,6,-14,-154,0].filter(v=>v<0).length] This is how many are negative, given by sum(x < 0).
 # j26v-q16-06 rprog-t2.loops
 Q Follow the loop and find the returned value for n = 5.
+W The function starts with x = 1 and multiplies by i in each pass.
+W For i = 1 to 5, x becomes 1, 2, 6, 24, 120.
+W The last expression returns x, so f(5) is 120.
 = fact(5)
 A [1] This is x before the loop starts.
 C [4*5] This multiplies only the last two values, 4 and 5.
 D [5] This is the last value of i, not the product.
 # j26v-q16-07 rprog-t4.matrix
 Q Say in which direction R places the values 1 to 6 in the matrix.
+W matrix() has an argument byrow, and its default is FALSE.
+W So the numbers go down the first column, then down the next.
+W Here the columns are (1, 2), (3, 4) and (5, 6).
 = why The default byrow = FALSE fills down each column in turn.
 A matrix() has no diagonal filling. diag() is a different function.
 B Filling by row needs byrow = TRUE.
 D The placement is fixed, so the same call always gives the same matrix.
 # j26v-q16-08 rprog-t4.matrix
 Q Say what the plain * does with two matrices of the same size.
+W In R, ordinary operators such as + and * work element by element.
+W So A * B multiplies the entries that stand in the same place.
+W Matrix multiplication needs the operator %*%.
 = why In R every arithmetic operator, * included, works entry by entry.
 A Equal sizes are exactly what * needs, so there is no error.
 B The cross product A′B is crossprod(A, B).
 C Matrix multiplication is written %*%.
 # j26v-q16-09 rprog-t3.scope
 Q Decide which x the function uses, then add.
+W Inside f, x <- 5 makes a local x, which hides the outer x = 3.
+W The call sets y = 4.
+W f returns 5 + 4 = 9.
 = 5 + 4
 B [3] This is the global x. The function does not return it.
 C [4] This is the argument y before anything is added.
 D [3 + 4] This uses the global x = 3. Inside f the local x = 5 hides it.
 # j26v-q16-10
 Q Read the vector backwards.
+W rev() turns the order round; it does not sort.
+W Read 4, 2, 9 from right to left.
+W The result is 9 2 4.
 = [4,2,9].reverse()
 A This is decreasing order. rev() does not compare the values.
 C This is the original vector.
 D This is the output of sort().
 # j26v-q21-01 maths-t1.rank
 Q Find the rank of a column vector times a row vector.
+W Column j of uv′ is u multiplied by the number vⱼ.
+W So all columns are multiples of the same vector u.
+W Since u and v are not zero, the rank is 1.
 = why Every column of uv′ is a multiple of u, and uv′ is not zero.
 A All n columns point in the same direction, so they are not independent when n > 1.
 B ~ Rank 0 means the zero matrix, but u and v are non-zero.
 D ~ Two independent columns would be needed. Each column is a multiple of the same u.
 # j26v-q21-02
 Q Add the diagonal entries of uv′.
+W The entry in row i and column i of uv′ is uᵢvᵢ.
+W The trace adds these diagonal entries: Σuᵢvᵢ.
+W This sum is equal to u′v.
 = why Σ uᵢvᵢ is the inner product u′v.
 A ~ It is zero only when u and v are orthogonal.
 B This is the matrix itself. A trace is a single number.
 C This is the trace of the identity matrix.
 # j26v-q21-03
 Q Find the one eigenvalue of uv′ that need not be zero.
+W Apply the matrix to u: (uv′)u = u(v′u).
+W v′u is a number equal to u′v, so u is an eigenvector with this eigenvalue.
+W The rank is 1, so there is no other non-zero eigenvalue.
 = why (uv′)u = u(v′u) = (u′v)u.
 B The length of u alone cannot be right: doubling v doubles the matrix and its eigenvalue.
 C This would need u′v = n, as when u = v = 1.
 D ~ This happens only when u′v = 1.
 # j26v-q21-04
 Q Multiply uv′ by itself and simplify.
+W Write the product: (uv′)(uv′) = u(v′u)v′.
+W The middle part v′u is a number, equal to u′v.
+W Take it to the front: (u′v)uv′.
 = why The middle factor v′u is a number, so u(v′u)v′ = (u′v)uv′.
 A ~ This happens only when u′v = 0.
 C This happens only when u′v = 1.
 D The transpose is vu′, a different matrix in general.
 # j26v-q21-05
 Q Find two properties of the matrix that subtracts the mean.
+W Centring a vector that is already centred changes nothing, so C² = C: C is idempotent.
+W For an idempotent matrix, the rank equals the trace.
+W The trace is n(1 − 1/n) = n − 1.
 = why C² = C, and for an idempotent matrix the rank is the trace, n − 1.
 A Subtracting the mean a second time changes nothing, so C² = C.
 B The matrix (1/n)11′ has rank 1. What is left has rank n − 1.
 D C times the vector of ones is 0, so C is singular and its rank is below n.
 # j26v-q21-06
 Q Apply the centring matrix to a vector of ones.
+W Multiplying a vector by C subtracts its mean from every entry.
+W All entries of the vector 1 are 1, so its mean is 1.
+W Every entry becomes 1 − 1 = 0.
 = why Each entry of 1 equals the mean 1, so every deviation is 0.
 A This is 11′ times 1, not C times 1.
 B C1 is a vector, and I is a matrix.
 C ~ Leaving 1 unchanged would mean that no mean was subtracted.
 # j26v-q21-07
 Q Find the eigenvalues of the matrix whose entries are all 1.
+W All rows of J are the same, so its rank is 1 and n − 1 eigenvalues are 0.
+W The sum of the eigenvalues is the trace, which is n.
+W So the remaining eigenvalue is n.
 = why J1 = n1, and Jx = 0 for every x whose entries add to 0.
 B The non-zero eigenvalue is n, and it occurs once.
 C The sum of eigenvalues must be the trace n. This gives n².
 D The sum is n, as needed, but then no eigenvalue would be 0. J has rank 1, so n − 1 of them are.
 # j26v-q21-08
 Q Track the sizes of the three factors.
+W Write the sizes: a′ is 1 × n, A is n × n and b is n × 1.
+W The inner sizes match, and the outer sizes give 1 × 1.
+W So the result is a single number, a scalar.
 = why (1 × n)(n × n)(n × 1) = 1 × 1.
 A All the inner sizes match, so the product is defined.
 C This is the size of Ab. Multiplying by a′ on the left reduces it to one number.
 D This is the size of A alone.
 # j26v-q21-09
 Q Square P and see what comes back.
+W Put c = u′v and square: P² = I − 2uv′/c + uv′uv′/c².
+W Since v′u = c, uv′uv′ = c × uv′, so the last term is uv′/c.
+W P² = I − uv′/c = P, so P is idempotent.
 = why P² = I − 2uv′/c + uv′/c = P with c = u′v.
 A Pu = u − u = 0 with u ≠ 0, so P has no inverse.
 B For n > 1, P leaves unchanged every vector orthogonal to v, so P² is not zero.
@@ -125,24 +176,36 @@ B The inverse of A² is (A⁻¹)², with no correction term.
 C The inverse of a product is B⁻¹A⁻¹, a different rule.
 # j26v-q21-11 rprog-t5.trace
 Q Multiply the numbers 1 to 6.
+W 1:6 is the vector 1, 2, 3, 4, 5, 6.
+W prod() multiplies all its values together.
+W 1 × 2 × 3 × 4 × 5 × 6 = 720.
 = fact(6)
 B [fact(5)] This stops at 5.
 C [total([1,2,3,4,5,6])] This is sum(1:6).
 D [6] This is the last value, or length(1:6).
 # j26v-q21-12 rprog-t2.loops
 Q Follow the loop that starts at 0 and adds.
+W The function starts with s = 0 and adds each i from 1 to 10.
+W The sum 1 + 2 + ⋯ + 10 is 10 × 11/2.
+W This means that g(10) is 55.
 = sum(1, 10, i => i)
 A [fact(10)] This is 10!, from a loop that multiplies.
 C [10] This is the last value of i.
 D [10*10] This is n². The loop adds 1, 2, …, 10, not ten tens.
 # j26v-q21-13 rprog-t3.scope
 Q Say what an R function gives back when return() is not used.
+W In function(x) x + 1 there is no return(), but a value still comes back.
+W R evaluates the lines of the function one after another.
+W It returns the value of the last expression it evaluated.
 = why function(x) x + 1 returns x + 1 with no return() call.
 A The first argument is returned only if it is the last expression.
 B return() is optional. It is used to leave a function early.
 D A list comes back only if the last expression is a list.
 # j26v-q21-14 rprog-t5.trace
 Q Write the running totals of 1, 2, 3, 4.
+W cumsum() gives a running total, so there is one value for each element.
+W Add one number at a time: 1, 1 + 2 = 3, 3 + 3 = 6, 6 + 4 = 10.
+W R prints 1 3 6 10.
 = [1,2,3,4].map((_,i,a)=>total(a.slice(0,i+1)))
 A This is rev(1:4).
 B This is 1:4 itself, before adding.
@@ -158,132 +221,198 @@ C [4] This is n, or x after two passes.
 D [2] This is x after the first pass.
 # j26v-q21-16 rprog-t3.scope
 Q Decide which x the function uses, then add.
+W Inside f, x <- 5 makes a local x, which is used instead of the outer x = 3.
+W The call sets y = 4.
+W f returns 5 + 4 = 9.
 = 5 + 4
 A [3 + 4] This uses the global x. Inside f the local x = 5 hides it.
 C [3] This is the global x, which is not used here.
 D [4] This is y alone.
 # j26v-q21-17 rprog-t3.scope
 Q Say what x is outside the function after the call.
+W The assignment x <- 5 is inside the function, so it makes a local variable.
+W The local variable disappears when f ends.
+W The global x was never changed, so it is still 3.
 = 3
 A [5] This is the local x. It disappears when the function ends.
 B x was assigned 3 at the top level, so it is defined.
 D [5 + 4] This is the value the call returns, not the value of x.
 # j26v-q21-18 rprog-t5.trace
 Q List the numbers from 2 to 10 in steps of 2.
+W seq(2, 10, by = 2) starts at 2 and adds 2 each time.
+W It stops when it would go beyond 10.
+W 10 is reached exactly, so the result is 2 4 6 8 10.
 = [2,4,6,8,10]
 A The end point 10 is reached exactly, so it is included.
 B These are only the two end points.
 C This has steps of 1 and starts at 1.
 # j26v-q21-19 rprog-t5.trace
 Q Repeat the pair 1, 2 three times.
+W The argument times says how often the whole vector is repeated.
+W So the block 1 2 is written three times.
+W The result is 1 2 1 2 1 2; each = 3 would give 1 1 1 2 2 2.
 = [1,2,1,2,1,2]
 B This is rep(c(1, 2), each = 3).
 C This is c(1, 2) * 3. rep() copies values and does not multiply.
 D This is 1:3.
 # j26v-q21-20 rprog-t5.trace
 Q Give the value of 0!.
+W The rule is n! = n × (n − 1)!.
+W For n = 1 it says 1! = 1 × 0!.
+W Since 1! = 1, 0! must be 1, and R returns 1.
 = fact(0)
 A 0! is a defined number, not a missing value.
 C [0] An empty product is 1, not 0. With 0! = 0, 1! = 1 × 0! would be 0.
 D Only negative arguments cause trouble. There R warns and gives no usable number.
 # j26v-q48-01
 Q Say what range() prints for these three numbers.
+W range() returns two numbers, the smallest value and the largest value.
+W Among 4, 9 and 1 these are 1 and 9.
+W So R prints 1 9, not the difference 8.
 = [min(4,9,1), max(4,9,1)]
 A [4] This is only the first element.
 B These two are the right numbers in the wrong order. The minimum comes first.
 D [9-1] This is the statistical range, diff(range(x)).
 # j26v-q48-02
 Q Write R code that gives the maximum minus the minimum as one number.
+W The statistical range is one number: largest minus smallest.
+W In R, range(x) returns both of these numbers.
+W diff() subtracts the first from the second, so write diff(range(x)).
 = why diff() of c(min, max) is max − min.
 A This returns two numbers, the minimum and the maximum.
 B Base R has no function called span for vectors.
 C This is only the maximum. The minimum still has to be subtracted.
 # j26v-q48-03
 Q Find the position of the largest element.
+W which.max() returns a position, not a value.
+W The largest of 3, 8 and 5 is 8.
+W It stands in position 2, so R prints 2.
 = [3,8,5].indexOf(max(3,8,5)) + 1
 B [[3,8,5].indexOf(3) + 1] This is the position of the smallest element, given by which.min().
 C [3] The third element is 5, which is not the largest.
 D [max(3,8,5)] This is the largest value, given by max(), not its position.
 # j26v-q48-04
 Q Find the positions of the positive elements.
+W The comparison gives TRUE FALSE TRUE FALSE.
+W which() returns the positions of the TRUE values.
+W They are at positions 1 and 3.
 = [2,-1,4,-6].map((v,i)=>v>0?i+1:0).filter(Boolean)
 A Positions 2 and 4 hold −1 and −6, the negative elements. The positive values happen to be 2 and 4 as well, but those are values.
 C These are the first two values of the vector.
 D This is the test x > 0 itself, before which() is applied.
 # j26v-q48-05
 Q Find the elements kept by the condition x > 0.
+W The comparison x > 0 gives TRUE FALSE TRUE FALSE.
+W Used inside [ ], it keeps the values that stand at TRUE.
+W These are 2 and 4.
 = [2,-1,4,-6].filter(v=>v>0)
 A [2+4] This is the sum of the positive elements.
 B These are their positions, given by which(x > 0).
 D This is part of the logical test, not the elements it selects.
 # j26v-q48-06 rprog-t5.trace
 Q Say what var() divides the sum of squares by.
+W Try a small example: var(c(1, 3)). The mean is 2, and the squared deviations add up to 2.
+W R returns 2, which is 2/(2 − 1).
+W So the divisor is n − 1, not n.
 = why var(c(1, 3)) is 2 in R, and the sum of squares is 2, so the divisor is 1 = n − 1.
 A Dividing by n gives the maximum likelihood version. R does not use it.
 B For c(1, 3) this would give 2/3, but R gives 2.
 C For n = 2 this would divide by zero, yet var(c(1, 3)) works.
 # j26v-q48-07 rprog-t5.trace
 Q Say what summary() prints for a numeric vector.
+W summary() is made to describe a numeric vector quickly.
+W It gives the five numbers min, Q1, median, Q3 and max.
+W It also gives the mean, so there are six values.
 = why R prints Min., 1st Qu., Median, Mean, 3rd Qu. and Max.
 B Plots come from plot(), hist() or boxplot().
 C The mean is one of six numbers printed.
 D The variance is not printed. Use var(x).
 # j26v-q50-01
 Q Square each element, then add.
+W x^2 squares each element: 4, 9, 16.
+W The minus sign disappears, because (−3)² = 9.
+W The sum is 4 + 9 + 16 = 29.
 = total([2,-3,4].map(v=>v*v))
 A [pow(2-3+4, 2)] This adds first and squares afterwards, which is sum(x)^2.
 C [2-3+4] This is sum(x), with no squaring.
 D This is x^2 before adding.
 # j26v-q50-02 rprog-t4.matrix
 Q Say what matrix multiplication of a plain vector with itself gives.
+W For two plain vectors, %*% multiplies a row by a column.
+W The sizes are (1 × n)(n × 1), so the result is 1 × 1.
+W Its only entry is Σxᵢ², the inner product, and R keeps it as a matrix.
 = why R treats the first vector as a row and the second as a column, giving a 1 × 1 matrix with Σxᵢ².
 A Element-wise squares come from x * x or x^2.
 B The outer product is x %o% x, an n × n matrix.
 D R chooses row or column for a plain vector so that the sizes match.
 # j26v-q50-03
 Q Square each element of the vector.
+W The operator ^ works on each element separately.
+W 2² = 4, (−3)² = 9 and 4² = 16.
+W So R prints 4 9 16.
 = [2,-3,4].map(v=>v*v)
 A Squaring −3 gives +9. The sign does not survive.
 B [total([2,-3,4].map(v=>v*v))] This is sum(x^2), one number.
 C This is x with no squaring.
 # j26v-q50-04
 Q Say where the printed output stands in a program put in order.
+W The objects are created first, and the calculations use them.
+W Printing needs a result that already exists.
+W So the printed output comes last.
 = why A result can be printed only after the statements that produce it.
 B Creating an object prints nothing. The calculation and the print call come in between.
 C The order of a program is fixed by what each line needs.
 D Nothing has been computed at the start.
 # j26v-q50-05
 Q Say what happens to y when x is changed after y <- x.
+W y <- x gives y the values that x has at this moment.
+W When x is changed later, R makes the change only for x.
+W So y keeps its old values.
 = why R copies on modification, so y keeps the old values.
 A Changing x is an ordinary assignment and gives no error.
 C Only rm(y) removes y.
 D This is how references work in some other languages. R vectors behave as copies.
 # j26v-q50-06
 Q Count the elements after squaring a vector of four.
+W The vector has 4 elements: 1, −1, 3.5 and 2.
+W ^2 squares each of them separately.
+W So the result also has 4 elements.
 = [1,-1,3.5,2].map(v=>v*v).length
 A [4*4] This squares the number of elements. Only the values are squared.
 B [2] This is the exponent, not a length.
 D [1] One number would come from sum() of the squares.
 # j26v-q50-07
 Q Take the square root of each element.
+W sqrt() works on each element separately.
+W √1 = 1, √4 = 2 and √9 = 3.
+W So R prints 1 2 3.
 = [1,4,9].map(v=>sqrt(v))
 A This is z with no square root taken.
 B [sqrt(1+4+9)] This is √(1 + 4 + 9), the root of the sum.
 C [1+4+9] This is sum(z).
 # j26v-q50-08 rprog-t4.matrix
 Q Give the shape of the outer product of a vector of length 3 with itself.
+W %o% is the outer product: every element of the first vector times every element of the second.
+W With 3 elements in each, there are 3 × 3 products.
+W The result is a 3 × 3 matrix with entries xᵢxⱼ.
 = why Entry (i, j) is xᵢxⱼ for i, j = 1, 2, 3, which makes 3 × 3 entries.
 B The outer product works for vectors of any lengths.
 C Element-wise multiplication x * x gives a vector of length 3.
 D The inner product x %*% x gives the single number.
 # j26v-q50-09
 Q Compare the two assignment signs of R.
+W At the prompt, x <- 5 and x = 5 both give x the value 5.
+W Inside a function call, = only names an argument, as in mean(x = y).
+W So the two are largely interchangeable at the top level only.
 = why x <- 5 and x = 5 both assign at the prompt. Inside a call, = names an argument.
 A x = 5 is valid R at the top level.
 C <- is the usual assignment sign.
 D At the top level both do the same job.
 # j26v-q50-10
 Q Square each of the numbers 1 to 4.
+W 1:4 is the vector 1, 2, 3, 4.
+W ^2 squares each element separately.
+W The result is 1 4 9 16.
 = [1,2,3,4].map(v=>v*v)
 A [1+4+9+16] This is sum(x^2).
 B This is x with no squaring.
@@ -292,30 +421,45 @@ D This is 2 * x: doubling, not squaring.
 == inference_pyq_variants
 # j26v-q49-01 rprog-t6.na
 Q Say what sum() gives when one value is missing.
+W NA means that the value is missing, so it is unknown.
+W 1 + unknown + 3 is also unknown, so sum() returns NA.
+W With na.rm = TRUE, R leaves the NA out and returns 4.
 = why Arithmetic with an unknown value has an unknown result, so R returns NA.
 B ~ The missing value makes the total unknown. R does not reset it to 0.
 C [1+3] This skips the missing value, which needs na.rm = TRUE.
 D R gives NA quietly. It does not stop.
 # j26v-q49-02 rprog-t5.trace
 Q Say what table() reports about a vector.
+W table() looks for the different values in the vector: a and b.
+W It then counts how often each one occurs.
+W Here the output is a: 2 and b: 1, a frequency count.
 = why table() lists each distinct value with its count: a 2, b 1.
 A [3] This is the length of the vector.
 C The distinct values alone come from unique().
 D Positions come from which().
 # j26v-q49-03 rprog-t5.trace
 Q Decide whether at least one element is greater than 2.
+W R compares each element with 2: FALSE, FALSE, TRUE.
+W any() asks whether at least one of these is TRUE.
+W The third one is, so the result is TRUE.
 = why 3 > 2 is TRUE, and any() needs only one TRUE.
 A This is the result of all(), since 1 and 2 are not greater than 2.
 B [3] This is the element that passes the test. any() returns only TRUE or FALSE.
 D [[1,2,3].filter(v=>v>2).length] This is how many pass, given by sum(x > 2).
 # j26v-q49-04 inference-t12.power
 Q Pick the definition of power.
+W Power measures how well a test finds a false H₀.
+W So take H₁ as true and ask for the chance of rejecting H₀.
+W This is P(reject H₀ | H₁ true) = 1 − β.
 = why Power is the chance of rejecting H₀ when H₁ is true.
 A This is the size, the chance of a Type I error.
 B This is β, the chance of a Type II error.
 C This is the chance of keeping H₀ when it is true.
 # j26v-q49-05 probability-t5.binomial
 Q Find the chance of 4 or 5 successes in 5 fair trials.
+W X ≥ 4 means 4 or 5 successes in 5 trials.
+W These make C(5, 4) + C(5, 5) = 5 + 1 = 6 of the 32 equally likely outcomes.
+W The probability is 6/32 = 3/16.
 = (C(5,4) + C(5,5))/32
 B [16/32] This is P(X ≥ 3), by symmetry.
 C [C(5,4)/32] This is P(X = 4) alone. X = 5 is left out.
@@ -331,18 +475,27 @@ C [3/4] This is the chance of success in one trial.
 D [5*pow(3/4, 4)/4] This is P(X = 4).
 # j26v-q49-07 inference-t12.power
 Q Turn the power into the chance of a Type II error.
+W β is the chance of keeping a false H₀, and power is the chance of rejecting it.
+W The two add up to 1.
+W β = 1 − 0.72 = 0.28.
 = 1 - 0.72
 A [0.72/2] The power was halved. β is what is left of 1.
 B [0.72] This is the power itself.
 D ~ This is a common value of α. It is not linked to β in this way.
 # j26v-q49-08 inference-t12.power
 Q Say whether a test on a discrete statistic can have size exactly 0.05.
+W A discrete statistic can give only certain sizes.
+W For 5 fair tosses, rejecting at 5 heads gives 1/32 ≈ 0.031, and rejecting at 4 or more gives 6/32 ≈ 0.188.
+W 0.05 lies between them, so it needs randomisation.
 = 1/32 < 0.05 && 6/32 > 0.05
 A With n = 5 fair tosses the sizes jump from 0.031 to 0.188 and miss 0.05.
 B A larger n gives more possible sizes, but they are still separate values.
 C A particular statistic could happen to give 0.05 exactly.
 # j26v-q49-09 inference-t12.power
 Q Say why a test would reject with a certain probability on a boundary value.
+W One rejection region gives a size below α, and the next larger one gives a size above α.
+W On the boundary value, reject only with some probability γ.
+W Choosing γ suitably makes the size exactly α.
 = why The extra probability γ fills the gap between two attainable sizes.
 B Power is a probability, so it cannot exceed 1.
 C It adds a step to the procedure.
@@ -367,12 +520,18 @@ B [1 - 0.8] This is the chance of one failure.
 D [1 - pow(0.8, 4)] This is β, the chance of not rejecting.
 # j26v-q49-12 probability-t5.binomial
 Q List C(5, 0) to C(5, 5).
+W The coefficients are C(5, k) for k = 0, 1, …, 5, so there are six of them.
+W They are 1, 5, 10, 10, 5, 1.
+W Check: they add up to 32 = 2⁵.
 = [0,1,2,3,4,5].map(k => C(5, k)).join(" ") === "1 5 10 10 5 1"
 A The two middle coefficients 10 and 10 are missing. The sum must be 32.
 B This is the row for n = 4. It adds to 16.
 C This is the row for n = 6. It adds to 64.
 # j26v-q49-13 inference-t12.power
 Q Judge a test that rejects equally often under both hypotheses.
+W The test rejects with probability 0.5 when H₀ is true.
+W It also rejects with probability 0.5 when H₁ is true.
+W So its decision says nothing about which one holds, like tossing a coin.
 = why The chance of rejecting is 0.5 whichever hypothesis is true, so the result carries no information.
 B Consistency means that the power tends to 1 as n grows. Nothing here says so.
 C It rejects half the time in both cases, exactly as a coin would.

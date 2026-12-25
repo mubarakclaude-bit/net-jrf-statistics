@@ -567,9 +567,9 @@ I.append(q(9, "numeric", "moderate",
 
 I.append(q(10, "numeric", "moderate",
  "X₁,…,X₂₅ are iid N(μ, 100) with σ = 10 known. H₀: μ = 50 is tested against H₁: μ > 50 at α = 0.05, rejecting when x̄ > 50 + 1.645(σ/√n). The power at μ = 54 is approximately:",
- ["0.6387", "0.3612", "0.8023", "0.0500"],
- "C",
- "σ/√n = 10/5 = 2, so the region is x̄ > 50 + 1.645(2) = 53.29. Under μ = 54 this gives P(Z > (53.29 − 54)/2) = P(Z > −0.355) = 0.6387. Equivalently π(54) = P(Z > 1.645 − (54 − 50)√25/10) = P(Z > 1.645 − 2). Option B is the Type II error 1 − 0.6387, and option D is the size — the power read under the null instead of the alternative.",
+ ["0.6387", "0.3612", "0.0500", "0.8023"],
+ "A",
+ "σ/√n = 10/5 = 2, so the region is x̄ > 50 + 1.645(2) = 53.29. Under μ = 54 this gives P(Z > (53.29 − 54)/2) = P(Z > −0.355) = 0.6387. Equivalently π(54) = P(Z > 1.645 − (54 − 50)√25/10) = P(Z > 1.645 − 2). Option B is the Type II error 1 − 0.6387, and option C is the size — the power read under the null instead of the alternative.",
  check="Use π(μ) = P(Z > z_α − (μ − μ₀)√n/σ). Here (54 − 50)(5)/10 = 2, so the argument is 1.645 − 2 = −0.355."))
 
 I.append(q(11, "single", "moderate",
@@ -674,7 +674,7 @@ I.append(q(20, "single", "hard",
 # "option X" reference inside the explanation just swaps the same two letters.
 import re
 LET = "ABCD"
-WANT = {"inf-t12-m-03": "C", "inf-t12-m-05": "D", "inf-t12-m-10": "D",
+WANT = {"inf-t12-m-03": "C", "inf-t12-m-05": "D",
         "inf-t12-m-11": "C", "inf-t12-m-13": "D", "inf-t12-m-15": "C",
         "inf-t12-m-16": "D", "inf-t12-m-17": "C", "inf-t12-m-19": "D"}
 

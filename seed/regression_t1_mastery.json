@@ -52,9 +52,9 @@
    "answer": "B",
    "explanation": "e = y − ŷ = y − Hy = (I − H)y = My. Hy is the fitted vector, (X′X)⁻¹X′y is the coefficient vector and Xβ̂ is again the fitted vector.",
    "work": [
-    "e = y − ŷ = y − Hy.",
-    "= (I − H)y = My.",
-    "So B."
+    "The residual is e = y − ŷ, and ŷ = Xβ̂ = X(X′X)⁻¹X′y.",
+    "So e = y − X(X′X)⁻¹X′y.",
+    "Take y out: e = [I − X(X′X)⁻¹X′]y = My."
    ],
    "concept": "regression-t1.hat",
    "asked": "Take the fitted values from y.",
@@ -182,9 +182,9 @@
    "answer": "B",
    "explanation": "H is idempotent, so any eigenvalue satisfies λ² = λ, which gives 0 or 1. The eigenvalue 1 appears k times and 0 appears n − k times, so not all are 1, and they are not distinct.",
    "work": [
-    "H² = H, so λ² = λ.",
-    "λ = 0 or 1 (1 with multiplicity k).",
-    "So B."
+    "H is a projection, so H² = H.",
+    "If Hv = λv, then H²v = λ²v, so λ² = λ.",
+    "The only solutions are λ = 0 and λ = 1; the value 1 occurs k times."
    ],
    "concept": "regression-t1.hat",
    "asked": "Use H² = H.",
@@ -247,9 +247,9 @@
    "answer": "D",
    "explanation": "Var(e) = Var(Mu) = M(σ²I)M′ = σ²M. The residuals are therefore correlated and have unequal variances 1 − h_ii. σ²I is the error covariance, σ²H is Var(ŷ) and σ²(X′X)⁻¹ is Var(β̂).",
    "work": [
-    "e = Mu.",
-    "Var(e) = Mσ²IM′ = σ²M (M symmetric idempotent).",
-    "So D."
+    "MX = 0, so e = My = Mu.",
+    "Var(e) = M(σ²I)M′ = σ²MM′.",
+    "M is symmetric and idempotent, so MM′ = M and Var(e) = σ²M."
    ],
    "concept": "regression-t1.hat",
    "asked": "Write e = Mu and find its variance.",
@@ -330,9 +330,9 @@
    "answer": "B",
    "explanation": "Cov(Hy, My) = H(σ²I)M′ = σ²HM = σ²(H − HH) = 0. H is not the identity, M has rank n − k, and an intercept is not needed for this covariance to vanish.",
    "work": [
-    "Cov(Hy, My) = Hσ²IM′.",
-    "= σ²HM = σ²(H − H²) = 0.",
-    "So B."
+    "ŷ = Hy and e = My, where M = I − H.",
+    "Cov(ŷ, e) = Hσ²IM′ = σ²HM.",
+    "HM = H − H² = 0, so the two are uncorrelated."
    ],
    "concept": "regression-t1.hat",
    "asked": "Find the covariance of Hy and My.",
@@ -395,9 +395,9 @@
    "answer": "D",
    "explanation": "e′e = u′Mu, and M is symmetric idempotent of rank n − k, so the quadratic form is a sum of n − k independent squared normals. Using n or k gives the wrong count, and a t distribution is a ratio, not a sum of squares.",
    "work": [
-    "e′e = u′Mu, with M symmetric idempotent of rank n − k.",
-    "So e′e/σ² ~ χ²(n − k).",
-    "So D."
+    "e = Mu, so e′e = u′Mu.",
+    "M is symmetric and idempotent, with rank tr(M) = n − k.",
+    "So e′e/σ² is a sum of n − k independent squared standard normals: χ² with n − k df."
    ],
    "concept": "regression-t1.chisq",
    "asked": "Find the rank of M.",
@@ -492,9 +492,9 @@
    "answer": "A",
    "explanation": "Σh_ii = tr(H) = k. They sum to n − k only for M. They are all 1/n only for a model that fits just a constant.",
    "work": [
-    "Σhᵢᵢ = tr(H).",
-    "= k.",
-    "So A."
+    "The leverages are the diagonal entries of H, so their sum is tr(H).",
+    "tr[X(X′X)⁻¹X′] = tr[(X′X)⁻¹X′X] by the cyclic rule.",
+    "This is the trace of the k × k identity matrix, which is k."
    ],
    "concept": "regression-t1.hat",
    "asked": "Take the trace of H.",
@@ -673,9 +673,9 @@
    "answer": "A",
    "explanation": "The indicator column makes the fitted line pass exactly through y₁, so ŷ₁ = y₁ and e₁ = 0. Since ŷ₁ = Σh₁ⱼyⱼ equals y₁ for every y, h₁₁ = 1. The five-point calculation confirms h₁₁ = 1 and e₁ = 0.",
    "work": [
-    "The indicator column lets the fit pass through y₁ exactly.",
-    "So ŷ₁ = y₁ for every y: h₁₁ = 1 and e₁ = 0.",
-    "So A."
+    "The extra column can change the fit for observation 1 without affecting any other.",
+    "Least squares therefore makes ŷ₁ = y₁ exactly, so e₁ = 0.",
+    "ŷ₁ = y₁ for every y means that h₁₁ = 1."
    ],
    "concept": "regression-t1.hat",
    "asked": "Ask what the extra column can do for that one point.",

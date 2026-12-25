@@ -19,8 +19,9 @@
    "explanation": "T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀). The factor is n because the covariance of x̄ is Σ/n, and inverting Σ/n brings out n, just as the one-sample t uses √n. The terms n − 1 and n − p belong to S and to the F conversion, not to the multiplier.",
    "srcQ": 4,
    "work": [
-    "Cov(x̄) = Σ/n, estimated by S/n.",
-    "(S/n)⁻¹ = nS⁻¹, so T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀): the multiplier is n."
+    "The covariance matrix of x̄ is Σ/n, which is estimated by S/n.",
+    "T² measures the distance of x̄ from μ₀ with the inverse of this matrix, and (S/n)⁻¹ = nS⁻¹.",
+    "So T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀), and the multiplier is n."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Complete the formula for the one-sample T² statistic.",
@@ -50,8 +51,9 @@
    "explanation": "With p = 1, S⁻¹ is 1/s², so T² = n(x̄ − μ₀)²/s² = [(x̄ − μ₀)/(s/√n)]² = t². Trap: t itself (option D) can be negative, but T² is a squared distance and can never be negative.",
    "srcQ": 4,
    "work": [
-    "For p = 1, S⁻¹ = 1/s².",
-    "T² = n(x̄ − μ₀)²/s² = [(x̄ − μ₀)/(s/√n)]² = t²: B."
+    "With one variable, S is the ordinary variance s², so S⁻¹ = 1/s².",
+    "T² = n(x̄ − μ₀)²/s².",
+    "This is the square of (x̄ − μ₀)/(s/√n), so it is t²."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Write T² when there is only one variable.",
@@ -81,8 +83,9 @@
    "explanation": "In the one-sample case, (n − p)T²/[(n − 1)p] ~ F(p, n − p). With n = 20 and p = 4 that is F(4, 16). Trap: the order matters. The numerator degrees of freedom equal the dimension p, so (16, 4) has them reversed.",
    "srcQ": 4,
    "work": [
-    "Rule: (n − p)T²/((n − 1)p) ~ F(p, n − p) in the one-sample case.",
-    "Substitute: p = 4 and n − p = 20 − 4 = 16."
+    "Rule for one sample: (n − p)T²/((n − 1)p) ~ F(p, n − p).",
+    "The first df is p = 4.",
+    "The second is n − p = 20 − 4 = 16, so the pair is (4, 16)."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Give the two degrees of freedom of the F distribution linked with T².",
@@ -144,8 +147,9 @@
    "explanation": "S is built from n − 1 independent deviation vectors in p dimensions. It is invertible only if n − 1 ≥ p, that is n > p. With n ≤ p, S is singular and S⁻¹ in T² does not exist.",
    "srcQ": 4,
    "work": [
-    "S has rank at most n − 1, because the deviations add to zero.",
-    "A p × p inverse needs n − 1 ≥ p, that is n > p: A."
+    "S is built from the n deviations xᵢ − x̄, which add up to zero.",
+    "So its rank is at most n − 1.",
+    "An invertible p × p matrix needs rank p, so n − 1 ≥ p, that is n > p."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Find what sample size lets S have an inverse.",
@@ -207,8 +211,9 @@
    "explanation": "In the two-sample case the F degrees of freedom are (p, n₁ + n₂ − p − 1) = (3, 10 + 12 − 3 − 1) = (3, 18). Trap: (3, 20) uses n₁ + n₂ − 2, the t-test's degrees of freedom, and forgets to subtract the further p − 1.",
    "srcQ": 4,
    "work": [
-    "Rule: in the two-sample case, (n₁ + n₂ − p − 1)T²/((n₁ + n₂ − 2)p) ~ F(p, n₁ + n₂ − p − 1).",
-    "Substitute: p = 3 and 10 + 12 − 3 − 1 = 18."
+    "Rule for two samples: the F has df p and n₁ + n₂ − p − 1.",
+    "The first is p = 3.",
+    "The second is 10 + 12 − 3 − 1 = 18, so the pair is (3, 18)."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Give the degrees of freedom of F for two samples.",
@@ -270,8 +275,9 @@
    "explanation": "Maximise the multivariate normal likelihood with μ fixed at μ₀ and with μ free. The likelihood ratio turns out to be a decreasing function of T², so rejecting for large T² is the likelihood ratio test. Σ is unknown and estimated by S, and the test assumes normality, so it is not nonparametric.",
    "srcQ": 4,
    "work": [
-    "Under H₀ and overall, the maximised likelihoods give Λ = |Σ̂|/|Σ̂₀| = 1/[1 + T²/(n − 1)].",
-    "Λ falls as T² grows, so \"small Λ\" is \"large T²\": the likelihood ratio test, A."
+    "Compare the largest likelihood under H₀ with the largest one overall.",
+    "Their ratio works out as a power of 1/[1 + T²/(n − 1)].",
+    "It gets smaller as T² grows, so rejecting for large T² is the likelihood ratio test."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Say where the T² test comes from.",
@@ -301,8 +307,9 @@
    "explanation": "T² measures the squared standardised distance of x̄ from μ₀. A large distance is evidence against H₀, so the test rejects H₀ when T² exceeds the F-based critical value. It is a right-tailed test.",
    "srcQ": 4,
    "work": [
-    "T² = 0 when x̄ = μ₀, and it grows with the distance.",
-    "Large T² contradicts H₀: reject, B."
+    "T² is a squared distance between x̄ and μ₀.",
+    "If H₀ is true, this distance should be small.",
+    "So a large T² is evidence against H₀, and H₀ is rejected."
    ],
    "concept": "multivariate-t4.hotelling",
    "asked": "Say what a large T² means for the null hypothesis.",
@@ -364,8 +371,9 @@
    "explanation": "Write Ŷ = Σ over all units of (yᵢ/πᵢ)Iᵢ, where Iᵢ indicates selection and E(Iᵢ) = πᵢ. Then E(Ŷ) = Σ yᵢ = Y. So the estimator is unbiased for the total under any design with every πᵢ > 0, not just SRS.",
    "srcQ": 8,
    "work": [
-    "Ŷ = Σ yᵢIᵢ/πᵢ over all N units, with E(Iᵢ) = πᵢ.",
-    "E(Ŷ) = Σ yᵢ = Y for any design with πᵢ > 0: D."
+    "Write the estimator over all N units: Ŷ = Σyᵢ Iᵢ/πᵢ, where Iᵢ = 1 if unit i is in the sample.",
+    "Since E(Iᵢ) = πᵢ, each term has mean yᵢ.",
+    "So E(Ŷ) = Σyᵢ = Y, and the estimator is unbiased for the total."
    ],
    "concept": "sampling-t1.ht",
    "asked": "Judge the bias of the Horvitz–Thompson estimator.",
@@ -395,8 +403,9 @@
    "explanation": "The Yates–Grundy–Sen form, Σ Σ (πᵢπⱼ − πᵢⱼ)/πᵢⱼ · (yᵢ/πᵢ − yⱼ/πⱼ)², is derived for designs with a fixed sample size n. That is exactly what lets the variance be written in terms of differences between pairs of units.",
    "srcQ": 8,
    "work": [
-    "Fixed n gives Σⱼ≠ᵢ(πᵢπⱼ − πᵢⱼ) = πᵢ(1 − πᵢ).",
-    "That identity turns the HT variance into squared differences of pairs: it needs a fixed sample size, A."
+    "If the sample size is fixed at n, then Σⱼ≠ᵢ(πᵢπⱼ − πᵢⱼ) = πᵢ(1 − πᵢ).",
+    "This identity lets the HT variance be written with squared differences of pairs of units.",
+    "The Yates–Grundy–Sen estimator is built on that form, so it needs a fixed sample size."
    ],
    "concept": "sampling-t1.ht",
    "asked": "Find the condition behind the Yates–Grundy–Sen form of the variance.",
@@ -426,8 +435,9 @@
    "explanation": "Des Raj's estimator uses the order in which units are drawn: each draw gives an estimate conditional on the earlier ones, and these are averaged. So it is ordered. Murthy's estimator is its unordered (symmetrised) version, and Horvitz–Thompson is also unordered.",
    "srcQ": 8,
    "work": [
-    "t₁ = y₁/p₁, then t₂ = y₁ + (y₂/p₂)(1 − p₁), and so on: the order of the draws matters.",
-    "So it is an ordered estimator: B. Murthy averages over the orders."
+    "The first term is t₁ = y₁/p₁.",
+    "The second is t₂ = y₁ + (y₂/p₂)(1 − p₁), which uses the unit drawn first.",
+    "Exchanging the draws changes the value, so the estimator is ordered."
    ],
    "concept": "sampling-t9.ordered",
    "asked": "Say whether Des Raj's estimator uses the order of the draws.",
@@ -489,8 +499,9 @@
    "explanation": "If yᵢ = cπᵢ, every term yᵢ/πᵢ equals c, so Ŷ = nc for every sample. A fixed-size design gives the same value every time, so the variance is zero. This is why πPS sampling helps when y is roughly proportional to the size measure. Equal yᵢ does not do it unless the πᵢ are also equal.",
    "srcQ": 8,
    "work": [
-    "If yᵢ = cπᵢ, every ratio yᵢ/πᵢ is c.",
-    "Ŷ = nc for every sample, so the variance is 0: D."
+    "Suppose yᵢ = cπᵢ for every unit.",
+    "Then each term yᵢ/πᵢ equals c, and a sample of n units always gives Ŷ = nc.",
+    "The estimate never changes, so its variance is zero."
    ],
    "concept": "sampling-t1.ht",
    "asked": "Find when the estimator gives the same total for every sample.",
@@ -520,8 +531,9 @@
    "explanation": "Both estimators include the term πᵢπⱼ − πᵢⱼ, which can be negative for some designs, so the variance estimate can come out negative for some samples. It is unbiased, so D is not the defect.",
    "srcQ": 8,
    "work": [
-    "The estimators are weighted by πᵢπⱼ − πᵢⱼ, whose sign is not fixed.",
-    "So some samples give a negative \"variance\": A."
+    "Both estimators contain the factors πᵢπⱼ − πᵢⱼ.",
+    "For some designs, some of these factors are negative.",
+    "Then a sample can give a negative estimate of a variance, which is a known defect."
    ],
    "concept": "sampling-t1.ht",
    "asked": "Name the known weakness of these two variance estimators.",
@@ -551,8 +563,9 @@
    "explanation": "Hansen–Hurwitz, (1/n)Σ yᵢ/pᵢ, averages independent draws, each made with probability pᵢ. That independence needs sampling with replacement, so it is the PPSWR estimator. Without replacement you need Horvitz–Thompson, Des Raj or Murthy.",
    "srcQ": 8,
    "work": [
-    "(1/n)Σyᵢ/pᵢ is an average of n independent draws.",
-    "Independent draws with probabilities pᵢ means PPS with replacement: B."
+    "The estimator is (1/n)Σyᵢ/pᵢ, the average of one value per draw.",
+    "It uses the same probabilities pᵢ at every draw, so the draws must be independent.",
+    "This is sampling with probability proportional to size, with replacement."
    ],
    "concept": "sampling-t6.pps",
    "asked": "Say which kind of sampling the Hansen–Hurwitz estimator belongs to.",
@@ -614,8 +627,9 @@
    "explanation": "Murthy's estimator averages Des Raj's ordered estimator over all orderings of the sample. That makes it unordered and gives it a variance no larger than Des Raj's. It is unbiased and differs from HT in its weights.",
    "srcQ": 8,
    "work": [
-    "Des Raj depends on the order of the draws.",
-    "Averaging it over all orders of the same sample removes the order: Murthy, D."
+    "Des Raj's estimate depends on which unit was drawn first.",
+    "Murthy averages it over all possible orders of the same units, weighted by their probabilities.",
+    "The order disappears, so it is the unordered version of Des Raj."
    ],
    "concept": "sampling-t9.ordered",
    "asked": "Relate Murthy's estimator to Des Raj's.",
@@ -645,8 +659,9 @@
    "explanation": "(X̄ − μ)/(S/√n) ~ t with n − 1 degrees of freedom. Putting α/2 in each tail gives X̄ ± t_{n−1,α/2}·S/√n. B puts all of α in one tail. C needs σ known. D uses n degrees of freedom, but estimating μ costs one.",
    "srcQ": 10,
    "work": [
-    "σ unknown: use t with n − 1 df, so C and D fail.",
-    "Two-sided: α/2 in each tail, so B fails. A."
+    "σ is unknown, so replace it with S; the pivot (X̄ − μ)/(S/√n) has a t law with n − 1 df.",
+    "For a two-sided interval, leave α/2 in each tail.",
+    "This gives X̄ ± t_{n−1,α/2}S/√n."
    ],
    "concept": "inference-t13.ci",
    "asked": "Write the usual interval for a mean when σ is not known.",
@@ -676,8 +691,9 @@
    "explanation": "A lower bound puts all of α in the upper tail of the t pivot. P(T ≤ t_{n−1,α}) = 1 − α gives μ ≥ X̄ − t_{n−1,α}S/√n, so the interval is (X̄ − t_{n−1,α}S/√n, ∞). D is an upper bound written the wrong way round.",
    "srcQ": 10,
    "work": [
-    "A lower bound: X̄ minus something, up to ∞. C and D fail.",
-    "σ unknown: t, not z, so A fails. B."
+    "A lower bound says that μ is at least some value, so the interval runs up to ∞.",
+    "σ is unknown, so use the t law with n − 1 df, with all of α in one tail.",
+    "The interval is (X̄ − t_{n−1,α}S/√n, ∞)."
    ],
    "concept": "inference-t13.ci",
    "asked": "Write a one-sided interval that bounds the mean from below.",
@@ -707,8 +723,9 @@
    "explanation": "(n − 1)S²/σ² ~ χ² with n − 1 degrees of freedom, a distribution with no unknowns. Inverting it gives [(n − 1)S²/χ²_{α/2,upper}, (n − 1)S²/χ²_{α/2,lower}]. A matches it only if S² is defined with divisor n. B is the pivot for μ.",
    "srcQ": 10,
    "work": [
-    "A pivot contains σ² and has a known distribution.",
-    "(n − 1)S²/σ² ~ χ² with n − 1 df: C."
+    "A pivot must contain σ² and have a law that is completely known.",
+    "For a normal sample, (n − 1)S²/σ² has the χ² law with n − 1 df.",
+    "It meets both conditions, so it is the pivot for σ²."
    ],
    "concept": "inference-t13.ci",
    "asked": "Pick the quantity for σ² whose distribution is known.",
@@ -738,8 +755,9 @@
    "explanation": "A one-sided bound puts all of α in one tail, so it uses t_α instead of t_{α/2}. Since α > α/2, the quantile is smaller: for example z₀.₀₅ = 1.645 against z₀.₀₂₅ = 1.96.",
    "srcQ": 10,
    "work": [
-    "One-sided uses t_α, two-sided t_{α/2}.",
-    "z: 1.645 against 1.96 at 95%, so it is smaller: D."
+    "A two-sided interval leaves α/2 in each tail.",
+    "A one-sided bound puts all of α in one tail, so its cut-off is nearer the centre.",
+    "At 95%, for example, z is 1.645 instead of 1.96: a smaller quantile."
    ],
    "concept": "inference-t13.ci",
    "asked": "Compare the table value for a one-sided bound with the two-sided one.",
@@ -769,8 +787,9 @@
    "explanation": "S² uses the n deviations from X̄, which must add to zero, so only n − 1 of them are free. The pivot (X̄ − μ)/(S/√n) therefore has n − 1 degrees of freedom.",
    "srcQ": 10,
    "work": [
-    "n deviations from X̄ with one constraint, Σ(Xᵢ − X̄) = 0.",
-    "n − 1 are free: A."
+    "S is computed from the n deviations Xᵢ − X̄.",
+    "They always add up to zero, so only n − 1 of them are free.",
+    "The t pivot takes its df from S, so it has n − 1."
    ],
    "concept": "inference-t13.ci",
    "asked": "Count the degrees of freedom of the t pivot for a mean.",
@@ -832,8 +851,9 @@
    "explanation": "A pivot is a function of the data and the parameter whose distribution has no unknown parameters, for example (X̄ − μ)/(S/√n) ~ t(n − 1). Because its distribution is known, you can turn a probability statement about it into an interval for the parameter. Its value is not known, since it contains the parameter.",
    "srcQ": 10,
    "work": [
-    "Example: (X̄ − μ)/(S/√n) contains μ, yet its distribution is t(n − 1).",
-    "No unknown is left in the distribution: C."
+    "A pivot may contain the parameter, as (X̄ − μ)/(S/√n) contains μ.",
+    "Its distribution must not contain any unknown; here it is t with n − 1 df.",
+    "So the defining property is a distribution free of unknown parameters."
    ],
    "concept": "inference-t13.ci",
    "asked": "Pick the defining property of a pivot.",
@@ -863,8 +883,9 @@
    "explanation": "An upper bound puts α in the lower tail: P(Z ≥ −z_α) = 1 − α gives μ ≤ X̄ + z_ασ/√n, so the interval is (−∞, X̄ + z_ασ/√n). A wrongly uses α/2. C has the sign reversed, which would cover μ less than half the time.",
    "srcQ": 10,
    "work": [
-    "An upper bound: from −∞ to X̄ plus something. B and C fail.",
-    "One-sided uses z_α, not z_{α/2}: D."
+    "An upper bound says that μ is at most some value, so the interval starts at −∞.",
+    "σ is known, so use the normal law, with all of α in one tail: z_α.",
+    "The interval is (−∞, X̄ + z_ασ/√n)."
    ],
    "concept": "inference-t13.ci",
    "asked": "Write a one-sided interval that bounds the mean from above, with σ known.",
@@ -894,8 +915,9 @@
    "explanation": "The 95% belongs to the method. Over repeated samples, 95% of the intervals built this way cover the fixed μ. Once you have one particular interval, μ is either in it or not, so D's probability statement is the usual misreading. It is the Bayesian credible interval that means D.",
    "srcQ": 10,
    "work": [
-    "μ is fixed; the interval is what changes from sample to sample.",
-    "So 95% is the share of intervals that catch μ: A."
+    "μ is a fixed number; the interval changes from sample to sample.",
+    "So the 95% describes the method, not one computed interval.",
+    "If sampling is repeated many times, about 95% of the intervals contain μ."
    ],
    "concept": "inference-t13.ci",
    "asked": "Pick the correct meaning of 95% confidence.",
@@ -925,8 +947,9 @@
    "explanation": "Higher confidence needs a larger quantile: z = 1.645 at 90% against 2.576 at 99%. The margin of error grows, so the interval gets wider. The trade-off: more confidence, less precision.",
    "srcQ": 10,
    "work": [
-    "z rises from 1.645 to 2.576.",
-    "The margin z·σ/√n rises by a factor of 1.57: wider, B."
+    "The margin is z × σ/√n.",
+    "From 90% to 99%, z rises from 1.645 to 2.576.",
+    "σ and n are the same, so the interval becomes wider."
    ],
    "concept": "inference-t13.ci",
    "asked": "Say how the width changes when more confidence is asked for.",
@@ -956,8 +979,9 @@
    "explanation": "E(β̂) = β + (X′X)⁻¹X′E(u) = β still holds, so OLS stays unbiased. But Gauss–Markov needs V(u) = σ²I. With V ≠ I, GLS, (X′V⁻¹X)⁻¹X′V⁻¹y, has the smaller variance, so OLS is unbiased but no longer BLUE. It remains consistent under mild conditions.",
    "srcQ": 12,
    "work": [
-    "E(β̂) = β + (X′X)⁻¹X′E(u) = β: V plays no part, so it is unbiased.",
-    "Gauss–Markov needs V = I, so it is not BLUE: C."
+    "The mean is E(β̂) = β + (X′X)⁻¹X′E(u) = β. It does not involve V, so OLS is still unbiased.",
+    "Gauss–Markov needs errors with equal variances and no correlation, V = I.",
+    "Here V ≠ I, so OLS is no longer the best: GLS has the smaller variance."
    ],
    "concept": "regression-t7.gls",
    "asked": "Say what remains true for OLS when the errors do not have covariance σ²I.",
@@ -987,8 +1011,9 @@
    "explanation": "The residual vector lies in a space of dimension n − k, so E(e′e) = σ²(n − k). Dividing by n − k gives an unbiased estimator. e′e/n is the MLE, which is biased downward.",
    "srcQ": 12,
    "work": [
-    "e = Mu with M of rank n − k, so E(e′e) = σ²(n − k).",
-    "Divide by n − k: D."
+    "The residuals are e = Mu, where M has rank n − k.",
+    "So E(e′e) = σ²(n − k).",
+    "Divide by n − k to get an unbiased estimator: e′e/(n − k)."
    ],
    "concept": "regression-t3.anova",
    "asked": "Find the divisor that makes e′e average to σ².",
@@ -1018,8 +1043,9 @@
    "explanation": "Here X has columns (1, 1)′ and (1, −1)′, which are orthogonal, so X′X = 2I. The OLS estimate of β₂ = (y₁ − y₂)/2, and by Gauss–Markov it is the BLUE. Check: E[(y₁ − y₂)/2] = (2β₂)/2 = β₂.",
    "srcQ": 12,
    "work": [
-    "Design: X = [[1, 1], [1, −1]], so X′X = [[2, 0], [0, 2]] and X′y = (y₁ + y₂, y₁ − y₂)′.",
-    "Solve: β̂₂ = (y₁ − y₂)/2, the BLUE by Gauss–Markov."
+    "Subtract the two equations: y₁ − y₂ = 2β₂ + u₁ − u₂.",
+    "So (y₁ − y₂)/2 has mean β₂.",
+    "It is also the OLS estimate, because the columns (1, 1)′ and (1, −1)′ are orthogonal, so by Gauss–Markov it is the BLUE."
    ],
    "concept": "regression-t2.blue",
    "asked": "Combine the two observations to estimate β₂.",
@@ -1049,8 +1075,9 @@
    "explanation": "BLUE means Best Linear Unbiased Estimator. 'Best' means the smallest variance within the class of linear unbiased estimators. A biased or non-linear estimator could do better.",
    "srcQ": 12,
    "work": [
-    "Read BLUE backwards: among estimators that are unbiased and linear, the best one.",
-    "Best = least variance: C."
+    "BLUE stands for best linear unbiased estimator.",
+    "The words linear and unbiased name the group of estimators being compared.",
+    "Best means the one with the smallest variance in that group."
    ],
    "concept": "regression-t2.blue",
    "asked": "Explain the word \"best\" in BLUE.",
@@ -1080,8 +1107,9 @@
    "explanation": "r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)] = (0.6 − 0.36)/(1 − 0.36) = 0.24/0.64 = 0.375. Trap: 0.24 is the numerator alone.",
    "srcQ": 12,
    "work": [
-    "Rule: r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√((1 − r₁₃²)(1 − r₂₃²)).",
-    "Substitute: (0.6 − 0.36)/√(0.64 × 0.64) = 0.24/0.64 = 0.375."
+    "The rule is r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√((1 − r₁₃²)(1 − r₂₃²)).",
+    "The top is 0.6 − 0.36 = 0.24, and the bottom is √(0.64 × 0.64) = 0.64.",
+    "This gives the result 0.24/0.64 = 0.375."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "All correlations are 0.6. Find the correlation of X₁ and X₂ with X₃ held fixed.",
@@ -1111,8 +1139,9 @@
    "explanation": "R₁.₂₃ is the correlation between X₁ and its best linear prediction from X₂ and X₃. That correlation is never negative, so 0 ≤ R ≤ 1. Unlike r, it carries no sign.",
    "srcQ": 12,
    "work": [
-    "R is the correlation of X₁ with its own fitted value.",
-    "R² = explained share, from 0 to 1, and R is the positive root: D."
+    "R is the correlation between X₁ and its best linear prediction from X₂ and X₃.",
+    "R² is a share of explained variance, so it lies between 0 and 1.",
+    "R is its positive root, so 0 ≤ R ≤ 1."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Give the exact range of a multiple correlation.",
@@ -1142,8 +1171,9 @@
    "explanation": "The numerator of r₁₂.₃ is r₁₂ − r₁₃r₂₃. If r₁₂ = r₁₃r₂₃ it is zero, so the partial correlation is 0: once X₃ is held fixed, X₁ and X₂ are unrelated. Their whole association runs through X₃.",
    "srcQ": 12,
    "work": [
-    "r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)].",
-    "The top is r₁₃r₂₃ − r₁₃r₂₃ = 0: A."
+    "The rule is r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√((1 − r₁₃²)(1 − r₂₃²)).",
+    "If r₁₂ = r₁₃r₂₃, the top is 0.",
+    "So the partial correlation is 0: X₃ explains the whole link between X₁ and X₂."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Put r₁₂ = r₁₃r₂₃ into the partial correlation.",
@@ -1173,8 +1203,9 @@
    "explanation": "Predicting X₁ from X₂ and X₃ together can never do worse than predicting it from X₂ alone. So R₁.₂₃ ≥ |r₁₂|, and likewise ≥ |r₁₃|. Adding predictors never lowers R.",
    "srcQ": 12,
    "work": [
-    "1 − R² = (1 − r₁₂²)(1 − r₁₃.₂²) ≤ 1 − r₁₂².",
-    "So R² ≥ r₁₂²: B."
+    "Predicting X₁ from X₂ alone gives the correlation |r₁₂|.",
+    "Adding X₃ can only help, because its coefficient could be set to 0.",
+    "So R₁.₂₃ ≥ |r₁₂| always."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Compare the multiple correlation with a simple one.",
@@ -1204,8 +1235,9 @@
    "explanation": "R²₁.₂₃ = (r₁₂² + r₁₃² − 2r₁₂r₁₃r₂₃)/(1 − r₂₃²) = (0.64 + 0.36 − 0.48)/(1 − 0.25) = 0.52/0.75 = 0.693. Check: it exceeds r₁₂² = 0.64, as it must.",
    "srcQ": 12,
    "work": [
-    "Rule: R²₁.₂₃ = (r₁₂² + r₁₃² − 2r₁₂r₁₃r₂₃)/(1 − r₂₃²).",
-    "Substitute: (0.64 + 0.36 − 0.48)/(1 − 0.25) = 0.52/0.75 = 52/75 ≈ 0.69."
+    "The rule is R² = (r₁₂² + r₁₃² − 2r₁₂r₁₃r₂₃)/(1 − r₂₃²).",
+    "The top is 0.64 + 0.36 − 0.48 = 0.52, and the bottom is 1 − 0.25 = 0.75.",
+    "This gives the result 0.52/0.75 ≈ 0.69."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Compute the squared multiple correlation from the three simple ones.",
@@ -1235,8 +1267,9 @@
    "explanation": "A partial correlation can have the opposite sign to the simple one, for example when the positive simple correlation is driven by the third variable. It lies in [−1, 1], so A and B are wrong.",
    "srcQ": 12,
    "work": [
-    "Try r₁₂ = 0.3, r₁₃ = r₂₃ = 0.7.",
-    "r₁₂.₃ = (0.3 − 0.49)/(1 − 0.49) = −0.37, negative although r₁₂ is positive: D."
+    "Take r₁₂ = 0.3 and r₁₃ = r₂₃ = 0.7.",
+    "Then r₁₂.₃ = (0.3 − 0.49)/(1 − 0.49) = −0.19/0.51 ≈ −0.37.",
+    "The simple correlation is positive and the partial one is negative, so the sign can change."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Say what values a partial correlation can take compared with the simple one.",
@@ -1266,8 +1299,9 @@
    "explanation": "The identity says the unexplained share after X₂ and X₃ equals the unexplained share after X₂ times the share still unexplained when X₃ is added. It builds R² step by step from a simple and a partial correlation.",
    "srcQ": 12,
    "work": [
-    "r₁₂ is a simple correlation, r₁₃.₂ a partial one, and the left side holds the multiple one.",
-    "So it builds the multiple correlation from the other two: A."
+    "Read the parts: r₁₂ is a simple correlation and r₁₃.₂ is a partial one.",
+    "The left side, 1 − R₁.₂₃², contains the multiple correlation.",
+    "So the identity builds the multiple correlation from simple and partial ones."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Say what the identity is for.",
@@ -1330,8 +1364,9 @@
    "explanation": "R₁.₂₃ = 0 means no linear combination of X₂ and X₃ predicts X₁ at all. In particular r₁₂ = r₁₃ = 0. It says nothing about how X₂ and X₃ relate to each other.",
    "srcQ": 12,
    "work": [
-    "R₁.₂₃ ≥ |r₁₂| and R₁.₂₃ ≥ |r₁₃|.",
-    "If R = 0, both are 0: C. Nothing is said about r₂₃."
+    "R₁.₂₃ is at least as large as |r₁₂| and |r₁₃|.",
+    "If R₁.₂₃ = 0, both of these must be 0.",
+    "So X₁ is uncorrelated with X₂ and with X₃; nothing is said about r₂₃."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Say what a multiple correlation of zero tells about X₁.",
@@ -1361,8 +1396,9 @@
    "explanation": "A first-order partial correlation correlates two variables while holding the third fixed. With 3 variables there are 3 pairs, each with exactly one variable left to hold fixed: r₁₂.₃, r₁₃.₂ and r₂₃.₁, so 3.",
    "srcQ": 12,
    "work": [
-    "Choose the one variable held fixed: 3 ways.",
-    "The other two form the pair: 3, option D."
+    "First-order means that exactly one variable is held fixed.",
+    "With 3 variables, there are 3 ways to choose it, and the other two form the pair.",
+    "They are r₁₂.₃, r₁₃.₂ and r₂₃.₁, so 3."
    ],
    "concept": "multivariate-t2.partial",
    "asked": "Count the partial correlations with one variable held fixed among three variables.",
@@ -1392,8 +1428,9 @@
    "explanation": "The most powerful test against θ > θ₀ rejects in the upper tail, and against θ < θ₀ in the lower tail. No single test is most powerful on both sides, so there is no UMP test for a two-sided alternative. The fix is UMP unbiased tests, which do exist for exponential families.",
    "srcQ": 14,
    "work": [
-    "Against θ > θ₀ the best test uses the upper tail; against θ < θ₀, the lower tail.",
-    "One test cannot be best on both sides, so no UMP test exists: A."
+    "Against θ > θ₀, the best test rejects in one tail.",
+    "Against θ < θ₀, the best test rejects in the other tail.",
+    "No single test is best on both sides, so no UMP test exists."
    ],
    "concept": "inference-t17.umpu",
    "asked": "Say whether one test is the most powerful on both sides of θ₀.",
@@ -1423,8 +1460,9 @@
    "explanation": "The Neyman–Pearson lemma gives the most powerful test of one simple hypothesis against one simple alternative: reject when f₁(x)/f₀(x) > k. For composite alternatives it extends to UMP tests only when that test does not depend on which alternative is chosen, for example with a monotone likelihood ratio.",
    "srcQ": 14,
    "work": [
-    "The rule f₁/f₀ > k needs one f₀ and one f₁.",
-    "So both hypotheses are simple: B."
+    "The lemma compares f₁(x) with f₀(x) and rejects when their ratio is large.",
+    "This needs one completely known density under each hypothesis.",
+    "So both the null and the alternative are simple."
    ],
    "concept": "inference-t9.np",
    "asked": "Say which kind of hypotheses the Neyman–Pearson lemma covers.",
@@ -1454,8 +1492,9 @@
    "explanation": "With rate θ, the density is θe^(−θx) and the likelihood is θⁿe^(−θΣx). The ratio L(θ₁)/L(θ₀) for θ₁ > θ₀ decreases in Σx, so the most powerful test rejects for small Σxᵢ. The same test works for every θ₁ > θ₀, so it is UMP. A larger rate means shorter waiting times. Trap: if θ were the mean, the direction would flip.",
    "srcQ": 14,
    "work": [
-    "Likelihood ratio: L(θ₁)/L(θ₀) = (θ₁/θ₀)ⁿ e^(−(θ₁ − θ₀)Σxᵢ), a monotone function of Σxᵢ.",
-    "Direction: for θ₁ > θ₀ the ratio decreases in Σxᵢ, so reject for small ΣXᵢ (a larger rate means shorter waits)."
+    "For θ₁ > θ₀, the ratio of likelihoods is (θ₁/θ₀)ⁿ e^(−(θ₁ − θ₀)Σxᵢ).",
+    "It gets larger as Σxᵢ gets smaller.",
+    "So the best test rejects for small ΣXᵢ: a larger rate means shorter waits."
    ],
    "concept": "inference-t9.np",
    "asked": "Find which samples speak for a larger rate.",
@@ -1485,8 +1524,9 @@
    "explanation": "λ = sup over Θ₀ of L ÷ sup over Θ of L. Both are non-negative, and the numerator maximises over a subset of the denominator's set, so it cannot be larger. Hence 0 ≤ λ ≤ 1.",
    "srcQ": 14,
    "work": [
-    "Both suprema are ≥ 0, and Θ₀ is part of Θ.",
-    "Top ≤ bottom, so 0 ≤ λ ≤ 1: D."
+    "λ is the largest likelihood over Θ₀ divided by the largest over Θ.",
+    "Likelihoods are never negative, so λ ≥ 0.",
+    "Θ₀ is part of Θ, so the top cannot exceed the bottom, and λ ≤ 1."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Give the range of the likelihood ratio statistic.",
@@ -1516,8 +1556,9 @@
    "explanation": "Wilks' theorem: under H₀ and the usual regularity conditions, −2 log λ → χ², with degrees of freedom equal to the number of independent restrictions H₀ imposes, that is dim Θ − dim Θ₀.",
    "srcQ": 14,
    "work": [
-    "Wilks: −2 log λ → χ².",
-    "df = dim Θ − dim Θ₀ = the number of restrictions: A."
+    "Wilks' theorem says that −2 log λ tends to a χ² law under H₀.",
+    "Its df is dim Θ − dim Θ₀.",
+    "This is the number of independent restrictions that H₀ puts on the parameters."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Name the large-sample distribution of −2 log λ under the null hypothesis.",
@@ -1547,8 +1588,9 @@
    "explanation": "No UMP test exists against a two-sided alternative. Among unbiased tests, those whose power is never below α, the two-sided z test |Z| > z_{α/2} is uniformly most powerful, so it is UMPU. It has exact size α.",
    "srcQ": 14,
    "work": [
-    "Two-sided alternative: no UMP test, so C fails.",
-    "Among unbiased tests |Z| > z_{α/2} is the best at every μ: UMPU, B."
+    "The alternative is two-sided, so no UMP test exists.",
+    "Keep only unbiased tests, whose power is never below α.",
+    "Among them |Z| > z_{α/2} is the best at every μ, so it is UMPU."
    ],
    "concept": "inference-t17.umpu",
    "asked": "Say in what sense the two-sided z test is best.",
@@ -1578,8 +1620,9 @@
    "explanation": "The numerator is a supremum over the smaller set Θ₀, so it cannot exceed the supremum over all of Θ. Likelihoods are non-negative, so 0 ≤ λ ≤ 1.",
    "srcQ": 30,
    "work": [
-    "λ = restricted maximum ÷ overall maximum.",
-    "Both are non-negative and the top is the smaller: 0 ≤ λ ≤ 1, C."
+    "λ is the largest likelihood over Θ₀ divided by the largest over Θ.",
+    "Likelihoods are never negative, so λ ≥ 0.",
+    "The top is taken over a smaller set, so it cannot exceed the bottom: λ ≤ 1."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Give the range of the likelihood ratio statistic.",
@@ -1609,8 +1652,9 @@
    "explanation": "A small λ means the best fit under H₀ is much worse than the best fit overall, which is evidence against H₀. So the LR test rejects when λ ≤ c, for some c < 1 chosen to give size α.",
    "srcQ": 30,
    "work": [
-    "λ near 1: H₀ fits almost as well as anything. λ near 0: H₀ fits badly.",
-    "So reject for small λ: D."
+    "λ near 1 says that H₀ fits almost as well as the best model.",
+    "λ near 0 says that H₀ fits much worse.",
+    "So H₀ is rejected when λ is small."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Say which values of λ speak against H₀.",
@@ -1640,8 +1684,9 @@
    "explanation": "By factorisation, L(θ) = g(T(x), θ)h(x). The h(x) cancels in the ratio, so λ depends on the data only through the sufficient statistic T. That is why LR tests reduce to tests based on x̄, s² and so on.",
    "srcQ": 30,
    "work": [
-    "L(θ) = g(T, θ)h(x), and h(x) cancels in the ratio.",
-    "Only T is left: A."
+    "By factorisation, L(θ) = g(T, θ)h(x).",
+    "In the ratio λ, the factor h(x) appears above and below, so it cancels.",
+    "Only T is left, so λ depends on the data through a sufficient statistic."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Say through what the likelihood ratio sees the data.",
@@ -1671,8 +1716,9 @@
    "explanation": "Maximising with μ = μ₀ and with μ free gives λ = [1 + t²/(n − 1)]^(−n/2), where t is the one-sample t statistic. λ decreases in |t|, so small λ means large |t|: the LR test is the two-sided t test.",
    "srcQ": 30,
    "work": [
-    "λ = [1 + t²/(n − 1)]^(−n/2).",
-    "Small λ is the same as large |t|: the t test, B."
+    "Under H₀ the best variance estimate is Σ(xᵢ − μ₀)²/n; without H₀ it is Σ(xᵢ − x̄)²/n.",
+    "The ratio of likelihoods works out as λ = [1 + t²/(n − 1)]^(−n/2).",
+    "Small λ means large |t|, so this is the t test."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Find the familiar test that this likelihood ratio leads to.",
@@ -1702,8 +1748,9 @@
    "explanation": "Wilks' degrees of freedom equal the number of independent restrictions under H₀, which is 3. They do not depend on n.",
    "srcQ": 30,
    "work": [
-    "df = number of independent restrictions.",
-    "3 restrictions, 3 df: C. n plays no part."
+    "For large n, −2 log λ is close to a χ² variable under H₀.",
+    "Its df is the number of independent restrictions in H₀; the sample size plays no part.",
+    "Here there are 3 restrictions, so 3 df."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Count the degrees of freedom for three restrictions.",
@@ -1733,8 +1780,9 @@
    "explanation": "With simple H₀ and simple H₁, λ = f₀/max(f₀, f₁) is a monotone function of f₁/f₀. So rejecting for small λ is rejecting for large f₁/f₀, which is exactly the Neyman–Pearson most powerful test.",
    "srcQ": 30,
    "work": [
-    "λ = f₀/max(f₀, f₁) is small exactly when f₁/f₀ is large.",
-    "That is the Neyman–Pearson region: D."
+    "With two simple hypotheses, λ = f₀/max(f₀, f₁).",
+    "It is small exactly when f₁/f₀ is large.",
+    "Rejecting for a large f₁/f₀ is the Neyman–Pearson test, so the two coincide."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Compare the likelihood ratio test with the best test for two simple hypotheses.",
@@ -1764,8 +1812,9 @@
    "explanation": "λ = 1 means the restricted maximum equals the unrestricted one: the best parameter value already lies in Θ₀. The data give no evidence against H₀, so you would not reject.",
    "srcQ": 30,
    "work": [
-    "λ = 1 means the two maxima are equal.",
-    "The best θ is already in Θ₀, so there is no evidence against H₀: A."
+    "λ is the largest likelihood over Θ₀ divided by the largest over all of Θ.",
+    "If λ = 1, the two maxima are equal.",
+    "So H₀ fits as well as possible, and there is no evidence against it."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Interpret a likelihood ratio equal to 1.",
@@ -1795,8 +1844,9 @@
    "explanation": "Maximised likelihoods do not change when the parameter is relabelled one-to-one, because sup over θ of L equals sup over φ = h(θ) of L. So λ, and the test, are unchanged by reparameterisation.",
    "srcQ": 30,
    "work": [
-    "Write φ = h(θ), one-to-one: the same likelihood values with new labels.",
-    "The maxima, and so λ, do not change: B."
+    "Write φ = h(θ), where h is one-to-one.",
+    "Every model keeps its likelihood; only its label changes.",
+    "Both maxima stay the same, so λ does not change."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Say what change leaves the likelihood ratio the same.",
@@ -1826,8 +1876,9 @@
    "explanation": "Under H₀ the LR statistic is a function of W = Σ(xᵢ − x̄)²/σ₀², which is χ² with n − 1 degrees of freedom. So the critical region is W < c₁ or W > c₂. The mean and the median carry no information about σ² here.",
    "srcQ": 30,
    "work": [
-    "With μ̂ = x̄, λ = (W/n)^(n/2) e^(−(W − n)/2), where W = Σ(xᵢ − x̄)²/σ₀².",
-    "λ depends on the data only through W: C."
+    "Put W = Σ(xᵢ − x̄)²/σ₀².",
+    "The likelihood ratio works out as λ = (W/n)^(n/2) e^(−(W − n)/2).",
+    "It contains the data only through W, so the critical region is based on W."
    ],
    "concept": "inference-t10.lrt",
    "asked": "Find the statistic that the test of a normal variance is based on.",
@@ -1857,8 +1908,9 @@
    "explanation": "A convex g lies above every tangent line: g(x) ≥ g(μ) + g′(μ)(x − μ). Take expectations and the last term vanishes, leaving E[g(X)] ≥ g(EX). For concave g the inequality reverses.",
    "srcQ": 31,
    "work": [
-    "Test with g(x) = x²: E(X²) − (EX)² = Var(X) ≥ 0.",
-    "So E[g(X)] ≥ g(EX) for convex g: D."
+    "A convex curve lies above each of its tangent lines.",
+    "Take the tangent at E(X) and average: E[g(X)] ≥ g(E X).",
+    "Check with g(x) = x²: E(X²) − (EX)² = Var(X) ≥ 0."
    ],
    "concept": "probability-t7.jensen",
    "asked": "State Jensen's inequality for a convex function.",
@@ -1888,8 +1940,9 @@
    "explanation": "1/x is convex for x > 0, so by Jensen E(1/X) ≥ 1/E(X), with equality only when X is constant. Example: X = 1 or 3 equally likely gives E(1/X) = 2/3 > 1/E(X) = 1/2.",
    "srcQ": 31,
    "work": [
-    "1/x is convex for x > 0, so E(1/X) ≥ 1/E(X).",
-    "Check X = 1 or 3: E(1/X) = 2/3 against 1/2. A."
+    "For x > 0, 1/x is a convex function.",
+    "Jensen's inequality gives E(1/X) ≥ 1/E(X).",
+    "Check with X = 1 or 3, equally likely: E(1/X) = 2/3 and 1/E(X) = 1/2."
    ],
    "concept": "probability-t7.jensen",
    "asked": "Compare the mean of 1/X with 1 over the mean.",
@@ -1951,8 +2004,9 @@
    "explanation": "Write x² = ∫₀ˣ 2t dt and swap the integrals: E(X²) = ∫₀^∞ 2t P(X > t) dt = ∫ 2x[1 − F(x)] dx. Check with Exp(1): ∫ 2x e^(−x) dx = 2 = E(X²).",
    "srcQ": 31,
    "work": [
-    "Test with Exp(1): E(X²) = 2.",
-    "∫2x e^(−x)dx = 2: C. A gives only 1."
+    "Write X² = ∫₀^X 2x dx, which is the integral of 2x over all x < X.",
+    "Take expectations: x is counted with probability P(X > x) = 1 − F(x).",
+    "So E(X²) = ∫2x[1 − F(x)]dx. For Exp(1) this gives 2, which is right."
    ],
    "concept": "probability-t7.jensen",
    "asked": "Write the second moment through the upper tail.",
@@ -1982,8 +2036,9 @@
    "explanation": "For X ≥ 0, a·I(X ≥ a) ≤ X. Taking expectations gives a·P(X ≥ a) ≤ E(X), so P(X ≥ a) ≤ E(X)/a. B is Chebyshev's inequality, which is Markov applied to (X − μ)².",
    "srcQ": 31,
    "work": [
-    "When X ≥ a, X is at least a: a·I(X ≥ a) ≤ X.",
-    "Take expectations and divide by a: P(X ≥ a) ≤ E(X)/a, D."
+    "When X ≥ a, we have X/a ≥ 1; otherwise X/a ≥ 0.",
+    "So the indicator of X ≥ a is never larger than X/a.",
+    "Take expectations: P(X ≥ a) ≤ E(X)/a."
    ],
    "concept": "probability-t7.chebyshev",
    "asked": "State Markov's inequality.",
@@ -2013,8 +2068,9 @@
    "explanation": "Chebyshev's inequality says P(|X − μ| ≥ kσ) ≤ 1/k². With k = 2 the bound is 1/4. For a normal distribution the true value is about 0.046, so the bound is safe but loose.",
    "srcQ": 31,
    "work": [
-    "Rule: Chebyshev, P(|X − μ| ≥ kσ) ≤ 1/k².",
-    "Substitute: k = 2 gives 1/4."
+    "Chebyshev's inequality is P(|X − μ| ≥ kσ) ≤ 1/k².",
+    "Here the distance is 2σ, so k = 2.",
+    "The bound is 1/2² = 1/4."
    ],
    "concept": "probability-t7.chebyshev",
    "asked": "Bound the chance of being at least two standard deviations from the mean.",
@@ -2044,8 +2100,9 @@
    "explanation": "log is concave, since its second derivative is −1/x² < 0. For concave functions Jensen's inequality reverses: E[log X] ≤ log E[X]. This is the AM ≥ GM inequality in disguise.",
    "srcQ": 31,
    "work": [
-    "Second derivative of log x: −1/x² < 0, so it is concave.",
-    "Concave reverses Jensen: E(log X) ≤ log E(X). B."
+    "Jensen's inequality for a convex g is E[g(X)] ≥ g(E X); for a concave g the sign turns round.",
+    "The second derivative of log x is −1/x² < 0, so log is concave.",
+    "This gives E(log X) ≤ log E(X)."
    ],
    "concept": "probability-t7.jensen",
    "asked": "Name the property of the logarithm behind this inequality.",
@@ -2075,8 +2132,9 @@
    "explanation": "Jensen with the convex g(x) = x² gives E(X²) ≥ (EX)², which is Var(X) = E(X²) − (EX)² ≥ 0.",
    "srcQ": 31,
    "work": [
-    "Var(X) = E(X²) − (EX)².",
-    "That is E[g(X)] − g(EX) with g(x) = x²: C."
+    "Var(X) = E(X²) − [E(X)]².",
+    "This is E[g(X)] − g(E X) with g(x) = x².",
+    "x² is convex, so Jensen's inequality makes the difference at least 0."
    ],
    "concept": "probability-t7.jensen",
    "asked": "Find the function g for which E[g(X)] ≥ g(E X) reads Var(X) ≥ 0.",
@@ -2106,8 +2164,9 @@
    "explanation": "Write X = Σ over k ≥ 0 of I(X > k): an integer X = m counts the values k = 0, 1, …, m − 1. Taking expectations gives E(X) = Σ P(X > k). This is the discrete version of the tail formula.",
    "srcQ": 31,
    "work": [
-    "If X = 3, then X > 0, 1, 2: three terms, which count to X.",
-    "Take expectations: E(X) = Σ_{k≥0} P(X > k), D."
+    "Count with ones: if X = 3, then X > 0, X > 1 and X > 2 are true, which is three ones.",
+    "So X is the sum over k ≥ 0 of the indicators of X > k.",
+    "Take expectations: E(X) = Σ_{k≥0} P(X > k)."
    ],
    "concept": "probability-t7.jensen",
    "asked": "Write the mean of a counting variable through its tails.",
@@ -2137,8 +2196,9 @@
    "explanation": "Cauchy–Schwarz gives [Cov(X, Y)]² ≤ Var(X)Var(Y). Dividing by the right-hand side gives ρ² ≤ 1, that is |ρ| ≤ 1.",
    "srcQ": 31,
    "work": [
-    "Cov² ≤ Var(X)Var(Y).",
-    "Divide: ρ² ≤ 1, so |ρ| ≤ 1: A."
+    "The inequality says Cov(X, Y)² ≤ Var(X)Var(Y).",
+    "Divide by the right side: ρ² ≤ 1.",
+    "This means that |ρ| ≤ 1."
    ],
    "concept": "probability-t13.correlation",
    "asked": "Find what the Cauchy–Schwarz inequality says about two random variables.",
@@ -2168,8 +2228,9 @@
    "explanation": "Maximising the N_p likelihood gives Σ̂ = (1/n)Σ(xᵢ − x̄)(xᵢ − x̄)′, the SSCP matrix divided by n. Dividing by n − 1 gives the unbiased S instead. The MLE is not unbiased.",
    "srcQ": 37,
    "work": [
-    "MLE divides by n; the unbiased S divides by n − 1.",
-    "B. The same as σ̂² for p = 1."
+    "Setting the derivatives of the log-likelihood to zero gives Σ̂ = (1/n)Σ(xᵢ − x̄)(xᵢ − x̄)′.",
+    "The sum is the SSCP matrix, so it is divided by n.",
+    "The divisor n − 1 belongs to the unbiased estimator S."
    ],
    "concept": "multivariate-t7.mle",
    "asked": "Find the divisor in the maximum likelihood estimator of Σ.",
@@ -2199,8 +2260,9 @@
    "explanation": "E[SSCP] = (n − 1)Σ, so E(Σ̂) = E(SSCP/n) = ((n − 1)/n)Σ. It is biased, but the bias vanishes as n grows, so Σ̂ is consistent. Together with x̄ it is sufficient.",
    "srcQ": 37,
    "work": [
-    "E(SSCP) = (n − 1)Σ.",
-    "E(Σ̂) = (n − 1)Σ/n, too small by Σ/n: C."
+    "The SSCP matrix has mean (n − 1)Σ.",
+    "The MLE divides it by n, so E(Σ̂) = ((n − 1)/n)Σ.",
+    "This is not Σ, so the MLE is biased; it is a little too small."
    ],
    "concept": "multivariate-t7.mle",
    "asked": "Judge the bias of the maximum likelihood estimator of Σ.",
@@ -2230,8 +2292,9 @@
    "explanation": "Setting the derivatives of the log-likelihood to zero gives μ̂ = x̄ and σ̂² = Σ(xᵢ − x̄)²/n. A uses the unknown μ. C is the unbiased s², which is not the MLE.",
    "srcQ": 37,
    "work": [
-    "μ is unknown, so use x̄: A and B fail.",
-    "The MLE divides by n, not n − 1: D."
+    "The log-likelihood is −(n/2) log σ² − Σ(xᵢ − μ)²/(2σ²).",
+    "μ is unknown, and its MLE is x̄.",
+    "Setting the derivative in σ² to zero gives Σ(xᵢ − x̄)²/n."
    ],
    "concept": "inference-t4.mle",
    "asked": "Write the maximum likelihood estimator of a normal variance, with the mean unknown.",
@@ -2261,8 +2324,9 @@
    "explanation": "x̄ is a linear combination of independent N_p(μ, Σ) vectors, so it is normal with mean μ and covariance Σ/n. The Wishart distribution belongs to the SSCP matrix, not to x̄.",
    "srcQ": 37,
    "work": [
-    "Averaging n independent vectors keeps the mean μ and divides the covariance by n.",
-    "N_p(μ, Σ/n): A."
+    "x̄ is a linear combination of independent normal vectors, so it is normal.",
+    "Its mean is equal to μ.",
+    "Its covariance is nΣ/n² = Σ/n, so x̄ ~ N_p(μ, Σ/n)."
    ],
    "concept": "multivariate-t1.mvn",
    "asked": "Give the distribution of the mean vector.",
@@ -2292,8 +2356,9 @@
    "explanation": "As in the univariate case (x̄ independent of s²), in N_p sampling x̄ and S are independent. This is what makes Hotelling's T² have an exact F distribution.",
    "srcQ": 37,
    "work": [
-    "Cov(x̄, xᵢ − x̄) = Σ/n − Σ/n = 0, and they are jointly normal.",
-    "So x̄ is independent of every deviation, and of S: B."
+    "Cov(x̄, xᵢ − x̄) = Σ/n − Σ/n = 0.",
+    "All these vectors are jointly normal, so zero covariance means independence.",
+    "S is built from the deviations xᵢ − x̄, so x̄ and S are independent."
    ],
    "concept": "multivariate-t1.mvn",
    "asked": "Say how the sample mean and the sample covariance are related for normal data.",
@@ -2323,8 +2388,9 @@
    "explanation": "This is the invariance property of MLEs: if θ̂ maximises the likelihood, g(θ̂) maximises it over g(θ). Example: the MLE of σ is √(σ̂²). Expectations play no part.",
    "srcQ": 37,
    "work": [
-    "Relabelling θ as g(θ) does not move the peak of the likelihood.",
-    "The MLE is g(θ̂): C."
+    "θ̂ is the value where the likelihood is highest.",
+    "Naming the parameter g(θ) does not change the likelihood of any model.",
+    "So the highest point is now at g(θ̂), the invariance property."
    ],
    "concept": "inference-t4.mle",
    "asked": "Find the maximum likelihood estimator of a function of θ.",
@@ -2354,8 +2420,9 @@
    "explanation": "The likelihood depends on the data only through a sufficient statistic, so its maximiser is a function of that statistic. MLEs can be biased (σ̂²), need not be unique, and are only asymptotically efficient.",
    "srcQ": 37,
    "work": [
-    "Counterexamples: σ̂² is biased (A); U(θ, θ + 1) has many MLEs (B); C holds only for large n.",
-    "Factorisation makes D true."
+    "By factorisation, θ enters the likelihood only together with a sufficient statistic.",
+    "So the maximising value is a function of that statistic.",
+    "The other claims have counterexamples: σ̂² is biased, and U(θ, θ + 1) has many MLEs."
    ],
    "concept": "inference-t4.mle",
    "asked": "Find the statement that holds for maximum likelihood estimators in general.",
@@ -2417,8 +2484,9 @@
    "explanation": "E(Σ̂) = ((n − 1)/n)Σ → Σ as n → ∞, so the bias vanishes: Σ̂ is asymptotically unbiased and also consistent. It never equals Σ exactly in a sample.",
    "srcQ": 37,
    "work": [
-    "E(Σ̂) = (1 − 1/n)Σ → Σ.",
-    "The bias goes to 0: asymptotically unbiased, B."
+    "The mean of the MLE is E(Σ̂) = (1 − 1/n)Σ.",
+    "As n → ∞, the factor 1 − 1/n tends to 1.",
+    "So the bias tends to 0: the MLE is asymptotically unbiased."
    ],
    "concept": "multivariate-t7.mle",
    "asked": "Say what happens to the bias of Σ̂ in large samples.",
@@ -2448,8 +2516,9 @@
    "explanation": "S = SSCP/(n − 1) is unbiased, and (x̄, S) is complete and sufficient in N_p sampling. By Lehmann–Scheffé, S is the UMVUE of Σ.",
    "srcQ": 37,
    "work": [
-    "Need an unbiased function of the complete sufficient (x̄, S).",
-    "S with n − 1 is one, so it is the UMVUE: C. The MLE is biased."
+    "For a normal sample, (x̄, S) is complete and sufficient.",
+    "By Lehmann–Scheffé, an unbiased function of it is the UMVUE.",
+    "S with divisor n − 1 has mean Σ, so it is the UMVUE of Σ."
    ],
    "concept": "multivariate-t7.mle",
    "asked": "Find the best unbiased estimator of Σ.",
@@ -2479,8 +2548,9 @@
    "explanation": "Regress xⱼ on the other regressors to get R_j². Then Var(β̂ⱼ) = σ²/[Sⱼⱼ(1 − R_j²)], so 1/(1 − R_j²) is how much the variance is inflated by xⱼ's overlap with the others. A is the tolerance, the reciprocal of the VIF.",
    "srcQ": 39,
    "work": [
-    "No overlap: R_j² = 0 and VIF must be 1. Full overlap: VIF must be ∞.",
-    "Only 1/(1 − R_j²) does both: D."
+    "R_j² is the share of regressor j that the other regressors explain.",
+    "The variance of β̂_j is σ²/[S_jj(1 − R_j²)], where S_jj is the variation of that regressor.",
+    "Compared with R_j² = 0, it is multiplied by 1/(1 − R_j²)."
    ],
    "concept": "regression-t5.vif",
    "asked": "Write the variance inflation factor.",
@@ -2510,8 +2580,9 @@
    "explanation": "VIF > 10 means R_j² > 0.9: 90% of xⱼ is explained by the other regressors. That is the usual rule-of-thumb warning. Some authors use 5 as a stricter cut-off.",
    "srcQ": 39,
    "work": [
-    "VIF = 10 means 1 − R_j² = 0.1, so R_j² = 0.9.",
-    "That is the usual warning line: A."
+    "VIF = 1/(1 − R_j²).",
+    "VIF = 10 means 1 − R_j² = 0.1, so 90% of that regressor is explained by the others.",
+    "By common practice, values above 10 are taken as a warning."
    ],
    "concept": "regression-t5.vif",
    "asked": "Give the common warning level for a VIF.",
@@ -2541,8 +2612,9 @@
    "explanation": "Together the regressors explain y well, so R² is high and the overall F is significant. But their overlap inflates each standard error, so the individual t's look insignificant. That mismatch is the classic sign of multicollinearity.",
    "srcQ": 39,
    "work": [
-    "Joint fit is good: R² is high.",
-    "Each SE carries √VIF, so each t is small: B."
+    "The regressors move together, so jointly they explain y well: R² is high.",
+    "The data cannot separate their effects, so the standard errors are large.",
+    "Large standard errors give small t values: a high R² with insignificant t values."
    ],
    "concept": "regression-t5.vif",
    "asked": "Name the usual sign of overlapping regressors.",
@@ -2572,8 +2644,9 @@
    "explanation": "Ridge uses (X′X + kI)⁻¹X′y. Adding k > 0 pulls the estimates toward zero, which introduces bias, but it stabilises the inverse and cuts variance. For a suitable k the total MSE falls below OLS.",
    "srcQ": 39,
    "work": [
-    "E(β̂_R) = (X′X + kI)⁻¹X′Xβ ≠ β: biased.",
-    "Adding k to each eigenvalue shrinks the variance: C."
+    "Ridge adds k > 0 to the diagonal: β̂_R = (X′X + kI)⁻¹X′y.",
+    "Its mean is (X′X + kI)⁻¹X′Xβ, which is not β, so it is biased.",
+    "The larger diagonal keeps the inverse small, so the variance is smaller."
    ],
    "concept": "regression-t5.vif",
    "asked": "Say what ridge regression gives up and what it gains.",
@@ -2603,8 +2676,9 @@
    "explanation": "Power = P(reject H₀ | H₁ true) = 1 − P(Type II error) = 1 − β. α is the size, the probability of rejecting when H₀ is true.",
    "srcQ": 39,
    "work": [
-    "β = P(accept H₀ | H₁ true).",
-    "Power is the complement: 1 − β, D."
+    "β is the chance of keeping H₀ when H₁ is true.",
+    "Power is the chance of rejecting H₀ when H₁ is true.",
+    "One of the two must happen, so power = 1 − β."
    ],
    "concept": "inference-t12.power",
    "asked": "Express power through the error probabilities.",
@@ -2634,8 +2708,9 @@
    "explanation": "A Type I error is rejecting a true H₀; its probability is α. A Type II error is accepting a false H₀; its probability is β.",
    "srcQ": 39,
    "work": [
-    "Type I: a true H₀ is rejected (a false alarm).",
-    "Type II: a false H₀ is kept (a miss). A."
+    "A type I error is a false alarm.",
+    "H₀ is true, but the test rejects it.",
+    "The other error, keeping a false H₀, is type II."
    ],
    "concept": "inference-t12.power",
    "asked": "Define a Type I error.",
@@ -2665,8 +2740,9 @@
    "explanation": "Power = P(X ≥ 0.6 | θ = 3) = (3 − 0.6)/3 = 2.4/3 = 0.8, because X is uniform on [0, 3]. Trap: 0.4 is the size, computed under θ = 1.",
    "srcQ": 39,
    "work": [
-    "Rule: power is the rejection probability under H₁, where X ~ U(0, 3).",
-    "Compute: P(X ≥ 0.6) = (3 − 0.6)/3 = 0.8."
+    "Power is the chance of rejecting when H₁ is true.",
+    "Under H₁, X is uniform on [0, 3], and we reject when x ≥ 0.6.",
+    "P(X ≥ 0.6) = (3 − 0.6)/3 = 0.8."
    ],
    "concept": "inference-t12.power",
    "asked": "Find the chance that x is at least 0.6 when θ = 3.",
@@ -2696,8 +2772,9 @@
    "explanation": "Size = P(X ≥ 0.6 | θ = 1) = 1 − 0.6 = 0.4, because X is uniform on [0, 1] under H₀. Trap: 0.8 is the power, computed under θ = 3.",
    "srcQ": 39,
    "work": [
-    "Rule: size is the rejection probability under H₀, where X ~ U(0, 1).",
-    "Compute: P(X ≥ 0.6) = 1 − 0.6 = 0.4."
+    "Size is the chance of rejecting when H₀ is true.",
+    "Under H₀, X is uniform on [0, 1], and we reject when x ≥ 0.6.",
+    "P(X ≥ 0.6) = 1 − 0.6 = 0.4."
    ],
    "concept": "inference-t12.power",
    "asked": "Find the chance that x is at least 0.6 when θ = 1.",
@@ -2727,8 +2804,9 @@
    "explanation": "Lowering α shrinks the rejection region, so the test rejects less often under H₁ too: power falls and β rises. With n fixed you cannot reduce both. Only a larger n lowers both.",
    "srcQ": 39,
    "work": [
-    "Smaller α means a smaller rejection region.",
-    "Rejection is rarer under H₁ as well, so β increases: D."
+    "A smaller α means a smaller rejection region.",
+    "With the same sample size, H₀ is then rejected less often under H₁ too.",
+    "So the chance β of keeping a false H₀ increases."
    ],
    "concept": "inference-t12.power",
    "asked": "Say what a smaller α does to β when n stays the same.",
@@ -2758,8 +2836,9 @@
    "explanation": "An unbiased test rejects at least as often when H₁ is true as when H₀ is true: power(θ) ≥ α for every θ in H₁. Otherwise you would be more likely to reject a true H₀ than a false one.",
    "srcQ": 39,
    "work": [
-    "Unbiased: rejecting is never less likely when H₀ is false than when it is true.",
-    "Power ≥ α on all of H₁: A."
+    "A sensible test should reject a false H₀ at least as often as a true one.",
+    "The largest chance of rejecting a true H₀ is α.",
+    "So unbiased means power ≥ α for all alternatives."
    ],
    "concept": "inference-t17.umpu",
    "asked": "Define an unbiased test.",
@@ -2821,8 +2900,9 @@
    "explanation": "Size = P(more than 3 heads | p = 1/2) = P(X = 4) + P(X = 5) = [C(5,4) + C(5,5)]/2⁵ = (5 + 1)/32 = 6/32 = 3/16. Trap: 5/32 counts only X = 4, and 1/32 counts only X = 5.",
    "srcQ": 39,
    "work": [
-    "Region: more than 3 heads means X = 4 or 5.",
-    "Size: P(X ≥ 4 | p = 1/2) = (C(5, 4) + C(5, 5))/2⁵ = 6/32 = 3/16."
+    "More than 3 heads in 5 tosses means 4 or 5 heads.",
+    "These cover C(5, 4) + C(5, 5) = 5 + 1 = 6 of the 32 outcomes, which are equally likely when p = 1/2.",
+    "The size is 6/32 = 3/16."
    ],
    "viz": {
     "type": "binom-test",
@@ -2866,8 +2946,9 @@
    "explanation": "Power = P(X ≥ 4 | p = 3/4) = 5(3/4)⁴(1/4) + (3/4)⁵ = 405/1024 + 243/1024 = 648/1024 = 81/128. Check: the power (0.63) is above the size (3/16 ≈ 0.19), as it should be.",
    "srcQ": 39,
    "work": [
-    "Region: X = 4 or 5.",
-    "Power: P(X ≥ 4 | p = 3/4) = 5(3/4)⁴(1/4) + (3/4)⁵ = 405/1024 + 243/1024 = 648/1024 = 81/128."
+    "We reject when X = 4 or 5, and now p = 3/4.",
+    "P(4) = 5(3/4)⁴(1/4) = 405/1024 and P(5) = (3/4)⁵ = 243/1024.",
+    "The power is 648/1024 = 81/128."
    ],
    "viz": {
     "type": "binom-test",
@@ -2911,8 +2992,9 @@
    "explanation": "A larger n shrinks the standard error, so a fixed departure from H₀ produces a bigger test statistic and power rises. Power falls when the alternative is closer to H₀, when σ is larger, or when α is smaller.",
    "srcQ": 39,
    "work": [
-    "Power depends on √n·|μ₁ − μ₀|/σ and on α.",
-    "It rises with n: A. The other three lower it."
+    "Power grows when the estimate becomes more precise.",
+    "The standard error is σ/√n, so a larger n makes it smaller.",
+    "The same true difference is then easier to detect, so the power increases."
    ],
    "concept": "inference-t12.power",
    "asked": "Find the change that raises the power of a test.",
@@ -2942,8 +3024,9 @@
    "explanation": "Each Xᵢ ~ exponential with rate θ, which is Gamma(1, θ), and adding independent gammas with a common rate adds their shapes: ΣXᵢ ~ Gamma(n, θ). C is a single observation. A sum of exponentials is not exponential.",
    "srcQ": 40,
    "work": [
-    "Exponential(θ) = Gamma(1, θ).",
-    "Same rate: add the shapes. Gamma(n, θ), option B."
+    "An exponential variable with rate θ is a Gamma(1, θ) variable.",
+    "For independent Gamma variables with the same rate, the shapes add.",
+    "n of them give Gamma(n, θ)."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Name the distribution of a sum of n exponential variables.",
@@ -2973,8 +3056,9 @@
    "explanation": "T = ΣXᵢ ~ Gamma(n, θ) is complete and sufficient, and E(1/T) = θ/(n − 1). So E[(n − 1)/T] = θ. By Lehmann–Scheffé, (n − 1)/Σxᵢ is the UMVUE. Trap: n/Σxᵢ = 1/x̄ is the MLE, which is biased upward.",
    "srcQ": 40,
    "work": [
-    "E(1/ΣXᵢ) = θ/(n − 1).",
-    "Multiply by n − 1 to be unbiased: (n − 1)/Σxᵢ, option C. B is the MLE."
+    "ΣXᵢ is complete and sufficient, with the Gamma(n, θ) law.",
+    "Its reciprocal has mean E(1/ΣXᵢ) = θ/(n − 1).",
+    "So (n − 1)/ΣXᵢ is unbiased, and by Lehmann–Scheffé it is the UMVUE."
    ],
    "concept": "inference-t3.umvue",
    "asked": "Find the best unbiased estimator of the rate θ.",
@@ -3004,8 +3088,9 @@
    "explanation": "The U(0, θ) likelihood is θ⁻ⁿ·I(x₍ₙ₎ ≤ θ), so it depends on the data only through the maximum X₍ₙ₎, which is sufficient. Its family of distributions is also complete. ΣXᵢ and X̄ are not sufficient here.",
    "srcQ": 40,
    "work": [
-    "L(θ) = θ⁻ⁿ when x₍ₙ₎ ≤ θ, and 0 otherwise.",
-    "Only the maximum enters: D."
+    "The likelihood is θ⁻ⁿ if every xᵢ ≤ θ, and 0 otherwise.",
+    "Every xᵢ ≤ θ means x₍ₙ₎ ≤ θ, so only the maximum matters: it is sufficient.",
+    "Its density nxⁿ⁻¹/θⁿ allows no non-zero function with mean 0 for every θ, so it is also complete."
    ],
    "concept": "inference-t2.complete",
    "asked": "Find the complete sufficient statistic for a uniform upper limit.",
@@ -3035,8 +3120,9 @@
    "explanation": "Lehmann–Scheffé: an unbiased function of a complete sufficient statistic is the unique UMVUE. Completeness guarantees there is only one such unbiased function. Sufficiency alone, even minimal, does not.",
    "srcQ": 40,
    "work": [
-    "Sufficient: conditioning improves the estimator. Complete: only one unbiased function of T.",
-    "Uniqueness is what completeness adds: A."
+    "Conditioning on a sufficient statistic T gives a better unbiased estimator, a function of T.",
+    "To be the best, it must be the only unbiased function of T.",
+    "That uniqueness is what completeness gives."
    ],
    "concept": "inference-t3.umvue",
    "asked": "Name the extra condition in the Lehmann–Scheffé theorem.",
@@ -3066,8 +3152,9 @@
    "explanation": "Rao–Blackwell: if T is sufficient and U is unbiased, then E(U | T) is still unbiased and Var[E(U | T)] ≤ Var(U), by the law of total variance. So conditioning never hurts.",
    "srcQ": 40,
    "work": [
-    "Var(U) = E[Var(U | T)] + Var[E(U | T)].",
-    "The first term is ≥ 0, so Var[E(U | T)] ≤ Var(U): B."
+    "Split the variance: Var(U) = E[Var(U | T)] + Var[E(U | T)].",
+    "The first part is never negative.",
+    "So Var[E(U | T)] ≤ Var(U): the new variance is no larger."
    ],
    "concept": "inference-t3.umvue",
    "asked": "Say what conditioning on a sufficient statistic does to the variance.",
@@ -3097,8 +3184,9 @@
    "explanation": "For N(μ, σ²) with both unknown, the family is a two-parameter exponential family with natural statistics (ΣXᵢ, ΣXᵢ²). Equivalently (X̄, S²) is complete and sufficient. Either one alone is not sufficient for both parameters.",
    "srcQ": 40,
    "work": [
-    "Exponent: (μ/σ²)Σxᵢ − (1/2σ²)Σxᵢ².",
-    "Two parameters, two sums: C."
+    "The exponent of the normal density is (μ/σ²)x − x²/(2σ²) + a term without x.",
+    "For the sample, the data enter through Σxᵢ and Σxᵢ².",
+    "Two free parameters go with two sums, so (ΣXᵢ, ΣXᵢ²) is complete and sufficient."
    ],
    "concept": "inference-t2.complete",
    "asked": "Find the complete sufficient statistic for two unknown normal parameters.",
@@ -3128,8 +3216,9 @@
    "explanation": "E(1/X) = ∫ (1/x)·θⁿxⁿ⁻¹e^(−θx)/Γ(n) dx = θΓ(n − 1)/Γ(n) = θ/(n − 1), for n > 1. Trap: θ/n would be the answer if E(1/X) equalled 1/E(X) = θ/n, but Jensen's inequality makes it larger.",
    "srcQ": 40,
    "work": [
-    "Integral: E(1/X) = ∫₀^∞ (1/x) θⁿxⁿ⁻¹e^(−θx)/Γ(n) dx = θⁿΓ(n − 1)/(Γ(n)θⁿ⁻¹).",
-    "Simplify: Γ(n − 1)/Γ(n) = 1/(n − 1), so E(1/X) = θ/(n − 1) (for n > 1)."
+    "E(1/X) = ∫₀^∞ (1/x) θⁿxⁿ⁻¹e^(−θx)/Γ(n) dx.",
+    "The integral of xⁿ⁻²e^(−θx) is Γ(n − 1)/θⁿ⁻¹.",
+    "So E(1/X) = θΓ(n − 1)/Γ(n) = θ/(n − 1), for n > 1."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Find the mean of the reciprocal of a gamma variable.",
@@ -3159,8 +3248,9 @@
    "explanation": "MLEs can be biased: σ̂² = Σ(xᵢ − x̄)²/n has mean (n − 1)σ²/n. They can also be unbiased: x̄ is the MLE of a normal mean. So 'not necessarily unbiased' is the only safe statement. Bias usually vanishes as n grows.",
    "srcQ": 40,
    "work": [
-    "σ̂² with divisor n is biased, so B and D fail.",
-    "x̄ for a normal mean is unbiased, so C fails. A."
+    "Look for one MLE that is biased: for a normal sample, σ̂² = Σ(xᵢ − x̄)²/n has mean (n − 1)σ²/n.",
+    "Look for one that is unbiased: x̄ for the normal mean.",
+    "Both cases occur, so MLEs are not necessarily unbiased."
    ],
    "concept": "inference-t4.mle",
    "asked": "Say what is true about the bias of maximum likelihood estimators.",
@@ -3190,8 +3280,9 @@
    "explanation": "θXᵢ ~ Exp(1), so 2θXᵢ ~ Exp(mean 2), which is χ²₂. Adding n of these independent χ²₂ variables gives χ² with 2n degrees of freedom. This is the pivot used for exact confidence intervals for θ.",
    "srcQ": 40,
    "work": [
-    "2θXᵢ is exponential with mean 2, which is χ²₂.",
-    "n of them: df add to 2n. B."
+    "2θXᵢ is exponential with mean 2, which is the χ² law with 2 df.",
+    "The variables are independent, so their df add.",
+    "n of them give 2n df."
    ],
    "concept": "probability-t13.chi",
    "asked": "Turn a sum of exponential variables into a χ² variable.",
@@ -3221,8 +3312,9 @@
    "explanation": "The log-likelihood is n ln θ − θΣxᵢ. Its derivative n/θ − Σxᵢ is zero at θ̂ = n/Σxᵢ = 1/x̄. D is the UMVUE, not the MLE. x̄ estimates the mean 1/θ.",
    "srcQ": 40,
    "work": [
-    "ℓ = n ln θ − θΣxᵢ, so n/θ = Σxᵢ.",
-    "θ̂ = n/Σxᵢ = 1/x̄: C."
+    "The log-likelihood is n ln θ − θΣxᵢ.",
+    "Its derivative n/θ − Σxᵢ is 0 at θ = n/Σxᵢ.",
+    "This is equal to 1/x̄."
    ],
    "concept": "inference-t4.mle",
    "asked": "Maximise the likelihood for the rate of an exponential.",
@@ -3252,8 +3344,9 @@
    "explanation": "Type II censoring stops the test at the r-th failure, so r, the number of failures, is fixed in advance and the stopping time X₍ᵣ₎ is random. In Type I censoring it is the other way round.",
    "srcQ": 40,
    "work": [
-    "Type II: stop at the r-th failure.",
-    "So the number of failures is fixed and the time is random: D."
+    "In Type II censoring, the test stops at the r-th failure, with r chosen beforehand.",
+    "So the number of failures is fixed.",
+    "The time when this happens is random; in Type I it is the other way round."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Say what is decided beforehand in Type II censoring.",
@@ -3315,8 +3408,9 @@
    "explanation": "For exponential lifetimes with mean θ, the normalised spacings make 2T/θ a sum of r independent χ²₂ variables, so 2T/θ ~ χ² with 2r degrees of freedom. The count is r failures, not n units.",
    "srcQ": 40,
    "work": [
-    "T is a sum of r independent exponentials with mean θ (the scaled gaps between failures).",
-    "Each gives 2/θ × gap ~ χ²₂, so the total has 2r df: B."
+    "The total time on test is the sum of r independent exponential parts, each with mean θ.",
+    "Each part multiplied by 2/θ has the χ² law with 2 df.",
+    "The df add up to 2r."
    ],
    "concept": "probability-t13.chi",
    "asked": "Name the distribution of 2T/θ for r failures.",
@@ -3346,8 +3440,9 @@
    "explanation": "h(x) = f(x)/[1 − F(x)] = (1/θ)e^(−x/θ) / e^(−x/θ) = 1/θ, a constant. This is the memoryless property: the failure risk does not depend on age.",
    "srcQ": 40,
    "work": [
-    "h = f/(1 − F) = (1/θ)e^(−x/θ)/e^(−x/θ).",
-    "= 1/θ, with no x in it: constant, C."
+    "The hazard is the density divided by the chance of surviving so far.",
+    "Here it is (1/θ)e^(−x/θ)/e^(−x/θ) = 1/θ.",
+    "It does not contain x, so the hazard is constant."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Find the failure rate of a unit that has survived so far.",
@@ -3377,8 +3472,9 @@
    "explanation": "Type I censoring stops at a fixed time, so the stopping time is set in advance and the number of failures by then is random. Contrast with Type II censoring, where r is fixed.",
    "srcQ": 40,
    "work": [
-    "Type I: stop at a fixed time.",
-    "So the time is fixed and the number of failures is random: D."
+    "In Type I censoring, the test stops at a time chosen beforehand.",
+    "So the length of the test is fixed.",
+    "How many units fail before then is random."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Say what is left to chance in Type I censoring.",
@@ -3408,8 +3504,9 @@
    "explanation": "With r = n no unit is censored, so (n − r)X₍ᵣ₎ = 0 and θ̂ = ΣXᵢ/n = X̄, the usual estimate of an exponential mean. Trap: nX̄ is the total time on test before dividing by r.",
    "srcQ": 40,
    "work": [
-    "r = n makes (n − r)X₍ᵣ₎ = 0.",
-    "θ̂ = ΣXᵢ/n = X̄: A."
+    "Put r = n in the formula.",
+    "Then n − r = 0, so the term for surviving units disappears.",
+    "θ̂ = ΣX₍ᵢ₎/n = X̄, the ordinary MLE."
    ],
    "concept": "inference-t4.mle",
    "asked": "Put r = n into the censored-data estimator.",
@@ -3439,8 +3536,9 @@
    "explanation": "Kaplan–Meier estimates the survival function S(t) from censored data. It multiplies (1 − dⱼ/nⱼ) over the failure times, where nⱼ counts the units still at risk. Censored units leave the risk set without counting as failures.",
    "srcQ": 40,
    "work": [
-    "Ŝ(t) = Π(1 − dⱼ/nⱼ) over failure times up to t.",
-    "A product of survival chances: the survival function, B."
+    "At each failure time, the chance of getting past it is estimated by 1 − dⱼ/nⱼ.",
+    "Censored units still count in nⱼ for as long as they are observed.",
+    "The product of these chances estimates the survival function."
    ],
    "concept": "probability-t6.exponential",
    "asked": "Say what the Kaplan–Meier curve estimates.",
@@ -3470,8 +3568,9 @@
    "explanation": "You can only choose a statistic, a significance level and a decision rule once you know what is being tested. So the first step is to state H₀ and H₁; the data are examined afterwards.",
    "srcQ": 43,
    "work": [
-    "The statistic, the tables and the tails all depend on what is being tested.",
-    "So H₀ and H₁ come first: C."
+    "The test statistic, its distribution and the tail to use all depend on what is being tested.",
+    "So the hypotheses have to be written first.",
+    "The first step is formulating H₀ and H₁."
    ],
    "concept": "inference-t15.choose",
    "asked": "Say what comes first in a test.",
@@ -3501,8 +3600,9 @@
    "explanation": "H₀ is the hypothesis under which the test statistic's distribution is worked out, which needs a specific value. So H₀ contains the equality (=, ≤ or ≥), and H₁ holds the strict inequality.",
    "srcQ": 43,
    "work": [
-    "To find the null distribution you need a definite value, such as μ = μ₀.",
-    "So H₀ holds the equality: D."
+    "The test is carried out as if H₀ were true.",
+    "This needs a definite value of the parameter, for example μ = μ₀.",
+    "So H₀ always contains the equality sign."
    ],
    "concept": "inference-t15.choose",
    "asked": "Say what a null hypothesis has in its statement.",
@@ -3532,8 +3632,9 @@
    "explanation": "The p-value is the probability, computed assuming H₀ is true, of a statistic at least as extreme as the one observed. It is not P(H₀ true), which would need a Bayesian prior. It is also not α, which is fixed in advance.",
    "srcQ": 43,
    "work": [
-    "Write the p-value as P(data this extreme | H₀).",
-    "B and C put the hypothesis on the left of the bar; D is fixed in advance. A."
+    "Assume that H₀ is true.",
+    "Ask how often data at least as extreme as ours would then occur.",
+    "That chance is the p-value; it is not the probability of H₀."
    ],
    "concept": "inference-t15.choose",
    "asked": "Pick the meaning of a p-value.",
@@ -3563,8 +3664,9 @@
    "explanation": "Reject H₀ when the p-value is below the significance level α, meaning the observed result would be rarer than α under H₀. Whether a small or a large statistic is extreme depends on the test, so A is not a general rule.",
    "srcQ": 43,
    "work": [
-    "Small p means the data are rare under H₀.",
-    "Rarer than α: reject, B."
+    "A small p-value says that such data are rare when H₀ is true.",
+    "α is the limit for rare that was chosen beforehand.",
+    "So H₀ is rejected when p < α."
    ],
    "concept": "inference-t15.choose",
    "asked": "State the decision rule with a p-value.",
@@ -3594,8 +3696,9 @@
    "explanation": "α must be fixed before looking at the data. Choosing it after seeing the p-value lets you move the threshold to get the answer you want, and the stated Type I error rate stops being true.",
    "srcQ": 43,
    "work": [
-    "α is the error rate you agree to accept.",
-    "Setting it after a look at the p-value removes that guarantee: fix it before, C."
+    "α is the chance of a false alarm that we agree to accept.",
+    "If it is chosen after looking at the data, it can be set to get the wanted answer.",
+    "So it must be fixed before the data are collected or examined."
    ],
    "concept": "inference-t15.choose",
    "asked": "Say when α must be chosen.",
@@ -3625,8 +3728,9 @@
    "explanation": "Not rejecting H₀ only says the data are compatible with it. It does not prove H₀, because the test may lack power. So the honest reading is that there is insufficient evidence against H₀.",
    "srcQ": 43,
    "work": [
-    "A small sample often fails to reject even a false H₀.",
-    "So not rejecting is only a lack of evidence: D."
+    "Failing to reject can happen because H₀ is true.",
+    "It can also happen because the sample is too small to show a real difference.",
+    "So it means only that there is insufficient evidence against H₀."
    ],
    "concept": "inference-t15.choose",
    "asked": "Interpret a result that is not significant.",
@@ -3656,8 +3760,9 @@
    "explanation": "The standard error shrinks like 1/√n. With a huge n, even a tiny, practically trivial difference gives p < α. Statistical significance is not effect size: report the effect and its confidence interval too.",
    "srcQ": 43,
    "work": [
-    "z = difference/(σ/√n).",
-    "With n = 1,000,000 even a difference of 0.003σ gives z = 3: A."
+    "The test statistic is the difference divided by σ/√n.",
+    "With n = 1,000,000, a difference of 0.003σ already gives 0.003 × 1000 = 3.",
+    "So a tiny, unimportant difference becomes significant when n is very large."
    ],
    "concept": "inference-t12.power",
    "asked": "Find when a tiny effect becomes statistically significant.",
@@ -3687,8 +3792,9 @@
    "explanation": "With k independent tests at α = 0.05, P(at least one false rejection) = 1 − 0.95ᵏ. For k = 10 that is about 0.40. Corrections such as Bonferroni (α/k) control this family-wise error.",
    "srcQ": 43,
    "work": [
-    "P(no false rejection in 10 tests) = 0.95¹⁰ = 0.60.",
-    "P(at least one) = 0.40, not 0.05: B."
+    "Each test has a 5% chance of a false alarm.",
+    "For 10 independent tests, the chance of no false alarm is 0.95¹⁰ ≈ 0.60.",
+    "So the chance of at least one is about 0.40: the overall error rate rises."
    ],
    "concept": "inference-t12.power",
    "asked": "Say what happens to the error rate over many tests.",
@@ -3718,8 +3824,9 @@
    "explanation": "The critical region is the set of statistic values that has probability α under H₀. So it is fixed by α and by the statistic's null distribution, before the data are seen. The p-value is computed after.",
    "srcQ": 43,
    "work": [
-    "The region must have probability α when H₀ is true.",
-    "So it needs α and the null distribution, and no data: C."
+    "The critical region must have probability α when H₀ is true.",
+    "To find it, we need α and the distribution of the statistic under H₀.",
+    "The observed data are not used at this step."
    ],
    "concept": "inference-t12.power",
    "asked": "Say what fixes the rejection region.",
@@ -3749,8 +3856,9 @@
    "explanation": "The direction of H₁ must come from the research question, set before the data are seen. Choosing the tail after seeing the data, or to get significance, doubles the real Type I error.",
    "srcQ": 43,
    "work": [
-    "Picking the tail after seeing the data makes the real error rate 2α.",
-    "So H₁ must be stated in advance: D."
+    "The alternative says in which direction a departure matters.",
+    "If the tail is chosen after seeing the data, the real error rate is about 2α.",
+    "So the choice must follow from an alternative stated in advance."
    ],
    "concept": "inference-t15.choose",
    "asked": "Say what decides between one tail and two.",
@@ -3780,8 +3888,9 @@
    "explanation": "In R, NA means missing, and any arithmetic with NA gives NA unless you ask otherwise. sum(c(1, NA, 3)) is NA; sum(c(1, NA, 3), na.rm = TRUE) is 4. It is not an error.",
    "srcQ": 49,
    "work": [
-    "NA means \"unknown\", so 1 + NA + 3 is unknown.",
-    "sum() returns NA: A. With na.rm = TRUE it gives 4."
+    "NA means that the value is missing, so it is unknown.",
+    "1 + unknown + 3 is also unknown, so sum() returns NA.",
+    "With na.rm = TRUE, R leaves the NA out and returns 4."
    ],
    "concept": "rprog-t6.na",
    "asked": "Say what sum() gives when one value is missing.",
@@ -3811,8 +3920,9 @@
    "explanation": "table() counts how often each distinct value occurs. Here it gives a: 2 and b: 1, as a named frequency table. length() would give 3.",
    "srcQ": 49,
    "work": [
-    "table() groups equal values and counts them.",
-    "Output: a 2, b 1. So B."
+    "table() looks for the different values in the vector: a and b.",
+    "It then counts how often each one occurs.",
+    "Here the output is a: 2 and b: 1, a frequency count."
    ],
    "concept": "rprog-t5.trace",
    "asked": "Say what table() reports about a vector.",
@@ -3842,8 +3952,9 @@
    "explanation": "c(1, 2, 3) > 2 gives FALSE FALSE TRUE. any() returns TRUE if at least one element is TRUE, so the result is TRUE. all() would give FALSE.",
    "srcQ": 49,
    "work": [
-    "The comparison gives FALSE FALSE TRUE.",
-    "At least one TRUE, so any() is TRUE: C."
+    "R compares each element with 2: FALSE, FALSE, TRUE.",
+    "any() asks whether at least one of these is TRUE.",
+    "The third one is, so the result is TRUE."
    ],
    "concept": "rprog-t5.trace",
    "asked": "Decide whether at least one element is greater than 2.",
@@ -3873,8 +3984,9 @@
    "explanation": "Power is the probability of correctly rejecting a false H₀: P(reject H₀ | H₁ true) = 1 − β. A is the size α, and B is β.",
    "srcQ": 49,
    "work": [
-    "Power is a correct rejection: reject, given that H₁ is true.",
-    "D. A is α and B is β."
+    "Power measures how well a test finds a false H₀.",
+    "So take H₁ as true and ask for the chance of rejecting H₀.",
+    "This is P(reject H₀ | H₁ true) = 1 − β."
    ],
    "concept": "inference-t12.power",
    "asked": "Pick the definition of power.",
@@ -3904,8 +4016,9 @@
    "explanation": "P(X ≥ 4) = P(4) + P(5) = [C(5,4) + C(5,5)]/32 = 6/32 = 3/16.",
    "srcQ": 49,
    "work": [
-    "Count: X ≥ 4 means 4 or 5 heads: C(5, 4) + C(5, 5) = 6 outcomes.",
-    "Probability: 6/2⁵ = 6/32 = 3/16."
+    "X ≥ 4 means 4 or 5 successes in 5 trials.",
+    "These make C(5, 4) + C(5, 5) = 5 + 1 = 6 of the 32 equally likely outcomes.",
+    "The probability is 6/32 = 3/16."
    ],
    "concept": "probability-t5.binomial",
    "asked": "Find the chance of 4 or 5 successes in 5 fair trials.",
@@ -3967,8 +4080,9 @@
    "explanation": "β = 1 − power = 1 − 0.72 = 0.28.",
    "srcQ": 49,
    "work": [
-    "Power + β = 1.",
-    "β = 1 − 0.72 = 0.28: C."
+    "β is the chance of keeping a false H₀, and power is the chance of rejecting it.",
+    "The two add up to 1.",
+    "β = 1 − 0.72 = 0.28."
    ],
    "concept": "inference-t12.power",
    "asked": "Turn the power into the chance of a Type II error.",
@@ -3998,8 +4112,9 @@
    "explanation": "A discrete statistic moves in jumps, so the attainable sizes are a finite set, for example 1/32 or 6/32 with n = 5, and 0.05 is usually not one of them. An exact 0.05 needs randomisation on the boundary point.",
    "srcQ": 49,
    "work": [
-    "n = 5 fair tosses: P(5 heads) = 1/32 = 0.031 and P(≥ 4) = 6/32 = 0.188.",
-    "0.05 falls between two attainable sizes, so it needs randomisation: D."
+    "A discrete statistic can give only certain sizes.",
+    "For 5 fair tosses, rejecting at 5 heads gives 1/32 ≈ 0.031, and rejecting at 4 or more gives 6/32 ≈ 0.188.",
+    "0.05 lies between them, so it needs randomisation."
    ],
    "concept": "inference-t12.power",
    "asked": "Say whether a test on a discrete statistic can have size exactly 0.05.",
@@ -4029,8 +4144,9 @@
    "explanation": "A randomised test rejects with some probability γ on the boundary value. γ is chosen so the total size is exactly α. Its purpose is to hit the prescribed size with a discrete statistic.",
    "srcQ": 49,
    "work": [
-    "On the boundary value, reject with probability γ.",
-    "Choose γ so that the total is exactly α: A."
+    "One rejection region gives a size below α, and the next larger one gives a size above α.",
+    "On the boundary value, reject only with some probability γ.",
+    "Choosing γ suitably makes the size exactly α."
    ],
    "concept": "inference-t12.power",
    "asked": "Say why a test would reject with a certain probability on a boundary value.",
@@ -4152,8 +4268,9 @@
    "explanation": "The coefficients C(5, k) for k = 0, …, 5 are 1 5 10 10 5 1, the fifth row of Pascal's triangle, adding to 2⁵ = 32. B is n = 4 and C is n = 6.",
    "srcQ": 49,
    "work": [
-    "n = 5 has 6 coefficients that add to 2⁵ = 32.",
-    "1 + 5 + 10 + 10 + 5 + 1 = 32: D."
+    "The coefficients are C(5, k) for k = 0, 1, …, 5, so there are six of them.",
+    "They are 1, 5, 10, 10, 5, 1.",
+    "Check: they add up to 32 = 2⁵."
    ],
    "concept": "probability-t5.binomial",
    "asked": "List C(5, 0) to C(5, 5).",
@@ -4183,8 +4300,9 @@
    "explanation": "Power equal to size means the test rejects just as often whether H₀ is true or false, so it cannot tell them apart. It is no better than tossing a coin.",
    "srcQ": 49,
    "work": [
-    "It rejects half the time whether H₀ is true or false.",
-    "The data make no difference: useless, A."
+    "The test rejects with probability 0.5 when H₀ is true.",
+    "It also rejects with probability 0.5 when H₁ is true.",
+    "So its decision says nothing about which one holds, like tossing a coin."
    ],
    "concept": "inference-t12.power",
    "asked": "Judge a test that rejects equally often under both hypotheses.",
