@@ -107,6 +107,6 @@ VIS["s9"] = [chart("range-endpoints", "scatter", "range() gives two endpoints; d
     shade={"from": -154, "to": 6, "series": 0, "label": "diff(range(x)) = 160"},
     caption="range(x) is the pair of ends of the band, c(-154, 6). The statistical range is the length of the band, 160.")]
 
-write("seed/lesson_rprog_t1.json", VIS, "1.3",
+write("seed/lesson_rprog_t1.json", VIS, "1.4",
       "added 5 visuals (four-answers table, order permutation table, tie methods table, which versus values table, range number line); "
       "every R output shown was run in R and asserted equal to the value displayed.")

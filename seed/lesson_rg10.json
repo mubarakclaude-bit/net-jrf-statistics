@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.10 Two-stage least squares",
  "engine": "B",
  "engineName": "Build the first stage, form fitted endogenous regressors and understand the 2SLS projection estimator.",
- "version": "1.5",
+ "version": "1.6",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical treatment of simultaneous equations and 2SLS."
   }
  ],
- "provenance": "v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg10.py): the first-stage split of X on 60 simulated points, the X and Z column lists, the 2SLS anatomy, a naive against correct standard error bar chart, the exact just-identified steps (3/2, 3, 2 and fitted values 5/6, 7/3, 23/6) and the exclusion-failure bias beta + gamma/pi. Fixed seed 10. Authored for UGC NET Statistics Paper 2 Unit VI. The 3-observation first-stage/reduced-form example is original practice material; its slopes and Wald ratio are verified exactly in verify_regression_t10.py. No June 2026 question is claimed as a direct 2SLS PYQ.",
+ "provenance": "v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg10.py): the first-stage split of X on 60 simulated points, the X and Z column lists, the 2SLS anatomy, a naive against correct standard error bar chart, the exact just-identified steps (3/2, 3, 2 and fitted values 5/6, 7/3, 23/6) and the exclusion-failure bias beta + gamma/pi. Fixed seed 10. Authored for UGC NET Statistics Paper 2 Unit VI. The 3-observation first-stage/reduced-form example is original practice material; its slopes and Wald ratio are verified exactly in verify_regression_t10.py. No June 2026 question is claimed as a direct 2SLS PYQ.",
  "revision": {
   "sheet": [
    "2SLS estimates structural coefficients when some RHS regressors are endogenous and valid instruments are available.",
@@ -200,11 +200,18 @@
    "scenario": {
     "teaser": "Schooling predicted by a policy instrument",
     "title": "The two-stage idea",
+    "uses": "Two-stage least squares",
     "body": [
      "An analyst wants the effect of education on earnings, but education is endogenous. A policy instrument and background controls are available.",
      "In the first stage, education is regressed on the policy instrument and all included exogenous controls. The fitted value is the part of schooling predicted by that exogenous information.",
      "In the second stage, earnings are regressed on the fitted education value and the included exogenous controls. This removes the endogenous component of schooling from the identifying variation used for the slope.",
      "The instrument still needs a relevance and exclusion argument. The two-stage calculation is not a substitute for defending the design."
+    ],
+    "heads": [
+     "The situation",
+     "Clean the regressor",
+     "Use the cleaned version",
+     "What still needs an argument"
     ],
     "q": "What does the fitted schooling value retain?\nThen try: with no other controls, the policy raises average schooling from 10 to 12 years. Average earnings rise from 20 to 26 thousand rupees. What slope does 2SLS give?",
     "answer": "The component of schooling linearly predicted by the full exogenous instrument set.\n(26 − 20)/(12 − 10) = 3 thousand rupees per year of schooling. It uses only the change in schooling that the policy caused."
@@ -901,11 +908,18 @@
    "scenario": {
     "teaser": "A correctly run model with weak instruments",
     "title": "Good computation, weak identification",
+    "uses": "Weak instruments",
     "body": [
      "An analyst constructs Z correctly, runs all first stages and computes the 2SLS matrix estimator. The excluded instruments have very small partial first-stage relationships with the endogenous regressors.",
      "The algebra and software implementation may be correct, but the identifying variation is weak. The estimator can be highly variable and conventional asymptotic approximations may be poor in finite samples.",
      "If an instrument also affects the outcome directly, the problem is more serious: exclusion fails, and 2SLS is inconsistent even if the first stage is strong.",
      "The correct conclusion is to assess instrument strength and validity separately, report suitable inference and revisit the research design."
+    ],
+    "heads": [
+     "The situation",
+     "Why that is not enough",
+     "A worse problem",
+     "What to conclude"
     ],
     "q": "Does correct 2SLS computation guarantee a credible causal estimate?",
     "answer": "No. Instrument relevance, exclusion and rank must still hold."

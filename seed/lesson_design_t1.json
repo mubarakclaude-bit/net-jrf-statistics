@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · ANOVA",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.8",
+  "version": "4.9",
   "status": "approved",
   "estMin": 106,
   "objectives": [
@@ -205,7 +205,7 @@
       "Subtracting CF more than once from a component sum of squares."
     ]
   },
-  "provenance": "v4.8, December 2026: a drawing for the text-only s15 (visuals_text.py). v4.8, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.3, December 2026: teaching rewrite (teach_de1.py): the takeaways of both worked examples quoted F values (147.0 and 20.4) that contradicted their own working; corrected to 10.4 and 58. Repeated reasons replaced by the reason for each step. v4.2, December 2026: visuals added: CRD scatter, ANOVA skeleton, F(2,9) tail, RBD layout and df table, negative variance component line; verified SS and F of the worked CRD (F = 52/5), df sums, F tail at 10.4 and the 5 percent cut-off, 4 - 9 over 10 = -0.5. Original GPT-authored teaching package for the repository's catalog topic design-t1. No official June 2026 PYQ is claimed. Formula derivations and all arithmetic examples are checked by verify_design_t1.py using exact integer/rational arithmetic. The lesson distinguishes balanced CRD and complete RBD. Unbalanced, missing-cell, factorial and Latin-square analyses are outside this topic's scope and are handled by adjacent catalog lessons. A one-way random-effects extension has been added to explain expected mean squares, unbiased variance-component estimators and the possibility of a negative unbiased estimate, while distinguishing constrained maximum likelihood. The added derivation supports the December 2019 CSIR NET Estimation PYQ Q42.",
+  "provenance": "v4.9, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v4.8, December 2026: a drawing for the text-only s15 (visuals_text.py). v4.8, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.3, December 2026: teaching rewrite (teach_de1.py): the takeaways of both worked examples quoted F values (147.0 and 20.4) that contradicted their own working; corrected to 10.4 and 58. Repeated reasons replaced by the reason for each step. v4.2, December 2026: visuals added: CRD scatter, ANOVA skeleton, F(2,9) tail, RBD layout and df table, negative variance component line; verified SS and F of the worked CRD (F = 52/5), df sums, F tail at 10.4 and the 5 percent cut-off, 4 - 9 over 10 = -0.5. Original GPT-authored teaching package for the repository's catalog topic design-t1. No official June 2026 PYQ is claimed. Formula derivations and all arithmetic examples are checked by verify_design_t1.py using exact integer/rational arithmetic. The lesson distinguishes balanced CRD and complete RBD. Unbalanced, missing-cell, factorial and Latin-square analyses are outside this topic's scope and are handled by adjacent catalog lessons. A one-way random-effects extension has been added to explain expected mean squares, unbiased variance-component estimators and the possibility of a negative unbiased estimate, while distinguishing constrained maximum likelihood. The added derivation supports the December 2019 CSIR NET Estimation PYQ Q42.",
   "anchors": [],
   "scenes": [
     {
@@ -275,12 +275,18 @@
       "scenario": {
         "teaser": "A field trial compares fertilisers across a slope where soil fertility changes from one end to the other.",
         "title": "Why randomisation alone may not be enough",
+        "uses": "Randomised block design",
         "body": [
-          "An agronomist wants to compare four fertiliser treatments. The field has a fertility gradient: plots closer to the irrigation channel tend to yield more, whatever fertiliser they receive. If treatments are assigned without recognising the gradient, the observed yield variation mixes fertiliser differences with location differences.",
-          "A randomised block design groups plots into relatively homogeneous strips or blocks along the gradient. Within each block, all four treatments are represented and their positions are randomised. The block term accounts for systematic location differences; the treatment comparison is then made against the remaining plot-to-plot error.",
-          "The block is not a treatment and the block effect is not the scientific target. It is a nuisance source included because it is predictable and can be separated. If the block effect is negligible, blocking may gain little; if it is substantial, the residual mean square can fall and the treatment comparison can become more precise.",
-          "The design does not magically remove every source of noise. It controls only the structured source represented by the blocks, and it relies on the model's additivity assumption for the ordinary RBD ANOVA.",
-          "Before analysis, the agronomist records the blocking variable, confirms that every block contains every treatment, and randomises treatment positions within blocks.\nIf treatments were assigned systematically from one side of the field to the other, the block adjustment would not rescue a confounded comparison. Randomisation within each block protects the treatment comparison from hidden position patterns, while the block row captures the planned, measured gradient."
+          "An agronomist compares four fertilisers. Plots near the irrigation channel tend to yield more, whatever they receive. If the treatments are assigned without regard to this, fertiliser differences and location differences are mixed.",
+          "Group the plots into strips that are alike inside. Every strip grows all four treatments, in a random order. The block term takes out the differences between strips, and the treatments are compared against the plot-to-plot error that is left.",
+          "The block is not a treatment. It is a nuisance source, included because it can be predicted and separated.\nIf the block effect is large, the residual mean square can fall and the comparison becomes more precise. If it is negligible, blocking may gain little.\nBlocking controls only this one source, and the usual RBD ANOVA assumes that block and treatment effects add.",
+          "Suppose the treatments ran in the same order from one side of the field to the other. The block term could not repair that. Randomising inside each block protects the comparison from patterns nobody has noticed."
+        ],
+        "heads": [
+          "The situation",
+          "Block along the gradient",
+          "What blocking does and does not do",
+          "Why randomise as well"
         ],
         "q": "In this example, why does the analysis contain a block row even though the agronomist is not interested in comparing blocks?\nThen try: with 4 fertilisers in 5 blocks, SS(fertiliser) = 60, SS(block) = 80 and SS(error) = 24. Find F with the block row, and without it.",
         "answer": "The block row accounts for a known nuisance source of variation associated with field position. It prevents that variation from remaining in the error term, improving precision when the block effect is real. The target comparison remains among fertiliser treatment means.\nWith blocks the error df is 3 × 4 = 12, so F = (60/3)/(24/12) = 20/2 = 10.\nWithout the block row its 80 goes into the error: (60/3)/(104/16) = 20/6.5 = 3.08. The same data look far less convincing."
@@ -1212,11 +1218,18 @@
       "scenario": {
         "teaser": "A quality engineer compares three machine settings across five production shifts.",
         "title": "Separating setting effects from shift-to-shift variation",
+        "uses": "Randomised block design",
         "body": [
           "A factory wants to compare three machine settings. Output quality varies between shifts because operators, ambient temperature and incoming material batches change. The engineer decides that each of five shifts will test all three settings once, with the setting order randomised within each shift.",
           "That layout is a complete randomised block design: settings are treatments, shifts are blocks, and each treatment appears once in every block. The shift row accounts for systematic differences among shifts without changing the scientific question, which is whether the machine settings have equal mean quality.",
           "The treatment test uses MS settings divided by MS residual. The block mean square describes variation among shifts; it is not the denominator for the treatment test. With one observation per setting-by-shift cell, a setting-by-shift interaction cannot be estimated separately from residual error.",
           "This example is a transfer from a field trial to an industrial process. The word block changes, but the design logic and the ANOVA table remain the same."
+        ],
+        "heads": [
+          "The situation",
+          "Settings and shifts",
+          "Which mean square to divide by",
+          "From field to factory"
         ],
         "q": "What is the correct denominator for the machine-setting F test, and why is the shift mean square not used?\nThen try: the mean squares are 18 for settings, 12 for shifts and 3 for the residual. Find the correct F and its degrees of freedom.",
         "answer": "Use the residual mean square. Shift is a nuisance block term whose variation has already been accounted for. The setting test compares treatment variation with remaining within-cell error, not with the variation among the blocks.\nF = 18/3 = 6 on 2 and 8 degrees of freedom. Dividing by the shift mean square would give 18/12 = 1.5, which answers no useful question."

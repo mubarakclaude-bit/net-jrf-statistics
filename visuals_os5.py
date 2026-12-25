@@ -101,4 +101,4 @@ VIS["s7"] = [
     rows, at=5, rowh=["CBR", "CDR", "IMR", "TFR", "Sex ratio at birth", "MMR"], colh=["Value", "Per", "Period"],
     caption="Four are annual (2024); the last two are three-year figures (2022-24). IMR and MMR are per live births; CBR and CDR are per 1,000 population. A right number with the wrong period is a wrong answer.")]
 
-write(SEED, VIS, "1.12", "visuals added: Census 2027 schedule table, registration-level bars, SRS-against-CRS compare, illustrative ASFR-to-TFR bars, TFR-GRR-NRR ladder, figures-with-periods table; every fact quote-checked against the lesson text and every derived number computed.")
+write(SEED, VIS, "1.13", "visuals added: Census 2027 schedule table, registration-level bars, SRS-against-CRS compare, illustrative ASFR-to-TFR bars, TFR-GRR-NRR ladder, figures-with-periods table; every fact quote-checked against the lesson text and every derived number computed.")

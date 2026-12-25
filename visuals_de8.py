@@ -119,6 +119,6 @@ VIS["s9"] = [plotgrid("latin-orthogonal", "In a Latin square every treatment sit
     "A three by three Latin square with letters A, B and C. Each letter appears once in each row and once in each column.",
     Lq, at=0, rowh=["Row 1", "Row 2", "Row 3"], colh=["Col 1", "Col 2", "Col 3"], tones={"A": "ac", "B": "ok", "C": "och"}, check="latin",
     caption="The count of treatment k in row i is 1 for every pair, equal to p × p / p² = 1. So a treatment contrast, such as A − B, has zero cross-product with any row contrast and any column contrast.")]
-write("seed/lesson_design_t8.json", VIS, "4.6",
+write("seed/lesson_design_t8.json", VIS, "4.7",
       "visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; "
       "verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts.")

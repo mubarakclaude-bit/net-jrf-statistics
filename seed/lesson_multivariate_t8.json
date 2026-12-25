@@ -6,7 +6,7 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Mahalanobis distance, discriminant analysis and MANOVA",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.5",
+ "version": "1.6",
  "status": "review",
  "estMin": 75,
  "objectives": [
@@ -146,7 +146,7 @@
   "note": "Platform mastery settings; not an NTA rule."
  },
  "anchors": [],
- "provenance": "v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: added misclassification probability and the effect of priors, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py Authored 11 November 2026 from catalog topic multivariate-t8. June 2026 Paper 2 source bank was searched for Mahalanobis distance, discriminant analysis and MANOVA; no directly matching question was found, so no PYQ anchor is claimed. Scope is introductory definitions, interpretation and method selection; advanced derivations are excluded.",
+ "provenance": "v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: added misclassification probability and the effect of priors, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py Authored 11 November 2026 from catalog topic multivariate-t8. June 2026 Paper 2 source bank was searched for Mahalanobis distance, discriminant analysis and MANOVA; no directly matching question was found, so no PYQ anchor is claimed. Scope is introductory definitions, interpretation and method selection; advanced derivations are excluded.",
  "scenes": [
   {
    "kind": "foundation",
@@ -204,9 +204,16 @@
    "scenario": {
     "teaser": "Two correlated measurements",
     "title": "Height and weight",
+    "uses": "Mahalanobis distance",
     "body": [
-     "Suppose height and weight are measured for a group of adults. These variables tend to be positively correlated, so the data cloud is elongated along a rising diagonal.\nA person who is tall and correspondingly heavy may lie far from the coordinate-wise average in raw units but still follow the usual population pattern. Another person with the same height but unusually low weight may depart sharply from that pattern.",
+     "Suppose height and weight are measured for a group of adults. These variables tend to be positively correlated, so the data cloud is elongated along a rising diagonal.",
+     "A person who is tall and correspondingly heavy may lie far from the coordinate-wise average in raw units but still follow the usual population pattern. Another person with the same height but unusually low weight may depart sharply from that pattern.",
      "Mahalanobis distance evaluates the displacement using the inverse covariance matrix. The covariance structure downweights directions in which observations naturally vary widely and gives more weight to unusual directions. This is why it can identify multivariate outliers that are not obvious from separate one-variable comparisons."
+    ],
+    "heads": [
+     "The situation",
+     "Two unusual people",
+     "How the distance treats them"
     ],
     "q": "What extra information does Mahalanobis distance use?\nThen try: height and weight are standardised and have correlation 0.6. Find D² for a person at (1, 1) and for one at (1, −1).",
     "answer": "The covariance structure, including variances and correlations.\nAt (1, 1), D² = 2/1.6 = 1.25. At (1, −1), D² = 2/0.4 = 5. The tall, light person is the unusual one, although each value alone is only one standard deviation from the mean."
@@ -3235,14 +3242,21 @@
     }
    ],
    "scenario": {
+    "teaser": "When a shared covariance assumption fails",
     "title": "A second classification study",
+    "uses": "LDA or QDA",
     "body": [
      "A bank builds a classifier using two financial ratios to distinguish low-risk and high-risk borrowers. Initial plots suggest that both groups have different spreads and different covariance patterns: one group is widely dispersed along a diagonal, while the other is more compact and nearly circular. A single pooled covariance matrix may conceal this important group-specific structure.",
-     "QDA can represent this difference by estimating a covariance matrix separately for each group. This flexibility comes at a cost: more parameters must be estimated, so a sufficiently large sample in each group is important. The choice between LDA and QDA is therefore a modelling decision, not merely a preference for a more complicated formula."
+     "QDA can represent this difference by estimating a covariance matrix separately for each group.",
+     "This flexibility comes at a cost: more parameters must be estimated, so a sufficiently large sample in each group is important. The choice between LDA and QDA is therefore a modelling decision, not merely a preference for a more complicated formula."
+    ],
+    "heads": [
+     "The situation",
+     "What QDA does",
+     "What it costs"
     ],
     "q": "Which alternative allows each group its own covariance matrix?\nThen try: count the covariance parameters for two groups when there are 2 variables, and again when there are 10. Do it for LDA and for QDA.",
-    "answer": "Quadratic discriminant analysis (QDA).\nOne p × p covariance matrix has p(p + 1)/2 parameters. With p = 2, LDA needs 3 and QDA 6. With p = 10, LDA needs 55 and QDA 110. That is why QDA needs larger samples.",
-    "teaser": "When a shared covariance assumption fails"
+    "answer": "Quadratic discriminant analysis (QDA).\nOne p × p covariance matrix has p(p + 1)/2 parameters. With p = 2, LDA needs 3 and QDA 6. With p = 10, LDA needs 55 and QDA 110. That is why QDA needs larger samples."
    },
    "ask": {
     "q": "What is one cost of QDA?",

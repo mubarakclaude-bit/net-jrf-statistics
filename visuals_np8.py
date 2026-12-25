@@ -71,6 +71,6 @@ VIS["s7"] = [chart("spread-strip", "scatter", "Same centre, different spread: wh
             "Ansari–Bradley sum is the larger, %d against %d; the wide group takes the extremes and has the larger Mood sum, "
             "%s against %s." % (sAB(A), sAB(B), r(float(sMo(B)), 2), r(float(sMo(A)), 2)))]
 
-write("seed/lesson_nonparam_t8.json", VIS, "1.4",
+write("seed/lesson_nonparam_t8.json", VIS, "1.5",
       "visuals added: location vs scale frames, three score patterns, linear rank statistic anatomy, spread strip with scores; "
       "verified Ansari-Bradley scores 1,2,3,4,4,3,2,1 for N=8, Mood scores 12.25 to 0.25, and the strip's score sums computed from pooled ranks.")

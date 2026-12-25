@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.2 Gauss–Markov, BLUE and estimability",
  "engine": "B",
  "engineName": "Move from the linear model to unbiased estimators, least squares and estimable functions.",
- "version": "4.8",
+ "version": "4.9",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -74,7 +74,7 @@
    "why": "Foundational reference for linear estimation."
   }
  ],
- "provenance": "v4.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -203,11 +203,18 @@
    "scenario": {
     "teaser": "A policy team estimates a wage-return coefficient",
     "title": "Why the comparison class matters",
+    "uses": "Gauss–Markov theorem",
     "body": [
      "A policy team uses a linear regression to estimate the association between years of training and wages. The design matrix records the intercept and training variable for each sampled worker.",
      "The team wants an estimator that is unbiased and linear in the observed outcomes. Many weighted combinations of the outcomes may be unbiased, but their variances need not be equal.",
      "Under the Gauss–Markov assumptions, OLS is the minimum-variance choice within that class. If the team wants likelihood-based efficiency among nonlinear estimators, or exact small-sample distributional statements, additional assumptions and theory are needed.",
      "This is why BLUE is a precise theorem statement, not a general claim that OLS is universally optimal."
+    ],
+    "heads": [
+     "The situation",
+     "What the team wants",
+     "What OLS offers",
+     "What BLUE means"
     ],
     "q": "What is the comparison class in BLUE?\nThen try: two independent observations have mean μ and variance σ². Compare the estimators (y₁ + y₂)/2 and 0.8y₁ + 0.2y₂.",
     "answer": "All linear unbiased estimators of the regression parameter.\nBoth are linear, and both are unbiased because the weights add to 1. The variances are 0.5σ² and (0.64 + 0.04)σ² = 0.68σ². The equal weights win, and they are the OLS choice."
@@ -2747,11 +2754,18 @@
    "scenario": {
     "teaser": "Two predictors are exact duplicates",
     "title": "A coefficient pair that cannot be separated",
+    "uses": "Estimable functions",
     "body": [
      "Suppose a regression has two identical predictor columns. The fitted mean depends on β₁+β₂, but the data cannot distinguish β₁ from β₂ individually.",
      "The separate coefficients are not estimable because the corresponding coordinate vectors are not in the row space of X. Their sum is estimable because it is the combination the design actually measures.",
      "A researcher can still estimate the common fitted contribution even though the individual parameter labels are not separately identifiable. The correct question is therefore whether the requested linear function lies in the row space.",
      "This distinction prevents a common error: concluding that nothing can be estimated whenever X′X is singular."
+    ],
+    "heads": [
+     "The situation",
+     "Only the sum is estimable",
+     "What can still be reported",
+     "The error to avoid"
     ],
     "q": "If two design columns are identical, which combination is naturally identified?\nThen try: the data determine β₁ + β₂ = 5. Give three pairs that fit equally well. What do they say about β₁?",
     "answer": "The sum of the two corresponding coefficients.\n(2, 3), (5, 0) and (−1, 6) all fit equally well. β₁ is 2, 5 or −1, so the data say nothing about it alone. The sum is 5 every time."

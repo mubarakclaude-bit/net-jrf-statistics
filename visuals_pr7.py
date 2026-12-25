@@ -77,5 +77,5 @@ VIS["s14"] = [
     caption="Here E(X²) = 4, E(Y²) = 1 and E(XY) = 1.5. The curve never reaches zero, so the discriminant is negative: 4(1.5)² − 4(4)(1) = −7. "
             "Equality would need the curve to touch zero.")]
 
-write("seed/lesson_pr7.json", VIS, "1.10",
+write("seed/lesson_pr7.json", VIS, "1.11",
       "visuals added (visuals_pr7.py): Jensen's chord and tangent for 1/x, Markov against the Exponential(1) tail, the tail area, the extremal three-point distribution and the Cauchy-Schwarz quadratic. Asserts E(1/X) = 2/3 > 0.5, the Markov values at a = 2 and 5, the three masses 1/8, 3/4, 1/8 with variance 1, the tangent below the curve, and a negative discriminant.")

@@ -329,6 +329,7 @@ function vScene(s,i){
     if(!sn.teaser)e.push(at+" scenario has no teaser for the closed state");
     if(!sn.title)e.push(at+" scenario has no title");
     if((sn.body||[]).join(" ").length<400)e.push(at+" scenario is too thin to be worth opening");
+    if(sn.heads&&sn.heads.length!==(sn.body||[]).length)e.push(at+" scenario needs one heading for each paragraph");
   }
   return e;
 }
@@ -466,7 +467,9 @@ function pScenes(m,t,plan,batch){
   "  the grid you give is the layout, so place nodes so that edges run down or across, not diagonally.",
   "",
   "Any scene the plan marked \"scenario\":true also carries a real-world case, collapsed until opened:",
-  '  "scenario":{"teaser":"one line naming the situation","title","body":[3-5 paragraphs],',
+  '  "scenario":{"teaser":"one line naming the situation","title","body":[3-5 short paragraphs, under 200 words in all],',
+  '              "uses":"the idea at work, a short phrase","heads":[one short heading per paragraph, the first is "The situation"],',
+  '              "q":"a question the learner can answer from the case","answer":"stays closed until asked for",',
   '              "flow":{...} (optional),"close":"what the idea bought them, in one sentence"}',
   "  Use a real setting with real quantities — reliability testing, crop trials, clinical monitoring,",
   "  insurance claims, official surveys. No invented statistics presented as historical fact: if you",

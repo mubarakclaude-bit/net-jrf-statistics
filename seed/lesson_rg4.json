@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.4 R², adjusted R² and model comparison",
  "engine": "B",
  "engineName": "Interpret explained variation, derive adjusted R-squared, and compare nested regression models without confusing fit with complexity.",
- "version": "1.5",
+ "version": "1.6",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Supports the distinction between in-sample fit measures and predictive validation."
   }
  ],
- "provenance": "v1.5, December 2026: a playable visual added to s12, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg4.py): the R-squared anatomy, RSS across seven nested models, the adjusted R-squared anatomy with exact 19/55, adjusted R-squared against k and against R-squared (zero at 3/11), a three-yardstick comparison and the break-even at |t| = 1. Asserts RSS never rises, adjusted R-squared 0.51 at k = 5, the zero at 3/11 and the exact break-even at t squared = 1. The repository's June 2026 Q9 variant cluster includes an adjusted-R² calculation (n=50, k=5, R²=0.55; answer 0.51), the possibility of negative adjusted R², the effect of adding an irrelevant predictor, and the definition of R². These are related practice variants linked to Q9, not the direct official Q9 stem. The direct official Q9 asks for the overall F statistic. This lesson does not mislabel the adjusted-R² variants as the direct PYQ.",
+ "provenance": "v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s12, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg4.py): the R-squared anatomy, RSS across seven nested models, the adjusted R-squared anatomy with exact 19/55, adjusted R-squared against k and against R-squared (zero at 3/11), a three-yardstick comparison and the break-even at |t| = 1. Asserts RSS never rises, adjusted R-squared 0.51 at k = 5, the zero at 3/11 and the exact break-even at t squared = 1. The repository's June 2026 Q9 variant cluster includes an adjusted-R² calculation (n=50, k=5, R²=0.55; answer 0.51), the possibility of negative adjusted R², the effect of adding an irrelevant predictor, and the definition of R². These are related practice variants linked to Q9, not the direct official Q9 stem. The direct official Q9 asks for the overall F statistic. This lesson does not mislabel the adjusted-R² variants as the direct PYQ.",
  "anchors": [
   {
    "paper": "j26",
@@ -214,10 +214,30 @@
    "scenario": {
     "teaser": "A model explains seven-tenths of sample variation",
     "title": "Interpreting R² = 0.70",
+    "uses": "Coefficient of determination",
     "body": [
      "Imagine a regression fitted to 40 observations. Its corrected total sum of squares is 100 and its residual sum of squares is 30.",
      "Then R²=1−30/100=0.70. The model accounts for 70 units out of 100 units of corrected sample variation.",
      "This is a statement about variation in this sample and this fitted model. It does not say that 70% of individual predictions are correct or that the predictors cause the response."
+    ],
+    "heads": [
+     "The situation",
+     "Compute it",
+     "What it does not say"
+    ],
+    "facts": [
+     [
+      "Observations",
+      "40"
+     ],
+     [
+      "Total sum of squares",
+      "100"
+     ],
+     [
+      "Residual sum of squares",
+      "30"
+     ]
     ],
     "q": "If TSS=100 and RSS=30, what is R²?",
     "answer": "R²=1−30/100=0.70."
@@ -274,10 +294,16 @@
    "scenario": {
     "teaser": "A predictor is added to a nested regression",
     "title": "The model gains one more predictor",
+    "uses": "R² and adjusted R²",
     "body": [
      "The original regression has a fitted sum of squares and a residual sum of squares. A second model adds one predictor while keeping the same observations and response.",
      "The larger model can always set the new coefficient to zero and recover the original fit. Its optimized RSS therefore cannot be larger.",
      "Consequently its ordinary R² cannot be smaller. But the extra parameter has a cost in adjusted R², so adjusted R² may move downward."
+    ],
+    "heads": [
+     "The situation",
+     "RSS cannot rise",
+     "What adjusted R² does"
     ],
     "q": "Can ordinary R² decrease after adding a predictor to a nested OLS model on the same data?\nThen try: with n = 12, R² rises from 0.50 with 2 predictors to 0.51 with 3. What happens to adjusted R²?",
     "answer": "No. The optimized RSS cannot increase, and TSS stays fixed, so R² cannot decrease.\nIt falls from 1 − 0.50 × 11/9 = 0.389 to 1 − 0.49 × 11/8 = 0.326. The gain of 0.01 does not pay for the extra parameter."

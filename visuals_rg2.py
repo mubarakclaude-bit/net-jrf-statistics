@@ -85,5 +85,5 @@ V.add("s16", chart("two-regressions", "line", "The two simple regressions are tw
     xlab="X, standardised", ylab="Y, standardised", ymin=-3, ymax=3, frames=frames, ms=1300,
     caption="Press play. The solid line is the regression of Y on X; the dashed line is the regression of X on Y drawn on the same axes. In its own units the X on Y slope is r, so the two slopes multiply to r² ≤ 1; drawn together the second line is steeper, with slope 1/r, and the gap vanishes only at r = 1."))
 
-write("seed/lesson_rg2.json", V.out(), "4.8",
+write("seed/lesson_rg2.json", V.out(), "4.9",
       "visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability.")

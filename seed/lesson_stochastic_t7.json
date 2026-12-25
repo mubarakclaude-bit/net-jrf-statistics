@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Birth–death processes → M/M/1 queues",
  "engine": "B",
  "engineName": "Track one-step births and deaths, find equilibrium probabilities, then translate the birth–death model into queueing measures.",
- "version": "4.6",
+ "version": "4.7",
  "status": "approved",
  "estMin": 103,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "A foundational reference for queueing systems and steady-state performance."
   }
  ],
- "provenance": "v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "A birth–death process moves n→n+1 at rate λ_n and n→n−1 at rate μ_n.",
@@ -215,10 +215,16 @@
    "scenario": {
     "teaser": "A repair desk",
     "title": "The queue changes one customer at a time",
+    "uses": "Birth–death process",
     "body": [
      "A repair desk has one technician. Customers arrive one at a time. When the desk is empty, an arrival changes the state from 0 to 1. When there are three customers in the system, a service completion changes the state from 3 to 2.",
      "The arrival rate is λ=2 per hour. The technician completes service at rate μ=3 per hour whenever at least one customer is present.",
      "This is a birth–death process with λ_n=2 for every n≥0 and μ_n=3 for n≥1, while μ_0=0."
+    ],
+    "heads": [
+     "The situation",
+     "The two rates",
+     "Write the model"
     ],
     "q": "What are the possible transitions from state 2?",
     "answer": "A birth 2→3 at rate 2 per hour and a death 2→1 at rate 3 per hour."
@@ -971,11 +977,32 @@
    "scenario": {
     "teaser": "A clinic registration counter",
     "title": "Measure congestion",
+    "uses": "M/M/1 queue",
     "body": [
      "A community health centre operates a single registration desk. Patients arrive randomly at an average rate of 3 per hour, and the registration clerk completes service at an average rate of 5 per hour. Assume Poisson arrivals, independent exponential service times, one server and a first-come, first-served queue.",
      "The state n is the number of patients in the centre, including the patient currently being served. An arrival changes n to n+1 at rate λ=3 per hour. A service completion changes n to n−1 at rate μ=5 per hour when n is positive; no service completion is possible from state zero.",
      "The first question is whether a stationary distribution exists. Calculate ρ=λ/μ=3/5=0.6. Since ρ<1, the queue is stable under the M/M/1 assumptions and its stationary probabilities are π_n=(1−ρ)ρⁿ. If ρ were at least one, the usual stationary mean formulas would not apply.",
      "Once stability is established, the same utilisation gives the empty-system probability P₀=1−ρ=0.4 and the probability that the clerk is busy, ρ=0.6. The mean number in the system and in the queue are different because the former includes the patient in service."
+    ],
+    "heads": [
+     "The situation",
+     "The state",
+     "Is it stable?",
+     "What the clerk and patients see"
+    ],
+    "facts": [
+     [
+      "Arrivals",
+      "3 per hour"
+     ],
+     [
+      "Service",
+      "5 per hour"
+     ],
+     [
+      "Utilisation ρ",
+      "0.6"
+     ]
     ],
     "q": "What is the average time spent in the system?",
     "answer": "Thirty minutes, including registration service."

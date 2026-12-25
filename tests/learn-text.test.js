@@ -57,6 +57,19 @@ for (const [id, sc] of guided) {
 }
 check("a guided solution shows the reason of every step (" + reasons + "), only once it is opened", reasons > 400 && !hidden.length, hidden.length + ": " + hidden.slice(0, 4).join(", "));
 check("a product of bracketed fractions keeps its brackets; a lone one drops them", /\(<span class="frac">/.test(api.teachHTML("It is (1/2)(1/3) here.")) && !/\(<span class="frac">/.test(api.teachHTML("It is (1/2) here.")), "brackets");
+// a real-world case: every paragraph under its heading, and the answer closed until it is asked for
+const lf = learn.replace(/\r/g, ""), caseSrc = lf.slice(lf.indexOf("function scenarioHTML("), lf.indexOf("/* An explore scene has one of"));
+const scenarioHTML = Function("S", read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + learn.slice(from, to) + "\n" + caseSrc + "\nreturn scenarioHTML;");
+const wrong = []; let cases = 0;
+for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f)))
+  for (const sc of JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) {
+    const c = sc.scenario; if (!c) continue; cases++;
+    const shut = scenarioHTML({ learn: {} })(sc), read1 = scenarioHTML({ learn: { scen: { [sc.id]: 1 } } })(sc), told = scenarioHTML({ learn: { scen: { [sc.id]: 1 }, scenA: { [sc.id]: 1 } } })(sc);
+    const ans = c.answer && api.partsHTML(c.answer);
+    if (shut.includes("scenbody") || c.body.some(b => !read1.includes(api.teachHTML(b))) || (read1.match(/<li>/g) || []).length !== c.body.length - 1 ||
+      (c.close && !read1.includes(api.teachHTML(c.close))) || (ans && (read1.includes('class="scenans"') || !told.includes(ans)))) wrong.push(f + " " + sc.id);
+  }
+check("a real-world case shows every paragraph, and its answer only when asked (" + cases + ")", cases > 250 && !wrong.length, wrong.length + ": " + wrong.slice(0, 4).join(", "));
 // vcheck.js: an explore scene is about its own subject, and a drawing sits where the app shows it
 {
   const cp = require("child_process"), os = require("os"), F = require("fs"), P = require("path"), ROOT = P.join(__dirname, "..");

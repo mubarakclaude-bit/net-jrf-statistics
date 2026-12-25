@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
   "estMin": 104,
   "objectives": [
@@ -167,7 +167,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -229,10 +229,16 @@
       "scenario": {
         "teaser": "A 2³ factorial experiment must be run in two blocks of four units.",
         "title": "Identify the block contrast",
+        "uses": "Confounding with blocks",
         "body": [
           "The eight runs are (1), a, b, ab, c, ac, bc, abc. Give each run its ABC sign, the product of its A, B and C signs. The plus runs are a, b, c and abc. The minus runs are (1), ab, ac and bc. Each set becomes a block.",
           "Suppose the plus block comes from a better batch that adds 10 to every run. The ABC contrast adds the plus runs and subtracts the minus runs, so it rises by 4 × 10 = 40 even if ABC has no effect at all.",
           "Now look at A. Inside the plus block, a and abc have A high, while b and c have A low. The extra 10 enters twice with a plus and twice with a minus, so it cancels. A is safe, and only ABC is lost."
+        ],
+        "heads": [
+          "The situation",
+          "What happens to ABC",
+          "What happens to A"
         ],
         "q": "Which factorial effect is confounded with blocks?",
         "answer": "The three-factor interaction ABC."
@@ -576,10 +582,34 @@
       "scenario": {
         "teaser": "Irrigation is hard to change; seed variety is easy to change.",
         "title": "Assign factors to units",
+        "uses": "Split-plot design",
         "body": [
           "A farm tests two irrigation levels and three seed varieties in three replicates. Each replicate has two whole plots. A random draw decides which one gets the heavier irrigation. Then each whole plot is cut into three subplots, and a second random draw places the three varieties.",
           "There are 2 × 3 × 3 = 18 yields. Whole-plot error has (3 − 1)(2 − 1) = 2 df. Subplot error has 2(3 − 1)(3 − 1) = 8 df.",
           "So irrigation is judged on 2 error df and variety on 8. A real irrigation effect is harder to detect. That is the price of moving the pipe only six times instead of 18."
+        ],
+        "heads": [
+          "The situation",
+          "Count the error degrees of freedom",
+          "The price of the convenience"
+        ],
+        "facts": [
+          [
+            "Irrigation levels",
+            "2"
+          ],
+          [
+            "Varieties",
+            "3"
+          ],
+          [
+            "Replicates",
+            "3"
+          ],
+          [
+            "Yields",
+            "18"
+          ]
         ],
         "q": "Which factor is the whole-plot factor?",
         "answer": "Irrigation, because it is harder to change."
@@ -901,10 +931,16 @@
       "scenario": {
         "teaser": "Treatment pairs fall into two predefined association classes.",
         "title": "Read partial balance",
+        "uses": "Partially balanced block design",
         "body": [
           "Look at the design above: six treatments in blocks {1,2,3,4}, {1,2,5,6} and {3,4,5,6}. Think of the treatments as three couples: 1 and 2, 3 and 4, 5 and 6.",
           "Couples always travel together. Treatments 1 and 2 share two blocks, so λ₁ = 2. Treatments from different couples, such as 1 and 3, share one block, so λ₂ = 1.",
           "Check from treatment 1. It appears in r = 2 blocks and meets 3 others in each, which is 6 meetings. Counted by class: one partner met twice, plus four others met once, is 2 + 4 = 6. The counts agree. This is the BIBD identity with one term for each class."
+        ],
+        "heads": [
+          "The situation",
+          "Which pairs meet more often",
+          "A check on the counts"
         ],
         "q": "What determines the concurrence of a pair?",
         "answer": "Its associate class: λ₁ or λ₂ in this two-class example."

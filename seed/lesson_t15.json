@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Choosing and running a test",
  "engine": "C",
  "engineName": "Testing — the procedure, its vocabulary, and which test belongs where",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -209,7 +209,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.8, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.5, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t15.py) — power against n for a fifth of a standard deviation, assumptions by test, the reject-equivalence anatomy, family-wise error against m, paired against two-sample and the real size of a variance test under heavy tails. Asserts powers 0.11, 0.20, 0.35, 0.71, family-wise 0.226, 0.401, 0.642, and a large-n real size of 0.05 to 0.205 across kurtosis 0 to 6. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q43 gave the five steps of a hypothesis test out of order; the official answer is C, A, B, D, E and option A, the tempting slip, places assumption-checking before the hypothesis is stated. That ordering error is the subject of sections 3 and 4. The ten practice variants on that question — the first step, what the null always contains, the p-value, when H₀ is rejected, when α is fixed, what failing to reject means, significance against practical importance, the effect of many tests at α = 0.05, what determines the critical region, and how to choose between one and two tails — are each taught in a named section and each appear in the pool. This is a synthesis lesson whose prerequisites are topics 4.12, 4.10, 4.13 and 4.17. Every numerical value was computed rather than recalled: the family-wise error rates 0.050, 0.226, 0.401 and 0.642, the Bonferroni levels 0.01 and 0.0025 with their achieved rates 0.0490 and 0.0488, the power figures 0.107, 0.199, 0.352 and 0.707 for a 0.2 standard deviation effect at n = 4, 16, 40 and 120, and the significance-without-importance case giving p = 0.0455 with interval (0.0004, 0.0396). Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.9, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.8, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.5, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t15.py) — power against n for a fifth of a standard deviation, assumptions by test, the reject-equivalence anatomy, family-wise error against m, paired against two-sample and the real size of a variance test under heavy tails. Asserts powers 0.11, 0.20, 0.35, 0.71, family-wise 0.226, 0.401, 0.642, and a large-n real size of 0.05 to 0.205 across kurtosis 0 to 6. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where Q43 gave the five steps of a hypothesis test out of order; the official answer is C, A, B, D, E and option A, the tempting slip, places assumption-checking before the hypothesis is stated. That ordering error is the subject of sections 3 and 4. The ten practice variants on that question — the first step, what the null always contains, the p-value, when H₀ is rejected, when α is fixed, what failing to reject means, significance against practical importance, the effect of many tests at α = 0.05, what determines the critical region, and how to choose between one and two tails — are each taught in a named section and each appear in the pool. This is a synthesis lesson whose prerequisites are topics 4.12, 4.10, 4.13 and 4.17. Every numerical value was computed rather than recalled: the family-wise error rates 0.050, 0.226, 0.401 and 0.642, the Bonferroni levels 0.01 and 0.0025 with their achieved rates 0.0490 and 0.0488, the power figures 0.107, 0.199, 0.352 and 0.707 for a 0.2 standard deviation effect at n = 4, 16, 40 and 120, and the significance-without-importance case giving p = 0.0455 with interval (0.0004, 0.0396). Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -290,13 +290,34 @@
    "scenario": {
     "teaser": "A researcher runs five tests, reports the one that worked, and cannot see what is wrong.",
     "title": "The fifth test",
+    "uses": "Multiple testing",
     "body": [
-     "A graduate student is studying a teaching intervention. She measures five outcomes — comprehension, recall, speed, confidence, and attendance — tests each at α = 0.05, and finds one significant result: speed, p = 0.03. The write-up reports that the intervention improves reading speed.",
-     "Nothing in the arithmetic is wrong. Each test was computed correctly, and each had size 0.05.",
-     "But the chance that AT LEAST ONE of five true nulls gets rejected at α = 0.05 is 1 − 0.95⁵ = 0.226. So a study with no real effect at all produces at least one 'significant' outcome about one time in four.\nReporting the winner as though it were the only test performed is reporting a 22.6% procedure as a 5% one.",
-     "With twenty outcomes it is worse: 1 − 0.95²⁰ = 0.642. A researcher measuring twenty things and reporting the best is almost guaranteed a finding, and the finding is almost worthless.",
-     "The repair is not complicated. Decide in advance which outcome is the primary one, or adjust the level for the number of tests — at five tests, 0.05/5 = 0.01 each, which brings the family-wise rate back to 0.049.\nWhat cannot be repaired afterwards is the selection: once the data chose which result to report, the stated p-value describes a procedure nobody ran.",
-     "This is the same principle as fixing α in advance, applied to a different choice. The procedure must be decided without the data's help, or its error rate is fiction."
+     "A student studies a teaching method. Five outcomes are measured: comprehension, recall, speed, confidence and attendance. Each is tested at α = 0.05. Only speed is significant, with p = 0.03, and the report says that the method improves reading speed.",
+     "Each test was computed correctly, and each has size 0.05. But suppose all five nulls are true. The chance that at least one is rejected is 1 − 0.95⁵ = 0.226 if the tests are independent.\nSo a method with no effect gives a \"significant\" outcome about one time in four. The report presents a 22.6% procedure as a 5% one.",
+     "For twenty, 1 − 0.95²⁰ = 0.642. A finding is likely even when nothing works.",
+     "Choose the primary outcome before seeing the data. Or adjust the level: 0.05/5 = 0.01 for each test brings the overall rate back to 0.049.",
+     "Once the data have chosen which result to report, the stated p-value no longer describes what was done."
+    ],
+    "heads": [
+     "The situation",
+     "Where the problem is",
+     "With more outcomes",
+     "The repair",
+     "What cannot be repaired"
+    ],
+    "facts": [
+     [
+      "Outcomes tested",
+      "five"
+     ],
+     [
+      "Chance of a false finding",
+      "0.226"
+     ],
+     [
+      "Adjusted level each",
+      "0.01"
+     ]
     ],
     "q": "Why does reporting only the significant result make the stated p-value wrong?",
     "answer": "Because the real procedure was 'run five tests and report the smallest p-value', and that procedure rejects a true null 22.6% of the time, not 5%.\nThe p-value of 0.03 correctly describes the speed test considered alone, but the speed test was not considered alone — it was selected because it won. The number is right for a question that was not asked."
@@ -1053,11 +1074,18 @@
    "scenario": {
     "teaser": "A trial protocol has to name its primary outcome before the first patient is enrolled.",
     "title": "Why protocols are registered in advance",
+    "uses": "Fixing the primary outcome in advance",
     "body": [
      "Clinical trials are registered before they begin, and the registration names the primary outcome measure. It is not paperwork; it is the mechanism that makes the trial's eventual p-value mean what it says.",
      "A trial measuring thirty things and reporting the most favourable is running the procedure 'find something', whose false-positive rate is near certainty rather than 5%. Registering the primary outcome fixes the procedure in advance, so the stated error rate describes what was actually done.",
      "Secondary outcomes are still measured and still reported — they are simply labelled as secondary and treated as hypotheses for future work rather than as findings. That is the honest version of looking at everything.",
      "The same discipline applies well outside medicine. A quality engineer who checks twenty independent characteristics at α = 0.05 will see at least one false alarm about 64% of the time by chance alone.\nThis is why control charts use limits much tighter than 5%: three standard deviations, about 0.0027 per chart."
+    ],
+    "heads": [
+     "The situation",
+     "What goes wrong without it",
+     "What happens to the rest",
+     "The same rule in a factory"
     ],
     "q": "Why do control charts use three-standard-deviation limits rather than the two that 5% would suggest?",
     "answer": "Because a chart is examined repeatedly — every sample, every shift, across many characteristics — so the relevant error rate is not the rate per test but the rate over all those looks.\nThree-sigma limits give about 0.0027 per point, which keeps false alarms rare enough to be credible across thousands of points. It is the multiplicity calculation applied to a procedure that never stops running."
