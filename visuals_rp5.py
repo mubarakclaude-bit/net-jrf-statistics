@@ -95,6 +95,6 @@ VIS["s7"] = [plotgrid("print-vs-return", "Two ways of calling the same function"
     key=[("och", "printed by print()"), ("ok", "the returned value")],
     caption="print(y) always shows 6. The function's returned value, y + 1 = 7, is shown only when the call is typed on its own. Assigning it to v keeps it quiet.")]
 
-write("seed/lesson_rprog_t5.json", VIS, "1.2",
+write("seed/lesson_rprog_t5.json", VIS, "1.3",
       "added 4 visuals (state trace, two-variable trace, next-loop trace, print versus return); "
       "every R output shown was run in R and asserted equal to the value displayed.")

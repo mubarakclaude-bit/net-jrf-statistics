@@ -97,6 +97,6 @@ VIS["s9"] = [plotgrid("margin-totals", "rowSums, colSums and diag read straight 
     key=[("ac", "rowSums: add across"), ("ok", "colSums: add down"), ("och", "diag")],
     caption="rowSums adds across each row (1 + 2, 3 + 4); colSums adds down each column (1 + 3, 2 + 4); diag takes the entries where row number equals column number.")]
 
-write("seed/lesson_rprog_t4.json", VIS, "1.2",
+write("seed/lesson_rprog_t4.json", VIS, "1.3",
       "added 6 visuals (fill order down and across, indexing grid, element-wise product, matrix product, margin totals); "
       "every R output shown was run in R and asserted equal to the value displayed.")

@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.1 Hat matrix, residual maker and quadratic forms",
  "engine": "B",
  "engineName": "Derive the OLS projection and residual operators, then use their matrix properties to solve regression questions.",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -76,7 +76,7 @@
    "why": "Geometric and algebraic treatment of linear models."
   }
  ],
- "provenance": "v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
+ "provenance": "v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
  "anchors": [
   {
    "paper": "j26",
@@ -920,7 +920,75 @@
    "ask": {
     "q": "State the two most important properties shared by H and M.",
     "nudge": "One concerns transpose; the other concerns squaring the matrix."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "What is the law of y′Ay/σ²?",
+     "alt": "Decision diagram. Is A symmetric and idempotent? If no: Not a χ² by this rule. Is Aμ = 0? If yes: Central χ², df = rank(A) = tr(A). Otherwise: Non-central χ² with the same df.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is A symmetric and idempotent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Not a χ² by this rule",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is Aμ = 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Central χ², df = rank(A) = tr(A)",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Non-central χ² with the same df",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Here y ~ N(μ, σ²I) with μ = Xβ. For A = M, MXβ = 0. So with n = 10, k = 3 the residual form is a central χ² with 7 df."
+    }
+   ]
   },
   {
    "kind": "theory",

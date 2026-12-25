@@ -50,5 +50,5 @@ VIS["s6"] = [chart("levy", "line", "Lévy continuity, seen: Binomial(n, 2/n) cha
     at=2, xlab="t", ylab="real part of φ(t)", ymin=-1, ymax=1.05, frames=frames, ms=1400,
     caption="Press play. The pointwise convergence of the CFs is the picture; the theorem says distributions converge too.")]
 
-write("seed/lesson_pr11.json", VIS, "1.1",
+write("seed/lesson_pr11.json", VIS, "1.2",
       "visuals added (visuals_pr11.py): the normal and uniform CFs at equal variance, the uniform CF over its width, and the binomial CF converging to the Poisson CF. Asserts the common 1 - t^2/2 curvature at 0, |phi| at most 1, uniform variance 1 at a = sqrt 3, and the CF gap shrinking with n.")

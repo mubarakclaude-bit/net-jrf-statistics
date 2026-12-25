@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood curves, sampling distributions, visible assumptions",
  "estMin": 46,
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "provenance": "v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
+ "provenance": "v1.10, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
  "anchors": [
   {
    "paper": "j26",
@@ -1387,7 +1387,99 @@
     "State, with its condition attached, each of: consistency, asymptotic normality, the link to sufficiency, and the absence of unbiasedness.",
     "The mastery test is ten questions you have not seen, mixing all of these. Hints are off. The pass is 80% overall with 70% floors on the numerical and multi-statement items."
    ],
-   "id": "s13"
+   "id": "s13",
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Finding an MLE: which route?",
+     "alt": "Decision diagram. Does the support depend on θ? If yes: Look at the boundary, often max or min. Is g(θ) wanted, with θ̂ already found? If yes: g(θ̂), by invariance. Does ℓ′ = 0 have a root with ℓ″ < 0 there? If yes: Check it is the highest point: that is θ̂. Otherwise: Compare ℓ at the ends of the parameter space.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does the support depend on θ?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Look at the boundary, often max or min",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is g(θ) wanted, with θ̂ already found?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "g(θ̂), by invariance",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Does ℓ′ = 0 have a root with ℓ″ < 0 there?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Check it is the highest point: that is θ̂",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Compare ℓ at the ends of the parameter space",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Sample 2, 5, 3. For U(0, θ) the first question gives θ̂ = 5. For an exponential rate the third gives 3/10, and then the mean needs no new work: 10/3."
+    }
+   ]
   },
   {
    "kind": "quiz",

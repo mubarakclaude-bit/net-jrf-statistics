@@ -6,7 +6,7 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Hotelling’s T²",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.1",
+ "version": "1.2",
  "status": "review",
  "estMin": 94,
  "objectives": [
@@ -149,7 +149,7 @@
    "q": 4
   }
  ],
- "provenance": "v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1564,7 +1564,99 @@
    "ask": {
     "q": "State the one-sample formula and the F degrees of freedom from memory.",
     "nudge": "Write T² first, then the conversion on a separate line."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which T² test?",
+     "alt": "Decision diagram. Are there two readings on each unit? If yes: Take differences, then one-sample T². Are there two independent groups? If yes: Pooled S; F with p and n₁ + n₂ − p − 1 df. Is n no larger than p? If yes: S is singular: T² is not available. Otherwise: One sample: F with p and n − p df.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are there two readings on each unit?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Take differences, then one-sample T²",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are there two independent groups?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Pooled S; F with p and n₁ + n₂ − p − 1 df",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is n no larger than p?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "S is singular: T² is not available",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "One sample: F with p and n − p df",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "June 2026 Q4: n = 3, p = 2, T² = 7. Then F = 7 × 1/4 = 1.75 on 2 and 1 df."
+    }
+   ]
   },
   {
    "kind": "quiz",

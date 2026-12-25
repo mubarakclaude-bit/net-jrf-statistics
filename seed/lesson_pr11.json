@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Characteristic functions",
  "engine": "B",
  "engineName": "Probability — Fourier transforms of probability laws",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -144,7 +144,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.1, December 2026: visuals added (visuals_pr11.py): the normal and uniform CFs at equal variance, the uniform CF over its width, and the binomial CF converging to the Poisson CF. Asserts the common 1 - t^2/2 curvature at 0, |phi| at most 1, uniform variance 1 at a = sqrt 3, and the CF gap shrinking with n. Original syllabus-aligned lesson authored 12 November 2026. Bernoulli, Poisson and uniform CFs and their derivative identities were checked directly from expectations. Independent Poisson sum uses uniqueness of characteristic functions. No PYQ attribution is claimed.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr11.py): the normal and uniform CFs at equal variance, the uniform CF over its width, and the binomial CF converging to the Poisson CF. Asserts the common 1 - t^2/2 curvature at 0, |phi| at most 1, uniform variance 1 at a = sqrt 3, and the CF gap shrinking with n. Original syllabus-aligned lesson authored 12 November 2026. Bernoulli, Poisson and uniform CFs and their derivative identities were checked directly from expectations. Independent Poisson sum uses uniqueness of characteristic functions. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2331,6 +2331,98 @@
     "Recover moments from derivatives when the moments exist.",
     "Apply uniqueness and Lévy continuity to identify distributions and limits.",
     "Use CFs when MGFs do not exist and for distributional limit proofs."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Using a characteristic function",
+     "alt": "Decision diagram. Is it a sum of independent variables? If yes: Multiply their φ. Is it aX + b? If yes: exp(itb) φ(at). Are moments wanted? If yes: Differentiate at 0, if they exist. Otherwise: Match it to a known form: φ fixes the law.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it a sum of independent variables?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Multiply their φ",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it aX + b?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "exp(itb) φ(at)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Are moments wanted?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Differentiate at 0, if they exist",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Match it to a known form: φ fixes the law",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "exp(2it − 4.5t²) matches the normal form with μ = 2 and σ²/2 = 4.5, so X ~ N(2, 9)."
+    }
    ]
   },
   {

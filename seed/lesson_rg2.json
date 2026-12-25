@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.2 Gauss–Markov, BLUE and estimability",
  "engine": "B",
  "engineName": "Move from the linear model to unbiased estimators, least squares and estimable functions.",
- "version": "4.4",
+ "version": "4.5",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -74,7 +74,7 @@
    "why": "Foundational reference for linear estimation."
   }
  ],
- "provenance": "v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -2587,7 +2587,75 @@
    "ask": {
     "q": "State the two central conclusions of this lesson.",
     "nudge": "One concerns optimality among linear unbiased estimators; the other concerns row-space membership."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is a′β estimable?",
+     "alt": "Decision diagram. Does X have full column rank? If yes: Yes, for every a. Is a′ a combination of the rows of X? If yes: Yes; every solution gives the same value. Otherwise: No linear unbiased estimator exists.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does X have full column rank?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Yes, for every a",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is a′ a combination of the rows of X?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Yes; every solution gives the same value",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "No linear unbiased estimator exists",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Two groups with mean μ + τᵢ: X has rank 2 for 3 parameters. The difference τ₁ − τ₂ is estimable; τ₁ alone is not."
+    }
+   ]
   },
   {
    "kind": "theory",

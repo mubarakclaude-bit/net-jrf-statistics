@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Conditional distributions",
  "engine": "B",
  "engineName": "Probability — conditional laws after observing a variable",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 95,
  "objectives": [
@@ -147,7 +147,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.1, December 2026: visuals added (visuals_pr2.py): the moving slice of the triangle played over x, and the conditional normal's line, band and shrinking spread. Asserts that every slice has area 1 and the factors 0.866 at rho 0.5 and 0.436 at rho 0.9. Original syllabus-aligned lesson authored 12 November 2026. The triangular-support densities and conditional means were derived by direct integration. Bivariate-normal values were checked algebraically. No PYQ attribution is claimed.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr2.py): the moving slice of the triangle played over x, and the conditional normal's line, band and shrinking spread. Asserts that every slice has area 1 and the factors 0.866 at rho 0.5 and 0.436 at rho 0.9. Original syllabus-aligned lesson authored 12 November 2026. The triangular-support densities and conditional means were derived by direct integration. Bivariate-normal values were checked algebraically. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2074,6 +2074,74 @@
     "Compute conditional expectations and variances.",
     "Use the conditional bivariate normal distribution.",
     "State the conditional support and verify normalisation."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Finding the law of X given Y = y",
+     "alt": "Decision diagram. Are X and Y independent? If yes: The marginal of X, unchanged. Is (X, Y) bivariate normal? If yes: Normal: mean linear in y, variance constant. Otherwise: Joint ÷ marginal of Y, on the slice at y.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are X and Y independent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "The marginal of X, unchanged",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is (X, Y) bivariate normal?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Normal: mean linear in y, variance constant",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Joint ÷ marginal of Y, on the slice at y",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "f(x, y) = 2 on 0 < x < y < 1: given y = 0.5, X is uniform on (0, 0.5), with mean 0.25."
+    }
    ]
   },
   {

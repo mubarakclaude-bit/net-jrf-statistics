@@ -114,5 +114,5 @@ V.add("s12", chart("R2-vs-adjR2", "line", "Adding predictors: R² only rises, ad
     xlab="number of slope predictors (first real, rest noise)", ylab="fit", ymin=-0.1, ymax=1,
     caption="The solid line cannot drop: each extra column can only lower RSS. The dashed line pays for each lost degree of freedom and turns down when the gain in fit is too small."))
 
-write("seed/lesson_rg3.json", V.out(), "1.1",
+write("seed/lesson_rg3.json", V.out(), "1.3",
       "visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12.")

@@ -121,7 +121,7 @@ VIS["s14"].append(chart("rw-fan", "line", "Forecasts from a random walk with dri
     hs, [series("point forecast: last value + kμ", pt), series("upper 95% bound", up, "alt"), series("lower 95% bound", lo, "alt")], at=4, xlab="k, steps ahead", ylab="forecast of the change from the last value",
     caption="The centre line is the drift. The band's half-width is 1.96σ√k, which is 10.7 at k = 30 and has no limit. A stationary series would stop at 1.96√γ₀."))
 
-write("seed/lesson_ts6.json", VIS, "1.3",
+write("seed/lesson_ts6.json", VIS, "1.4",
       "visuals added (visuals_ts6.py) — an animated shock fade over phi, a random walk against an AR(1) at phi = 0.99 on the same shocks, the drift-model anatomy, "
       "the random walk's correlation sqrt(t/(t+k)), trend- against difference-stationary paths, a three-condition comparison, a seeded spurious-regression simulation and a drift forecast fan. "
       "Asserts 0.995, 0.976, 0.953, 0.913, 0.816, 0.015 and 0.669 for phi^40, the 50 sigma-squared variance at 0.99, the shared-shock identities, "

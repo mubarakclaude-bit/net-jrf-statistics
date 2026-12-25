@@ -140,6 +140,6 @@ VIS["s7"] = [plotgrid("df-after-missing", "Degrees of freedom of a 3 × 3 RBD be
     [[str(full[k]), str(adj[k])] for k in full], at=1, rowh=list(full), colh=["complete", "one estimated"],
     tones={"4": "dim", "3": "bad", "8": "dim", "7": "bad"},
     caption="Error df drops from 4 to 3 because one fitted value is not an extra observation. Total df drops from 8 to 7 with it. Treatment and block df stay the same.")]
-write("seed/lesson_design_t7.json", VIS, "4.4",
+write("seed/lesson_design_t7.json", VIS, "4.5",
       "visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; "
       "verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts.")
