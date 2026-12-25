@@ -78,6 +78,6 @@ VIS["s8"] = [
     "A four by four table filled cell by cell at random. Cells in red repeat a letter in their row or column, so it is not a Latin square.", indc, at=2,
     rowh=["Row 1", "Row 2", "Row 3", "Row 4"], colh=["Col 1", "Col 2", "Col 3", "Col 4"],
     caption="Red cells repeat a letter in their row or column. Independent assignment loses the one-per-row, one-per-column balance.")]
-write("seed/lesson_design_t5.json", VIS, "4.4",
+write("seed/lesson_design_t5.json", VIS, "4.5",
       "visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; "
       "verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square.")

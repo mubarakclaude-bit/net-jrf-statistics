@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Definite and improper integration",
  "engine": "B",
  "engineName": "Mathematics — accumulation, limits and convergence",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 113,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include p-integrals at zero and infinity, FTC evaluation and an interior singularity. Not production-approved.",
+ "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include p-integrals at zero and infinity, FTC evaluation and an interior singularity. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1024,7 +1024,7 @@
    "mins": 8,
    "title": "Guided: p-integral at infinity",
    "objective": "Find convergence and value.",
-   "problem": "Evaluate ∫₁∞x⁻³dx.",
+   "problem": "Evaluate ∫₁^∞ x⁻³ dx.",
    "hints": [
     "Write lim R→∞∫₁ᴿx⁻³dx.",
     "An antiderivative is −1/(2x²).",
@@ -1033,11 +1033,23 @@
    "answer": "The integral converges to 1/2.",
    "solution": [
     {
-     "say": "lim R→∞[−1/(2R²)+1/2]=1/2. Since p=3>1, the p-integral converges."
+     "say": "Replace ∞ by a limit.",
+     "math": "lim(R→∞) ∫₁^R x⁻³ dx",
+     "why": "Infinity is not a number that can be substituted. The integral is defined by this limit."
+    },
+    {
+     "say": "Integrate.",
+     "math": "∫₁^R x⁻³ dx = 1/2 − 1/(2R²)",
+     "why": "An antiderivative of x⁻³ is −x⁻²/2."
+    },
+    {
+     "say": "Take the limit.",
+     "math": "1/2 − 0 = 1/2",
+     "why": "The limit is finite, so the integral converges. The p-test agrees: at infinity we need p > 1, and p = 3."
     }
    ],
    "ask": {
-    "q": "Does ∫₁∞1/x dx converge?",
+    "q": "Does ∫₁^∞ (1/x) dx converge?",
     "nudge": "The truncated integral is log R."
    }
   },
@@ -1615,7 +1627,19 @@
    "answer": "It converges to 2.",
    "solution": [
     {
-     "say": "lim ε→0+[2−2√ε]=2. The exponent p=1/2 is less than one, matching the criterion near zero."
+     "say": "Find the trouble spot.",
+     "math": "x^(−1/2) → ∞ as x → 0⁺",
+     "why": "The interval is finite but the function is not bounded, so this integral is improper at 0."
+    },
+    {
+     "say": "Integrate from ε.",
+     "math": "∫_ε^1 x^(−1/2) dx = 2 − 2√ε",
+     "why": "An antiderivative of x^(−1/2) is 2√x."
+    },
+    {
+     "say": "Take the limit.",
+     "math": "ε → 0⁺ gives 2",
+     "why": "The integral converges. Near 0 the rule is the reverse of the rule at infinity: it converges when p < 1, and p = 1/2."
     }
    ],
    "ask": {

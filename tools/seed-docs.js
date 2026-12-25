@@ -11,6 +11,7 @@
  *   qsets/<file stem>         every other seed/*.json that has an items array
  *   meta/lessons              GENERATED here from the lesson seeds (never committed)
  *   meta/concepts             seed/meta_concepts.json (teaching cards that questions share; written by tools/teach.js)
+ *   ... its `on` list         seed/meta_exams.json (the exams whose published syllabus names the concept)
  *   q.no on every question    seed/meta_numbers.json (permanent numbers; written by tools/question-numbers.js)
  *   meta/catalog, meta/syllabus   seed/catalog.json, seed/meta_syllabus.json
  *
@@ -85,6 +86,8 @@ function buildDocs() {
   docs["meta/syllabus"] = readSeed("meta_syllabus.json");
   docs["meta/lessons"] = index;
   try { docs["meta/concepts"] = readSeed("meta_concepts.json"); } catch (e) { docs["meta/concepts"] = { concepts: [] }; }
+  let exams = []; try { exams = readSeed("meta_exams.json").exams; } catch (e) {}
+  for (const c of docs["meta/concepts"].concepts) c.on = exams.filter(x => x.concepts.includes(c.id)).map(x => x.name);
   for (const [t, ex] of Object.entries(examCounts(seeds))) if (index.topics[t]) index.topics[t].exams = ex;
   docs["meta/app"] = { url: "", title: "NET JRF Statistics", v: 4 };
   for (const l of seeds.lessons) if (l.data && l.data.id && Array.isArray(l.data.scenes)) docs["lessons/" + l.data.id] = l.data;

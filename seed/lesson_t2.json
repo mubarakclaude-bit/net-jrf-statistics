@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood families, and what makes one rich enough to pin an estimator down",
  "estMin": 51,
- "version": "1.6",
+ "version": "1.7",
  "status": "approved",
- "provenance": "v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
  "objectives": [
   "State completeness as a property of a family of distributions, and say why it is not a property of a statistic on its own.",
   "Prove a statistic complete by the standard route: set E[g(T)] = 0, and use uniqueness of a power series, a polynomial or an integral.",
@@ -1791,19 +1791,23 @@
    "solution": [
     {
      "say": "Check the first condition.",
-     "math": "σ² known ⟹ f(x;μ) = h(x)c(μ)exp( (μ/σ²)·Σxᵢ ), a full-rank one-parameter exponential family, so X̄ is complete sufficient for μ."
+     "math": "σ² known ⟹ f(x;μ) = h(x)c(μ)exp( (μ/σ²)·Σxᵢ ), a full-rank one-parameter exponential family, so X̄ is complete sufficient for μ.",
+     "why": "Basu's theorem needs a complete sufficient statistic. Fixing σ² leaves one parameter, and μ/σ² takes every real value, so completeness holds."
     },
     {
      "say": "Rewrite the deviations.",
-     "math": "Xᵢ − X̄ = (Xᵢ − μ) − (X̄ − μ) = Yᵢ − Ȳ,   where Yᵢ = Xᵢ − μ ~ N(0, σ²)"
+     "math": "Xᵢ − X̄ = (Xᵢ − μ) − (X̄ − μ) = Yᵢ − Ȳ,   where Yᵢ = Xᵢ − μ ~ N(0, σ²)",
+     "why": "Subtracting μ from every observation leaves the deviations unchanged. This removes μ from S² altogether."
     },
     {
      "say": "Check the second condition.",
-     "math": "S² = Σ(Yᵢ − Ȳ)²/(n−1), and the distribution of the Yᵢ does not involve μ ⟹ S² is ancillary for μ."
+     "math": "S² = Σ(Yᵢ − Ȳ)²/(n−1), and the distribution of the Yᵢ does not involve μ ⟹ S² is ancillary for μ.",
+     "why": "Ancillary means that the distribution is free of the parameter. S² is built only from the Yᵢ, whose distribution N(0, σ²) contains no μ."
     },
     {
      "say": "Apply Basu.",
-     "math": "X̄ complete sufficient, S² ancillary ⟹ X̄ ⟂ S², for every μ."
+     "math": "X̄ complete sufficient, S² ancillary ⟹ X̄ ⟂ S², for every μ.",
+     "why": "The theorem says that a complete sufficient statistic is independent of every ancillary one. Since σ² was any fixed value, the result holds for every σ² as well."
     }
    ],
    "answer": "X̄ is complete sufficient for μ, S² is ancillary for μ, so Basu's theorem gives their independence immediately.",
@@ -1864,23 +1868,28 @@
    "solution": [
     {
      "say": "Find an ancillary function of T.",
-     "math": "R = X₍ₙ₎ − X₍₁₎. Shifting all Xᵢ by a constant leaves R unchanged, and the family is a location family, so the distribution of R does not involve θ."
+     "math": "R = X₍ₙ₎ − X₍₁₎. Shifting all Xᵢ by a constant leaves R unchanged, and the family is a location family, so the distribution of R does not involve θ.",
+     "why": "To disprove completeness we need a function of T whose mean is the same for every θ. An ancillary function of T supplies one at once."
     },
     {
      "say": "Compute its mean.",
-     "math": "Write Xᵢ = θ + Uᵢ with Uᵢ iid U(0,1). Then R = U₍ₙ₎ − U₍₁₎, and E[U₍ₙ₎] = n/(n+1), E[U₍₁₎] = 1/(n+1), so E[R] = (n−1)/(n+1)."
+     "math": "Write Xᵢ = θ + Uᵢ with Uᵢ iid U(0,1). Then R = U₍ₙ₎ − U₍₁₎, and E[U₍ₙ₎] = n/(n+1), E[U₍₁₎] = 1/(n+1), so E[R] = (n−1)/(n+1).",
+     "why": "The shift θ cancels in the difference, so uniform order statistics on (0, 1) are enough. Their means are r/(n + 1)."
     },
     {
      "say": "Build the counterexample.",
-     "math": "g(T) = (X₍ₙ₎ − X₍₁₎) − (n−1)/(n+1)"
+     "math": "g(T) = (X₍ₙ₎ − X₍₁₎) − (n−1)/(n+1)",
+     "why": "Subtracting the constant mean gives a function with mean zero. It still depends only on X₍₁₎ and X₍ₙ₎, so it is a function of T."
     },
     {
      "say": "Verify both halves.",
-     "math": "E_θ[g(T)] = E[R] − (n−1)/(n+1) = 0 for EVERY θ, yet g(T) is not identically zero — R is a genuine random variable with positive variance."
+     "math": "E_θ[g(T)] = E[R] − (n−1)/(n+1) = 0 for EVERY θ, yet g(T) is not identically zero — R is a genuine random variable with positive variance.",
+     "why": "Completeness allows only the zero function to have mean zero for every θ. Here n ≥ 2, so R varies and g(T) is not zero."
     },
     {
      "say": "Conclude.",
-     "math": "A non-zero function of T has mean zero for every θ, so T is not complete. Basu's theorem therefore does not apply to this family."
+     "math": "A non-zero function of T has mean zero for every θ, so T is not complete. Basu's theorem therefore does not apply to this family.",
+     "why": "One such function is enough to break completeness. T and R are clearly related, since R is computed from T, so Basu's conclusion would be false here."
     }
    ],
    "answer": "g(T) = (X₍ₙ₎ − X₍₁₎) − (n−1)/(n+1) is a non-trivial unbiased estimator of zero, so T = (X₍₁₎, X₍ₙ₎) is not complete.",
