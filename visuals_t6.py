@@ -88,5 +88,5 @@ VIS["s8"].append(chart("efficiency-two-targets", "line", "Efficiency CRLB/Var fo
     xlab="n", ylab="efficiency", ymin=0, ymax=1.05,
     caption="Same family, same information. The mean's estimator has efficiency 1 at every n. The rate's has 0.8 at n = 10, because the score is linear in X̄, the target 1/λ, and not in anything that estimates λ."))
 
-write("seed/lesson_t6.json", VIS, "1.8",
+write("seed/lesson_t6.json", VIS, "1.9",
       "visuals added (visuals_t6.py) — sharp versus flat log-likelihood for n = 3 and 12, the two forms of Fisher information for one exponential observation, the U(0, θ) variance falling under the formal bound, the exponential-rate gap above the floor, and efficiency for the mean against the rate. Asserts observed curvature n/λ̂² = 48 and 192, E[U] = 0 and Var(U) = −E[ℓ″] = 1/λ² by integration, Var((n+1)/n X(n)) = θ²/(n(n+2)), Var((n−1)/ΣX) = λ²/(n−2) = 0.03125 against 0.025 at n = 10, and efficiency (n−2)/n.")

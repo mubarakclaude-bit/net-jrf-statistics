@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — prior and likelihood pooled, and the loss that picks a number",
  "estMin": 101,
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
- "provenance": "v1.10, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.9, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: the Beta(20, 30) posterior mean is 0.45. v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
+ "provenance": "v1.11, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.10, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.9, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: the Beta(20, 30) posterior mean is 0.45. v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
  "objectives": [
   "Write a posterior as proportional to prior times likelihood and recognise the resulting kernel.",
   "State and apply the Beta–Binomial, Gamma–Poisson, Gamma–Exponential and Normal–Normal conjugate updates.",
@@ -308,9 +308,9 @@
    "objective": "Read the conjugate update as pooling two batches of evidence, which makes every formula in the topic predictable.",
    "body": [
     "The formal statement of Bayesian estimation is about degrees of belief. The useful mental picture is more concrete: a conjugate prior is a record of data you are pretending to have already collected.",
-    "Take a Beta(α, β) prior for a probability. Its kernel is θ^(α−1)(1 − θ)^(β−1), which is the likelihood of α − 1 successes and β − 1 failures. So Beta(3, 7) carries the same information as a previous sample of 2 successes and 6 failures — eight observations' worth of opinion. Beta(1, 1), the uniform prior, carries zero successes and zero failures: no opinion at all.",
+    "Take a Beta(α, β) prior for a probability. Its kernel is θ^(α−1)(1 − θ)^(β−1), which is the likelihood of α − 1 successes and β − 1 failures.\nSo Beta(3, 7) carries the same information as a previous sample of 2 successes and 6 failures — eight observations' worth of opinion. Beta(1, 1), the uniform prior, carries zero successes and zero failures: no opinion at all.\nThese counts, α − 1 and β − 1, fix the posterior MODE. The posterior MEAN counts α and β instead, so for the mean the prior weighs α + β observations.",
     "Now the update needs no derivation. Observe x successes in n trials and you simply pool the two batches: the posterior is Beta(α + x, β + n − x). The posterior mean, (α + x)/(α + β + n), is the total successes over the total trials — including the imaginary ones.",
-    "Everything else follows from that reading. The posterior mean must lie between the prior mean and the sample proportion, because a pooled average lies between the two averages being pooled. The prior's influence must fade as n grows, because α + β stays fixed while n does not. And the weight on the prior must be (α + β)/(α + β + n) — its share of the total sample. That formula is not something to memorise; it is a count.",
+    "Everything else follows from that reading. The posterior mean must lie between the prior mean and the sample proportion, because a pooled average lies between the two averages being pooled.\nThe prior's influence must fade as n grows, because α + β stays fixed while n does not. And the weight on the prior must be (α + β)/(α + β + n) — its share of the total sample. That formula is not something to memorise; it is a count.",
     "The same reading works for every conjugate pair in the syllabus. In the Gamma–Poisson case, Gamma(α, β) behaves like α events observed in β units of exposure, and the update adds Σxᵢ events and n units. In the Normal–Normal case, what gets added is precision rather than counts, but the structure is identical."
    ],
    "aside": {
@@ -471,9 +471,9 @@
    },
    "body": [
     "Three curves: the Beta prior in teal, the rescaled binomial likelihood dotted in ochre, and the Beta posterior as the solid line. The three vertical marks are the prior mean, the MLE and the posterior mean.",
-    "Start as it opens — Beta(2, 2) with 7 successes in 10. The posterior mean sits strictly between the other two marks, and the readout gives the weight on the prior as 0.286. Now raise n, keeping the proportion roughly fixed: take n to 20 with x near 14, then n to 40 with x near 28. The posterior mark slides towards the MLE and the weight falls. That is the prior washing out, and the readout quantifies it.",
-    "Next, set α = β = 1. The prior is flat, and the readout reports that the posterior MODE equals the MLE exactly. This is the precise sense in which a uniform prior recovers maximum likelihood — the mode, not the mean, and the distinction matters because the posterior mean of Beta(1 + x, 1 + n − x) is (x + 1)/(n + 2), which is Laplace's rule of succession, not x/n.",
-    "Finally push the prior hard: α = 20, β = 20 with n = 10. The weight on the prior goes above 0.8 and the posterior barely moves off 0.5 whatever the data do. A strong prior is not a neutral choice, and the readout makes the strength visible as a number rather than leaving it as a matter of opinion."
+    "Start as it opens — Beta(2, 2) with 7 successes in 10. The posterior mean sits strictly between the other two marks, and the readout gives the weight on the prior as 0.286.\nNow raise n, keeping the proportion roughly fixed: take n to 20 with x near 14, then n to 40 with x near 28. The posterior mark slides towards the MLE and the weight falls. That is the prior washing out, and the readout quantifies it.",
+    "Next, set α = β = 1. The prior is flat, and the readout reports that the posterior MODE equals the MLE exactly.\nThis is the precise sense in which a uniform prior recovers maximum likelihood — the mode, not the mean, and the distinction matters because the posterior mean of Beta(1 + x, 1 + n − x) is (x + 1)/(n + 2), which is Laplace's rule of succession, not x/n.",
+    "Finally push the prior hard: α = 20, β = 20 with n = 10. The weight on the prior is 40/50 = 0.8, so the posterior mean stays between 0.4 and 0.6 whatever the data do.\nA strong prior is not a neutral choice, and the readout makes the strength visible as a number rather than leaving it as a matter of opinion."
    ],
    "ask": {
     "q": "With α = β = 1 and n = 10, x = 7, the posterior mode is 0.7 but the posterior mean is 8/12 = 0.667. Which would you report, and on what grounds?",
@@ -490,12 +490,12 @@
     {
      "t": "def",
      "h": "What conjugacy means",
-     "body": "A family of priors is conjugate to a likelihood if the posterior stays in that family for every possible sample. It is a property of the PAIR, not of the prior alone: Beta is conjugate to the binomial and not to anything else in this syllabus. Conjugacy buys two things — the posterior is available in closed form, and its parameters are a simple function of the prior's parameters and the sufficient statistic."
+     "body": "A family of priors is conjugate to a likelihood if the posterior stays in that family for every possible sample. It is a property of the PAIR, not of the prior alone: Beta is conjugate to the binomial and not to anything else in this syllabus.\nConjugacy buys two things — the posterior is available in closed form, and its parameters are a simple function of the prior's parameters and the sufficient statistic."
     },
     {
      "t": "formula",
      "h": "Beta–Binomial",
-     "body": "Prior θ ~ Beta(α, β); data x successes in n Bernoulli trials. Posterior θ | x ~ Beta(α + x, β + n − x). Posterior mean (α + x)/(α + β + n); posterior mode (α + x − 1)/(α + β + n − 2) when both exceed 1. The sufficient statistic is x, and nothing else about the sample enters."
+     "body": "Prior θ ~ Beta(α, β); data x successes in n Bernoulli trials. Posterior θ | x ~ Beta(α + x, β + n − x).\nPosterior mean (α + x)/(α + β + n); posterior mode (α + x − 1)/(α + β + n − 2) when both exceed 1. The sufficient statistic is x, and nothing else about the sample enters."
     },
     {
      "t": "formula",
@@ -505,7 +505,7 @@
     {
      "t": "formula",
      "h": "Gamma–Exponential",
-     "body": "Prior λ ~ Gamma(α, β); data x₁,…,xₙ iid Exponential(λ) with rate λ. Posterior λ | x ~ Gamma(α + n, β + Σxᵢ). Note which slot each piece lands in: here the COUNT adds to the shape and the TOTAL TIME adds to the rate, the reverse of the Poisson case. Getting these two the wrong way round is the single commonest error in the topic."
+     "body": "Prior λ ~ Gamma(α, β); data x₁,…,xₙ iid Exponential(λ) with rate λ. Posterior λ | x ~ Gamma(α + n, β + Σxᵢ).\nNote which slot each piece lands in: here the COUNT adds to the shape and the TOTAL TIME adds to the rate, the reverse of the Poisson case. Getting these two the wrong way round is the single commonest error in the topic."
     },
     {
      "t": "formula",
@@ -525,7 +525,7 @@
     {
      "t": "trap",
      "h": "Which summary of the posterior to report",
-     "body": "The posterior is the answer; a single number is a decision. Squared-error loss gives the posterior MEAN, absolute-error loss the posterior MEDIAN, and 0–1 loss the posterior MODE. For a symmetric posterior all three coincide, which is why the Normal–Normal case hides the distinction; for a skewed Beta or Gamma posterior they are three different numbers and the question has to say which loss applies."
+     "body": "The posterior is the answer; a single number is a decision.\nSquared-error loss gives the posterior MEAN, absolute-error loss the posterior MEDIAN, and 0–1 loss the posterior MODE. For a symmetric posterior all three coincide, which is why the Normal–Normal case hides the distinction; for a skewed Beta or Gamma posterior they are three different numbers and the question has to say which loss applies."
     },
     {
      "t": "def",
@@ -2208,37 +2208,37 @@
     {
      "t": "def",
      "h": "Credible intervals",
-     "body": "A 95% credible interval is any set C with ∫_C π(θ | x) dθ = 0.95. The equal-tailed version cuts 2.5% from each tail of the posterior; the highest posterior density, or HPD, interval is the shortest such set, and contains every θ with posterior density above some threshold. For a symmetric unimodal posterior the two coincide; for a skewed one the HPD is strictly shorter, which is why it is preferred when it can be found."
+     "body": "A 95% credible interval is any set C with ∫_C π(θ | x) dθ = 0.95. The equal-tailed version cuts 2.5% from each tail of the posterior; the highest posterior density, or HPD, interval is the shortest such set, and contains every θ with posterior density above some threshold.\nFor a symmetric unimodal posterior the two coincide; for a skewed one the HPD is strictly shorter, which is why it is preferred when it can be found."
     },
     {
      "t": "trap",
      "h": "Credible against confidence — the distinction that is actually examined",
-     "body": "A credible interval is a probability statement about θ given the data: P(θ ∈ C | x) = 0.95. A confidence interval is a probability statement about the PROCEDURE over repeated samples: 95% of such intervals would contain the fixed θ. The Bayesian statement is the one people wrongly make about confidence intervals, and the exam tests exactly that slip. They are numerically close in large samples with a weak prior, and they mean different things in every sample."
+     "body": "A credible interval is a probability statement about θ given the data: P(θ ∈ C | x) = 0.95. A confidence interval is a probability statement about the PROCEDURE over repeated samples: 95% of such intervals would contain the fixed θ.\nThe Bayesian statement is the one people wrongly make about confidence intervals, and the exam tests exactly that slip. They are numerically close in large samples with a weak prior, and they mean different things in every sample."
     },
     {
      "t": "formula",
      "h": "Jeffreys' prior",
-     "body": "π(θ) ∝ √I(θ), where I(θ) is the Fisher information. Its merit is invariance: the same rule applied after reparameterising gives the prior you would get by transforming the original, which no flat prior does. For a Bernoulli probability, I(p) = 1/(p(1−p)), so Jeffreys' prior is ∝ p^(−½)(1−p)^(−½), the Beta(½, ½) kernel — which puts MORE mass near 0 and 1 than the uniform prior, not less."
+     "body": "π(θ) ∝ √I(θ), where I(θ) is the Fisher information. Its merit is invariance: the same rule applied after reparameterising gives the prior you would get by transforming the original, which no flat prior does.\nFor a Bernoulli probability, I(p) = 1/(p(1−p)), so Jeffreys' prior is ∝ p^(−½)(1−p)^(−½), the Beta(½, ½) kernel — which puts MORE mass near 0 and 1 than the uniform prior, not less."
     },
     {
      "t": "def",
      "h": "Improper priors",
-     "body": "A prior that does not integrate to a finite value — π(μ) ∝ 1 on the whole real line, or π(σ) ∝ 1/σ on the positive half-line, which is Jeffreys' prior for a scale parameter. These are not probability distributions, and they are used anyway, because the posterior they produce is often perfectly proper. The obligation they create is to CHECK that properness; an improper prior with too little data can give an improper posterior, and then there is no answer at all."
+     "body": "A prior that does not integrate to a finite value — π(μ) ∝ 1 on the whole real line, or π(σ) ∝ 1/σ on the positive half-line, which is Jeffreys' prior for a scale parameter. These are not probability distributions, and they are used anyway, because the posterior they produce is often perfectly proper.\nThe obligation they create is to CHECK that properness; an improper prior with too little data can give an improper posterior, and then there is no answer at all."
     },
     {
      "t": "step",
      "h": "Why a flat prior is not neutral",
-     "body": "A uniform prior on θ is not uniform on θ² or on log θ, so 'no information' expressed as flatness depends on the parameterisation chosen — which is information. This is the whole motivation for Jeffreys' rule. A second point: a uniform prior on a probability is Beta(1, 1), which behaves like one success and one failure already observed, so even the flat prior is a pretend sample of size two. Laplace's rule of succession, (x + 1)/(n + 2), is exactly that prior's posterior mean."
+     "body": "A uniform prior on θ is not uniform on θ² or on log θ, so 'no information' expressed as flatness depends on the parameterisation chosen — which is information. This is the whole motivation for Jeffreys' rule.\nA second point: a uniform prior on a probability is Beta(1, 1), which in the posterior mean behaves like one success and one failure already observed, so even the flat prior is a pretend sample of size two. Laplace's rule of succession, (x + 1)/(n + 2), is exactly that prior's posterior mean."
     },
     {
      "t": "formula",
      "h": "Predictive distributions",
-     "body": "The prior predictive m(x) = ∫ f(x | θ) π(θ) dθ is the denominator of Bayes' theorem, and is used to compare models. The posterior predictive, ∫ f(x_new | θ) π(θ | x) dθ, is what a Bayesian uses to forecast a new observation — it averages the sampling distribution over the posterior rather than plugging in a point estimate, and is therefore wider than the plug-in version. For Beta–Binomial the prior predictive is the beta-binomial distribution, which is the name worth recognising."
+     "body": "The prior predictive m(x) = ∫ f(x | θ) π(θ) dθ is the denominator of Bayes' theorem, and is used to compare models.\nThe posterior predictive, ∫ f(x_new | θ) π(θ | x) dθ, is what a Bayesian uses to forecast a new observation — it averages the sampling distribution over the posterior rather than plugging in a point estimate, and is usually wider than the plug-in version. For Beta–Binomial the prior predictive is the beta-binomial distribution, which is the name worth recognising."
     },
     {
      "t": "trap",
      "h": "Three things that look like results and are not",
-     "body": "First, the posterior mean is not always between the prior mean and the MLE for non-conjugate problems; the weighted-average reading is a property of these particular families. Second, a Bayes estimator is generally BIASED in the frequentist sense, and that is not a criticism of it — it is optimising a different criterion. Third, 'the Bayes estimator' is not well defined until the loss is stated, so a question asking for it without naming a loss is asking for the posterior mean by convention."
+     "body": "First, the posterior mean is not always between the prior mean and the MLE for non-conjugate problems; the weighted-average reading is a property of these particular families.\nSecond, a Bayes estimator is generally BIASED in the frequentist sense, and that is not a criticism of it — it is optimising a different criterion.\nThird, 'the Bayes estimator' is not well defined until the loss is stated, so a question asking for it without naming a loss is asking for the posterior mean by convention."
     }
    ],
    "ask": {
@@ -2639,9 +2639,9 @@
     "x": 9
    },
    "body": [
-    "It opens on the uniform prior, Beta(1, 1), with 9 successes in 10. The readout confirms that the posterior mode is exactly 0.9, the MLE — a flat prior recovers maximum likelihood at the mode. But the posterior MEAN is 10/12 = 0.8333, which is Laplace's rule of succession. Two defensible answers from one posterior, separated only by the loss function.",
-    "Now set α = β = 0.5, which is Jeffreys' prior for this problem. Notice something counter-intuitive: the prior puts more mass at the ends than the uniform did, so with 9 of 10 successes the posterior mean moves UP, to about 0.864, rather than being dragged towards 0.5. A non-informative prior is not the same thing as a prior that pulls towards the middle, and the readout is the quickest way to see it.",
-    "Next, test the extreme. Set x = 10, n = 10 — ten successes out of ten. The MLE is 1.0, which asserts that failure is impossible on the strength of ten trials. With Beta(1, 1) the posterior mean is 11/12 = 0.917, and with Jeffreys it is about 0.955. Neither is 1. Keeping the estimate off the boundary with no real prior information is the practical argument for a weakly informative prior, and here it is a one-line calculation.",
+    "It opens on the uniform prior, Beta(1, 1), with 9 successes in 10. The readout confirms that the posterior mode is exactly 0.9, the MLE — a flat prior recovers maximum likelihood at the mode.\nBut the posterior MEAN is 10/12 = 0.8333, which is Laplace's rule of succession. Two defensible answers from one posterior, separated only by the loss function.",
+    "Now set α = β = 0.5, which is Jeffreys' prior for this problem. Notice something counter-intuitive: the prior puts more mass at the ends than the uniform did, so with 9 of 10 successes the posterior mean moves UP, to about 0.864, rather than being dragged towards 0.5.\nA non-informative prior is not the same thing as a prior that pulls towards the middle, and the readout is the quickest way to see it.",
+    "Next, test the extreme. Set x = 10, n = 10 — ten successes out of ten. The MLE is 1.0, which asserts that failure is impossible on the strength of ten trials.\nWith Beta(1, 1) the posterior mean is 11/12 = 0.917, and with Jeffreys it is about 0.955. Neither is 1. Keeping the estimate off the boundary with no real prior information is the practical argument for a weakly informative prior, and here it is a one-line calculation.",
     "Finally make the prior dominate: α = 15, β = 15 with n = 10. The weight on the prior is 30/40 = 0.75. So whatever the data say, the posterior mean stays between 15/40 = 0.375 and 25/40 = 0.625.\nCompare the same prior at n = 200. Its weight falls to 30/230 = 0.13. The prior has not changed. Only its share of the pooled evidence has."
    ],
    "ask": {
@@ -2725,7 +2725,7 @@
     {
      "t": "def",
      "h": "Posterior probability of a hypothesis",
-     "body": "A Bayesian can give each hypothesis a probability. With H₀: θ in Θ₀ and H₁: θ in Θ₁, the quantity P(H₀ | x) is the posterior mass on Θ₀, and P(H₁ | x) the mass on Θ₁. Their ratio is the posterior odds. If the two kinds of wrong decision cost the same (0–1 loss), choose the hypothesis with the larger posterior probability. A point null such as θ = θ₀ must be given its own positive prior probability, because a continuous prior puts probability zero on a single point."
+     "body": "A Bayesian can give each hypothesis a probability. With H₀: θ in Θ₀ and H₁: θ in Θ₁, the quantity P(H₀ | x) is the posterior mass on Θ₀, and P(H₁ | x) the mass on Θ₁. Their ratio is the posterior odds.\nIf the two kinds of wrong decision cost the same (0–1 loss), choose the hypothesis with the larger posterior probability. A point null such as θ = θ₀ must be given its own positive prior probability, because a continuous prior puts probability zero on a single point."
     },
     {
      "t": "formula",
@@ -2750,7 +2750,7 @@
     {
      "t": "trap",
      "h": "Three confusions",
-     "body": "First, the Bayes factor is not the posterior odds unless the prior odds equal 1. Second, P(H₀ | x) is not a p-value: a p-value is computed assuming H₀ is true and is not the probability of H₀. Third, an improper prior on a parameter that appears under only one hypothesis leaves the Bayes factor undefined, because the prior's arbitrary constant multiplies one marginal likelihood and does not cancel, even though the posterior of that parameter may be proper."
+     "body": "First, the Bayes factor is not the posterior odds unless the prior odds equal 1.\nSecond, P(H₀ | x) is not a p-value: a p-value is computed assuming H₀ is true and is not the probability of H₀.\nThird, an improper prior on a parameter that appears under only one hypothesis leaves the Bayes factor undefined, because the prior's arbitrary constant multiplies one marginal likelihood and does not cancel, even though the posterior of that parameter may be proper."
     }
    ],
    "ask": {
@@ -3161,10 +3161,10 @@
    "objective": "Compress the topic to the updates, the loss results and the one distinction that is always examined.",
    "body": [
     "The mechanism. Posterior ∝ likelihood × prior; the denominator normalises and is dropped. Write both kernels in the parameter, multiply so the exponents add, and recognise the result. No integration is needed in any conjugate case, which is what conjugacy is for.",
-    "The five updates. Beta(α, β) with x of n → Beta(α + x, β + n − x). Gamma(α, β) with a Poisson sample → Gamma(α + Σxᵢ, β + n). Gamma(α, β) with an exponential sample → Gamma(α + n, β + Σxᵢ) — the reverse, and the commonest error in the topic. Normal prior with known variance → precisions add, 1/σₙ² = 1/τ² + n/σ², and the mean is the precision-weighted average. Dirichlet with a multinomial sample → add the category counts.",
-    "The weighted average. In each case the posterior mean is w × (prior mean) + (1 − w) × (MLE), with w the prior's share of the pooled evidence: (α + β)/(α + β + n) for Beta–Binomial, β/(β + n) for Gamma–Poisson, and the precision share for Normal–Normal. The posterior mean therefore lies between the prior mean and the MLE, and the prior washes out as n grows.",
+    "The five updates. Beta(α, β) with x of n → Beta(α + x, β + n − x). Gamma(α, β) with a Poisson sample → Gamma(α + Σxᵢ, β + n).\nGamma(α, β) with an exponential sample → Gamma(α + n, β + Σxᵢ) — the reverse, and the commonest error in the topic. Normal prior with known variance → precisions add, 1/σₙ² = 1/τ² + n/σ², and the mean is the precision-weighted average. Dirichlet with a multinomial sample → add the category counts.",
+    "The weighted average. In each case the posterior mean is w × (prior mean) + (1 − w) × (MLE), with w the prior's share of the pooled evidence: (α + β)/(α + β + n) for Beta–Binomial, β/(β + n) for Gamma–Poisson, and the precision share for Normal–Normal.\nThe posterior mean therefore lies between the prior mean and the MLE, and the prior washes out as n grows.",
     "The loss results. Squared error → posterior mean. Absolute error → posterior median. 0–1 loss → posterior mode. For a symmetric posterior all three coincide; for a skewed Beta or Gamma they are three different numbers and the ordering follows the skew. Asked for 'the Bayes estimator' with no loss named, give the posterior mean.",
-    "Priors. Jeffreys' prior is ∝ √I(θ), which is invariant to reparameterisation; for a Bernoulli it is Beta(½, ½), not the uniform. A uniform prior on a probability is Beta(1, 1) and behaves like one success and one failure, so its posterior mean is Laplace's (x + 1)/(n + 2). Improper priors do not integrate but may still give proper posteriors, which must be checked.",
+    "Priors. Jeffreys' prior is ∝ √I(θ), which is invariant to reparameterisation; for a Bernoulli it is Beta(½, ½), not the uniform.\nA uniform prior on a probability is Beta(1, 1) and behaves like one success and one failure, so its posterior mean is Laplace's (x + 1)/(n + 2). Improper priors do not integrate but may still give proper posteriors, which must be checked.",
     "The distinction. A credible interval is a probability statement about the parameter given the data; a confidence interval is a statement about the procedure over repeated samples. They converge in large samples and mean different things in every sample, and the exam tests this directly.",
     "When n itself is unknown in X | n ~ Binomial(n,p) with a Poisson(λ) prior, derive n−x | X=x ~ Poisson(λ(1−p)) and use the posterior mean for squared-error loss.",
     "The habit. Derive the posterior from the kernels, then check it against the standard update rule. The two must agree, and when they do not, the exponents are out by one or the shape and rate have been swapped."

@@ -95,6 +95,18 @@ if (!L.provenance) house.push("no provenance");
 const ids = {};
 L.scenes.forEach(s => { if (ids[s.id]) house.push("duplicate scene id " + s.id); ids[s.id] = 1; });
 
+/* every shown step says why, and no paragraph runs past 90 words: the two gaps that kept coming back with new lessons */
+L.scenes.forEach(s => {
+  ["steps", "solution"].forEach(k => (Array.isArray(s[k]) ? s[k] : []).forEach((x, i) => {
+    if (x && typeof x === "object" && !String(x.why || "").trim()) house.push(s.id + " " + k + " " + (i + 1) + " has no reason (why)");
+  }));
+  [].concat(s.body || [], s.answer || [], s.check || [], s.after || [], (s.scenario && s.scenario.body) || [], (s.blocks || []).map(b => b.body || ""))
+    .forEach(t => String(t).split("\n").forEach(p => {
+      const n = p.split(/\s+/).filter(Boolean).length;
+      if (n > 90) house.push(s.id + " has a paragraph of " + n + " words, over 90: \"" + p.trim().slice(0, 40) + "…\"");
+    }));
+});
+
 const all = errs.concat(house);
 if (advisory.length)
   console.log("below the v4.1 standard (" + advisory.length + ", not failures — this lesson is v" +
