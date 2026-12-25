@@ -254,7 +254,8 @@ function tricksHTML(les,sc){
   const any=tr.length||sh.length||rem.length;
   return '<div class="sep"></div><div class="lbl">Things that help you remember</div>'+
     (tr.length?'<div class="aidsec"><span class="asl">Ways to remember</span>'+
-      tr.map(x=>'<div class="trick"><b>'+richText(x.hook||x.n||"")+'</b><span>'+richText(x.why||x.d||"")+'</span></div>').join("")+'</div>':"")+
+      tr.map(x=>{const hook=typeof x==="string"?x:(x.hook||x.n||""),why=x.why||x.d||"";
+        return '<div class="trick"><b>'+richText(hook)+'</b>'+(why?'<span>'+richText(why)+'</span>':"")+'</div>';}).join("")+'</div>':"")+
     (sh.length?'<div class="aidsec"><span class="asl">Shortcuts</span>'+
       sh.map(x=>'<div class="dr sc">'+richText(typeof x==="string"?x:(x.n||""))+'</div>').join("")+'</div>':"")+
     (rem.length?'<div class="aidsec"><span class="asl">Must remember</span>'+
