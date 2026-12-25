@@ -704,6 +704,7 @@ function teachHTML(t,key){
   return String(t==null?"":t).split(/\n+/).filter(x=>x.trim()).map(line=>{
     const s=line.trim(),words=(mathNoSubs(s).match(/[A-Za-z]{3,}/g)||[]).filter(w=>!MWORD.test(w)).length;
     if(/^\s{2,}/.test(line)&&words<3)return '<p class="feq">'+formulaLine(s)+'</p>';
+    if(s.length<70&&/^\([a-h]\)\s/.test(s))return '<p>'+richText(s)+'</p>';   // a short labelled part stays beside its label
     return teachParts(s).map(p=>'<p>'+teachSentence(p,key)+'</p>').join("");
   }).join("");
 }

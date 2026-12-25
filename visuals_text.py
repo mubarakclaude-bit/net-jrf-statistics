@@ -123,16 +123,28 @@ table("ts9", "s11", "topic", "Ergodicity is what lets the first column stand for
     ["from one series", "stands for"],
     [["Identification", "Sample ACF", "Theoretical ACF"], ["Yule–Walker", "Sample autocorrelations", "Autocorrelations ρₖ"], ["Autocovariance", "Averages over time", "γₖ over all realisations"], ["Spectrum", "Periodogram", "Spectral density"]])
 
-# ---------- line breaks: (stem, the words that start a new line) ----------
+# ---------- line breaks: (stem, the words that start a new line). "(a) … (b) …" is split by the app itself. ----------
 BREAK = {
- "design_t2": ["The gaps B − A = 2.5"], "design_t4": ["Yet it is a proved theorem"], "ma1": ["Take A = B = I. Then", "(b) the hat matrix H", "(c) the residual maker", "and (d) the centring matrix"],
- "ma2": ["In the example the diagonal is 1, 2, 2"], "ma4": ["So Hₙ is not Cauchy, and"], "multivariate_t1": ["Then AΣAᵀ = [[2,1,3]"], "pr10": ["So the joint density transfers unchanged"],
- "pr13": ["(b) For n = 5 and ρ = 0", "(c) If b_yx = 0.8", "(d) A study reports r = 0.42"], "pr8": ["The jump of F at x is therefore"], "stochastic_t6": ["In the biased case the first-step equation"],
- "stochastic_t8": ["Let T be the first generation with no", "When m > 1 the probabilities P(T = n)"], "t11": ["The two lines are parallel — both", "for p₀ = 0.3, p₁ = 0.6, α = 0.05, β = 0.10."],
- "t12": ["For testing H₀: θ = 1 against H₁", "Then compare it with the power of the one-sided"], "t13": ["Then evaluate the upper bound for the sample"], "t5": ["Then, given that ΣXᵢ follows", "Evaluate both at n = 5"],
- "t7": ["Find the posterior distribution of μ, give"], "t9": ["You may use that for T ~ Binomial"], "ts1": ["The base φ₂ = −1 is where"], "ts10": ["(b) For an AR(1) with φ = 0.95, give", "(c) Verify that γₖ", "(d) Explain why ψ₀ = 1", "(b) Same: γ₀ and Σψⱼ.", "(c) MA(1), θ = 0.7", "(d) MA(3) with", "(e) The same MA(3)", "(f) ARMA(1,1), φ = 0.5"],
- "ts11": ["So the twelve-step interval should be"], "ts4": ["The transferable procedure is", "(b) AR(1), φ = 0.95: γ₀", "(c) AR(2), (0.4, 0.3)", "(d) AR(2), (0.5", "(e) AR(1) with γ₀", "(f) AR(2), (0.6"],
- "ts5": ["(b) yₜ = εₜ − 1.5", "(c) yₜ = 0.5yₜ₋₁", "(d) yₜ = yₜ₋₁ + εₜ − 0.4"], "ts9": ["(b) For yₜ = Z + εₜ", "(b) Same, n_eff", "(c) AR(1), φ = 0.95, n = 400", "(d) yₜ = Z + εₜ, Var(Z)", "(e) MA(1), θ = 0.5: long", "(f) Is a random walk"]}
+ "design_t2": ["The gaps B − A = 2.5"],
+ "design_t4": ["Yet it is a proved theorem"],
+ "ma1": ["Take A = B = I. Then", "(b) the hat matrix H", "(c) the residual maker", "and (d) the centring matrix", "(a) XᵀX"],
+ "ma2": ["In the example the diagonal is 1, 2, 2"],
+ "ma4": ["So Hₙ is not Cauchy, and"],
+ "multivariate_t1": ["Then AΣAᵀ = [[2,1,3]"],
+ "pr10": ["So the joint density transfers unchanged"],
+ "pr8": ["The jump of F at x is therefore"],
+ "stochastic_t6": ["In the biased case the first-step equation"],
+ "stochastic_t8": ["Let T be the first generation with no", "When m > 1 the probabilities P(T = n)"],
+ "t11": ["The two lines are parallel — both", "for p₀ = 0.3, p₁ = 0.6, α = 0.05, β = 0.10."],
+ "t12": ["For testing H₀: θ = 1 against H₁", "Then compare it with the power of the one-sided"],
+ "t13": ["Then evaluate the upper bound for the sample"],
+ "t5": ["Then, given that ΣXᵢ follows", "Evaluate both at n = 5"],
+ "t7": ["Find the posterior distribution of μ, give"],
+ "t9": ["You may use that for T ~ Binomial"],
+ "ts1": ["The base φ₂ = −1 is where"],
+ "ts11": ["So the twelve-step interval should be"],
+ "ts4": ["The transferable procedure is"],
+}
 WORDS = {"t2": ("T and R are clearly related, since", "T and R are related, since"), "ts11": ("beats the mean clearly at long", "beats the mean by a wide margin at long")}
 def breaks(o, words, hit):
     if isinstance(o, dict): return {k: (v if k in ("visuals", "provenance", "table", "viz", "flow") else breaks(v, words, hit)) for k, v in o.items()}
