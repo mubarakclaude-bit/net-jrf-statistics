@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Analysis → Convergence of series and power series",
  "engine": "B",
  "engineName": "Mathematics — where a series is a formula, and where it is nothing",
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
- "estMin": 99,
+ "estMin": 107,
  "objectives": [
   "Find a radius of convergence by the ratio test and by the root test.",
   "Recognise the coefficient patterns that give radius ∞, 0 and 1.",
@@ -199,7 +199,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.4, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.5, December 2026: added bounded, monotone and Cauchy sequences, lim sup and lim inf, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -1199,6 +1199,44 @@
      "caption": "Press play. Between the marks, more terms means a better fit. Outside them, more terms means a worse one: the radius is the edge of the identity."
     }
    ]
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "title": "Sequences first: bounded, monotone and Cauchy",
+   "objective": "Decide whether a sequence converges, even when its limit is not known.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Convergence and boundedness",
+     "body": "aₙ → L means the terms are as close to L as you like from some point on.\nEvery convergent sequence is bounded. The converse fails: (−1)ⁿ is bounded and does not converge."
+    },
+    {
+     "t": "formula",
+     "h": "The monotone convergence theorem",
+     "body": "increasing and bounded above ⟹ convergent, with limit sup aₙ\ndecreasing and bounded below ⟹ convergent, with limit inf aₙ"
+    },
+    {
+     "t": "step",
+     "h": "Using it: a₁ = √2 and aₙ₊₁ = √(2 + aₙ)",
+     "body": "The terms are 1.4142, 1.8478, 1.9616, 1.9904, … By induction they increase and stay below 2, so a limit L exists.\nNow the limit must satisfy the rule:\n    L = √(2 + L)\n    L² − L − 2 = 0\n    L = 2, since L cannot be −1\nThe existence step comes first. Without it, solving for L proves nothing."
+    },
+    {
+     "t": "def",
+     "h": "Cauchy sequences",
+     "body": "A sequence is Cauchy if ALL later terms are close to each other: |aₘ − aₙ| < ε for all m, n beyond some N.\nFor real numbers, convergent and Cauchy mean the same.\nIt is not enough that neighbouring terms get close. For Hₙ = 1 + 1/2 + ⋯ + 1/n the gap Hₙ₊₁ − Hₙ = 1/(n + 1) → 0, yet H₂ₙ − Hₙ ≥ n × 1/(2n) = 1/2 always. So Hₙ is not Cauchy, and it diverges."
+    },
+    {
+     "t": "def",
+     "h": "lim sup and lim inf",
+     "body": "They are the largest and the smallest limit that any subsequence can have. A bounded sequence converges exactly when the two are equal.\nFor aₙ = (−1)ⁿ(1 + 1/n) the even terms tend to 1 and the odd terms to −1. So lim sup = 1, lim inf = −1, and there is no limit."
+    }
+   ],
+   "ask": {
+    "q": "A sequence is bounded and aₙ₊₁ − aₙ → 0. Must it converge?",
+    "nudge": "Try sin(√n): the steps shrink, but the terms keep moving between −1 and 1."
+   }
   },
   {
    "kind": "explore",

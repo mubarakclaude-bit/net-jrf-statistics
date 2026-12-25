@@ -11,7 +11,7 @@ from math import comb, exp, isclose, log, sqrt
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts, step
 
-BASE = "ccaac39"
+BASE = "24f63f3"
 NOTE = "a reason added to every solution step that had none (teach_whys.txt)."
 NOTE_M = "one-step solutions split into steps with reasons (teach_steps_maths.txt)."
 
