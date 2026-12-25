@@ -361,17 +361,16 @@ J(11, "A", all(p * p + p * (1 - p) * p / 2 + (1 - p) * p / 2 * p == 2 * p**2 - p
 J(12, "D", all(sum(math.comb(2 * n + 1, k) for k in range(1, 2 * n + 2, 2)) * 2 == 2 ** (2 * n + 1) for n in (1, 2, 5)), "Each throw is even with probability 1/2.",
   "Flip the parity of the first throw: this pairs each \"odd count\" sequence with an \"even count\" one.", "So the probability is exactly 1/2.", "A is not 1/2, and B and C exclude it: D.")
 J(13, "C", [r for r in range(3, 30) if math.comb(r, 2) == math.comb(r, 3)] == [5] and F(sum(math.comb(5, k) for k in (1, 3, 5)), 32) == F(1, 2),
-  "Odd and even are equally likely, so C(n, 2) = C(n, 3), which gives n = 2 + 3 = 5.", "Read the last line as: an odd number turns up an odd number of times.",
-  "[C(5, 1) + C(5, 3) + C(5, 5)]/32 = (5 + 10 + 1)/32 = 1/2: C.")
+  "Each roll is odd or even with probability 1/2, so the given condition is C(n, 2) = C(n, 3).",
+  "C(n, a) = C(n, b) with a ≠ b needs a + b = n, so n = 2 + 3 = 5.",
+  "Odd faces turn up 1, 3 or 5 times: [C(5, 1) + C(5, 3) + C(5, 5)]/32 = (5 + 10 + 1)/32 = 1/2.")
 
 
 def fix13(q):
-    q["explanation"] = ("Let n be the number of rolls. Odd and even faces are equally likely, so the two given probabilities are C(n,2)/2ⁿ and C(n,3)/2ⁿ; "
-                        "they are equal when n = 5. The last line of the question is badly worded; the reading that gives a listed option is \"an odd number appears an odd number of times\". "
-                        "That has probability [C(5,1)+C(5,3)+C(5,5)]/32 = 16/32 = 1/2, option C.")
+    q["explanation"] = "Let n be the number of rolls. Odd and even faces are equally likely, so the two given probabilities are C(n, 2)/2ⁿ and C(n, 3)/2ⁿ. They are equal when n = 5. An odd number of odd faces means 1, 3 or 5 of them, with probability (5 + 10 + 1)/32 = 1/2."
 
 
-repair("jamprob-q13", "it said the two counts have matching parity; they add to 5, so they never do", fix13)
+repair("jamprob-q13", "the last line of the source was garbled; it is reworded and the explanation follows it", fix13)
 disc = lambda a: 64 * (a + 5) ** 2 + 64 * (7 * a + 5)
 J(14, "A", F(13, 20) if all(disc(a) == 64 * (a + 15) * (a + 2) for a in range(-20, 1)) else 0, "Discriminant: 64(a + 5)² + 64(7a + 5) = 64(a² + 17a + 30).", "= 64(a + 15)(a + 2), negative for −15 < a < −2.",
   "Length 13 out of 20: 13/20, option A.")
@@ -612,12 +611,12 @@ A(74, "A", all(F((n - 1) * C(52 - n, 2), C(52, 4)) == F((n - 1) * (52 - n) * (51
 A(75, "D", F(1, 1000), "If no code is repeated, the right one is equally likely to come at any of the 1000 trials.", "So P(success at trial k) = 1/1000 for every k.", "Not listed: D.")
 A(76, "B", F(C(8, 3), C(10, 3)), "The 7 white balls leave 8 gaps.", "Black balls in 3 different gaps: C(8, 3) = 56.", "56/120 = 7/15: B.")
 A(77, "D", F(2 * 3 * 4, C(9, 3)), "One from each: 2 × 3 × 4 = 24.", "All triples: C(9, 3) = 84.", "24/84 = 2/7: D.")
-A(78, "B", F(1, C(4, 2)), "Read: two tests are enough when the first two machines tested are both faulty.", "(2/4)(1/3) = 1/6: B.", "Two good ones would settle it as well, giving 1/3; the key follows the first reading.")
+A(78, "A", F(sum(set(c) in ({0, 1}, {2, 3}) for c in itertools.combinations(range(4), 2)), C(4, 2)), "Two tests are enough when both results are the same.", "Both faulty: (2/4)(1/3) = 1/6.", "Both good: (2/4)(1/3) = 1/6. The two untested machines must then be the faulty ones.", "The cases cannot happen together, so add: 1/6 + 1/6 = 1/3.")
 nd = [int("".join(p)) for p in itertools.permutations("12345")]
 A(79, "C", P(lambda k: k % 4 == 0, nd), "Only the last two digits matter: 5 × 4 = 20 equally likely endings.", "Divisible by 4: 12, 24, 32, 52.", "4/20 = 1/5: C.")
 A(80, "B", True, "They can leave at floors 1 to 7, so there are 7⁵ ways.", "All different: 7 × 6 × 5 × 4 × 3 = 7P5.", "7P5/7⁵: B.")
 dets = [a * d - b * c for a, b, c, d in itertools.product((0, 1), repeat=4)]
-A(81, "D", dets.count(1) == dets.count(-1) == 3, "Positive: a = d = 1 and bc = 0, 3 cases. Negative: b = c = 1 and ad = 0, 3 cases.", "P(A) = P(B) = 3/16, not 1/2, so C fails.", "A and B are both true, so neither is the single answer: D.")
+A(81, "D", dets.count(1) == dets.count(-1) == 3, "Positive: a = d = 1 and bc = 0, which gives 3 cases.", "Negative: b = c = 1 and ad = 0, which gives 3 cases.", "P(A) = P(B) = 3/16; the other 10 determinants are 0.")
 A(82, "B", True, "x₂₀ is chosen and is in the middle.", "Two come from the 19 below and two from the 30 above.", "C(19, 2)·C(30, 2)/C(50, 5): B.")
 A(83, "C", F(fac(6), 8) * F(1, 4) ** 4 * F(1, 4) == F(90, 2**10), "Chances per draw: heart 1/4, diamond 1/4, black 1/2.", "Orders: 6!/(2! 2! 2!) = 90.", "90(1/4)²(1/4)²(1/2)² = 90/2¹⁰: C.")
 A(84, "B", sum(C(26, j) ** 2 for j in range(1, 27)) == C(52, 26) - 1 and sum(C(52, j) for j in range(2, 53, 2)) == 2**51 - 1, "Even-sized, non-empty sets: 2⁵¹ − 1.", "Half red, half black: Σ C(26, j)² for j = 1, …, 26.", "Σ C(26, j)² from j = 0 is C(52, 26); drop j = 0 to get C(52, 26) − 1.", "The ratio is B.")
@@ -673,7 +672,7 @@ A(136, "B", F(sum(k % 5 == 0 or k % 7 == 0 for k in range(1, 31)), 30), "Multipl
 A(137, "A", h, "P(A ∪ B) = 2x − 1/3, and it is also 1 − 1/3 = 2/3.", "2x = 1, so x = 1/2: A.")
 A(139, "B", F(2, 52), "Two different cards qualify.", "2/52 = 1/26: B.")
 A(140, "A", True, "P(A + B) = P(A) + P(B) − P(A ∩ B).", "Independent: P(A ∩ B) = P(A)P(B), which gives A.")
-A(141, "B", F(1, 6) + F(2, 3) - F(5, 6) == 0, "P(A) = 1 − 5/6 = 1/6.", "P(A ∩ B) = 1/6 + 2/3 − 5/6 = 0.", "Mutually exclusive: B.")
+A(141, "B", F(1, 6) + F(2, 3) - F(5, 6) == 0, "P(A) = 1 − P(Aᶜ) = 1 − 5/6 = 1/6.", "By the addition rule P(A ∩ B) = P(A) + P(B) − P(A ∪ B) = 1/6 + 2/3 − 5/6 = 0.", "The two events cannot occur together: mutually exclusive.")
 A(142, "C", 2 - (F(3, 5) + F(1, 5)), "P(A) + P(B) = P(A ∪ B) + P(A ∩ B) = 3/5 + 1/5 = 4/5.", "Complements: 2 − 4/5 = 6/5, option C.")
 A(143, "B", True, "P(A ∪ B) = P(A) + P(B) − P(A ∩ B), and the last term is at least 0.", "So P(A ∪ B) ≤ P(A) + P(B): B.")
 A(144, "C", F(2, 3) + h - F(5, 6) == F(2, 3) * h, "P(A ∩ B) = 2/3 + 1/2 − 5/6 = 1/3.", "P(A)P(B) = 1/3, so they are independent.", "The union is 5/6, not 1, so they are not exhaustive: C.")
@@ -753,7 +752,7 @@ A(210, "D", True, "Independence survives taking complements: A and B hold.", "Gi
 A(211, "A", 1 - h**4, "No tail means four heads: 1/16.", "At least one tail: 15/16, option A.")
 A(213, "A", F(4, 6) * F(3, 8), "(4/6)(3/8) = 12/48.", "= 0.25: A.")
 A(214, "D", True, "The number is right only if all 16 bits are right: (1 − p)¹⁶.", "Wrong: 1 − (1 − p)¹⁶, option D.")
-A(215, "A", F(4, 5) * F(3, 4) == F(3, 5) and 1 - F(1, 5) - F(1, 4) == F(11, 20), "Taking the two as independent (as the key does): (4/5)(3/4) = 3/5, option A.", "In one race the wins would be exclusive, giving 1 − 1/5 − 1/4 = 11/20, which is not offered.")
+A(215, "C", 1 - F(1, 5) - F(1, 4), "One race has one winner, so the two wins are mutually exclusive.", "P(A or B wins) = 1/5 + 1/4 = 9/20.", "P(neither wins) = 1 − 9/20 = 11/20.")
 c7 = list(itertools.product(range(1, 8), repeat=3))
 A(216, "D", P(lambda w: min(w) == 5, c7), "Minimum 5: all are at least 5, but not all at least 6.", "(3/7)³ − (2/7)³ = (27 − 8)/343 = 19/343.", "Not listed: D. (C is \"minimum at least 5\".)")
 A(217, "C", F(5, C(10, 2)), "Given: both tickets are from 1 to 10, C(10, 2) = 45 pairs.", "Minimum 5: the other is 6 to 10, 5 pairs.", "5/45 = 1/9: C.")
@@ -1274,18 +1273,27 @@ for p in (F(1, 2), F(1, 3)):
     pi = [x / (1 + r + r * r) for x in (F(1), r, r * r)]
     PM = [[qq, p, 0], [qq, 0, p], [0, qq, p]]
     check("114598 stationary", [sum(pi[i] * PM[i][j] for i in range(3)) for j in range(3)] == pi and (pi == [F(1, 3)] * 3) == (p == F(1, 2)))
-V("j26-id114598", "D", "Balance between neighbours: pπ₁ = qπ₂ and pπ₂ = qπ₃.", "So π ∝ (1, p/q, (p/q)²).", "The options have no such form; with p = q = 1/2 it is (1/3, 1/3, 1/3), the official key D.", "For other p no option is correct as printed.")
+V("j26-id114598", "D", "Balance between neighbours: pπ₁ = qπ₂ and pπ₂ = qπ₃.",
+  "So π₂ = (p/q)π₁ and π₃ = (p/q)²π₁: π ∝ (1, p/q, p²/q²).",
+  "Multiply by q²: π ∝ (q², pq, p²).",
+  "The values must add to 1, so divide by q² + pq + p².",
+  "Check at p = q = 1/2: each value is (1/4)/(3/4) = 1/3.")
 
 use("timeseries_pyq_j26_rs")
 for w in (0.1, 0.37):
     z = complex(math.cos(2 * math.pi * w), -math.sin(2 * math.pi * w))
     check("114604 spectrum", abs(abs(1 + 0.7 * z) ** 2 - (1.49 + 1.4 * math.cos(2 * math.pi * w))) < 1e-12 and abs(abs(1 - 0.7 * z) ** 2 - (1.49 - 1.4 * math.cos(2 * math.pi * w))) < 1e-12)
-V("j26-id114604", "B", "Only θ₁ is left: an MA(1). Its spectrum has no reciprocal, so A and D fail.", "|1 + be^(−2πiω)|² = 1 + b² + 2b cos(2πω), with 1 + b² = 1.49 and 2|b| = 1.4. C would give 1.043, not 1.4.",
-  "B is the only one with the right size, and it takes b = +0.7.", "As printed, b = −0.7 and the sign should be minus; that is not offered.")
+V("j26-id114604", "B", "Put in the values: yₜ = εₜ − 0.7εₜ₋₁, an MA(1) with noise variance 1.",
+  "The spectrum is |1 − 0.7e^(−2πiω)|², because a moving average multiplies the flat noise spectrum by this factor.",
+  "Expand: 1 + 0.7² − 2(0.7)cos(2πω).",
+  "= 1.49 − 1.4cos(2πω).",
+  "Check at ω = 0: (1 − 0.7)² = 0.09, and 1.49 − 1.4 = 0.09.")
 
 use("probability_pyq_j26_rs")
-V("j26-id114512", "B", "The key fits the usual density (1/4)(1 + xy); the printed \"cy\" looks like a misprint for it.", "f(x) = ∫(1/4)(1 + xy)dy = 1/2: B is true. The product 1/4 is not f(x, y): A is false.",
-  "The xy term cancels when ±x, ±y are added, so X² and Y² are independent: C is true.", "E(X²Y²) = (1/3)(1/3) = 1/9: D is true. B, C, D: option B.")
+V("j26-id114512", "B", "f(x) = ∫(1/4)(1 + xy)dy over (−1, 1) = 1/2, because the xy term integrates to 0. B is true.",
+  "In the same way f(y) = 1/2. The product 1/4 is not f(x, y), so X and Y are dependent. A is false.",
+  "Add the density at (±x, ±y): the xy terms cancel, so (|X|, |Y|) is uniform on the unit square. X² and Y² are independent. C is true.",
+  "By that independence E(X²Y²) = E(X²)E(Y²) = (1/3)(1/3) = 1/9. D is true.")
 
 use("rprog_pyq_variants")
 V("j26v-q16-01", "A", "sort() goes from small to large by default.", "1 2 3: A.")

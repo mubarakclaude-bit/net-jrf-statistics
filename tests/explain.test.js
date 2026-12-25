@@ -259,7 +259,7 @@ const open_ = named.filter(q => / open>/.test(api.remindHTML(q))), flat = s => s
 const leaks = open_.filter(q => { const k = flat(q.options["ABCD".indexOf(q.answer)] || ""); return k.length > 6 && flat(S.concepts[q.concept].remember).includes(k); });
 check("an open reminder never contains the keyed option", open_.length > 0 && !leaks.length, leaks.slice(0, 5).map(q => q.id).join(" "));
 const doubtful = allQ.filter(q => q.checked && q.checked.status === "manual");
-check("an answer in doubt says so, and no other answer does", doubtful.length > 0 && doubtful.every(q => /This answer is in doubt/.test(show(q))) && !allQ.some(q => !doubtful.includes(q) && /in doubt/.test(show(q))));
+check("an answer in doubt says so, and no other answer does", [...doubtful, { ...noted[0], checked: { status: "manual", how: "h" } }].every(q => /This answer is in doubt/.test(show(q))) && !allQ.some(q => !doubtful.includes(q) && /in doubt/.test(show(q))));
 const exams = JSON.parse(fs.readFileSync(path.join(ROOT, "seed/meta_exams.json"), "utf8")).exams;
 check("every exam in the syllabus map gives its source and names real concepts", exams.every(e => e.source && e.concepts.length && e.concepts.every(c => S.concepts[c])), exams.flatMap(e => e.concepts.filter(c => !S.concepts[c])).join(" "));
 const umvue = named.find(q => q.concept === "inference-t3.umvue"), dw = named.find(q => q.concept === "regression-t6.dw");
