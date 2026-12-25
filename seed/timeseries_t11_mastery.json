@@ -20,8 +20,9 @@
    "answer": "C",
    "explanation": "E(Y − g(X))² is minimised at g(X) = E(Y | X) for any function g. The conditional MEDIAN minimises mean ABSOLUTE error instead; the two coincide for a Gaussian process, which is why the distinction rarely surfaces in practice.",
    "work": [
-    "E(Y − g(X))² is minimised by g = E(Y | X).",
-    "So C."
+    "Let m = E(Y | past), and let g be any other forecast made from the past.",
+    "E(Y − g)² = E(Y − m)² + E(m − g)², because the cross term is 0.",
+    "The second part is 0 only when g = m, so the conditional expectation is best."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask which number is closest on average, in squares.",
@@ -85,8 +86,10 @@
    "explanation": "The error consists of the shocks dated t+1 to t+k, which carry weights ψ₀ through ψₖ₋₁. Option B is the complementary sum, which belongs to the forecast rather than the error.",
    "check": "At k = 1 the sum is σ²ψ₀² = σ², the one-step error variance, which holds for any model with ψ₀ = 1.",
    "work": [
-    "Error = shocks t+1 … t+k with weights ψ₀ … ψₖ₋₁.",
-    "Variance σ²Σ_{j<k}ψⱼ²."
+    "The value yₜ₊ₖ contains shocks up to date t + k, but the forecast knows them only up to t.",
+    "The error is made of the k unknown shocks: ψ₀εₜ₊ₖ + … + ψₖ₋₁εₜ₊₁.",
+    "They are uncorrelated with variance σ², so the squared weights add.",
+    "The variance is σ²Σ ψⱼ² for j = 0 to k − 1."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Count the shocks still to come.",
@@ -212,8 +215,9 @@
    "explanation": "σ²(1 − φ⁴)/(1 − φ²) = (1 − 0.2401)/0.51 = 0.7599/0.51 = 1.4900, with simulated 1.48388 over 400,000 observations. Option B is the one-step value and option A the limit γ₀ = 1.9608.",
    "check": "It must lie strictly between σ² = 1 and γ₀ = 1.9608, which 1.49 does.",
    "work": [
-    "σ²(ψ₀² + ψ₁²) = 1 + 0.7².",
-    "= 1.49."
+    "For an AR(1) the weights are ψⱼ = φʲ, so ψ₀ = 1 and ψ₁ = 0.7.",
+    "The two-step error is made of two unknown shocks, with these weights.",
+    "Its variance is σ²(ψ₀² + ψ₁²) = 1 + 0.49 = 1.49."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Add the first two squared weights.",
@@ -244,8 +248,9 @@
    "explanation": "The error at one step is ψ₀εₜ₊₁ = εₜ₊₁, with variance σ². No model can do better, since the next shock is by construction unforecastable — this is the irreducible floor on forecast accuracy.",
    "check": "It is also the k = 1 case of σ²Σ(j<k)ψⱼ², where the sum contains the single term ψ₀² = 1.",
    "work": [
-    "One-step error = ψ₀εₜ₊₁ = εₜ₊₁.",
-    "Variance σ²."
+    "One step ahead, only one shock is unknown: εₜ₊₁.",
+    "Its weight is ψ₀ = 1, so the forecast error is εₜ₊₁ itself.",
+    "The variance of the error is therefore σ²."
    ],
    "concept": "timeseries-t11.forecast",
    "asked": "Ask which shock is still unknown.",

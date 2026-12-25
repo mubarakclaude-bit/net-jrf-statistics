@@ -1,6 +1,9 @@
 == multivariate_t1_mastery
 # mv-t1-m-01
 Q Ask what happens when some coordinates are dropped.
+W A subvector can be written as BX, where B picks out the wanted rows.
+W Every linear function of a multivariate normal vector is again multivariate normal.
+W So the subvector is normal, with the matching parts of μ and Σ.
 = why The normal shape is kept.
 B Its values are not evenly spread.
 C That comes from squares.
@@ -19,6 +22,10 @@ B This belongs to the known block.
 D The inverse is missing, and nothing is taken away.
 # mv-t1-m-04
 Q Ask what normality adds to zero covariance.
+W With Σ₁₂ = 0, the matrix Σ is block diagonal, and so is Σ⁻¹.
+W The exponent of the density then splits into a part for x₁ and a part for x₂.
+W The joint density is a product of the two, which means independence.
+W Without joint normality this step fails.
 = why For joint normality it gives full independence.
 A They can have different laws.
 B Only the cross part is 0.
@@ -61,6 +68,9 @@ C ~ This is the marginal variance.
 D ~ This multiplies by 1 − ρ.
 # mv-t1-m-11
 Q Divide by the variance of the known variable.
+W In a bivariate normal model, E(Y|X = x) = μ_Y + β(x − μ_X), a straight line.
+W The slope is β = Cov(X, Y)/Var(X).
+W The variance in the denominator belongs to the variable you condition on, here X.
 = why X is known, so its variance goes below.
 A This is upside down.
 B This is the slope for X on Y.
@@ -76,6 +86,9 @@ C ~ The covariance is missing.
 D ~ This is the variance of X.
 # mv-t1-m-14
 Q Recall the name of a block minus its explained part.
+W The conditional covariance of X₂ given X₁ is Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W It takes one diagonal block and subtracts the part explained through the other.
+W For a partitioned matrix this expression is called the Schur complement of Σ₁₁.
 = why This is its standard name.
 A That is made of first derivatives.
 C That is made of second derivatives.
@@ -137,12 +150,18 @@ B Residuals have mean 0.
 C A slope has units.
 # mv-t2-m-05
 Q Remember that it is a square root.
+W R is the correlation between Y and its best linear predictor.
+W The best predictor is never negatively correlated with Y, so R cannot be negative.
+W Hence R = √R², which lies between 0 and 1.
 = why The positive root is taken.
 B It is never negative.
 C It has no sign.
 D It is at most 1.
 # mv-t2-m-06
 Q Put one predictor into the formula.
+W With one predictor, the fitted value is a linear function of X.
+W The correlation of Y with it is therefore |r|, because scaling does not change its size.
+W Squaring gives R² = r².
 = why Only the simple correlation is left.
 A The square is missing.
 B This is not a share of variance.
@@ -215,6 +234,9 @@ C This uses Σ, not its inverse.
 D This does not contain the pair.
 # mv-t2-m-18
 Q Take the positive root.
+W R² is the square of the multiple correlation R.
+W R is defined as the non-negative root, because it is a correlation with the best predictor.
+W So R = √0.49 = 0.70.
 = sqrt(.49)
 A ~ This is R².
 C ~ This squares again.
@@ -228,6 +250,9 @@ Q Test each claim.
 == multivariate_t3_mastery
 # mv-t3-m-01
 Q Ask which eigenvalue belongs to it.
+W The first principal component is the direction with the largest variance.
+W The variance of each component equals its eigenvalue.
+W The largest eigenvalue is 5, so Var(PC1) = 5.
 = max(5,2,1)
 A ~ This is for the third component.
 B ~ This is for the second component.
@@ -309,6 +334,9 @@ C They are usually not diagonal.
 D That would make every eigenvalue 0 or 1.
 # mv-t3-m-14
 Q Add the first two and divide by the total.
+W The total variance is the sum of all eigenvalues: 4 + 3 + 2 + 1 = 10.
+W The first two components have variance 4 + 3 = 7.
+W They explain 7/10 = 70% of the total.
 = near(100*(4+3)/10, 70, 1e-9)
 A ~ This is the first one alone.
 B ~ This is the first and the last.
@@ -343,6 +371,9 @@ Q Test each claim.
 == multivariate_t4_mastery
 # mv-t4-m-01
 Q Ask what the t test becomes with several variables.
+W T² = n(x̄ − μ₀)′S⁻¹(x̄ − μ₀) measures how far x̄ is from μ₀.
+W x̄ and μ₀ are vectors with p components, so the hypothesis is about a mean vector.
+W For p = 1 it becomes t², the square of the usual t for a single mean.
 = why It compares a whole vector of means.
 B Other tests do that.
 C Other tests do that.
@@ -355,6 +386,9 @@ C That is the factor of t before squaring.
 D More data must give more evidence.
 # mv-t4-m-03
 Q Ask how many deviations are free.
+W S is built from the deviations xᵢ − x̄.
+W These deviations add to 0, so only n − 1 of them are free.
+W Dividing the sum of (xᵢ − x̄)(xᵢ − x̄)′ by n − 1 makes S unbiased for Σ.
 = why The mean uses up one.
 A That is the maximum likelihood version.
 B That is the number of variables.
@@ -403,6 +437,9 @@ C ~ This does not match 1 + 1.
 D ~ This leaves out the variances.
 # mv-t4-m-11
 Q Recall the exact law.
+W T² by itself does not follow a tabulated F, so it is rescaled first.
+W The result is (n − p)T²/[p(n − 1)] ~ F(p, n − p).
+W Check with p = 1: this gives T² ~ F(1, n − 1), which is t² with n − 1 df.
 = why T² is an F after rescaling.
 A That holds only for large samples.
 B That is the case of one variable, before squaring.
@@ -418,12 +455,18 @@ C ~ This only divides by p.
 D ~ This is T² itself.
 # mv-t4-m-14
 Q Ask what no change would mean.
+W Each pair gives one difference vector dᵢ = xᵢ − yᵢ.
+W Equal means before and after imply that the mean of dᵢ is 0.
+W The test is then a one-sample T² on the dᵢ with H₀: μ_d = 0.
 = why All mean differences are 0.
 A This test is about means.
 C Pairs are linked inside.
 D Pairs always give equal sizes.
 # mv-t4-m-15
 Q Ask what it does to the variables.
+W An ordinary squared distance treats all variables alike and ignores their correlation.
+W Multiplying by S⁻¹ divides each direction by its variance.
+W It also allows for variables that move together, so shared information is not counted twice.
 = why It puts them on one scale and removes their links.
 A The factor n does that.
 B It uses the whole matrix.
@@ -448,6 +491,9 @@ Q Test each claim.
 = why The entries off the diagonal change the result.
 # mv-t4-m-20
 Q Take the number of variables from the sample size.
+W The scaled statistic (n − p)T²/[p(n − 1)] follows F(p, n − p).
+W The second number is the denominator df, n − p.
+W With n = 7 and p = 3 it is 7 − 3 = 4.
 = 7-3
 A ~ This is the first one.
 B ~ They are taken away, not added.
@@ -461,6 +507,9 @@ C This is Z′.
 D This is Z.
 # mv-t5-m-02
 Q Ask what the small index tells.
+W Take n independent vectors xᵢ ~ N_p(0, Σ) and form W = Σ xᵢxᵢ′.
+W Each xᵢ has p components, so W is a p × p matrix.
+W In Wₚ(n, Σ), p is therefore the dimension and n the degrees of freedom.
 = why It is the number of rows and columns.
 A That is n.
 C It is not a mean.
@@ -509,6 +558,9 @@ C That is the size of the matrix.
 D Nothing is gained.
 # mv-t5-m-10
 Q Match size, count and covariance.
+W A sum of n outer products of independent N_p(0, Σ) vectors is Wₚ(n, Σ).
+W The vectors have dimension p = 4, and there are n = 6 of them.
+W Their covariance is Σ = 2I₄, so the sum is W₄(6, 2I₄).
 = why The size is 4, the count is 6 and the covariance is 2I₄.
 A Size and count are swapped.
 C The count has gone into the scale.
@@ -527,18 +579,27 @@ Q Test each claim.
 = why Size and count are separate numbers.
 # mv-t5-m-13
 Q Add the counts, then multiply by Σ.
+W Independent Wishart matrices with the same Σ add their degrees of freedom.
+W The sum is W₃(2 + 5, Σ) = W₃(7, Σ).
+W The mean of Wₚ(n, Σ) is nΣ, so the expectation is 7Σ.
 = 2+5 === 7
 B This is the second one alone.
 C This is the first one alone.
 D The counts are added, not multiplied.
 # mv-t5-m-14
 Q Ask which law gives this property.
+W Under iid multivariate normal sampling, x̄ and the deviations xᵢ − x̄ are jointly normal.
+W Their covariance is 0, and for jointly normal vectors that means independence.
+W S depends only on the deviations, so x̄ and S are independent.
 = why It holds for the normal law.
 A Dependence breaks it.
 C It fails for other laws.
 D No correlation is weaker than what is needed.
 # mv-t5-m-15
 Q Ask how many vectors fill the space.
+W W = Σ xᵢxᵢ′ is a sum of n matrices, each of rank 1, so its rank is at most n.
+W Positive definite means full rank p, which needs n ≥ p.
+W When n ≥ p, the normal vectors span all p dimensions with probability 1.
 = why At least p of them are needed.
 A Too few vectors leave a direction empty.
 B One vector fills only one direction.
@@ -546,6 +607,9 @@ D Then there is nothing.
 # mv-t5-m-16
 T Two independent N₄(0,I₄) vectors X and three independent N₄(0,I₄) vectors Y, all independent of one another, are combined by adding their outer products. The result is:
 Q Count all the vectors.
+W The two X vectors give an outer-product sum that is W₄(2, I₄).
+W The three Y vectors give W₄(3, I₄), independent of the first.
+W The scale matrix is the same, so the df add: W₄(5, I₄).
 = 2+3 === 5
 A This counts only the X vectors.
 B This counts only the Y vectors.
@@ -561,6 +625,9 @@ C Size and count are swapped.
 D The count stays 9.
 # mv-t5-m-19
 Q Add back the one that the mean used up.
+W For a normal sample of size n, (n − 1)S ~ Wₚ(n − 1, Σ).
+W The given degrees of freedom are 8, so n − 1 = 8.
+W The sample size is n = 9; one df went into estimating the mean.
 = 8+1
 A ~ One was taken away, not two added.
 B ~ This is n − 1.
@@ -571,12 +638,18 @@ Q Test each claim.
 == multivariate_t6_mastery
 # mv-t6-m-01
 Q Ask what limits the rank of the cross block.
+W Canonical correlations are the singular values of the p × q matrix Σ₁₁^{−1/2}Σ₁₂Σ₂₂^{−1/2}.
+W The rank of a p × q matrix is at most the smaller of p and q.
+W So at most min(p, q) of them can be non-zero.
 = why The smaller set does.
 B The smaller set sets the limit.
 C This counts all pairs.
 D The smaller set runs out first.
 # mv-t6-m-02
 Q Ask what is chosen freely.
+W Form one combination a′X from the first set and one b′Y from the second.
+W Their correlation depends on the weights a and b.
+W The largest value over all choices of a and b is the first canonical correlation.
 = why The weights inside each set are.
 A Single variables are only a special case.
 C Means play no part.
@@ -607,12 +680,18 @@ C This gives 2I or does not even fit.
 D This is the transpose.
 # mv-t6-m-07
 Q Take the smaller size.
+W The roots come from a p × q matrix that links the two sets, here 3 × 2.
+W The rank of a matrix is at most the smaller of its two sizes.
+W So at most min(3, 2) = 2 roots are non-zero.
 = min(3,2)
 A ~ This adds the sizes.
 B ~ This is the larger size.
 D ~ This multiplies the sizes.
 # mv-t6-m-08
 Q Take the larger one, then its root.
+W The roots given are squared canonical correlations.
+W The larger one is 0.49, so ρ₁² = 0.49.
+W Taking the square root gives ρ₁ = 0.70.
 = sqrt(.49)
 A ~ This is a square.
 B ~ This is the second correlation.
@@ -625,6 +704,9 @@ C This is CC′.
 D This is C′C.
 # mv-t6-m-10
 Q Ask what each new pair must add.
+W The first pair of variates already carries the strongest link between the sets.
+W Each later pair must bring something new, so it is uncorrelated with the earlier variates.
+W It is then the best pair under that condition, so its correlation cannot exceed the earlier ones.
 = why It must bring something new.
 A They are weaker or equal.
 C They use weights on all the variables.
@@ -646,12 +728,18 @@ C The roots come from 1 minus the first value.
 D These are halves.
 # mv-t6-m-14
 Q Swap rows and columns.
+W Σ₁₂ holds the covariances Cov(Xᵢ, Yⱼ), and Σ₂₁ holds Cov(Yⱼ, Xᵢ).
+W Covariance does not depend on the order of the two variables.
+W Rows and columns are only exchanged, so Σ₂₁ = Σ₁₂′.
 = why A symmetric matrix does not change.
 A This is the block of X.
 C This is the block of Y.
 D This is built from the whitened block.
 # mv-t6-m-15
 Q Take the larger diagonal entry.
+W Canonical correlations are the singular values of C.
+W For a diagonal matrix these are the sizes of the diagonal entries, 0.6 and 0.2.
+W The largest canonical correlation is 0.60.
 = max(.6,.2)
 A ~ This is a square.
 B ~ This is the second one.
@@ -664,6 +752,9 @@ B This is not a correlation.
 C This is not squared.
 # mv-t6-m-17
 Q Take the root.
+W The eigenvalues of C′C are the squared canonical correlations.
+W So the largest one satisfies ρ² = 0.40.
+W Its square root is ρ = √0.40 ≈ 0.632.
 = round(1e3*sqrt(.4))/1e3
 B ~ This squares again.
 C ~ This is the square.
@@ -705,12 +796,18 @@ B This is d′.
 C This is d.
 # mv-t7-m-04
 Q Ask how many deviations are free.
+W The mean μ is unknown and is replaced by x̄.
+W The deviations from x̄ add to 0, which costs one degree of freedom.
+W E[Σ(xᵢ − x̄)(xᵢ − x̄)′] = (n − 1)Σ, so dividing by n − 1 is unbiased.
 = why The mean uses up one.
 B That is the maximum likelihood version.
 C Only one is used up.
 D The number of variables plays no part.
 # mv-t7-m-05
 Q Divide n − 1 by n.
+W S divides the centred sum by n − 1, and the MLE divides the same sum by n.
+W So Σ̂ = [(n − 1)/n]S.
+W For n = 5 the multiplier is 4/5.
 = 4/5
 A ~ This is 1/n.
 C ~ This is upside down.
@@ -729,24 +826,36 @@ B The first average is 3.
 C The second average is 4.
 # mv-t7-m-08
 Q Divide by n.
+W The covariance MLE is the centred sum divided by n, not by n − 1.
+W The (1, 1) entry of the centred sum is 8, and n = 4.
+W The MLE entry is 8/4 = 2.
 = 8/4
 B ~ This divides by 2.
 C ~ This is the sum.
 D ~ This divides by 8.
 # mv-t7-m-09
 Q Check the centre and the divisor.
+W Maximizing the likelihood in μ gives μ̂ = x̄, so the deviations are taken from x̄.
+W Maximizing in Σ then gives the average of (xᵢ − x̄)(xᵢ − x̄)′ over the n observations.
+W The divisor is n; the version with n − 1 is the unbiased estimator, not the MLE.
 = why It is centred at the mean and divided by n.
 A This is the unbiased version.
 C This is not centred.
 D This uses only the mean.
 # mv-t7-m-10
 Q Divide n − 1 by n.
+W Both estimates use the same centred sum, with divisors n and n − 1.
+W Their ratio is therefore (n − 1)/n.
+W For n = 10 it is 9/10, so the MLE is slightly smaller.
 = 9/10
 A ~ This is 1/n.
 B ~ This is upside down.
 D ~ The two differ.
 # mv-t7-m-11
 Q Divide by n.
+W The covariance MLE is the centred sum divided by n.
+W The (2, 2) entry is in the lower right corner, and it is 2.
+W Dividing by n = 3 gives 2/3.
 = near(2/3, 2/3, 1e-12)
 A ~ This is the sum.
 B ~ This divides by n − 1.
@@ -774,6 +883,9 @@ B ~ The factor is upside down.
 C ~ This is the factor alone.
 # mv-t7-m-16
 Q Ask what stands in for the unknown mean.
+W The covariance MLE depends on deviations from μ.
+W When μ is unknown, the likelihood is first maximized over μ, which gives μ̂ = x̄.
+W So the deviations are xᵢ − x̄, taken from the sample mean vector.
 = why Its best estimate does.
 B It is not known.
 C That is right only for a mean of 0.
@@ -789,6 +901,9 @@ Q Test each claim.
 = why Too few observations leave a direction with no spread.
 # mv-t7-m-19
 Q Divide n − 1 by n.
+W The MLE divides the centred sum by n and the unbiased version divides it by n − 1.
+W The ratio of the two is (n − 1)/n.
+W For n = 8 it is 7/8.
 = 7/8
 A ~ The two differ.
 B ~ This is upside down.
@@ -800,6 +915,9 @@ Q Find the mean, then divide by 3 and by 2.
 == multivariate_t8_mastery
 # mv-t8-m-01
 Q Ask how each deviation is scaled.
+W In one dimension, the squared standardized distance is (x − μ)²/σ².
+W With p variables, dividing by σ² becomes multiplying by Σ⁻¹.
+W This gives D² = (x − μ)′Σ⁻¹(x − μ).
 = why The inverse covariance scales it.
 B The inverse is missing.
 C This ignores the point.
@@ -818,18 +936,27 @@ B That needs an estimated covariance.
 D The number of variables counts, not n.
 # mv-t8-m-04
 Q Ask what makes the boundary straight.
+W Compare the log densities of two normal groups.
+W With the same Σ, the quadratic term x′Σ⁻¹x is equal in both and cancels.
+W What is left is linear in x, so linear discriminant analysis needs a common Σ.
 = why A shared covariance does.
 A That is the quadratic version.
 B It is needed for the distance.
 C It uses several variables.
 # mv-t8-m-05
 Q Ask what the quadratic version sets free.
+W QDA lets every group k keep its own covariance matrix Σₖ.
+W The terms x′Σₖ⁻¹x then differ between groups and do not cancel.
+W The boundary therefore stays quadratic, which gives the method its name.
 = why Each group has its own spread.
 B Group means must differ to be of use.
 C It needs one for each group.
 D That is the linear version.
 # mv-t8-m-06
 Q Read the letter M.
+W ANOVA compares the group means of one response variable.
+W The M stands for multivariate: several responses are measured on each unit.
+W MANOVA therefore compares the groups on the whole response vector at once.
 = why It stands for several responses.
 A It works with means.
 C It compares groups.
@@ -866,6 +993,9 @@ B Squares and variances are missing.
 D This ignores the point.
 # mv-t8-m-12
 Q Ask what the null says.
+W Each group k has a mean vector μₖ with one entry for each response.
+W The null hypothesis is μ₁ = μ₂ = … = μ_g, for all responses together.
+W It is one joint test of mean vectors, not a test of variances or a set of t tests.
 = why It says that all mean vectors are equal.
 A It is about means.
 B They must be chosen first.
@@ -878,6 +1008,9 @@ C ~ This is one of the two terms.
 D ~ This leaves out the variances.
 # mv-t8-m-14
 Q Count the variables.
+W D² = (X − μ)′Σ⁻¹(X − μ) can be written as Z₁² + … + Zₚ² with independent standard normals.
+W A sum of p such squares follows a chi-square distribution with p df.
+W Trivariate means p = 3, so there are 3 df.
 = 3
 A ~ Nothing is estimated, so none is lost.
 C ~ Nothing is added.
@@ -890,6 +1023,9 @@ B ~ This does not match 1 + 1.
 D ~ This does not match 1 + 1.
 # mv-t8-m-16
 Q Take the root.
+W The quadratic form gives the squared distance D².
+W The distance itself is its non-negative square root.
+W So D = √9 = 3.
 = sqrt(9)
 A ~ This does not match √9.
 B ~ This is the square.
@@ -930,6 +1066,9 @@ C That is used in clustering.
 D That is used in clustering.
 # mv-t9-m-03
 Q Find the part that no other variable shares.
+W The factor model is x = μ + Λf + ε.
+W Λf is the part that the variables share through the common factors.
+W ε is what remains for each variable alone, so it is the unique component.
 = why It is added to each variable alone.
 A That belongs to clustering.
 B That belongs to components.
@@ -984,12 +1123,18 @@ C That is single linkage.
 D That is close to Ward's idea, and not a distance.
 # mv-t9-m-11
 Q Ask what a merge makes worse.
+W Joining two clusters always raises the total within-cluster sum of squares or leaves it the same.
+W Ward's method computes this rise for every possible pair of clusters.
+W It joins the pair with the smallest rise.
 = why The spread inside clusters grows, and Ward keeps it small.
 A That is complete linkage.
 B Variables are not removed.
 D Correlation is not used.
 # mv-t9-m-12
 Q Ask what the user must supply.
+W k-means starts by placing k centres, so k must be known before the first step.
+W It then assigns points to the nearest centre and recomputes the centres.
+W The result depends on the starting centres and on the scale of the variables.
 = why The number of clusters is an input.
 A It must be given.
 B Large units weigh more.
@@ -1008,6 +1153,9 @@ C ~ The two are taken away, not added.
 D ~ This does not match 1 − 0.72.
 # mv-t9-m-15
 Q Take the smallest distance.
+W Single linkage measures two clusters by their closest pair of points.
+W The cross-distances are 3, 9, 4 and 2.
+W The smallest is 2, so the distance is 2.
 = min(3,9,4,2)
 A ~ This is complete linkage.
 B ~ This is average linkage.
@@ -1015,6 +1163,9 @@ D ~ A smaller one is present.
 # mv-t9-m-16
 T For two clusters, cross-distances are 3, 9, 4 and 2. The complete-linkage distance is:
 Q Take the largest distance.
+W Complete linkage measures two clusters by their farthest pair of points.
+W The cross-distances are 3, 9, 4 and 2.
+W The largest is 9, so the distance is 9.
 = max(3,9,4,2)
 A ~ This is single linkage.
 B ~ This is neither the smallest nor the largest.

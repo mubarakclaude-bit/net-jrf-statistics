@@ -31,6 +31,9 @@ C The value in place 2 is 6.
 D The value in place 1 is 1.
 # rprog-t1-m-06
 Q Ask whether a position or a value comes back.
+W which.max() gives the position of the largest value, not the value.
+W In c(3, 8, 5) the largest value is 8.
+W It stands in position 2, so the result is 2.
 = [3,8,5].indexOf(max(3,8,5))+1
 A ~ This is the value.
 C ~ This is the place of 5.
@@ -73,6 +76,9 @@ B Another function does that.
 C It gives one number for each value.
 # rprog-t1-m-13
 Q Find where the second smallest value stands.
+W order(x) lists the positions from the smallest value to the largest.
+W The values sorted are 1, 3, 6, 8, and they stand at positions 4, 2, 3, 1.
+W So order(x) = c(4, 2, 3, 1), and its second element is 2.
 = [8,3,6,1].indexOf(3)+1
 B ~ This is the first element.
 C ~ This is the third element, or the value itself.
@@ -85,12 +91,18 @@ C ~ This is the largest value.
 D ~ The order of the subtraction is reversed.
 # rprog-t1-m-15
 Q Count the values below 0.
+W x < 0 gives FALSE, TRUE, FALSE, TRUE.
+W which() returns the positions of the TRUE values, here 2 and 4.
+W So which(x < 0) returns two positions.
 = [2,-1,4,-6].filter(v=>v<0).length
 A ~ This counts all of them.
 B ~ Only two of them are negative.
 D ~ There is a second one.
 # rprog-t1-m-16
 Q Ask what this expression does as a whole.
+W order(x) gives the positions that sort x: c(2, 3, 1).
+W x[order(x)] therefore gives the sorted values c(1, 2, 3).
+W The third element is 3.
 = [3,1,2].sort((a,b)=>a-b)[2]
 A ~ This is the first element.
 B ~ This is the second element.
@@ -113,24 +125,36 @@ Q Work out each one.
 == rprog_t2_mastery
 # rprog-t2-m-01
 Q Read the colon.
+W 1:3 creates the vector c(1, 2, 3).
+W A for loop gives i each element of this vector in turn.
+W So i is 1, then 2, then 3, with the end value included.
 = why It counts from the first number to the last, both included.
 B It starts at the first number.
 C The last number is included.
 D It counts upwards here.
 # rprog-t2-m-02
 Q Ask which word goes on with the following value.
+W Two keywords change the flow inside a loop: next and break.
+W next leaves out the remaining lines of this pass and starts the next one.
+W break would end the loop altogether, and stop would raise an error.
 = why The loop itself goes on.
 A That ends the loop.
 C That ends the function.
 D That raises an error.
 # rprog-t2-m-03
 Q Ask which word ends only the loop.
+W break ends the loop that directly contains it.
+W The program then continues with the first line after that loop.
+W In nested loops the outer loop keeps running, because only the nearest one ends.
 = why The code after the loop still runs.
 A That goes on with the following value.
 B That ends the function.
 D That starts a loop.
 # rprog-t2-m-04
 Q Ask what comes last.
+W An R function runs its expressions from top to bottom.
+W Every expression in R has a value.
+W Without return(), the value of the last expression evaluated is handed back.
 = why The value of the last line is handed back.
 A That happens only when the last value is NULL.
 B Earlier values are lost.
@@ -149,6 +173,9 @@ C It is tested every time.
 D It does not need break.
 # rprog-t2-m-07
 Q Follow x through the loop.
+W x starts at 1, and the loop runs for i = 1, 2, 3, 4, 5.
+W x is multiplied by i each time: 1, 2, 6, 24, 120.
+W The last line returns x, so f(5) = 5! = 120.
 = fact(5)
 A ~ This is n.
 B ~ This stops one step early.
@@ -185,6 +212,9 @@ B The code is valid.
 C It runs twice.
 # rprog-t2-m-13
 Q Follow x through the loop.
+W x starts at 1, and i takes the values 1, 2, 3, 4.
+W Multiply each time: 1 × 1 = 1, × 2 = 2, × 3 = 6, × 4 = 24.
+W The final value is 24, which is 4!.
 = fact(4)
 B ~ This does not match 1 × 2 × 3 × 4.
 C ~ This adds the numbers.
@@ -197,12 +227,18 @@ C ~ This goes on to the 5.
 D ~ This does not stop at 4.
 # rprog-t2-m-15
 Q Stop as soon as s passes 3.
+W s starts at 0, and the loop adds i and then checks s > 3.
+W After i = 1, s = 1; after i = 2, s = 3. Neither is greater than 3.
+W After i = 3, s = 6 is greater than 3, so return(6) ends the function.
 = 1+2+3
 A ~ 3 is not above 3.
 B ~ This sum never appears.
 D ~ The loop does run.
 # rprog-t2-m-16
 Q Ask how often the loop runs.
+W seq_len(0) is an empty vector, so the loop has nothing to go through.
+W The body never runs, and s keeps its starting value 0.
+W The last line returns s, which is 0. (1:0 would have given the two values 1 and 0.)
 = sum(1,0,i=>i)
 A ~ Nothing is added.
 B The value of s is handed back.
@@ -231,6 +267,9 @@ C That is the very end.
 D That comes later.
 # rprog-t3-m-02
 Q Ask where the function was written.
+W R uses lexical scoping, which depends on where the function was written.
+W The function stores the environment that was active when it was created.
+W Where it is called later does not change this enclosing environment.
 = why That place is fixed when it is made.
 A The place of the call does not matter.
 C That holds only for functions made there.
@@ -243,18 +282,27 @@ B Only one is used, and none is changed.
 D Nothing is moved.
 # rprog-t3-m-04
 Q Ask for the everyday arrow.
+W A call to a function opens a new environment for its local variables.
+W The arrow <- assigns in the current environment, so it makes a local variable.
+W The arrow <<- would look outside the function, and == only compares.
 = why It works where it stands.
 A That one works further out.
 B That one compares.
 C That one works further out.
 # rprog-t3-m-05
 Q Ask which arrow looks outside.
+W <<- does not assign in the current environment.
+W It starts in the enclosing environment and moves outward until it finds the name.
+W It changes that variable, or creates a global one if the name is not found.
 = why It starts one level up.
 B That one works where it stands.
 C That one tests membership.
 D That one picks a named part.
 # rprog-t3-m-06
 Q Ask what a function carries with it.
+W A function in R has arguments, a body and an environment.
+W The environment holds variables that the body may use but does not define.
+W A closure is the function together with that enclosing environment.
 = why It carries the place where it was made.
 A These have no scope of their own.
 C The place of the call is not kept.
@@ -267,6 +315,9 @@ B ~ Nothing is added.
 D An x is found.
 # rprog-t3-m-08
 Q Ask which one is nearest.
+W The line rate = 0.12 creates a local variable inside f.
+W R looks for a name inside the function first, and only then outside.
+W It finds the local value, so f() returns 0.12; the global 0.05 stays unchanged.
 = why The inner one is found first.
 A ~ That one is hidden.
 B ~ Nothing is added.
@@ -279,6 +330,9 @@ C The place of the call is not searched.
 D Only one name is made.
 # rprog-t3-m-10
 Q Ask what keeps n alive.
+W Calling outer() creates an environment that holds n.
+W The inner function is created there and keeps a link to that environment.
+W As long as the inner function exists, the environment with n is kept.
 = why The inner function still points to it.
 A The call is over.
 C Nothing is copied.
@@ -297,6 +351,9 @@ B Nothing is added.
 C Equal names are allowed.
 # rprog-t3-m-13
 Q Ask which one is nearest.
+W Inside f, score = 25 creates a local variable.
+W The next line uses the local value, not the global 80.
+W The result is 25 + 5 = 30.
 = 25+5
 B ~ The 5 is not added.
 C ~ This uses the outer value.
@@ -415,18 +472,27 @@ C ~ The order of the subtraction is reversed.
 D ~ This adds the products.
 # rprog-t4-m-14
 Q Find the size, then multiply.
+W A product needs matching inner sizes: 3 × 2 times 2 × 4 is allowed.
+W The result takes the outer sizes, so AB is 3 × 4.
+W It has 3 × 4 = 12 entries.
 = 3*4
 A ~ This adds the two.
 C ~ This is the size of the first matrix.
 D ~ This multiplies in the inner 2 as well.
 # rprog-t4-m-15
 Q Add along the second row.
+W The matrix is written row by row, so the second row is 3, 4.
+W A row sum adds the entries across that row.
+W The sum is 3 + 4 = 7.
 = 3+4
 A ~ This is the first row.
 B ~ This is the first column.
 D ~ This is the second column.
 # rprog-t4-m-16
 Q Add down the first column.
+W The rows are 1, 2 and 3, 4, so the first column is 1, 3.
+W A column sum adds the entries down that column.
+W The sum is 1 + 3 = 4.
 = 1+3
 A ~ This is one entry.
 B ~ This is the first row.
@@ -445,6 +511,9 @@ B ~ This is the first product.
 D ~ This adds the products.
 # rprog-t4-m-20
 Q Ask which function finds the unknown.
+W Ax = b asks for the vector x, so x = A⁻¹b.
+W In R, solve(A, b) computes this without forming the inverse first.
+W A %*% b multiplies the two, and A * b multiplies them entry by entry.
 = why It is made for this task.
 A That multiplies entry by entry.
 B That works out Ab.
@@ -452,18 +521,27 @@ C A determinant takes one matrix.
 == rprog_t5_mastery
 # rprog-t5-m-01
 Q Follow x line by line.
+W The first line stores x = 2.
+W The second line replaces it by 2 + 3 = 5.
+W The last line computes 5 × 2 = 10 without changing x.
 = (2+3)*2
 B ~ This adds in place of doubling.
 C ~ The second line is left out.
 D ~ This does not match 5 × 2.
 # rprog-t5-m-02
 Q Ask how far it jumps.
+W break stops the nearest loop at once.
+W The remaining lines of that pass and all later passes are not run.
+W The function itself goes on with the line after the loop.
 = why The code after the loop still runs.
 A Another word does that.
 C Nothing starts again.
 D The function goes on.
 # rprog-t5-m-03
 Q Read the word if.
+W if checks its condition first.
+W When the condition is TRUE, the block after if runs.
+W The else block runs only when the condition is FALSE, so never both.
 = why Its own block runs.
 A That is for FALSE.
 B Only one of them runs.
@@ -476,12 +554,18 @@ B Storing is silent there too.
 C The type does not matter.
 # rprog-t5-m-05
 Q Ask how far it jumps.
+W next is used when one case should be left out.
+W R ignores the remaining lines of the current pass.
+W The loop then goes on with the next value, so it does not end.
 = why The loop goes on with the following value.
 B Another word ends a loop.
 C Another word does that.
 D It never goes back.
 # rprog-t5-m-06
 Q Ask what changes while code runs.
+W A trace table follows a program by hand, one row for each step.
+W The values of the variables decide what the next line does.
+W So write down each variable after every update, not only the final output.
 = why The stored values do.
 A Then a mistake cannot be found.
 C They do not run.
@@ -494,6 +578,9 @@ B ~ x has changed.
 D ~ The old 1 is left out.
 # rprog-t5-m-08
 Q Follow x through the loop.
+W x starts at 1, and i takes the values 1, 2, 3.
+W Multiply each time: 1 × 1 = 1, 1 × 2 = 2, 2 × 3 = 6.
+W After the loop, x is 6.
 = fact(3)
 A ~ This is the last value of i.
 B ~ This does not match 1 × 2 × 3.
@@ -518,18 +605,27 @@ B It is tested every time.
 D It needs the test to end.
 # rprog-t5-m-12
 Q Ask what the caller gets.
+W R gives a value to every expression that it evaluates.
+W If return() is not reached, the function gives back the last such value.
+W So the final expression decides what the call returns.
 = why It gets the last value.
 A It is used.
 B It is code.
 C Inside a function it is not shown by itself.
 # rprog-t5-m-13
 Q Follow x line by line.
+W The first line stores x = 3.
+W The second line replaces it by 3 × 2 = 6.
+W The third line replaces it by 6 − 1 = 5.
 = 3*2-1
 B ~ The last line is left out.
 C ~ This adds in place of taking away.
 D ~ This does not match 6 − 1.
 # rprog-t5-m-14
 Q Add up the values of i.
+W x starts at 0, and i takes the values 1, 2, 3, 4.
+W Add each time: 1, 3, 6, 10.
+W The final value is 10, which is 4 × 5/2.
 = sum(0,4,i=>i)
 A ~ This is the last value of i.
 C ~ This stops one step early.
@@ -560,6 +656,9 @@ B ~ This leaves out the starting value.
 D ~ This leaves out nothing.
 # rprog-t5-m-20
 Q Ask what never fails.
+W The output depends on the values at the moment each line runs.
+W Some branches are skipped, and some values are overwritten.
+W Following only the executed lines, with current values, avoids both mistakes.
 = why Going line by line does not.
 A The last line depends on the others.
 B They change the values.
@@ -567,18 +666,27 @@ C Only some of them run.
 == rprog_t6_mastery
 # rprog-t6-m-01
 Q Add and divide.
+W mean() adds the values and divides by how many there are.
+W The sum is 2 + 4 + 6 = 12, and there are 3 values.
+W The mean is 12/3 = 4.
 = (2+4+6)/3
 B ~ This is the largest value.
 C ~ This is the sum.
 D ~ This is the number of values.
 # rprog-t6-m-02
 Q Sort and take the middle.
+W The median is the middle value after sorting.
+W The values 1, 3, 100 are already sorted, and the second is in the middle.
+W The median is 3; the extreme value 100 does not affect it.
 = [1,3,100].sort((a,b)=>a-b)[1]
 A ~ This is the mean.
 C ~ This is the largest value.
 D ~ This is the smallest value.
 # rprog-t6-m-03
 Q Count the places.
+W length() counts positions, not known values.
+W NA marks a missing value but still takes up a position.
+W There are three positions, so the result is 3.
 = [1,null,3].length
 A ~ This counts only the known values.
 B ~ This counts only the missing one.
@@ -603,18 +711,27 @@ C This counts the known ones.
 D This is an average.
 # rprog-t6-m-07
 Q Ask whether the total is known.
+W NA stands for an unknown value.
+W A sum that contains an unknown value is unknown too.
+W Without na.rm = TRUE, mean() therefore returns NA.
 = why One value is unknown, so the mean is too.
 A ~ This leaves the missing one out.
 B ~ This is the sum of the known ones.
 D ~ This is one value.
 # rprog-t6-m-08
 Q Leave the missing one out.
+W na.rm = TRUE removes the missing value before computing.
+W The values left are 2 and 6, so there are two of them.
+W The mean is (2 + 6)/2 = 4.
 = (2+6)/2
 A It has been left out.
 B ~ This is the sum.
 C ~ This is one value.
 # rprog-t6-m-09
 Q Count the known ones.
+W is.na(x) is TRUE at the missing positions, and ! reverses it.
+W So !is.na(x) is FALSE, TRUE, FALSE, TRUE, TRUE.
+W sum() counts each TRUE as 1, which gives 3.
 = [null,4,null,8,10].filter(v=>v!==null).length
 B ~ This counts the missing ones.
 C ~ This counts all places.
@@ -633,30 +750,45 @@ B The answer is always known.
 D ~ The answer is TRUE or FALSE.
 # rprog-t6-m-12
 Q Ask which one gives two numbers.
+W range(x) gives a vector with two numbers.
+W The first is the minimum and the second is the maximum.
+W diff() gives differences, so diff(range(x)) would be the spread.
 = why It gives both ends.
 A That gives differences.
 B That gives the middle.
 C That gives the count.
 # rprog-t6-m-13
 Q Count the gaps.
+W Go through the vector and mark each NA.
+W They stand at positions 2 and 4.
+W So 2 values are missing, which is what sum(is.na(x)) returns.
 = [2,null,6,null,10].filter(v=>v===null).length
 B ~ There is a second one.
 C ~ This counts the known ones.
 D ~ This counts all places.
 # rprog-t6-m-14
 Q Leave the missing ones out.
+W na.rm = TRUE removes both missing values.
+W The values left are 2, 6 and 10, with sum 18.
+W The mean is 18/3 = 6: divide by 3, not by 5.
 = (2+6+10)/3
 A ~ This does not match 18/3.
 C ~ This does not match 18/3.
 D ~ This is the largest value.
 # rprog-t6-m-15
 Q Take the smallest from the largest.
+W range(x) returns the smallest and largest value, c(1, 9).
+W diff() subtracts the first from the second.
+W The result is 9 − 1 = 8.
 = 9-1
 A ~ This is the largest value.
 B ~ This is the middle value.
 D ~ This does not match 9 − 1.
 # rprog-t6-m-16
 Q Count the places.
+W length() counts every position of the vector.
+W Missing values keep their positions, so they are counted.
+W There are 5 positions, so the result is 5.
 = [null,4,null,8,10].length
 A ~ This counts the known ones.
 B ~ This counts the missing ones.
@@ -669,6 +801,9 @@ Q Test each claim.
 = why Inf is a value, not a missing one.
 # rprog-t6-m-19
 Q Leave the missing one out.
+W na.rm = TRUE removes the missing value.
+W The values left are 1, 3 and 9, with sum 13.
+W The mean is 13/3, because three values remain.
 = (1+3+9)/3
 A ~ This is the middle value.
 B ~ This does not match 13/3.
@@ -697,6 +832,9 @@ C Another function does that.
 D Another function does that.
 # rprog-t7-m-03
 Q Ask whether the box is kept.
+W x[1] keeps the container, so for a list the result is a shorter list.
+W x[[1]] opens the container and gives the element inside.
+W x[1:2] keeps two elements, and names(x) gives only the labels.
 = why Double brackets take the content out.
 A This keeps the box.
 B This keeps the box with two parts.
@@ -733,6 +871,9 @@ B That is the second part.
 D That is the name.
 # rprog-t7-m-08
 Q Count the names that were given.
+W The argument levels fixes the list of possible categories.
+W It names low, medium and high, although medium does not occur in the data.
+W nlevels() counts the listed levels, so the result is 3.
 = ["low","medium","high"].length
 A ~ This counts only the ones in use.
 B ~ More than one is given.
@@ -745,6 +886,9 @@ C The first name has place 1.
 D The two are swapped.
 # rprog-t7-m-10
 Q Ask for one name for each value.
+W A factor stores integer codes together with a list of labels.
+W as.numeric(f) gives the codes, and levels(f) gives each label only once.
+W as.character(f) gives the label of every observation.
 = why It gives them as text.
 A This gives codes.
 C This gives each name once.
@@ -769,24 +913,36 @@ B Another function does that.
 C Another function counts those.
 # rprog-t7-m-13
 Q Count the parts.
+W length() of a list counts its top-level elements.
+W The list has the elements a, b and c.
+W The length is therefore 3.
 = [1,2,3].length
 B ~ There are more parts.
 C ~ There are more parts.
 D ~ This adds the values.
 # rprog-t7-m-14
 Q Find the place in the list of names.
+W A factor stores each value as the position of its level.
+W The levels are given in the order low, medium, high.
+W high is in third place, so its code is 3.
 = ["low","medium","high"].indexOf("high")+1
 A ~ That is low.
 C ~ That is medium.
 D ~ Codes start at 1.
 # rprog-t7-m-15
 Q Find the place in the list of names.
+W Factor codes number the levels in the order given.
+W Here A is 1, B is 2 and C is 3.
+W So B has the code 2.
 = ["A","B","C"].indexOf("B")+1
 A ~ That is A.
 B ~ That is C.
 D ~ Codes start at 1.
 # rprog-t7-m-16
 Q Count the different values.
+W By default the levels are the distinct values in the data.
+W The values are a, b and a again, so the distinct ones are a and b.
+W So the factor has 2 levels.
 = new Set(["a","b","a"]).size
 A ~ There is a second one.
 B ~ This counts all values.
@@ -799,12 +955,18 @@ Q Test each claim.
 = why It gives codes, not the numbers in the names.
 # rprog-t7-m-19
 Q Open the outer box, then the inner one.
+W x[[1]] takes out the first element of x, which is list(b = 7).
+W The second [[1]] takes out the first element of that inner list.
+W That element is the number 7.
 = [[7]][0][0]
 A ~ No such value is stored.
 B ~ No such value is stored.
 D ~ No such value is stored.
 # rprog-t7-m-20
 Q Ask whether x changes.
+W format() prepares a value for display, for example with a fixed number of decimals.
+W The result is text, so its class is character.
+W The stored x keeps its full value, because format() works on a copy.
 = why It does not, as only text is handed back.
 A The stored value stays.
 B It makes no categories.
@@ -845,6 +1007,9 @@ B That one draws.
 C That one shows how it is built.
 # rprog-t8-m-05
 Q Ask for one numeric variable.
+W Univariate means one variable, and its distribution is wanted.
+W hist() groups the values into intervals and draws the frequency of each.
+W plot(x, y) and pairs() need two or more variables, and barplot() draws heights you supply.
 = why It counts values in bins.
 B That shows two variables.
 C That is for categories.
@@ -872,6 +1037,9 @@ B This picks columns.
 C The comma and the table name are missing.
 # rprog-t8-m-09
 Q Ask what R would add by itself.
+W By default, write.csv() adds a first column with the row names.
+W Usually these are only the numbers 1, 2, 3 and so on.
+W Setting row.names = FALSE leaves that column out; the data rows stay.
 = why It adds a column of row names unless told not to.
 B All data are kept.
 C Those stay.
@@ -884,36 +1052,54 @@ C That shows one variable.
 D That is for categories.
 # rprog-t8-m-11
 Q Ask which one shows how it is built.
+W Structure means the size of the data frame and the name and type of each column.
+W str(df) prints these, along with the first few values.
+W mean(), sort() and rank() work on values, not on structure.
 = why Its name is short for structure.
 A That gives an average.
 B That puts values in order.
 D That gives ranks.
 # rprog-t8-m-12
 Q Read the letter l.
+W The argument type decides how the points are drawn.
+W 'p' draws points, 'l' draws lines and 'b' draws both.
+W With 'l' the values are joined in the order supplied, which gives a line plot.
 = why It is short for line.
 A Another function does that.
 B Another function does that.
 C Another function does that.
 # rprog-t8-m-13
 Q Ask what a column length means.
+W In a data frame, every column has the same number of entries.
+W Each row takes one entry from each column.
+W Columns of length 5 therefore give 5 rows; the number of columns is 2.
 = why It is the number of rows.
 B ~ This adds the two.
 C ~ This is the number of columns.
 D ~ This multiplies the two.
 # rprog-t8-m-14
 Q Multiply rows by columns.
+W Each row has one cell for every column.
+W So a row of this data frame has 3 cells.
+W Four rows give 4 × 3 = 12 cells.
 = 4*3
 A ~ This adds the two.
 C ~ This is the number of rows.
 D ~ This is the number of columns.
 # rprog-t8-m-15
 Q Count the scores above 50.
+W Check each score against the condition score > 50.
+W 40 fails, while 60 and 80 pass.
+W So 2 rows satisfy it.
 = [40,60,80].filter(v=>v>50).length
 A ~ There is a second one.
 B ~ 40 does not pass.
 D ~ Two of them pass.
 # rprog-t8-m-16
 Q Count the columns.
+W ncol() counts the columns of a data frame.
+W Each named argument of data.frame() becomes one column: x and y.
+W So ncol(df) is 2, while nrow(df) is 4.
 = ["x","y"].length
 A ~ This is the number of rows.
 B ~ This is the number of entries.
@@ -926,12 +1112,18 @@ Q Test each claim.
 = why A histogram takes one variable.
 # rprog-t8-m-19
 Q Multiply rows by columns.
+W Each row has one entry for every column.
+W So a row of this data frame has 4 entries.
+W Six rows give 6 × 4 = 24 entries.
 = 6*4
 A ~ This adds the two.
 B ~ This does not match 6 × 4.
 D ~ This does not match 6 × 4.
 # rprog-t8-m-20
 Q Look for sending out and for the option.
+W Export means write, so read.csv() and plot() are ruled out.
+W Leaving out the row names needs row.names = FALSE.
+W write.csv(df, 'out.csv', row.names = FALSE) meets both conditions and names the file.
 = why It has both.
 A That one brings data in.
 B That one draws.
@@ -966,6 +1158,9 @@ B That makes a fraction.
 D That makes a sum sign.
 # rprog-t9-m-04
 Q Ask what keeps the formula in the line.
+W Inline means that the formula stays inside the line of text.
+W LaTeX uses \( … \) for this, or a single $ on each side.
+W \[ … \] puts the formula on a line of its own.
 = why Round brackets do.
 A Those put it on its own line.
 B That makes a table.
@@ -1014,42 +1209,63 @@ C That is only a picture.
 D That is a spreadsheet.
 # rprog-t9-m-10
 Q Ask how the program knows a heading.
+W A contents list needs to know which lines are headings.
+W Heading styles mark these lines and their level.
+W Colour or spaces only change the look, so the program cannot use them.
 = why The style marks it.
 A Spaces mark nothing.
 C A colour marks nothing.
 D That finds typing errors.
 # rprog-t9-m-11
 Q Ask what gives a formula its own line.
+W Standalone means that the equation has its own line.
+W Display math, \[ … \], centres the equation and gives it full size.
+W Inline math would squeeze it into the text.
 = why This mode sets it apart.
 A That keeps it in the text.
 B That hides it.
 D That is for words.
 # rprog-t9-m-12
 Q Ask what it stores.
+W A paper needs in-text citations and a matching list of references.
+W A citation manager stores the details of each source once.
+W It then writes both in the required style, as Zotero and BibTeX do.
 = why It stores sources.
 A Other tools do that.
 B R does that.
 C The editor does that.
 # rprog-t9-m-13
 Q Count the pairs in the code.
+W \frac needs two arguments: the numerator and the denominator.
+W Each argument is enclosed in its own pair of braces, {a} and {b}.
+W So there are 2 pairs of braces.
 = "\\frac{a}{b}".split("{").length-1
 B ~ Top and bottom have one each.
 C ~ There are only two parts.
 D ~ This counts single braces.
 # rprog-t9-m-14
 Q Multiply the two numbers.
+W Each section contains 3 subsections.
+W There are 5 sections of this kind.
+W The total is 5 × 3 = 15 subsections.
 = 5*3
 A ~ This adds them.
 C ~ This does not match 5 × 3.
 D ~ This adds the sections as well.
 # rprog-t9-m-15
 Q Count from 1.
+W Numbering starts at 1 and rises by 1 on each page.
+W So the number on a page equals its position in the document.
+W The last of the 12 pages is numbered 12.
 = 1+12-1
 A ~ This does not match 12 pages.
 B ~ This is right only for a start at 0.
 D ~ One page too many.
 # rprog-t9-m-16
 Q Count the opening and the closing.
+W The body of a LaTeX document stands between two commands.
+W They are \begin{document} at the start and \end{document} at the end.
+W So 2 commands delimit the document body.
 = 1+1
 A ~ The closing is needed as well.
 B ~ Only two are needed.
@@ -1062,12 +1278,18 @@ Q Test each claim.
 = why It records edits, and draws nothing.
 # rprog-t9-m-19
 Q Multiply the two numbers.
+W Each main section contains 2 subsections.
+W There are 4 main sections.
+W The number of subsection headings is 4 × 2 = 8; the 4 section headings are not counted.
 = 4*2
 A ~ This is the number of sections.
 B ~ This adds them.
 D ~ This does not match 4 × 2.
 # rprog-t9-m-20
 Q Ask what lets another person make the same page.
+W Reproducible means that someone can make the same document again and correct it.
+W The LaTeX source holds the text and formulas in a form that can be edited.
+W An image or screenshot cannot be edited, so keep the source and compile it.
 = why The source can be compiled again.
 A A picture cannot be edited.
 B A picture cannot be edited.

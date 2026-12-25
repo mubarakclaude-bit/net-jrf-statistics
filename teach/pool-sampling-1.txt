@@ -1,12 +1,18 @@
 == sampling_t1_mastery
 # sampling-t1-m01
 Q Say what first-order means.
+W First-order means that the probability is about one unit.
+W Inclusion means being in the final sample, whichever draw selected it.
+W So πᵢ is the sum of the probabilities of all the samples that contain unit i.
 = why It looks at one unit and the final sample.
 B That is about measurement.
 C That is about the values, not the selection.
 D Later draws count too.
 # sampling-t1-m02
 Q Weight each sampled value by how rarely its unit is chosen.
+W Unit i enters the sample with probability πᵢ, so it stands for 1/πᵢ units.
+W Its contribution to the total is therefore yᵢ/πᵢ.
+W Adding over the sample gives Σ_{i∈s} yᵢ/πᵢ, which is unbiased because E(Iᵢ) = πᵢ.
 = why Dividing by πᵢ makes up for the units not seen.
 B This gives more weight to units that are easy to choose.
 C This is right only when all units have equal chances.
@@ -43,12 +49,18 @@ B In this approach the values are fixed.
 C It is a weighted total.
 # sampling-t1-m08
 Q Say what second-order means.
+W Two subscripts mean that the probability is about two units together.
+W πᵢⱼ is the chance that both unit i and unit j are in the sample.
+W It equals πᵢπⱼ only if the two inclusions are independent.
 = why It looks at two units together.
 A Values are not involved.
 B That is πᵢ + πⱼ − πᵢⱼ.
 C The order of selection does not matter.
 # sampling-t1-m09
 Q Divide the sample size by the population size.
+W In SRSWOR every sample of size n is equally likely, so all units have the same πᵢ.
+W The πᵢ add to the sample size n, over N units.
+W So πᵢ = n/N = 2/5.
 = 2/5
 B ~ This is the chance on one draw.
 C ~ This would need N = 4.
@@ -61,6 +73,9 @@ C ~ This leaves out one of the factors.
 D ~ This is half of the product (2/5)².
 # sampling-t1-m11
 Q Ask how often the pair is seen.
+W The variance of the HT estimator contains a sum over all pairs in the population.
+W Only pairs with both units in the sample are seen, and that has probability πᵢⱼ.
+W Dividing each observed pair term by πᵢⱼ makes the sum unbiased.
 = why Each pair is weighted by its own chance of appearing.
 A This belongs to one unit.
 B This would be right only for independent selections.
@@ -122,6 +137,9 @@ B That is a cluster.
 C That is the data.
 # sampling-t2-m02
 Q Weight each mean by the size of its stratum.
+W The population mean is the average of the stratum means, weighted by stratum size.
+W The weight of stratum h is W_h = N_h/N, its share of the population.
+W Replacing each stratum mean by its sample mean gives Σ W_hȳ_h.
 = why The weights are the population shares.
 A Sample shares are right only under proportional allocation.
 B No means appear here.
@@ -140,12 +158,19 @@ C This is equal allocation.
 D This is the Neyman share.
 # sampling-t2-m05
 Q Compare sampled units with all units in the stratum.
+W A sampling fraction is the sampled part divided by the whole.
+W In stratum h, the sampled part is n_h and the whole is N_h.
+W The sampling fraction is therefore f_h = n_h/N_h.
 = why It is the share of the stratum that is seen.
 A This is upside down.
 C This uses the whole sample.
 D This is the stratum weight.
 # sampling-t2-m06
 Q Ask which strata need more units.
+W Leaving out the constant term, the variance of ȳ_st is Σ W_h²S_h²/n_h.
+W Minimizing it with Σn_h = n fixed gives n_h ∝ W_hS_h.
+W W_h is proportional to N_h, so n_h ∝ N_hS_h.
+W Large strata and variable strata get more units.
 = why Large strata and variable strata both need more.
 A More variation should raise the share.
 B A larger stratum should raise the share.
@@ -185,6 +210,9 @@ Q Test each claim.
 = why Sample shares give the right weights only under proportional allocation.
 # sampling-t2-m13
 Q Ask which rule uses both size and spread.
+W The total n is fixed, and every unit costs the same.
+W Minimizing V(ȳ_st) under these conditions gives n_h ∝ N_hS_h.
+W This is Neyman allocation; proportional allocation is as good only when all S_h are equal.
 = why It puts more units where they reduce the variance most.
 A It ignores size and spread.
 B It ignores spread.
@@ -231,12 +259,19 @@ D The weights are population shares.
 == sampling_t3_mastery
 # sampling-t3-m01
 Q Correct ȳ by the ratio of the two x means.
+W If y is roughly proportional to x, then Ȳ/X̄ is close to ȳ/x̄.
+W Estimate the ratio by ȳ/x̄ and multiply it by the known mean X̄.
+W The estimator of the mean is therefore ȳ(X̄/x̄).
+W Check: if x̄ is below X̄, the estimate is raised, as it should be.
 = why If the sample x is too small, ȳ is scaled up.
 A This is the regression estimator.
 B This adds two different quantities.
 C The ratio is upside down.
 # sampling-t3-m02
 Q Correct ȳ along a line.
+W The sample mean of x misses the known mean by X̄ − x̄.
+W A change of 1 in x goes with a change of b in y.
+W So correct ȳ by b(X̄ − x̄), which gives ȳ + b(X̄ − x̄).
 = why Move by the slope times the gap in x.
 B This is the ratio estimator.
 C The sign of the correction is wrong.
@@ -249,6 +284,9 @@ B Then x gives no help.
 C The method assumes a straight line.
 # sampling-t3-m04
 Q Read the capital letter.
+W Capital letters stand for the population and small letters for the sample.
+W So x̄ is computed from the sample, while X̄ is the mean over all N units.
+W Ratio estimation needs X̄ to be known, for example from a census.
 = why It must be known for the correction.
 A That is x̄.
 C That measures spread.
@@ -261,6 +299,9 @@ B This is a slope.
 D This is the ratio r.
 # sampling-t3-m06
 Q Ask whether it adds or multiplies.
+W A regression line has an additive form: a change in x times the slope.
+W The auxiliary mean must move from x̄ to X̄, a change of X̄ − x̄.
+W The adjustment added to ȳ is therefore b(X̄ − x̄).
 = why It adds a step along the line.
 A That is the ratio estimator.
 C A variance does not enter the estimate.
@@ -285,6 +326,9 @@ C It needs X̄.
 D They agree only when b = ȳ/x̄, or when x̄ = X̄.
 # sampling-t3-m10
 Q Ask what is left after using x.
+W The error of the ratio estimator is approximately ȳ − Rx̄.
+W This is the sample mean of eᵢ = yᵢ − Rxᵢ.
+W So its variance is about (1 − n/N)S_e²/n, where S_e² is the variance of the eᵢ.
 = why Only the scatter around the line through the origin remains.
 A This leaves out y.
 B This leaves out the help from x.
@@ -355,6 +399,9 @@ C This is about answers.
 D This is about time.
 # sampling-t4-m02
 Q Ask what one-stage means.
+W In one-stage sampling, chance is used only once, to choose the clusters.
+W There is no second selection inside a chosen cluster.
+W So every element of each selected cluster is observed.
 = why There is no second selection inside.
 A That would be a second stage.
 B That would be a second stage.
@@ -476,6 +523,9 @@ C This is the number of units left out.
 D This adds two counts.
 # sampling-t5-m02
 Q Ask where the first pick can fall.
+W The sampling interval is k = N/n, and every kth unit is taken.
+W The first unit must come from the first interval, the positions 1 to k.
+W So r is chosen at random from 1, …, k, and the sample is r, r + k, r + 2k, …
 = why It falls inside the first interval.
 A That is the circular method.
 C The size of the sample does not limit the start.
@@ -500,6 +550,10 @@ B That is simple random sampling.
 C This is the size of a sample.
 # sampling-t5-m06
 Q Step by 4 and go round the list.
+W Start at 11 and move forward by k = 4 each time.
+W The next position is 15, which is past 12, so go round the circle: 15 − 12 = 3.
+W Then 3 + 4 = 7, which completes the sample of three.
+W The units are 11, 3 and 7.
 = (11+4)%12 === 3 && (11+8)%12 === 7
 A This uses a step of 1.
 C This uses a step of 5.
@@ -512,6 +566,9 @@ C [20/2] This divides by 2.
 D [20-4] This subtracts.
 # sampling-t5-m08
 Q Find the step, then add it three times.
+W The interval is k = N/n = 20/4 = 5.
+W Start at r = 3 and add 5 each time until there are 4 units.
+W The positions are 3, 8, 13 and 18.
 = 3+3*(20/4) === 18
 B This uses a step of 4.
 C This uses a step of 3.
@@ -530,6 +587,9 @@ B This is for two units with the same remainder.
 C This is the chance for one unit.
 # sampling-t5-m11
 Q Divide N by n.
+W The interval is k = N/n = 36/6 = 6.
+W The start is one of the positions 1 to k.
+W So there are 6 possible starts.
 = 36/6
 A ~ This would need n = 9.
 B ~ This does not divide 36.
@@ -560,6 +620,9 @@ C Neighbours are one place apart, not k.
 D The half of the list plays no part.
 # sampling-t5-m17
 Q Count the starts.
+W The interval is k = N/n = 8/2 = 4.
+W Each start from 1 to 4 fixes the whole sample: {1, 5}, {2, 6}, {3, 7} or {4, 8}.
+W So there are 4 possible samples.
 = 8/2
 A ~ This is the sample size.
 B ~ This does not divide 8.
@@ -585,12 +648,18 @@ D The start is still random.
 == sampling_t6_mastery
 # sampling-t6-m01
 Q Read the letters: probability proportional to size.
+W PPS stands for probability proportional to size.
+W Each unit has a known size measure, such as the area of a farm.
+W A unit twice as large gets twice the selection probability at a draw.
 = why Large units are chosen more often.
 B Response comes after selection.
 C The sample mean is not known in advance.
 D The order of the work plays no part.
 # sampling-t6-m02
 Q Ask what one draw does.
+W With replacement, the same probabilities apply at every draw.
+W pᵢ is the probability that one draw selects unit i, and Σpᵢ = 1.
+W Being in the final sample is a different event, with πᵢ = 1 − (1 − pᵢ)ⁿ.
 = why It is the chance on a single draw.
 A That is πᵢ = 1 − (1 − pᵢ)ⁿ.
 C Response comes after selection.
@@ -606,12 +675,18 @@ B That is a variance estimator.
 D That needs a known mean of x.
 # sampling-t6-m04
 Q Match the probability with its estimator.
+W Hansen–Hurwitz divides by the per-draw probabilities pᵢ.
+W Horvitz–Thompson divides by the final inclusion probabilities πᵢ.
+W The question names πᵢ, so it describes Horvitz–Thompson.
 = why It adds y/π over the units in the sample.
 A That uses the chance on each draw.
 B That uses no probabilities.
 C That uses an auxiliary variable.
 # sampling-t6-m05
 Q Ask what with replacement allows.
+W WR means that a unit goes back after it is drawn.
+W Its probability at the next draw is still pᵢ, which is not 0.
+W So the same unit can be selected more than once.
 = why A unit goes back after each draw.
 B That holds without replacement.
 C They agree only when n = 1.
@@ -685,6 +760,9 @@ B ~ This does not match 5100 − 4900.
 D ~ This does not match 5100 − 4900.
 # sampling-t6-m18
 Q Separate one draw from the whole sample.
+W pᵢ belongs to a single draw, so the pᵢ add to 1.
+W πᵢ belongs to the whole sample: the chance that unit i is in it at all.
+W For n draws with replacement, πᵢ = 1 − (1 − pᵢ)ⁿ, which is larger than pᵢ when n > 1.
 = why One is for a draw, the other for the final sample.
 A They agree only when n = 1.
 C Response comes after selection.
@@ -704,24 +782,36 @@ D A size belongs to a unit, not to a sample.
 == sampling_t7_mastery
 # sampling-t7-m01
 Q Read the word primary.
+W Multistage sampling chooses large units first and smaller ones inside them.
+W Primary means first, so a PSU is a unit chosen at the first stage.
+W Example: villages are chosen first and households later, so villages are the PSUs.
 = why It is what the first draw selects.
 A The final respondent comes at the last stage.
 C This is what is measured.
 D Phases are a different idea.
 # sampling-t7-m02
 Q Read the word secondary.
+W The first stage has already selected some PSUs.
+W The second stage samples smaller units from inside those PSUs only.
+W Example: households are drawn within the selected villages.
 = why It is drawn inside a chosen group.
 A The group is chosen first.
 B Phases are a different idea.
 D In a census nothing is drawn.
 # sampling-t7-m03
 Q Ask what a stage is.
+W Stage refers to a step in selecting units.
+W At each stage, smaller units are drawn from inside the units already chosen.
+W Example: districts, then villages, then households are three levels of selection.
 = why Units are drawn inside units.
 A Pages have no role here.
 C That is a panel or a repeated survey.
 D One stage has only one level.
 # sampling-t7-m04
 Q Ask what is done twice.
+W Double sampling is another name for two-phase sampling.
+W Phase one measures something cheap on a large sample.
+W Phase two measures the costly variable on a part of the same units.
 = why A large sample gives cheap facts, and a part of it gives the costly ones.
 A That is two-stage sampling.
 B That is about returning units.
@@ -734,6 +824,9 @@ B The later stages also remove units.
 C A difference has no meaning here.
 # sampling-t7-m06
 Q Ask where the second sample comes from.
+W Phase one selects a large sample and records an auxiliary variable.
+W The costly variable cannot be measured on all of these units.
+W So phase two takes a subsample of the phase-one units.
 = why It is drawn from the first one.
 A It depends on the first one.
 C It is only a part.
@@ -773,6 +866,9 @@ B ~ This is half of the right value.
 D [50/200] This is the second phase alone.
 # sampling-t7-m14
 Q Ask what is cheap enough for many units.
+W Phase one is large, so each measurement must be cheap.
+W It collects an auxiliary variable that is related to the study variable.
+W This is used later for stratification or for a ratio or regression estimator.
 = why A cheap variable is measured on the large sample.
 A A variance is not measured on units.
 B The costly variable waits for phase two.
@@ -782,6 +878,9 @@ Q Test each claim.
 = why The probabilities are multiplied.
 # sampling-t7-m16
 Q Take the reciprocal.
+W A unit chosen with probability π stands for 1/π units of the population.
+W This number is its weight in the estimate.
+W With π = 1/80 the weight is 80.
 = 80
 A ~ This belongs to a probability of 1/20.
 C ~ This belongs to a probability of 1/60.
@@ -794,12 +893,18 @@ B That stops at schools.
 D Phases are a different idea.
 # sampling-t7-m18
 Q Ask where the second sample comes from.
+W The two phases use the same kind of unit.
+W The auxiliary information exists only for the units of phase one.
+W So phase two selects from the phase-one sample.
 = why It is a part of the first sample.
 A It uses facts found in phase one.
 B The population is the same.
 C That is one special use.
 # sampling-t7-m19
 Q Ask what a stage is.
+W Two-stage sampling selects large units first and then smaller units inside them.
+W So there are two levels of sampling units, PSUs and SSUs.
+W Measuring in two rounds on the same kind of unit would be two-phase sampling.
 = why Groups are drawn, then units inside them.
 A The chances may differ.
 B It can use y/π.
@@ -816,24 +921,36 @@ D This is upside down.
 == sampling_t8_mastery
 # sampling-t8-m01
 Q Ask which error a census would not have.
+W Suppose that the frame, the questions and the coding are all perfect.
+W Two different samples would still give two different estimates.
+W This variation comes only from observing a part of the population, and it is the sampling error.
 = why Another sample would give another answer.
 A That is a frame error.
 B That is a measurement error.
 C That is a processing error.
 # sampling-t8-m02
 Q Ask who can never be selected.
+W Coverage compares the frame with the target population.
+W Undercoverage means that some eligible units are not in the frame.
+W These units have no chance of selection, which can bias the result.
 = why They are not on the list.
 A That is a different frame error.
 B That is a processing error.
 C That is item nonresponse.
 # sampling-t8-m03
 Q Ask how much is missing.
+W The word unit says that the whole case is missing.
+W The unit was eligible and selected, but no interview was obtained.
+W If only one question were skipped, it would be item nonresponse.
 = why Nothing at all is obtained from the unit.
 A That is item nonresponse.
 B That is a measurement error.
 C That is a processing error.
 # sampling-t8-m04
 Q Ask how much is missing.
+W An item is a single question on the form.
+W The respondent takes part but leaves this question unanswered.
+W If the whole household refused, it would be unit nonresponse.
 = why Only one answer is missing.
 A That is unit nonresponse.
 B That is a frame error.
@@ -927,6 +1044,10 @@ C Training helps to reduce it.
 D This does not correct wrong answers.
 # sampling-t8-m19
 Q Read the word total.
+W Total means that all sources of error are counted.
+W Sampling error comes from observing only a part of the population.
+W Coverage, nonresponse, measurement and processing errors come on top of it.
+W So a census still has error, and a high response rate alone is not enough.
 = why Every source of error counts.
 A This leaves out the other sources.
 C It can still have other errors.
@@ -949,12 +1070,18 @@ C Most samples give a positive value.
 D A probability is never negative.
 # sampling-t9-m02
 Q Say what is being averaged.
+W A variance is the average of squared deviations from the mean.
+W A square is never negative, so its average is never negative.
+W Only an estimator of the variance can turn out negative.
 = why It is an average of squares.
 B An average of squares cannot be negative.
 C It belongs to the design, not to one sample.
 D It is built from them.
 # sampling-t9-m03
 Q Compare the product with the joint probability.
+W The Sen–Yates–Grundy variance is a sum over pairs of (πᵢπⱼ − πᵢⱼ)(yᵢ/πᵢ − yⱼ/πⱼ)².
+W The coefficient in front of the square is Δᵢⱼ.
+W So Δᵢⱼ = πᵢπⱼ − πᵢⱼ, which is positive for SRSWOR.
 = why It is 0 when the two selections are independent.
 A The two probabilities are multiplied, not subtracted.
 B The joint probability is missing.
@@ -997,6 +1124,9 @@ C ~ This is double the right value.
 D [.3*.4] This is the product alone.
 # sampling-t9-m10
 Q Ask what unbiasedness allows.
+W The unbiased HT variance estimator adds terms with the factor (πᵢⱼ − πᵢπⱼ)/πᵢⱼ.
+W This factor is often negative, so the pair terms can outweigh the squared terms.
+W For some samples the estimate is then below 0, although the true variance is not.
 = why Some samples can give a value below zero.
 A Unbiasedness does not promise this.
 B It works for any design with positive pair chances.
@@ -1059,6 +1189,9 @@ D ~ This does not match 19.2/1.96.
 == sampling_t10_mastery
 # sampling-t10-m01
 Q Read the letters WR.
+W The letters WR stand for with replacement.
+W After a unit is drawn and recorded, it goes back into the population.
+W Each draw then faces the same N units, and a unit can be drawn again.
 = why With replacement means the unit goes back.
 A That is without replacement.
 C The planned size stays the same.
@@ -1077,6 +1210,9 @@ B The pool shrinks after each draw.
 C In one of them the pool shrinks.
 # sampling-t10-m04
 Q Ask what each draw gives on average.
+W Under both designs, each draw selects any given unit with probability 1/N.
+W So each sampled value has expectation Ȳ, and E(ȳ) = Ȳ.
+W The two designs differ in the variance of ȳ, not in its expectation.
 = why Every draw has mean Ȳ, with or without replacement.
 A Every draw has mean Ȳ.
 B It holds without replacement too.
@@ -1095,6 +1231,10 @@ C There is no correction with replacement, and n is missing.
 D This is for one draw.
 # sampling-t10-m07
 Q Add the correction for a finite population.
+W For independent draws the variance of a mean has the form S²/n.
+W Without replacement the sample uses up part of the population, so the variance is smaller.
+W The factor is 1 − n/N, which gives V(ȳ) = (1 − n/N)S²/n.
+W Check: with n = N the whole population is seen, and the variance is 0.
 = why Units already seen leave less uncertainty.
 A The correction is missing.
 C This is too large by the factor N − 1.
@@ -1107,6 +1247,9 @@ B The divisor N − 1 is missing.
 D The factor is upside down.
 # sampling-t10-m09
 Q Put the numbers into the factor.
+W σ²_N uses the divisor N, so the correction that goes with it is (N − n)/(N − 1).
+W Put in the numbers: (10 − 2)/(10 − 1).
+W The factor is 8/9; with S² it would be 1 − n/N = 8/10.
 = (10-2)/(10-1)
 B ~ This is the sampling fraction.
 C ~ This is upside down.
@@ -1167,6 +1310,10 @@ B That needs n = 1.
 C That needs n > N.
 # sampling-t10-m20
 Q Match the divisor with the formula.
+W Two definitions are in use: S² with divisor N − 1 and σ² with divisor N.
+W The simple form (1 − n/N)S²/n holds for the divisor N − 1.
+W With σ², the same variance is (N − n)/(N − 1) × σ²/n.
+W So the pair with S² on N − 1 and (1 − n/N)S²/n is consistent.
 = why Divisor N − 1 goes with the factor 1 − n/N.
 A σ²_N uses the divisor N.
 B S² uses the divisor N − 1.

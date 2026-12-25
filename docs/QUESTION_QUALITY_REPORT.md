@@ -8,15 +8,35 @@ original exam paper was read again.
 
 | | Start (4,906 questions) | Now (5,548 questions) |
 |---|---|---|
-| Mean score out of 100 | 45.9 | 89.8 |
+| Mean score out of 100 | 45.9 | 90.9 |
 | Questions at 80 or more | 0 | 5,079 |
 | Answers checked with notes | 0 | 5,548 |
-| Marked complete | 0 | 3,338 |
+| Marked complete | 0 | 3,910 |
 | Answer in doubt | 0 | 0 |
 | Without a concept card | 4,906 | 0 |
 | Without notes on wrong options, where the format has them | 4,155 | 0 |
 
 469 questions score below 80, the lowest 70. All of them are in Physical Education. What most of them lack is a written set of steps.
+
+### Statistics against each requirement of the brief
+
+5,078 of the questions are Statistics. The total score can hide a gap, so each requirement is counted on its own.
+
+| Requirement | Met | Not met |
+|---|---|---|
+| Answer worked out again and recorded; none in doubt | 5,078 | 0 |
+| Formulas drawn without a fault | 5,078 | 0 |
+| Fact to remember, idea, how to recognise it, tip, two or more mistakes | 5,078 | 0 |
+| What is asked, in plain words | 5,078 | 0 |
+| Note on every wrong option, or a check of each statement | 5,078 | 0 |
+| Linked to a lesson | 5,078 | 0 |
+| Lesson covers all that the concept needs | 5,004 | 74 |
+| At least two solution steps | 5,078 | 0 |
+| At least three solution steps | 3,348 | 1,730 |
+| Its own chart or statement table | 987 | 4,091 |
+| "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
+
+The original paper was compared only for the June 2026 key and 173 CSIR questions.
 
 ## B. Mathematical quality
 
@@ -59,7 +79,7 @@ under "About the printed answer key".
 
 **Not done.**
 
-- 2,210 questions have no full set of steps. Most ask for a single fact; 55 are Physical Education calculations.
+- 1,638 questions have thin steps by the audit's measure: 1,169 in Statistics and 469 in Physical Education.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
@@ -69,4 +89,5 @@ under "About the printed answer key".
 
 ## F. Delivery
 
-Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256 and 260, and the pull request with the nine corrections above.
+Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above) and 263, and the pull request that
+gave 572 more Statistics questions full steps.
