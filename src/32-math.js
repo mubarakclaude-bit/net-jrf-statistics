@@ -166,7 +166,8 @@ function mathFold(toks) {
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
     if (t.t === "op" && t.v === "^") {
-      const base = a[a.length - 1], nxt = toks[i + 1];
+      const base = a[a.length - 1], after = toks[i + 1];
+      const nxt = isIntegral(base) && after && after.t === "op" && after.v === "∞" ? { t: "id", v: "∞" } : after;   // ∫₀^∞: ∞ is a limit here
       if (!(isAtom(base) || isIntegral(base)) || !isAtom(nxt)) return null;
       a.pop();
       a.push({ t: "sup", base: base, sup: nxt });
