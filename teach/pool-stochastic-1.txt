@@ -117,6 +117,9 @@ D Each state is left at every step.
 == stochastic_t2_mastery
 # stochastic-t2-m-01
 Q Ask what one step changes.
+W π holds the probabilities of the states now, as a row vector.
+W One step later the probabilities are πP.
+W Stationary means that they do not change, so πP = π.
 = why The distribution stays the same.
 B The vector is on the wrong side, and the result should be π.
 C A vector and a matrix cannot be added.
@@ -344,12 +347,18 @@ C A mean such as 5/2 is possible.
 == stochastic_t4_mastery
 # stochastic-t4-m-01
 Q Ask for travel in both directions.
+W State j is reachable from i when some path of possible steps leads from i to j.
+W Communication needs a path in both directions, i → j and j → i.
+W A path in only one direction is not enough.
 = why Communication goes both ways.
 B One direction is not enough.
 C One direction is not enough.
 D Equal values say nothing about travel.
 # stochastic-t4-m-02
 Q Ask whether the chain can leave.
+W A class is closed when the chain cannot leave it.
+W So every transition from a state in C to a state outside C has probability zero.
+W Self-loops are not needed, and the class may hold many states that are not absorbing.
 = why Once inside, it stays inside.
 A States inside may still change.
 C Only a class of one state is like that.
@@ -422,6 +431,9 @@ C ~ 12 is not a multiple of 8.
 D ~ 8 is not a multiple of 10.
 # stochastic-t4-m-14
 Q Ask what is shared by the whole class.
+W If i and j communicate, a loop from j can be added to a loop from i.
+W This forces the possible return times of both states to have the same greatest common divisor.
+W So the period is shared by the whole class; transition probabilities and stationary mass may differ.
 = why Any path there and back links the return times.
 A Their rows can differ.
 C Their long-run shares can differ.
@@ -464,12 +476,18 @@ C ~ 12 is not a multiple of 9.
 == stochastic_t5_mastery
 # stochastic-t5-m-01
 Q Multiply the rate by the time.
+W λ is the expected number of events per unit of time.
+W In an interval of length t the expected number is λt.
+W The counts of a Poisson process are Poisson with that mean: N(t) ~ Poisson(λt).
 = why The mean count is λt.
 B This leaves out the time.
 C That is for a waiting time.
 D That is for a waiting time.
 # stochastic-t5-m-02
 Q Turn a rate into a time.
+W λ is the rate, the number of events per unit of time.
+W More events per hour mean shorter waits, so the mean is the reciprocal of the rate.
+W As a check, at rate 4 per hour the mean wait is 1/4 of an hour.
 = why A high rate means a short wait.
 B This is the rate.
 C A high rate must give a short wait.
@@ -482,12 +500,18 @@ C This is the mean count.
 D This is above 1.
 # stochastic-t5-m-04
 Q Ask whether the intervals share any time.
+W A Poisson process has no memory of what happened earlier.
+W So the number of events in one interval tells nothing about another interval that does not overlap it.
+W This property is called independent increments.
 = why No shared time means no shared events.
 B They can differ.
 C They share no events.
 D Counts are Poisson.
 # stochastic-t5-m-05
 Q Ask what a constant rate gives for a wait.
+W The wait for the next event is longer than t exactly when no event occurs in time t.
+W P(no event in t) = P(N(t) = 0) = e^(−λt).
+W This is the survival function of an exponential variable with rate λ.
 = why The wait has no memory.
 B That is for counts.
 C That suits the place of an event inside a fixed interval.
@@ -694,6 +718,9 @@ C The count changes.
 D The queue goes on.
 # stochastic-t7-m-03
 Q Compare arrivals with service.
+W λ customers arrive per unit of time, and one server can finish μ per unit of time.
+W The share of the time that the server is busy is ρ = λ/μ.
+W The queue is stable only when ρ < 1, that is, when arrivals are slower than service.
 = why It is the share of time the server is busy.
 B This is upside down.
 C This adds two rates.
@@ -794,12 +821,18 @@ C ~ This is the time in the system.
 == stochastic_t8_mastery
 # stochastic-t8-m-01
 Q Read Z with its index.
+W A Galton–Watson process follows a population from one generation to the next.
+W The index n in Zₙ is the number of the generation.
+W Zₙ itself is how many individuals that generation has; it is the sum of the offspring of the generation before.
 = why The index is the generation.
 B That is K.
 C That is q.
 D That is n.
 # stochastic-t8-m-02
 Q Recall the definition of a generating function.
+W K is the random number of offspring of one individual, with pₖ = P(K = k).
+W The generating function collects these probabilities as f(s) = Σpₖsᵏ.
+W A sum of sᵏ weighted by probabilities is an expectation, so f(s) = E[sᴷ].
 = why f(s) = Σpₖsᵏ.
 B The number s is raised to the power K, not added.
 C This is one probability.
@@ -812,6 +845,9 @@ C That is f′(1).
 D That is f(0).
 # stochastic-t8-m-04
 Q Differentiate, then put s = 1.
+W The offspring PGF is f(s) = Σpₖsᵏ.
+W Differentiate term by term: f′(s) = Σkpₖsᵏ⁻¹.
+W At s = 1 this is Σkpₖ, the mean number of offspring; f(1) itself is always 1.
 = why Σkpₖ is the mean.
 B This is p₀.
 C This is p₁.
@@ -878,6 +914,9 @@ Q Test each claim.
 = why The number 1 is always a solution, but only the smallest one counts.
 # stochastic-t8-m-16
 Q Use the mean of a binomial count.
+W m is the mean number of offspring of one individual.
+W The mean of a Binomial(n, p) variable is np.
+W Here m = 2 × 0.7 = 1.4, which is above 1, so extinction is not certain.
 = 2*.7
 A ~ This is for one trial.
 B ~ This needs p = 1/2.
@@ -912,6 +951,9 @@ C This is m(t).
 D This is μ.
 # stochastic-t9-m-02
 Q Recall the two parts of IID.
+W A renewal process starts afresh after every event.
+W So each cycle has the same distribution and does not depend on earlier cycles: the lengths are iid.
+W Lengths are times, so they are positive. If they are also exponential, it is a Poisson process.
 = why The gaps are independent, share one law, and take time.
 B They must also share one law.
 C They must also be independent.
@@ -924,6 +966,9 @@ C That is a time.
 D It counts those already made.
 # stochastic-t9-m-04
 Q Average the count.
+W N(t) is the random number of renewals up to time t.
+W The renewal function is its average, m(t) = E[N(t)].
+W P(X ≤ t) is only the chance that the first renewal has happened by t.
 = why It is the mean of N(t).
 B This is about one gap.
 C This is a mean time.
@@ -954,6 +999,9 @@ C That moves up and down.
 D The gaps are random.
 # stochastic-t9-m-09
 Q Divide the mean count by the time.
+W One cycle takes μ units of time on average.
+W So over a long time t there are about t/μ renewals.
+W Divide by t: m(t)/t → 1/μ. This is a limit, not an equality for every t.
 = why One renewal comes about every μ units.
 A The mean count grows for ever.
 C This is exact only for special laws.
