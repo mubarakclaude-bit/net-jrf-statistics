@@ -253,6 +253,19 @@ r = run("next", id2);
 expect("next mid-transcription says where to continue and shows only the last entry", r.code === 0 && /2 entries of Q1-Q40/.test(r.out) && /from Q3 \(38 still missing\), starting on page 3 of 4/.test(r.out) && (r.out.match(/"stem"/g) || []).length === 1, r.out);
 expect("next names the page images the batch likely needs and says not to list the folder",
   /Page images: .*p003\.png to p004\.png .*Do not list the folder/.test(r.out) && /Topics used so far: alpha-t1 \(2\)/.test(r.out), r.out);
+// a paper closed before its last page (GDC 2026, BHU 2019 and UP 2026 were): it stays open until its end has been looked at
+const idE = "0e0e0e0e0e0e", sheetE = cov => w("ws/" + idE + "/questions.json", { source: idE, covers: cov, items: [keep(1), keep(2, { page: 14 })] });
+w("ws/" + idE + "/source.json", { schema: 1, id: idE, sha256: idE + "e".repeat(52), file: "long.pdf", pages: 46, kind: "questions", title: "Long paper", imagePages: [] });
+sheetE({ from: 1, to: 2 });
+expect("a worksheet that ends 32 pages before the source does not pass check", /ends at Q2 on page 14 but the source has 46 pages/.test(run("check", idE).out));
+r = run("next", idE);
+expect("next sends the model to look at the pages after it, and it is not ready to build", /end on page 14 of 46/.test(r.out) && /p015\.png/.test(r.out) && T.actor(idE, T.loadSeed()).task === "transcribe", r.out);
+run("put", idE, bf("e1.json", { covers: { from: 1, to: 2, endsOn: 14 }, items: [] }));
+expect("once endsOn says no question follows, it passes", run("check", idE).code === 0);
+expect("a stale endsOn (the last page moved on) does not count", T.endsEarly({ pages: 46 }, { covers: { from: 1, to: 3, endsOn: 14 }, items: [keep(3, { page: 20 })] }) !== null);
+expect("rough-work pages at the end are normal (Q130 on page 37 of 40)", T.endsEarly({ pages: 40 }, { covers: { from: 1, to: 1 }, items: [keep(1, { page: 37 })] }) === null);
+expect("a paper registered as partial goes back in the queue; banked stays out", ["partial", "banked"].map(status =>
+  T.classify({ name: "Long.pdf", sha256: "e1", pages: 46, text: "", textChars: 9e4 }, [{ title: "Long", status, files: ["Long.pdf"], sha256: ["e1"], outputs: [] }], {}).why).map(y => /already in the app/.test(y)).join() === "false,true");
 // the small views: topics, outline, pages, and next for a first batch and for learning material
 r = run("topics", "gadget");
 expect("topics prints only the matching ids, names and lessons", r.code === 0 && /^alpha-t2  Gadgets$/m.test(r.out) && !/alpha-t1/.test(r.out), r.out);
