@@ -7,6 +7,9 @@ C This is the sum up to n − 1.
 D This counts subsets, not a sum of integers.
 # pr-t8-m-02
 Q Add the probabilities and take away the overlap.
+W The addition rule is P(A ∪ B) = P(A) + P(B) − P(A ∩ B), and independence gives P(A ∩ B) = P(A)P(B).
+W Putting in the numbers gives 0.3 + 0.4 − 0.3 × 0.4 = 0.7 − 0.12.
+W So P(A ∪ B) = 0.58.
 = round(100*(.3+.4-.12))/100
 A [.6*.7] This is the probability that neither occurs.
 B [.3+.4] This counts the overlap twice.
@@ -19,12 +22,18 @@ B This is the probability that not all occur.
 C This is the probability that all occur.
 # pr-t8-m-04
 Q Remove the overlap from P(A).
+W The event A splits into A ∩ B and A ∩ Bᶜ, so P(A ∩ Bᶜ) = P(A) − P(A ∩ B).
+W Independence of A and B turns this into P(A) − P(A)P(B) = P(A)(1 − P(B)).
+W This equals P(A)P(Bᶜ), so A and Bᶜ are independent.
 = near(.3-.3*.4, .3*.6)
 A Independent events with positive probabilities do overlap.
 C Nothing makes the two events the same.
 D The product rule still holds for the complement.
 # pr-t8-m-05
 Q Compare the overlap with the product.
+W Mutually exclusive events cannot happen together, so P(A ∩ B) = 0.
+W Independence would need P(A ∩ B) = P(A)P(B), which is positive when both probabilities are positive.
+W These two values differ, so the events are dependent.
 = why The overlap is 0, but the product is positive.
 A Exclusive events have no outcome in common.
 B Independence would need a positive overlap.
@@ -40,12 +49,18 @@ B The product can be far below the true value.
 C This is a lower bound, not an upper one.
 # pr-t8-m-07
 Q Multiply the complements, then subtract from 1.
+W At least one event occurs unless none occurs, so P(at least one) = 1 − P(none).
+W Each complement has probability 1/2ⁱ, and independence gives P(none) = 1/2^(1 + 2 + ⋯ + n) = 1/2^(n(n+1)/2).
+W So P(at least one) = 1 − 1/2^(n(n+1)/2).
 = why The exponents 1 + 2 + ⋯ + n add to n(n + 1)/2.
 A This uses only the last event.
 B This is the probability that the last event fails.
 D This is the probability that none occurs.
 # pr-t8-m-08
 Q Multiply the complements, then subtract from 1.
+W For independent events, P(at least one) = 1 − P(none), and P(none) is the product of the complement probabilities.
+W The complements have probabilities 1/2, 1/4 and 1/8, so P(none) = 1/64.
+W Therefore P(at least one) = 1 − 1/64 = 63/64.
 = 1-1/2*1/4*1/8
 A [1/2*3/4*7/8] This is the probability that all occur.
 B [1/2*1/4*1/8] This is the probability that none occurs.
@@ -58,12 +73,18 @@ C This is the probability of the last event alone.
 D This is one factor of the product.
 # pr-t8-m-10
 Q Look for a counterexample.
+W Mutual independence needs P(A ∩ B ∩ C) = P(A)P(B)P(C) in addition to independence of every pair.
+W Toss two fair coins with A = first is heads, B = second is heads and C = the coins agree; every pair is independent.
+W But P(A ∩ B ∩ C) = 1/4 while the product is 1/8, so pairwise independence does not necessarily give mutual independence.
 = 1/4 !== 1/8
 A Independent coin tosses satisfy both conditions.
 B The two-coin example breaks this.
 D In the two-coin example the events are equally likely, yet it fails.
 # pr-t8-m-11
 Q Take the complement of no failure.
+W For independent components, P(at least one fails) = 1 − P(none fails).
+W Each component survives with probability 0.8, so P(none fails) = 0.8⁷ = 0.2097.
+W The answer is 1 − 0.2097 = 0.7903, while 7 × 0.2 = 1.4 is only the expected number of failures.
 = round(1e4*(1-pow(.8,7)))/1e4
 A ~ This does not match 1 − 0.8⁷.
 B [7*.2] This is the expected number of failures. A probability cannot be above 1.
@@ -79,6 +100,9 @@ C [1/2**8] The exponents add to 10, not 8.
 D [1/2**12] The exponents add to 10, not 12.
 # pr-t8-m-14
 Q Take the complement of no false positive.
+W When all nulls are true, each test avoids a false positive with probability 0.95.
+W The 20 tests are independent, so P(no false positive) = 0.95²⁰ = 0.3585.
+W The probability of at least one false positive is 1 − 0.3585 = 0.6415.
 = round(1e4*(1-pow(.95,20)))/1e4
 A [20*.05] This adds the rates and counts overlaps more than once.
 B [.05] This is the rate for one test.
@@ -94,6 +118,9 @@ B It is exact when all terms are kept.
 C The product step does need independence.
 # pr-t8-m-16
 Q Use the only bound that needs no independence.
+W Bonferroni's inequality, P(∪Aᵢ) ≤ ΣP(Aᵢ), holds for any kind of dependence between the events.
+W Here the sum is 12 × 0.001 = 0.012.
+W So we can say that the probability is at most 0.012, while the value 0.011934 would need independence.
 = near(12*.001, .012)
 A This needs independence.
 C The sum is an upper limit, not the exact value.
@@ -103,6 +130,9 @@ Q Test each claim.
 = why Under other kinds of dependence the product formula can be too small.
 # pr-t8-m-18
 Q List the outcomes in all three events.
+W Two fair coins give four equally likely outcomes: HH, HT, TH and TT.
+W All three events happen together only for HH, so P(A ∩ B ∩ C) = 1/4.
+W Each event alone has probability 1/2, so P(A)P(B)P(C) = 1/8, and the two values are 1/4 and 1/8.
 = why Only HH is in all three, and the product is (1/2)³.
 A The product of three halves is 1/8.
 B The events A and B already force C.
@@ -218,6 +248,9 @@ B [36/144] This is the variance of the mean.
 D [12/6] This is upside down.
 # pr-t9-m-13
 Q Divide the variance of the mean by ε².
+W Chebyshev's inequality for the sample mean is P(|X̄ − μ| ≥ ε) ≤ Var(X̄)/ε².
+W The variance of the mean is Var(X̄) = σ²/n = 25/100 = 0.25.
+W With ε = 1 the bound is 0.25/1 = 0.25.
 = 25/100
 B [5/100] This uses σ in place of σ².
 C [5/10] This is the standard error.
@@ -288,12 +321,18 @@ B Given the total, X cannot exceed 2.
 D A beta law lives on (0, 1), and λ cancels.
 # pr-t10-m-02
 Q Scale the flat law on (0, s).
+W For iid exponential X and Y, the value of X given X + Y = s is uniform on (0, s).
+W Dividing by s shows that X/(X + Y) is Uniform(0, 1) when the total is s.
+W This is the same for every s, so X/(X + Y) is Uniform(0, 1) without any condition.
 = why X/s is uniform on (0, 1) for every s.
 A A ratio of this kind stays below 1.
 C This is the law of X + Y.
 D This would arise from two Gamma(2, λ) variables.
 # pr-t10-m-03
 Q Multiply the MGFs.
+W The MGF of a sum of independent variables is the product of their MGFs.
+W Each exponential(λ) has MGF λ/(λ − t), so the sum has MGF (λ/(λ − t))ⁿ.
+W This is the MGF of Gamma(n, λ), while exponential(nλ) is the distribution of the minimum.
 = why (λ/(λ − t))ⁿ is the MGF of Gamma(n, λ).
 A The variable 2λ times the sum is chi-square with 2n degrees of freedom.
 B This is the law of the smallest.
@@ -327,12 +366,18 @@ B The mean is 2, so the rate is 1/2.
 C This is the sum of two exponentials with mean 1.
 # pr-t10-m-07
 Q Take the mean of a uniform law on (0, s).
+W For iid exponential X and Y, X given X + Y = s is uniform on (0, s).
+W The mean of a uniform variable on (0, s) is the midpoint s/2.
+W So E(X | X + Y = s) = s/2, and it does not contain λ.
 = why By symmetry X and Y share the total equally.
 A This is the mean before the total is known.
 B The other variable takes half.
 D The rate λ has cancelled.
 # pr-t10-m-08
 Q Give each event to N₁ with probability 1/3.
+W Given the total of two independent Poisson counts, N₁ is binomial with p equal to its share of the total rate.
+W Here p = λ/(λ + 2λ) = 1/3 and the total is 4, so N₁ is Binomial(4, 1/3).
+W P(N₁ = 1) = 4 × (1/3) × (2/3)³ = 32/81.
 = near(4*(1/3)*pow(2/3,3), 32/81)
 A ~ This uses the wrong powers of 1/3 and 2/3.
 C [pow(2/3,3)] This leaves out the factor 4/3.
@@ -357,6 +402,9 @@ B This does not multiply the extra time by the rate.
 D This is the chance of an event, with the wrong exponent.
 # pr-t10-m-11
 Q Write x and y in terms of u and v.
+W To change variables in a density, we write x and y in terms of u and v and take the determinant of the partial derivatives.
+W The inverse is x = u and y = v − u, so the matrix is [[1, 0], [−1, 1]].
+W Its determinant is 1 × 1 − 0 × (−1) = 1, and the forward matrix [[1, 0], [1, 1]] also has determinant 1.
 = 1*1-0*(-1)
 A [0*(-1)-1*1] The order of the terms has been swapped.
 C The map is linear, so the determinant is a constant.
@@ -366,6 +414,9 @@ Q Test each claim.
 = why The total is Gamma(2, λ). The smallest has rate 2λ.
 # pr-t10-m-13
 Q Add the rates, then take the reciprocal.
+W The time to the first failure is the minimum of the lifetimes, and the rates of independent exponentials add for the minimum.
+W Five components with rate 2 each give a total rate of 5 × 2 = 10.
+W The mean of an exponential is 1/rate, so the expected time is 1/10 = 0.1.
 = 1/(5*2)
 A [5*2] This is the rate of the smallest.
 B [1/2] This is the mean of one component.
@@ -381,6 +432,9 @@ B The position varies.
 D Nothing favours the middle.
 # pr-t10-m-15
 Q Use the skewness of a gamma law with shape n.
+W The sum of n iid exponential variables follows a Gamma distribution with shape n.
+W The skewness of a Gamma distribution is 2/√(shape), and the rate λ does not change it.
+W So the skewness is 2/√n, which gives the known exponential value 2 when n = 1.
 = why Skewness falls as the sum becomes more symmetric.
 A The skewness falls with n.
 C It falls like 1/√n.
@@ -424,6 +478,9 @@ C The length cancels in the same way.
 == probability_t11_mastery
 # pr-t11-m-01
 Q Recall the definition.
+W The characteristic function of X is the expected value of a complex exponential, defined for every real t.
+W It has both i and t in the exponent: φ(t) = E(e^{itX}).
+W Without the i, E(e^{tX}) is the moment generating function, so the characteristic function is E(e^{itX}).
 = why The exponent carries both i and t.
 B This is the MGF.
 C This is t times the mean.
@@ -475,9 +532,9 @@ C The sign of the quadratic term is wrong, and the size would exceed 1.
 D This is not a function of exponential type.
 # pr-t11-m-07
 Q Split the mean of a product.
-W Write the definition for the sum: φ_{X+Y}(t) = E(e^(itX)·e^(itY)).
-W X and Y are independent, so the expectation of the product is the product of the expectations.
-W This gives φ_X(t)φ_Y(t).
+W By definition, φ_{X+Y}(t) = E(e^{it(X+Y)}) = E(e^{itX} · e^{itY}).
+W X and Y are independent, so the expectation of this product is the product of the two expectations.
+W This gives φ_{X+Y}(t) = φ_X(t)φ_Y(t), the product of the characteristic functions.
 = why Independence turns the mean of a product into a product of means.
 A At t = 0 this gives 2, not 1.
 B Division does not arise from a sum.
@@ -605,6 +662,9 @@ B The degrees of freedom are n − 2.
 D This is t², which has an F law, not an exact chi-square law.
 # pr-t13-m-02
 Q Put n = 4 into the null density.
+W When ρ = 0, the density of r for bivariate normal data is proportional to (1 − r²)^((n−4)/2) on (−1, 1).
+W For n = 4 the exponent is (4 − 4)/2 = 0, so the density is constant.
+W A constant density on (−1, 1) is the Uniform(−1, 1) distribution.
 = why The power (n − 4)/2 is 0, so the density is flat.
 A With 4 points r still varies.
 B This is the case n = 3.
@@ -659,6 +719,9 @@ C This leaves out the division by √(1 − r²).
 D This leaves out part of the formula, and the degrees of freedom are 10.
 # pr-t13-m-09
 Q Use the flat law of r.
+W For n = 4 and ρ = 0, the correlation r is uniform on (−1, 1).
+W For this distribution P(|r| > c) = 2(1 − c)/2 = 1 − c.
+W Setting 1 − c = 0.05 gives the critical value c = 0.950.
 = 1-.05
 B [.5] This leaves 50% outside.
 C ~ This is the critical value for n = 5.
@@ -728,7 +791,10 @@ B This is for an ordinary correlation.
 D Nothing has been taken away.
 # pr-t13-m-19
 Q Ask how often chance alone gives such a value.
-= near((1-.97)/2*2*2, .06, 1e-9)
+W For n = 4 pairs from a bivariate normal with ρ = 0, r is uniform on (−1, 1), with constant density 1/2.
+W The two tails beyond ±0.97 have total length 2 × 0.03 = 0.06, so P(|r| ≥ 0.97) = 0.06 × 1/2 = 0.03.
+W The best objection is that every value of r is equally likely here, so chance alone can give a large |r| from only four pairs.
+= near(2*(1-.97)*(1/2), .03, 1e-9)
 A Four pairs do give a value of r.
 B Squaring does not measure the evidence.
 C The bias of r is small and towards zero.

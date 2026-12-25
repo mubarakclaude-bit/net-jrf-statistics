@@ -81,7 +81,7 @@ S.append({
   "title": "The correlation that was certain to be large",
   "body": [
    "A clinical group runs a pilot on four patients, measuring a candidate biomarker against a severity score. The sample correlation comes out at 0.97. The write-up calls the association near-perfect and proposes a full trial on that basis.",
-   "A statistician asks the only question that matters: what would r have looked like had there been no association whatsoever? The answer, for n = 4, is that r would have been uniform on (−1, 1) — so the chance of seeing |r| ≥ 0.97 by pure accident is 0.03 at each end, 6% in total. An r of 0.97 from four pairs is barely distinguishable from noise.",
+   "A statistician asks the only question that matters: what would r have looked like had there been no association whatsoever? The answer, for n = 4, is that r would have been uniform on (−1, 1) — so the chance of seeing |r| ≥ 0.97 by pure accident is 0.015 at each end, 3% in total. An r of 0.97 from four pairs is barely distinguishable from noise.",
    "Worse, the reasoning that produced the enthusiasm was circular. With n = 4 a large |r| is not surprising under the null, so a large |r| cannot be evidence against the null. The statistic was read as though its null distribution were concentrated near zero, which is the behaviour of a large sample, not a sample of four.",
    "The exact test settles it in one line. With n = 4, the 5% two-sided critical value for |r| is 0.95, so 0.97 just scrapes past significance and nothing more — a p-value near 0.03 on a single underpowered pilot, with no correction for however many biomarkers were screened.",
    "Run the same arithmetic at n = 30 and the critical value falls to 0.361; at n = 12 it is 0.576. The threshold for 'surprising' depends entirely on n, and at small n it sits absurdly high.",
@@ -688,12 +688,12 @@ I.append(q(18, "numeric", "hard",
 
 I.append(q(19, "single", "hard",
  "A researcher reports r = 0.97 from n = 4 pairs and calls the association near-perfect. The best objection is:",
- ["under ρ = 0 with n = 4, r is uniform on (−1, 1), so |r| ≥ 0.97 arises by chance with probability 0.06",
+ ["under ρ = 0 with n = 4, r is uniform on (−1, 1), so |r| ≥ 0.97 arises by chance with probability 0.03",
   "the correlation should have been squared before interpretation",
   "r is biased upwards and should be corrected",
   "a correlation cannot be computed from four observations"],
  "A",
- "At n = 4 the null distribution of r is flat, so large values are unremarkable under no association and therefore weak evidence against it: P(|r| ≥ 0.97) = 2(1 − 0.97) = 0.06. The 5% critical value is 0.95, so 0.97 barely passes. The reasoning failed by reading r against the null distribution of a large sample."))
+ "At n = 4 the null distribution of r is flat, so large values are unremarkable under no association and therefore weak evidence against it: P(|r| ≥ 0.97) = 2 × 0.03 × 1/2 = 0.03. The 5% critical value is 0.95, so 0.97 barely passes. The reasoning failed by reading r against the null distribution of a large sample."))
 
 I.append(q(20, "single", "hard",
  "Why does the exact t statistic test H₀: ρ = 0 but not H₀: ρ = 0.5?",

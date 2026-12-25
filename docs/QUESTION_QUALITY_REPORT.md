@@ -5,21 +5,21 @@ Figures come from `node tools/question-audit.js` and `node tools/lesson-coverage
 original exam paper was read again.
 
 The figures below are for the 5,548 questions that had been worked on. The intake added 320 more on 25 December (182 in Statistics, 138 in
-Physical Education). They have no steps, notes or concept card yet, so the bank now holds 5,868 questions with a mean score of 89.2.
+Physical Education). They have no steps, notes or concept card yet, so the bank now holds 5,868 questions with a mean score of 91.1.
 
 ## A. Audit
 
 | | Start (4,906 questions) | Now (5,548 questions) |
 |---|---|---|
-| Mean score out of 100 | 45.9 | 92.8 |
-| Questions at 80 or more | 0 | 5,079 |
+| Mean score out of 100 | 45.9 | 94.8 |
+| Questions at 80 or more | 0 | 5,548 |
 | Answers checked with notes | 0 | 5,548 |
-| Marked complete | 0 | 4,844 |
+| Marked complete | 0 | 5,548 |
 | Answer in doubt | 0 | 0 |
 | Without a concept card | 4,906 | 0 |
 | Without notes on wrong options, where the format has them | 4,155 | 0 |
 
-469 questions score below 80, the lowest 70. All of them are in Physical Education. What most of them lack is a written set of steps.
+The lowest score is 88. "Complete" is the audit's own mark: it counts which parts are present, not how good they are.
 
 ### Statistics against each requirement of the brief
 
@@ -36,7 +36,7 @@ Physical Education). They have no steps, notes or concept card yet, so the bank 
 | Lesson covers all that the concept needs | 5,004 | 74 |
 | At least two solution steps | 5,078 | 0 |
 | At least three solution steps | 5,078 | 0 |
-| At least three steps that are all full sentences (five words or more) | 4,378 | 700 |
+| At least three steps that are all full sentences (five words or more) | 5,078 | 0 |
 | Its own chart or statement table | 987 | 4,091 |
 | "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
 
@@ -46,6 +46,10 @@ The original paper was compared only for the June 2026 key and 173 CSIR question
 steps both pointed to another choice. It is corrected. After that, a script compared the key of all 5,396 questions with four choices
 with the wording of their own explanation and steps, and the 608 statement questions with their own true/false reasons. The doubtful
 cases were read, except for a few at the end of the weakest list. No other wrong key was found. "Checked" is strong evidence, not proof.
+
+Writing the last steps found one more wrong figure: the right choice of `pr-t13-m-19` gave the chance of |r| ≥ 0.97 as 0.06. It is 0.03
+(r is uniform on (−1, 1), with density 1/2). The choice and its explanation are corrected; the key was right. For `ma-t4-m-01` the full
+set of convergence is [4, 6], which no choice offers; (4, 6) stays the best answer, and the steps and explanation say so.
 
 ## B. Mathematical quality
 
@@ -88,8 +92,7 @@ under "About the printed answer key".
 
 **Not done.**
 
-- 704 questions have thin steps by the audit's measure: 235 in Statistics and 469 in Physical Education. All Statistics questions have
-  three steps or more, but in 700 of them at least one of the three is only a short formula or remark.
+- The 320 questions added on 25 December need steps, notes and a concept card.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
@@ -100,4 +103,5 @@ under "About the printed answer key".
 ## F. Delivery
 
 Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above), 263 and 266, and the pull request that
-gave the last 1,730 two-step Statistics questions a third step and corrected `ts-t3-m-13`.
+gave the last 1,730 two-step Statistics questions a third step and corrected `ts-t3-m-13` (271). After it, one more wrote full steps for
+700 Statistics and 469 Physical Education questions.

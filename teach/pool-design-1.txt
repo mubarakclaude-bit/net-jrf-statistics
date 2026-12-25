@@ -52,6 +52,9 @@ C That is the total.
 D That is the error.
 # design-t1-m-07
 Q Take one from the number of observations.
+W The total degrees of freedom are N − 1, because one is used for the grand mean.
+W Here N = 20, so the total is 20 − 1 = 19.
+W As a check, treatments have 4 − 1 = 3 and error has 20 − 4 = 16, and 3 + 16 = 19.
 = 20-1
 A ~ This is the error.
 B ~ This takes away two.
@@ -67,12 +70,18 @@ B ~ This does not match 4 × 3.
 C ~ This does not match 4 × 3.
 # design-t1-m-09
 Q Find both mean squares first.
+W In a CRD the treatment df are a − 1 = 3 and the error df are N − a = 20 − 4 = 16.
+W Divide each SS by its df: the treatment mean square is 60/3 = 20 and the error mean square is 40/16 = 2.5.
+W The F statistic is the ratio of the two mean squares, 20/2.5 = 8.
 = (60/3)/(40/16)
 B ~ This does not match 20/2.5.
 C ~ This does not match 20/2.5.
 D ~ This does not match 20/2.5.
 # design-t1-m-10
 Q Find both mean squares first.
+W In an RBD the treatment df are 5 − 1 = 4 and the error df are (5 − 1)(4 − 1) = 12.
+W The treatment mean square is 80/4 = 20 and the error mean square is 20/12 = 5/3.
+W The F statistic is 20 ÷ (5/3) = 12.
 = near((80/4)/(20/12), 12, 1e-9) ? 12 : 0
 A ~ This does not match 20 divided by 5/3.
 C ~ This does not match 20 divided by 5/3.
@@ -91,6 +100,9 @@ B The treatments stay the same.
 C Each block gives one more copy of each, but that is not the reason for the row.
 # design-t1-m-13
 Q Count the units, then take one away.
+W A complete RBD uses every treatment once in every block, so N = 4 × 3 = 12 observations.
+W The total degrees of freedom are N − 1 = 12 − 1 = 11.
+W As a check, treatments, blocks and error have 3 + 2 + 6 = 11 df together.
 = 4*3-1
 B ~ This takes away two.
 C ~ None is taken away.
@@ -116,6 +128,9 @@ B Some pairs may be equal.
 C Blocks have their own line.
 # design-t1-m-17
 Q Find both mean squares first.
+W In an RBD the treatment df are 6 − 1 = 5 and the error df are (6 − 1)(5 − 1) = 20.
+W The treatment mean square is 125/5 = 25 and the error mean square is 25/20 = 1.25.
+W The treatment F statistic is 25/1.25 = 20.
 = (125/5)/(25/20)
 B ~ This is the treatment mean square.
 C ~ This does not match 25/1.25.
@@ -125,6 +140,9 @@ Q Test each claim.
 = why With one value per cell, interaction and error are mixed.
 # design-t1-m-19
 Q Find both mean squares first.
+W In a CRD the treatment df are 3 − 1 = 2 and the error df are 15 − 3 = 12.
+W The treatment mean square is 72/2 = 36 and the error mean square is 18/12 = 1.5.
+W The treatment F statistic is 36/1.5 = 24.
 = (72/2)/(18/12)
 A ~ This does not match 36/1.5.
 B ~ This is the treatment mean square.
@@ -272,6 +290,9 @@ C It controls none.
 # design-t2-m-17
 T In a 3×3 Latin square, total SS=20, row SS=8/3, column SS=8 and treatment SS=14/3. Find error SS.
 Q Take the three parts from the total.
+W In a Latin square the total SS splits into rows, columns, treatments and error.
+W So the error SS is what is left: 20 − 8/3 − 8 − 14/3.
+W The two fractions add to 22/3, so the error SS is 12 − 22/3 = 14/3.
 = near(20-8/3-8-14/3, 14/3, 1e-9)
 B ~ This is the row part.
 C ~ This does not match 20 − 46/3.
@@ -281,6 +302,9 @@ Q Test each claim.
 = why With one value per cell, interaction and error are mixed.
 # design-t2-m-19
 Q Find both mean squares first.
+W In an RBD the treatment df are 3 − 1 = 2 and the error df are (3 − 1)(4 − 1) = 6.
+W The treatment mean square is (25/2)/2 = 25/4 and the error mean square is (5/6)/6 = 5/36.
+W The treatment F statistic is (25/4) × (36/5) = 45.
 = near((12.5/2)/(5/6/6), 45, 1e-9) ? 45 : 0
 A ~ This is the ratio of the sums of squares.
 B ~ This does not match 6.25 divided by 5/36.
@@ -352,6 +376,9 @@ C Nothing new is measured.
 D Then nothing is repeated.
 # design-t3-m-07
 Q Average A+ and A− and compare.
+W The main effect of A is the mean response at high A minus the mean response at low A.
+W The A+ cells give (13 + 19)/2 = 16 and the A− cells give (9 + 11)/2 = 10.
+W The main effect of A is 16 − 10 = 6.
 = (13+19)/2-(9+11)/2
 A ~ This is the effect at the low level of B.
 B ~ This does not match 16 − 10.
@@ -359,6 +386,9 @@ D ~ This is the effect at the high level of B.
 # design-t3-m-08
 T In a 2² design the four cell means are 9, 13, 11 and 19 in order A−B−, A+B−, A−B+, A+B+. Find the main effect of B.
 Q Average B+ and B− and compare.
+W The main effect of B is the mean response at high B minus the mean response at low B.
+W The B+ cells give (11 + 19)/2 = 15 and the B− cells give (9 + 13)/2 = 11.
+W The main effect of B is 15 − 11 = 4.
 = (11+19)/2-(9+13)/2
 A ~ This is the effect at the low level of A.
 B ~ This does not match 15 − 11.
@@ -401,6 +431,9 @@ D ~ This does not match 4 × 2.
 # design-t3-m-13
 T A replicated 2² experiment with two observations per combination has SS_A = 72 and pure error SS = 8. What is the F statistic for factor A?
 Q Find both mean squares first.
+W Factor A has two levels, so it has 1 df and its mean square is 72/1 = 72.
+W Each of the 4 combinations has 2 observations and gives 1 df for pure error, so the error mean square is 8/4 = 2.
+W The F statistic for factor A is 72/2 = 36.
 = (72/1)/(8/4)
 B ~ This does not match 72/2.
 C ~ This does not match 72/2.
@@ -513,30 +546,45 @@ C That is a product of two rows.
 D That would need every block.
 # design-t4-m-07
 Q Count all placements in two ways.
+W In a BIBD the total number of plots can be counted in two ways, so bk = vr.
+W Put in the values: 8 × 3 = 4r, which is 24 = 4r.
+W So each treatment is repeated r = 24/4 = 6 times.
 = 8*3/4
 A ~ This is v.
 B ~ This does not match 24/4.
 D ~ This is b.
 # design-t4-m-08
 Q Count the partners of one treatment.
+W In a BIBD the numbers must satisfy λ(v − 1) = r(k − 1).
+W Put in the values: λ × 6 = 3 × 2, which is 6λ = 6.
+W So λ = 1, and each pair of treatments meets in one block.
 = 3*(3-1)/(7-1)
 A ~ This does not match 6/6.
 B ~ This is r.
 C ~ This does not match 6/6.
 # design-t4-m-09
 Q Count all placements in two ways.
+W In a BIBD the total number of plots can be counted in two ways, so bk = vr.
+W Put in the values: 3b = 6 × 5 = 30.
+W So the number of blocks is b = 30/3 = 10.
 = 6*5/3
 B ~ This does not match 30/3.
 C ~ This does not match 30/3.
 D ~ This does not match 30/3.
 # design-t4-m-10
 Q Count the partners of one treatment.
+W In a BIBD the numbers must satisfy λ(v − 1) = r(k − 1).
+W Put in the values: λ × 3 = 3 × 1, which is 3λ = 3.
+W So λ = 1, and each pair of treatments meets in one block.
 = 3*(2-1)/(4-1)
 A ~ This is k.
 C ~ This is r.
 D ~ This is v.
 # design-t4-m-11
 Q Count the partners of one treatment.
+W In a BIBD the numbers must satisfy λ(v − 1) = r(k − 1).
+W Put in the values: λ × 4 = 4 × 1, which is 4λ = 4.
+W So λ = 1, and each pair of treatments meets in one block.
 = 4*(2-1)/(5-1)
 A ~ This is k.
 B ~ This does not match 4/4.
@@ -552,12 +600,18 @@ B ~ This does not match 6 × 2.
 C ~ This is b × r.
 # design-t4-m-13
 Q Count the partners of one treatment.
+W In a BIBD the numbers must satisfy λ(v − 1) = r(k − 1).
+W Put in the values: λ × 8 = 4 × 2, which is 8λ = 8.
+W So λ = 1, and each pair of treatments meets in one block.
 = 4*(3-1)/(9-1)
 B ~ This does not match 8/8.
 C ~ This is k.
 D ~ This is r.
 # design-t4-m-14
 Q Count all placements in two ways.
+W In a BIBD the total number of plots can be counted in two ways, so bk = vr.
+W Put in the values: 4b = 8 × 7 = 56.
+W So the number of blocks is b = 56/4 = 14.
 = 8*7/4
 A ~ This does not match 56/4.
 C ~ This does not match 56/4.
@@ -1028,6 +1082,9 @@ B ~ One is added.
 C ~ This takes away two.
 # design-t7-m-09
 Q Put the numbers into the expression.
+W The numerator of the missing-value formula for a Latin square is p(R + C + T) − 2G.
+W The three totals add to 14 + 12 + 13 = 39, so the numerator is 3 × 39 − 2 × 30.
+W This is 117 − 60 = 57.
 = 3*(14+12+13)-2*30
 B ~ This does not match 117 − 60.
 C ~ This does not match 117 − 60.
@@ -1061,12 +1118,18 @@ B ~ This does not match 3 × 2.
 C ~ This is 4 × 3.
 # design-t7-m-13
 Q Divide the numerator by the denominator.
+W For one missing value in an RBD, the estimate is x̂ = (rB + tT − G)/[(r − 1)(t − 1)].
+W The numerator is 3 × 20 + 3 × 18 − 48 = 66 and the denominator is 2 × 2 = 4.
+W The estimated value is x̂ = 66/4 = 16.5.
 = (3*20+3*18-48)/((3-1)*(3-1))
 B ~ This does not match 66/4.
 C ~ This does not match 66/4.
 D ~ This does not match 66/4.
 # design-t7-m-14
 Q Divide the numerator by the denominator.
+W For one missing value in a Latin square, x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)].
+W The numerator is 3 × (14 + 12 + 13) − 2 × 30 = 57 and the denominator is 2 × 1 = 2.
+W The estimated value is x̂ = 57/2 = 28.5.
 = (3*(14+12+13)-2*30)/((3-1)*(3-2))
 A ~ This does not match 57/2.
 C ~ This does not match 57/2.

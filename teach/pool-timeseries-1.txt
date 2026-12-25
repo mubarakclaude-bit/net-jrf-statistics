@@ -56,12 +56,18 @@ B Even a random walk gives back its shocks.
 C The equation itself gives the shock.
 # ts-t1-m-07
 Q Check the three conditions.
+W An AR(2) is stationary when φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1.
+W Here the sum is 1.2 − 0.4 = 0.8, the difference is −0.4 − 1.2 = −1.6, and |φ₂| = 0.4.
+W All three conditions hold, so the process is stationary even though φ₁ is above 1.
 = 1.2-.4 < 1 && -.4-1.2 < 1 && abs(-.4) < 1
 A A negative value is allowed.
 B φ₁ can go up to 2.
 D The coefficients settle it.
 # ts-t1-m-08
 Q Check the sum of the coefficients.
+W A stationary AR(2) needs φ₁ + φ₂ strictly less than 1.
+W Here 1.2 − 0.2 = 1.0, and the polynomial factors as 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).
+W The factor (1 − B) has the root B = 1, so the process has a unit root and is not stationary.
 = near(1-1.2+.2, 0, 1e-12)
 A The sum must be below 1, not equal to it.
 C One condition is not enough.
@@ -74,12 +80,18 @@ B The base is wider than this.
 C The base corners lie at φ₂ = −1, not at 0.
 # ts-t1-m-10
 Q Test the MA side on its own.
+W Every moving average with a finite number of terms is stationary, so this MA(2) is stationary.
+W Invertibility needs θ₁ + θ₂ < 1, but here 0.6 + 0.4 = 1.0, and the polynomial is (1 − B)(1 + 0.4B).
+W It has a root at B = 1, so the process is stationary but not invertible.
 = near(1-.6-.4, 0, 1e-12)
 A One MA root is exactly 1.
 B A finite MA is always stationary.
 D A finite MA is always stationary.
 # ts-t1-m-11
 Q Add the squared weights.
+W A stationary AR(1) can be written as yₜ = Σφʲεₜ₋ⱼ, summed over j ≥ 0.
+W The shocks are uncorrelated with variance σ², so the variance is σ²Σφ^(2j), a geometric series with ratio φ².
+W Since |φ| < 1, the series sums to give the variance σ²/(1 − φ²).
 = near(sum(0,400,j=>.5**(2*j)), 1/(1-.25), 1e-9)
 A This keeps only two terms.
 C The weights must be squared.
@@ -89,12 +101,18 @@ Q Test each claim.
 = why A finite MA with θ = 2 is stationary but not invertible.
 # ts-t1-m-13
 Q Use the product of the two roots.
+W The product of the two roots of 1 − φ₁B − φ₂B² = 0 is −1/φ₂.
+W Complex roots come as a conjugate pair, and the product of such a pair is the squared modulus |B|².
+W So |B|² = 1/|φ₂|, and each root has modulus 1/√|φ₂|.
 = why The product is 1/|φ₂|, and both roots have the same modulus.
 A This is not a root.
 B φ₁ sets the angle, not the modulus alone.
 C This is upside down.
 # ts-t1-m-14
 Q Work out ρ₁ for both.
+W For an MA(1), ρ₁ = −θ/(1 + θ²), and all autocorrelations beyond lag 1 are zero.
+W With θ = 2, ρ₁ = −2/5 = −0.4, and with θ = 0.5, ρ₁ = −0.5/1.25 = −0.4.
+W The values agree at every lag, so the two processes have identical autocorrelation functions.
 = near(-2/(1+4), -.5/(1+.25), 1e-12)
 A Both give −0.4.
 B Both are negative.
@@ -110,6 +128,9 @@ C The MA side fails.
 D The AR side passes.
 # ts-t1-m-16
 Q Ask what a forecast needs.
+W An invertible MA(1) can be rewritten as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + …, and this sum converges when |θ| < 1.
+W So the shock εₜ, which we cannot see, can be worked out from the observed past.
+W Forecasts use these shocks, so invertibility matters because it lets εₜ be written in terms of the observed past.
 = why The last shock is not observed, so it must be worked out.
 A Differencing deals with unit roots.
 B The variance is finite in any case.
@@ -119,6 +140,9 @@ Q Test each claim.
 = why On that edge only one root is 1, except at one corner.
 # ts-t1-m-18
 Q Add a geometric series.
+W The terms φ^(2j) form a geometric series with ratio φ², so the sum is 1/(1 − φ²).
+W With φ = 0.95, φ² = 0.9025, so the sum is 1/(1 − 0.9025) = 1/0.0975.
+W So the sum is approximately 10.26.
 = round(100/(1-.95**2))/100
 A ~ This is 1/(1 − 0.95).
 B ~ This is 2 × 0.95.
@@ -162,12 +186,18 @@ C That is true only for q = 1.
 D It stops.
 # ts-t2-m-03
 Q Rule out the pure models.
+W For a pure AR model the PACF cuts off, and for a pure MA model the ACF cuts off.
+W Here neither function cuts off, so neither a pure AR nor a pure MA model fits the pattern.
+W Both parts are needed, so the indicated model class is ARMA.
 = why Each pure model makes one of them stop.
 A Then both are zero at every lag.
 B Then the PACF stops.
 C Then the ACF stops.
 # ts-t2-m-04
 Q Use two standard errors.
+W For white noise, the standard error of a sample autocorrelation is about 1/√n.
+W With n = 100 this is 1/10 = 0.10, and the usual bands are about two standard errors on each side.
+W So the significance bands are approximately ±0.20.
 = why 2/√100 = 0.2.
 A This is half a standard error.
 B This is one standard error.
@@ -193,24 +223,36 @@ B These are swapped.
 C Each reads only one.
 # ts-t2-m-07
 Q Put θ into the formula.
+W For yₜ = εₜ − θεₜ₋₁, the lag-1 autocorrelation is ρ₁ = −θ/(1 + θ²).
+W Putting in θ = 0.5 gives −0.5/(1 + 0.25) = −0.5/1.25.
+W So ρ₁ = −0.40, and a positive θ gives a negative autocorrelation under this convention.
 = -.5/(1+.25)
 A ~ This is −θ.
 B The sign is wrong for this convention.
 D This is θ squared.
 # ts-t2-m-08
 Q Find the largest value of θ/(1 + θ²).
+W For an MA(1), the modulus of the lag-1 autocorrelation is |ρ₁| = |θ|/(1 + θ²).
+W Its derivative is zero when θ² = 1, so the largest value occurs at θ = ±1.
+W At that point |ρ₁| = 1/(1 + 1) = 0.5, which is the largest possible modulus.
 = 1/(1+1)
 A ~ Two neighbours share only one of their shocks.
 C ~ The value at θ = 1 is larger.
 D ~ The value at θ = 1 is smaller.
 # ts-t2-m-09
 Q Compare each PACF value with the band.
+W An AR(p) process has a PACF that cuts off after lag p, while its ACF decays slowly.
+W The bands are ±2/√400 = ±0.10, so the PACF values 0.71 and 0.30 are significant, but 0.02 and −0.01 are not.
+W The PACF cuts off after lag 2 and the ACF tapers, so the indicated model is AR(2).
 = 2/sqrt(400) === .1
 A The ACF would stop after lag 4.
 B The ACF would stop after lag 2.
 C The PACF would not stop.
 # ts-t2-m-10
 Q Solve for θ and keep the one below 1.
+W For an MA(1), ρ₁ = −θ/(1 + θ²), so setting this equal to −0.40 gives 0.4θ² − θ + 0.4 = 0.
+W The solutions are θ = (1 ± 0.6)/0.8, which are 2 and 0.5.
+W Invertibility needs |θ| < 1, so the invertible coefficient is θ = 0.5.
 = near(-.5/(1+.25), -.4, 1e-12)
 A This gives about −0.34.
 B This is not invertible.
@@ -229,6 +271,9 @@ Q Test each claim.
 = why The ACF of an AR fades but never stops.
 # ts-t2-m-13
 Q Use the lag-1 equation.
+W For an AR(2), the first Yule–Walker equation gives ρ₁ = φ₁/(1 − φ₂).
+W Putting in φ₁ = 0.5 and φ₂ = 0.3 gives 0.5/(1 − 0.3) = 0.5/0.7.
+W So the lag-1 autocorrelation is about 0.7143.
 = round(1e4*.5/(1-.3))/1e4
 A ~ This is φ₂.
 B ~ This is φ₁ alone.
@@ -305,12 +350,18 @@ B This grows with the lag.
 C The fall is geometric.
 # ts-t3-m-03
 Q Square the coefficient.
+W For an AR(1) process, the autocorrelation at lag k is ρₖ = φᵏ.
+W At lag 2 with φ = −0.5, this is (−0.5)² = (−0.5) × (−0.5).
+W So ρ₂ = 0.25, which is positive because the two minus signs cancel.
 = (-.5)**2
 A ~ This is the value at lag 1.
 C ~ A square is not negative.
 D ~ This is the modulus at lag 1.
 # ts-t3-m-04
 Q Divide by 1 − φ².
+W The variance of a stationary AR(1) is Var(yₜ) = σ²ε/(1 − φ²).
+W Putting in σ²ε = 4 and φ = 0.6 gives 4/(1 − 0.36) = 4/0.64.
+W So Var(yₜ) = 6.25, which is larger than the shock variance 4.
 = 4/(1-.36)
 A ~ This is the shock variance.
 C ~ This multiplies where it should divide.
@@ -332,30 +383,45 @@ B At lag 2 nothing is shared.
 D Neighbours share a shock.
 # ts-t3-m-07
 Q Put the values into the formula for φ₂.
+W The Yule–Walker equations for an AR(2) give φ̂₂ = (r₂ − r₁²)/(1 − r₁²).
+W Putting in r₁ = 0.8 and r₂ = 0.5 gives (0.5 − 0.64)/(1 − 0.64) = −0.14/0.36.
+W So φ̂₂ = −7/18, and the sign is negative because r₂ is below r₁².
 = near((.5-.64)/(1-.64), -7/18, 1e-12)
 B ~ This does not match −0.14/0.36.
 C ~ The sign is wrong, as 0.5 is below 0.64.
 D ~ This does not match −0.14/0.36.
 # ts-t3-m-08
 Q Put the values into the formula for φ₂.
+W For an AR(2), the Yule–Walker estimate is φ̂₂ = (r₂ − r₁²)/(1 − r₁²).
+W Putting in r₁ = 0.5 and r₂ = 0.3 gives (0.3 − 0.25)/(1 − 0.25) = 0.05/0.75.
+W So the estimate φ̂₂ is 1/15.
 = near((.3-.25)/(1-.25), 1/15, 1e-12)
 A ~ This leaves out the subtraction.
 B ~ This is φ₁.
 C ~ The sign is wrong, as 0.3 is above 0.25.
 # ts-t3-m-09
 Q Compare r₂ with r₁².
+W The Yule–Walker estimate φ̂₂ = (r₂ − r₁²)/(1 − r₁²) is zero when r₂ = r₁².
+W Here r₁² = 0.6² = 0.36 = r₂, so φ̂₂ = 0.
+W Then φ̂₁ = r₁(1 − r₂)/(1 − r₁²) = 0.6 × 0.64/0.64 = 0.6, so the fit is an AR(1) with φ̂₁ = 0.6 and φ̂₂ = 0.
 = near(.6*.6, .36, 1e-12)
 A These are the autocorrelations themselves.
 B These are swapped.
 D These are swapped.
 # ts-t3-m-10
 Q Check the sum of each pair first.
+W An AR(2) is stationary only if φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1.
+W The pairs (1.2, −0.2) and (0.6, 0.4) both sum to 1, and (0.5, 0.6) sums to 1.1, so these three fail the first condition.
+W For (1.2, −0.4) the sum is 0.8, the difference is −1.6 and |φ₂| = 0.4, so all conditions hold and this pair is stationary.
 = 1.2-.4 < 1 && -.4-1.2 < 1
 A The sum is 1.
 B The sum is 1.
 C The sum is above 1.
 # ts-t3-m-11
 Q Put the values into the formula for φ₁.
+W For an AR(2), the Yule–Walker estimate of the first coefficient is φ̂₁ = r₁(1 − r₂)/(1 − r₁²).
+W Putting in r₁ = 0.7 and r₂ = 0.25 gives 0.7 × 0.75/(1 − 0.49) = 0.525/0.51.
+W So φ̂₁ is approximately 1.029, and a value above 1 is allowed in an AR(2).
 = round(1e3*.7*(1-.25)/(1-.49))/1e3
 A ~ This is φ₂.
 B ~ This is φ₂ without its sign.
@@ -383,12 +449,18 @@ C The variance grows in a straight line, not geometrically.
 D The series remembers every shock.
 # ts-t3-m-15
 Q Take out the factor 1 − B.
+W The coefficients sum to 1, so there is a unit root and 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B).
+W Since (1 − B)yₜ = Δyₜ, the model becomes Δyₜ = −0.4Δyₜ₋₁ + εₜ, an AR(1) with coefficient −0.4.
+W An AR(1) has ACF φᵏ, so the ACF of Δyₜ is (−0.4)ᵏ.
 = near(.6-1, -.4, 1e-12) && near(1*.4, .4, 1e-12)
 A This is φ₁, not the coefficient after differencing.
 B The sign is wrong.
 D This is not the coefficient after differencing.
 # ts-t3-m-16
 Q Compare with a geometric fall.
+W The ACF of a stationary AR process decays geometrically, and that of an MA process cuts off, so both are usually small by lag 20.
+W An ACF that falls slowly, almost in a straight line, is the usual sign of a unit root.
+W So the pattern suggests a non-stationary series that needs differencing.
 = why A stationary series would be close to 0 by then.
 A That would fall fast.
 C That stops after lag 1.
@@ -419,6 +491,9 @@ C It is estimated like any other.
 D The second equation uses r₂.
 # ts-t3-m-20
 Q Check the three conditions.
+W An AR(2) is stationary when φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1; there is no separate rule that φ₁ < 1.
+W Here the sum is 1.11 − 0.39 = 0.72, the difference is −0.39 − 1.11 = −1.50, and |φ₂| = 0.39.
+W All three AR(2) conditions hold, so the fit is stationary.
 = 1.11-.39 < 1 && -.39-1.11 < 1 && abs(-.39) < 1
 B φ₁ can go up to 2.
 C No root lies inside the circle.
@@ -447,12 +522,18 @@ B For k ≥ 1 the average is 0.
 C At lag 1 the past value is unrelated to the shock.
 # ts-t4-m-04
 Q Divide by 1 − φ².
+W The variance of a stationary AR(1) is γ₀ = σ²/(1 − φ²).
+W Putting in σ² = 1 and φ = 0.5 gives 1/(1 − 0.25) = 1/0.75.
+W So the variance is approximately 1.3333.
 = round(1e4/(1-.25))/1e4
 A ~ This is 1 − φ².
 B ~ This divides by 1 − φ.
 D ~ This is 1 + φ.
 # ts-t4-m-05
 Q Double the shock variance and see what changes.
+W An autocorrelation is a ratio of autocovariances, ρₖ = γₖ/γ₀.
+W Changing σ² multiplies every γₖ by the same number, so this number cancels in the ratio.
+W So the autocorrelations depend on the coefficients only, not on σ².
 = why Every covariance doubles, so the ratios stay.
 A It cancels.
 C σ² cancels.
@@ -474,12 +555,18 @@ B This forgets the second lag.
 D The sign is wrong.
 # ts-t4-m-08
 Q Put the values into the variance formula.
+W The variance of a stationary AR(2) is γ₀ = σ²(1 − φ₂)/[(1 + φ₂)((1 − φ₂)² − φ₁²)].
+W Putting in the numbers gives 0.7/[1.3 × (0.49 − 0.25)] = 0.7/0.312.
+W So the variance is approximately 2.2436.
 = round(1e4*.7/(1.3*(.49-.25)))/1e4
 A ~ This is an AR(1) with φ = 0.5.
 C ~ This does not match 0.7/0.312.
 D ~ This does not match 0.7/0.312.
 # ts-t4-m-09
 Q Find ρ₁, then take one more step.
+W For an AR(2), ρ₁ = φ₁/(1 − φ₂), and later values follow ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂ with ρ₀ = 1.
+W Here ρ₁ = 0.5/0.7 = 0.7143, so ρ₂ = 0.5 × 0.7143 + 0.3 × 1 = 0.3571 + 0.3.
+W So the lag-2 autocorrelation is about 0.6571.
 = round(1e4*(.5*.5/.7+.3))/1e4
 A ~ This is ρ₁.
 B ~ This is ρ₁ squared.
@@ -498,6 +585,9 @@ Q Test each claim.
 = why The symmetry is what closes the lag-1 equation.
 # ts-t4-m-12
 Q Solve the variance formula for φ.
+W With σ² = 1, the AR(1) variance is γ₀ = 1/(1 − φ²), so 1 − φ² = 1/γ₀.
+W Here 1 − φ² = 1/2.7778 = 0.36, which gives φ² = 0.64.
+W Taking the square root, the modulus of the coefficient is |φ| = 0.8.
 = round(10*sqrt(1-1/2.7778))/10
 A ~ This gives 1.5625.
 C ~ This gives about 5.26.
@@ -510,6 +600,9 @@ B The arithmetic is right.
 C A variance is never negative.
 # ts-t4-m-14
 Q Find ρ₁, then take one more step.
+W For an AR(2), ρ₁ = φ₁/(1 − φ₂) and ρ₂ = φ₁ρ₁ + φ₂.
+W Here ρ₁ = 0.5/(1 + 0.2) = 0.4167, so ρ₂ = 0.5 × 0.4167 − 0.2 = 0.2083 − 0.2.
+W So the lag-2 autocorrelation is approximately 0.008.
 = round(1e3*(.5*.5/1.2-.2))/1e3
 A ~ This is φ₁ squared.
 B ~ This is ρ₁.
@@ -525,6 +618,9 @@ C The wave fades, so it is stationary.
 D A variance is never negative.
 # ts-t4-m-16
 Q Divide by 1 − φ².
+W The variance of a stationary AR(1) is σ²/(1 − φ²), so it becomes large when φ is near 1.
+W Putting in σ² = 1 and φ = 0.95 gives 1/(1 − 0.9025) = 1/0.0975.
+W So the variance is approximately 10.26.
 = round(100/(1-.95**2))/100
 A ~ This is φ.
 B ~ This is 1 + φ.
@@ -534,6 +630,9 @@ Q Test each claim.
 = why The formula gives only γ₀.
 # ts-t4-m-18
 Q Use the lag-1 equation.
+W For an AR(2), the lag-1 autocorrelation is ρ₁ = φ₁/(1 − φ₂).
+W Since φ₂ = −0.4, the denominator is 1 + 0.4 = 1.4, so ρ₁ = 1.2/1.4.
+W So the lag-1 autocorrelation is about 0.8571.
 = round(1e4*1.2/1.4)/1e4
 A ~ This does not match 1.2/1.4.
 B ~ No correlation is above 1.
@@ -556,24 +655,36 @@ C The modulus is below 1.
 == timeseries_t5_mastery
 # ts-t5-m-01
 Q Look at the coefficient of the last value.
+W This is an AR(1) with φ = 1, while a stationary AR(1) needs |φ| < 1.
+W Repeated substitution writes yₜ as the sum of all shocks so far, so its variance tσ² grows with time.
+W The variance is not constant, so the process is a random walk and is non-stationary.
 = why It is 1, so shocks never fade.
 A It has an AR part, not an MA part.
 B The variance grows with time.
 D The variance grows, and every AR is invertible.
 # ts-t5-m-02
 Q Write yₜ as a sum of t steps.
+W Repeated substitution from y₀ = 0 gives yₜ = μt + (ε₁ + ε₂ + … + εₜ).
+W The shocks have mean 0, so the mean of yₜ is μt.
+W The t shocks are uncorrelated with variance σ²ε each, so the variance of yₜ is tσ²ε.
 = why Each step adds μ and σ².
 A These are for one step.
 B The mean grows as well.
 D The variance grows as well.
 # ts-t5-m-03
 Q Put z = 1 into the polynomial.
+W An AR process has a unit root when z = 1 solves φ(z) = 1 − φ₁z − φ₂z² = 0.
+W At z = 1 the polynomial equals 1 − (φ₁ + φ₂) = 1 − 1 = 0.
+W So z = 1 is a root, and the process has a unit root and is not stationary.
 = why It gives 0.
 A It remembers every shock.
 C It has no MA part at all.
 D A unit root breaks stationarity.
 # ts-t5-m-04
 Q Read the middle number.
+W In ARIMA(p, d, q), the middle number d is the number of differences needed to reach stationarity.
+W Here p = 2, d = 1 and q = 0, so the differenced series is a stationary AR(2).
+W So the process becomes stationary after one differencing.
 = why It counts the differencings.
 A The first number is the AR order.
 C The middle number is not 0.
@@ -611,12 +722,18 @@ B The sign is wrong.
 C The second factor remains.
 # ts-t5-m-09
 Q Use the formula with t = 100 and k = 10.
+W For a random walk with y₀ = 0, Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)), because the two sums share the first t shocks.
+W Here t = 100 and t + k = 110, so the correlation is √(100/110) = √0.9091.
+W So the correlation between y₁₀₀ and y₁₁₀ is about 0.953.
 = round(1e3*sqrt(100/110))/1e3
 A ~ This is for k = 1.
 C ~ This is for k = 20.
 D ~ This is for k = 300.
 # ts-t5-m-10
 Q Test the two sides one by one.
+W Stationarity depends on the φ values: 0.4 + 0.3 = 0.7 < 1, 0.3 − 0.4 = −0.1 < 1 and |0.3| < 1, so the process is stationary.
+W Invertibility uses the same conditions on the θ values, but 0.6 + 0.4 = 1.0 is not less than 1.
+W So the MA part has a unit root, and the process is stationary but not invertible.
 = .4+.3 < 1 && near(.6+.4, 1, 1e-12)
 A The MA side has a root at 1.
 C The AR side passes.
@@ -692,6 +809,9 @@ B Its ACF stops after lag q in any case.
 C The mean is constant in any case.
 # ts-t5-m-20
 Q Ask what a unit root does to the ACF.
+W A series with a unit root has a sample ACF near 1 at short lags that falls very slowly.
+W This slow decay hides any AR or MA pattern, so the plots cannot show p and q.
+W The result is uninformative, so the analyst must difference the series before reading p and q.
 = why Every lag looks large.
 B The patterns hold only for stationary series.
 C Drift does not help.
@@ -699,6 +819,9 @@ D Nothing has been differenced.
 == timeseries_t6_mastery
 # ts-t6-m-01
 Q Write yₜ as a sum of t steps.
+W Repeated substitution from a zero start gives yₜ = tμ + (ε₁ + … + εₜ).
+W The shocks have mean 0, so the drift μ added t times gives the mean tμ.
+W The t uncorrelated shocks each have variance σ²ₑ, so the variance is tσ²ₑ.
 = why Each step adds μ and σ².
 A The mean grows as well.
 B These are for one step.
@@ -741,24 +864,36 @@ C It stays in every later value.
 D That needs a coefficient below 1.
 # ts-t6-m-06
 Q Read the three numbers.
+W In ARIMA(p, d, q), p counts AR terms, d counts differences and q counts MA terms.
+W Here p = 0, d = 1 and q = 0, so one difference leaves only the shock, Δyₜ = εₜ.
+W This means yₜ = yₜ₋₁ + εₜ, which is a random walk.
 = why One differencing leaves white noise.
 A Then all three are 0.
 B Then the middle one is 0.
 D Then the first one is 1.
 # ts-t6-m-07
 Q Divide the covariance by the two standard deviations.
+W The values yₜ and yₜ₊ₖ share their first t shocks, so Cov(yₜ, yₜ₊ₖ) = tσ².
+W Their variances are tσ² and (t + k)σ², so the correlation is tσ²/√(tσ² × (t + k)σ²).
+W This simplifies to Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)).
 = why The shared part has variance tσ².
 A ~ They are not perfectly linked.
 B That is for an AR(1).
 C ~ They share t shocks.
 # ts-t6-m-08
 Q Use the ratio of the two times.
+W For a driftless random walk started at 0, the correlation is the square root of the earlier time over the later time.
+W Here the times are 25 and 100, so the correlation is √(25/100) = √0.25.
+W So Corr(y₂₅, y₁₀₀) = 0.50; the value 0.25 forgets the square root.
 = sqrt(25/100)
 A ~ The square root is missing.
 C ~ This does not match √0.25.
 D ~ This does not match √0.25.
 # ts-t6-m-09
 Q Ask what is left without the line.
+W A series is trend-stationary if it becomes stationary after a fixed function of time is subtracted.
+W Here the mean 5 + 0.2t changes with time, but subtracting this line leaves only the stationary shock εₜ.
+W So the series is trend-stationary, and removing the trend is the correct treatment.
 = why Only white noise is left.
 A Its shocks do not build up.
 B The mean rises with time.
@@ -813,6 +948,9 @@ C The second one is explosive.
 D Their means differ.
 # ts-t6-m-16
 Q Work out 1/(1 − 0.99²).
+W The AR(1) variance is σ²/(1 − φ²), and with φ = 0.99 this is σ²/(1 − 0.9801) = σ²/0.0199.
+W This equals about 50σ², which is large but finite and does not change with time.
+W A random walk has variance tσ², which grows without bound, so only the AR(1) variance stays bounded over time.
 = round(1/(1-.99**2)) === 50
 A The first one is finite.
 B This divides by 1 − 0.99, and the walk's variance grows.
@@ -822,6 +960,9 @@ Q Test each claim.
 = why Differencing throws away a real link between the levels.
 # ts-t6-m-18
 Q Work out the variance and one covariance.
+W The differenced series is Δyₜ = εₜ − εₜ₋₁, so its variance is σ² + σ² = 2σ².
+W Neighbouring differences share the shock εₜ₋₁ with opposite signs, so their covariance is −σ².
+W The lag-1 autocorrelation is −σ²/(2σ²) = −0.5, so the answer is 2σ² and −0.5.
 = 1+1 === 2 && -1/2 === -.5
 A The variance doubles, it does not halve.
 B The two shocks both count.
@@ -866,6 +1007,9 @@ B That finds the AR order.
 C These belong to a fitted model.
 # ts-t7-m-03
 Q Ask which covariances are not 0.
+W The spectral density is built from the autocovariances, and white noise has only γ₀ = σ² different from zero.
+W So only one term is left, and f(ω) = σ²/(2π) for every ω.
+W This value does not depend on ω, so the density is constant over all frequencies.
 = why Only the variance is left, and it has no frequency.
 A There is no slope.
 B No frequency stands out.
@@ -896,12 +1040,18 @@ B Those have other names.
 C Those choose units from a population.
 # ts-t7-m-07
 Q Test bias and variance one by one.
+W As n grows, the mean of the periodogram I(ω) tends to f(ω), so it is asymptotically unbiased.
+W At a fixed frequency between 0 and π, its variance tends to f(ω)², which does not go to zero as n grows.
+W A consistent estimator needs a variance that vanishes, so the periodogram is asymptotically unbiased but inconsistent.
 = why The mean becomes right, but the spread never shrinks.
 A The spread never shrinks.
 C The bias goes away.
 D The spread never shrinks.
 # ts-t7-m-08
 Q Ask how to reduce the spread.
+W The variance of a single periodogram ordinate does not go to zero, even when the sample size grows.
+W Averaging m neighbouring ordinates reduces the standard deviation in proportion to 1/√m.
+W So smoothing the periodogram with a window gives consistency, when m → ∞ and m/n → 0.
 = why Averaging nearby values does it.
 A That changes the series.
 B More data gives more frequencies, not more precision.
@@ -935,6 +1085,9 @@ B A season is one way to depart from the line, not the thing tested.
 C Other tests do that.
 # ts-t7-m-12
 Q Work out the density at 0, then the variance.
+W For an AR(1), f(ω) = σ²/[2π(1 − 2φcos ω + φ²)], so at ω = 0 the bracket is (1 − φ)² = 0.25.
+W This gives f(0) = 1/(2π × 0.25) ≈ 0.6366.
+W The total area equals the variance γ₀ = 1/(1 − 0.25) ≈ 1.3333, so the values are 0.6366 and 1.3333.
 = near(1/(2*PI*.25), .6366, 5e-5) && near(1/.75, 1.3333, 5e-5)
 A These are for white noise.
 C These are for φ = 0.8.
@@ -944,18 +1097,27 @@ Q Test each claim.
 = why More data gives more frequencies, not more precision.
 # ts-t7-m-14
 Q Divide a full turn by the period.
+W A cycle that repeats every p observations has angular frequency ω = 2π/p.
+W An annual cycle in monthly data has p = 12, so ω = 2π/12 = π/6.
+W So the spectral density peaks at approximately ω = 0.524.
 = round(1e3*2*PI/12)/1e3 === .524
 A That is a trend.
 B This is the period, not the frequency.
 D That is a cycle of two months.
 # ts-t7-m-15
 Q Ask how a negative coefficient behaves.
+W The AR(1) spectral density is largest where its denominator 1 − 2φcos ω + φ² is smallest.
+W With φ = −0.6 the denominator is 1.36 + 1.2cos ω, which is smallest at ω = π, where it equals 0.16.
+W So the variance is concentrated at high frequencies, near ω = π.
 = 1.36-1.2 < 1.36+1.2
 A Only white noise is flat.
 B That is for a positive coefficient.
 C The peak is at the end of the range.
 # ts-t7-m-16
 Q Ask what makes √m double.
+W The standard deviation is proportional to 1/√m, so a larger m gives a smaller standard deviation.
+W To halve the standard deviation, √m must become 2 times as large.
+W Squaring this factor gives 2² = 4, so m must be multiplied by 4.
 = 2**2
 A ~ The spread falls only to 0.71.
 C The spread falls only to 0.84.
@@ -1042,12 +1204,18 @@ B This is upside down.
 C This counts from 1, not from 0.
 # ts-t8-m-07
 Q Count the terms that two neighbours share.
+W For white noise, two moving averages are correlated only because they share some of the same terms.
+W Consecutive five-term averages share 4 of their 5 terms, so ρ₁ = (k − 1)/k = 4/5.
+W So the lag-1 autocorrelation of the output is 0.8.
 = 4/5
 A ~ This is the share of one term.
 B ~ Neighbours share terms.
 D ~ One term differs.
 # ts-t8-m-08
 Q Average two neighbouring 4-term means.
+W A 2×4 centred moving average is the average of two neighbouring four-term averages, so it covers five observations.
+W The two end observations are in only one average, so each has weight (1/2)(1/4) = 1/8.
+W The three inner observations are in both averages, so the weights are 1/8, 1/4, 1/4, 1/4, 1/8.
 = 1/8+3/4+1/8 === 1
 A This is one 4-term mean, off centre.
 C This is a 5-term mean.
@@ -1063,12 +1231,18 @@ B This is the weight of the new value, not of the old one.
 C Its forecasts go back to the mean.
 # ts-t8-m-10
 Q Ask when 0.7ʲ reaches one half.
+W The smoothing weights fall by the factor 1 − α each period, so the half-life h satisfies (1 − α)ʰ = 0.5.
+W With α = 0.3, h = ln 0.5/ln 0.7 = −0.6931/−0.3567.
+W So the half-life is approximately 1.94 periods.
 = round(100*log(.5)/log(.7))/100
 A This is 1 − α.
 B This is 1/α.
 D This is the average age.
 # ts-t8-m-11
 Q Average two neighbouring 12-term means.
+W A 2×12 centred moving average is the average of two neighbouring 12-term averages, so it covers 13 observations.
+W Each end observation is in only one of the two averages, so its weight is (1/2)(1/12) = 1/24.
+W The eleven inner weights are 1/12 each, so the filter has 13 terms with end weights 1/24.
 = 1/24+11/12+1/24 === 1 || near(1/24+11/12+1/24, 1, 1e-12)
 A This is one 12-term mean, off centre.
 C The end weights must be half of the others.
@@ -1078,6 +1252,9 @@ Q Test each claim.
 = why θ is 1 − α.
 # ts-t8-m-13
 Q Divide by the mean of the four.
+W Multiplicative seasonal indices must average 1, so each raw average is divided by the mean of all four.
+W The mean is (0.92 + 1.05 + 1.10 + 0.95)/4 = 4.02/4 = 1.005.
+W So the index for the third quarter is 1.10/1.005 ≈ 1.0945.
 = round(1e4*1.10/((.92+1.05+1.10+.95)/4))/1e4
 A ~ This is the first quarter.
 B ~ This is not normalised.
@@ -1149,6 +1326,9 @@ B That is part of stationarity.
 D That is not needed.
 # ts-t9-m-02
 Q Look for a stationary series whose average does not settle.
+W Stationarity means that the mean and autocovariances do not change with time; ergodicity means that a time average converges to the true mean.
+W Take yₜ = Z + εₜ, where Z has mean 0 and is drawn once for the whole series: this process is stationary.
+W Its sample mean converges to Z and not to 0, so it is not ergodic, and the two properties are separate.
 = why A random level drawn once does it.
 A The random level is a counterexample.
 C A Gaussian random level is a counterexample too.
@@ -1164,12 +1344,18 @@ B That can keep the link for ever.
 C A random level has finite variance and fails.
 # ts-t9-m-04
 Q Group the pairs by their lag.
+W The variance of the sample mean is the sum of all covariances between pairs of observations, divided by n².
+W There are n terms at lag 0 and 2(n − k) terms at each lag k, so Var(ȳ) = (1/n²)[nγ₀ + 2Σ(n − k)γₖ].
+W Taking out γ₀/n gives the variance (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ].
 = why There are n − k pairs at lag k.
 A This is far too small.
 B That holds only without correlation.
 D Averaging lowers the variance.
 # ts-t9-m-05
 Q Square the sum of the weights.
+W The long-run variance is the sum of all autocovariances, which for an AR(1) is γ₀(1 + φ)/(1 − φ).
+W The process variance is γ₀ = σ²/[(1 − φ)(1 + φ)], so the factor (1 + φ) cancels.
+W This leaves the long-run variance σ²/(1 − φ)².
 = near((1/(1-.25))*(1.5/.5), 1/(1-.5)**2, 1e-9)
 A This is the ordinary variance.
 C This multiplies where it should divide.
@@ -1185,12 +1371,18 @@ B Z does not average out.
 C A variance is not what an average gives.
 # ts-t9-m-07
 Q Divide the long-run variance by n.
+W For large n, the variance of the sample mean is the long-run variance divided by n.
+W For this AR(1), the long-run variance is σ²/(1 − φ)² = 1/0.2² = 25.
+W So the asymptotic variance of the sample mean is 25/200 = 0.125.
 = near(1/(1-.8)**2/200, .125, 1e-9)
 A ~ This ignores the dependence.
 B ~ This uses the ordinary variance.
 D ~ This is not divided by n.
 # ts-t9-m-08
 Q Ask how much positive dependence costs.
+W For a long AR(1) series, Var(ȳ) ≈ (γ₀/n)(1 + φ)/(1 − φ).
+W The effective sample size n_eff is the number of independent observations with the same variance, so set this equal to γ₀/n_eff.
+W Solving gives the effective sample size n(1 − φ)/(1 + φ).
 = why It shrinks the information by this factor.
 A This would raise it.
 C This is not the right factor.
@@ -1206,6 +1398,9 @@ B ~ They share Z.
 C ~ This is the variance.
 # ts-t9-m-10
 Q Work out (1 + φ)/(1 − φ).
+W For an AR(1), the variance of the sample mean is about γ₀/n multiplied by (1 + φ)/(1 − φ).
+W With φ = −0.8 this factor is 0.2/1.8 = 1/9, because neighbouring values tend to cancel each other.
+W So the variance is smaller than γ₀/n, and the effective sample size is 9n.
 = near((1-.8)/(1+.8), 1/9, 1e-9)
 A Neighbours partly cancel.
 B That is for φ = +0.8.
@@ -1215,12 +1410,18 @@ Q Test each claim.
 = why Negative dependence makes the mean more precise.
 # ts-t9-m-12
 Q Take the square root of the variance factor.
+W For an AR(1), the variance of the sample mean is larger than γ₀/n by the factor (1 + φ)/(1 − φ).
+W With φ = 0.95 this variance factor is 1.95/0.05 = 39.
+W The standard error is a square root, so it must be multiplied by √39, which is about 6.24.
 = near(sqrt(1.95/.05), 6.24, 5e-3)
 A This is the factor for the variance.
 C This is 1/(1 − φ).
 D This is 1 + φ.
 # ts-t9-m-13
 Q Ask which part does not average out.
+W Each reading is μ + Z + εₜ, where Z is the fixed offset of this one instrument.
+W Averaging more readings removes the noise εₜ, but Z is the same in every reading and stays in the average.
+W Different instruments have different offsets that can average out, so the best route is readings from more instruments.
 = why Each instrument brings a new offset.
 A No model can see the offset.
 B They all share the same offset.
@@ -1254,6 +1455,9 @@ Q Test each claim.
 = why Second moments need a condition of their own.
 # ts-t9-m-18
 Q Compare the two formulas.
+W The exact variance multiplies the autocovariance at lag k by (1 − k/n), but the asymptotic formula counts every lag in full.
+W With φ = 0.9, ρₖ = 0.9ᵏ falls slowly, so the long lags carry much of the long-run variance.
+W With n = 50 the weights (1 − k/n) discount these long lags, so the exact value 1.623 is below 2.000.
 = near((1/.19/50)*(1+2*sum(1,49,k=>(1-k/50)*.9**k)), 1.623, 1e-3)
 A Both numbers come from formulas.
 B It is right for large n.
@@ -1334,12 +1538,18 @@ B That is built from products of the weights.
 C That works by frequency.
 # ts-t10-m-07
 Q Add the squared weights.
+W With σ² = 1, the variance of a linear process is the sum of the squared weights, Σψⱼ².
+W For an AR(1) the weights are ψⱼ = 0.7ʲ, so the sum is Σ0.49ʲ = 1/(1 − 0.49) = 1/0.51.
+W So the variance is about 1.9608; the value 3.3333 is Σψⱼ, a different sum.
 = round(1e4/(1-.49))/1e4
 A ~ This is φ.
 B ~ This adds the weights without squaring.
 D ~ This keeps only two terms.
 # ts-t10-m-08
 Q Add the weights.
+W The cumulative long-run effect of a unit shock is the sum of all the weights, Σψⱼ.
+W For an AR(1) with φ = 0.8, ψⱼ = 0.8ʲ, so the sum is 1/(1 − 0.8) = 1/0.2.
+W So the cumulative long-run effect is 5.0.
 = round(1/(1-.8))
 A ~ This adds the squares.
 C ~ This is one weight.
@@ -1352,6 +1562,9 @@ B Only one factor has θ, and only once.
 C The parts are taken away, not multiplied.
 # ts-t10-m-10
 Q Find the pairs three apart.
+W With σ² = 1, the lag-3 autocovariance is γ₃ = Σψⱼψⱼ₊₃.
+W The weights after ψ₃ are all zero, so the only term left is ψ₀ψ₃ = 1 × (−0.1).
+W So the lag-3 autocovariance is −0.1.
 = 1*(-.1)
 A ~ This is a different product.
 B ~ Lag 3 is still within reach.
@@ -1370,12 +1583,18 @@ Q Test each claim.
 = why For φ = 0.8 one is 5 and the other is about 2.78.
 # ts-t10-m-13
 Q Add the squared weights.
+W A general linear process needs weights whose squares have a finite sum, Σψⱼ² < ∞.
+W In a random walk a shock never dies out, so ψⱼ = 1 for every j and Σψⱼ² = 1 + 1 + 1 + … is infinite.
+W So a random walk is not a general linear process, because Σψⱼ² diverges.
 = why An endless sum of ones is infinite.
 A One differencing is enough, but that is another series.
 B The weights are right, but their squares do not converge.
 C Every shock stays in the sum.
 # ts-t10-m-14
 Q Compare the two factors.
+W For an ARMA(1,1) with a minus sign on θ, the weights are ψⱼ = φ^(j−1)(φ − θ) for j ≥ 1.
+W Here φ = θ = 0.5, so φ − θ = 0 and the factor (1 − 0.5B) cancels on both sides of the model.
+W This leaves yₜ = εₜ, so the process is white noise with ψⱼ = 0 for all j ≥ 1.
 = .5-.5 === 0
 A The AR factor cancels it.
 B The MA factor cancels it.
@@ -1437,6 +1656,9 @@ B That suits absolute error.
 D This ignores the past.
 # ts-t11-m-02
 Q Set the future shocks to 0.
+W To forecast an AR(1), replace every future shock by its mean, which is 0.
+W Then the one-step forecast is φyₜ, and each further step multiplies the forecast by φ again.
+W After k steps the forecast is ŷₜ(k) = φᵏyₜ.
 = why Each step multiplies by φ.
 A This is one step.
 C The fall is geometric.
@@ -1498,6 +1720,9 @@ C That is two steps.
 D ~ The next shock is unknown.
 # ts-t11-m-09
 Q Keep the known shock and drop the future ones.
+W The model is yₜ = εₜ − θεₜ₋₁, and future shocks are replaced by 0 in a forecast.
+W At one step the known shock εₜ is still present, so the forecast is −θεₜ = −0.6 × 2 = −1.2.
+W At two steps only future shocks appear, so the forecast is 0; the two forecasts are −1.2 and 0.
 = near(-.6*2, -1.2, 1e-12)
 A The known shock still counts for one step.
 B The sign is wrong for this convention.
@@ -1516,6 +1741,9 @@ Q Test each claim.
 = why An MA(2) reaches two steps only.
 # ts-t11-m-12
 Q Take the root of the ratio of the variances.
+W The one-step forecast error variance is σ², and in the long run it rises to the process variance σ²/(1 − φ²).
+W So the variance grows by the factor 1/(1 − φ²), but the interval width depends on the standard deviation.
+W Taking the square root, the interval widens by the factor 1/√(1 − φ²).
 = near(sqrt((1/(1-.36))/1), 1/sqrt(1-.36), 1e-12)
 A This is the ratio of the variances.
 C This is the sum of the weights.
@@ -1531,6 +1759,9 @@ B Most stationary processes show growth.
 C An AR(1) shows growth.
 # ts-t11-m-14
 Q Forecast one step, then use that forecast.
+W An AR(2) forecast uses observed values where they exist and earlier forecasts where they do not.
+W The one-step forecast is 0.5 × 2 + 0.3 × 1 = 1.3.
+W The two-step forecast is 0.5 × 1.3 + 0.3 × 2 = 0.65 + 0.6 = 1.25, so the forecasts are 1.3 and 1.25.
 = near(.5*2+.3, 1.3, 1e-12) && near(.5*1.3+.3*2, 1.25, 1e-12)
 A The second lag is missing.
 B The second lag is missing at step two.
@@ -1558,6 +1789,9 @@ Q Test each claim.
 = why They obey the same rule but start from different values.
 # ts-t11-m-18
 Q Solve 1 − φ²ᵏ = 0.9.
+W For an AR(1), the k-step forecast error variance is the fraction 1 − φ^(2k) of its limit.
+W Setting 1 − 0.9^(2k) = 0.9 gives 0.81ᵏ = 0.1, so k = ln 0.1/ln 0.81 ≈ 10.93.
+W The horizon must be a whole number, so 90% is reached at about k = 11.
 = ceil(log(.1)/log(.81)) === 11
 A Only about 65% is reached.
 B Only about 34% is reached.

@@ -20,9 +20,9 @@
    "answer": "C",
    "explanation": "It is the AR(1) with φ = 1 exactly. Unrolling gives yₜ as the sum of all shocks to date, so Var(yₜ) = tσ²ε grows without limit and stationarity fails. It is the simplest unit-root process, ARIMA(0, 1, 0).",
    "work": [
-    "AR(1) with φ = 1.",
-    "yₜ = Σεᵢ: variance tσ² grows.",
-    "Random walk, non-stationary: C."
+    "This is an AR(1) with φ = 1, while a stationary AR(1) needs |φ| < 1.",
+    "Repeated substitution writes yₜ as the sum of all shocks so far, so its variance tσ² grows with time.",
+    "The variance is not constant, so the process is a random walk and is non-stationary."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Look at the coefficient of the last value.",
@@ -53,9 +53,9 @@
    "explanation": "Unrolling gives yₜ = μt + (ε₁ + … + εₜ), so the drift accumulates into a mean of μt and the uncorrelated shocks accumulate into a variance of tσ²ε. Both depend on t, so neither the constant-mean nor the constant-variance requirement of stationarity holds.",
    "check": "Both quantities must carry a factor of t, because both the drift and the shocks accumulate. An answer where either is free of t has not unrolled the recursion.",
    "work": [
-    "Unroll: yₜ = μt + (ε₁ + … + εₜ).",
-    "Mean μt.",
-    "Variance tσ²."
+    "Repeated substitution from y₀ = 0 gives yₜ = μt + (ε₁ + ε₂ + … + εₜ).",
+    "The shocks have mean 0, so the mean of yₜ is μt.",
+    "The t shocks are uncorrelated with variance σ²ε each, so the variance of yₜ is tσ²ε."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Write yₜ as a sum of t steps.",
@@ -85,9 +85,9 @@
    "answer": "B",
    "explanation": "φ(1) = 1 − φ₁ − φ₂ = 0, so z = 1 is a root of the AR polynomial and (1 − B) factors out. The process is not stationary, has no ACF, and must be differenced before any ACF-based method applies.",
    "work": [
-    "φ(1) = 1 − φ₁ − φ₂ = 0.",
-    "z = 1 is a root.",
-    "Unit root: B."
+    "An AR process has a unit root when z = 1 solves φ(z) = 1 − φ₁z − φ₂z² = 0.",
+    "At z = 1 the polynomial equals 1 − (φ₁ + φ₂) = 1 − 1 = 0.",
+    "So z = 1 is a root, and the process has a unit root and is not stationary."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Put z = 1 into the polynomial.",
@@ -118,9 +118,9 @@
    "explanation": "The middle number of ARIMA(p, d, q) is d, the number of differencings required — here 1. The 2 is the AR order of what remains, so after one differencing the series is a stationary AR(2). Confusing p with d is the standard error.",
    "check": "Read the middle number. It is d, not the AR order and not the MA order.",
    "work": [
-    "ARIMA(p, d, q): the middle number d counts differencings.",
-    "d = 1.",
-    "One differencing."
+    "In ARIMA(p, d, q), the middle number d is the number of differences needed to reach stationarity.",
+    "Here p = 2, d = 1 and q = 0, so the differenced series is a stationary AR(2).",
+    "So the process becomes stationary after one differencing."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Read the middle number.",
@@ -280,9 +280,9 @@
    "explanation": "Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)) = √(100/110) = 0.953. The first option is the lag-1 value √(100/101) and the third is the lag-20 value √(100/120). The point is how slowly this falls: a stationary AR(1) with φ = 0.9 would already be at 0.9¹⁰ = 0.35 by lag 10.",
    "check": "The correlation depends on both t and k — which is itself proof of non-stationarity, since a stationary ACF depends on k alone.",
    "work": [
-    "Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)).",
-    "= √(100/110).",
-    "≈ 0.953."
+    "For a random walk with y₀ = 0, Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)), because the two sums share the first t shocks.",
+    "Here t = 100 and t + k = 110, so the correlation is √(100/110) = √0.9091.",
+    "So the correlation between y₁₀₀ and y₁₁₀ is about 0.953."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Use the formula with t = 100 and k = 10.",
@@ -312,9 +312,9 @@
    "answer": "B",
    "explanation": "Stationarity uses the φ triangle: 0.4 + 0.3 = 0.7 < 1 ✓, 0.3 − 0.4 = −0.1 < 1 ✓, |0.3| < 1 ✓ — stationary. Invertibility uses the same triangle on the θ values: 0.6 + 0.4 = 1.0, which is not less than 1 ✗. The MA part sits exactly on the boundary, an MA unit root, so the process is not invertible.",
    "work": [
-    "AR: 0.7 < 1, −0.1 < 1, 0.3 < 1 — stationary.",
-    "MA: 0.6 + 0.4 = 1.0, not < 1.",
-    "Not invertible: B."
+    "Stationarity depends on the φ values: 0.4 + 0.3 = 0.7 < 1, 0.3 − 0.4 = −0.1 < 1 and |0.3| < 1, so the process is stationary.",
+    "Invertibility uses the same conditions on the θ values, but 0.6 + 0.4 = 1.0 is not less than 1.",
+    "So the MA part has a unit root, and the process is stationary but not invertible."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Test the two sides one by one.",
@@ -671,9 +671,9 @@
    "answer": "A",
    "explanation": "A unit-root series has an ACF near 1 at every short lag and decaying almost linearly, so it carries no usable information about order — it would suggest a very high AR order at every attempt. This is why d must be determined FIRST, and why a question describing a slowly decaying ACF is asking about differencing rather than about model order.",
    "work": [
-    "A unit-root ACF is near 1 and decays almost linearly.",
-    "It hides any AR/MA pattern.",
-    "Set d first: A."
+    "A series with a unit root has a sample ACF near 1 at short lags that falls very slowly.",
+    "This slow decay hides any AR or MA pattern, so the plots cannot show p and q.",
+    "The result is uninformative, so the analyst must difference the series before reading p and q."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Ask what a unit root does to the ACF.",

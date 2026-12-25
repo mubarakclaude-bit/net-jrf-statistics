@@ -310,7 +310,7 @@ I.append(q(11,"single","moderate","Why can a check of the pairwise correlations 
   "In the example x₃ = x₁ + x₂ + 0.1ε the largest pairwise correlation is 0.705 but the VIF of x₃ is 201. The VIF uses the regression on all the other regressors together."))
 I.append(q(12,"numeric","moderate","For two standardised regressors with r = 0.9, the variance of a prediction at a point that breaks the pattern, (1, −1), compared with a point that follows it, (1, 1), is larger by the factor:",
   ["19","9.5","1.9","81"],"A",
-  "The ratio is (1 + r)/(1 − r) = 1.9/0.1 = 19. The value 1.9 is 1 + r and 81 is 1/(1 − r)².",
+  "The ratio is (1 + r)/(1 − r) = 1.9/0.1 = 19. The value 1.9 is 1 + r and 81 is (0.9/0.1)².",
   check="The ratio must be much larger than 1, and at r = 0.99 it would be 199, so a smaller r gives a smaller ratio, 19."))
 I.append(q(13,"single","moderate","Which of the following DOES cause bias in the OLS estimator of a coefficient?",
   ["Omission of a relevant variable correlated with the regressor","Near multicollinearity among the regressors","Heteroscedastic errors","A large sample"],"A",

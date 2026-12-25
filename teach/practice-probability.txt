@@ -44,6 +44,9 @@ B With all coins fair (m = N) the answer must be 1, but this gives 9/7.
 C With all coins fair (m = N) the answer must be 1, but this gives 9/7.
 # jamprob-q09 probability-t8.classical
 Q Count the outcomes of two dice with x + y at most 3.
+W Both dice values are at least 1, so the condition |x| + |y| ≤ 3 becomes x + y ≤ 3.
+W The points that satisfy it are (1, 1), (1, 2) and (2, 1).
+W So the probability is 3/36 = 1/12.
 = total([1,2,3,4,5,6].map(x => [1,2,3,4,5,6].filter(y => x+y <= 3).length))/36
 A ~ The three points are right, but two dice have 36 equally likely outcomes, not 14.
 B ~ This would need 24 of the 36 outcomes; only 3 have a sum of at most 3.
@@ -84,6 +87,9 @@ B ~ This is 50/90, but the three parts add to 37/90.
 C ~ This is 38/90, close to but not equal to 37/90.
 # jamprob-q16 probability-t8.classical
 Q Count the ordered triples of faces that add to 6.
+W The sets of three faces with sum 6 are {3, 3, 0}, {3, 2, 1} and {2, 2, 2}.
+W They can appear in 3, 6 and 1 orders, which makes 10 results.
+W There are 6³ = 216 equally likely results, so the probability is 10/216 = 5/108.
 = (f => total(f.map(a => total(f.map(b => f.filter(c => a+b+c === 6).length)))))([1,-1,0,-2,2,3])/216
 A [3/216] This counts only the orders of 3, 3, 0.
 B ~ This is 18/216, but only 10 ordered triples add to 6.
@@ -129,6 +135,9 @@ B [3*4/52] This is the mean for three draws; there are two.
 D The mean is 2/13, which is listed.
 # jamprob-q25
 Q Find the chance for one card, then use the binomial formula for exactly 3 of 5.
+W The digit product is 16 only for the cards 28, 44 and 82, so p = 3/100 on each draw.
+W The draws are with replacement, so the number of times the event occurs in 5 draws is binomial.
+W The probability of exactly three is ⁵C₃(3/100)³(97/100)².
 = Array.from({length:100}, (_, i) => i).filter(i => floor(i/10)*(i%10) === 16).length === 3
 A The powers are swapped: this is the chance of the event exactly twice.
 C The chance per card is 3/100 = 0.03, not 0.3, and 9.7 is not a probability.
@@ -192,6 +201,9 @@ C ~ The expression is negative for x below 10 and between 30 and 50, so not ever
 D The count is 69 out of 100, which is listed.
 # jamprob-q34
 Q Use the symmetry of a fair coin.
+W For 12 fair coins, P(k heads) = C(12, k)/2¹².
+W Binomial coefficients are symmetric, so C(12, 5) = C(12, 12 − 5) = C(12, 7).
+W So exactly 5 heads has the same probability as exactly 7 heads.
 = near(C(12,5), C(12,7)) && !near(C(12,5), C(12,6)) && !near(C(12,5), C(12,4))
 B C(12, 6) = 924, but C(12, 5) = 792.
 C C(12, 4) = 495, but C(12, 5) = 792.
@@ -210,6 +222,9 @@ C [(1+6+15+20)/64] This is the chance of at most 3 heads. Exactly 4 also counts.
 D [(15+6+1)/64] This is the chance of at least 4 heads.
 # jamprob-q37
 Q Use Bayes' theorem with equal priors, then read off p.
+W The four cases are equally likely, so by Bayes' rule each case is weighted by its chance of giving a white ball.
+W These chances are 1/4, 2/4, 3/4 and 4/4, so P(all white | white drawn) = 4/(1 + 2 + 3 + 4) = 2/5.
+W Since 2/5 = 6/15, the value of p is 6.
 = 15*4/(1+2+3+4)
 B ~ This needs a chance of 8/15, but the chance is 4/10 = 6/15.
 C ~ This needs a chance of 9/15, but the chance is 4/10 = 6/15.
@@ -228,12 +243,18 @@ C [floor(33/91)] This is the whole part of p itself, not of 2/p.
 D 2/p = 5.5…, so the whole part is 5, which is listed.
 # jamprob-q43
 Q Find the largest possible P(A ∩ B), then divide by P(B).
+W The conditional probability is P(A | B) = P(A ∩ B)/P(B), and P(A ∩ B) is at most P(A) = 0.6.
+W The greatest value is p = 0.6/0.8 = 3/4, and it is reached when A lies inside B.
+W So 8p = 8 × 3/4 = 6.
 = 8*0.6/0.8
 A ~ This needs p = 3/8, but A inside B gives 0.6/0.8 = 3/4.
 C ~ This needs p = 5/8, but A inside B gives 0.6/0.8 = 3/4.
 D The value 8p = 6 is listed.
 # jamprob-q44 probability-t8.bounds
 Q Find the smallest and the largest possible P(A ∩ B).
+W The union has probability at most 1, so P(A ∩ B) ≥ P(A) + P(B) − 1 = 0.45.
+W The intersection lies inside both events, so P(A ∩ B) ≤ min(0.65, 0.80) = 0.65.
+W So P(A ∩ B) lies in the interval [0.45, 0.65].
 = [0.65+0.80-1, min(0.65, 0.80)]
 A The upper end is too large: A ∩ B lies inside A, so its chance is at most 0.65. The lower end must be 0.45.
 B The upper end is right, but the lower end is 0.65 + 0.80 − 1 = 0.45.
@@ -258,6 +279,9 @@ B This is P(A | B), which is conditional on B, not on Bᶜ.
 D The top must be the part of Aᶜ outside B, not all of Aᶜ.
 # jamprob-q48
 Q Count the arrangements of 3 successes with a success in the first place.
+W Given 3 successes in 5 trials, all C(5, 3) = 10 arrangements are equally likely, because p cancels.
+W If the first trial is a success, the other 2 successes fall in 4 trials, which gives C(4, 2) = 6 arrangements.
+W The conditional probability is 6/10 = 3/5.
 = C(4,2)/C(5,3)
 B [1-3/5] This is the chance that the first trial was a failure.
 C ~ One particular trial is 1 of 5, but three of the five trials are successes.
@@ -270,6 +294,9 @@ B ~ This is about 67 in 1000, but only 24 of the 1000 triples qualify.
 C ~ This is 25 in 1000, but 24 of the 1000 triples qualify.
 # jamprob-q50
 Q Among the outcomes with sum 6, count those that contain a 2.
+W The results with sum 6 are (1, 5), (2, 4), (3, 3), (4, 2) and (5, 1), and they are equally likely.
+W A 2 appears in two of them, (2, 4) and (4, 2).
+W So P(E2 | E1) = 2/5.
 = [1,2,3,4,5].filter(x => x === 2 || 6-x === 2).length/5
 A [1/5] This counts only one of (2, 4) and (4, 2).
 B ~ Only two of the five outcomes contain a 2.
@@ -301,6 +328,9 @@ C [2] This is the largest possible number of tails, not the average.
 D ~ Two tosses cannot give more than 2 tails.
 # slq-d1-04
 Q Add the chances of 0 and 1 defective items.
+W The number of defective items X is Binomial(10, 0.1), and "at most one" means X = 0 or X = 1.
+W P(X = 0) = 0.9¹⁰ = 0.3487 and P(X = 1) = 10 × 0.1 × 0.9⁹ = 0.3874.
+W Adding the two gives P(X ≤ 1) = 0.7361, which is about 0.736.
 = 0.9**10 + 10*0.1*0.9**9
 B ~ The two terms are 0.349 and 0.387, and they add to 0.736.
 C ~ The two terms are 0.349 and 0.387, and they add to 0.736.
@@ -370,6 +400,9 @@ B This is right only for independent events, which is not given.
 C This is the chance of neither, and only for independent events.
 # slq-d23-05
 Q Average P(E | F) and P(E | F′) with the weights of F and F′.
+W The law of total probability gives P(E) = P(E | F)P(F) + P(E | F′)P(F′).
+W Here P(F′) = 1 − 0.6 = 0.4, so P(E) = 0.5 × 0.6 + 0.6 × 0.4.
+W This gives P(E) = 0.30 + 0.24 = 0.54.
 = 0.5*0.6+0.6*0.4
 A [0.5*0.4+0.6*0.6] The weights are swapped: P(F) = 0.6 goes with 0.5.
 B [1-0.56] This is the complement of the value with swapped weights.
@@ -412,6 +445,9 @@ B Equal chances do not make the events equal: with outcomes 1, 2, 3, take {1, 2}
 C The events are not mutually exclusive, so they can occur together.
 # slq-d4-04
 Q List the multiples and find the two conditional chances.
+W For equally likely numbers, P(A | B) is the size of A ∩ B divided by the size of B.
+W A = {4, 8, 12, 16, 20, 24} has 6 numbers, B = {5, 10, 15, 20} has 4, and both contain only 20.
+W So P(A | B) = 1/4 and P(B | A) = 1/6, and their sum is 5/12.
 = 1/4+1/6
 A [1/6] This is P(B | A) alone.
 B ~ The two chances are 1/4 and 1/6, and they add to 5/12.

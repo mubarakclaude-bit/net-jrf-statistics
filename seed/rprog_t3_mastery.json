@@ -212,9 +212,9 @@
    "answer": "C",
    "explanation": "g was created globally, so lexical lookup finds global x=10; f's local x is only in the calling environment.",
    "work": [
-    "g was created globally: parent = global.",
-    "x found = 10.",
-    "Trap: f's x = 20 is in the caller, not g's parent."
+    "R looks for a free variable in the environment where the function was created, not where it was called.",
+    "The function g was created in the global environment, so it finds the global x = 10.",
+    "The x = 20 inside f belongs only to the caller, so f() returns 10."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask where g was made.",
@@ -471,9 +471,9 @@
    "explanation": "The retained counter increments once per call, giving 1, 2, 3 and then 4.",
    "check": "4",
    "work": [
-    "n survives between calls.",
-    "1, 2, 3, 4.",
-    "Fourth: 4."
+    "The operator <<- changes n in the enclosing environment, so n keeps its value between calls.",
+    "Starting from n = 0, each call adds 1, so the results are 1, 2, 3, 4.",
+    "The fourth call therefore returns the value 4."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask whether n starts again.",
@@ -690,9 +690,9 @@
    "explanation": "g is created after the local x binding exists, so g's enclosing environment is f's evaluation environment and it finds x=3.",
    "check": "3",
    "work": [
-    "g is created inside f: parent = f's environment.",
-    "x = 3 found first.",
-    "Returns 3."
+    "R looks for a free variable first in the environment where the function was created.",
+    "Here g is created inside f, so its enclosing environment is the one where x = 3.",
+    "R finds x = 3 before it reaches the global x = 10, so f() returns 3."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask where g was made.",

@@ -2881,7 +2881,7 @@ add("pr-t13-m-18", ["Ordinary r: n − 2 df.",
                     "= 20 − 2 − 2 = 16."], L="C")
 
 add("pr-t13-m-19", ["n = 4 under ρ = 0: r ~ Uniform(−1, 1).",
-                    "P(|r| ≥ 0.97) = 2(1 − 0.97) = 0.06.",
+                    "P(|r| ≥ 0.97) = 2 × 0.03 × 1/2 = 0.03.",
                     "So weak evidence."], L="D")
 
 add("pr-t13-m-20", ["At ρ = 0 the null law is symmetric and depends only on n.",

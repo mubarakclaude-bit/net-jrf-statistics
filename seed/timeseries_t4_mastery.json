@@ -119,9 +119,9 @@
    "explanation": "γ₀ = 1/(1 − 0.25) = 1/0.75 = 1.3333. This equals Σφ^(2j) = 1 + 0.25 + 0.0625 + ⋯, the sum from the MA(∞) representation.",
    "check": "It must exceed 1 = σ², which it does.",
    "work": [
-    "γ₀ = 1/(1 − 0.25).",
-    "= 1/0.75.",
-    "≈ 1.3333."
+    "The variance of a stationary AR(1) is γ₀ = σ²/(1 − φ²).",
+    "Putting in σ² = 1 and φ = 0.5 gives 1/(1 − 0.25) = 1/0.75.",
+    "So the variance is approximately 1.3333."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Divide by 1 − φ².",
@@ -151,9 +151,9 @@
    "answer": "B",
    "explanation": "ρₖ = φᵏ for an AR(1) and the recursion for higher orders — in each case a function of the coefficients alone. Multiplying σ² by a constant scales every γₖ equally, leaving the ratios unchanged. The shock variance sets the scale, the coefficients set the shape.",
    "work": [
-    "Scaling σ² scales every γₖ.",
-    "Ratios ρₖ unchanged.",
-    "Coefficients only: B."
+    "An autocorrelation is a ratio of autocovariances, ρₖ = γₖ/γ₀.",
+    "Changing σ² multiplies every γₖ by the same number, so this number cancels in the ratio.",
+    "So the autocorrelations depend on the coefficients only, not on σ²."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Double the shock variance and see what changes.",
@@ -249,9 +249,9 @@
    "explanation": "γ₀ = σ²(1−φ₂)/[(1+φ₂)((1−φ₂)²−φ₁²)] = 0.7/(1.3 × (0.49 − 0.25)) = 0.7/0.312 = 2.2436, simulated 2.2466. It exceeds the 1.3333 an AR(1) with φ = 0.5 would give, because the second lag adds persistence.",
    "check": "The step-by-step route gives the same: γ₀(1 − 0.5ρ₁ − 0.3ρ₂) = 1 with ρ₁ = 0.7143 and ρ₂ = 0.6571 yields 1/0.4457 = 2.2436.",
    "work": [
-    "γ₀ = σ²(1 − φ₂)/[(1 + φ₂)((1 − φ₂)² − φ₁²)].",
-    "= 0.7/(1.3 × 0.24) = 0.7/0.312.",
-    "≈ 2.2436."
+    "The variance of a stationary AR(2) is γ₀ = σ²(1 − φ₂)/[(1 + φ₂)((1 − φ₂)² − φ₁²)].",
+    "Putting in the numbers gives 0.7/[1.3 × (0.49 − 0.25)] = 0.7/0.312.",
+    "So the variance is approximately 2.2436."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Put the values into the variance formula.",
@@ -282,9 +282,9 @@
    "explanation": "ρ₂ = φ₁ρ₁ + φ₂ρ₀ = 0.5(0.7143) + 0.3(1) = 0.3571 + 0.3 = 0.6571, simulated 0.6577. Note it is larger than ρ₁² = 0.5102 would be, so the decay is slower than geometric.",
    "check": "The recursion then gives ρ₃ = 0.5(0.6571) + 0.3(0.7143) = 0.5429, simulated 0.5432.",
    "work": [
-    "ρ₁ = 0.5/0.7 = 0.7143.",
-    "ρ₂ = 0.5(0.7143) + 0.3.",
-    "≈ 0.6571."
+    "For an AR(2), ρ₁ = φ₁/(1 − φ₂), and later values follow ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂ with ρ₀ = 1.",
+    "Here ρ₁ = 0.5/0.7 = 0.7143, so ρ₂ = 0.5 × 0.7143 + 0.3 × 1 = 0.3571 + 0.3.",
+    "So the lag-2 autocorrelation is about 0.6571."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Find ρ₁, then take one more step.",
@@ -398,9 +398,9 @@
    "explanation": "Inverting γ₀ = 1/(1 − φ²): 1 − φ² = 1/2.7778 = 0.36, so φ² = 0.64 and |φ| = 0.8. The sign is not determined by the variance — ρ₁ would settle it.",
    "check": "Forward check: 1/(1 − 0.64) = 1/0.36 = 2.7778 ✓.",
    "work": [
-    "1 − φ² = 1/2.7778 = 0.36.",
-    "φ² = 0.64.",
-    "|φ| = 0.8."
+    "With σ² = 1, the AR(1) variance is γ₀ = 1/(1 − φ²), so 1 − φ² = 1/γ₀.",
+    "Here 1 − φ² = 1/2.7778 = 0.36, which gives φ² = 0.64.",
+    "Taking the square root, the modulus of the coefficient is |φ| = 0.8."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Solve the variance formula for φ.",
@@ -463,9 +463,9 @@
    "explanation": "ρ₁ = 0.5/(1 − (−0.2)) = 0.5/1.2 = 0.4167, then ρ₂ = 0.5(0.4167) + (−0.2)(1) = 0.2083 − 0.2 = 0.0083. The negative second coefficient both enlarges the denominator for ρ₁ and subtracts in the recursion, so the ACF collapses almost to zero by lag 2.",
    "check": "The two lags are working against each other here, unlike the (0.5, 0.3) case where ρ₂ stayed high at 0.6571.",
    "work": [
-    "ρ₁ = 0.5/1.2 = 0.4167.",
-    "ρ₂ = 0.5(0.4167) − 0.2.",
-    "≈ 0.008."
+    "For an AR(2), ρ₁ = φ₁/(1 − φ₂) and ρ₂ = φ₁ρ₁ + φ₂.",
+    "Here ρ₁ = 0.5/(1 + 0.2) = 0.4167, so ρ₂ = 0.5 × 0.4167 − 0.2 = 0.2083 − 0.2.",
+    "So the lag-2 autocorrelation is approximately 0.008."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Find ρ₁, then take one more step.",
@@ -528,9 +528,9 @@
    "explanation": "1/(1 − 0.9025) = 1/0.0975 = 10.2564. The amplification factor grows sharply near the unit circle: 1.33 at φ = 0.5, 2.78 at 0.8, 5.26 at 0.9 and 10.26 at 0.95, diverging as φ approaches 1.",
    "check": "A persistent process must be far more variable than its shocks, which rules out the small options at once.",
    "work": [
-    "γ₀ = 1/(1 − 0.95²).",
-    "= 1/0.0975.",
-    "≈ 10.26."
+    "The variance of a stationary AR(1) is σ²/(1 − φ²), so it becomes large when φ is near 1.",
+    "Putting in σ² = 1 and φ = 0.95 gives 1/(1 − 0.9025) = 1/0.0975.",
+    "So the variance is approximately 10.26."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Divide by 1 − φ².",
@@ -612,9 +612,9 @@
    "explanation": "ρ₁ = φ₁/(1 − φ₂) = 1.2/(1 − (−0.4)) = 1.2/1.4 = 0.8571. Note the negative φ₂ enlarges the denominator to 1.4, so ρ₁ falls below φ₁ even though φ₁ exceeds 1 — and the process is stationary, since 0.8 < 1, −1.6 < 1 and 0.4 < 1 all hold.",
    "check": "ρ₁ must lie in [−1, 1], which rules out the value 1.2 immediately.",
    "work": [
-    "ρ₁ = φ₁/(1 − φ₂).",
-    "= 1.2/1.4.",
-    "≈ 0.8571."
+    "For an AR(2), the lag-1 autocorrelation is ρ₁ = φ₁/(1 − φ₂).",
+    "Since φ₂ = −0.4, the denominator is 1 + 0.4 = 1.4, so ρ₁ = 1.2/1.4.",
+    "So the lag-1 autocorrelation is about 0.8571."
    ],
    "concept": "timeseries-t4.acvf",
    "asked": "Use the lag-1 equation.",

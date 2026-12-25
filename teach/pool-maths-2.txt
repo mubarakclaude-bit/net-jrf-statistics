@@ -1,6 +1,9 @@
 == maths_t9_mastery
 # ma-t9-m-01
 Q Divide the derivatives at 0 by factorials.
+W The degree-two Maclaurin polynomial is f(0) + f′(0)x + f″(0)x²/2!.
+W For eˣ every derivative is eˣ, and its value at 0 is 1.
+W So the polynomial is 1 + x + x²/2.
 = 1/fact(2) === .5
 B This stops at degree one.
 C The linear term is missing, and the square term is not halved.
@@ -25,6 +28,9 @@ B This must first be written as a quotient.
 D Used on a limit such as (x + 1)/x as x → 1, it gives a wrong value.
 # ma-t9-m-04
 Q Check the form, then compare the two slopes at 0.
+W At x = 0 the quotient has the form 0/0, so L'Hôpital's rule can be used.
+W Differentiate the top and the bottom separately to get cos x/1.
+W As x → 0, cos x → 1, so the limit is 1.
 = near(sin(1e-4)/1e-4, 1, 1e-6) ? 1 : 0
 A ~ Both parts go to 0, but their ratio does not.
 B The ratio stays at or below 1.
@@ -67,6 +73,9 @@ B This is a direct form.
 C One of the listed forms is a product.
 # ma-t9-m-09
 Q Check the form, then differentiate both parts.
+W At x = 0 the quotient has the form 0/0, so L'Hôpital's rule can be used.
+W Differentiate the top and the bottom separately to get [1/(1 + x)]/1.
+W As x → 0 this tends to 1, so the limit is 1.
 = near(log(1+1e-6)/1e-6, 1, 1e-5) ? 1 : 0
 B ~ Both parts go to 0, but their ratio does not.
 C ~ Both parts have the same sign.
@@ -91,6 +100,9 @@ B It does not change at all.
 D Its slope is always 1.
 # ma-t9-m-12
 Q Add the four terms at x = 0.1.
+W The degree-three Maclaurin polynomial for eˣ is 1 + x + x²/2 + x³/6.
+W At x = 0.1 the terms are 1, 0.1, 0.005 and 0.000167.
+W Their sum is 1.105167, which is approximately 1.10517.
 = round(1e5*(1+.1+.005+.001/6))/1e5
 A [1+.01] This uses only 1 + x².
 B [1+.1] This stops at degree one.
@@ -118,6 +130,9 @@ Q Test each claim.
 = why 1 + x is a Taylor polynomial of eˣ but differs from it away from 0.
 # ma-t9-m-16
 Q Find the value and two derivatives at 0.
+W The degree-two Maclaurin polynomial is f(0) + f′(0)x + f″(0)x²/2!.
+W For sin x we have f(0) = 0, f′(0) = cos 0 = 1 and f″(0) = −sin 0 = 0.
+W The constant term and the x² term vanish, so the polynomial is x.
 = near(sin(.1), .1, 2e-4)
 A This is the polynomial of degree three.
 B The second derivative at 0 is 0.
@@ -133,12 +148,18 @@ Q Test each claim.
 = why x² is continuous on the line but not uniformly.
 # ma-t9-m-19
 Q Check the form, then differentiate both parts.
+W Putting x = 0 gives the form 0/0, so L'Hôpital's rule applies.
+W Differentiate the top and the bottom separately: this gives eˣ/1.
+W As x → 0, eˣ → e⁰ = 1, so the limit is 1.
 = near((exp(1e-6)-1)/1e-6, 1, 1e-5) ? 1 : 0
 A ~ Both parts go to 0, but their ratio does not.
 B This is the slope at x = 1.
 D The ratio stays bounded near 0.
 # ma-t9-m-20
 Q Use the mean value theorem on two points.
+W The mean value theorem gives |f(x) − f(y)| ≤ M|x − y|, where M > 0 is a bound for |f′|.
+W For any ε > 0 take δ = ε/M; then |x − y| < δ gives |f(x) − f(y)| < ε.
+W The same δ works at every point of the interval, so f is uniformly continuous there.
 = why |f(x) − f(y)| ≤ M|x − y|, so one δ works.
 A x has a bounded slope and never repeats.
 B x on the whole line has slope 1 and is unbounded.
@@ -146,12 +167,18 @@ C A differentiable function is always continuous.
 == maths_t10_mastery
 # ma-t10-m-01
 Q Differentiate in x and treat y as a number.
+W To find fₓ, treat y as a constant and differentiate with respect to x.
+W The term x²y gives 2xy, and the term 3xy² gives 3y².
+W Adding the two results gives fₓ = 2xy + 3y².
 = why x² gives 2x and x gives 1.
 B This is the derivative in y.
 C This is the mixed second derivative.
 D In 3xy² the factor y² stays as it is.
 # ma-t10-m-02
 Q Differentiate in y and treat x as a number.
+W To find fᵧ, treat x as a constant and differentiate with respect to y.
+W The term x²y gives x², and the term 3xy² gives 6xy.
+W Adding the two results gives fᵧ = x² + 6xy.
 = why y gives 1 and y² gives 2y.
 A This is the derivative in x.
 C This is the mixed second derivative.
@@ -204,6 +231,9 @@ B The second part is 2y = 4.
 D The two parts are swapped.
 # ma-t10-m-08
 Q Find the length of the gradient (2, 4).
+W The gradient of f = x² + y² is the vector (2x, 2y).
+W At the point (1, 2) the gradient is (2, 4).
+W Its magnitude is √(2² + 4²) = √20 = 2√5.
 = near(sqrt(4+16), 2*sqrt(5), 1e-9)
 A [sqrt(5)] This is the length of (1, 2).
 B [1+4] This is the value of f.
@@ -237,6 +267,9 @@ B The part 6y is missing.
 D The part 2x is missing.
 # ma-t10-m-12
 Q Ask which direction gives the most.
+W The directional derivative along a unit vector u is the dot product ∇f·u.
+W By the Cauchy–Schwarz inequality this is at most ‖∇f‖ × ‖u‖ = ‖∇f‖.
+W It reaches this value when u points along ∇f, so the maximum is ‖∇f‖.
 = why ∇f·u = ‖∇f‖cos θ is largest at θ = 0.
 A ~ Zero is the slope along a level curve.
 B A product of slopes is not a slope.
@@ -252,6 +285,9 @@ C The gradient gives only the steepest direction.
 D A zero vector has no direction.
 # ma-t10-m-14
 Q Take the dot product with the unit vector.
+W The directional derivative along a unit vector u is Dᵤf = ∇f·u.
+W Here ∇f = (2x, 2y), which is (2, 4) at the point (1, 2).
+W So Dᵤf = 2 × 3/5 + 4 × 4/5 = 6/5 + 16/5 = 22/5.
 = (2*3+4*4)/5
 A [2] This is the first part of the gradient.
 C [4] This is the second part of the gradient.
@@ -301,6 +337,9 @@ C The speeds x′ and y′ are missing.
 == maths_t11_mastery
 # ma-t11-m-01
 Q Find the second derivatives and combine them.
+W The Hessian determinant is D = fₓₓfᵧᵧ − (fₓᵧ)².
+W For f = x² − y² the second derivatives are fₓₓ = 2, fᵧᵧ = −2 and fₓᵧ = 0.
+W So D = 2 × (−2) − 0² = −4, which also shows that the origin is a saddle point.
 = 2*(-2)-0
 B [2*2] The sign of the y part is lost.
 C [2-2] This adds the second derivatives.
@@ -343,6 +382,9 @@ C x⁴ + y⁴ has a minimum.
 D x⁴ + y⁴ has no saddle.
 # ma-t11-m-06
 Q Find the second derivatives and multiply.
+W The Hessian determinant is D = fₓₓfᵧᵧ − (fₓᵧ)².
+W For f = x² + 2y² the second derivatives are fₓₓ = 2, fᵧᵧ = 4 and fₓᵧ = 0.
+W So D = 2 × 4 − 0² = 8.
 = 2*4
 A [2*2] This uses 2 for the y part, which is 4.
 C [2] This is fₓₓ alone.
@@ -419,12 +461,18 @@ Q Test each claim.
 = why −x⁴ − y⁴ has D = 0 and a maximum.
 # ma-t11-m-16
 Q Look at the size of each square.
+W A square is never negative, so x² + 2y² ≥ 0 for all x and y.
+W At the origin both squares are zero, so f(0, 0) = 0.
+W The function reaches its lower bound there, so the minimum value is 0.
 = 0
 A [1] The value at the origin is smaller.
 B [2] The value at the origin is smaller.
 C [-1] Squares cannot add to a negative number.
 # ma-t11-m-17
 Q Take the candidate with both coordinates negative.
+W By Lagrange multipliers, 1 = 2λx and 1 = 2λy, so x = y at every candidate point.
+W The circle x² + y² = 1 then gives x = y = 1/√2 or x = y = −1/√2.
+W The sum x + y is smaller at the negative point, so the minimum is −2/√2 = −√2.
 = why Each coordinate is −1/√2.
 B ~ The point (−1, 0) already gives a smaller value.
 C ~ The value −1.414 is smaller.
@@ -434,6 +482,9 @@ Q Test each claim.
 = why Some solutions are minima, so they must be compared.
 # ma-t11-m-19
 Q Use the symmetry of the equations.
+W By Lagrange multipliers, 2x = λ and 2y = λ, so x = y at the minimum.
+W Put x = y into the constraint x + y = 1 to get 2x = 1.
+W So the minimising coordinates are (1/2, 1/2).
 = 1/4+1/4 < 1
 A Its value is 1, larger than 1/2.
 B Its value is 1, larger than 1/2.
@@ -486,6 +537,9 @@ B The factor r appears once.
 C The factor dr is missing.
 # ma-t12-m-05
 Q Integrate r over the radius, then over the angle.
+W In polar coordinates the area element is r dr dθ, so the area is ∫₀^(2π) ∫₀¹ r dr dθ.
+W The inner integral is r²/2 from 0 to 1, which is 1/2.
+W Integrating 1/2 over θ from 0 to 2π gives the area (1/2) × 2π = π.
 = near(2*PI*integ(r=>r,0,1), PI, 1e-6)
 B This is the length of the circle.
 C [1] The angle has been left out.
@@ -501,6 +555,9 @@ C A length is a single integral.
 D Curvature is not found this way.
 # ma-t12-m-07
 Q Integrate in y, then in x.
+W Do the inner integral first, treating x as a constant: ∫₀¹ (x + y) dy = x + 1/2.
+W Then integrate over x: ∫₀¹ (x + 1/2) dx = 1/2 + 1/2.
+W The value of the double integral is 1.
 = 1/2+1/2
 A [1/2] This is the integral of x alone.
 B [1+1] The mean of x + y over the square is 1, not 2.
@@ -516,6 +573,9 @@ B There is no z in the plane.
 C That happens only for some regions.
 # ma-t12-m-09
 Q Integrate in y first.
+W For each x, y runs from 0 to x, so the inner integral is ∫₀ˣ x dy = x².
+W The outer integral is then ∫₀¹ x² dx.
+W Its value is x³/3 from 0 to 1, which is 1/3.
 = near(integ(x=>x*x,0,1), 1/3, 1e-6) ? 1/3 : 0
 B ~ This is the area of the triangle.
 C ~ The integrand is at most 1 on an area of 1/2.
@@ -540,6 +600,9 @@ B The factor r appears once.
 D The angle cancels.
 # ma-t12-m-12
 Q Square the radius.
+W The area of a disk of radius r is πr².
+W Here r = 2, so r² = 4.
+W The area of the disk is therefore 4π.
 = near(2*PI*integ(r=>r,0,2), 4*PI, 1e-6)
 A This leaves out one factor 2.
 B This is the area for radius 1.
@@ -555,6 +618,9 @@ C That is an integral along a curve.
 D That needs the coordinates in the integrand.
 # ma-t12-m-14
 Q Add the means of the three variables.
+W The integral of a sum is the sum of the integrals, so we can treat x, y and z one at a time.
+W Over the unit cube each of x, y and z has integral 1/2, because ∫₀¹ x dx = 1/2 and the other two integrals give 1.
+W The total is 1/2 + 1/2 + 1/2 = 3/2.
 = 3/2
 A [1] This leaves out one variable.
 C [1/2] This is the part from one variable.
@@ -573,6 +639,9 @@ B [1] This leaves out π.
 C [2*2] This is the square around the disk.
 # ma-t12-m-17
 Q Find the determinant, then drop the sign.
+W The Jacobian is the determinant of the partial derivatives of (x, y) with respect to (u, v).
+W Here it is det[[1, 1], [1, −1]] = 1 × (−1) − 1 × 1 = −2.
+W Its absolute value is 2, so dx dy = 2 du dv.
 = abs(1*(-1)-1*1)
 B [abs(1*1)] This uses only one of the two products.
 C [1/2] This is the factor for the inverse map.
@@ -646,18 +715,27 @@ C [4] This is for degree up to 3.
 D [5] This is for degree up to 4.
 # ma-t13-m-06
 Q Test the zero vector.
+W Every subspace must contain the zero vector (0, 0).
+W Here 0 + 0 = 0, which is not 1, so (0, 0) is not in the set.
+W The set is therefore not a subspace.
 = 0+0 !== 1
 A The origin is not on the line.
 C It has many points, and none is the origin.
 D It is only a line.
 # ma-t13-m-07
 Q Test the zero vector, sums and multiples.
+W A subspace must contain the zero vector and be closed under addition and scaling.
+W The point (0, 0) satisfies y = 2x, and sums and multiples of points on this line stay on the line.
+W So the set is a subspace of R².
 = why All three stay on the line.
 A It passes through the origin.
 B A basis has only a few vectors.
 D It is a set of many vectors.
 # ma-t13-m-08
 Q Count the independent directions.
+W The dimension of a span is the number of independent vectors in it.
+W Here (2, 0) = 2 × (1, 0), so the second vector adds no new direction.
+W The span is a single line, so its dimension is 1.
 = 1
 A [2] The second vector is twice the first.
 B [0] The vectors are not zero.
@@ -709,6 +787,9 @@ C The sign of the middle one is lost.
 D The first two are swapped.
 # ma-t13-m-14
 Q Add the dimensions and take away the overlap.
+W The dimension formula is dim(U + W) = dim(U) + dim(W) − dim(U ∩ W).
+W The common part is subtracted once, because it is counted in both U and W.
+W So dim(U + W) = 3 + 2 − 1 = 4.
 = 3+2-1
 A [3+2] This counts the overlap twice.
 C [3+2+1] This adds the overlap.
@@ -718,6 +799,9 @@ Q Test each claim.
 = why The two axes together are not closed under addition.
 # ma-t13-m-16
 Q Compare the number of vectors with the dimension.
+W In a space of dimension n, at most n vectors can be linearly independent.
+W R² has dimension 2, and we are given three vectors, which is more than two.
+W So the three vectors must be linearly dependent.
 = 3 > 2
 A At most two can be independent.
 B A basis has exactly two.
@@ -736,12 +820,18 @@ Q Test each claim.
 = why An extra vector would make the set dependent.
 # ma-t13-m-19
 Q Check independence, then count.
+W Two non-zero vectors are dependent only when one is a multiple of the other.
+W These vectors are not proportional, so they are linearly independent.
+W R² has dimension 2, so two independent vectors form a basis of R².
 = why Two independent vectors fill the plane.
 A Dependent would mean proportional.
 B They point in different directions.
 D Equal vectors are proportional.
 # ma-t13-m-20
 Q Look for a vector built from the others.
+W The dimension of a span is the number of independent vectors in it.
+W Here (1, 1, 0) = (1, 0, 0) + (0, 1, 0), so the third vector adds no new direction.
+W The first two vectors are independent, so the dimension is 2.
 = 3-1
 A [3] The third vector is the sum of the first two.
 B [1] The first two are not proportional.
@@ -803,6 +893,9 @@ C The last entry is not 0.
 D Other rows may have pivots.
 # ma-t14-m-07
 Q Take the rank from the number of unknowns.
+W In a consistent system, the number of free variables is the number of unknowns minus the rank.
+W Here there are 5 unknowns and the rank is 3.
+W So the system has 5 − 3 = 2 free variables.
 = 5-3
 A [3] This is the number of pivots.
 B [5] This is the number of unknowns.
@@ -827,18 +920,27 @@ C No inverse is needed.
 D A low rank gives even more solutions.
 # ma-t14-m-10
 Q Take the rank from the number of columns.
+W The rank–nullity theorem says that rank + nullity = number of columns.
+W Here A has 4 columns and its rank is 2.
+W So the nullity of A is 4 − 2 = 2.
 = 4-2
 A [4] This is the number of columns.
 C [1] This would need rank 3.
 D [4+2] The rank is taken away, not added.
 # ma-t14-m-11
 Q Compare the two ranks.
+W A linear system is consistent only when rank(A) = rank([A|b]).
+W Here the ranks are 2 and 3, so row reduction gives a row that says 0 = a non-zero number.
+W No solution can satisfy that row, so the system is inconsistent.
 = why There is a row that says 0 = a non-zero number.
 A There is no solution at all.
 B There is no solution at all.
 D Here b is not zero.
 # ma-t14-m-12
 Q Count the free variables.
+W In a consistent system, the number of free variables is the number of unknowns minus the rank.
+W Here that number is 3 − 3 = 0, so no variable can be chosen freely.
+W Every unknown has one fixed value, so the solution is unique.
 = why 3 − 3 = 0.
 A That needs a free variable.
 B It is given as consistent.
@@ -866,6 +968,9 @@ Q Test each claim.
 = why A free variable gives infinitely many solutions.
 # ma-t14-m-16
 Q Count the free variables.
+W In a consistent system, the number of free variables is the number of unknowns minus the rank.
+W Here there are 6 − 4 = 2 free variables.
+W Each free variable can take any real value, so there are infinitely many solutions.
 = 6-4 === 2
 A That needs rank 6.
 B It is given as consistent.
@@ -884,12 +989,18 @@ Q Test each claim.
 = why A free variable gives infinitely many solutions.
 # ma-t14-m-19
 Q Check whether the rows are multiples.
+W A 2 × 2 matrix has full rank 2 when its determinant is not zero.
+W Here the determinant is 1 × (−1) − 1 × 1 = −2.
+W It is not zero, so the rows are independent and the rank is 2.
 = 1*(-1)-1*1 === -2 ? 2 : 0
 A [1] The rows are not multiples of one another.
 B [0] The matrix is not zero.
 D [4] This is the number of entries.
 # ma-t14-m-20
 Q Check consistency, then count free variables.
+W Equal ranks of A and [A|b] mean that the system is consistent.
+W Since r < n, there are n − r free variables, and this number is above zero.
+W Each free variable can take any real value, so there are infinitely many solutions.
 = why Equal ranks give a solution, and n − r is positive.
 A That needs r = n.
 B Equal ranks mean it is consistent.
@@ -897,6 +1008,9 @@ C There are n − r of them.
 == maths_t15_mastery
 # ma-t15-m-01
 Q Divide v·u by u·u.
+W The coefficient for projecting v onto u is (v·u)/(u·u).
+W Here v·u = 3 × 1 + 1 × 1 = 4 and u·u = 1 + 1 = 2.
+W So the projection coefficient is 4/2 = 2.
 = (3+1)/(1+1)
 B [1] The dot product is 4 and u·u is 2.
 C [3] This is one coordinate of v.
@@ -984,6 +1098,9 @@ C [3*4] This multiplies the coordinates.
 D [9+16] The square root is missing.
 # ma-t15-m-11
 Q Put u·u = 1 into the formula.
+W The projection of v onto u is [(v·u)/(u·u)]u.
+W A unit vector has length 1, so u·u = 1 and the denominator disappears.
+W The projection is therefore (v·u)u, a vector along u.
 = why The divisor disappears.
 A This is v itself.
 B This is a number, and a projection is a vector.
@@ -1008,6 +1125,9 @@ C The coordinates usually change.
 D The signs may change.
 # ma-t15-m-14
 Q Find the determinant and square the scale.
+W For a 2 × 2 matrix, a common factor c outside the matrix multiplies the determinant by c².
+W The matrix [[1, −1], [1, 1]] has determinant 1 + 1 = 2, and the factor gives (1/√2)² = 1/2.
+W So det(Q) = (1/2) × 2 = 1.
 = round(2*(1/sqrt(2))**2)
 A [-1] The two products add here: 1 + 1.
 C [0] The columns are at right angles, so the determinant is not 0.
@@ -1026,6 +1146,9 @@ B The square root is missing.
 C The determinant does not depend on x.
 # ma-t15-m-17
 Q Take away the part along (1, 1).
+W Gram–Schmidt keeps the first vector (1, 1) and subtracts from (1, 0) its projection onto (1, 1).
+W The projection is (1/2)(1, 1), because (1, 0)·(1, 1) = 1 and (1, 1)·(1, 1) = 2.
+W The second orthogonal vector is (1, 0) − (1/2, 1/2) = (1/2, −1/2).
 = 1-1/2 === 1/2 && 0-1/2 === -1/2
 B This is not at right angles to (1, 1).
 C This is the first vector.
@@ -1054,6 +1177,9 @@ C This is 1 for every basis vector.
 == maths_t16_mastery
 # ma-t16-m-01
 Q Add the diagonal.
+W The trace of a square matrix is the sum of its diagonal entries.
+W The diagonal entries of A are 1 and 4.
+W So tr(A) = 1 + 4 = 5.
 = 1+4
 B [4] This is one diagonal entry.
 C [1+2+3+4] This adds every entry.
@@ -1069,6 +1195,9 @@ C The matrix [[1, 0], [0, −1]] has trace 0 and an inverse, but [[0, 1], [0, 0]
 D Then A is the zero matrix.
 # ma-t16-m-03
 Q Multiply the determinants.
+W The determinant of a product is the product of the determinants, det(AB) = det(A) det(B).
+W Put in the values to get (−2) × 3.
+W So det(AB) is equal to −6.
 = -2*3
 A [-2+3] The determinants are multiplied, not added.
 B [2*3] The sign has been lost.
@@ -1102,12 +1231,18 @@ C This would need (AB)² = I.
 D This would need ABBA = I.
 # ma-t16-m-07
 Q Take a factor 3 from each row.
+W For an n × n matrix, det(cA) = cⁿ det(A), because each of the n rows is multiplied by c.
+W Here n = 3 and c = 3, so the factor is 3³ = 27.
+W So det(3A) = 27 × 2 = 54.
 = 3**3*2
 A [3*2] This takes a factor from one row only.
 B [3**2*2] This takes a factor from two rows only.
 D [3**3] This leaves out det(A).
 # ma-t16-m-08
 Q Work out ad − bc.
+W The determinant of a 2 × 2 matrix [[a, b], [c, d]] is ad − bc.
+W Here ad = 2 × 1 = 2 and bc = 1 × 1 = 1.
+W So the determinant is 2 − 1 = 1.
 = 2*1-1*1
 A [2*1+1*1] The second product is taken away, not added.
 B [1*1-2*1] The order is reversed.
@@ -1138,6 +1273,9 @@ B The rows depend on the basis.
 D The inverses are similar, not equal.
 # ma-t16-m-12
 Q Add the eigenvalues.
+W The trace of a matrix equals the sum of its eigenvalues.
+W The eigenvalues here are 2, −1 and 4.
+W So the trace is 2 − 1 + 4 = 5.
 = 2-1+4
 A [2*4] The product of all three is −8.
 B [2*(-1)*4] This is the determinant.
@@ -1165,6 +1303,9 @@ Q Test each claim.
 = why An inverse needs a non-zero determinant.
 # ma-t16-m-16
 Q Square the matrix, then add the diagonal.
+W First multiply A by itself, which gives A² = [[7, 10], [15, 22]].
+W The diagonal entries are 1 × 1 + 2 × 3 = 7 and 3 × 2 + 4 × 4 = 22.
+W The trace is their sum, so tr(A²) = 7 + 22 = 29.
 = (1+6)+(6+16)
 A [5**2] This squares the trace.
 B [1+4+16] The trace of A² is Σλᵢ², not a sum of some squared entries.
@@ -1177,6 +1318,9 @@ C This is the rule for two factors.
 D Moving P round cancels it.
 # ma-t16-m-18
 Q Take a factor −1 from each of three rows.
+W For an n × n matrix, det(−A) = (−1)ⁿ det(A), because every row changes sign.
+W Here n = 3, so the factor is (−1)³ = −1.
+W So det(−A) = −1 × (−2) = 2.
 = (-1)**3*(-2)
 A [-2] With three rows the sign changes.
 C [3*(-2)] The factor is (−1)³, not 3.

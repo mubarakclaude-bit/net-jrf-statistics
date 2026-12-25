@@ -28,6 +28,9 @@ B An instrument that never changes cannot move anything.
 D Then it would be useless.
 # regression-t8-m-04
 Q Divide the two covariances.
+W With one instrument Z for one endogenous regressor X, the IV estimate is Cov(Z, Y)/Cov(Z, X).
+W Here the covariances are 3 and 1.5, so the ratio is 3/1.5.
+W The IV estimate is therefore equal to 2.
 = 3/1.5
 A [1.5/3] This is upside down.
 B [3-1.5] This subtracts.
@@ -61,6 +64,9 @@ B The covariance with the error is needed, scaled by Var(X).
 D The bias is added, not a scale factor.
 # regression-t8-m-08
 Q Add the bias to β.
+W When X is correlated with the error, the OLS slope tends to β + Cov(X, u)/Var(X).
+W Here this is 2 + 0.8/2 = 2 + 0.4.
+W The probability limit is 2.4, which is above the true value 2.
 = 2+.8/2
 A [2-.8/2] The sign of the bias is wrong.
 B [2+.8] The covariance has not been divided by Var(X).
@@ -85,6 +91,9 @@ C That ignores the instrument.
 D Standard errors do not enter the estimate.
 # regression-t8-m-11
 Q Divide the two changes.
+W The Wald IV estimate is the change in mean Y divided by the change in mean X caused by the policy.
+W Here the changes are 0.9 and 0.3, so the ratio is 0.9/0.3.
+W The Wald IV estimate is equal to 3.
 = round(.9/.3)
 A [.3] This is the change in X.
 B [.9-.3] This subtracts.
@@ -125,12 +134,18 @@ B It is zero only when the covariance is zero.
 D The estimate can still be worked out.
 # regression-t8-m-16
 Q Divide the two coefficients.
+W With one instrument and one endogenous regressor, the IV estimate is the reduced-form coefficient divided by the first-stage coefficient.
+W Putting in the given values gives 1.2/0.4.
+W The IV estimate is 3, and 3 × 0.4 gives back 1.2.
 = round(1.2/.4)
 A ~ This is close to the ratio upside down.
 B [1.2-.4] This subtracts.
 C [1.2+.4] This adds.
 # regression-t8-m-17
 Q Divide the two covariances.
+W With one instrument for one endogenous regressor, the IV ratio is Cov(Z, Y)/Cov(Z, X).
+W Putting in the given values gives 0.48/0.08.
+W The IV ratio is 6; a small first-stage covariance makes the ratio large.
 = round(.48/.08)
 B ~ This is off by a factor of 10.
 C ~ The ratio is 48/8.
@@ -153,6 +168,9 @@ B It divides by the change in treatment, which is not zero.
 D Least squares ignores the instrument.
 # regression-t8-m-20
 Q Divide the two effects.
+W The instrument changes Y only through X, so the IV estimate is the reduced-form effect divided by the first-stage effect.
+W Putting in the given values gives 0.72/0.24.
+W The IV estimate is 3, the change in Y per unit change in X.
 = round(.72/.24)
 A [.24] This is the first-stage effect.
 B [.72-.24] This subtracts.
@@ -187,6 +205,9 @@ B It is set inside the system.
 D It changes with the market.
 # regression-t9-m-04
 Q Compare the two counts.
+W The order condition compares the number of excluded exogenous variables with the number of endogenous variables on the right-hand side.
+W Here there are 2 excluded exogenous variables and only 1 endogenous variable.
+W Since 2 > 1, the equation is overidentified by the order condition.
 = 2 > 1
 A That needs fewer excluded variables than endogenous ones.
 B That needs equal counts.
@@ -247,6 +268,9 @@ C That would need columns that are not proportional.
 D The rank is at most the number of columns.
 # regression-t9-m-11
 Q Compare the columns.
+W The rank of a matrix is the number of its linearly independent rows or columns.
+W The determinant is 2 × 2 − 4 × 1 = 0, so the two columns are dependent and the rank is below 2.
+W The matrix is not zero, so its rank is 1.
 = 2*2-4*1 === 0 ? 1 : 2
 A [0] The matrix is not zero.
 B [2] The second column is twice the first.
@@ -287,6 +311,9 @@ B That needs k > m.
 D Both conditions hold.
 # regression-t9-m-16
 Q Set demand equal to supply and collect P.
+W In equilibrium, demand equals supply: 10 − 2P + 3Y + u_d = 2 + P + 4W + u_s.
+W Collecting the terms with P on one side gives 3P = 8 + 3Y − 4W + u_d − u_s.
+W To solve for P we divide by 3, so the denominator is 3.
 = 1+2
 A [-(1+2)] The sign belongs to moving P to the other side.
 B [2] This leaves out the supply slope.
@@ -310,6 +337,9 @@ D This cannot replace the missing information.
 # regression-t9-m-20
 T Demand is Q=10−2P+3Y+u_d and supply is Q=2+P+4W+u_s. In the reduced form for P, the coefficient on Y is:
 Q Set demand equal to supply and solve for P.
+W The reduced form for P comes from setting demand equal to supply and solving for P.
+W This gives 3P = 8 + 3Y − 4W + u_d − u_s.
+W Dividing by 3 turns 3Y into Y, so the coefficient on Y is 1.
 = 3/(1+2)
 A [-3/3] More income raises demand, and so the price.
 B [2] This is the size of the demand slope.
@@ -344,6 +374,9 @@ B These still carry the problem.
 D These carry the unwanted part.
 # regression-t10-m-04
 Q Divide the two slopes.
+W With one instrument for one endogenous regressor, the 2SLS estimate is the reduced-form slope divided by the first-stage slope.
+W The reduced-form slope is 3 and the first-stage slope is 1.5.
+W The estimate is 3/1.5 = 2.
 = 3/1.5
 A [1.5/3] This is upside down.
 B [3-1.5] This subtracts.
@@ -377,6 +410,9 @@ B This is the reduced form.
 D This works only when Z and X have the same number of columns, and then Z′X must be inverted.
 # regression-t10-m-08
 Q Use deviations from the means.
+W The first-stage slope is S_ZX/S_ZZ, the centred cross-product divided by the sum of squares of Z.
+W Z has mean 0, so S_ZX = (−1)(1) + 0(2) + 1(4) = 3 and S_ZZ = 1 + 0 + 1 = 2.
+W The slope is 3/2 = 1.5.
 = (-1*1+0*2+1*4)/2
 A ~ The products add to 3, and the squares to 2.
 B [2] This is the sum of squares of Z.
@@ -436,12 +472,18 @@ D It is the method that suffers most.
 # regression-t10-m-16
 T A reduced-form slope of 3 divided by a first-stage slope of 1.5 gives a 2SLS estimate of:
 Q Divide the two slopes.
+W The first stage tells how much X changes per unit of Z, and the reduced form tells how much Y changes per unit of Z.
+W Dividing them gives the change in Y per unit of X, which is 3/1.5.
+W The 2SLS estimate is 2, and the check 2 × 1.5 = 3 gives back the reduced form.
 = 3/1.5
 A ~ The ratio is exactly 2.
 B [1.5] This is the first-stage slope.
 C [3] This is the reduced-form slope.
 # regression-t10-m-17
 Q Divide the two coefficients.
+W With one instrument and one endogenous regressor, 2SLS equals the reduced-form coefficient divided by the first-stage coefficient.
+W Putting in the values gives 0.84/0.28.
+W The estimate is 3, the effect on Y per unit of X.
 = round(.84/.28)
 B [.28] This is the first-stage coefficient.
 C [.84-.28] This subtracts.
@@ -502,6 +544,9 @@ B Instruments are a different subject.
 D Residuals are a different subject.
 # regression-t11-m-04
 Q Take one from the number of categories.
+W When a regression has an intercept, a factor with k categories needs k − 1 dummy variables.
+W All k dummies together would add up to the intercept column and make the design matrix rank deficient.
+W With 5 categories we use 5 − 1 = 4 dummies.
 = 5-1
 A [5-2] This merges two categories.
 B [5] This falls into the dummy trap.
@@ -544,6 +589,9 @@ B [12] This falls into the dummy trap.
 C [12+1] There are only 12 months.
 # regression-t11-m-09
 Q Take one line from the other.
+W The interaction model is y = β₀ + β₁x + δD + γDx + u, where D is 1 for one group and 0 for the other.
+W At value x the mean is (β₀ + δ) + (β₁ + γ)x when D = 1, and β₀ + β₁x when D = 0.
+W Subtracting the two means gives the group difference δ + γx.
 = why The common parts cancel.
 B This is the gap at x = 0 only.
 C This is the gap in slopes.
@@ -559,6 +607,9 @@ C The intercept is the height of this group.
 D Its fitted value uses the intercept.
 # regression-t11-m-11
 Q Add the shift to the baseline.
+W Without an interaction, the dummy coefficient is the shift in the intercept from the baseline group to the other group.
+W The baseline intercept is 10 and the shift is 3.
+W The group intercept is 10 + 3 = 13.
 = 10+3
 A [10-3] The shift is positive.
 B [10] This is the reference group.
@@ -599,12 +650,18 @@ B This is β₀ at x = 0.
 D A coefficient is not a variance.
 # regression-t11-m-16
 Q Turn the change in logs into a ratio.
+W When log y is the response, a dummy with coefficient β changes y by exactly 100(e^β − 1) per cent.
+W For β = 0.20 we have e^0.20 = 1.2214.
+W The exact effect is about 22.14%, while 20% is only the approximation for small β.
 = near(100*(exp(.2)-1), 22.14, .005)
 A ~ This is the rough value 100β.
 B ~ This is close to the fall for β = −0.2.
 C ~ This is off by a factor of about 10.
 # regression-t11-m-17
 Q Put D = 1 and x = 4.
+W Putting D = 1 into the equation gives y = (5 + 3) + (2 − 0.5)x = 8 + 1.5x.
+W At x = 4 this becomes 8 + 1.5 × 4 = 8 + 6.
+W The predicted value is 14.
 = 5+2*4+3-.5*4
 B [5+2*4] This is the value for D = 0.
 C ~ The interaction takes away 2, not 1.
@@ -655,12 +712,18 @@ C This gives the odds.
 D This is negative for negative η.
 # regression-t12-m-03
 Q Divide p by 1 − p.
+W The odds are the probability of success divided by the probability of failure, p/(1 − p).
+W For p = 0.75 this is 0.75/0.25.
+W The odds are 3, that is, three to one.
 = .75/.25
 A [.75] This is the probability.
 B ~ This is 1/p.
 D ~ This is 1/(1 − p).
 # regression-t12-m-04
 Q Divide p by 1 − p.
+W The odds of an event are p/(1 − p), success against failure.
+W For p = 0.8 the probability of failure is 0.2, so the odds are 0.8/0.2.
+W The odds are 4, that is, four to one.
 = round(.8/(1-.8))
 A [.8] This is the probability.
 B [1] This belongs to p = 0.5.
@@ -721,6 +784,9 @@ C It is a factor, not a number of points.
 D The log-odds rise by ln 2.
 # regression-t12-m-11
 Q Put η = 1 into the formula.
+W The logistic model turns the linear predictor η into a probability by p = 1/(1 + e^(−η)).
+W For η = 1 we have e^(−1) = 0.3679, so p = 1/1.3679.
+W The fitted probability is about 0.7311, above one half because η is positive.
 = round(1e4/(1+exp(-1)))/1e4
 A [1/(1+exp(0))] This is for η = 0.
 B [round(1e4/(1+exp(1)))/1e4] This is for η = −1.
@@ -736,6 +802,9 @@ B It keeps rising towards its limit.
 C The model stays a logistic model.
 # regression-t12-m-13
 Q Multiply β by p and 1 − p.
+W In a simple logit model, the marginal effect of x on the probability is βp(1 − p).
+W With β = 2 and p = 0.5 this is 2 × 0.5 × 0.5.
+W The marginal effect is 0.5.
 = 2*.5*.5
 B [2] This is the effect on the log-odds.
 C [2*.5] One factor 0.5 is missing.
@@ -764,6 +833,9 @@ B ~ This is the old probability.
 C ~ This would need odds of 1.
 # regression-t12-m-17
 Q Put η = −1 into the formula.
+W The logistic model gives the probability p = 1/(1 + e^(−η)).
+W For η = −1 the exponent becomes +1, so p = 1/(1 + 2.7183) = 1/3.7183.
+W The fitted probability is about 0.2689, below one half because η is negative.
 = round(1e4/(1+exp(1)))/1e4
 B [round(1e4/(1+exp(-1)))/1e4] This is for η = 1.
 C [1/(1+exp(0))] This is for η = 0.
@@ -786,6 +858,9 @@ B R² is not the measure here.
 D This belongs to instruments.
 # regression-t12-m-20
 Q Multiply β by p and 1 − p.
+W The marginal effect in a simple logit model is βp(1 − p).
+W With β = 1 and p = 0.2 this is 1 × 0.2 × 0.8.
+W The marginal effect is 0.16.
 = round(100*1*.2*.8)/100
 A [.2] This is the probability.
 B [.8] This is 1 − p.
@@ -820,6 +895,9 @@ B The number of regressors is not what is made small.
 D X is given.
 # regression-t13-m-04
 Q Share the excess equally.
+W Restricted least squares moves β̂ to the nearest point that satisfies the restriction, and X′X = I means ordinary distance.
+W The unrestricted sum is 2 + 3 = 5 but it must be 4, so we remove an excess of 1.
+W Splitting it equally takes 0.5 from each coefficient and gives (1.5, 2.5).
 = 1.5+2.5 === 4 && .5**2+.5**2 < 1
 A The sum is 4, but the distance from (2, 3) is larger.
 B The sum is 4, but the distance from (2, 3) is larger.
@@ -854,6 +932,9 @@ B This is not a ratio of two mean squares.
 D This is not a ratio of two mean squares.
 # regression-t13-m-08
 Q Find both mean squares, then the ratio.
+W The F statistic for q restrictions is F = [(RSS_R − RSS_U)/q]/[RSS_U/(n − k)].
+W The numerator is (24 − 20)/1 = 4 and the denominator is 20/10 = 2.
+W So F = 4/2 = 2.
 = ((24-20)/1)/(20/10)
 A ~ The top is 4 and the bottom is 2.
 B [24-20] This is the top alone.
@@ -878,6 +959,9 @@ C The first row still says something.
 D The sample size plays no part.
 # regression-t13-m-11
 Q Divide by the number of restrictions.
+W The numerator mean square of the F test is the rise in RSS divided by the number of restrictions, (RSS_R − RSS_U)/q.
+W Here the rise is 12 and there are q = 2 restrictions.
+W The numerator mean square is 12/2 = 6.
 = 12/2
 A [12] This has not been divided.
 B [2] This is the number of restrictions.
@@ -893,6 +977,9 @@ B It does involve them.
 C It brings in extra information.
 # regression-t13-m-13
 Q Divide by the degrees of freedom.
+W The unrestricted residual mean square is RSS_U divided by its degrees of freedom n − k.
+W Here RSS_U = 100 and n − k = 20.
+W The mean square is 100/20 = 5.
 = 100/20
 B [20] This is the degrees of freedom.
 C [100] This has not been divided.
@@ -915,6 +1002,9 @@ B This belongs to the overall test on top.
 D Fitting k coefficients uses up k of them.
 # regression-t13-m-16
 Q Find both mean squares, then the ratio.
+W The F statistic is [(RSS_R − RSS_U)/q] divided by [RSS_U/(n − k)].
+W The numerator is (112 − 100)/2 = 6 and the denominator is 100/20 = 5.
+W So F = 6/5 = 1.2.
 = ((112-100)/2)/(100/20)
 A ~ This is half of the right value.
 B [12/5] This has not been divided by q.
@@ -947,6 +1037,9 @@ B It is evidence against them.
 D The shape of X plays no part.
 # regression-t13-m-20
 Q Square t.
+W For a single restriction, the F statistic equals the square of the t statistic.
+W Here t = 2.5, so F = 2.5².
+W The F statistic is 6.25.
 = 2.5**2
 A [2.5] This is t itself.
 B [2*2.5] This doubles t.
@@ -981,6 +1074,9 @@ B The noise makes it biased.
 D It is zero only when β is zero.
 # regression-t14-m-04
 Q Divide the true variation by the total.
+W The reliability ratio is the true-signal variance divided by the total observed variance, λ = Var(X)/(Var(X) + Var(v)).
+W Here λ = 9/(9 + 3) = 9/12.
+W The reliability ratio is 0.75.
 = 9/(9+3)
 A [3/(9+3)] This is the share of the noise.
 B ~ This needs equal variances.
@@ -1023,6 +1119,9 @@ B ~ This needs equal variances.
 C [(4+1)/4] This is upside down.
 # regression-t14-m-09
 Q Multiply β by the reliability.
+W With classical measurement error in the regressor, the naive OLS slope tends to λβ, where λ is the reliability ratio.
+W Here λβ = 0.8 × 3.
+W The probability limit is 2.4, which is closer to zero than the true slope 3.
 = round(10*.8*3)/10
 B [3+.8] This adds.
 C [3] This leaves out the noise.
@@ -1038,6 +1137,9 @@ C That needs equal variances.
 D A share cannot be negative.
 # regression-t14-m-11
 Q Multiply β by the reliability.
+W Classical measurement error in X shrinks the naive slope, and its probability limit is λβ.
+W With λ = 0.5 and β = 2 this is 0.5 × 2.
+W The probability limit is 1, half of the true slope.
 = .5*2
 A [.5] This leaves out β.
 B [2-.5] This subtracts.
@@ -1053,6 +1155,9 @@ B Then it is useless.
 C This contains the noise.
 # regression-t14-m-13
 Q Divide the true variation by the total.
+W The reliability ratio is λ = Var(X)/(Var(X) + Var(v)), where v is the measurement error.
+W Here the total observed variance is 16 + 4 = 20, so λ = 16/20.
+W The reliability ratio is 0.8.
 = 16/(16+4)
 B [4/(16+4)] This is the share of the noise.
 C ~ This needs equal variances.
@@ -1075,12 +1180,18 @@ B Related regressors are affected.
 D Noise brings bias.
 # regression-t14-m-16
 Q Find the covariance of X with Y + e.
+W The population slope of Y* on X is Cov(X, Y*)/Var(X).
+W The error e is independent of X, so Cov(X, Y + e) = Cov(X, Y) and the numerator does not change.
+W The slope therefore remains 2, because error in the outcome does not bias it.
 = 2
 A [1] That would be noise in X with reliability 0.5.
 B [0] The relation with X is still there.
 C [4] Nothing doubles the slope.
 # regression-t14-m-17
 Q Find the reliability, then multiply.
+W With classical measurement error, the naive slope tends to λβ, where λ = Var(X)/(Var(X) + Var(v)).
+W Here λ = 5/(5 + 15) = 0.25, so λβ = 0.25 × (−4).
+W The probability limit is −1, which has the same sign but is closer to zero.
 = 5/(5+15)*-4
 B [-4] This leaves out the noise.
 C [15/(5+15)*-4] This uses the share of the noise.
@@ -1103,6 +1214,9 @@ B It is linked to the outcome through X.
 D It may be related to them.
 # regression-t14-m-20
 Q Undo the shrinking.
+W Under the classical model the naive slope equals λβ, so the true slope is β = b_naive/λ.
+W Here the naive slope is 1.5 and λ = 0.75.
+W The implied true slope is 1.5/0.75 = 2.
 = 1.5/.75
 A [1.5*.75] This shrinks it again.
 B [.75] This is the reliability.
@@ -1137,6 +1251,9 @@ B That regresses on Z itself.
 D No mean is involved.
 # regression-t15-m-04
 Q Divide the two products.
+W The scalar k-class estimate is (X′Y − κX′M_ZY)/(X′X − κX′M_ZX), and κ = 0 removes both correction terms.
+W What remains is the OLS formula X′Y/X′X = 20/10.
+W The k-class estimate is therefore 2.
 = 20/10
 A ~ The ratio is exactly 2.
 B [10] This is the bottom alone.
@@ -1170,6 +1287,9 @@ B This gives −P_Z.
 D The left side is M_Z, and the right side is −P_Z.
 # regression-t15-m-08
 Q Put κ = 1 into the top and the bottom.
+W The k-class estimate is β̂(κ) = (X′Y − κX′M_ZY)/(X′X − κX′M_ZX), and κ = 1 gives 2SLS.
+W The numerator is 20 − 5 = 15 and the denominator is 10 − 4 = 6.
+W So β̂(1) = 15/6 = 2.5.
 = (20-5)/(10-4)
 A [20/10] This is for κ = 0.
 B [(20-2.5)/(10-2)] This is for κ = 0.5.
@@ -1195,6 +1315,9 @@ D It is an estimator, not a test.
 # regression-t15-m-11
 T Take X′X=10, X′M_ZX=4, X′Y=20 and X′M_ZY=5. In the k-class estimator at κ=0.5, the numerator is:
 Q Take κX′M_ZY from X′Y.
+W The numerator of the k-class estimator is X′Y − κX′M_ZY.
+W With κ = 0.5 this is 20 − 0.5 × 5 = 20 − 2.5.
+W The numerator is therefore equal to 17.5.
 = 20-.5*5
 A [20] This is for κ = 0.
 B [20-5] This is for κ = 1.
@@ -1211,6 +1334,9 @@ C That uses a κ close to the LIML value.
 # regression-t15-m-13
 T Take X′X=10, X′M_ZX=4, X′Y=20 and X′M_ZY=5. In the k-class estimator at κ=0.5, the denominator is:
 Q Take κX′M_ZX from X′X.
+W The denominator of the k-class estimator is X′X − κX′M_ZX.
+W With κ = 0.5 this is 10 − 0.5 × 4 = 10 − 2.
+W The denominator is therefore equal to 8.
 = 10-.5*4
 B [10] This is for κ = 0.
 C [10-4] This is for κ = 1.
@@ -1234,12 +1360,18 @@ D This projects onto the regressors.
 # regression-t15-m-16
 T Take X′X=10, X′M_ZX=4, X′Y=20 and X′M_ZY=5. The k-class estimate at κ=0.5 is:
 Q Find the top and the bottom, then divide.
+W The k-class estimate is (X′Y − κX′M_ZY)/(X′X − κX′M_ZX).
+W At κ = 0.5 the numerator is 20 − 2.5 = 17.5 and the denominator is 10 − 2 = 8.
+W The estimate is 17.5/8 = 2.1875.
 = (20-.5*5)/(10-.5*4)
 A [20/10] This is for κ = 0.
 B [(20-5)/(10-4)] This is for κ = 1.
 C [17.5/10] The bottom has not been changed.
 # regression-t15-m-17
 Q Put κ = 1 into the top and the bottom.
+W The k-class estimate is (X′Y − κX′M_ZY)/(X′X − κX′M_ZX).
+W At κ = 1 the numerator is 18 − 4 = 14 and the denominator is 8 − 2 = 6.
+W So β̂ = 14/6 = 7/3 ≈ 2.3333.
 = (18-4)/(8-2)
 B ~ This is close to 18/8, which is for κ = 0.
 C ~ The ratio is 14/6.
@@ -1263,6 +1395,9 @@ D For κ other than 0 it does.
 # regression-t15-m-20
 T Take X′X=10, X′M_ZX=4, X′Y=20 and X′M_ZY=5. The k-class estimate at κ=0 is:
 Q Divide the two products.
+W In the k-class formula (X′Y − κX′M_ZY)/(X′X − κX′M_ZX), κ = 0 removes the terms with M_Z.
+W The estimate becomes the OLS value X′Y/X′X = 20/10.
+W The k-class estimate at κ = 0 is 2.
 = 20/10
 A ~ The ratio is exactly 2.
 B [(20-5)/(10-4)] This is for κ = 1.
