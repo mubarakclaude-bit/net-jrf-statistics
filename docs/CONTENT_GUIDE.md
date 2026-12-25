@@ -145,6 +145,11 @@ Every question has a permanent number (`#127` in the app), kept in `seed/meta_nu
 `reports/question_audit.csv`. All fields are optional, so a question without them still works. The header of `tools/teach.js`
 describes the whole format.
 
+- **Which exams cover a concept** is `seed/meta_exams.json`, taken from each exam's published syllabus, with its source. The app shows
+  three separate facts: where the question came from, which exams have really asked the topic, and whose syllabus names it.
+- **Whether a lesson teaches what its questions need** is measured by `node tools/lesson-coverage.js`, from the ideas listed per
+  concept in `tools/lesson-needs.txt`. A new card needs a line there; `--write` refreshes `reports/lesson_coverage.csv`.
+
 ## Adding a subject
 
 The switch at the top of the app lists `subjects` in `seed/catalog.json`. No app code changes for a new one:
