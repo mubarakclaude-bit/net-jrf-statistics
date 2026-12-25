@@ -1,18 +1,27 @@
 == regression_t8_mastery
 # regression-t8-m-01
 Q Ask what makes a regressor endogenous.
+W OLS is consistent when the regressor is unrelated to the disturbance.
+W A regressor with Cov(X, u) ≠ 0 breaks this condition and is called endogenous.
+W Its coefficient then picks up part of the effect of u.
 = why It moves together with what the model leaves out.
 B That is the good case, exogeneity.
 C Measurement error can cause the problem, not its absence.
 D The shape of X has no role.
 # regression-t8-m-02
 Q Ask what X must tell us about the average error.
+W Exogeneity says that X tells you nothing about the average of the disturbance.
+W In symbols, the mean of u is 0 at every value of X: E(u|X) = 0.
+W This also gives E(u) = 0 and Cov(X, u) = 0.
 = why It must tell us nothing: the mean stays 0.
 A The mean of X can be any number.
 C This would leave no error at all.
 D The errors should have mean 0.
 # regression-t8-m-03
 Q Ask what relevant means here.
+W The instrument is used to create movement in X that has nothing to do with u.
+W If Z and X are unrelated, no such movement exists and the estimator divides by 0.
+W So Z must have a non-zero relation to X, given the other exogenous controls.
 = why The instrument must move the regressor.
 A The shape of Z does not matter.
 B An instrument that never changes cannot move anything.
@@ -25,6 +34,9 @@ B [3-1.5] This subtracts.
 C ~ The ratio is exactly 2.
 # regression-t8-m-05
 Q Ask which paths from Z to Y are allowed.
+W The effect of Z on Y is read as the effect of X on Y.
+W This is right only if Z reaches Y through X and by no other path.
+W So Z has no direct effect on Y and is uncorrelated with u.
 = why The only path goes through X.
 B That is relevance.
 C This breaks the condition.
@@ -118,12 +130,18 @@ C ~ The ratio is 72/24.
 == regression_t9_mastery
 # regression-t9-m-01
 Q Ask what the equation describes.
+W A simultaneous system describes several relations that hold at the same time, such as demand and supply.
+W Each structural equation describes the behaviour of one side, for example the buyers.
+W Its right-hand side may contain other endogenous variables.
 = why Demand and supply equations are examples.
 B That form is obtained by solving the system.
 C It is a model, not a table of correlations.
 D It does contain a disturbance.
 # regression-t9-m-02
 Q Ask what is left after solving the system.
+W Start with the structural equations, which have endogenous variables on both sides.
+W Solve the system for the endogenous variables.
+W Each is then a function of all the exogenous variables and a mixture of the disturbances.
 = why No other endogenous variable stays on the right.
 A The exogenous variables belong there too.
 C These have been solved out.
@@ -142,6 +160,9 @@ B That needs equal counts.
 C The two counts are enough for this rule.
 # regression-t9-m-05
 Q Ask what supplies the instruments and what needs them.
+W Each endogenous variable on the right-hand side needs an instrument.
+W Instruments come from exogenous variables that are left out of the equation.
+W So the order condition asks for at least as many excluded exogenous variables as endogenous right-hand-side variables.
 = why Each endogenous regressor needs one excluded variable.
 B Included variables cannot help their own equation.
 C The sample size plays no part.
@@ -166,6 +187,9 @@ B That needs k > m.
 C The rank must still be checked.
 # regression-t9-m-09
 Q Ask what the word rank refers to.
+W The order condition only counts the excluded variables.
+W Several of them could carry the same information, and then the count is misleading.
+W The rank condition checks that their coefficients in the other equations are linearly independent.
 = why The excluded variables must move the system in different ways.
 B The sample size plays no part.
 C The shape of the errors plays no part.
@@ -230,18 +254,27 @@ C [-2] This is the demand slope.
 == regression_t10_mastery
 # regression-t10-m-01
 Q Ask what must be cleaned first.
+W The endogenous regressor is correlated with the error, so it cannot be used as it stands.
+W Stage 1 keeps only the part of it that the instruments explain.
+W That part comes from regressing each endogenous regressor on all the instruments in Z.
 = why Each problem regressor is predicted from the instruments.
 B That is ordinary least squares.
 C This runs in the wrong direction.
 D Residuals are not used here.
 # regression-t10-m-02
 Q List every exogenous variable.
+W Z must hold every variable that is uncorrelated with the error.
+W The exogenous controls in the equation qualify, so they act as their own instruments.
+W The excluded instruments are added to them, and together they form Z.
 = why A clean control acts as its own instrument.
 A The controls are missing.
 C These are the variables that need instruments.
 D The outcome is never an instrument.
 # regression-t10-m-03
 Q Ask what replaces the endogenous regressors.
+W Stage 1 gives fitted values for the endogenous regressors.
+W Stage 2 puts these fitted values in place of the original regressors.
+W The exogenous controls stay in the equation, so Y is regressed on both groups.
 = why Their fitted values are used, and the controls stay.
 A That is part of the reduced form.
 B These still carry the problem.
@@ -254,6 +287,9 @@ B [3-1.5] This subtracts.
 C ~ The ratio is exactly 2.
 # regression-t10-m-05
 Q Write the hat matrix with Z in place of X.
+W Regressing a vector v on Z gives the coefficients (Z′Z)⁻¹Z′v.
+W The fitted vector is Z times these coefficients: Z(Z′Z)⁻¹Z′v.
+W The matrix in front of v is the projection P_Z = Z(Z′Z)⁻¹Z′.
 = why It sends any vector to its fit on Z.
 B This projects onto the regressors.
 C This is not a projection.
@@ -296,6 +332,9 @@ B They can be larger or smaller.
 C A strong first stage does not repair them.
 # regression-t10-m-13
 Q Ask whether the instruments change between regressors.
+W 2SLS replaces X by its projection P_Z X, and one matrix P_Z is used for all columns.
+W So every endogenous regressor is regressed on the same full set Z.
+W Choosing instruments after looking at Y would make them depend on the error.
 = why All first stages use the same columns.
 B Choosing after seeing Y spoils the method.
 C These are endogenous too.
@@ -306,6 +345,9 @@ Q Test each claim.
 = why Controls belong in Z, and the simple second-stage errors are wrong.
 # regression-t10-m-15
 Q Ask what happens when the first stage is almost flat.
+W A weak instrument explains very little of the endogenous regressor.
+W The estimator then divides by a number close to 0, so small errors become large.
+W In finite samples the estimate is imprecise and is pulled towards the OLS value.
 = why It then divides by something close to 0.
 A It is biased towards least squares.
 B It leans towards it but is not the same.
@@ -329,6 +371,9 @@ Q Test each claim.
 = why P_Z is a projection onto the columns of Z.
 # regression-t10-m-19
 Q Use the least squares formula with the fitted regressors.
+W The 2SLS estimator is β̂ = (X′P_ZX)⁻¹X′P_Z Y.
+W Its error is (X′P_ZX)⁻¹X′P_Z u, and Var(u) = σ²I.
+W P_Z is symmetric with P_Z P_Z = P_Z, so the variance simplifies to σ²(X′P_ZX)⁻¹.
 = why X̂′X̂ = X′P_ZX.
 A This is for ordinary least squares.
 B This is for the reduced form.
@@ -336,6 +381,9 @@ D The inverse and σ² are missing.
 # regression-t10-m-20
 T A reduced-form slope of 3 and a first-stage slope of 3/2 give a Wald ratio of:
 Q Divide the two slopes.
+W The Wald ratio is the effect of Z on Y divided by the effect of Z on X.
+W The reduced form gives the first effect, 3, and the first stage gives the second, 3/2.
+W The ratio is 3 ÷ (3/2) = 2.
 = 3/(3/2)
 A ~ This is upside down.
 B ~ This is the first-stage slope.
@@ -343,18 +391,27 @@ C ~ This is the reduced-form slope.
 == regression_t11_mastery
 # regression-t11-m-01
 Q Ask how to code yes or no.
+W A dummy variable answers a yes or no question about each observation.
+W It is coded 1 when the observation is in the category and 0 when it is not.
+W With this coding, its coefficient is the difference between the two groups.
 = why One marks the category and zero marks the rest.
 B This is effect coding.
 C A category has no size.
 D Zero is needed for the rest.
 # regression-t11-m-02
 Q Ask which category needs no column.
+W Each observation belongs to exactly one category, so all k dummies add to 1.
+W The intercept column is also 1, so using all k gives perfect collinearity.
+W Leaving one category out removes the problem, and k − 1 dummies remain.
 = why The intercept already stands for one of them.
 A Then the columns add up to the intercept.
 C There are only k categories.
 D This merges two categories.
 # regression-t11-m-03
 Q Ask what the others are compared with.
+W One category has no dummy of its own.
+W Its observations have 0 in all the included dummies, so the intercept describes them.
+W Every dummy coefficient compares its category with this one, the reference group.
 = why Every coefficient is a gap from this group.
 A The dependent variable is y.
 B Instruments are a different subject.
@@ -373,6 +430,9 @@ C This is about errors over time.
 D This is about instruments.
 # regression-t11-m-06
 Q Compare the two lines.
+W Write the model Y = α + δD + βX + u.
+W For D = 0 the intercept is α, and for D = 1 it is α + δ.
+W The slope β is the same in both, so δ is a difference in intercepts.
 = why They are parallel, so only the height differs.
 A That needs an interaction.
 C A coefficient is not a variance.
@@ -385,6 +445,9 @@ B δ belongs to the height.
 D This is the height at x = 0.
 # regression-t11-m-08
 Q Take one from the number of months.
+W The 12 monthly dummies add to 1, which is the same as the intercept column.
+W One month must be left out as the reference to avoid this.
+W 12 − 1 = 11 dummies remain.
 = 12-1
 A [12-2] This merges two months.
 B [12] This falls into the dummy trap.
@@ -397,6 +460,9 @@ C This is the gap in slopes.
 D This is the line for the reference group.
 # regression-t11-m-10
 Q Ask which indicators are switched on.
+W Dummies are included only for the categories other than A.
+W An observation in A belongs to none of them, so every included dummy is 0.
+W Its prediction then uses only the intercept and the other regressors.
 = why None of the others applies.
 A A unit is in one category only.
 C The intercept is the height of this group.
@@ -415,6 +481,9 @@ B The data stay the same.
 C The outcome stays the same.
 # regression-t11-m-13
 Q Put D = 1 and collect x.
+W Put D = 1 into the equation: y = 5 + 2x + 3 − 0.5x.
+W Collect the terms: y = 8 + 1.5x.
+W The slope is 2 − 0.5 = 1.5; the 3 changes only the intercept.
 = 2-.5
 B [2] This is the slope for D = 0.
 C [3] This is the change in height.
@@ -425,6 +494,9 @@ Q Test each claim.
 = why The omitted category is still there, inside the intercept.
 # regression-t11-m-15
 Q Compare the two slopes.
+W Write the model Y = α + δD + βX + γ(D × X) + u.
+W For D = 0 the slope of X is β, and for D = 1 it is β + γ.
+W The difference between the two slopes is γ.
 = why (β₁ + γ) − β₁ = γ.
 A This is β₀.
 B This is β₀ at x = 0.
@@ -466,6 +538,9 @@ C This is one number, exp(β).
 D This changes with p.
 # regression-t12-m-02
 Q Solve log[p/(1 − p)] = η for p.
+W The logit model sets η = ln[p/(1 − p)].
+W Taking exponentials gives p/(1 − p) = e^η.
+W Solving for p gives p = e^η/(1 + e^η) = 1/(1 + e^(−η)).
 = near(1/(1+exp(-1)), .75, .02)
 A This is negative for η between −1 and 0.
 C This gives the odds.
@@ -496,12 +571,18 @@ C This is not the usual method here.
 D This is a method for medians.
 # regression-t12-m-07
 Q Put η = 0 into the formula.
+W The inverse logit is p = 1/(1 + e^(−η)).
+W With η = 0, e⁰ = 1.
+W So p = 1/(1 + 1) = 0.5: log-odds of 0 mean even odds.
 = 1/(1+exp(0))
 A ~ This is reached only as η goes to −∞.
 B ~ This is reached only as η goes to ∞.
 D ~ This needs η = −ln 3.
 # regression-t12-m-08
 Q Undo the logarithm.
+W In a logistic model, a rise of 1 in x adds β to the log-odds.
+W The odds are therefore multiplied by e^β, which is the odds ratio.
+W Here it is e^(ln 2) = 2.
 = round(exp(log(2)))
 A ~ This is the coefficient itself.
 B [round(10*exp(-log(2)))/10] This is for a fall of one unit.
@@ -514,6 +595,9 @@ C This is the odds ratio.
 D This has no meaning here.
 # regression-t12-m-10
 Q Say which scale is multiplied.
+W Odds are p/(1 − p), which is not the same as p.
+W A ratio of 2 means new odds = 2 × old odds.
+W Example: p = 0.5 has odds 1; doubling gives odds 2, so p = 2/3 and not 1.
 = why The ratio compares odds with odds.
 A For p = 0.5 the new value is 2/3, not 1.
 C It is a factor, not a number of points.
@@ -542,6 +626,9 @@ Q Test each claim.
 = why The curve stays between 0 and 1, and maximum likelihood is the usual method.
 # regression-t12-m-15
 Q Ask which model is the perfect fit.
+W The saturated model has one parameter for each observation and fits perfectly.
+W The deviance measures how far the fitted model falls short of it.
+W It equals −2(ℓ_fitted − ℓ_saturated), so it is based on log-likelihoods.
 = why It is twice the gap in log-likelihood from the saturated model.
 A This belongs to ordinary regression.
 B This does not measure the fit of this model.
@@ -564,6 +651,9 @@ Q Test each claim.
 = why Odds can pass 1, and doubling them does not double the probability.
 # regression-t12-m-19
 Q Ask which model has the higher log-likelihood.
+W The full model contains the restricted one, so ℓ_full ≥ ℓ_restricted.
+W The test uses the gain in log-likelihood, multiplied by 2.
+W LR = 2(ℓ_full − ℓ_restricted) is never negative, and is compared with a chi-square value.
 = why The full model is never worse, so the result is at least 0.
 A The order gives a negative value.
 B R² is not the measure here.
@@ -577,6 +667,9 @@ C [round(100*.2*.2)/100] This squares p.
 == regression_t13_mastery
 # regression-t13-m-01
 Q Ask how to fix combinations of the coefficients.
+W A linear restriction fixes the value of a combination of coefficients, such as β₁ + β₂ = 1.
+W Each restriction gives one row of a matrix R and one entry of a vector r.
+W Stacking them gives Rβ = r; the right-hand side need not be 0.
 = why Each row of R gives one combination and r gives its value.
 B This is the model itself.
 C The value on the right need not be 0.
@@ -589,6 +682,9 @@ C There can be fewer restrictions than regressors.
 D This belongs to the bottom of the test.
 # regression-t13-m-03
 Q Say what is made small and under what condition.
+W Ordinary least squares chooses β to make RSS as small as possible.
+W Here only values of β that satisfy Rβ = r are allowed.
+W So RSS is minimized under that condition, usually with Lagrange multipliers.
 = why Only coefficients that obey the restrictions may compete.
 A The restriction is missing.
 B The number of regressors is not what is made small.
@@ -616,6 +712,10 @@ C This belongs to the total.
 D Not every coefficient is restricted.
 # regression-t13-m-07
 Q Compare the rise in error with the error of the free model.
+W Imposing q restrictions raises the residual sum of squares by RSS_R − RSS_U.
+W Divide the rise by q to get the increase for each restriction.
+W Divide by the error variance estimate RSS_U/(n − k) from the unrestricted model.
+W The result follows F(q, n − k) under H₀.
 = why Each part is divided by its own degrees of freedom.
 A This has no degrees of freedom and is upside down.
 B This is not a ratio of two mean squares.
@@ -628,12 +728,18 @@ B [24-20] This is the top alone.
 C [2/4] This is upside down.
 # regression-t13-m-09
 Q Compare the two tests of one restriction.
+W With q = 1, the F statistic has 1 and n − k degrees of freedom.
+W The t statistic for the same restriction has n − k degrees of freedom.
+W The square of a t with n − k df is an F(1, n − k), so F = t².
 = why With one degree of freedom on top, F is the square of t.
 B t can be negative.
 C It is the square, not the double.
 D It is the square, not the half.
 # regression-t13-m-10
 Q Ask whether the second row adds something new.
+W Proportional rows state the same condition twice, for example β₁ = β₂ and 2β₁ = 2β₂.
+W The number of independent restrictions is the rank of R.
+W Two proportional non-zero rows have rank 1, so only one restriction counts.
 = why One row is a multiple of the other.
 A The second repeats the first.
 C The first row still says something.
@@ -646,6 +752,9 @@ B [2] This is the number of restrictions.
 D [12*2] This multiplies.
 # regression-t13-m-12
 Q Ask how sure we are about the restriction.
+W An exact restriction says that Rβ equals r with no error.
+W A stochastic restriction comes from outside information that is itself uncertain.
+W It is written r = Rβ + v, where v is random with a stated variance.
 = why It holds only up to a random error of known size.
 A That is an exact restriction.
 B It does involve them.
@@ -674,6 +783,10 @@ B [12/5] This has not been divided by q.
 C [12/2] This is the top alone.
 # regression-t13-m-17
 Q Share the excess equally.
+W The restriction asks for β₁ + β₂ = 4, but the estimates add to 2 + 3 = 5.
+W With X′X = I, the closest point that satisfies it lies at right angles to the line.
+W So the excess of 1 is shared equally, and each coefficient falls by 0.5.
+W The restricted pair is (1.5, 2.5), so the first coefficient is 1.5.
 = 2-(2+3-4)/2
 B [2] This is the free estimate.
 C [2-1] This puts the whole excess on one coefficient.
@@ -742,6 +855,9 @@ B The factor multiplies.
 D This is upside down.
 # regression-t14-m-08
 Q Divide the true variation by the total.
+W The reliability ratio is the share of true variance in the observed variance.
+W Observed variance = true + error = 4 + 1 = 5.
+W λ = 4/5 = 0.8.
 = 4/(4+1)
 A [1/(4+1)] This is the share of the noise.
 B ~ This needs equal variances.
@@ -804,6 +920,9 @@ Q Test each claim.
 = why In a linear model Berkson error does not flatten the slope.
 # regression-t14-m-19
 Q List what the instrument must avoid.
+W The observed regressor is X = X* + v, where v is the measurement error.
+W Putting X into the model leaves the combined error u − βv.
+W A valid instrument must be uncorrelated with this error, so with both u and v.
 = why Both sources of error must stay out.
 A It must follow this one.
 B It is linked to the outcome through X.
@@ -847,6 +966,9 @@ C That is a count, and κ need not be whole.
 D That is n − k.
 # regression-t15-m-06
 Q Ask how κ is found here.
+W k-class estimators differ only in the value of κ: 0 gives OLS and 1 gives 2SLS.
+W LIML does not fix κ in advance.
+W It finds κ from the data, as the smallest root of an eigenvalue problem that comes from the likelihood.
 = why It is the smallest root of an equation built from the data.
 A That is ordinary least squares.
 C That is two-stage least squares.
@@ -865,12 +987,18 @@ B [(20-2.5)/(10-2)] This is for κ = 0.5.
 C ~ The ratio is 15/6.
 # regression-t15-m-09
 Q Put κ = 1 into I − κM_Z.
+W The k-class formula uses the matrix I − κM_Z.
+W Put κ = 1 to get I − M_Z.
+W Since M_Z = I − P_Z, this equals P_Z, and the estimator is 2SLS.
 = why I − M_Z is the projection onto Z.
 B That is for κ = 0.
 C It is taken away and does not stay.
 D That is for κ = 0.
 # regression-t15-m-10
 Q Ask which estimator it starts from.
+W LIML has no finite moments, so it can give extreme values in small samples.
+W Fuller lowers κ slightly, by an amount that depends on the sample size.
+W This keeps the LIML idea and makes it behave better in finite samples.
 = why It lowers κ a little to steady the estimate in small samples.
 A Exclusion is still needed.
 C That needs κ = 0.
@@ -901,6 +1029,9 @@ Q Test each claim.
 = why κ is a chosen number, and LIML is one way to choose it.
 # regression-t15-m-15
 Q Take the projection from the identity.
+W P_Z v is the part of v that Z explains.
+W The residual part is v − P_Z v = (I − P_Z)v.
+W So the residual-maker matrix is M_Z = I − P_Z.
 = why What is left is the residual part.
 A The sign is wrong.
 B This is P_Z.

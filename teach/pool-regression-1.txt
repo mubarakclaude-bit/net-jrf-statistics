@@ -302,6 +302,9 @@ B This is the usual ratio of mean squares.
 C This is the same ratio written out.
 # regression-t3-m-13
 Q Square t.
+W With one regressor, F and t test the same hypothesis, slope = 0.
+W In that case F = t².
+W F = 2.1213² = 4.5 (rounded).
 = round(10*2.1213**2)/10
 A [round(10*sqrt(2.1213))/10] This takes the square root.
 B [round(100*2.1213)/100] This is t itself.
@@ -481,6 +484,9 @@ C That is weighted least squares.
 D All observations are kept.
 # regression-t5-m-04
 Q Divide 1 by the share left over.
+W The variance inflation factor is VIF = 1/(1 − R_j²).
+W R_j² = 0.75 leaves 1 − 0.75 = 0.25 of x_j not explained by the others.
+W VIF = 1/0.25 = 4.
 = 1/(1-.75)
 A [round(100/.75)/100] This divides by R².
 B [1-.75] This is the tolerance.
@@ -505,6 +511,9 @@ B [1/(1-.9)] This uses r in place of r².
 C [1+.9] This is an eigenvalue of the correlation matrix.
 # regression-t5-m-08
 Q Take the square root.
+W VIF multiplies the variance of the coefficient.
+W The standard error is the square root of the variance, so it is multiplied by √VIF.
+W The standard error is inflated by √20 ≈ 4.47.
 = round(100*sqrt(20))/100
 A [20] This is the factor for the variance.
 C [20/2] This halves in place of taking the root.
@@ -694,12 +703,18 @@ C This tests changing variance.
 == regression_t7_mastery
 # regression-t7-m-01
 Q Split the word: different spread.
+W Hetero means different, and scedasticity refers to spread.
+W The spread of the error is measured by Var(uᵢ|X).
+W Heteroscedasticity means that this variance is not the same for all observations.
 = why The variance changes from one observation to another.
 B That is a failure of exogeneity.
 C That is an exact relation among regressors.
 D That is about pairs of errors.
 # regression-t7-m-02
 Q Split the word: same spread.
+W Homo means the same, so the spread of the error is the same everywhere.
+W Write the spread as Var(uᵢ|X).
+W Constant spread means Var(uᵢ|X) = σ² for every i.
 = why One number σ² serves every observation.
 A The mean of the errors should be 0, and this is not about spread.
 C That would leave no error at all.
@@ -742,6 +757,9 @@ B They can also be too large.
 C They agree only in special cases.
 # regression-t7-m-08
 Q Say what is changed and what is kept.
+W The OLS coefficients (X′X)⁻¹X′Y do not use the error variance, so they stay the same.
+W The usual formula σ²(X′X)⁻¹ is wrong when the variances differ.
+W The robust version puts the squared residuals into the covariance, and only the standard errors change.
 = why Only the estimate of spread is new.
 A The coefficients stay the same.
 B The data stay the same.

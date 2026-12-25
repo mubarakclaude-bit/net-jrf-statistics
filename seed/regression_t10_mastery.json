@@ -20,8 +20,9 @@
       "answer": "A",
       "explanation": "Each endogenous structural regressor is projected onto the full set of exogenous instruments.",
       "work": [
-        "Stage 1: each endogenous regressor on all of Z.",
-        "So A."
+        "The endogenous regressor is correlated with the error, so it cannot be used as it stands.",
+        "Stage 1 keeps only the part of it that the instruments explain.",
+        "That part comes from regressing each endogenous regressor on all the instruments in Z."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask what must be cleaned first.",
@@ -51,8 +52,9 @@
       "answer": "B",
       "explanation": "Included exogenous controls instrument themselves and belong in Z.",
       "work": [
-        "Z = included exogenous controls + excluded instruments.",
-        "So B."
+        "Z must hold every variable that is uncorrelated with the error.",
+        "The exogenous controls in the equation qualify, so they act as their own instruments.",
+        "The excluded instruments are added to them, and together they form Z."
       ],
       "concept": "regression-t10.tsls",
       "asked": "List every exogenous variable.",
@@ -82,8 +84,9 @@
       "answer": "C",
       "explanation": "The second-stage structural regression retains the included controls and replaces endogenous regressors by their fitted values.",
       "work": [
-        "Stage 2: Y on the controls and the fitted endogenous regressors.",
-        "So C."
+        "Stage 1 gives fitted values for the endogenous regressors.",
+        "Stage 2 puts these fitted values in place of the original regressors.",
+        "The exogenous controls stay in the equation, so Y is regressed on both groups."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask what replaces the endogenous regressors.",
@@ -146,8 +149,9 @@
       "answer": "A",
       "explanation": "The matrix P_Z projects vectors onto the column space of Z when Z has full column rank.",
       "work": [
-        "Projection onto col(Z): P_Z = Z(Z′Z)⁻¹Z′.",
-        "So A."
+        "Regressing a vector v on Z gives the coefficients (Z′Z)⁻¹Z′v.",
+        "The fitted vector is Z times these coefficients: Z(Z′Z)⁻¹Z′v.",
+        "The matrix in front of v is the projection P_Z = Z(Z′Z)⁻¹Z′."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Write the hat matrix with Z in place of X.",
@@ -403,8 +407,9 @@
       "answer": "A",
       "explanation": "Every endogenous regressor is projected onto the same full exogenous instrument set.",
       "work": [
-        "Every endogenous regressor uses the same full Z.",
-        "So A."
+        "2SLS replaces X by its projection P_Z X, and one matrix P_Z is used for all columns.",
+        "So every endogenous regressor is regressed on the same full set Z.",
+        "Choosing instruments after looking at Y would make them depend on the error."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask whether the instruments change between regressors.",
@@ -484,8 +489,9 @@
       "answer": "C",
       "explanation": "Weak first-stage relationships make IV estimates unstable and can undermine conventional inference.",
       "work": [
-        "Weak instruments: 2SLS imprecise and biased towards OLS.",
-        "So C."
+        "A weak instrument explains very little of the endogenous regressor.",
+        "The estimator then divides by a number close to 0, so small errors become large.",
+        "In finite samples the estimate is imprecise and is pulled towards the OLS value."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask what happens when the first stage is almost flat.",
@@ -631,8 +637,9 @@
       "answer": "C",
       "explanation": "Under homoscedastic disturbances, the conventional covariance uses the projected cross-product matrix X′P_ZX.",
       "work": [
-        "Homoscedastic 2SLS covariance: σ²(X′P_ZX)⁻¹.",
-        "So C."
+        "The 2SLS estimator is β̂ = (X′P_ZX)⁻¹X′P_Z Y.",
+        "Its error is (X′P_ZX)⁻¹X′P_Z u, and Var(u) = σ²I.",
+        "P_Z is symmetric with P_Z P_Z = P_Z, so the variance simplifies to σ²(X′P_ZX)⁻¹."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Use the least squares formula with the fitted regressors.",
@@ -663,8 +670,9 @@
       "explanation": "3 divided by 3/2 equals 2. This is the just-identified 2SLS estimate.",
       "check": "3×2/3=2.",
       "work": [
-        "3 ÷ 3/2 = 3 × 2/3.",
-        "= 2."
+        "The Wald ratio is the effect of Z on Y divided by the effect of Z on X.",
+        "The reduced form gives the first effect, 3, and the first stage gives the second, 3/2.",
+        "The ratio is 3 ÷ (3/2) = 2."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Divide the two slopes.",

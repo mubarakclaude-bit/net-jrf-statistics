@@ -80,6 +80,10 @@ C ~ This does not balance: 0.4 × 2/5 is not 0.2 × 3/5.
 D ~ This does not balance: 0.4 is not 0.2.
 # stochastic-t1-m-15
 Q Ask what stationary means.
+W Let π be the distribution of the chain now.
+W After one step the distribution is πP.
+W Stationary means that nothing changes, so πP = π.
+W Convergence from every start needs more, such as an irreducible and aperiodic chain.
 = why A start from it stays in it.
 A It is (1/3, 2/3) for some chains.
 C An alternating chain has one but does not settle.
@@ -238,6 +242,9 @@ C It has already arrived.
 D A time is not a probability.
 # stochastic-t3-m-02
 Q Ask whether the target has been reached.
+W gᵢ is the probability of ever reaching j when the chain starts at i.
+W If the start is j itself, the target is already reached.
+W So the probability is g_j = 1.
 = why It has already been reached.
 A ~ That is for a state that can never reach it.
 C ~ Nothing is left to chance.
@@ -256,6 +263,10 @@ B A return can take an odd number of steps.
 C A return can take one or two steps.
 # stochastic-t3-m-05
 Q Ask what happens before the average is taken.
+W Let hᵢ be the expected number of steps to reach the target from state i.
+W The first move takes one step, whatever state it leads to.
+W From the new state j the expected remaining time is hⱼ.
+W So hᵢ = 1 + Σⱼ pᵢⱼhⱼ, where the 1 counts the first move.
 = why One step has been used.
 B Probabilities appear as weights.
 C The start is fixed.
@@ -301,6 +312,10 @@ B The step is not counted, and the letters are swapped.
 C The later time is added, not taken away.
 # stochastic-t3-m-13
 Q Use the mean of a geometric wait.
+W Let h be the expected number of steps from state 1.
+W One step is always taken, and with probability 2/3 the chain is still at 1: h = 1 + (2/3)h.
+W So (1/3)h = 1 and h = 3.
+W Check: a geometric waiting time with p = 1/3 has mean 3.
 = round(1/(1/3))
 B ~ That needs a chance of 1/2.
 C ~ That needs a chance of 1/4.
@@ -365,18 +380,27 @@ C Only a class of one state is like that.
 D A small class can be closed.
 # stochastic-t4-m-03
 Q Ask whether the chain must come back.
+W Closed means that the chain cannot leave the class once it is inside.
+W The class has finitely many states, so at least one is visited infinitely often.
+W States that communicate share recurrence, so the whole class is recurrent.
 = why It is shut in with finitely many states.
 A It cannot escape.
 B A class may have period 1.
 D It is defined by communication.
 # stochastic-t4-m-04
 Q Ask what all return times share.
+W List all n ≥ 1 for which a return to i in n steps is possible, that is pᵢᵢ⁽ⁿ⁾ > 0.
+W The period is the greatest common divisor of these numbers.
+W Example: returns at 4, 6, 8, … have gcd 2, although the smallest return time is 4.
 = why It is their greatest common divisor.
 A With return times 2 and 3 the period is 1, not 2.
 B That is an average time.
 C That is a chance.
 # stochastic-t4-m-05
 Q List the return times.
+W The period is the gcd of the possible return times.
+W From an absorbing state the chain returns after 1, 2, 3, … steps, because it never leaves.
+W The gcd of these numbers is 1.
 = why It can return after 1 step.
 B ~ A period is at least 1.
 C ~ One step is enough to return.
@@ -384,6 +408,9 @@ D It returns at every step.
 # stochastic-t4-m-06
 T Every possible return time of a state is 4, 6, 10 or a sum of these. Find its period.
 Q Find the greatest common divisor.
+W The period is the greatest common divisor of all return times.
+W 4, 6 and 10 are all divisible by 2, and no larger number divides both 4 and 6.
+W Sums of these are also even, so the period is 2.
 = [4,6,10].every(x=>x%2===0) && 6-4 === 2 ? 2 : 0
 A ~ All the times are even.
 C ~ 6 is not a multiple of 4.
@@ -403,12 +430,18 @@ B State 1 can be left for ever too.
 C State 3 is never left.
 # stochastic-t4-m-09
 Q Find the greatest common divisor.
+W The period is the greatest common divisor of all return times.
+W Every time listed is a multiple of 3, and 3 itself is in the list.
+W So the gcd, and the period, is 3.
 = 6-3
 B ~ 3 is not a multiple of 2.
 C ~ All the times are multiples of 3.
 D ~ 3 is not a multiple of 6.
 # stochastic-t4-m-10
 Q List the return times.
+W From either state the chain must move to the other one.
+W So it is back after 2, 4, 6, … steps and never after an odd number.
+W The gcd of these times is 2, so the period is 2.
 = 4-2
 A ~ One step always leaves the state.
 C ~ It is back after two steps.
@@ -425,6 +458,9 @@ C A finite chain has finitely many classes.
 # stochastic-t4-m-13
 T Every possible return time of a state is 8, 12, 20 or a sum of these. Find its period.
 Q Find the greatest common divisor.
+W The period is the greatest common divisor of all return times.
+W 8 = 4 × 2, 12 = 4 × 3 and 20 = 4 × 5, where 2, 3 and 5 have no common factor.
+W Sums of multiples of 4 are multiples of 4, so the period is 4.
 = [8,12,20].every(x=>x%4===0) && 12-8 === 4 ? 4 : 0
 B ~ All three are multiples of 4 as well.
 C ~ 12 is not a multiple of 8.
@@ -440,6 +476,9 @@ C Their long-run shares can differ.
 D Two states that communicate cannot be absorbing.
 # stochastic-t4-m-15
 Q Ask whether the chain must come back.
+W A finite chain must end up in some closed communicating class.
+W C is the only closed class, so a state outside C cannot belong to another one.
+W From such a state the chain enters C sooner or later and never comes back, so it is transient.
 = why From there it can enter C and never return.
 A It can be left for ever.
 B An absorbing state is a closed class of its own.
@@ -447,6 +486,9 @@ D Nothing fixes such a period.
 # stochastic-t4-m-16
 T A state has possible positive return times {6,10,12,14,16,18,…}, all even. Find its period.
 Q Find the greatest common divisor.
+W The period is the greatest common divisor of all return times.
+W gcd(6, 10) = 2, so the period cannot be larger than 2.
+W All the other times are even, so 2 divides them all and the period is 2.
 = 12-10
 A ~ All the times are even.
 B ~ 10 is not a multiple of 6.
@@ -459,6 +501,9 @@ C An alternating class has period 2.
 D The class may have several states.
 # stochastic-t4-m-18
 Q Find the greatest common divisor.
+W The period must divide every possible return time.
+W It must divide both 3 and 5, and only 1 does that.
+W So the period is 1, and the state is aperiodic.
 = 2*3-5
 A ~ 3 is not a multiple of 2.
 C ~ 5 is not a multiple of 3.
@@ -469,6 +514,9 @@ Q Test each claim.
 # stochastic-t4-m-20
 T Every possible return time of a state is 12, 18, 30 or a sum of these. Find its period.
 Q Find the greatest common divisor.
+W The period is the greatest common divisor of all return times.
+W gcd(12, 18) = 6, and 6 also divides 30.
+W Sums of multiples of 6 are multiples of 6, so the period is 6.
 = [12,18,30].every(x=>x%6===0) && 18-12 === 6 ? 6 : 0
 A ~ All three are multiples of 6 as well.
 B ~ 18 is not a multiple of 12.
@@ -494,6 +542,9 @@ C A high rate must give a short wait.
 D This is the variance.
 # stochastic-t5-m-03
 Q Put a count of 0 into the Poisson formula.
+W N(t) follows a Poisson distribution with mean λt.
+W P(N(t) = n) = e^(−λt)(λt)ⁿ/n!.
+W Put n = 0: (λt)⁰ = 1 and 0! = 1, which leaves e^(−λt).
 = why (λt)⁰/0! = 1, and only the exponential is left.
 B This is the chance of at least one event.
 C This is the mean count.
@@ -624,6 +675,9 @@ C This is for a start at 1.
 D ~ This is for a start in the middle.
 # stochastic-t6-m-06
 Q Divide the start by the goal.
+W For a fair walk the expected position does not change, so it stays at the start i.
+W At the end the walk is at N with probability u and at 0 otherwise, so Nu = i.
+W Hence u = i/N = 4/10 = 0.4.
 = 4/10
 A ~ This is for a start at 2.
 C ~ This is the chance of ruin.
@@ -648,6 +702,9 @@ C The walk must move.
 D This is always 1.
 # stochastic-t6-m-10
 Q Divide q by p.
+W The ratio compares a step down with a step up.
+W Divide the fractions: (1/3) ÷ (2/3) = (1/3) × (3/2).
+W The result is 1/2; it is below 1 because the walk tends upwards.
 = (1/3)/(2/3)
 A ~ This is upside down.
 C ~ This is q alone.
@@ -663,6 +720,10 @@ B ~ This is the square of the start.
 C ~ This multiplies the start by 7.
 # stochastic-t6-m-13
 Q Check the values at the two barriers.
+W Let uᵢ be the probability of reaching N before 0. Then uᵢ = p uᵢ₊₁ + q uᵢ₋₁.
+W For p ≠ q the solution is uᵢ = A + B(q/p)ⁱ.
+W u₀ = 0 gives A = −B, and u_N = 1 gives A = 1/[1 − (q/p)ᴺ].
+W So uᵢ = [1 − (q/p)ⁱ]/[1 − (q/p)ᴺ].
 = near((1-.5)/(1-.5**3), 2/3*(1-.5**2)/(1-.5**3)+0, 1e-9)
 B The ratio is upside down.
 C This is for a fair walk.
@@ -672,6 +733,9 @@ Q Test each claim.
 = why The straight line holds only for a fair walk.
 # stochastic-t6-m-15
 Q Multiply the distances to the two barriers.
+W For a fair walk between 0 and N, the expected time to absorption is i(N − i).
+W Here i = 6 and N = 12, so N − i = 6.
+W The expected time is 6 × 6 = 36 steps.
 = 6*(12-6)
 A ~ This is half of the right value.
 B ~ This does not match 6 × 6.
@@ -684,6 +748,9 @@ B ~ This is the chance of ruin.
 C ~ This does not match (1/2)/(7/8).
 # stochastic-t6-m-17
 Q Ask where both barriers are far away.
+W For the fair walk, the expected absorption time from i is i(N − i).
+W The two factors add to N, and such a product is largest when they are equal.
+W That gives i = N/2, or the integers nearest to it when N is odd.
 = why The product i(N − i) is largest in the middle.
 B One barrier is one step away.
 C One barrier is one step away.
@@ -699,6 +766,10 @@ B ~ This is for a start in the middle.
 D ~ This is for a start at 3.
 # stochastic-t6-m-20
 Q Divide the mean distance moved by the drift.
+W Let T be the absorption time. Each step moves the walk by p − q on average.
+W By Wald's identity, E(S_T) = i + (p − q)mᵢ.
+W At absorption the walk is at N with probability uᵢ and at 0 otherwise, so E(S_T) = Nuᵢ.
+W Solve for the time: mᵢ = (Nuᵢ − i)/(p − q) = (i − Nuᵢ)/(q − p).
 = why The mean final place is Nuᵢ, and the drift is p − q.
 A The sign is reversed.
 B This is for a fair walk.
@@ -739,6 +810,9 @@ C This is above 1.
 D This is above 1.
 # stochastic-t7-m-06
 Q Divide arrivals by service.
+W ρ is the arrival rate divided by the service rate.
+W Both rates are per hour, so they can be divided directly.
+W ρ = 3/6 = 0.5: the server is busy half of the time.
 = 3/6
 A ~ This is half of the right value.
 C ~ This does not match 3/6.
@@ -778,6 +852,9 @@ B ~ This does not match 1 − 1/2.
 D ~ A probability cannot exceed 1.
 # stochastic-t7-m-13
 Q Divide the mean number by the arrival rate.
+W In M/M/1 the mean number in the system is L = ρ/(1 − ρ) = λ/(μ − λ).
+W Little's law says L = λW, where W is the mean time in the system.
+W So W = L/λ = 1/(μ − λ), which needs λ < μ.
 = why ρ/(1 − ρ) divided by λ is 1/(μ − λ).
 A This is the service time alone.
 B This is a number of customers.
@@ -793,6 +870,9 @@ Q Test each claim.
 = why The wait in the queue ends when service begins.
 # stochastic-t7-m-16
 Q Find the time in hours, then change to minutes.
+W The mean time in an M/M/1 system is W = 1/(μ − λ).
+W Here W = 1/(6 − 4) = 1/2 hour.
+W In minutes this is 1/2 × 60 = 30.
 = 60/(6-4)
 A ~ This is the mean wait before service.
 B ~ This does not match half an hour.
@@ -854,12 +934,18 @@ C This is p₁.
 D This is always 1.
 # stochastic-t8-m-05
 Q Ask when nobody is left.
+W Zₙ is the number of individuals in generation n.
+W The family has died out when nobody is left, so Zₙ = 0.
+W Once this happens every later generation is also 0, so it covers extinction at any time up to n.
 = why No members means no later births.
 B One member is still alive.
 C Some members are alive.
 D A mean of 0 is far stronger.
 # stochastic-t8-m-06
 Q Use the mean of a binomial count.
+W The mean offspring number is the expected value of K.
+W For a binomial variable this is np.
+W Here it is 2 × 0.4 = 0.8, which is below 1, so the family dies out for certain.
 = 2*.4
 A ~ This is for one trial.
 C ~ This is the mean number of failures.
@@ -872,6 +958,10 @@ C The square holds only for f(s) = s².
 D The function itself is used, not its slope.
 # stochastic-t8-m-08
 Q Follow the values up from 0.
+W Let q be the extinction probability. The family dies out if every child's line dies out.
+W Conditioning on the number of children gives q = Σ pₖqᵏ = f(q).
+W s = 1 always solves f(s) = s, so there can be two roots in [0, 1].
+W Starting from P(Z₀ = 0) = 0 and applying f repeatedly climbs to the smaller root.
 = why They rise and stop at the first solution.
 A That is always 1.
 C Only one of them is right.
@@ -905,6 +995,9 @@ B The letters are mixed up.
 D This divides where it should multiply.
 # stochastic-t8-m-14
 Q Put s = 0.
+W qₙ is the probability that the family has died out by generation n.
+W It follows qₙ = f(qₙ₋₁) with q₀ = 0, because the founder is alive at the start.
+W q₁ = f(0) = 1/2 + 0 = 1/2.
 = 1/2+0
 A ~ This is q₀.
 B ~ This does not match f(0).
@@ -929,6 +1022,9 @@ B ~ This does not solve the equation.
 C ~ This solves it, but it is not the smallest.
 # stochastic-t8-m-18
 Q Follow the family for ever.
+W One founder has exactly one child, who has exactly one child, and so on.
+W Every generation therefore has size 1.
+W It never reaches 0, so the extinction probability is 0.
 = why There is always one member.
 A ~ Here every s solves f(s) = s, and the smallest is 0.
 B ~ Nothing is left to chance.
@@ -945,6 +1041,9 @@ C ~ This is the chance of survival.
 == stochastic_t9_mastery
 # stochastic-t9-m-01
 Q Add the gaps.
+W The gaps between renewals are X₁, X₂, …
+W The nth renewal happens after the first n gaps have passed.
+W So Sₙ = X₁ + … + Xₙ, the total time up to the nth renewal.
 = why It is a point in time.
 B This is Xₙ.
 C This is m(t).
@@ -975,12 +1074,18 @@ C This is a mean time.
 D This is the long-run rate.
 # stochastic-t9-m-05
 Q Count the multiples of 3 up to 10.
+W With gaps of exactly 3, the renewals happen at 3, 6, 9, 12, …
+W Count those that happen by time 10: they are 3, 6 and 9.
+W Three renewals have happened, so N(10) = 3.
 = floor(10/3)
 B ~ The renewal at 9 is missed.
 C ~ The fourth comes at 12.
 D ~ This is the time.
 # stochastic-t9-m-06
 Q Turn a time into a rate.
+W In a long time t there are about t/μ renewals, where μ is the mean gap.
+W So the rate per unit of time is 1/μ.
+W With μ = 4 hours the rate is 1/4 per hour.
 = 1/4
 A ~ This is the mean gap.
 C ~ This needs a gap of 2 hours.
@@ -1026,6 +1131,9 @@ Q Test each claim.
 = why Gaps can follow other laws.
 # stochastic-t9-m-15
 Q Divide reward by time.
+W In the long run, the reward per hour is the mean reward per cycle over the mean cycle length.
+W This is the renewal–reward theorem.
+W The rate is 60/4 = 15 per hour.
 = 60/4
 A ~ This needs 3 hours.
 B ~ This needs 2 hours.
@@ -1038,6 +1146,9 @@ B Then the count is below n.
 C This is true only for a count of 0.
 # stochastic-t9-m-17
 Q Count the multiples of 2.5 up to 9.
+W With gaps of exactly 2.5, the renewals happen at 2.5, 5, 7.5, 10, …
+W Count those that happen by time 9: they are 2.5, 5 and 7.5.
+W Three renewals have happened, so N(9) = 3.
 = floor(9/2.5)
 A ~ The renewal at 7.5 is missed.
 B ~ The fourth comes at 10.

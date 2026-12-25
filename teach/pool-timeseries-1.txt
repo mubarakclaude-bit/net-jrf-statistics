@@ -25,6 +25,10 @@ B That is the invertibility condition.
 D No such limit is needed.
 # ts-t1-m-05
 Q Ask which side must be turned round.
+W An MA process is yₜ = θ(B)εₜ.
+W Invertible means that εₜ can be recovered from present and past values: εₜ = θ(B)⁻¹yₜ.
+W This expansion converges when all roots of θ(B) = 0 lie outside the unit circle.
+W So the condition is about the MA polynomial, not the AR one.
 = why The shocks are recovered by inverting the MA side.
 A Those decide stationarity.
 C The sum alone does not settle it.
@@ -140,6 +144,10 @@ B This is one standard error.
 D This is five standard errors.
 # ts-t2-m-05
 Q Take one step at a time.
+W Multiply yₜ = φyₜ₋₁ + εₜ by yₜ₋ₖ and take expectations.
+W For k ≥ 1 the shock is uncorrelated with the past, so γₖ = φγₖ₋₁.
+W Repeating this gives γₖ = φᵏγ₀.
+W Divide by γ₀: ρₖ = φᵏ.
 = why Each step multiplies by φ.
 A The fall is geometric.
 C This grows with the lag.
@@ -203,6 +211,9 @@ C Its ACF would stop after lag 1.
 D The slow fall must be dealt with first.
 # ts-t2-m-16
 Q Ask for the direct effect of that lag.
+W The ordinary autocorrelation at lag k includes effects passed on through the lags in between.
+W To remove them, regress yₜ on yₜ₋₁, …, yₜ₋ₖ together.
+W The coefficient on yₜ₋ₖ is what this lag adds by itself, and it is the PACF φₖₖ.
 = why The lags in between are held fixed.
 A No derivative is involved.
 B That is the ACF.
@@ -352,6 +363,9 @@ B This multiplies where it should divide.
 D This is far too small.
 # ts-t4-m-02
 Q Take one step at a time.
+W Multiply yₜ = φyₜ₋₁ + εₜ by yₜ₋ₖ and take expectations.
+W For k ≥ 1 the shock is uncorrelated with yₜ₋ₖ, so γₖ = φγₖ₋₁.
+W Each lag multiplies by φ, so γₖ = φᵏγ₀ and ρₖ = φᵏ.
 = why Each step multiplies by φ.
 A This grows with the lag.
 C This has no lag in it.
@@ -491,6 +505,10 @@ B It depends on θ.
 C This is the border, and it is not allowed.
 # ts-t5-m-06
 Q Recall the null hypothesis of this test.
+W Write the model yₜ = φyₜ₋₁ + εₜ and subtract yₜ₋₁ from both sides.
+W This gives Δyₜ = (φ − 1)yₜ₋₁ + εₜ.
+W A unit root means φ = 1, so the test is of H₀: φ − 1 = 0.
+W Rejecting H₀ points to stationarity; not rejecting points to differencing.
 = why The null says that there is a unit root.
 A Other tests do that.
 B Other tests do that.
@@ -588,6 +606,9 @@ C There is no drift, and the variance grows.
 D The variance grows.
 # ts-t6-m-03
 Q Ask what may change with time.
+W Weak stationarity asks for a constant mean and a constant finite variance.
+W It also asks that Cov(yₜ, yₜ₊ₖ) be the same wherever the pair is placed in time.
+W So the autocovariance may depend on the lag k, but not on t.
 = why Only the gap between the two times may matter.
 A That would change with time.
 B That would change with time.
@@ -691,6 +712,10 @@ D The shocks are not at fault.
 == timeseries_t7_mastery
 # ts-t7-m-01
 Q Ask which one works by frequency.
+W The spectral density is the Fourier transform of the autocovariance function.
+W Using the data in place of the theoretical values gives its sample version.
+W That is the periodogram, the squared size of the Fourier transform of the data.
+W It is usually smoothed, because the raw form is not consistent.
 = why It is the sample version of the density.
 A They estimate AR coefficients.
 B It works by lag, not by frequency.
@@ -839,6 +864,10 @@ C That is what the average is for.
 D Centring is what makes it work for a season.
 # ts-t8-m-06
 Q Average the ages with their weights.
+W Smoothing gives the observation of age j the weight α(1 − α)ʲ, for j = 0, 1, 2, …
+W These weights add to 1, so the average age is Σ jα(1 − α)ʲ.
+W This is the mean of a geometric variable that counts failures, (1 − α)/α.
+W Check: α = 0.5 gives an average age of 1.
 = near(sum(0,900,j=>j*.3*.7**j), .7/.3, 1e-9)
 A This is a weight.
 B This is upside down.
@@ -924,6 +953,10 @@ C Seasonal ARIMA models exist.
 == timeseries_t9_mastery
 # ts-t9-m-01
 Q Ask what one long record can tell.
+W Usually only one realization of the series is available.
+W Ergodic for the mean says that its time average ȳₙ can replace the average over realizations.
+W In symbols, ȳₙ → μ in probability as n grows.
+W A constant mean alone is not enough: yₜ = Z + εₜ has ȳₙ → Z, which is random.
 = why Its average settles at the true mean.
 A Finite variance is not enough.
 B That is part of stationarity.
@@ -1039,30 +1072,49 @@ C It matters for all processes.
 == timeseries_t10_mastery
 # ts-t10-m-01
 Q Ask which shocks can have an effect today.
+W A linear process builds the present value from shocks εₜ.
+W It may use the present shock and past ones, but not future ones, so the indices are t − j with j ≥ 0.
+W Setting ψ₀ = 1 fixes the scale of the shocks.
+W This gives yₜ = μ + Σ_{j≥0} ψⱼεₜ₋ⱼ.
 = why Only present and past ones can.
 A This uses past values, not shocks.
 B This uses future shocks.
 D This has only one shock.
 # ts-t10-m-02
 Q Ask what keeps the variance finite.
+W The process is a sum of uncorrelated shocks with weights ψⱼ.
+W Its variance is therefore γ₀ = σ²Σψⱼ².
+W A stationary process needs a finite variance, so Σψⱼ² < ∞.
 = near(sum(0,300,j=>.25**j), 4/3, 1e-9)
 A The weights need not add to 1.
 C Weights can be negative.
 D The variance uses squares.
 # ts-t10-m-03
 Q Unroll the equation.
+W Start with yₜ = φyₜ₋₁ + εₜ and replace yₜ₋₁ by φyₜ₋₂ + εₜ₋₁.
+W This gives yₜ = εₜ + φεₜ₋₁ + φ²yₜ₋₂, and the replacement can be repeated.
+W For |φ| < 1 the last term vanishes, and yₜ = Σ φʲεₜ₋ⱼ.
+W The weight of the shock j periods ago is ψⱼ = φʲ.
 = why Each step back multiplies by φ.
 A The fall is geometric.
 B The weights change with j.
 C The weights fall, they do not grow.
 # ts-t10-m-04
 Q Pair the shocks of the same date.
+W Write yₜ = Σψⱼεₜ₋ⱼ and yₜ₊ₖ = Σψᵢεₜ₊ₖ₋ᵢ.
+W Shocks from different dates are uncorrelated, so only equal dates count: i = j + k.
+W Each such pair contributes ψⱼψⱼ₊ₖσ².
+W Adding over j gives γₖ = σ²Σⱼψⱼψⱼ₊ₖ.
 = why Only equal dates have a covariance.
 A This is one term only.
 B This is lag 0.
 D This is not a covariance.
 # ts-t10-m-05
 Q Recall the two parts.
+W Predict yₜ linearly from its own past; the prediction error is the shock εₜ.
+W Such errors are uncorrelated with each other, but need not be independent.
+W Writing yₜ in terms of these shocks gives Σ ψⱼεₜ₋ⱼ, a one-sided infinite moving average.
+W What the infinite past predicts perfectly is kept as the deterministic component.
 = why One part is fully predictable, and the other is built from shocks.
 A It may need infinitely many terms.
 C It may need infinitely many terms.
@@ -1154,6 +1206,9 @@ C They fit the theorem as well.
 == timeseries_t11_mastery
 # ts-t11-m-01
 Q Ask which number is closest on average, in squares.
+W Let m = E(Y | past), and let g be any other forecast made from the past.
+W E(Y − g)² = E(Y − m)² + E(m − g)², because the cross term is 0.
+W The second part is 0 only when g = m, so the conditional expectation is best.
 = why A mean does this.
 A That suits a random walk.
 B That suits absolute error.
@@ -1166,6 +1221,10 @@ C The fall is geometric.
 D That is a random walk.
 # ts-t11-m-03
 Q Count the shocks still to come.
+W The value yₜ₊ₖ contains shocks up to date t + k, but the forecast knows them only up to t.
+W The error is made of the k unknown shocks: ψ₀εₜ₊ₖ + … + ψₖ₋₁εₜ₊₁.
+W They are uncorrelated with variance σ², so the squared weights add.
+W The variance is σ²Σ ψⱼ² for j = 0 to k − 1.
 = why There are k of them, with the first k weights.
 A The error grows with k.
 B This is the part that is known.
@@ -1190,12 +1249,18 @@ B The variance is finite in any case.
 C It says nothing about the distribution.
 # ts-t11-m-07
 Q Add the first two squared weights.
+W For an AR(1) the weights are ψⱼ = φʲ, so ψ₀ = 1 and ψ₁ = 0.7.
+W The two-step error is made of two unknown shocks, with these weights.
+W Its variance is σ²(ψ₀² + ψ₁²) = 1 + 0.49 = 1.49.
 = 1+.7**2
 A ~ This is close to the full variance.
 B ~ This is one step.
 D ~ This is the second term only.
 # ts-t11-m-08
 Q Ask which shock is still unknown.
+W One step ahead, only one shock is unknown: εₜ₊₁.
+W Its weight is ψ₀ = 1, so the forecast error is εₜ₊₁ itself.
+W The variance of the error is therefore σ².
 = why Only the next one is, with weight 1.
 A That is the long-run value.
 C That is two steps.
