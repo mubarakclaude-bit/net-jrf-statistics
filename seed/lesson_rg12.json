@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.12 Logistic regression",
  "engine": "B",
  "engineName": "Model binary outcomes through log-odds, odds ratios, fitted probabilities and likelihood-based inference.",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Clear treatment of odds, odds ratios and binary-response likelihood."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
+ "provenance": "v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
  "revision": {
   "sheet": [
    "For binary Y, logistic regression models p(x)=P(Y=1|X=x).",
@@ -603,7 +603,8 @@
        "β_j"
       ],
       "hint": "It is the coefficient multiplying x."
-     }
+     },
+     "why": "The model is linear in the log-odds, log[p/(1 − p)] = β₀ + βx. So β has the usual slope meaning on that scale."
     },
     {
      "say": "Exponentiate the coefficient to obtain an odds multiplier.",
@@ -616,7 +617,8 @@
        "e^beta"
       ],
       "hint": "Take the exponential of the log-odds coefficient."
-     }
+     },
+     "why": "A sum of logs becomes a product: adding β to the log-odds multiplies the odds by e^β, whatever the starting point."
     },
     {
      "say": "The continuous-variable probability derivative depends on p.",
@@ -627,7 +629,8 @@
        "1-p"
       ],
       "hint": "The product p(1−p) is largest at one half."
-     }
+     },
+     "why": "Differentiate p = 1/(1 + e^(−η)): dp/dx = βp(1 − p). The same β moves the probability most when p is near 1/2."
     },
     {
      "say": "The coefficients are fitted by maximising the Bernoulli likelihood.",
@@ -638,7 +641,8 @@
        "maximum likelihood"
       ],
       "hint": "It chooses parameters that make the observed binary outcomes most likely."
-     }
+     },
+     "why": "Outcomes are 0 or 1 with probability p that depends on x, so each observation contributes pʸ(1 − p)¹⁻ʸ."
     }
    ]
   },
@@ -1717,19 +1721,23 @@
    "solution": [
     {
      "say": "Perfect separation means a predictor divides the two outcome classes without overlap.",
-     "math": "P(Y=1|x) approaches 1 or 0"
+     "math": "P(Y=1|x) approaches 1 or 0",
+     "why": "There is a cut-off with all the ones on one side and all the zeros on the other. A steeper curve fits every point better."
     },
     {
      "say": "The likelihood can improve as the separating coefficient grows in magnitude.",
-     "math": "|β̂|→∞"
+     "math": "|β̂|→∞",
+     "why": "Each increase in the slope pushes the fitted probabilities closer to 0 and 1, and so raises the likelihood. It never reaches a maximum."
     },
     {
      "say": "A finite ordinary MLE may not exist.",
-     "math": "Complete separation"
+     "math": "Complete separation",
+     "why": "Software then stops at some very large coefficient with a huge standard error. Penalised likelihood, such as Firth's method, gives finite estimates."
     },
     {
      "say": "Nested models are compared using twice the log-likelihood difference.",
-     "math": "LR = D_restricted − D_full"
+     "math": "LR = D_restricted − D_full",
+     "why": "The statistic asks how much the likelihood drops when the extra terms are removed. In regular cases it is compared with χ², with df equal to the number of terms removed."
     }
    ],
    "ask": {
@@ -1751,7 +1759,99 @@
    "ask": {
     "q": "What is the safest three-step interpretation of a logit coefficient?",
     "nudge": "State the log-odds change, exponentiate for the odds ratio, then calculate a marginal effect if a probability change is requested."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "What does a logit coefficient β tell you?",
+     "alt": "Decision diagram. Is the change in log-odds asked? If yes: β per unit of x. Is the change in odds asked? If yes: Multiply by exp(β). Is the slope of the probability asked? If yes: βp(1 − p), so it depends on p. Otherwise: The probability itself: 1/(1 + exp(−η)).",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the change in log-odds asked?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "β per unit of x",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the change in odds asked?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Multiply by exp(β)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is the slope of the probability asked?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "βp(1 − p), so it depends on p",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "The probability itself: 1/(1 + exp(−η))",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "β = 0.7: the odds are multiplied by 2.01. The slope in probability is 0.175 at p = 0.5 but only 0.063 at p = 0.9."
+    }
+   ]
   },
   {
    "kind": "theory",

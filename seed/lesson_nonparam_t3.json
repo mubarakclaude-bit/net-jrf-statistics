@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Several samples → Kruskal–Wallis and Friedman",
  "engine": "B",
  "engineName": "Independent groups: pool ranks. Related treatments: rank within blocks.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -157,7 +157,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.1, December 2026: visuals added: ranking-design compare, within-block ranks grid, chi-square reference, rank-sum bars, Friedman steps; verified grid totals add to 24, 5% point of chi-square(2) is 5.99, H = 9.846 for rank sums 10, 26, 42 (p about 0.0073). No direct June 2026 anchor for the Kruskal–Wallis or Friedman calculations. This lesson is syllabus-driven: it distinguishes independent multi-group comparisons (Kruskal–Wallis) from blocked/repeated comparisons (Friedman). Worked examples use constructed rank sums and block ranks; the verifier recomputes both statistics, degrees of freedom, rank totals and tie factors.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: ranking-design compare, within-block ranks grid, chi-square reference, rank-sum bars, Friedman steps; verified grid totals add to 24, 5% point of chi-square(2) is 5.99, H = 9.846 for rank sums 10, 26, 42 (p about 0.0073). No direct June 2026 anchor for the Kruskal–Wallis or Friedman calculations. This lesson is syllabus-driven: it distinguishes independent multi-group comparisons (Kruskal–Wallis) from blocked/repeated comparisons (Friedman). Worked examples use constructed rank sums and block ranks; the verifier recomputes both statistics, degrees of freedom, rank totals and tie factors.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1072,7 +1072,75 @@
    "ask": {
     "q": "What is the first decision when choosing between H and Q?",
     "nudge": "Independent groups or related treatments in blocks."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Kruskal–Wallis or Friedman?",
+     "alt": "Decision diagram. Are there only two conditions? If yes: Mann–Whitney, or signed-rank if paired. Does every block get every treatment? If yes: Friedman: rank inside each block. Otherwise: Kruskal–Wallis: rank everything together.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are there only two conditions?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Mann–Whitney, or signed-rank if paired",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Does every block get every treatment?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Friedman: rank inside each block",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Kruskal–Wallis: rank everything together",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Both use k − 1 df. With three treatments that is 2 df, and the 5% point is 5.991."
+    }
+   ]
   },
   {
    "kind": "quiz",

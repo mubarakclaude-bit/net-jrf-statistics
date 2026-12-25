@@ -61,5 +61,5 @@ V.add("s7", chart("kclass-median", "line", "With weak instruments, raising κ fr
     hline=[{"y": 2, "label": "true slope 2"}], marks=[{"x": 0, "label": "OLS"}, {"x": 1, "label": "2SLS", "style": "alt"}],
     caption="The estimate falls steadily from the OLS value to the 2SLS value, but 2SLS still sits above the truth: with weak instruments it is biased toward OLS. LIML and Fuller choose κ from the data to reduce that. No κ rescues an invalid instrument."))
 
-write("seed/lesson_rg15.json", V.out(), "1.1",
+write("seed/lesson_rg15.json", V.out(), "1.3",
       "visuals added (visuals_rg15.py): the scalar k-class path from OLS (1.5) to 2SLS (2.5) with exact endpoints, the k-class anatomy, an OLS/2SLS/LIML comparison and a 2,000-sample simulation of the median estimate against kappa with four weak instruments (fixed seed). Asserts the endpoints, monotonicity in kappa, and the median falling toward the truth.")

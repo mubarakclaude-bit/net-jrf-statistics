@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Paired samples → Sign and signed-rank tests",
  "engine": "B",
  "engineName": "Pair, subtract, then use signs or signed ranks.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -157,7 +157,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.1, December 2026: visuals added: signed-rank grid, sign-test binomial null, exact W+ null, paired-test compare; verified W+ 12, W- 9, binomial tail 37/256, W+ null mean 10.5 and variance 22.75 by enumeration of 64 patterns. No direct June 2026 paired-sample anchor. The paper's Q42 is an independent-sample Mann–Whitney problem; it is used only as a contrast to show why paired differences require a different procedure. Worked calculations use constructed paired differences. The verifier checks sign counts, zero exclusion, rank sums, tied average ranks, null moments and the binomial model.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: signed-rank grid, sign-test binomial null, exact W+ null, paired-test compare; verified W+ 12, W- 9, binomial tail 37/256, W+ null mean 10.5 and variance 22.75 by enumeration of 64 patterns. No direct June 2026 paired-sample anchor. The paper's Q42 is an independent-sample Mann–Whitney problem; it is used only as a contrast to show why paired differences require a different procedure. Worked calculations use constructed paired differences. The verifier checks sign counts, zero exclusion, rank sums, tied average ranks, null moments and the binomial model.",
  "scenes": [
   {
    "kind": "foundation",
@@ -987,7 +987,99 @@
    "ask": {
     "q": "What is the key decision when choosing between sign and signed-rank?",
     "nudge": "Whether symmetry of paired differences is plausible."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Sign test or signed-rank?",
+     "alt": "Decision diagram. Are the two groups independent? If yes: Neither: use Mann–Whitney. Are only the directions recorded? If yes: Sign test. Are the differences roughly symmetric? If yes: Wilcoxon signed-rank. Otherwise: Sign test, which needs no symmetry.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are the two groups independent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Neither: use Mann–Whitney",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are only the directions recorded?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Sign test",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Are the differences roughly symmetric?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Wilcoxon signed-rank",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Sign test, which needs no symmetry",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Sign test with 7 positive differences out of 8: p = 2 × 9/256 = 0.0703, two-sided."
+    }
+   ]
   },
   {
    "kind": "quiz",

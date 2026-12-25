@@ -62,4 +62,4 @@ VIS["s8"] = [chart("erlang-anim", "area", "Waiting for the kth event: the densit
     "Two curves against t from 0 to 6 that lie exactly on top of each other: the Gamma tail probability of the fourth event (solid) and the Poisson probability of at most three events (dashed). Both fall from 1 to nearly 0.",
     t4, [series("P(T₄ > t), Gamma tail", sf), series("P(N(t) ≤ 3), Poisson", cdfsum, "alt")], at=3, xlab="t", ylab="probability",
     caption="The curves coincide (checked to 1e-9): the fourth event has not happened by t exactly when at most three events have.")]
-write("seed/lesson_stochastic_t5.json", VIS, "4.2", "visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py")
+write("seed/lesson_stochastic_t5.json", VIS, "4.4", "visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py")

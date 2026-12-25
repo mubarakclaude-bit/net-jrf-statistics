@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Equal-probability designs → SRSWR and SRSWOR",
   "engine": "B",
   "engineName": "Both designs give an unbiased sample mean; without replacement reduces variance through the finite-population correction.",
-  "version": "1.2",
+  "version": "1.4",
   "status": "review",
-  "estMin": 75,
+  "estMin": 82,
   "objectives": [
     "Distinguish simple random sampling with replacement (SRSWR) from without replacement (SRSWOR).",
     "Calculate the probability of a sample or ordered sequence under each design.",
@@ -951,6 +951,39 @@
       }
     },
     {
+      "kind": "theory",
+      "id": "s10s13",
+      "mins": 7,
+      "title": "Choosing a sampling method",
+      "objective": "Match a description of the population to the design that suits it.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "What simple random sampling asks for",
+          "body": "Simple random sampling gives every sample of size n the same chance. It needs a complete list of units, called a frame, and it uses no other information. It works well when the units are much alike."
+        },
+        {
+          "t": "step",
+          "h": "Stratified or cluster? Look at where the variation is",
+          "body": "Stratified: groups that are alike INSIDE and different from each other. Sample some units from EVERY group. The aim is precision.\nCluster: groups that are mixed inside, each like a small copy of the population. Take SOME groups and measure all their units. The aim is lower cost."
+        },
+        {
+          "t": "step",
+          "h": "Systematic and PPS",
+          "body": "Systematic: a random start, then every k-th unit of a list. It is simple and spreads the sample evenly. It goes wrong when the list has a cycle whose length matches k.\nPPS: when units differ greatly in size and the total grows with size, select with probability proportional to size."
+        },
+        {
+          "t": "def",
+          "h": "Methods without known probabilities",
+          "body": "Quota, convenience, judgement and snowball sampling do not give each unit a known, non-zero chance. So there is no design-based standard error, and unbiasedness cannot be claimed however large the sample is."
+        }
+      ],
+      "ask": {
+        "q": "A state has 30 districts, each with rich and poor villages in similar proportions. Travel is expensive. Which design suits it?",
+        "nudge": "Is each district uniform, or a small copy of the state?"
+      }
+    },
+    {
       "kind": "summary",
       "id": "s10s11",
       "mins": 5,
@@ -967,7 +1000,75 @@
       "ask": {
         "q": "What are the two formulas you should write before comparing precision?",
         "nudge": "Write the SRSWR variance and the SRSWOR variance with its finite-population correction."
-      }
+      },
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which variance of ȳ?",
+          "alt": "Decision diagram. Are units returned after each draw? If yes: σ²/n, where σ² has divisor N. Is n/N very small? If yes: S²/n is close enough. Otherwise: (1 − n/N)S²/n.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Are units returned after each draw?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "σ²/n, where σ² has divisor N",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is n/N very small?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "S²/n is close enough",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 2,
+              "c": 0,
+              "label": "(1 − n/N)S²/n",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "N = 100, n = 20, S² = 50, so σ² = 49.5. With replacement 2.475; without replacement 2."
+        }
+      ]
     },
     {
       "kind": "quiz",
@@ -1082,5 +1183,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
+  "provenance": "v1.4, December 2026: added choosing a sampling method, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
 }

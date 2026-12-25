@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.11 Dummy variables and qualitative regressors",
  "engine": "B",
  "engineName": "Encode categories, choose reference groups and interpret indicator and interaction coefficients.",
- "version": "1.2",
+ "version": "1.4",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Applied examples of indicator variables and group comparisons."
   }
  ],
- "provenance": "v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg11.py): four regional means with the reference-region intercept, the dummy-trap identity (5 columns, rank 4), a reference-swap comparison, interaction lines crossing at x = 4 and an animated interaction coefficient. Asserts dummy coefficients equal gaps of group means for references A and D, identical fitted values, and the rank deficiency. Authored for UGC NET Statistics Paper 2 Unit VI. Category-count, fitted-value and interaction examples are original practice items; exact integer anchors are checked in verify_regression_t11.py. No June 2026 question is claimed as a direct dummy-variable PYQ.",
+ "provenance": "v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg11.py): four regional means with the reference-region intercept, the dummy-trap identity (5 columns, rank 4), a reference-swap comparison, interaction lines crossing at x = 4 and an animated interaction coefficient. Asserts dummy coefficients equal gaps of group means for references A and D, identical fitted values, and the rank deficiency. Authored for UGC NET Statistics Paper 2 Unit VI. Category-count, fitted-value and interaction examples are original practice items; exact integer anchors are checked in verify_regression_t11.py. No June 2026 question is claimed as a direct dummy-variable PYQ.",
  "revision": {
   "sheet": [
    "A dummy variable is an indicator taking values 0 or 1.",
@@ -479,7 +479,8 @@
        "k-1"
       ],
       "hint": "Omit one category as the baseline."
-     }
+     },
+     "why": "The intercept already describes the omitted category. The other k − 1 dummies describe differences from it."
     },
     {
      "say": "The omitted category is the baseline.",
@@ -490,7 +491,8 @@
        "reference category"
       ],
       "hint": "All included indicators are zero for this group."
-     }
+     },
+     "why": "With all dummies at zero, only the intercept and the other regressors remain. So the intercept belongs to this group."
     },
     {
      "say": "The included indicator coefficient compares its group with the baseline.",
@@ -502,7 +504,8 @@
        "difference"
       ],
       "hint": "It is not the absolute group mean."
-     }
+     },
+     "why": "It compares two groups that have the same values of the other regressors. To compare two non-reference groups, subtract their coefficients."
     },
     {
      "say": "Including every indicator and an intercept creates a linear dependence.",
@@ -513,7 +516,8 @@
        "dummy trap"
       ],
       "hint": "The indicators sum to one."
-     }
+     },
+     "why": "The dummies add up to the intercept column, so X loses full rank and X′X cannot be inverted."
     }
    ]
   },
@@ -1216,19 +1220,23 @@
    "solution": [
     {
      "say": "The categories are exhaustive and mutually exclusive.",
-     "math": "D_A+D_B+D_C+D_D=1"
+     "math": "D_A+D_B+D_C+D_D=1",
+     "why": "Every observation belongs to exactly one region, so exactly one of the four entries in each row is 1."
     },
     {
      "say": "The intercept column is also one for every observation.",
-     "math": "1=D_A+D_B+D_C+D_D"
+     "math": "1=D_A+D_B+D_C+D_D",
+     "why": "The sum of the four dummy columns is the same as the intercept column, in every row."
     },
     {
      "say": "There is exact linear dependence.",
-     "math": "rank(X) is deficient"
+     "math": "rank(X) is deficient",
+     "why": "There are five columns but only four are independent. X′X is singular and OLS has no unique solution."
     },
     {
      "say": "Omit one indicator and interpret it as the reference.",
-     "math": "Use 3 dummies + intercept"
+     "math": "Use 3 dummies + intercept",
+     "why": "Dropping one column restores full rank. The fitted values do not depend on which region is dropped; only the meaning of the coefficients changes."
     }
    ],
    "ask": {
@@ -1287,7 +1295,8 @@
    "solution": [
     {
      "say": "The model is log(y)=…+0.20D+u.",
-     "math": "β_D=0.20"
+     "math": "β_D=0.20",
+     "why": "The coefficient acts on log-wages, so 0.20 is a difference of logs. It must be converted before it is read as a percentage."
     },
     {
      "say": "Exponentiate the dummy coefficient.",
@@ -1324,7 +1333,75 @@
    "ask": {
     "q": "What three things should you state when interpreting a dummy coefficient?",
     "nudge": "Name the reference group, the conditional difference and whether an interaction is present."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which dummies go in?",
+     "alt": "Decision diagram. Is there an intercept? If no: k dummies: each is a group's own level. Can the slope on x differ by group? If yes: k − 1 dummies and their products with x. Otherwise: k − 1 dummies; the omitted group is the reference.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is there an intercept?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "k dummies: each is a group's own level",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Can the slope on x differ by group?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "k − 1 dummies and their products with x",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "k − 1 dummies; the omitted group is the reference",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Twelve months with an intercept need 11 dummies. In a log-linear model a dummy coefficient of 0.2 means 22.1% more, not 20%."
+    }
+   ]
   },
   {
    "kind": "theory",

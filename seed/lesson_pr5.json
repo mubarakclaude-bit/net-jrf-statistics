@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Distributions → Standard discrete families",
  "engine": "B",
  "engineName": "Probability — naming a family from what it counts, and checking it by its moments",
- "version": "1.5",
+ "version": "1.7",
  "status": "approved",
  "estMin": 99,
  "objectives": [
@@ -201,7 +201,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added (visuals_pr5.py): the geometric's ratio against p, Poisson additivity, memorylessness, the finite-population correction and an animated binomial-to-Poisson limit. Asserts the exact ratios at p = 0.2 to 0.9, the convolution equal to Poisson(5), the conditional geometric equal to the unconditional, 40/49 and 0.99991, and 0.2852, 0.2734, 0.2709 against 0.2707. Authored November 2026 on June 2026 Q6 (official answer A), a match-the-list question pairing four descriptions with four discrete families. Option B moves all four pairs, so the lesson teaches identification by what is FIXED versus what is COUNTED, and then supplies the variance-to-mean ratio as an independent check. All ten variants filed under Q6 are discrete-distribution items, which places the lesson at probability-t5 rather than t6. Every figure was computed and cross-checked against a 400,000-sample simulation: the means and variances of the binomial, Poisson, geometric and negative binomial; the hypergeometric mean and the finite-population correction (1.959 against the binomial's 2.400 at N=50, K=20, n=10); the Poisson limit of the binomial at λ=2 for n = 20, 100 and 1000; Poisson additivity including P(Poisson(5)=4) = 0.17547; geometric memorylessness at p=0.3; and the mgfs of all three main families. Each pmf was summed over its support and came to 1.00000000. One correction to the usual summary was found and is taught explicitly: the geometric's variance-to-mean ratio is q/p, so it is overdispersed only for p < 0.5, exactly equidispersed at p = 0.5 (mean 2, variance 2) and underdispersed above — the claim that a geometric always has variance above its mean is false, and the visualisation reports this per-family rather than asserting a Poisson signature wherever the ratio is 1. The geometric mgf's closed form was confirmed by stable partial summation after a naive simulation disagreed; the cause was Monte Carlo error near the divergence at t = −ln q, not a wrong formula. Introduces the `disc-pmf` visualisation, written for this lesson and reusable for 1.4 and 1.6. Previous-year questions are stored separately and carry their exam cycle. Source addition: Probability Distribution Cheat Sheet, pp. 3 and 10–12. Exact enumeration in verify_probability_t5.py checks the finite discrete-uniform pmf and moments on {2,3,4,5}, multinomial probability 1/6 for counts (2,1,1) with n=4 and probabilities (1/2,1/3,1/6), the cell means and covariance, and the binomial marginal after aggregation. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added (visuals_pr5.py): the geometric's ratio against p, Poisson additivity, memorylessness, the finite-population correction and an animated binomial-to-Poisson limit. Asserts the exact ratios at p = 0.2 to 0.9, the convolution equal to Poisson(5), the conditional geometric equal to the unconditional, 40/49 and 0.99991, and 0.2852, 0.2734, 0.2709 against 0.2707. Authored November 2026 on June 2026 Q6 (official answer A), a match-the-list question pairing four descriptions with four discrete families. Option B moves all four pairs, so the lesson teaches identification by what is FIXED versus what is COUNTED, and then supplies the variance-to-mean ratio as an independent check. All ten variants filed under Q6 are discrete-distribution items, which places the lesson at probability-t5 rather than t6. Every figure was computed and cross-checked against a 400,000-sample simulation: the means and variances of the binomial, Poisson, geometric and negative binomial; the hypergeometric mean and the finite-population correction (1.959 against the binomial's 2.400 at N=50, K=20, n=10); the Poisson limit of the binomial at λ=2 for n = 20, 100 and 1000; Poisson additivity including P(Poisson(5)=4) = 0.17547; geometric memorylessness at p=0.3; and the mgfs of all three main families. Each pmf was summed over its support and came to 1.00000000. One correction to the usual summary was found and is taught explicitly: the geometric's variance-to-mean ratio is q/p, so it is overdispersed only for p < 0.5, exactly equidispersed at p = 0.5 (mean 2, variance 2) and underdispersed above — the claim that a geometric always has variance above its mean is false, and the visualisation reports this per-family rather than asserting a Poisson signature wherever the ratio is 1. The geometric mgf's closed form was confirmed by stable partial summation after a naive simulation disagreed; the cause was Monte Carlo error near the divergence at t = −ln q, not a wrong formula. Introduces the `disc-pmf` visualisation, written for this lesson and reusable for 1.4 and 1.6. Previous-year questions are stored separately and carry their exam cycle. Source addition: Probability Distribution Cheat Sheet, pp. 3 and 10–12. Exact enumeration in verify_probability_t5.py checks the finite discrete-uniform pmf and moments on {2,3,4,5}, multinomial probability 1/6 for counts (2,1,1) with n=4 and probabilities (1/2,1/3,1/6), the cell means and covariance, and the binomial marginal after aggregation. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -280,12 +280,11 @@
     "teaser": "A lot of 50 is inspected by sampling 10, and the acceptance probability is computed from the wrong family.",
     "title": "Sampling without replacement is not binomial",
     "body": [
-     "An inspector receives lots of 50 components, of which some number are defective, and samples 10 without replacement. The acceptance rule is to pass the lot if at most two defectives appear. The probability of acceptance is computed from a binomial with p set to the defective proportion.",
-     "For a lot containing 20 defectives the binomial model gives p = 0.4 and a variance of 10 × 0.4 × 0.6 = 2.4 for the number of defectives found. The correct hypergeometric variance is 10 × 0.4 × 0.6 × (50 − 10)/(50 − 1) = 1.96 — about 18% smaller.",
-     "The reason is that the draws are not independent. Having drawn a defective, the remaining population contains proportionally fewer, so each draw pulls the next the other way. That negative dependence suppresses the variance, and the factor (N − n)/(N − 1) is exactly the finite-population correction that measures it.",
-     "Both models agree on the MEAN — 4 defectives either way — which is what makes the error survive casual checking. Only the spread differs, so the acceptance probability computed from the binomial is wrong in a way the average cannot reveal.",
-     "The direction matters for the decision. The binomial overstates the variability, so it overstates the chance of an extreme count in both directions; the real sampling distribution is tighter around 4 than the binomial suggests, and the acceptance probability computed from the binomial is correspondingly off.",
-     "The binomial is the right model when sampling WITH replacement, or when the population is so large relative to the sample that (N − n)/(N − 1) is near 1. Sampling 10 from 50 is not that case: the correction is 40/49 = 0.816, nowhere near 1. As a rule of thumb the binomial approximation is defensible when the sample is below about 5% of the population, and here it is 20%."
+     "An inspector takes 10 items without replacement from a lot of 50 and passes the lot if at most two are defective. The passing probability is computed from a binomial.",
+     "Take a lot with 20 defectives, so p = 0.4. Both models give the same mean, 10 × 0.4 = 4. The variances differ:\n    binomial: 10 × 0.4 × 0.6 = 2.40\n    hypergeometric: 2.40 × (50 − 10)/(50 − 1) = 1.96",
+     "Without replacement, each defective drawn leaves fewer behind. The draws pull against each other, so the count varies less.",
+     "This changes the decision. The probability of passing this bad lot is 0.167 by the binomial and 0.139 in truth.",
+     "A check of average counts cannot find the error, because the means agree. The binomial is a fair approximation when the sample is under about 5% of the lot. Here it is 20%."
     ],
     "q": "Both models give a mean of 4. Why does only the variance distinguish them, and why does that make the error dangerous?",
     "answer": "Because the draws are identically distributed either way — each single draw is defective with probability 0.4 whether or not earlier draws are replaced — so the expected count is 10 × 0.4 = 4 in both models. What replacement changes is the dependence between draws: without it, drawing a defective leaves proportionally fewer, so the draws are negatively correlated and the variance shrinks by the factor (N − n)/(N − 1). The error is dangerous precisely because the mean is a correct check that passes: any validation based on average defective counts would confirm the model while the acceptance probability it produces is wrong."
@@ -1056,12 +1055,10 @@
     "teaser": "A player who has lost nine times in a row is told the next attempt is more likely to succeed.",
     "title": "Memorylessness, and why nothing is ever 'due'",
     "body": [
-     "A game succeeds with probability 0.1 on each independent attempt. A player has failed nine times and reasons that a success is overdue, since the expected number of attempts to the first success is 1/p = 10.",
-     "The expectation is right and the inference is wrong. The number of attempts is geometric, and the geometric is memoryless: P(X > m + n | X > m) = P(X > n). Having failed nine times, the distribution of the number of FURTHER attempts needed is exactly the original distribution — still geometric with p = 0.1, still with mean 10 more attempts.",
-     "The nine failures are not evidence of anything about the tenth attempt, because the attempts are independent by assumption. The mean of 10 was never a promise that a success arrives by the tenth; it is an average over a distribution whose right tail is long, and P(X > 10) = 0.9¹⁰ = 0.349, so more than a third of players are still waiting after ten attempts.",
-     "The geometric is the ONLY discrete distribution with this property, which is worth knowing in both directions. It means that if a waiting time is memoryless, it is geometric; and it means that any model with a 'due' effect — a component more likely to fail as it ages, a machine more likely to jam the longer it has run — is explicitly NOT geometric, and needs a distribution with a changing hazard.",
-     "That is the useful reading for an exam and for real work. Memorylessness is a strong modelling assumption, not a neutral default: it says the process has no wear, no learning and no memory of its own history. Where that is implausible, choosing a geometric or an exponential builds the gambler's fallacy into the model rather than out of it.",
-     "The arithmetic check is the cleanest refutation. With p = 0.1, P(success on attempt 10 | nine failures) = 0.1, identical to the unconditional probability on attempt 1."
+     "A game succeeds with probability 0.1 on each independent attempt. A player has failed nine times and argues that a success is due, because the mean number of attempts is 1/0.1 = 10.",
+     "The mean is right. The conclusion is not. The number of attempts is geometric, and the geometric has no memory:\n    P(X > m + n | X > m) = P(X > n)\nAfter nine failures the player still needs 10 more attempts on average, and the next one still succeeds with probability 0.1.",
+     "The mean is not a deadline either. P(X > 10) = 0.9¹⁰ = 0.349, so more than a third of players are still waiting after ten attempts.",
+     "The geometric is the only distribution on 1, 2, 3, … with this property. That makes it a strong assumption: no wear, no learning, no warming up. A machine that jams more often the longer it runs is not geometric, and there a failure can be due."
     ],
     "q": "The mean number of attempts is 10 and the player has had nine failures. Why is the next attempt not more likely to succeed?",
     "answer": "Because the attempts are independent, so the conditional probability of success on the tenth attempt given nine failures is just 0.1, the same as on the first. Formally the geometric is memoryless: P(X > m + n | X > m) = P(X > n) = qⁿ, so conditioning on past failures returns the original distribution with the same mean of 10 further attempts. The mean of 10 is an average over a long-tailed distribution, not a deadline — P(X > 10) = 0.9¹⁰ = 0.349, so a third of players are still waiting after ten tries. Treating the mean as a due date is the gambler's fallacy, and the geometric is precisely the distribution in which it is most clearly false."
@@ -1262,6 +1259,122 @@
     "State the connections: negative binomial with r = 1 is geometric; binomial tends to Poisson; Poissons add; hypergeometric tends to binomial.",
     "Explain why sampling without replacement is hypergeometric and what the finite-population correction does.",
     "State the memorylessness of the geometric and why nothing is ever 'due'."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which discrete law?",
+     "alt": "Decision diagram. Drawing without replacement? If yes: Hypergeometric. Is the number of trials fixed? If yes: Binomial; Poisson if n is large, p small. Counting trials to the first success? If yes: Geometric. Waiting for the rth success? If yes: Negative binomial. Otherwise: Events in time or space: Poisson.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Drawing without replacement?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Hypergeometric",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the number of trials fixed?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Binomial; Poisson if n is large, p small",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Counting trials to the first success?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Geometric",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Waiting for the rth success?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Negative binomial",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Events in time or space: Poisson",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "n = 1000, p = 0.002: P(none) is 0.1351 from the binomial and 0.1353 from the Poisson with mean 2."
+    }
    ]
   },
   {

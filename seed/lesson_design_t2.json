@@ -1,1228 +1,1329 @@
 {
- "id": "designt2",
- "topicId": "design-t2",
- "moduleId": "design",
- "title": "CRD, Randomised Block Design and Latin Square Design",
- "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
- "engine": "B",
- "engineName": "NET JRF Statistics lesson engine",
- "version": "4.6",
- "status": "approved",
- "estMin": 112,
- "objectives": [
-  "Identify when a completely randomised, randomised block or Latin square design is appropriate.",
-  "Construct treatment allocation layouts and identify experimental units, treatments, blocks, rows and columns.",
-  "Compare the control of nuisance variation and replication structure across the three designs.",
-  "Calculate and interpret the ANOVA components and degrees of freedom for complete RBD and Latin square layouts.",
-  "Recognise the assumptions and limitations of Latin square designs, including equal numbers of treatments, rows and columns.",
-  "Analyse a 2×2 cross-over for carry-over, treatment and period effects."
- ],
- "prereq": [
-  {
-   "id": "p1",
-   "name": "Experimental units, treatments and replication",
-   "why": "A design assigns treatments to experimental units and determines how often each treatment is observed."
-  },
-  {
-   "id": "p2",
-   "name": "ANOVA sums of squares and degrees of freedom",
-   "why": "The layouts determine how total variation is partitioned into treatment, block and error components."
-  },
-  {
-   "id": "p3",
-   "name": "Randomisation and independence",
-   "why": "Valid treatment comparisons depend on random allocation and an appropriate error structure."
-  }
- ],
- "mastery": {
-  "minQ": 10,
-  "pass": 80,
-  "draw": 10,
-  "fmtMin": {
-   "numeric": 70,
-   "multi": 70
-  },
-  "diffMix": {
-   "easy": 3,
-   "moderate": 5,
-   "hard": 2
-  },
-  "noHints": true,
-  "retestDays": 7,
-  "note": "Platform settings, not an NTA rule. Ten items are drawn with a 3/5/2 difficulty mix; retakes draw again."
- },
- "refs": [
-  {
-   "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
-   "where": "Design of experiments and analysis of variance",
-   "site": "NIST",
-   "url": "https://www.itl.nist.gov/div898/handbook/",
-   "type": "reference",
-   "free": true,
-   "why": "Accessible reference for experimental design and ANOVA.",
-   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-  },
-  {
-   "title": "Penn State STAT 503",
-   "where": "Design of Experiments",
-   "site": "Penn State Eberly College of Science",
-   "url": "https://online.stat.psu.edu/stat503/",
-   "type": "course",
-   "free": true,
-   "why": "Open course material on design principles and standard layouts.",
-   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-  },
-  {
-   "title": "Montgomery, Design and Analysis of Experiments",
-   "where": "Completely randomized, randomized block and Latin square designs",
-   "site": "Wiley",
-   "url": "https://www.wiley.com/",
-   "type": "book",
-   "free": false,
-   "why": "Standard reference for layout construction, analysis and design efficiency.",
-   "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
-  }
- ],
- "traps": [
-  "CRD controls no explicit block source; it relies on randomisation to distribute nuisance variation across treatments.",
-  "RBD has one block factor and each block contains every treatment once.",
-  "A Latin square controls two blocking directions, not two treatment factors.",
-  "A p×p Latin square has p treatments, p rows and p columns; every treatment appears exactly once in every row and column.",
-  "Latin square error df is (p−1)(p−2), not p²−p.",
-  "Latin square treatment, row and column effects are assumed additive; treatment-by-row and treatment-by-column interactions are not separately estimated.",
-  "Randomisation of a Latin square must preserve the Latin property; arbitrary cell shuffling destroys the design.",
-  "The critical difference uses SE(d) = √(2·EMS/r) with the error df; √(EMS/r) is the standard error of a single mean, not of a difference."
- ],
- "howto": "Read the decision map first. For each design, draw the layout before looking at the ANOVA formula. Work both numerical examples by hand and verify the Latin property cell by cell. Complete the mastery test without hints.",
- "revision": {
-  "sheet": [
-   "CRD: assign all experimental units to treatments completely at random; no explicit block term.",
-   "CRD treatment df=a−1; error df=N−a; total df=N−1.",
-   "RBD: each of b blocks contains all a treatments once; N=ab.",
-   "RBD df: treatment a−1; block b−1; error (a−1)(b−1); total ab−1.",
-   "RBD SS treatment=ΣTᵢ²/b−CF; block SS=ΣBⱼ²/a−CF.",
-   "Latin square: p treatments, p rows and p columns; each treatment occurs once in each row and column.",
-   "Latin square SS rows=ΣRᵢ²/p−CF; columns=ΣCⱼ²/p−CF; treatments=ΣTᵢ²/p−CF.",
-   "Latin square df: rows p−1; columns p−1; treatments p−1; error (p−1)(p−2); total p²−1.",
-   "Latin square error SS=total SS−row SS−column SS−treatment SS.",
-   "Choose CRD for no dominant nuisance block; RBD for one; Latin square for two crossed nuisance directions.",
-   "After F rejects: CD = t(α/2, error df) × SE(d); equal replication SE(d) = √(2·EMS/r); a pair differs if |ȳᵢ − ȳⱼ| > CD.",
-   "r and error df: RBD r = b, (a−1)(b−1); Latin square r = p, (p−1)(p−2); CRD error df N−a, unequal replication SE(d) = √(EMS(1/rᵢ+1/rⱼ))."
+  "id": "designt2",
+  "topicId": "design-t2",
+  "moduleId": "design",
+  "title": "CRD, Randomised Block Design and Latin Square Design",
+  "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
+  "engine": "B",
+  "engineName": "NET JRF Statistics lesson engine",
+  "version": "4.8",
+  "status": "approved",
+  "estMin": 112,
+  "objectives": [
+    "Identify when a completely randomised, randomised block or Latin square design is appropriate.",
+    "Construct treatment allocation layouts and identify experimental units, treatments, blocks, rows and columns.",
+    "Compare the control of nuisance variation and replication structure across the three designs.",
+    "Calculate and interpret the ANOVA components and degrees of freedom for complete RBD and Latin square layouts.",
+    "Recognise the assumptions and limitations of Latin square designs, including equal numbers of treatments, rows and columns.",
+    "Analyse a 2×2 cross-over for carry-over, treatment and period effects."
   ],
-  "cards": [
-   [
-    "CRD",
-    "One randomisation; no block row"
-   ],
-   [
-    "RBD",
-    "One block factor; every treatment per block"
-   ],
-   [
-    "Latin square",
-    "Two blocking directions; p×p layout"
-   ],
-   [
-    "RBD error df",
-    "(a−1)(b−1)"
-   ],
-   [
-    "Latin square error df",
-    "(p−1)(p−2)"
-   ],
-   [
-    "Latin square total df",
-    "p²−1"
-   ],
-   [
-    "CF",
-    "G²/N"
-   ],
-   [
-    "Randomisation",
-    "Preserve the required layout"
-   ],
-   [
-    "Critical difference",
-    "t(α/2, error df) × √(2·EMS/r) for equal replication"
-   ]
+  "prereq": [
+    {
+      "id": "p1",
+      "name": "Experimental units, treatments and replication",
+      "why": "A design assigns treatments to experimental units and determines how often each treatment is observed."
+    },
+    {
+      "id": "p2",
+      "name": "ANOVA sums of squares and degrees of freedom",
+      "why": "The layouts determine how total variation is partitioned into treatment, block and error components."
+    },
+    {
+      "id": "p3",
+      "name": "Randomisation and independence",
+      "why": "Valid treatment comparisons depend on random allocation and an appropriate error structure."
+    }
   ],
-  "tricks": [
-   {
-    "hook": "0–1–2 blocks",
-    "why": "CRD has no explicit block factor, RBD controls one, Latin square controls two."
-   },
-   {
-    "hook": "Square means square",
-    "why": "A Latin square uses p rows, p columns and p treatments, each represented once in every row and column."
-   },
-   {
-    "hook": "Three equal df terms",
-    "why": "In a Latin square, rows, columns and treatments each have p−1 degrees of freedom."
-   }
-  ],
-  "shortcuts": [
-   "Identify the nuisance directions before choosing a design: none → CRD; one → RBD; two crossed directions → Latin square.",
-   "Check every row and every column of a proposed Latin square for one occurrence of each treatment.",
-   "For a p×p Latin square, calculate error df as (p−1)(p−2) and verify all source df add to p²−1."
-  ],
-  "remember": [
-   "Blocking improves precision when the chosen block factor explains response variation and the model assumptions are reasonable.",
-   "Latin square is restrictive: the number of treatments, row levels and column levels must be equal."
+  "mastery": {
+    "minQ": 10,
+    "pass": 80,
+    "draw": 10,
+    "fmtMin": {
+      "numeric": 70,
+      "multi": 70
+    },
+    "diffMix": {
+      "easy": 3,
+      "moderate": 5,
+      "hard": 2
+    },
+    "noHints": true,
+    "retestDays": 7,
+    "note": "Platform settings, not an NTA rule. Ten items are drawn with a 3/5/2 difficulty mix; retakes draw again."
+  },
+  "refs": [
+    {
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+      "where": "Design of experiments and analysis of variance",
+      "site": "NIST",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "type": "reference",
+      "free": true,
+      "why": "Accessible reference for experimental design and ANOVA.",
+      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+    },
+    {
+      "title": "Penn State STAT 503",
+      "where": "Design of Experiments",
+      "site": "Penn State Eberly College of Science",
+      "url": "https://online.stat.psu.edu/stat503/",
+      "type": "course",
+      "free": true,
+      "why": "Open course material on design principles and standard layouts.",
+      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+    },
+    {
+      "title": "Montgomery, Design and Analysis of Experiments",
+      "where": "Completely randomized, randomized block and Latin square designs",
+      "site": "Wiley",
+      "url": "https://www.wiley.com/",
+      "type": "book",
+      "free": false,
+      "why": "Standard reference for layout construction, analysis and design efficiency.",
+      "checked": "Site reachable on 2026-11-13; the specific book or lesson page was NOT checked."
+    }
   ],
   "traps": [
-   "Calling the row and column factors treatments in a Latin square; they are blocking factors.",
-   "Using an arbitrary random permutation of all p² cells rather than a randomisation that preserves the Latin structure.",
-   "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
+    "CRD controls no explicit block source; it relies on randomisation to distribute nuisance variation across treatments.",
+    "RBD has one block factor and each block contains every treatment once.",
+    "A Latin square controls two blocking directions, not two treatment factors.",
+    "A p×p Latin square has p treatments, p rows and p columns; every treatment appears exactly once in every row and column.",
+    "Latin square error df is (p−1)(p−2), not p²−p.",
+    "Latin square treatment, row and column effects are assumed additive; treatment-by-row and treatment-by-column interactions are not separately estimated.",
+    "Randomisation of a Latin square must preserve the Latin property; arbitrary cell shuffling destroys the design.",
+    "The critical difference uses SE(d) = √(2·EMS/r) with the error df; √(EMS/r) is the standard error of a single mean, not of a difference."
+  ],
+  "howto": "Read the decision map first. For each design, draw the layout before looking at the ANOVA formula. Work both numerical examples by hand and verify the Latin property cell by cell. Complete the mastery test without hints.",
+  "revision": {
+    "sheet": [
+      "CRD: assign all experimental units to treatments completely at random; no explicit block term.",
+      "CRD treatment df=a−1; error df=N−a; total df=N−1.",
+      "RBD: each of b blocks contains all a treatments once; N=ab.",
+      "RBD df: treatment a−1; block b−1; error (a−1)(b−1); total ab−1.",
+      "RBD SS treatment=ΣTᵢ²/b−CF; block SS=ΣBⱼ²/a−CF.",
+      "Latin square: p treatments, p rows and p columns; each treatment occurs once in each row and column.",
+      "Latin square SS rows=ΣRᵢ²/p−CF; columns=ΣCⱼ²/p−CF; treatments=ΣTᵢ²/p−CF.",
+      "Latin square df: rows p−1; columns p−1; treatments p−1; error (p−1)(p−2); total p²−1.",
+      "Latin square error SS=total SS−row SS−column SS−treatment SS.",
+      "Choose CRD for no dominant nuisance block; RBD for one; Latin square for two crossed nuisance directions.",
+      "After F rejects: CD = t(α/2, error df) × SE(d); equal replication SE(d) = √(2·EMS/r); a pair differs if |ȳᵢ − ȳⱼ| > CD.",
+      "r and error df: RBD r = b, (a−1)(b−1); Latin square r = p, (p−1)(p−2); CRD error df N−a, unequal replication SE(d) = √(EMS(1/rᵢ+1/rⱼ))."
+    ],
+    "cards": [
+      [
+        "CRD",
+        "One randomisation; no block row"
+      ],
+      [
+        "RBD",
+        "One block factor; every treatment per block"
+      ],
+      [
+        "Latin square",
+        "Two blocking directions; p×p layout"
+      ],
+      [
+        "RBD error df",
+        "(a−1)(b−1)"
+      ],
+      [
+        "Latin square error df",
+        "(p−1)(p−2)"
+      ],
+      [
+        "Latin square total df",
+        "p²−1"
+      ],
+      [
+        "CF",
+        "G²/N"
+      ],
+      [
+        "Randomisation",
+        "Preserve the required layout"
+      ],
+      [
+        "Critical difference",
+        "t(α/2, error df) × √(2·EMS/r) for equal replication"
+      ]
+    ],
+    "tricks": [
+      {
+        "hook": "0–1–2 blocks",
+        "why": "CRD has no explicit block factor, RBD controls one, Latin square controls two."
+      },
+      {
+        "hook": "Square means square",
+        "why": "A Latin square uses p rows, p columns and p treatments, each represented once in every row and column."
+      },
+      {
+        "hook": "Three equal df terms",
+        "why": "In a Latin square, rows, columns and treatments each have p−1 degrees of freedom."
+      }
+    ],
+    "shortcuts": [
+      "Identify the nuisance directions before choosing a design: none → CRD; one → RBD; two crossed directions → Latin square.",
+      "Check every row and every column of a proposed Latin square for one occurrence of each treatment.",
+      "For a p×p Latin square, calculate error df as (p−1)(p−2) and verify all source df add to p²−1."
+    ],
+    "remember": [
+      "Blocking improves precision when the chosen block factor explains response variation and the model assumptions are reasonable.",
+      "Latin square is restrictive: the number of treatments, row levels and column levels must be equal."
+    ],
+    "traps": [
+      "Calling the row and column factors treatments in a Latin square; they are blocking factors.",
+      "Using an arbitrary random permutation of all p² cells rather than a randomisation that preserves the Latin structure.",
+      "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
+    ]
+  },
+  "provenance": "v4.8, December 2026: 2×2 cross-over designs (washout, carry-over, tests on subject totals, period differences, parametrisations) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 265-306; the worked example is recomputed and cross-checked with scipy in verify_design_shalabh2.py. v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "anchors": [],
+  "scenes": [
+    {
+      "kind": "foundation",
+      "id": "s0",
+      "mins": 6,
+      "title": "The design decides what variation can be controlled",
+      "objective": "Refresh treatments, experimental units, replication and nuisance factors.",
+      "body": [
+        "An experimental design is the allocation plan: which treatment is assigned to which experimental unit, and how the allocation is randomised. The design determines what comparisons are fair and which sources of variation can be separated in the analysis.",
+        "A nuisance factor affects the response but is not the main scientific question. Blocking groups similar units before randomising treatments. This can improve precision because predictable nuisance variation is accounted for rather than left inside the residual error."
+      ],
+      "items": [
+        {
+          "ask": "What is an experimental unit?",
+          "recall": "The smallest unit independently assigned to a treatment.",
+          "refresh": [
+            "A plot, patient, machine batch or animal may be an experimental unit, depending on how treatment is assigned.",
+            "The measurement unit need not be the experimental unit. Several measurements on one assigned plot do not automatically create independent replications.",
+            "Design choice begins by identifying the unit that receives the treatment."
+          ]
+        },
+        {
+          "ask": "What is a nuisance factor?",
+          "recall": "A source of response variation that is not the main treatment question.",
+          "refresh": [
+            "Examples include field position, operator, day or machine.",
+            "If nuisance levels can be grouped before treatment assignment, blocking may account for their variation.",
+            "A nuisance factor is not ignored; a planned block term can improve the treatment comparison."
+          ]
+        },
+        {
+          "ask": "Why must treatment allocation be randomised?",
+          "recall": "To avoid systematic allocation bias and support valid inference.",
+          "refresh": [
+            "Randomisation prevents the investigator from deliberately or inadvertently assigning better units to a preferred treatment.",
+            "It supports the independence structure assumed by standard analyses, though it does not guarantee equal variances or normal errors.",
+            "In blocked designs, randomisation is performed subject to the block structure."
+          ]
+        }
+      ],
+      "ask": {
+        "q": "Four plots lie along a slope, and yield falls as you go down it. Why is it a poor plan to give treatment A the top two plots and treatment B the bottom two?",
+        "nudge": "If A does better, name two different reasons that could explain it."
+      }
+    },
+    {
+      "kind": "intuition",
+      "id": "s1",
+      "mins": 7,
+      "title": "Three layouts answer three different design problems",
+      "objective": "Choose a design by counting the nuisance directions that should be blocked.",
+      "body": [
+        "Suppose a crop experiment compares fertilisers. Look at the field first.\nPlots all alike: allocate the fertilisers completely at random. That is a CRD.\nFertility changes along one slope: group similar plots into blocks, and randomise all the fertilisers inside each block. That is an RBD.\nFertility changes in two crossed directions, north–south and east–west: a Latin square blocks rows and columns at the same time.",
+        "These designs are not a ranking from weak to strong. A more restricted design is useful only when its structure matches the experimental setting. A Latin square is inappropriate if rows and columns do not represent meaningful nuisance sources or if its equal-level structure cannot be achieved."
+      ],
+      "scenario": {
+        "teaser": "A greenhouse has a temperature gradient from the door to the back wall, but no second systematic gradient.",
+        "title": "Choose a design for a one-direction gradient",
+        "body": [
+          "A researcher compares four nutrient solutions on 16 greenhouse benches. Temperature changes from the door to the back wall, so benches near each other are more comparable than benches far apart.",
+          "The researcher forms four blocks of four neighbouring benches. Each block receives all four nutrient solutions, with the four positions randomised independently within each block. This is a complete randomised block design.",
+          "A Latin square would add a second blocking direction, but the researcher has no credible second nuisance gradient. Adding an unnecessary row factor would consume degrees of freedom and impose a more restrictive model without a clear gain."
+        ],
+        "q": "Which design is appropriate and what is the block?",
+        "answer": "A complete RBD. The block is the group of four neighbouring benches along the temperature gradient; each block contains all four nutrient solutions once."
+      },
+      "ask": {
+        "q": "Why is a Latin square not automatically better than an RBD?",
+        "nudge": "A design should match the nuisance structure, not maximise the number of rows in the ANOVA table."
+      }
+    },
+    {
+      "kind": "intuition",
+      "id": "s2",
+      "mins": 6,
+      "title": "Decision map: no block, one block or two blocks",
+      "objective": "Translate the experimental setting into a design choice.",
+      "body": [
+        "Use the number and structure of nuisance directions as a first decision rule. CRD has no explicit block factor. RBD controls one block factor. Latin square controls two crossed blocking factors, conventionally called rows and columns.",
+        "The rule is conditional: blocks should be formed from a meaningful source of variation, and the layout must be feasible. Randomisation remains necessary in all three designs."
+      ],
+      "flow": {
+        "title": "Select the basic experimental layout",
+        "caption": "Start with the nuisance variation that can be identified before randomisation.",
+        "nodes": [
+          {
+            "id": "a",
+            "r": 0,
+            "c": 1,
+            "label": "Identify experimental units and treatments",
+            "kind": "start"
+          },
+          {
+            "id": "b",
+            "r": 1,
+            "c": 1,
+            "label": "No planned nuisance block",
+            "kind": "decision"
+          },
+          {
+            "id": "c",
+            "r": 2,
+            "c": 0,
+            "label": "CRD: randomise all units",
+            "kind": "step"
+          },
+          {
+            "id": "d",
+            "r": 2,
+            "c": 2,
+            "label": "One nuisance direction",
+            "kind": "decision"
+          },
+          {
+            "id": "e",
+            "r": 3,
+            "c": 1,
+            "label": "RBD: complete blocks contain all treatments",
+            "kind": "step"
+          },
+          {
+            "id": "f",
+            "r": 4,
+            "c": 1,
+            "label": "Two crossed nuisance directions with p levels",
+            "kind": "decision"
+          },
+          {
+            "id": "g",
+            "r": 5,
+            "c": 1,
+            "label": "Latin square: p rows × p columns × p treatments",
+            "kind": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "c"
+          },
+          {
+            "from": "b",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "e"
+          },
+          {
+            "from": "e",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "g"
+          }
+        ]
+      },
+      "ask": {
+        "q": "A study has three treatments and four operators. Every operator can test all three treatments. Which design directly controls operator-to-operator variation?",
+        "nudge": "Each block should contain every treatment once."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s3",
+      "mins": 8,
+      "title": "Completely randomised design: the simplest allocation",
+      "objective": "Describe CRD allocation, replication and its ANOVA structure.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Layout",
+          "body": "There are a treatments and N experimental units. Assign the treatments to units completely at random. Replications may be equal or unequal; in a balanced CRD, each treatment has n units and N=an."
+        },
+        {
+          "t": "formula",
+          "h": "One-way model",
+          "body": "Yᵢⱼ=μ+τᵢ+εᵢⱼ. The treatment effect is fixed in the usual fixed-effects analysis; the error terms are independent with common variance under the standard ANOVA model."
+        },
+        {
+          "t": "formula",
+          "h": "Degrees of freedom",
+          "body": "Treatment: a−1. Error: N−a. Total: N−1. In a balanced design, treatment SS=ΣTᵢ²/n−CF, where CF=G²/N."
+        },
+        {
+          "t": "assume",
+          "h": "When CRD is suitable",
+          "body": "Use CRD when experimental units are sufficiently homogeneous or when nuisance variation cannot be organised into a useful block. Randomisation distributes uncontrolled variation across treatments, but it does not remove it."
+        }
+      ],
+      "ask": {
+        "q": "If all experimental units are similar and no nuisance grouping is needed, why is CRD attractive?",
+        "nudge": "Think about simplicity, unrestricted randomisation and the absence of a block term."
+      },
+      "visuals": [
+        {
+          "id": "crd-field",
+          "kind": "grid",
+          "title": "A CRD: twelve plots, treatments dropped in at random",
+          "alt": "A 3 by 4 field of twelve plots. Treatments A, B and C each occupy four plots, scattered with no pattern: rows and columns carry no rule.",
+          "at": 0,
+          "rows": [
+            [
+              "B",
+              "C",
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "B",
+              "A",
+              "B"
+            ],
+            [
+              "A",
+              "A",
+              "C",
+              "C"
+            ]
+          ],
+          "rowh": [
+            "Strip 1",
+            "Strip 2",
+            "Strip 3"
+          ],
+          "colh": [
+            "Plot 1",
+            "Plot 2",
+            "Plot 3",
+            "Plot 4"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och"
+          },
+          "caption": "Each treatment has n = 4 plots, N = an = 12. Nothing stops one treatment landing mostly in one strip. If that strip is poor soil, the error variance absorbs it."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s4",
+      "mins": 8,
+      "title": "Randomised block design: one complete block factor",
+      "objective": "Construct a complete RBD and state its model and degrees of freedom.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Layout",
+          "body": "There are a treatments and b blocks. Each block contains all a treatments exactly once, so N=ab. Randomise the treatment positions independently within each block."
+        },
+        {
+          "t": "formula",
+          "h": "Additive model",
+          "body": "Yᵢⱼ=μ+τᵢ+βⱼ+εᵢⱼ. The treatment and block effects are additive. Each block controls a nuisance source such as field strip, operator, day or batch."
+        },
+        {
+          "t": "formula",
+          "h": "Degrees of freedom",
+          "body": "Treatment a−1; blocks b−1; error (a−1)(b−1); total ab−1. Check: (a−1)+(b−1)+(a−1)(b−1)=ab−1."
+        },
+        {
+          "t": "formula",
+          "h": "Treatment sum of squares",
+          "body": "CF=G²/(ab). SS_T=ΣTᵢ²/b−CF; SS_B=ΣBⱼ²/a−CF; SS_E=SS_Total−SS_T−SS_B."
+        },
+        {
+          "t": "assume",
+          "h": "Important limitation",
+          "body": "With one observation in each treatment-by-block cell, treatment-by-block interaction cannot be estimated separately from residual error. The ordinary RBD model assumes additivity."
+        }
+      ],
+      "ask": {
+        "q": "Why must every complete RBD block contain every treatment?",
+        "nudge": "The within-block comparison should compare all treatments under a common block condition."
+      },
+      "scenario": {
+        "teaser": "A hospital compares three sterilisation protocols across four operating teams.",
+        "title": "Block on the operating team",
+        "body": [
+          "Three sterilisation protocols are compared. Each of four operating teams uses all three protocols once, and the order of protocols is randomised within each team.",
+          "Operating teams may differ in experience and routine. Treating team as a block makes the protocol comparison within a team before combining information across teams.",
+          "This is a complete RBD, not a Latin square: only one nuisance factor is blocked. A Latin square would require a second crossed nuisance direction with the same number of levels as treatments."
+        ],
+        "q": "Why is a complete RBD appropriate here rather than a Latin square?",
+        "answer": "There is one planned nuisance factor, operating team. Each team receives all three protocols once. A Latin square requires two crossed blocking factors and equal numbers of treatments, rows and columns."
+      },
+      "visuals": [
+        {
+          "id": "rbd-field",
+          "kind": "grid",
+          "title": "An RBD: four blocks, each holding all three treatments",
+          "alt": "Four rows, one per block, each containing A, B and C once in its own random order.",
+          "at": 0,
+          "rows": [
+            [
+              "B",
+              "A",
+              "C"
+            ],
+            [
+              "B",
+              "C",
+              "A"
+            ],
+            [
+              "A",
+              "C",
+              "B"
+            ],
+            [
+              "B",
+              "C",
+              "A"
+            ]
+          ],
+          "rowh": [
+            "Block 1",
+            "Block 2",
+            "Block 3",
+            "Block 4"
+          ],
+          "colh": [
+            "Position 1",
+            "Position 2",
+            "Position 3"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och"
+          },
+          "caption": "Randomise inside each row, never across rows. Every row is a complete comparison of A, B and C under similar conditions, so block-to-block differences cancel out of the treatment comparisons."
+        }
+      ]
+    },
+    {
+      "kind": "worked",
+      "id": "s5",
+      "mins": 10,
+      "title": "Worked RBD: block the operator effect",
+      "objective": "Calculate the RBD sums of squares, degrees of freedom and treatment F.",
+      "problem": "Three machine settings are tested by four operators. Each operator tests all settings once. The response table is:",
+      "table": {
+        "caption": "Rows are operators (blocks); columns are settings (treatments)",
+        "head": [
+          "Operator",
+          "A",
+          "B",
+          "C",
+          "Block total"
+        ],
+        "rows": [
+          [
+            "1",
+            "8",
+            "11",
+            "9",
+            "28"
+          ],
+          [
+            "2",
+            "10",
+            "12",
+            "11",
+            "33"
+          ],
+          [
+            "3",
+            "7",
+            "10",
+            "9",
+            "26"
+          ],
+          [
+            "4",
+            "11",
+            "13",
+            "12",
+            "36"
+          ],
+          [
+            "Treatment total",
+            "36",
+            "46",
+            "41",
+            "123"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "say": "Count the layout and calculate CF.",
+          "math": "a = 3, b = 4, N = 12, G = 123\nCF = 123²/12 = 1260.75",
+          "why": "Each of the four operators tested all three settings, so operators are complete blocks."
+        },
+        {
+          "say": "Calculate total SS.",
+          "math": "Σy² = 1295\nSS_Total = 1295 − 1260.75 = 34.25",
+          "why": "This is all the variation there is to share out."
+        },
+        {
+          "say": "Take out the share due to settings.",
+          "math": "SS_T = (36² + 46² + 41²)/4 − 1260.75 = 12.5",
+          "why": "Each setting total adds 4 readings, one per operator, so divide by 4."
+        },
+        {
+          "say": "Take out the share due to operators.",
+          "math": "SS_B = (28² + 33² + 26² + 36²)/3 − 1260.75 = 251/12 = 20.9167",
+          "why": "Each operator total adds 3 readings, so divide by 3. This share is larger than the settings' share: operators differ a lot."
+        },
+        {
+          "say": "What is left is error.",
+          "math": "SS_E = 34.25 − 12.5 − 20.9167 = 0.8333 = 5/6",
+          "why": "Very little is left once settings and operators are accounted for."
+        },
+        {
+          "say": "Share out the degrees of freedom.",
+          "math": "df_T = 2\ndf_B = 3\ndf_E = 2 × 3 = 6\ndf_Total = 11",
+          "why": "Check: 2 + 3 + 6 = 11."
+        },
+        {
+          "say": "Turn the two rows of the test into mean squares.",
+          "math": "MS_T = 12.5/2 = 6.25\nMS_E = (5/6)/6 = 5/36",
+          "why": "The test compares settings with error. The operator row is not part of the ratio."
+        },
+        {
+          "say": "Form F.",
+          "math": "F_T = 6.25/(5/36) = 45, with df (2, 6)",
+          "why": "6.25 ÷ (5/36) = 6.25 × 7.2 = 45."
+        }
+      ],
+      "after": "F = 45 on (2, 6) degrees of freedom, far above the 5% critical value of 5.14.\nSee what the blocks did. Had we ignored operators, their 20.9167 would sit in the error row: 21.75 on 9 df, a mean square of 2.4167, and F = 2.59. The same readings would then not be significant.\nBlocking did not change the settings. It removed the noise that was hiding them.",
+      "ask": {
+        "q": "The operators differ from one another. Where will that variation go in the ANOVA table, and where would it have gone in a CRD?",
+        "nudge": "One table has a row for it. The other has only treatments and error."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s14",
+      "mins": 7,
+      "title": "After F rejects: the critical difference between two treatment means",
+      "objective": "Compute the critical (least significant) difference and use it to compare pairs of treatment means.",
+      "blocks": [
+        {
+          "t": "step",
+          "h": "What F leaves open",
+          "body": "A significant treatment F says that the treatment effects are not all equal. It does not say which pairs differ. The critical difference (CD), also called the least significant difference, is the smallest gap between two treatment means that a two-sided t test would declare significant."
+        },
+        {
+          "t": "formula",
+          "h": "Equal replication",
+          "body": "If each treatment mean averages r observations and EMS is the error mean square, then\n    SE(d) = √(2·EMS/r),   CD = t(α/2, error df) × SE(d).\nDeclare treatments i and j different when |ȳᵢ − ȳⱼ| > CD. The variance of the difference is σ²/r + σ²/r, and EMS estimates σ². The standard error of ONE mean is √(EMS/r): the whole ratio is under the root."
+        },
+        {
+          "t": "formula",
+          "h": "Which r and which error df",
+          "body": "CRD: error df N − a. For unequal replication, SE(d) = √(EMS·(1/rᵢ + 1/rⱼ)), so each pair can have its own CD.\nComplete RBD: r = b, the number of blocks; error df (a − 1)(b − 1).\np×p Latin square: r = p; error df (p − 1)(p − 2)."
+        },
+        {
+          "t": "step",
+          "h": "On the RBD worked above",
+          "body": "EMS = 5/36 on 6 df and r = b = 4, so SE(d) = √(2 × (5/36)/4) = √(5/72) = 0.2635. At the 5% level t(0.025, 6) = 2.447, giving CD = 0.645.\nThe means are A = 9, B = 11.5 and C = 10.25. The gaps B − A = 2.5, C − A = 1.25 and B − C = 1.25 all exceed 0.645, so every pair differs and the order is B > C > A."
+        },
+        {
+          "t": "assume",
+          "h": "Use it with care",
+          "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α. Using it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
+        }
+      ],
+      "ask": {
+        "q": "An RBD has 4 blocks and error mean square 8. What is the standard error of the difference between two treatment means?",
+        "nudge": "Each treatment mean averages one observation per block. Put 2·EMS/r under one square root."
+      },
+      "visuals": [
+        {
+          "id": "gaps",
+          "kind": "chart",
+          "title": "Three gaps against one critical difference",
+          "alt": "Bar chart of the gaps between treatment means: B minus A 2.5, C minus A 1.25, B minus C 1.25. A line marks the critical difference 0.645, below all three.",
+          "at": 3,
+          "type": "bar",
+          "series": [
+            {
+              "label": "gap between means",
+              "y": [
+                2.5,
+                1.25,
+                1.25
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "xlabels": [
+            "B − A",
+            "C − A",
+            "B − C"
+          ],
+          "ylab": "gap",
+          "ymin": 0,
+          "ymax": 3,
+          "hline": [
+            {
+              "y": 0.645,
+              "label": "CD = 0.645"
+            }
+          ],
+          "caption": "A pair differs when its bar passes the line. All three do."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s6",
+      "mins": 9,
+      "title": "Latin square: block rows and columns simultaneously",
+      "objective": "Construct the Latin square layout and state its ANOVA decomposition.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "The p×p arrangement",
+          "body": "A Latin square has p treatments, p rows and p columns. Each treatment occurs exactly once in every row and exactly once in every column. Rows and columns are two blocking factors."
+        },
+        {
+          "t": "formula",
+          "h": "Additive model",
+          "body": "Yᵢⱼ=μ+ρᵢ+κⱼ+τₖ+εᵢⱼ, where ρ is the row effect, κ the column effect and τ the treatment effect assigned to that cell."
+        },
+        {
+          "t": "formula",
+          "h": "Sums of squares",
+          "body": "CF=G²/p². SS_Row=ΣRᵢ²/p−CF; SS_Column=ΣCⱼ²/p−CF; SS_Treatment=ΣTₖ²/p−CF. SS_Error=SS_Total−SS_Row−SS_Column−SS_Treatment."
+        },
+        {
+          "t": "formula",
+          "h": "Degrees of freedom",
+          "body": "Rows p−1; columns p−1; treatments p−1; error (p−1)(p−2); total p²−1. The three fitted main-effect sources each use p−1 df."
+        },
+        {
+          "t": "assume",
+          "h": "Restrictions and assumptions",
+          "body": "The number of treatments, rows and columns must be equal. The standard model assumes additivity. With one observation per cell, treatment-by-row and treatment-by-column interactions cannot be separately estimated from error."
+        }
+      ],
+      "ask": {
+        "q": "Why does a Latin square have (p−1)(p−2) error degrees of freedom?",
+        "nudge": "Start from p²−1 total df and subtract three sources, each with p−1 df."
+      },
+      "visuals": [
+        {
+          "id": "latin-4",
+          "kind": "grid",
+          "title": "A 4 × 4 Latin square",
+          "alt": "A four by four table filled with the letters A to D so that each letter appears exactly once in every row and every column; each row is the previous row shifted one place left.",
+          "at": 0,
+          "rows": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            [
+              "B",
+              "C",
+              "D",
+              "A"
+            ],
+            [
+              "C",
+              "D",
+              "A",
+              "B"
+            ],
+            [
+              "D",
+              "A",
+              "B",
+              "C"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3",
+            "Row 4"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3",
+            "Col 4"
+          ],
+          "tones": {
+            "A": "ac",
+            "B": "ok",
+            "C": "och",
+            "D": "dim"
+          },
+          "check": "latin",
+          "caption": "The coloured diagonals show the rule: every letter once per row and once per column. This one is cyclic; any row and column order may be shuffled before use."
+        },
+        {
+          "id": "latin-fail",
+          "kind": "grid",
+          "title": "Not a Latin square: letters repeat",
+          "alt": "A three by three table of letters A, B and C. Row 3 has C twice and column 3 has C twice, so four cells are flagged red: the table is not a Latin square.",
+          "at": 4,
+          "rows": [
+            [
+              "A",
+              "B",
+              {
+                "t": "C",
+                "tone": "bad"
+              }
+            ],
+            [
+              "B",
+              "A",
+              {
+                "t": "C",
+                "tone": "bad"
+              }
+            ],
+            [
+              {
+                "t": "C",
+                "tone": "bad"
+              },
+              {
+                "t": "C",
+                "tone": "bad"
+              },
+              "A"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3"
+          ],
+          "caption": "Cells in red repeat a letter within their row or column. Without the one-per-row, one-per-column rule, row and column effects get mixed into treatment effects."
+        },
+        {
+          "id": "df-compare",
+          "kind": "grid",
+          "title": "Degrees of freedom for four treatments under each design",
+          "alt": "A table with rows CRD, RBD and Latin square for four treatments. Treatments always use 3. CRD error has 12, RBD error 9 after 3 for blocks, Latin square error 6 after 3 for rows and 3 for columns. Total is 15 in all.",
+          "at": 3,
+          "rows": [
+            [
+              "3",
+              "–",
+              "–",
+              "–",
+              "12",
+              "15"
+            ],
+            [
+              "3",
+              "–",
+              "–",
+              "3",
+              "9",
+              "15"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "–",
+              "6",
+              "15"
+            ]
+          ],
+          "rowh": [
+            "CRD (N = 16)",
+            "RBD (4 blocks)",
+            "Latin square 4×4"
+          ],
+          "colh": [
+            "Treat.",
+            "Rows",
+            "Columns",
+            "Blocks",
+            "Error",
+            "Total"
+          ],
+          "caption": "Total df is 15 every time. Each blocking factor moves df out of error, in return for removing its variation from the error sum of squares. The error df is (p − 1)(p − 2) = 6 for the Latin square."
+        }
+      ]
+    },
+    {
+      "kind": "worked",
+      "id": "s7",
+      "mins": 10,
+      "title": "Worked Latin square: a 3×3 layout",
+      "objective": "Verify the Latin property and calculate the treatment ANOVA.",
+      "problem": "Three treatments A, B and C are arranged in a 3×3 Latin square. Rows and columns are blocking directions. The responses are:",
+      "table": {
+        "caption": "Treatment labels and observed responses",
+        "head": [
+          "Row",
+          "Column 1",
+          "Column 2",
+          "Column 3",
+          "Row total"
+        ],
+        "rows": [
+          [
+            "1",
+            "A: 8",
+            "B: 12",
+            "C: 10",
+            "30"
+          ],
+          [
+            "2",
+            "C: 11",
+            "A: 10",
+            "B: 13",
+            "34"
+          ],
+          [
+            "3",
+            "B: 9",
+            "C: 12",
+            "A: 11",
+            "32"
+          ],
+          [
+            "Column total",
+            "28",
+            "34",
+            "34",
+            "96"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "say": "Check the Latin property.",
+          "math": "Each row holds A, B, C once; each column holds A, B, C once.",
+          "why": "Being square is not enough. If a letter repeats in a row, treatment and row differences are mixed and the formulas below do not apply."
+        },
+        {
+          "say": "Calculate CF and total SS.",
+          "math": "G = 96, N = 9\nCF = 96²/9 = 1024\nSS_Total = 1044 − 1024 = 20",
+          "why": "Nine readings with a mean of 96/9. Their squares add to 1044."
+        },
+        {
+          "say": "Collect three sets of totals.",
+          "math": "Rows: 30, 34, 32\nColumns: 28, 34, 34\nTreatments: A = 29, B = 34, C = 33",
+          "why": "The same nine readings are added up three ways. Each set must come to 96, which is a free check."
+        },
+        {
+          "say": "Calculate the three model sums of squares.",
+          "math": "SS_Row = (30² + 34² + 32²)/3 − 1024 = 8/3\nSS_Column = (28² + 34² + 34²)/3 − 1024 = 8\nSS_Treatment = (29² + 34² + 33²)/3 − 1024 = 14/3",
+          "why": "One formula used three times. Every total adds 3 readings, so every divisor is 3."
+        },
+        {
+          "say": "What is left is error.",
+          "math": "SS_Error = 20 − 8/3 − 8 − 14/3 = 14/3",
+          "why": "Three sources are removed here, not two. That is the cost and the benefit of the second blocking direction."
+        },
+        {
+          "say": "Share out the degrees of freedom.",
+          "math": "Rows 2, columns 2, treatments 2, error 2, total 8",
+          "why": "Error df = (p − 1)(p − 2) = 2 × 1 = 2. Check: 2 + 2 + 2 + 2 = 8."
+        },
+        {
+          "say": "Form the treatment F.",
+          "math": "MS_T = (14/3)/2 = 7/3\nMS_E = (14/3)/2 = 7/3\nF_T = 1",
+          "why": "The treatments vary by exactly as much as the error does, so there is no evidence of a difference."
+        }
+      ],
+      "after": "F = 1 on (2, 2) degrees of freedom: no evidence that the treatments differ.\nLook at the error df. With only 2, the 5% critical value is 19.0, so even a real difference would be hard to detect. A 3 × 3 square controls two nuisance directions but leaves almost nothing to estimate the error with.",
+      "ask": {
+        "q": "In a 3 × 3 square, rows, columns and treatments each take 2 degrees of freedom. How many of the 8 are left for error?",
+        "nudge": "Start at 9 − 1 = 8 and subtract three times."
+      }
+    },
+    {
+      "kind": "guided",
+      "id": "s8",
+      "mins": 7,
+      "title": "Guided choice: identify the correct design",
+      "objective": "Select a design from the structure of the experimental setting.",
+      "problem": "A researcher compares four treatments. The units are grouped into five batches, and every batch can receive all four treatments. There is only one relevant nuisance factor.",
+      "hints": [
+        "Identify the treatments and the nuisance grouping.",
+        "A complete block contains every treatment once.",
+        "Choose the design with one block factor."
+      ],
+      "solution": [
+        {
+          "say": "Name the two roles.",
+          "math": "Treatments: a = 4\nBlocks (batches): b = 5",
+          "why": "Treatments are what the researcher compares. Batches are not of interest; they are there to remove a known source of variation."
+        },
+        {
+          "say": "Test for completeness: does every batch hold every treatment?",
+          "math": "Yes, each batch holds all 4 treatments once, so N = 4 × 5 = 20",
+          "why": "Completeness decides between an RBD and an incomplete block design. It makes every treatment comparison possible inside each batch."
+        },
+        {
+          "say": "One nuisance factor and complete blocks: a complete RBD. Randomise inside each batch, then count df.",
+          "math": "df_E = (4 − 1)(5 − 1) = 12\n3 + 4 + 12 = 19 = 20 − 1",
+          "why": "Randomising inside each batch keeps the batch differences out of the comparison. The df add up to N − 1, which confirms the count."
+        }
+      ],
+      "answer": "A complete randomised block design. Treatments are the four treatment conditions and batches are the five blocks.",
+      "check": "The layout contains 20 experimental units; treatment df=3, block df=4, error df=12 and total df=19."
+    },
+    {
+      "kind": "guided",
+      "id": "s9",
+      "mins": 7,
+      "title": "Guided check: Latin square degrees of freedom",
+      "objective": "Calculate the source degrees of freedom for a Latin square.",
+      "problem": "A 5×5 Latin square compares five treatments. Find the row, column, treatment, error and total degrees of freedom.",
+      "hints": [
+        "Here p=5; there are 25 observations.",
+        "Rows, columns and treatments each have p−1 df.",
+        "Error df=(p−1)(p−2); total df=p²−1."
+      ],
+      "solution": [
+        {
+          "say": "Rows, columns and treatments each have five levels.",
+          "math": "5 − 1 = 4 df each",
+          "why": "In a p × p Latin square all three classifications have p levels, so each has p − 1 df."
+        },
+        {
+          "say": "Error df.",
+          "math": "(5 − 1)(5 − 2) = 4 × 3 = 12",
+          "why": "Error is what remains: 24 − 3 × 4 = 12, which equals (p − 1)(p − 2)."
+        },
+        {
+          "say": "Check against the total.",
+          "math": "4 + 4 + 4 + 12 = 24 = 25 − 1",
+          "why": "There are 25 plots, not 125. Each treatment meets each row and each column once only."
+        }
+      ],
+      "answer": "Rows 4, columns 4, treatments 4, error 12, total 24.",
+      "check": "The decomposition is internally consistent: 4+4+4+12=24."
+    },
+    {
+      "kind": "trapcheck",
+      "id": "s10",
+      "mins": 6,
+      "title": "Design selection and layout traps",
+      "objective": "Correct common errors in the three basic designs.",
+      "intro": "Decide whether each statement is true or false.",
+      "items": [
+        {
+          "claim": "A CRD has an explicit block term in its standard one-way ANOVA table.",
+          "tf": false,
+          "why": "A CRD has no planned block factor; all variation not explained by treatments remains in the residual."
+        },
+        {
+          "claim": "In a complete RBD, each block contains every treatment once.",
+          "tf": true,
+          "why": "This is the defining complete-block arrangement."
+        },
+        {
+          "claim": "A Latin square controls two blocking directions.",
+          "tf": true,
+          "why": "Rows and columns are both blocking factors; treatments are arranged to appear once in each."
+        },
+        {
+          "claim": "A Latin square may have p treatments, p rows and q columns where q differs from p.",
+          "tf": false,
+          "why": "The standard Latin square is p×p with p treatments, p rows and p columns."
+        },
+        {
+          "claim": "The Latin square error df are (p−1)(p−2).",
+          "tf": true,
+          "why": "Subtract row, column and treatment df from total p²−1."
+        },
+        {
+          "claim": "Randomising all p² cells independently preserves the Latin square property.",
+          "tf": false,
+          "why": "The treatment pattern must be randomised using row, column and treatment permutations that preserve one occurrence per row and column."
+        }
+      ]
+    },
+    {
+      "kind": "guided",
+      "id": "s11",
+      "mins": 7,
+      "title": "Transfer: choose a design for two gradients",
+      "objective": "Apply Latin square logic to a new setting.",
+      "problem": "A greenhouse compares four treatments. Light intensity changes by row of benches and temperature changes by column. There are four rows and four columns. Each treatment must occur once in every row and every column.",
+      "hints": [
+        "There are two crossed nuisance directions.",
+        "The treatment count must equal the number of rows and columns.",
+        "Preserve the Latin property when randomising the layout."
+      ],
+      "solution": [
+        {
+          "say": "Count the nuisance directions.",
+          "math": "Light by row, temperature by column: two directions",
+          "why": "Each direction of change needs its own blocking factor. An RBD could remove only one of them."
+        },
+        {
+          "say": "Check that a square is possible.",
+          "math": "4 treatments = 4 rows = 4 columns",
+          "why": "A Latin square needs equal numbers of rows, columns and treatments. If they differed, another row–column design would be needed."
+        },
+        {
+          "say": "Use a 4 × 4 Latin square, randomised by shuffling whole rows and whole columns, never single cells.",
+          "math": "df: 3 + 3 + 3 + 6 = 15 = 16 − 1",
+          "why": "Moving whole rows and columns keeps every treatment once in each. Moving single cells would destroy that balance."
+        }
+      ],
+      "answer": "Use a 4×4 Latin square design, with rows blocking the light gradient and columns blocking the temperature gradient.",
+      "check": "Each treatment occurs four times overall and once in every row and column."
+    },
+    {
+      "kind": "summary",
+      "id": "s12",
+      "mins": 4,
+      "title": "Compare the layouts before memorising formulas",
+      "objective": "Summarise the defining structure and the choice rule.",
+      "body": [
+        "CRD randomises all experimental units without an explicit block factor. RBD groups units into b blocks, each containing all a treatments once. Latin square arranges p treatments in p rows and p columns so each treatment appears once in every row and column.",
+        "The design choice depends on the nuisance structure: no useful block, one block direction or two crossed block directions. The more restricted the design, the more carefully its layout and assumptions must be justified.",
+        "For an RBD, the residual df are (a−1)(b−1). For a Latin square, rows, columns and treatments each use p−1 df, leaving (p−1)(p−2) error df. Always verify the source df add to total df."
+      ],
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which design suits the field?",
+          "alt": "Decision diagram. Are the units alike? If yes: CRD. Is there one nuisance direction? If yes: RBD: every treatment in every block. Are there two crossed directions? If yes: Latin square, if both have p levels. Otherwise: Blocks too small for all treatments: incomplete blocks.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Are the units alike?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "CRD",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is there one nuisance direction?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "RBD: every treatment in every block",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "Are there two crossed directions?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "Latin square, if both have p levels",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 3,
+              "c": 0,
+              "label": "Blocks too small for all treatments: incomplete blocks",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "RBD with 4 treatments, 4 blocks, error mean square 8: SE of a difference is √(2 × 8/4) = 2, and t on 9 df is 2.262, so CD = 4.52."
+        }
+      ]
+    },
+    {
+      "kind": "quiz",
+      "id": "s13",
+      "mins": 2,
+      "title": "Unseen mastery test",
+      "objective": "Demonstrate design selection and layout analysis without hints.",
+      "setId": "design_t2_mastery"
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "title": "Cross-over designs: each subject as its own block",
+      "objective": "Explain the 2×2 cross-over and its carry-over problem.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "The idea",
+          "body": "In a cross-over design every subject receives each treatment in turn, in different periods. Subjects are blocks and periods are a second blocking factor, so the layout is a row-column design. Comparisons are made within a subject, which removes between-subject variation and needs fewer subjects. It suits stable, chronic conditions where a treatment can be stopped without lasting change."
+        },
+        {
+          "t": "step",
+          "h": "The 2×2 layout",
+          "body": "Subjects are randomised to two sequence groups: AB (A first, then B) and BA. A washout period between the two periods lets the first treatment wear off. If it does not, the earlier treatment's residual (carry-over) effect contaminates the second period."
+        },
+        {
+          "t": "formula",
+          "h": "Model",
+          "body": "y = μ + subject + period π + direct effect τ + carry-over λ + error. Carry-over enters only in period 2, from the treatment given in period 1. Two sequence groups can give different carry-over, λ_A for A and λ_B for B."
+        },
+        {
+          "t": "assume",
+          "h": "What it needs",
+          "body": "Treatment effects must be reversible, the washout must be long enough, the condition must be stable across periods and the effect must act fast. If these fail, use a parallel-group design."
+        }
+      ],
+      "ask": {
+        "q": "Why is the within-subject comparison in a cross-over more precise?",
+        "nudge": "What is removed by blocking on subject?"
+      }
+    },
+    {
+      "kind": "worked",
+      "id": "s16",
+      "mins": 10,
+      "title": "Worked 2×2 cross-over analysis",
+      "objective": "Test carry-over, treatment and period effects.",
+      "problem": "Twelve subjects: six in sequence AB with (period 1, period 2) responses (20,26), (18,25), (23,27), (21,30), (19,24), (22,28), and six in BA with (27,21), (24,20), (29,25), (26,22), (25,19), (28,23). Analyse carry-over, treatment and period effects (each test has n₁ + n₂ − 2 = 10 df).",
+      "steps": [
+        {
+          "say": "Test carry-over first, using subject totals.",
+          "math": "Mean subject total: AB 47.17, BA 48.17. Two-sample t on the totals gives t = −0.457, p = 0.657.",
+          "why": "A subject total adds both periods, so treatment and period effects cancel and only carry-over differs between sequences. The test is weak, so a high level such as 10% is used. No evidence of unequal carry-over."
+        },
+        {
+          "say": "Treatment effect from period differences.",
+          "math": "d = period 1 − period 2: mean d(AB) = −6.17, mean d(BA) = +4.83. τ̂ = (d̄_AB − d̄_{BA})/2 = −5.50 (A − B). t on d, AB versus BA, = −13.59, p ≈ 9×10⁻⁸.",
+          "why": "The difference of the two period differences cancels the period effect and doubles the treatment effect, hence the divide by 2. Valid only when carry-over is equal, which the previous step supports."
+        },
+        {
+          "say": "Period effect.",
+          "math": "Compare d(AB) with −d(BA): means −6.17 and −4.83. Both estimate the treatment difference A − B, one with the period difference added and one with it subtracted. t = −1.647, p = 0.131.",
+          "why": "After the sign flip the treatment difference is the same in both groups, so it cancels when the groups are compared and only twice the period difference is left. It is not significant."
+        },
+        {
+          "say": "The decision.",
+          "math": "Equal carry-over (p = 0.66), significant treatment effect, no period effect.",
+          "why": "If carry-over had been unequal, τ̂ would be biased and only the period-1 data (a parallel-group comparison) would be trustworthy, but that discards the within-subject precision. Pre-testing carry-over and then choosing the analysis also distorts the overall error rate."
+        }
+      ],
+      "after": "Carry-over was tested on totals, treatment on period differences, period on the sign-reversed differences. All three are two-sample t tests on 10 df.",
+      "ask": {
+        "q": "Which statistic is tested for carry-over in a 2×2 cross-over?",
+        "nudge": "The sum of the two periods."
+      },
+      "ext": true
+    },
+    {
+      "kind": "theory",
+      "id": "s17",
+      "mins": 7,
+      "title": "Parametrisations of the 2×2 cross-over",
+      "objective": "Compare the model parametrisations and read an interaction.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Parametrisation 1",
+          "body": "The mean and (π, τ, λ) are four parameters for the four group × period means, and the 4 × 4 design matrix has full rank, so all four can be estimated. A fifth parameter, such as a sequence effect, could not be separated from them. In this fit τ̂ and λ̂ are correlated, and Var(λ̂) is twice Var(τ̂). If λ = 0 is accepted, the reduced model uses both periods for τ and halves Var(τ̂), as in the worked example."
+        },
+        {
+          "t": "formula",
+          "h": "Orthogonal versions",
+          "body": "Parametrisations that add a sequence effect γ, or a treatment × sequence interaction, can be given orthogonal columns with X′X = 4I, so the estimators are uncorrelated and each has the same variance."
+        },
+        {
+          "t": "def",
+          "h": "Reading a significant interaction",
+          "body": "In a 2×2 cross-over, unequal carry-over, a sequence effect and the treatment × period interaction all rest on the same contrast, the difference of the subject totals, so the data cannot tell them apart. A significant result may mean the washout was too short, the two groups differed from the start, or the treatment effect changes with the period. The usual test of treatment is safe only when none of these is present."
+        }
+      ],
+      "ask": {
+        "q": "In which sense is carry-over an alias of an interaction?",
+        "nudge": "A single contrast carries both."
+      },
+      "ext": true
+    }
   ]
- },
- "provenance": "v4.6, December 2026: 2×2 cross-over designs (washout, carry-over, tests on subject totals, period differences, parametrisations) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 265-306; the worked example is recomputed and cross-checked with scipy in verify_design_shalabh2.py. v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
- "anchors": [],
- "scenes": [
-  {
-   "kind": "foundation",
-   "id": "s0",
-   "mins": 6,
-   "title": "The design decides what variation can be controlled",
-   "objective": "Refresh treatments, experimental units, replication and nuisance factors.",
-   "body": [
-    "An experimental design is the allocation plan: which treatment is assigned to which experimental unit, and how the allocation is randomised. The design determines what comparisons are fair and which sources of variation can be separated in the analysis.",
-    "A nuisance factor affects the response but is not the main scientific question. Blocking groups similar units before randomising treatments. This can improve precision because predictable nuisance variation is accounted for rather than left inside the residual error."
-   ],
-   "items": [
-    {
-     "ask": "What is an experimental unit?",
-     "recall": "The smallest unit independently assigned to a treatment.",
-     "refresh": [
-      "A plot, patient, machine batch or animal may be an experimental unit, depending on how treatment is assigned.",
-      "The measurement unit need not be the experimental unit. Several measurements on one assigned plot do not automatically create independent replications.",
-      "Design choice begins by identifying the unit that receives the treatment."
-     ]
-    },
-    {
-     "ask": "What is a nuisance factor?",
-     "recall": "A source of response variation that is not the main treatment question.",
-     "refresh": [
-      "Examples include field position, operator, day or machine.",
-      "If nuisance levels can be grouped before treatment assignment, blocking may account for their variation.",
-      "A nuisance factor is not ignored; a planned block term can improve the treatment comparison."
-     ]
-    },
-    {
-     "ask": "Why must treatment allocation be randomised?",
-     "recall": "To avoid systematic allocation bias and support valid inference.",
-     "refresh": [
-      "Randomisation prevents the investigator from deliberately or inadvertently assigning better units to a preferred treatment.",
-      "It supports the independence structure assumed by standard analyses, though it does not guarantee equal variances or normal errors.",
-      "In blocked designs, randomisation is performed subject to the block structure."
-     ]
-    }
-   ],
-   "ask": {
-    "q": "Four plots lie along a slope, and yield falls as you go down it. Why is it a poor plan to give treatment A the top two plots and treatment B the bottom two?",
-    "nudge": "If A does better, name two different reasons that could explain it."
-   }
-  },
-  {
-   "kind": "intuition",
-   "id": "s1",
-   "mins": 7,
-   "title": "Three layouts answer three different design problems",
-   "objective": "Choose a design by counting the nuisance directions that should be blocked.",
-   "body": [
-    "Suppose a crop experiment compares fertilisers. Look at the field first.\nPlots all alike: allocate the fertilisers completely at random. That is a CRD.\nFertility changes along one slope: group similar plots into blocks, and randomise all the fertilisers inside each block. That is an RBD.\nFertility changes in two crossed directions, north–south and east–west: a Latin square blocks rows and columns at the same time.",
-    "These designs are not a ranking from weak to strong. A more restricted design is useful only when its structure matches the experimental setting. A Latin square is inappropriate if rows and columns do not represent meaningful nuisance sources or if its equal-level structure cannot be achieved."
-   ],
-   "scenario": {
-    "teaser": "A greenhouse has a temperature gradient from the door to the back wall, but no second systematic gradient.",
-    "title": "Choose a design for a one-direction gradient",
-    "body": [
-     "A researcher compares four nutrient solutions on 16 greenhouse benches. Temperature changes from the door to the back wall, so benches near each other are more comparable than benches far apart.",
-     "The researcher forms four blocks of four neighbouring benches. Each block receives all four nutrient solutions, with the four positions randomised independently within each block. This is a complete randomised block design.",
-     "A Latin square would add a second blocking direction, but the researcher has no credible second nuisance gradient. Adding an unnecessary row factor would consume degrees of freedom and impose a more restrictive model without a clear gain."
-    ],
-    "q": "Which design is appropriate and what is the block?",
-    "answer": "A complete RBD. The block is the group of four neighbouring benches along the temperature gradient; each block contains all four nutrient solutions once."
-   },
-   "ask": {
-    "q": "Why is a Latin square not automatically better than an RBD?",
-    "nudge": "A design should match the nuisance structure, not maximise the number of rows in the ANOVA table."
-   }
-  },
-  {
-   "kind": "intuition",
-   "id": "s2",
-   "mins": 6,
-   "title": "Decision map: no block, one block or two blocks",
-   "objective": "Translate the experimental setting into a design choice.",
-   "body": [
-    "Use the number and structure of nuisance directions as a first decision rule. CRD has no explicit block factor. RBD controls one block factor. Latin square controls two crossed blocking factors, conventionally called rows and columns.",
-    "The rule is conditional: blocks should be formed from a meaningful source of variation, and the layout must be feasible. Randomisation remains necessary in all three designs."
-   ],
-   "flow": {
-    "title": "Select the basic experimental layout",
-    "caption": "Start with the nuisance variation that can be identified before randomisation.",
-    "nodes": [
-     {
-      "id": "a",
-      "r": 0,
-      "c": 1,
-      "label": "Identify experimental units and treatments",
-      "kind": "start"
-     },
-     {
-      "id": "b",
-      "r": 1,
-      "c": 1,
-      "label": "No planned nuisance block",
-      "kind": "decision"
-     },
-     {
-      "id": "c",
-      "r": 2,
-      "c": 0,
-      "label": "CRD: randomise all units",
-      "kind": "step"
-     },
-     {
-      "id": "d",
-      "r": 2,
-      "c": 2,
-      "label": "One nuisance direction",
-      "kind": "decision"
-     },
-     {
-      "id": "e",
-      "r": 3,
-      "c": 1,
-      "label": "RBD: complete blocks contain all treatments",
-      "kind": "step"
-     },
-     {
-      "id": "f",
-      "r": 4,
-      "c": 1,
-      "label": "Two crossed nuisance directions with p levels",
-      "kind": "decision"
-     },
-     {
-      "id": "g",
-      "r": 5,
-      "c": 1,
-      "label": "Latin square: p rows × p columns × p treatments",
-      "kind": "end"
-     }
-    ],
-    "edges": [
-     {
-      "from": "a",
-      "to": "b"
-     },
-     {
-      "from": "b",
-      "to": "c"
-     },
-     {
-      "from": "b",
-      "to": "d"
-     },
-     {
-      "from": "d",
-      "to": "e"
-     },
-     {
-      "from": "e",
-      "to": "f"
-     },
-     {
-      "from": "f",
-      "to": "g"
-     }
-    ]
-   },
-   "ask": {
-    "q": "A study has three treatments and four operators. Every operator can test all three treatments. Which design directly controls operator-to-operator variation?",
-    "nudge": "Each block should contain every treatment once."
-   }
-  },
-  {
-   "kind": "theory",
-   "id": "s3",
-   "mins": 8,
-   "title": "Completely randomised design: the simplest allocation",
-   "objective": "Describe CRD allocation, replication and its ANOVA structure.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "Layout",
-     "body": "There are a treatments and N experimental units. Assign the treatments to units completely at random. Replications may be equal or unequal; in a balanced CRD, each treatment has n units and N=an."
-    },
-    {
-     "t": "formula",
-     "h": "One-way model",
-     "body": "Yᵢⱼ=μ+τᵢ+εᵢⱼ. The treatment effect is fixed in the usual fixed-effects analysis; the error terms are independent with common variance under the standard ANOVA model."
-    },
-    {
-     "t": "formula",
-     "h": "Degrees of freedom",
-     "body": "Treatment: a−1. Error: N−a. Total: N−1. In a balanced design, treatment SS=ΣTᵢ²/n−CF, where CF=G²/N."
-    },
-    {
-     "t": "assume",
-     "h": "When CRD is suitable",
-     "body": "Use CRD when experimental units are sufficiently homogeneous or when nuisance variation cannot be organised into a useful block. Randomisation distributes uncontrolled variation across treatments, but it does not remove it."
-    }
-   ],
-   "ask": {
-    "q": "If all experimental units are similar and no nuisance grouping is needed, why is CRD attractive?",
-    "nudge": "Think about simplicity, unrestricted randomisation and the absence of a block term."
-   },
-   "visuals": [
-    {
-     "id": "crd-field",
-     "kind": "grid",
-     "title": "A CRD: twelve plots, treatments dropped in at random",
-     "alt": "A 3 by 4 field of twelve plots. Treatments A, B and C each occupy four plots, scattered with no pattern: rows and columns carry no rule.",
-     "at": 0,
-     "rows": [
-      [
-       "B",
-       "C",
-       "A",
-       "B"
-      ],
-      [
-       "C",
-       "B",
-       "A",
-       "B"
-      ],
-      [
-       "A",
-       "A",
-       "C",
-       "C"
-      ]
-     ],
-     "rowh": [
-      "Strip 1",
-      "Strip 2",
-      "Strip 3"
-     ],
-     "colh": [
-      "Plot 1",
-      "Plot 2",
-      "Plot 3",
-      "Plot 4"
-     ],
-     "tones": {
-      "A": "ac",
-      "B": "ok",
-      "C": "och"
-     },
-     "caption": "Each treatment has n = 4 plots, N = an = 12. Nothing stops one treatment landing mostly in one strip. If that strip is poor soil, the error variance absorbs it."
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s4",
-   "mins": 8,
-   "title": "Randomised block design: one complete block factor",
-   "objective": "Construct a complete RBD and state its model and degrees of freedom.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "Layout",
-     "body": "There are a treatments and b blocks. Each block contains all a treatments exactly once, so N=ab. Randomise the treatment positions independently within each block."
-    },
-    {
-     "t": "formula",
-     "h": "Additive model",
-     "body": "Yᵢⱼ=μ+τᵢ+βⱼ+εᵢⱼ. The treatment and block effects are additive. Each block controls a nuisance source such as field strip, operator, day or batch."
-    },
-    {
-     "t": "formula",
-     "h": "Degrees of freedom",
-     "body": "Treatment a−1; blocks b−1; error (a−1)(b−1); total ab−1. Check: (a−1)+(b−1)+(a−1)(b−1)=ab−1."
-    },
-    {
-     "t": "formula",
-     "h": "Treatment sum of squares",
-     "body": "CF=G²/(ab). SS_T=ΣTᵢ²/b−CF; SS_B=ΣBⱼ²/a−CF; SS_E=SS_Total−SS_T−SS_B."
-    },
-    {
-     "t": "assume",
-     "h": "Important limitation",
-     "body": "With one observation in each treatment-by-block cell, treatment-by-block interaction cannot be estimated separately from residual error. The ordinary RBD model assumes additivity."
-    }
-   ],
-   "ask": {
-    "q": "Why must every complete RBD block contain every treatment?",
-    "nudge": "The within-block comparison should compare all treatments under a common block condition."
-   },
-   "scenario": {
-    "teaser": "A hospital compares three sterilisation protocols across four operating teams.",
-    "title": "Block on the operating team",
-    "body": [
-     "Three sterilisation protocols are compared. Each of four operating teams uses all three protocols once, and the order of protocols is randomised within each team.",
-     "Operating teams may differ in experience and routine. Treating team as a block makes the protocol comparison within a team before combining information across teams.",
-     "This is a complete RBD, not a Latin square: only one nuisance factor is blocked. A Latin square would require a second crossed nuisance direction with the same number of levels as treatments."
-    ],
-    "q": "Why is a complete RBD appropriate here rather than a Latin square?",
-    "answer": "There is one planned nuisance factor, operating team. Each team receives all three protocols once. A Latin square requires two crossed blocking factors and equal numbers of treatments, rows and columns."
-   },
-   "visuals": [
-    {
-     "id": "rbd-field",
-     "kind": "grid",
-     "title": "An RBD: four blocks, each holding all three treatments",
-     "alt": "Four rows, one per block, each containing A, B and C once in its own random order.",
-     "at": 0,
-     "rows": [
-      [
-       "B",
-       "A",
-       "C"
-      ],
-      [
-       "B",
-       "C",
-       "A"
-      ],
-      [
-       "A",
-       "C",
-       "B"
-      ],
-      [
-       "B",
-       "C",
-       "A"
-      ]
-     ],
-     "rowh": [
-      "Block 1",
-      "Block 2",
-      "Block 3",
-      "Block 4"
-     ],
-     "colh": [
-      "Position 1",
-      "Position 2",
-      "Position 3"
-     ],
-     "tones": {
-      "A": "ac",
-      "B": "ok",
-      "C": "och"
-     },
-     "caption": "Randomise inside each row, never across rows. Every row is a complete comparison of A, B and C under similar conditions, so block-to-block differences cancel out of the treatment comparisons."
-    }
-   ]
-  },
-  {
-   "kind": "worked",
-   "id": "s5",
-   "mins": 10,
-   "title": "Worked RBD: block the operator effect",
-   "objective": "Calculate the RBD sums of squares, degrees of freedom and treatment F.",
-   "problem": "Three machine settings are tested by four operators. Each operator tests all settings once. The response table is:",
-   "table": {
-    "caption": "Rows are operators (blocks); columns are settings (treatments)",
-    "head": [
-     "Operator",
-     "A",
-     "B",
-     "C",
-     "Block total"
-    ],
-    "rows": [
-     [
-      "1",
-      "8",
-      "11",
-      "9",
-      "28"
-     ],
-     [
-      "2",
-      "10",
-      "12",
-      "11",
-      "33"
-     ],
-     [
-      "3",
-      "7",
-      "10",
-      "9",
-      "26"
-     ],
-     [
-      "4",
-      "11",
-      "13",
-      "12",
-      "36"
-     ],
-     [
-      "Treatment total",
-      "36",
-      "46",
-      "41",
-      "123"
-     ]
-    ]
-   },
-   "steps": [
-    {
-     "say": "Count the layout and calculate CF.",
-     "math": "a = 3, b = 4, N = 12, G = 123\nCF = 123²/12 = 1260.75",
-     "why": "Each of the four operators tested all three settings, so operators are complete blocks."
-    },
-    {
-     "say": "Calculate total SS.",
-     "math": "Σy² = 1295\nSS_Total = 1295 − 1260.75 = 34.25",
-     "why": "This is all the variation there is to share out."
-    },
-    {
-     "say": "Take out the share due to settings.",
-     "math": "SS_T = (36² + 46² + 41²)/4 − 1260.75 = 12.5",
-     "why": "Each setting total adds 4 readings, one per operator, so divide by 4."
-    },
-    {
-     "say": "Take out the share due to operators.",
-     "math": "SS_B = (28² + 33² + 26² + 36²)/3 − 1260.75 = 251/12 = 20.9167",
-     "why": "Each operator total adds 3 readings, so divide by 3. This share is larger than the settings' share: operators differ a lot."
-    },
-    {
-     "say": "What is left is error.",
-     "math": "SS_E = 34.25 − 12.5 − 20.9167 = 0.8333 = 5/6",
-     "why": "Very little is left once settings and operators are accounted for."
-    },
-    {
-     "say": "Share out the degrees of freedom.",
-     "math": "df_T = 2\ndf_B = 3\ndf_E = 2 × 3 = 6\ndf_Total = 11",
-     "why": "Check: 2 + 3 + 6 = 11."
-    },
-    {
-     "say": "Turn the two rows of the test into mean squares.",
-     "math": "MS_T = 12.5/2 = 6.25\nMS_E = (5/6)/6 = 5/36",
-     "why": "The test compares settings with error. The operator row is not part of the ratio."
-    },
-    {
-     "say": "Form F.",
-     "math": "F_T = 6.25/(5/36) = 45, with df (2, 6)",
-     "why": "6.25 ÷ (5/36) = 6.25 × 7.2 = 45."
-    }
-   ],
-   "after": "F = 45 on (2, 6) degrees of freedom, far above the 5% critical value of 5.14.\nSee what the blocks did. Had we ignored operators, their 20.9167 would sit in the error row: 21.75 on 9 df, a mean square of 2.4167, and F = 2.59. The same readings would then not be significant.\nBlocking did not change the settings. It removed the noise that was hiding them.",
-   "ask": {
-    "q": "The operators differ from one another. Where will that variation go in the ANOVA table, and where would it have gone in a CRD?",
-    "nudge": "One table has a row for it. The other has only treatments and error."
-   }
-  },
-  {
-   "kind": "theory",
-   "id": "s14",
-   "mins": 7,
-   "title": "After F rejects: the critical difference between two treatment means",
-   "objective": "Compute the critical (least significant) difference and use it to compare pairs of treatment means.",
-   "blocks": [
-    {
-     "t": "step",
-     "h": "What F leaves open",
-     "body": "A significant treatment F says that the treatment effects are not all equal. It does not say which pairs differ. The critical difference (CD), also called the least significant difference, is the smallest gap between two treatment means that a two-sided t test would declare significant."
-    },
-    {
-     "t": "formula",
-     "h": "Equal replication",
-     "body": "If each treatment mean averages r observations and EMS is the error mean square, then\n    SE(d) = √(2·EMS/r),   CD = t(α/2, error df) × SE(d).\nDeclare treatments i and j different when |ȳᵢ − ȳⱼ| > CD. The variance of the difference is σ²/r + σ²/r, and EMS estimates σ². The standard error of ONE mean is √(EMS/r): the whole ratio is under the root."
-    },
-    {
-     "t": "formula",
-     "h": "Which r and which error df",
-     "body": "CRD: error df N − a. For unequal replication, SE(d) = √(EMS·(1/rᵢ + 1/rⱼ)), so each pair can have its own CD.\nComplete RBD: r = b, the number of blocks; error df (a − 1)(b − 1).\np×p Latin square: r = p; error df (p − 1)(p − 2)."
-    },
-    {
-     "t": "step",
-     "h": "On the RBD worked above",
-     "body": "EMS = 5/36 on 6 df and r = b = 4, so SE(d) = √(2 × (5/36)/4) = √(5/72) = 0.2635. At the 5% level t(0.025, 6) = 2.447, giving CD = 0.645.\nThe means are A = 9, B = 11.5 and C = 10.25. The gaps B − A = 2.5, C − A = 1.25 and B − C = 1.25 all exceed 0.645, so every pair differs and the order is B > C > A."
-    },
-    {
-     "t": "assume",
-     "h": "Use it with care",
-     "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α. Using it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
-    }
-   ],
-   "ask": {
-    "q": "An RBD has 4 blocks and error mean square 8. What is the standard error of the difference between two treatment means?",
-    "nudge": "Each treatment mean averages one observation per block. Put 2·EMS/r under one square root."
-   },
-   "visuals": [
-    {
-     "id": "gaps",
-     "kind": "chart",
-     "title": "Three gaps against one critical difference",
-     "alt": "Bar chart of the gaps between treatment means: B minus A 2.5, C minus A 1.25, B minus C 1.25. A line marks the critical difference 0.645, below all three.",
-     "at": 3,
-     "type": "bar",
-     "series": [
-      {
-       "label": "gap between means",
-       "y": [
-        2.5,
-        1.25,
-        1.25
-       ],
-       "style": "main"
-      }
-     ],
-     "x": [
-      1.0,
-      2.0,
-      3.0
-     ],
-     "xlabels": [
-      "B − A",
-      "C − A",
-      "B − C"
-     ],
-     "ylab": "gap",
-     "ymin": 0,
-     "ymax": 3,
-     "hline": [
-      {
-       "y": 0.645,
-       "label": "CD = 0.645"
-      }
-     ],
-     "caption": "A pair differs when its bar passes the line. All three do."
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s6",
-   "mins": 9,
-   "title": "Latin square: block rows and columns simultaneously",
-   "objective": "Construct the Latin square layout and state its ANOVA decomposition.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "The p×p arrangement",
-     "body": "A Latin square has p treatments, p rows and p columns. Each treatment occurs exactly once in every row and exactly once in every column. Rows and columns are two blocking factors."
-    },
-    {
-     "t": "formula",
-     "h": "Additive model",
-     "body": "Yᵢⱼ=μ+ρᵢ+κⱼ+τₖ+εᵢⱼ, where ρ is the row effect, κ the column effect and τ the treatment effect assigned to that cell."
-    },
-    {
-     "t": "formula",
-     "h": "Sums of squares",
-     "body": "CF=G²/p². SS_Row=ΣRᵢ²/p−CF; SS_Column=ΣCⱼ²/p−CF; SS_Treatment=ΣTₖ²/p−CF. SS_Error=SS_Total−SS_Row−SS_Column−SS_Treatment."
-    },
-    {
-     "t": "formula",
-     "h": "Degrees of freedom",
-     "body": "Rows p−1; columns p−1; treatments p−1; error (p−1)(p−2); total p²−1. The three fitted main-effect sources each use p−1 df."
-    },
-    {
-     "t": "assume",
-     "h": "Restrictions and assumptions",
-     "body": "The number of treatments, rows and columns must be equal. The standard model assumes additivity. With one observation per cell, treatment-by-row and treatment-by-column interactions cannot be separately estimated from error."
-    }
-   ],
-   "ask": {
-    "q": "Why does a Latin square have (p−1)(p−2) error degrees of freedom?",
-    "nudge": "Start from p²−1 total df and subtract three sources, each with p−1 df."
-   },
-   "visuals": [
-    {
-     "id": "latin-4",
-     "kind": "grid",
-     "title": "A 4 × 4 Latin square",
-     "alt": "A four by four table filled with the letters A to D so that each letter appears exactly once in every row and every column; each row is the previous row shifted one place left.",
-     "at": 0,
-     "rows": [
-      [
-       "A",
-       "B",
-       "C",
-       "D"
-      ],
-      [
-       "B",
-       "C",
-       "D",
-       "A"
-      ],
-      [
-       "C",
-       "D",
-       "A",
-       "B"
-      ],
-      [
-       "D",
-       "A",
-       "B",
-       "C"
-      ]
-     ],
-     "rowh": [
-      "Row 1",
-      "Row 2",
-      "Row 3",
-      "Row 4"
-     ],
-     "colh": [
-      "Col 1",
-      "Col 2",
-      "Col 3",
-      "Col 4"
-     ],
-     "tones": {
-      "A": "ac",
-      "B": "ok",
-      "C": "och",
-      "D": "dim"
-     },
-     "check": "latin",
-     "caption": "The coloured diagonals show the rule: every letter once per row and once per column. This one is cyclic; any row and column order may be shuffled before use."
-    },
-    {
-     "id": "latin-fail",
-     "kind": "grid",
-     "title": "Not a Latin square: letters repeat",
-     "alt": "A three by three table of letters A, B and C. Row 3 has C twice and column 3 has C twice, so four cells are flagged red: the table is not a Latin square.",
-     "at": 4,
-     "rows": [
-      [
-       "A",
-       "B",
-       {
-        "t": "C",
-        "tone": "bad"
-       }
-      ],
-      [
-       "B",
-       "A",
-       {
-        "t": "C",
-        "tone": "bad"
-       }
-      ],
-      [
-       {
-        "t": "C",
-        "tone": "bad"
-       },
-       {
-        "t": "C",
-        "tone": "bad"
-       },
-       "A"
-      ]
-     ],
-     "rowh": [
-      "Row 1",
-      "Row 2",
-      "Row 3"
-     ],
-     "colh": [
-      "Col 1",
-      "Col 2",
-      "Col 3"
-     ],
-     "caption": "Cells in red repeat a letter within their row or column. Without the one-per-row, one-per-column rule, row and column effects get mixed into treatment effects."
-    },
-    {
-     "id": "df-compare",
-     "kind": "grid",
-     "title": "Degrees of freedom for four treatments under each design",
-     "alt": "A table with rows CRD, RBD and Latin square for four treatments. Treatments always use 3. CRD error has 12, RBD error 9 after 3 for blocks, Latin square error 6 after 3 for rows and 3 for columns. Total is 15 in all.",
-     "at": 3,
-     "rows": [
-      [
-       "3",
-       "–",
-       "–",
-       "–",
-       "12",
-       "15"
-      ],
-      [
-       "3",
-       "–",
-       "–",
-       "3",
-       "9",
-       "15"
-      ],
-      [
-       "3",
-       "3",
-       "3",
-       "–",
-       "6",
-       "15"
-      ]
-     ],
-     "rowh": [
-      "CRD (N = 16)",
-      "RBD (4 blocks)",
-      "Latin square 4×4"
-     ],
-     "colh": [
-      "Treat.",
-      "Rows",
-      "Columns",
-      "Blocks",
-      "Error",
-      "Total"
-     ],
-     "caption": "Total df is 15 every time. Each blocking factor moves df out of error, in return for removing its variation from the error sum of squares. The error df is (p − 1)(p − 2) = 6 for the Latin square."
-    }
-   ]
-  },
-  {
-   "kind": "worked",
-   "id": "s7",
-   "mins": 10,
-   "title": "Worked Latin square: a 3×3 layout",
-   "objective": "Verify the Latin property and calculate the treatment ANOVA.",
-   "problem": "Three treatments A, B and C are arranged in a 3×3 Latin square. Rows and columns are blocking directions. The responses are:",
-   "table": {
-    "caption": "Treatment labels and observed responses",
-    "head": [
-     "Row",
-     "Column 1",
-     "Column 2",
-     "Column 3",
-     "Row total"
-    ],
-    "rows": [
-     [
-      "1",
-      "A: 8",
-      "B: 12",
-      "C: 10",
-      "30"
-     ],
-     [
-      "2",
-      "C: 11",
-      "A: 10",
-      "B: 13",
-      "34"
-     ],
-     [
-      "3",
-      "B: 9",
-      "C: 12",
-      "A: 11",
-      "32"
-     ],
-     [
-      "Column total",
-      "28",
-      "34",
-      "34",
-      "96"
-     ]
-    ]
-   },
-   "steps": [
-    {
-     "say": "Check the Latin property.",
-     "math": "Each row holds A, B, C once; each column holds A, B, C once.",
-     "why": "Being square is not enough. If a letter repeats in a row, treatment and row differences are mixed and the formulas below do not apply."
-    },
-    {
-     "say": "Calculate CF and total SS.",
-     "math": "G = 96, N = 9\nCF = 96²/9 = 1024\nSS_Total = 1044 − 1024 = 20",
-     "why": "Nine readings with a mean of 96/9. Their squares add to 1044."
-    },
-    {
-     "say": "Collect three sets of totals.",
-     "math": "Rows: 30, 34, 32\nColumns: 28, 34, 34\nTreatments: A = 29, B = 34, C = 33",
-     "why": "The same nine readings are added up three ways. Each set must come to 96, which is a free check."
-    },
-    {
-     "say": "Calculate the three model sums of squares.",
-     "math": "SS_Row = (30² + 34² + 32²)/3 − 1024 = 8/3\nSS_Column = (28² + 34² + 34²)/3 − 1024 = 8\nSS_Treatment = (29² + 34² + 33²)/3 − 1024 = 14/3",
-     "why": "One formula used three times. Every total adds 3 readings, so every divisor is 3."
-    },
-    {
-     "say": "What is left is error.",
-     "math": "SS_Error = 20 − 8/3 − 8 − 14/3 = 14/3",
-     "why": "Three sources are removed here, not two. That is the cost and the benefit of the second blocking direction."
-    },
-    {
-     "say": "Share out the degrees of freedom.",
-     "math": "Rows 2, columns 2, treatments 2, error 2, total 8",
-     "why": "Error df = (p − 1)(p − 2) = 2 × 1 = 2. Check: 2 + 2 + 2 + 2 = 8."
-    },
-    {
-     "say": "Form the treatment F.",
-     "math": "MS_T = (14/3)/2 = 7/3\nMS_E = (14/3)/2 = 7/3\nF_T = 1",
-     "why": "The treatments vary by exactly as much as the error does, so there is no evidence of a difference."
-    }
-   ],
-   "after": "F = 1 on (2, 2) degrees of freedom: no evidence that the treatments differ.\nLook at the error df. With only 2, the 5% critical value is 19.0, so even a real difference would be hard to detect. A 3 × 3 square controls two nuisance directions but leaves almost nothing to estimate the error with.",
-   "ask": {
-    "q": "In a 3 × 3 square, rows, columns and treatments each take 2 degrees of freedom. How many of the 8 are left for error?",
-    "nudge": "Start at 9 − 1 = 8 and subtract three times."
-   }
-  },
-  {
-   "kind": "guided",
-   "id": "s8",
-   "mins": 7,
-   "title": "Guided choice: identify the correct design",
-   "objective": "Select a design from the structure of the experimental setting.",
-   "problem": "A researcher compares four treatments. The units are grouped into five batches, and every batch can receive all four treatments. There is only one relevant nuisance factor.",
-   "hints": [
-    "Identify the treatments and the nuisance grouping.",
-    "A complete block contains every treatment once.",
-    "Choose the design with one block factor."
-   ],
-   "solution": [
-    {
-     "say": "Name the two roles.",
-     "math": "Treatments: a = 4\nBlocks (batches): b = 5"
-    },
-    {
-     "say": "Test for completeness: does every batch hold every treatment?",
-     "math": "Yes, each batch holds all 4 treatments once, so N = 4 × 5 = 20"
-    },
-    {
-     "say": "One nuisance factor and complete blocks: a complete RBD. Randomise inside each batch, then count df.",
-     "math": "df_E = (4 − 1)(5 − 1) = 12\n3 + 4 + 12 = 19 = 20 − 1"
-    }
-   ],
-   "answer": "A complete randomised block design. Treatments are the four treatment conditions and batches are the five blocks.",
-   "check": "The layout contains 20 experimental units; treatment df=3, block df=4, error df=12 and total df=19."
-  },
-  {
-   "kind": "guided",
-   "id": "s9",
-   "mins": 7,
-   "title": "Guided check: Latin square degrees of freedom",
-   "objective": "Calculate the source degrees of freedom for a Latin square.",
-   "problem": "A 5×5 Latin square compares five treatments. Find the row, column, treatment, error and total degrees of freedom.",
-   "hints": [
-    "Here p=5; there are 25 observations.",
-    "Rows, columns and treatments each have p−1 df.",
-    "Error df=(p−1)(p−2); total df=p²−1."
-   ],
-   "solution": [
-    {
-     "say": "Rows, columns and treatments each have five levels.",
-     "math": "5 − 1 = 4 df each"
-    },
-    {
-     "say": "Error df.",
-     "math": "(5 − 1)(5 − 2) = 4 × 3 = 12"
-    },
-    {
-     "say": "Check against the total.",
-     "math": "4 + 4 + 4 + 12 = 24 = 25 − 1"
-    }
-   ],
-   "answer": "Rows 4, columns 4, treatments 4, error 12, total 24.",
-   "check": "The decomposition is internally consistent: 4+4+4+12=24."
-  },
-  {
-   "kind": "trapcheck",
-   "id": "s10",
-   "mins": 6,
-   "title": "Design selection and layout traps",
-   "objective": "Correct common errors in the three basic designs.",
-   "intro": "Decide whether each statement is true or false.",
-   "items": [
-    {
-     "claim": "A CRD has an explicit block term in its standard one-way ANOVA table.",
-     "tf": false,
-     "why": "A CRD has no planned block factor; all variation not explained by treatments remains in the residual."
-    },
-    {
-     "claim": "In a complete RBD, each block contains every treatment once.",
-     "tf": true,
-     "why": "This is the defining complete-block arrangement."
-    },
-    {
-     "claim": "A Latin square controls two blocking directions.",
-     "tf": true,
-     "why": "Rows and columns are both blocking factors; treatments are arranged to appear once in each."
-    },
-    {
-     "claim": "A Latin square may have p treatments, p rows and q columns where q differs from p.",
-     "tf": false,
-     "why": "The standard Latin square is p×p with p treatments, p rows and p columns."
-    },
-    {
-     "claim": "The Latin square error df are (p−1)(p−2).",
-     "tf": true,
-     "why": "Subtract row, column and treatment df from total p²−1."
-    },
-    {
-     "claim": "Randomising all p² cells independently preserves the Latin square property.",
-     "tf": false,
-     "why": "The treatment pattern must be randomised using row, column and treatment permutations that preserve one occurrence per row and column."
-    }
-   ]
-  },
-  {
-   "kind": "guided",
-   "id": "s11",
-   "mins": 7,
-   "title": "Transfer: choose a design for two gradients",
-   "objective": "Apply Latin square logic to a new setting.",
-   "problem": "A greenhouse compares four treatments. Light intensity changes by row of benches and temperature changes by column. There are four rows and four columns. Each treatment must occur once in every row and every column.",
-   "hints": [
-    "There are two crossed nuisance directions.",
-    "The treatment count must equal the number of rows and columns.",
-    "Preserve the Latin property when randomising the layout."
-   ],
-   "solution": [
-    {
-     "say": "Count the nuisance directions.",
-     "math": "Light by row, temperature by column: two directions"
-    },
-    {
-     "say": "Check that a square is possible.",
-     "math": "4 treatments = 4 rows = 4 columns"
-    },
-    {
-     "say": "Use a 4 × 4 Latin square, randomised by shuffling whole rows and whole columns, never single cells.",
-     "math": "df: 3 + 3 + 3 + 6 = 15 = 16 − 1"
-    }
-   ],
-   "answer": "Use a 4×4 Latin square design, with rows blocking the light gradient and columns blocking the temperature gradient.",
-   "check": "Each treatment occurs four times overall and once in every row and column."
-  },
-  {
-   "kind": "theory",
-   "id": "s15",
-   "mins": 8,
-   "title": "Cross-over designs: each subject as its own block",
-   "objective": "Explain the 2×2 cross-over and its carry-over problem.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "The idea",
-     "body": "In a cross-over design every subject receives each treatment in turn, in different periods. Subjects are blocks and periods are a second blocking factor, so the layout is a row-column design. Comparisons are made within a subject, which removes between-subject variation and needs fewer subjects. It suits stable, chronic conditions where a treatment can be stopped without lasting change."
-    },
-    {
-     "t": "step",
-     "h": "The 2×2 layout",
-     "body": "Subjects are randomised to two sequence groups: AB (A first, then B) and BA. A washout period between the two periods lets the first treatment wear off. If it does not, the earlier treatment's residual (carry-over) effect contaminates the second period."
-    },
-    {
-     "t": "formula",
-     "h": "Model",
-     "body": "y = μ + subject + period π + direct effect τ + carry-over λ + error. Carry-over enters only in period 2, from the treatment given in period 1. Two sequence groups can give different carry-over, λ_A for A and λ_B for B."
-    },
-    {
-     "t": "assume",
-     "h": "What it needs",
-     "body": "Treatment effects must be reversible, the washout must be long enough, the condition must be stable across periods and the effect must act fast. If these fail, use a parallel-group design."
-    }
-   ],
-   "ask": {
-    "q": "Why is the within-subject comparison in a cross-over more precise?",
-    "nudge": "What is removed by blocking on subject?"
-   }
-  },
-  {
-   "kind": "worked",
-   "id": "s16",
-   "mins": 10,
-   "title": "Worked 2×2 cross-over analysis",
-   "objective": "Test carry-over, treatment and period effects.",
-   "problem": "Twelve subjects: six in sequence AB with (period 1, period 2) responses (20,26), (18,25), (23,27), (21,30), (19,24), (22,28), and six in BA with (27,21), (24,20), (29,25), (26,22), (25,19), (28,23). Analyse carry-over, treatment and period effects (each test has n₁ + n₂ − 2 = 10 df).",
-   "steps": [
-    {
-     "say": "Test carry-over first, using subject totals.",
-     "math": "Mean subject total: AB 47.17, BA 48.17. Two-sample t on the totals gives t = −0.457, p = 0.657.",
-     "why": "A subject total adds both periods, so treatment and period effects cancel and only carry-over differs between sequences. The test is weak, so a high level such as 10% is used. No evidence of unequal carry-over."
-    },
-    {
-     "say": "Treatment effect from period differences.",
-     "math": "d = period 1 − period 2: mean d(AB) = −6.17, mean d(BA) = +4.83. τ̂ = (d̄_AB − d̄_{BA})/2 = −5.50 (A − B). t on d, AB versus BA, = −13.59, p ≈ 9×10⁻⁸.",
-     "why": "The difference of the two period differences cancels the period effect and doubles the treatment effect, hence the divide by 2. Valid only when carry-over is equal, which the previous step supports."
-    },
-    {
-     "say": "Period effect.",
-     "math": "Compare d(AB) with −d(BA): means −6.17 and −4.83. Both estimate the treatment difference A − B, one with the period difference added and one with it subtracted. t = −1.647, p = 0.131.",
-     "why": "After the sign flip the treatment difference is the same in both groups, so it cancels when the groups are compared and only twice the period difference is left. It is not significant."
-    },
-    {
-     "say": "The decision.",
-     "math": "Equal carry-over (p = 0.66), significant treatment effect, no period effect.",
-     "why": "If carry-over had been unequal, τ̂ would be biased and only the period-1 data (a parallel-group comparison) would be trustworthy, but that discards the within-subject precision. Pre-testing carry-over and then choosing the analysis also distorts the overall error rate."
-    }
-   ],
-   "after": "Carry-over was tested on totals, treatment on period differences, period on the sign-reversed differences. All three are two-sample t tests on 10 df.",
-   "ask": {
-    "q": "Which statistic is tested for carry-over in a 2×2 cross-over?",
-    "nudge": "The sum of the two periods."
-   },
-   "ext": true
-  },
-  {
-   "kind": "theory",
-   "id": "s17",
-   "mins": 7,
-   "title": "Parametrisations of the 2×2 cross-over",
-   "objective": "Compare the model parametrisations and read an interaction.",
-   "blocks": [
-    {
-     "t": "formula",
-     "h": "Parametrisation 1",
-     "body": "The mean and (π, τ, λ) are four parameters for the four group × period means, and the 4 × 4 design matrix has full rank, so all four can be estimated. A fifth parameter, such as a sequence effect, could not be separated from them. In this fit τ̂ and λ̂ are correlated, and Var(λ̂) is twice Var(τ̂). If λ = 0 is accepted, the reduced model uses both periods for τ and halves Var(τ̂), as in the worked example."
-    },
-    {
-     "t": "formula",
-     "h": "Orthogonal versions",
-     "body": "Parametrisations that add a sequence effect γ, or a treatment × sequence interaction, can be given orthogonal columns with X′X = 4I, so the estimators are uncorrelated and each has the same variance."
-    },
-    {
-     "t": "def",
-     "h": "Reading a significant interaction",
-     "body": "In a 2×2 cross-over, unequal carry-over, a sequence effect and the treatment × period interaction all rest on the same contrast, the difference of the subject totals, so the data cannot tell them apart. A significant result may mean the washout was too short, the two groups differed from the start, or the treatment effect changes with the period. The usual test of treatment is safe only when none of these is present."
-    }
-   ],
-   "ask": {
-    "q": "In which sense is carry-over an alias of an interaction?",
-    "nudge": "A single contrast carries both."
-   },
-   "ext": true
-  },
-  {
-   "kind": "summary",
-   "id": "s12",
-   "mins": 4,
-   "title": "Compare the layouts before memorising formulas",
-   "objective": "Summarise the defining structure and the choice rule.",
-   "body": [
-    "CRD randomises all experimental units without an explicit block factor. RBD groups units into b blocks, each containing all a treatments once. Latin square arranges p treatments in p rows and p columns so each treatment appears once in every row and column.",
-    "The design choice depends on the nuisance structure: no useful block, one block direction or two crossed block directions. The more restricted the design, the more carefully its layout and assumptions must be justified.",
-    "For an RBD, the residual df are (a−1)(b−1). For a Latin square, rows, columns and treatments each use p−1 df, leaving (p−1)(p−2) error df. Always verify the source df add to total df."
-   ]
-  },
-  {
-   "kind": "quiz",
-   "id": "s13",
-   "mins": 2,
-   "title": "Unseen mastery test",
-   "objective": "Demonstrate design selection and layout analysis without hints.",
-   "setId": "design_t2_mastery"
-  }
- ]
 }

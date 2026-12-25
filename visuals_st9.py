@@ -56,4 +56,4 @@ VIS["s10"] = [anatomy("reward-anatomy", "Long-run reward per unit time: a ratio 
     [("long-run reward per unit time", "what we want", "dim"), ("=", None, None), ("E[R]", "average reward in one cycle", "ok"), ("/", None, None),
      ("E[X]", "average length of one cycle", "ac")], at=1,
     caption="The same shape as the renewal rate 1/E[X]: that is the case R = 1 (one renewal earned per cycle).")]
-write("seed/lesson_stochastic_t9.json", VIS, "4.3", "visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py")
+write("seed/lesson_stochastic_t9.json", VIS, "4.5", "visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py")

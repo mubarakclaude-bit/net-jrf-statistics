@@ -77,5 +77,5 @@ V.add("s14", anatomy("variance-anatomy", "Var(bⱼ) taken apart: noise, spread, 
      ("Sⱼⱼ", "total spread of xⱼ: 50", "ok"), ("×", None, None), ("(1 − Rⱼ²)", "share of that spread the other regressors leave: 0.0199", "och")], at=1,
     caption="Only the last factor is about multicollinearity. With r = 0.99 and n = 50 it is 0.0199, so the variance is 1/(50 × 0.0199) = 1.005, about 50 times what it would be with uncorrelated regressors."))
 
-write("seed/lesson_rg5.json", V.out(), "1.3",
+write("seed/lesson_rg5.json", V.out(), "1.6",
       "visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent.")

@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → MGFs, cumulants and central moments",
  "engine": "B",
  "engineName": "Probability — moments and generating functions",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -143,7 +143,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1083,6 +1083,98 @@
     "Derive cumulants from the log-MGF and use additivity.",
     "Convert raw moments, central moments and cumulants correctly.",
     "Label every result as raw moment, central moment or cumulant."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "M(t) or K(t)?",
+     "alt": "Decision diagram. Is M(t) finite near 0? If no: Use the characteristic function. Is a raw moment wanted? If yes: Differentiate M(t) at 0. Is it a sum of independent variables? If yes: Add the cumulants. Otherwise: Variance, μ₃, μ₄: differentiate K(t) = log M(t).",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is M(t) finite near 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Use the characteristic function",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is a raw moment wanted?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Differentiate M(t) at 0",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is it a sum of independent variables?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Add the cumulants",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Variance, μ₃, μ₄: differentiate K(t) = log M(t)",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Poisson(3): every cumulant is 3, so the fourth central moment is 3 + 3 × 3² = 30."
+    }
    ]
   },
   {

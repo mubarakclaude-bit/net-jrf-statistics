@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Generalized inverses and linear models",
  "engine": "B",
  "engineName": "Mathematics — inverse identities beyond full rank",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
+ "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -494,7 +494,19 @@
    "answer": "A⁺=(AᵀA)⁻¹Aᵀ.",
    "solution": [
     {
-     "say": "When A has full column rank, AᵀA is nonsingular. The Moore–Penrose inverse is (AᵀA)⁻¹Aᵀ, and A⁺A=Iₙ."
+     "say": "Check that AᵀA can be inverted.",
+     "math": "rank(AᵀA) = rank(A) = n",
+     "why": "AᵀA is n × n, so rank n makes it nonsingular. This is where full column rank is used."
+    },
+    {
+     "say": "Write the formula.",
+     "math": "A⁺ = (AᵀA)⁻¹Aᵀ",
+     "why": "It is the matrix that gives the least-squares solution of Ax = b."
+    },
+    {
+     "say": "Check it.",
+     "math": "A⁺A = (AᵀA)⁻¹AᵀA = Iₙ",
+     "why": "A⁺ is a left inverse, so AA⁺A = A. The other product AA⁺ is symmetric: it is the projection onto the columns of A, and it equals I only if A is square."
     }
    ],
    "ask": {
@@ -619,7 +631,19 @@
    "answer": "cᵀβ is estimable iff c∈Row(X), equivalently c=Xᵀa for some a.",
    "solution": [
     {
-     "say": "E(y)=Xβ. A linear combination aᵀE(y)=aᵀXβ=(Xᵀa)ᵀβ. Thus cᵀβ is estimable exactly when c=Xᵀa, which is row-space membership."
+     "say": "Take the mean of a linear function of y.",
+     "math": "E(aᵀy) = aᵀXβ = (Xᵀa)ᵀβ",
+     "why": "An estimator that is linear in y has the form aᵀy, and E(ε) = 0."
+    },
+    {
+     "say": "Require it to be unbiased for cᵀβ.",
+     "math": "(Xᵀa)ᵀβ = cᵀβ for every β ⟹ c = Xᵀa",
+     "why": "The equality must hold for all β, so the coefficients must match."
+    },
+    {
+     "say": "State the condition.",
+     "math": "cᵀβ is estimable ⟺ cᵀ is in the row space of X",
+     "why": "Xᵀa is a combination of the rows of X. If X has full column rank, every c qualifies."
     }
    ],
    "ask": {
@@ -868,6 +892,98 @@
     "5. AA⁺ projects onto Col(A); A⁺A projects onto Row(A).",
     "6. Least-squares fitted vector is XX⁺y; residual is orthogonal to Col(X).",
     "7. cᵀβ is estimable iff c∈Row(X), equivalently c is orthogonal to Null(X)."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which inverse is needed?",
+     "alt": "Decision diagram. Is A square with full rank? If yes: A⁻¹, the only one. Is the shortest solution wanted? If yes: A⁺b. Only fitted values or estimable c′β? If yes: Any G of X′X: the answer is the same. Otherwise: Any G with AGA = A, if Ax = b is consistent.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is A square with full rank?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "A⁻¹, the only one",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the shortest solution wanted?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "A⁺b",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Only fitted values or estimable c′β?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Any G of X′X: the answer is the same",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Any G with AGA = A, if Ax = b is consistent",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "x₁ + x₂ = 2: A⁺b = (1, 1) has length √2. The solution (2, 0) works too, but it is longer."
+    }
    ]
   },
   {

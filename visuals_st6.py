@@ -73,4 +73,4 @@ assert m(.5, N)[10] == 100 and pk(.45) < 100 and pk(.55) < 100
 VIS["s8"][0]["alt"] = VIS["s8"][0]["alt"].replace("peak about 90 and 90", "peak %.1f for each" % pk(.45))
 _pk = lambda p: max(k / (1 - 2 * p) - 20 / (1 - 2 * p) * (1 - ((1 - p) / p) ** k) / (1 - ((1 - p) / p) ** 20) for k in range(21))
 assert abs(_pk(0.45) - 83.69) < 0.01 and abs(_pk(0.55) - 83.69) < 0.01
-write("seed/lesson_stochastic_t6.json", VIS, "4.4", "visuals added: position distribution, drift paths, recurrence solution, ruin curves, duration; verified in visuals_st6.py")
+write("seed/lesson_stochastic_t6.json", VIS, "4.6", "visuals added: position distribution, drift paths, recurrence solution, ruin curves, duration; verified in visuals_st6.py")

@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Continuity, derivatives and mean value theorems",
  "engine": "B",
  "engineName": "Mathematics — limits, slopes and existence theorems",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 113,
  "objectives": [
@@ -156,7 +156,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
+ "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -564,7 +564,19 @@
    "answer": "f′(a)=2a.",
    "solution": [
     {
-     "say": "The difference quotient is [(a+h)²−a²]/h=(2ah+h²)/h=2a+h. Its limit as h→0 is 2a."
+     "say": "Write the difference quotient.",
+     "math": "[f(a + h) − f(a)]/h = [(a + h)² − a²]/h",
+     "why": "This is the slope of the line through two points of the curve that are h apart."
+    },
+    {
+     "say": "Expand and cancel h.",
+     "math": "(2ah + h²)/h = 2a + h",
+     "why": "The division is allowed because h is not zero while we take the limit."
+    },
+    {
+     "say": "Let h tend to 0.",
+     "math": "f′(a) = lim (2a + h) = 2a",
+     "why": "Only the term with h disappears. The slope of the curve at a is 2a."
     }
    ],
    "ask": {
@@ -990,7 +1002,19 @@
    "answer": "c=2.",
    "solution": [
     {
-     "say": "The polynomial is continuous on [1,3] and differentiable on (1,3). The average slope is 4. Since f′(x)=2x, 2c=4 gives c=2, which lies in (1,3)."
+     "say": "Check the conditions.",
+     "math": "f is a polynomial: continuous on [1, 3], differentiable on (1, 3)",
+     "why": "The theorem promises a point c only when both conditions hold."
+    },
+    {
+     "say": "Find the average slope.",
+     "math": "[f(3) − f(1)]/(3 − 1) = (9 − 1)/2 = 4",
+     "why": "This is the slope of the chord that joins the endpoints."
+    },
+    {
+     "say": "Set the derivative equal to it.",
+     "math": "2c = 4 ⟹ c = 2, and 2 ∈ (1, 3) ✓",
+     "why": "The tangent at c is parallel to the chord. Always check that c lies strictly inside the interval."
     }
    ],
    "ask": {
@@ -1633,6 +1657,98 @@
     "5. Lagrange MVT: same continuity and differentiability; conclude f′(c) equals the secant slope.",
     "6. Cauchy MVT compares the derivative ratio of two functions with their endpoint-change ratio.",
     "7. Verify every hypothesis before invoking any theorem."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which mean value theorem?",
+     "alt": "Decision diagram. Continuous on [a, b], smooth inside? If no: No theorem applies. Are two functions compared? If yes: Cauchy. Is f(a) = f(b)? If yes: Rolle: f′(c) = 0. Otherwise: Lagrange: f′(c) is the average slope.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Continuous on [a, b], smooth inside?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "No theorem applies",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are two functions compared?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Cauchy",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is f(a) = f(b)?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Rolle: f′(c) = 0",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Lagrange: f′(c) is the average slope",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "f = x² on [1, 3]: the average slope is 8/2 = 4, and f′(c) = 2c = 4 gives c = 2."
+    }
    ]
   },
   {

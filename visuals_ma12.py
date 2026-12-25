@@ -50,4 +50,4 @@ VIS["s4"].append(chart("region-strips", "line", "One triangle, sliced two ways",
     None, [series("region 0 ≤ y ≤ x ≤ 1", tri_y, x=tri_x, fill=True), series("the strip the inner integral adds up", sy0, "alt", x=sx0, fill=True)],
     at=2, equal=True, xmin=-0.05, xmax=1.05, ymin=-0.05, ymax=1.05, xlab="x", ylab="y", frames=fr, ms=1500,
     caption="Press play. A vertical strip runs from the bottom edge y = 0 to the slanted edge y = x, so the inner limits depend on x. A horizontal strip runs from the slanted edge x = y to the right edge x = 1. Same triangle, same total 1/8."))
-write("seed/lesson_ma12.json", VIS, "1.2", "visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy.")
+write("seed/lesson_ma12.json", VIS, "1.4", "visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy.")

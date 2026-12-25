@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Multivariable differentiation",
  "engine": "B",
  "engineName": "Mathematics — partial changes, gradients and paths",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -156,7 +156,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy. GPT-authored draft, 12 November 2026. Exact polynomial derivatives, chain-rule path and directional derivative anchors are verified algebraically. Not production-approved.",
+ "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy. GPT-authored draft, 12 November 2026. Exact polynomial derivatives, chain-rule path and directional derivative anchors are verified algebraically. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -737,7 +737,19 @@
    "answer": "dz/dt=10t.",
    "solution": [
     {
-     "say": "dz/dt=2x(1)+2y(2). Substituting x=t and y=2t gives 2t+8t=10t."
+     "say": "Write the chain rule.",
+     "math": "dz/dt = (∂z/∂x)(dx/dt) + (∂z/∂y)(dy/dt)",
+     "why": "z changes with t along two routes, through x and through y. Their contributions add."
+    },
+    {
+     "say": "Put in the derivatives.",
+     "math": "= 2x(1) + 2y(2)",
+     "why": "From x = t we get dx/dt = 1, and from y = 2t we get dy/dt = 2."
+    },
+    {
+     "say": "Write everything in t.",
+     "math": "= 2t + 8t = 10t",
+     "why": "Direct substitution agrees: z = t² + 4t² = 5t², whose derivative is 10t."
     }
    ],
    "ask": {
@@ -788,7 +800,19 @@
    "answer": "Dᵤf=22/5.",
    "solution": [
     {
-     "say": "The gradient is (2,4). Its dot product with (3/5,4/5) is 6/5+16/5=22/5."
+     "say": "Check that u is a unit vector.",
+     "math": "(3/5)² + (4/5)² = 1 ✓",
+     "why": "If the direction had another length, we would divide by that length first."
+    },
+    {
+     "say": "Find the gradient at the point.",
+     "math": "∇f = (2x, 2y) = (2, 4)",
+     "why": "The gradient collects the rates of change along the two axes."
+    },
+    {
+     "say": "Take the dot product.",
+     "math": "(2)(3/5) + (4)(4/5) = 6/5 + 16/5 = 22/5",
+     "why": "This is the rate of change in direction u. It cannot exceed the length of the gradient, √20 = 4.47, and 4.4 does not."
     }
    ],
    "ask": {
@@ -1170,6 +1194,47 @@
     "5. Chain rule: dz/dt=fₓx′+fᵧy′.",
     "6. Gradient: ∇f=(fₓ,fᵧ); directional derivative: ∇f·u for unit u.",
     "7. Maximum directional derivative equals ‖∇f‖."
+   ],
+   "visuals": [
+    {
+     "id": "sumcmp",
+     "kind": "compare",
+     "title": "Three derivatives of one surface",
+     "alt": "Side-by-side comparison. Partial derivative: Meaning: slope along one axis; Formula: differentiate in x with y fixed. Directional derivative: Meaning: slope in any chosen direction; Formula: ∇f·u. Total differential: Meaning: approximate change in f; Formula: fₓdx + fᵧdy.",
+     "cols": [
+      {
+       "h": "Partial derivative",
+       "tone": "ac",
+       "items": [
+        "Meaning: slope along one axis",
+        "Formula: differentiate in x with y fixed",
+        "Example: fₓ = 2xy = 4, fᵧ = x² = 1",
+        "Trap: both can exist where f is not differentiable"
+       ]
+      },
+      {
+       "h": "Directional derivative",
+       "tone": "ok",
+       "items": [
+        "Meaning: slope in any chosen direction",
+        "Formula: ∇f·u",
+        "Example: u = (3/5, 4/5) gives 3.2; the largest possible is √17 ≈ 4.123",
+        "Trap: u must have length 1"
+       ]
+      },
+      {
+       "h": "Total differential",
+       "tone": "och",
+       "items": [
+        "Meaning: approximate change in f",
+        "Formula: fₓdx + fᵧdy",
+        "Example: dx = dy = 0.1 gives 0.5; the true change is 0.541",
+        "Trap: it is an approximation, better for smaller steps"
+       ]
+      }
+     ],
+     "caption": "All three use f = x²y at the point (1, 2), where the gradient is (4, 1)."
+    }
    ]
   },
   {

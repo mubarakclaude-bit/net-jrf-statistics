@@ -61,4 +61,4 @@ VIS["s2"] = [states("weather-diagram", "The weather chain as a picture",
     "State diagram with two states, Sunny and Rainy. Sunny stays Sunny with probability 1/2 and moves to Rainy with 1/2. Rainy stays Rainy with probability 3/4 and moves to Sunny with 1/4.",
     [("S", "Sunny", None), ("R", "Rainy", None)], matrix_edges(["S", "R"], P), at=0, stochastic=True,
     caption="Each arrow is one entry of P: row = where you are, column = where you go. The arrows leaving a state carry its row, so they add to 1.")]
-write("seed/lesson_stochastic_t1.json", VIS, "1.3", "visuals added: weather state diagram, entry anatomy, two-step tree, convergence animation, stationary vs convergence; verified in visuals_st1.py")
+write("seed/lesson_stochastic_t1.json", VIS, "1.4", "visuals added: weather state diagram, entry anatomy, two-step tree, convergence animation, stationary vs convergence; verified in visuals_st1.py")

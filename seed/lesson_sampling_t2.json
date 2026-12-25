@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Stratified sampling → Estimation and allocation",
   "engine": "B",
   "engineName": "Stratification divides the population into non-overlapping groups and samples each group separately.",
-  "version": "1.2",
+  "version": "1.4",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -691,16 +691,20 @@
       },
       "solution": [
         {
-          "say": "Proportional shares are one-third and two-thirds, giving 10 and 20."
+          "say": "Proportional shares are one-third and two-thirds, giving 10 and 20.",
+          "why": "Proportional allocation follows stratum size only: 100/300 and 200/300 of 30."
         },
         {
-          "say": "Neyman weights are 400 and 1200."
+          "say": "Neyman weights are 400 and 1200.",
+          "why": "Neyman allocation uses N_h S_h, because a large and variable stratum needs more units: 100 × 4 and 200 × 6."
         },
         {
-          "say": "The continuous Neyman allocation is 7.5 and 22.5."
+          "say": "The continuous Neyman allocation is 7.5 and 22.5.",
+          "why": "The shares are 400/1600 and 1200/1600 of 30. The second stratum gains because it is more variable."
         },
         {
-          "say": "A feasible rounded allocation is 8 and 22."
+          "say": "A feasible rounded allocation is 8 and 22.",
+          "why": "Sample sizes must be whole numbers that add to 30, with no n_h above N_h. The variance changes very little near the optimum."
         }
       ],
       "ask": {
@@ -764,16 +768,20 @@
       "check": "Both adjusted weights equal 600.",
       "solution": [
         {
-          "say": "Divide each N_hS_h by the square root of its cost."
+          "say": "Divide each N_hS_h by the square root of its cost.",
+          "why": "With a cost constraint the optimum is n_h ∝ N_h S_h/√c_h. The square root arises from balancing variance against cost."
         },
         {
-          "say": "The first adjusted weight is 600."
+          "say": "The first adjusted weight is 600.",
+          "why": "√1 = 1, so the first stratum keeps its weight."
         },
         {
-          "say": "The second adjusted weight is 1200/2=600."
+          "say": "The second adjusted weight is 1200/2=600.",
+          "why": "Units here cost four times as much, so the weight is halved, not quartered."
         },
         {
-          "say": "The allocation ratio is therefore 1:1."
+          "say": "The allocation ratio is therefore 1:1.",
+          "why": "The second stratum has twice the variability weight, and its cost exactly cancels that. The budget then fixes the actual sizes."
         }
       ],
       "ask": {
@@ -797,7 +805,48 @@
       "ask": {
         "q": "You must split a sample between two strata of equal size, and one is much more variable. Which allocation responds to that, and in which direction?",
         "nudge": "Neyman allocation uses NₕSₕ. Which stratum has the larger S?"
-      }
+      },
+      "visuals": [
+        {
+          "id": "sumcmp",
+          "kind": "compare",
+          "title": "Three ways to share out n = 60",
+          "alt": "Side-by-side comparison. Proportional: Rule: nₕ ∝ Nₕ; Example: 36 and 24. Neyman: Rule: nₕ ∝ NₕSₕ; Example: 20 and 40. Cost-optimal: Rule: nₕ ∝ NₕSₕ/√cₕ; Example: 30 and 30.",
+          "cols": [
+            {
+              "h": "Proportional",
+              "tone": "ac",
+              "items": [
+                "Rule: nₕ ∝ Nₕ",
+                "Example: 36 and 24",
+                "Variance of the mean: 1.75",
+                "Use when: the Sₕ are unknown or similar"
+              ]
+            },
+            {
+              "h": "Neyman",
+              "tone": "ok",
+              "items": [
+                "Rule: nₕ ∝ NₕSₕ",
+                "Example: 20 and 40",
+                "Variance of the mean: 1.35, the smallest for n = 60",
+                "Use when: costs are equal and the Sₕ differ"
+              ]
+            },
+            {
+              "h": "Cost-optimal",
+              "tone": "och",
+              "items": [
+                "Rule: nₕ ∝ NₕSₕ/√cₕ",
+                "Example: 30 and 30",
+                "Total cost: 150, against 180 for Neyman",
+                "Trap: divide by √cₕ, not by cₕ"
+              ]
+            }
+          ],
+          "caption": "Strata: N = 600 and 400, S = 5 and 15, cost per unit 1 and 4. Variances ignore the finite population correction."
+        }
+      ]
     },
     {
       "kind": "quiz",
@@ -909,5 +958,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
+  "provenance": "v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
 }

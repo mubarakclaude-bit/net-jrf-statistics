@@ -106,6 +106,6 @@ VIS["s14"] = [chart("tau-negative", "line", "The ANOVA estimate of τ² as MS_B 
     caption="The estimate is a straight line in MS_B. It goes below zero for every MS_B under MS_W = 9. The line has no floor at 0, "
             "which is why the unbiased estimator can be negative while a constrained MLE cannot.")]
 
-write("seed/lesson_design_t1.json", VIS, "4.3",
+write("seed/lesson_design_t1.json", VIS, "4.5",
       "visuals added: CRD scatter, ANOVA skeleton, F(2,9) tail, RBD layout and df table, negative variance component line; "
       "verified SS and F of the worked CRD (F = 52/5), df sums, F tail at 10.4 and the 5 percent cut-off, 4 - 9 over 10 = -0.5.")

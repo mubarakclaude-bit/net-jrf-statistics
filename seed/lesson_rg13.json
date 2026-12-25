@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.13 Restricted regression",
  "engine": "B",
  "engineName": "Impose linear restrictions on regression coefficients and test them using nested-model F statistics.",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical restricted regression and hypothesis testing."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
+ "provenance": "v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
  "revision": {
   "sheet": [
    "A set of q linear restrictions is written Rβ=r, with rank(R)=q.",
@@ -531,7 +531,8 @@
        "unrestricted"
       ],
       "hint": "It is the unrestricted model's residual sum of squares."
-     }
+     },
+     "why": "A restricted model has fewer choices, so it can never fit better. The rise in RSS is the price of the restriction."
     },
     {
      "say": "Divide the RSS increase by the independent restriction count.",
@@ -542,7 +543,8 @@
        "number of restrictions"
       ],
       "hint": "Use rank(R)."
-     }
+     },
+     "why": "Repeated or implied restrictions add nothing, so only independent rows of R count."
     },
     {
      "say": "The unrestricted residual variance estimate uses residual degrees of freedom.",
@@ -553,7 +555,8 @@
        "number of unrestricted parameters"
       ],
       "hint": "k is the number of unrestricted coefficients."
-     }
+     },
+     "why": "The unrestricted model gives a valid estimate of σ² whether or not H₀ is true. That is why it supplies the denominator."
     },
     {
      "say": "For one restriction, the classical t and F statistics are related.",
@@ -564,7 +567,8 @@
        "one"
       ],
       "hint": "The F test has one numerator degree of freedom."
-     }
+     },
+     "why": "The square of a t with n − k df is an F with 1 and n − k df. The two-sided t test and the F test then agree exactly."
     }
    ]
   },
@@ -939,19 +943,23 @@
    "solution": [
     {
      "say": "Write the restriction matrix.",
-     "math": "R=[[1,1],[2,2]]"
+     "math": "R=[[1,1],[2,2]]",
+     "why": "Each row holds the coefficients of β₁ and β₂ in one restriction."
     },
     {
      "say": "The second row is twice the first.",
-     "math": "(2,2)=2(1,1)"
+     "math": "(2,2)=2(1,1)",
+     "why": "The right-hand sides match as well: 4 = 2 × 2. So the second restriction only repeats the first; with a different value the two would contradict each other."
     },
     {
      "say": "The rows are linearly dependent.",
-     "math": "rank(R)=1"
+     "math": "rank(R)=1",
+     "why": "Two rows with one independent direction give rank 1."
     },
     {
      "say": "Use one restriction in the F numerator degrees of freedom.",
-     "math": "q=1"
+     "math": "q=1",
+     "why": "Using q = 2 would halve the F statistic and use the wrong reference distribution."
     }
    ],
    "ask": {
@@ -1010,19 +1018,23 @@
    "solution": [
     {
      "say": "Compute the restricted RSS increase.",
-     "math": "112−100=12"
+     "math": "112−100=12",
+     "why": "This is the fit lost by setting both slopes to zero."
     },
     {
      "say": "Divide by q=2.",
-     "math": "12/2=6"
+     "math": "12/2=6",
+     "why": "Dividing by the number of restrictions gives the loss per restriction."
     },
     {
      "say": "Compute the unrestricted residual mean square.",
-     "math": "100/20=5"
+     "math": "100/20=5",
+     "why": "This is the estimate of σ² from the model that does not assume H₀."
     },
     {
      "say": "Divide numerator mean square by denominator mean square.",
-     "math": "F=6/5=1.2"
+     "math": "F=6/5=1.2",
+     "why": "The loss per restriction is only 1.2 times the error variance. With 2 and 20 df the 5% point is 3.49, so H₀ is not rejected."
     }
    ],
    "ask": {
@@ -1044,7 +1056,99 @@
    "ask": {
     "q": "What are the three steps in a restricted-regression test?",
     "nudge": "Write Rβ=r, count q, then compare restricted and unrestricted RSS."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Testing Rβ = r",
+     "alt": "Decision diagram. Is the restriction exact? If no: Mixed estimation. Are the rows of R independent? If no: Drop the repeats: q = rank(R). Is q = 1? If yes: t test; F = t². Otherwise: F from the two RSS, with q and n − k df.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the restriction exact?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Mixed estimation",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are the rows of R independent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Drop the repeats: q = rank(R)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is q = 1?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "t test; F = t²",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "F from the two RSS, with q and n − k df",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "RSS 120 restricted, 100 free, q = 2, n − k = 20: F = 10/5 = 2. The 5% point is 3.49, so the restrictions stand."
+    }
+   ]
   },
   {
    "kind": "theory",

@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood curves, sampling distributions, visible assumptions",
  "estMin": 46,
- "version": "1.9",
+ "version": "1.12",
  "status": "approved",
- "provenance": "v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
+ "provenance": "v1.12, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.11, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.10, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
  "anchors": [
   {
    "paper": "j26",
@@ -252,12 +252,11 @@
     "teaser": "In 1942 the Allies estimated German tank production from the serial numbers on captured gearboxes.",
     "title": "The German tank problem",
     "body": [
-     "Allied intelligence needed to know how many tanks Germany was building. Estimates assembled from agent reports and aerial reconnaissance put output in the region of 1,000 to 1,550 a month.",
-     "Statisticians took a different route. Captured and destroyed tanks carried sequentially numbered components — gearboxes, wheels, engines. If serial numbers run 1 to N and the captured ones are effectively a random sample, then N is the upper endpoint of a discrete uniform distribution and the serial numbers are the data.",
-     "The maximum likelihood estimate is immediate, and it is exactly the case where differentiating gets you nowhere: the likelihood is zero for any N below the largest serial observed and decreasing above it, so N̂ is the largest serial number seen. It is also biased: it can never exceed the truth and almost always falls short.",
-     "The correction is the same one U(0,θ) needs. With k observations and maximum m, the minimum-variance unbiased estimate is m + m/k − 1: push the maximum up by roughly one average gap. For a sample of 10 with a largest serial of 1,200 that gives 1,200 + 120 − 1 = 1,319.",
-     "Post-war records settled it. For August 1942 the statistical estimate was 327 tanks a month against a true figure of 342 — about 4% out. The intelligence estimate for the same month was 1,550, roughly four and a half times the truth. June 1941 went the same way: 244 estimated against 271 actual, while intelligence said 1,550. The method was not flawless — June 1940 gave 169 against an actual 122 — but it was wrong by tens where the conventional estimates were wrong by thousands.",
-     "The whole argument is two topics of this syllabus: a boundary MLE from this lesson, and its bias correction from Rao–Blackwell and Lehmann–Scheffé."
+     "In the Second World War the Allies needed to know how many tanks Germany was building. Intelligence reports suggested 1,000 to 1,550 a month.",
+     "Statisticians used the serial numbers on captured tanks. If the numbers run from 1 to N and the captured tanks are a random sample, the data come from a uniform distribution with unknown upper end N.",
+     "The likelihood is zero for any N below the largest serial seen and falls as N rises above it. So the MLE is the largest serial number, m. It can never exceed N, so it is biased downwards.",
+     "The correction adds about one average gap:\n    N̂ = m + m/k − 1\nWith k = 10 tanks and m = 1,200 this is 1,200 + 120 − 1 = 1,319.",
+     "After the war the records could be checked. For August 1942 the statistical estimate was 327 a month and the truth 342. Intelligence had said 1,550. It was not perfect: June 1940 gave 169 against an actual 122."
     ],
     "q": "Why is the estimate so much better than the intelligence figure, given that it uses far less information?",
     "answer": "Because it uses the right information. The sample maximum is sufficient for N: once you know the largest serial number, the others add nothing about N, so a handful of captured tanks carries nearly all the information a much larger sample would. Agent reports, by contrast, carry an unknown and probably non-zero bias that more reports do not remove. A small sample read through the correct model beats a large body of evidence read through the wrong one.",
@@ -1050,12 +1049,14 @@
     "teaser": "Why reliability software fits a Weibull by likelihood and not by least squares.",
     "title": "Fitting lifetimes when most units have not failed yet",
     "body": [
-     "A reliability engineer has 400 units on test. Sixty have failed; the rest are still running when the test is stopped. The problem is not the sixty — it is the 340, each of which says 'longer than this', and a method that ignores them will make the product look far worse than it is.",
-     "Maximum likelihood handles that in one line of bookkeeping. A failure at time t contributes its density f(t;θ); a unit still running at time t contributes its survival probability 1 − F(t;θ). The likelihood is the product of both kinds of term, and nothing else about the method changes. A least-squares fit to a probability plot has no natural way to carry the second kind of term, which is why the standard reliability packages fit by likelihood.",
-     "Then invariance does the second half of the work. The quantity a warranty department actually wants is rarely a parameter: it is B10 life, the time by which 10% of units have failed, or the probability of surviving the warranty period. Each is a function of the fitted parameters, and the MLE of a function is that function of the MLE — so the answer comes straight out of the fit with no new estimation.",
-     "What the method does not give you for free is a sanity check, and the checks are where the marks and the money both are. A shape parameter below 1 says the failure rate is decreasing — infant mortality, a manufacturing problem — while a shape above 1 says wear-out. Reporting a B10 life from a fit whose shape parameter contradicts the physics is the usual way this goes wrong in practice."
+     "An engineer has 400 units on test. When the test stops, 60 have failed and 340 are still running. Leaving out the 340 would make the product look far worse than it is.",
+     "Maximum likelihood uses both kinds of unit.\nFailed at time t: contributes the density f(t; θ).\nStill running at time t: contributes the survival probability 1 − F(t; θ).\nThe likelihood is the product of all 400 terms, and the rest of the method is unchanged.",
+     "Invariance then gives the numbers the company needs. B10 life is the time by which 10% of units fail. It is a function of θ, so its MLE is the same function of θ̂.",
+     "Check the fit against the physics. In a Weibull model a shape below 1 means a falling failure rate, typical of manufacturing faults, and a shape above 1 means wear-out. If the shape contradicts what is known about the product, do not trust the B10 life."
     ],
-    "close": "Censored data are the ordinary case, not the exception, and the likelihood is the estimator that takes them in its stride."
+    "close": "Censored data are the ordinary case, not the exception, and the likelihood is the estimator that takes them in its stride.",
+    "q": "What does a unit still running at 1,000 hours contribute to the likelihood?",
+    "answer": "Its survival probability 1 − F(1000; θ), the probability of lasting longer than 1,000 hours. Using the density f(1000; θ) would treat it as a failure at that moment, and leaving it out would throw away evidence of long life."
    },
    "visuals": [
     {
@@ -1230,27 +1231,33 @@
    "solution": [
     {
      "say": "Likelihood.",
-     "math": "L(λ) = ∏ e^(−λ) λ^(xᵢ)/xᵢ! = e^(−nλ) λ^(Σxᵢ) / ∏xᵢ!"
+     "math": "L(λ) = ∏ e^(−λ) λ^(xᵢ)/xᵢ! = e^(−nλ) λ^(Σxᵢ) / ∏xᵢ!",
+     "why": "The observations are independent, so their probabilities multiply. The powers of λ add up to Σxᵢ."
     },
     {
      "say": "Log-likelihood, dropping the constant.",
-     "math": "ℓ(λ) = −nλ + (Σxᵢ) log λ − Σ log(xᵢ!)"
+     "math": "ℓ(λ) = −nλ + (Σxᵢ) log λ − Σ log(xᵢ!)",
+     "why": "The logarithm turns the product into a sum and has its maximum at the same λ. The last term has no λ in it."
     },
     {
      "say": "Score equation.",
-     "math": "dℓ/dλ = −n + (Σxᵢ)/λ = 0"
+     "math": "dℓ/dλ = −n + (Σxᵢ)/λ = 0",
+     "why": "At an interior maximum the slope is zero."
     },
     {
      "say": "Solve.",
-     "math": "λ̂ = Σxᵢ / n = x̄ = 20/8 = 2.5"
+     "math": "λ̂ = Σxᵢ / n = x̄ = 20/8 = 2.5",
+     "why": "The mean of a Poisson is λ, so estimating it by the sample mean also makes sense."
     },
     {
      "say": "Check.",
-     "math": "d²ℓ/dλ² = −(Σxᵢ)/λ² < 0  ✓"
+     "math": "d²ℓ/dλ² = −(Σxᵢ)/λ² < 0  ✓",
+     "why": "A negative second derivative at every λ means that the log-likelihood has a single peak, so this point is the maximum."
     },
     {
      "say": "Second part, by invariance.",
-     "math": "P(X=0) = e^(−λ), so its MLE is e^(−λ̂) = e^(−2.5) = 0.0821"
+     "math": "P(X=0) = e^(−λ), so its MLE is e^(−λ̂) = e^(−2.5) = 0.0821",
+     "why": "The MLE of a function of λ is that function of λ̂. No new maximisation is needed. The estimate says that about 8% of counts are zero."
     }
    ],
    "answer": "λ̂ = 2.5 and the MLE of P(X=0) is e^(−2.5) ≈ 0.0821",
@@ -1311,19 +1318,23 @@
    "solution": [
     {
      "say": "Log-likelihood.",
-     "math": "ℓ(μ, v) = −(n/2)log(2πv) − (1/(2v))·Σ(xᵢ−μ)²,  writing v for σ²"
+     "math": "ℓ(μ, v) = −(n/2)log(2πv) − (1/(2v))·Σ(xᵢ−μ)²,  writing v for σ²",
+     "why": "Writing v for σ² avoids a common slip: we differentiate with respect to σ², not σ."
     },
     {
      "say": "Differentiate in μ.",
-     "math": "∂ℓ/∂μ = (1/v)·Σ(xᵢ−μ) = 0  ⟹  μ̂ = x̄"
+     "math": "∂ℓ/∂μ = (1/v)·Σ(xᵢ−μ) = 0  ⟹  μ̂ = x̄",
+     "why": "The factor 1/v is never zero, so the sum must be. The answer does not depend on v, which lets us deal with μ first."
     },
     {
      "say": "Substitute and differentiate in v.",
-     "math": "∂ℓ/∂v = −n/(2v) + (1/(2v²))·Σ(xᵢ−x̄)² = 0"
+     "math": "∂ℓ/∂v = −n/(2v) + (1/(2v²))·Σ(xᵢ−x̄)² = 0",
+     "why": "For every v the best μ is x̄, so put it in and maximise over v alone."
     },
     {
      "say": "Solve.",
-     "math": "v̂ = σ̂² = Σ(xᵢ−x̄)² / n"
+     "math": "v̂ = σ̂² = Σ(xᵢ−x̄)² / n",
+     "why": "Multiply by 2v² and solve. The derivative is positive below v̂ and negative above, so this is the maximum. The divisor is n, not n − 1, so σ̂² is biased downwards."
     }
    ],
    "answer": "μ̂ = x̄ and σ̂² = Σ(xᵢ−x̄)²/n",
@@ -1387,7 +1398,99 @@
     "State, with its condition attached, each of: consistency, asymptotic normality, the link to sufficiency, and the absence of unbiasedness.",
     "The mastery test is ten questions you have not seen, mixing all of these. Hints are off. The pass is 80% overall with 70% floors on the numerical and multi-statement items."
    ],
-   "id": "s13"
+   "id": "s13",
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Finding an MLE: which route?",
+     "alt": "Decision diagram. Does the support depend on θ? If yes: Look at the boundary, often max or min. Is g(θ) wanted, with θ̂ already found? If yes: g(θ̂), by invariance. Does ℓ′ = 0 have a root with ℓ″ < 0 there? If yes: Check it is the highest point: that is θ̂. Otherwise: Compare ℓ at the ends of the parameter space.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does the support depend on θ?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Look at the boundary, often max or min",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is g(θ) wanted, with θ̂ already found?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "g(θ̂), by invariance",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Does ℓ′ = 0 have a root with ℓ″ < 0 there?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Check it is the highest point: that is θ̂",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Compare ℓ at the ends of the parameter space",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Sample 2, 5, 3. For U(0, θ) the first question gives θ̂ = 5. For an exponential rate the third gives 3/10, and then the mean needs no new work: 10/3."
+    }
+   ]
   },
   {
    "kind": "quiz",

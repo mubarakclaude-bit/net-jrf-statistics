@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.8 Endogeneity and instrumental variables",
  "engine": "B",
  "engineName": "Diagnose endogeneity and use valid instruments to identify a causal regression coefficient.",
- "version": "1.2",
+ "version": "1.4",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Applied interpretation of instrument relevance, exclusion and local causal effects."
   }
  ],
- "provenance": "v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
+ "provenance": "v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
  "revision": {
   "sheet": [
    "OLS requires exogeneity: E(u|X)=0; E(u)=0 alone is insufficient.",
@@ -472,7 +472,8 @@
        "reduced-form"
       ],
       "hint": "It is the numerator of the Wald ratio."
-     }
+     },
+     "why": "It answers: when Z changes by one unit, how much does Y change in total? It is an ordinary regression, because Z is exogenous."
     },
     {
      "say": "The first stage regresses X on Z and the included exogenous controls.",
@@ -484,7 +485,8 @@
        "first-stage"
       ],
       "hint": "It is the denominator of the Wald ratio."
-     }
+     },
+     "why": "It answers: when Z changes by one unit, how much does X change? If the answer is close to zero, the next division is unstable."
     },
     {
      "say": "Divide the two effects in the just-identified case.",
@@ -496,7 +498,8 @@
        "first stage"
       ],
       "hint": "The denominator records how strongly the instrument moves X."
-     }
+     },
+     "why": "Z moves X, and X moves Y. Dividing the effect on Y by the effect on X leaves the effect of one unit of X."
     },
     {
      "say": "State the identifying requirements.",
@@ -507,7 +510,8 @@
        "exclusion"
       ],
       "hint": "It rules out a direct instrument-to-outcome path."
-     }
+     },
+     "why": "If Z also reached Y by another route, the numerator would contain that route too, and the ratio would credit it to X."
     }
    ]
   },
@@ -976,19 +980,23 @@
    "solution": [
     {
      "say": "The opening strongly predicts participation, so it satisfies the relevance part in this example.",
-     "math": "Cov(Z,X)≠0"
+     "math": "Cov(Z,X)≠0",
+     "why": "Relevance is the condition that the data can show, through the first stage."
     },
     {
      "say": "The opening also increases local employment directly.",
-     "math": "Z→Y path not through X"
+     "math": "Z→Y path not through X",
+     "why": "The outcome is affected even for people who never join the programme. So part of the effect of Z has nothing to do with X."
     },
     {
      "say": "That direct route violates the exclusion restriction.",
-     "math": "Cov(Z,u)≠0 under the stated model"
+     "math": "Cov(Z,u)≠0 under the stated model",
+     "why": "The direct effect of Z is left in the error term, so Z and u are correlated. The IV ratio would count local jobs as an effect of training."
     },
     {
      "say": "Do not call it a valid IV merely because the first stage is strong.",
-     "math": "Relevance ≠ validity"
+     "math": "Relevance ≠ validity",
+     "why": "An instrument needs both conditions. A strong first stage says nothing about exclusion, which must be argued from how the centres were opened."
     }
    ],
    "ask": {
@@ -1047,19 +1055,23 @@
    "solution": [
     {
      "say": "The first-stage F statistic is low by common diagnostic rules of thumb.",
-     "math": "F=3.2"
+     "math": "F=3.2",
+     "why": "A common rule of thumb asks for F of about 10 or more. At 3.2 the instrument hardly moves the regressor."
     },
     {
      "say": "Weak first-stage variation can make IV estimates imprecise and finite-sample biased toward OLS in many settings.",
-     "math": "Weak relevance → unstable IV"
+     "math": "Weak relevance → unstable IV",
+     "why": "The IV estimate divides by the first-stage effect. When that is small and noisy, the ratio can swing widely."
     },
     {
      "say": "The difference between 5.8 and 2.1 does not identify which estimate is valid.",
-     "math": "Point-estimate gap ≠ validity test"
+     "math": "Point-estimate gap ≠ validity test",
+     "why": "A gap can come from endogeneity in OLS, from noise in IV, or from an invalid instrument. The numbers alone do not say which."
     },
     {
      "say": "Report weak-IV-robust inference and revisit the design and instrument strength.",
-     "math": "Use robust diagnostics and sensitivity analysis"
+     "math": "Use robust diagnostics and sensitivity analysis",
+     "why": "Anderson–Rubin intervals, for example, keep their coverage when the instrument is weak. A stronger instrument is the real repair."
     }
    ],
    "ask": {
@@ -1081,7 +1093,99 @@
    "ask": {
     "q": "State the two IV requirements in one sentence.",
     "nudge": "One concerns prediction of X; the other concerns the path to Y."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is Z a usable instrument?",
+     "alt": "Decision diagram. Is X correlated with the error u? If no: OLS is enough. Does Z move X, given the controls? If no: Not relevant: not usable. Does Z reach Y except through X? If yes: Exclusion fails: not usable. Otherwise: Usable: β = Cov(Z, Y)/Cov(Z, X).",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is X correlated with the error u?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "OLS is enough",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Does Z move X, given the controls?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Not relevant: not usable",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Does Z reach Y except through X?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Exclusion fails: not usable",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Usable: β = Cov(Z, Y)/Cov(Z, X)",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "If one unit of Z moves X by 0.5 and Y by 1.5, the IV slope is 1.5/0.5 = 3. Only the second question can be settled from first-stage data."
+    }
+   ]
   },
   {
    "kind": "theory",

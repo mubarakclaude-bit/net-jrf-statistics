@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.6 Heteroscedasticity and GLS",
  "engine": "B",
  "engineName": "Diagnose non-constant error variance, understand consequences for OLS inference, and derive and apply feasible generalized least squares.",
- "version": "4.2",
+ "version": "4.4",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -79,7 +79,7 @@
    "why": "Matrix and asymptotic foundations for robust covariance estimation and GLS."
   }
  ],
- "provenance": "v4.2, December 2026: visuals added (visuals_rg7.py): an animated fan of errors as the variance exponent grows, OLS against WLS variance (exact 25333/148225 against 1/10), simulated standard errors (3,000 samples, fixed seed), a chi-square(2) rejection region for a Breusch-Pagan statistic, the GLS anatomy and a three-response comparison. This is a syllabus-aligned Unit VI regression/econometrics lesson from the repository backlog item regression-t7. The currently documented June 2026 regression PYQ anchors concern other topics; no direct heteroscedasticity PYQ stem is claimed here. Mastery questions are original practice items.",
+ "provenance": "v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg7.py): an animated fan of errors as the variance exponent grows, OLS against WLS variance (exact 25333/148225 against 1/10), simulated standard errors (3,000 samples, fixed seed), a chi-square(2) rejection region for a Breusch-Pagan statistic, the GLS anatomy and a three-response comparison. This is a syllabus-aligned Unit VI regression/econometrics lesson from the repository backlog item regression-t7. The currently documented June 2026 regression PYQ anchors concern other topics; no direct heteroscedasticity PYQ stem is claimed here. Mastery questions are original practice items.",
  "revision": {
   "sheet": [
    "Homoscedasticity: Var(uᵢ|X)=σ²; heteroscedasticity: Var(uᵢ|X)=σᵢ² varies with i.",
@@ -1726,13 +1726,16 @@
    "answer": "β̂=(2+0.25×4)/(1+0.25)=3/1.25=2.4.",
    "solution": [
     {
-     "say": "The inverse covariance is diag(1,1/4)."
+     "say": "The inverse covariance is diag(1,1/4).",
+     "why": "A diagonal matrix is inverted entry by entry. A larger error variance gives a smaller weight."
     },
     {
-     "say": "The numerator is X′Ω⁻¹y=2+1=3; the denominator is X′Ω⁻¹X=1+1/4=1.25."
+     "say": "The numerator is X′Ω⁻¹y=2+1=3; the denominator is X′Ω⁻¹X=1+1/4=1.25.",
+     "why": "Each product is a weighted sum: 1×2 + (1/4)×4 = 3 on top, and the sum of the weights 1 + 1/4 below."
     },
     {
-     "say": "Therefore β̂_GLS=3/1.25=2.4. The second observation receives one-quarter of the first observation's weight."
+     "say": "Therefore β̂_GLS=3/1.25=2.4. The second observation receives one-quarter of the first observation's weight.",
+     "why": "This is a weighted mean of 2 and 4. OLS would give 3; GLS moves towards 2, the more precise observation."
     }
    ],
    "ask": {
@@ -1822,13 +1825,16 @@
    "answer": "Use heteroscedasticity-robust (sandwich) standard errors for OLS inference.",
    "solution": [
     {
-     "say": "Retain the OLS coefficient estimates under the maintained mean/exogeneity assumptions."
+     "say": "Retain the OLS coefficient estimates under the maintained mean/exogeneity assumptions.",
+     "why": "Unequal variances do not bias OLS. If the errors have conditional mean zero, the estimates remain unbiased."
     },
     {
-     "say": "Replace conventional standard errors with a heteroscedasticity-consistent covariance estimator."
+     "say": "Replace conventional standard errors with a heteroscedasticity-consistent covariance estimator.",
+     "why": "The usual formula assumes one common variance, so its standard errors can be wrong in either direction. The robust version uses the squared residuals instead."
     },
     {
-     "say": "State that this does not repair endogeneity or misspecification of the conditional mean."
+     "say": "State that this does not repair endogeneity or misspecification of the conditional mean.",
+     "why": "Robust standard errors repair the measure of uncertainty only. If the estimate is centred on the wrong value, an honest standard error does not move it."
     }
    ],
    "ask": {
@@ -1881,7 +1887,99 @@
    "ask": {
     "q": "In one line, distinguish robust SE from WLS.",
     "nudge": "One changes estimated uncertainty; the other changes the fitting criterion."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Unequal variances: what now?",
+     "alt": "Decision diagram. Is the error variance constant? If yes: OLS with the usual standard errors. Are the hᵢ known? If yes: WLS with weights 1/hᵢ. Can the hᵢ be modelled well? If yes: FGLS: estimate hᵢ, then weight. Otherwise: OLS with robust standard errors.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the error variance constant?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "OLS with the usual standard errors",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are the hᵢ known?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "WLS with weights 1/hᵢ",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Can the hᵢ be modelled well?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "FGLS: estimate hᵢ, then weight",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "OLS with robust standard errors",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Observations 10 and 20 with h = 1 and 4 get weights 1 and 1/4. Their weighted mean is 12, not 15."
+    }
+   ]
   },
   {
    "kind": "quiz",

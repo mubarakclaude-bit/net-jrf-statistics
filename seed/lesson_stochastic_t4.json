@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Classification of States: Communication, Recurrence and Periodicity",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.4",
+ "version": "4.6",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -76,7 +76,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "v4.4, December 2026: teaching rewrite (teach_misc1.py): the answers and hints of both guided examples belonged to other problems (s4 showed the answer to s3, s5 the answer to s4); each now has its own. A stock hint replaced. v4.3, December 2026: visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt. Version 4.2 adds the general recurrence tests, the bounded-solution transience test and positive and null recurrence in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 17 to 20, 31, 33 and 39. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): the answers and hints of both guided examples belonged to other problems (s4 showed the answer to s3, s5 the answer to s4); each now has its own. A stock hint replaced. v4.3, December 2026: visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt. Version 4.2 adds the general recurrence tests, the bounded-solution transience test and positive and null recurrence in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 17 to 20, 31, 33 and 39. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "i communicates with j when each is reachable from the other.",
@@ -563,19 +563,23 @@
    "solution": [
     {
      "say": "Each state reaches the other and returns.",
-     "math": "{1,2} is one communicating class"
+     "math": "{1,2} is one communicating class",
+     "why": "States communicate when each can be reached from the other. Here one step is enough in both directions."
     },
     {
      "say": "No transition leaves the pair.",
-     "math": "{1,2} is closed"
+     "math": "{1,2} is closed",
+     "why": "Closed and finite together mean recurrent. This is also the whole chain, so it is irreducible."
     },
     {
      "say": "State 1 returns only at even times.",
-     "math": "{2,4,6,…}; gcd=2"
+     "math": "{2,4,6,…}; gcd=2",
+     "why": "The period is the greatest common divisor of all possible return times, not the shortest one, although here they are equal."
     },
     {
      "say": "The same holds for state 2.",
-     "math": "d(1)=d(2)=2"
+     "math": "d(1)=d(2)=2",
+     "why": "Period is shared by all states in a communicating class, so one calculation was enough. Because of it, Pⁿ keeps alternating and has no limit."
     }
    ],
    "answer": "The two states form one closed communicating class, so both are recurrent, and each has period 2.",
@@ -617,15 +621,18 @@
    "solution": [
     {
      "say": "The outside state can leave but cannot be revisited after entering a closed class.",
-     "math": "Outside state is transient"
+     "math": "Outside state is transient",
+     "why": "There is a positive probability of leaving and never coming back. That is the definition of transient."
     },
     {
      "say": "Each closed class is recurrent in a finite chain.",
-     "math": "C₁ and C₂ are recurrent classes"
+     "math": "C₁ and C₂ are recurrent classes",
+     "why": "In a finite closed class the chain moves among finitely many states for ever, so each one is visited again and again."
     },
     {
      "say": "There is no single forced stationary distribution across the two closed classes.",
-     "math": "Multiple stationary distributions can exist"
+     "math": "Multiple stationary distributions can exist",
+     "why": "Each closed class has its own stationary distribution, and every weighted average of the two is stationary as well. So there are infinitely many."
     }
    ],
    "answer": "The outside state is transient. C₁ and C₂ are both recurrent classes, and the chain has more than one stationary distribution.",
@@ -844,7 +851,99 @@
    "ask": {
     "q": "What is the correct order for classifying a finite chain?",
     "nudge": "Find classes, test closure, then classify recurrence and period."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Classifying a state of a finite chain",
+     "alt": "Decision diagram. Can the chain leave its class? If yes: Transient. Is the class a single state? If yes: Absorbing, with period 1. Do all return times share a factor above 1? If yes: Positive recurrent and periodic. Otherwise: Positive recurrent and aperiodic.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Can the chain leave its class?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Transient",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the class a single state?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Absorbing, with period 1",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do all return times share a factor above 1?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Positive recurrent and periodic",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Positive recurrent and aperiodic",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Only for finite chains: in an infinite chain a closed class can still be transient or null recurrent."
+    }
+   ]
   },
   {
    "kind": "quiz",

@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.15 k-class estimators",
  "engine": "B",
  "engineName": "Connect OLS, 2SLS and LIML through the k-class estimator family.",
- "version": "1.1",
+ "version": "1.3",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Applied discussion of IV estimator behaviour and instrument strength."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg15.py): the scalar k-class path from OLS (1.5) to 2SLS (2.5) with exact endpoints, the k-class anatomy, an OLS/2SLS/LIML comparison and a 2,000-sample simulation of the median estimate against kappa with four weak instruments (fixed seed). Asserts the endpoints, monotonicity in kappa, and the median falling toward the truth. Authored for UGC NET Statistics Paper 2 Unit VI. The scalar k-class cross-product example is original practice material and is verified exactly in verify_regression_t15.py. No June 2026 question is claimed as a direct k-class/LIML PYQ.",
+ "provenance": "v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg15.py): the scalar k-class path from OLS (1.5) to 2SLS (2.5) with exact endpoints, the k-class anatomy, an OLS/2SLS/LIML comparison and a 2,000-sample simulation of the median estimate against kappa with four weak instruments (fixed seed). Asserts the endpoints, monotonicity in kappa, and the median falling toward the truth. Authored for UGC NET Statistics Paper 2 Unit VI. The scalar k-class cross-product example is original practice material and is verified exactly in verify_regression_t15.py. No June 2026 question is claimed as a direct k-class/LIML PYQ.",
  "revision": {
   "sheet": [
    "M_Z=I−P_Z is the residual-maker matrix for the instrument space.",
@@ -507,7 +507,8 @@
        "identity"
       ],
       "hint": "The adjustment is zero."
-     }
+     },
+     "why": "κ controls how much of the residual maker M_Z is subtracted. With κ = 0 nothing is subtracted."
     },
     {
      "say": "The resulting estimator is the ordinary least-squares formula.",
@@ -518,7 +519,8 @@
        "y"
       ],
       "hint": "Use the observed response vector."
-     }
+     },
+     "why": "With the identity in the middle, X′IX = X′X and X′IY = X′Y."
     },
     {
      "say": "At κ=1, use M_Z=I−P_Z.",
@@ -529,7 +531,8 @@
        "Pz"
       ],
       "hint": "It is the instrument projection matrix."
-     }
+     },
+     "why": "M_Z keeps what the instruments do not explain. Taking all of it away leaves what they do explain."
     },
     {
      "say": "The resulting estimator is 2SLS.",
@@ -540,7 +543,8 @@
        "y"
       ],
       "hint": "The response is also projected through the instrument space."
-     }
+     },
+     "why": "This is the 2SLS formula from the projection lesson. So OLS and 2SLS are two members of one family."
     }
    ]
   },
@@ -757,19 +761,23 @@
    "solution": [
     {
      "say": "At κ=0, the matrix factor is I.",
-     "math": "I−0M_Z=I"
+     "math": "I−0M_Z=I",
+     "why": "Put κ = 0 in the general form [X′(I − κM_Z)X]⁻¹X′(I − κM_Z)Y."
     },
     {
      "say": "The estimator becomes the ordinary OLS expression.",
-     "math": "(X′X)⁻¹X′Y"
+     "math": "(X′X)⁻¹X′Y",
+     "why": "The instruments have dropped out completely, so any endogeneity in X remains."
     },
     {
      "say": "At κ=1, use I−M_Z=P_Z.",
-     "math": "I−M_Z=P_Z"
+     "math": "I−M_Z=P_Z",
+     "why": "By definition M_Z = I − P_Z, so subtracting it from I returns P_Z."
     },
     {
      "say": "The estimator becomes 2SLS.",
-     "math": "(X′P_ZX)⁻¹X′P_ZY"
+     "math": "(X′P_ZX)⁻¹X′P_ZY",
+     "why": "Only the part of X explained by the instruments is used. LIML is another member, with κ computed from the data."
     }
    ],
    "ask": {
@@ -828,19 +836,23 @@
    "solution": [
     {
      "say": "Adjust the numerator.",
-     "math": "20−0.5×5=17.5"
+     "math": "20−0.5×5=17.5",
+     "why": "The numerator is X′Y − κX′M_Z Y. Half of the part not explained by the instruments is removed."
     },
     {
      "say": "Adjust the denominator.",
-     "math": "10−0.5×4=8"
+     "math": "10−0.5×4=8",
+     "why": "The denominator is X′X − κX′M_Z X, with the same κ."
     },
     {
      "say": "Divide.",
-     "math": "17.5/8=2.1875"
+     "math": "17.5/8=2.1875",
+     "why": "With one regressor the matrices are single numbers, so the inverse is a division."
     },
     {
      "say": "Compare endpoints.",
-     "math": "2 < 2.1875 < 2.5"
+     "math": "2 < 2.1875 < 2.5",
+     "why": "OLS is 20/10 = 2 and 2SLS is (20 − 5)/(10 − 4) = 2.5. Raising κ from 0 to 1 moves the estimate from one to the other here."
     }
    ],
    "ask": {
@@ -862,7 +874,99 @@
    "ask": {
     "q": "What are the two endpoint checks for a k-class formula?",
     "nudge": "Set κ to zero and one."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which k-class member?",
+     "alt": "Decision diagram. Are all regressors exogenous? If yes: OLS, κ = 0. Are the instruments valid? If no: No member is consistent. Are the instruments strong and few? If yes: 2SLS, κ = 1. Otherwise: LIML, or Fuller's adjustment of it.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are all regressors exogenous?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "OLS, κ = 0",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are the instruments valid?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "No member is consistent",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Are the instruments strong and few?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "2SLS, κ = 1",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "LIML, or Fuller's adjustment of it",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "κ is a setting of the estimator, not a count of regressors: OLS has κ = 0 and 2SLS has κ = 1."
+    }
+   ]
   },
   {
    "kind": "theory",

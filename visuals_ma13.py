@@ -43,4 +43,4 @@ VIS["s4"] = [steps("matrix-test", "The matrix test: are (1,2,0), (2,4,1), (3,6,1
      ("Count pivots", "Pivots sit in columns %s, so rank = %d, less than the 3 vectors." % ([p + 1 for p in piv], len(piv)), None),
      ("Read the dependence", "The third column of the RREF is %s times column 1 plus %s times column 2." % (fs(R[0][2]), fs(R[1][2])), "v₃ = v₁ + v₂ (check: %s)" % [a + b for a, b in zip(cols[0], cols[1])])], at=2)]
 assert [a + b for a, b in zip(cols[0], cols[1])] == cols[2]
-write("seed/lesson_ma13.json", VIS, "1.1", "visuals added: span vs independence, origin test, dimensions, Grassmann count, matrix test; computed with numpy and exact RREF.")
+write("seed/lesson_ma13.json", VIS, "1.3", "visuals added: span vs independence, origin test, dimensions, Grassmann count, matrix test; computed with numpy and exact RREF.")

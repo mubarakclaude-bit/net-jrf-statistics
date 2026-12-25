@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — prior and likelihood pooled, and the loss that picks a number",
  "estMin": 101,
- "version": "1.7",
+ "version": "1.10",
  "status": "approved",
- "provenance": "v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
+ "provenance": "v1.10, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.9, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: the Beta(20, 30) posterior mean is 0.45. v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
  "objectives": [
   "Write a posterior as proportional to prior times likelihood and recognise the resulting kernel.",
   "State and apply the Beta–Binomial, Gamma–Poisson, Gamma–Exponential and Normal–Normal conjugate updates.",
@@ -325,13 +325,14 @@
     "teaser": "Two statisticians, the same data, different answers — and both are right.",
     "title": "Where the prior comes from, and why it is not cheating",
     "body": [
-     "A quality inspector tests 10 items from a new supplier and finds 7 acceptable. A frequentist reports p̂ = 0.7. A Bayesian with a Beta(2, 3) prior reports 0.6. A second Bayesian, who has worked with this supplier's industry for years and uses Beta(20, 30), reports 0.54. The data are identical.",
-     "The obvious objection is that the answer depends on who is answering. The reply is that the dependence is stated openly, as a number.\nThe first Bayesian declared prior opinion worth five observations and the second declared fifty. The weight of that opinion is\n    (α + β)/(α + β + n)\nwhich is 1/3 and 5/6 here. As n grows, both weights shrink and both answers move to the data.\nThe frequentist declared no opinion. That is also a choice, much like using Beta(1, 1), and few would defend it if the supplier were known to be reliable.",
-     "There are three defensible routes to a prior, and an exam answer should be able to name them. An informative prior encodes real previous evidence, which is what the second Bayesian is doing. A weakly informative prior deliberately carries little weight, so the data dominate but the estimate stays away from impossible values. And a non-informative or reference prior tries to let the data speak entirely — of which Jeffreys' prior, proportional to √I(θ), is the principled version, giving Beta(½, ½) for a Bernoulli probability.",
-     "Note what the three Bayesians agree on. For the conjugate families in this scene the posterior mean lies between the prior mean and the MLE, because it is a weighted average of the two; and the prior washes out as n grows, provided it puts positive density near the true value — a prior whose support excludes the truth never does. And every one of them can state exactly how much their prior contributed. The disagreement is a declared parameter of the analysis, not a hidden one.",
-     "For the exam, the examinable content of all this is small and specific: posterior ∝ prior × likelihood, the posterior mean as a weighted average, the weight formula, and Jeffreys' prior as √I(θ). The philosophy is context, not content."
+     "An inspector tests 10 items from a new supplier and finds 7 acceptable. Three analysts report on the same data.\nNo prior: p̂ = 7/10 = 0.70.\nPrior Beta(2, 3), mean 0.4: (2 + 7)/(5 + 10) = 0.60.\nPrior Beta(20, 30), mean 0.4: (20 + 7)/(50 + 10) = 0.45.",
+     "The answers differ because the priors carry different weight, and the weight is stated openly:\n    (α + β)/(α + β + n)\nIt is 5/15 = 1/3 for the first prior and 50/60 = 5/6 for the second. As n grows both weights shrink and both answers move to the data.",
+     "There are three usual sources of a prior. An informative prior records earlier evidence. A weakly informative one only keeps the estimate away from impossible values. A reference prior tries to add as little as possible; Jeffreys' prior, proportional to √I(θ), gives Beta(1/2, 1/2) here.",
+     "More data cannot rescue one kind of prior: one that gives the true value no probability at all."
     ],
-    "close": "A Bayesian answer carries its assumptions in its arithmetic, where they can be inspected and, as n grows, watched to stop mattering."
+    "close": "A Bayesian answer carries its assumptions in its arithmetic, where they can be inspected and, as n grows, watched to stop mattering.",
+    "q": "Both priors have mean 0.4. Why does one give 0.60 and the other 0.45?",
+    "answer": "The posterior mean is a weighted average of 0.4 and 0.7. Beta(2, 3) counts as 5 observations against 10 real ones, a weight of 1/3: 0.4/3 + 2(0.7)/3 = 0.60. Beta(20, 30) counts as 50, a weight of 5/6: 5(0.4)/6 + 0.7/6 = 0.45."
    },
    "visuals": [
     {
@@ -2663,31 +2664,38 @@
    "solution": [
     {
      "say": "Write the two precisions.",
-     "math": "prior precision = 1/τ² = 1/25 = 0.04;   data precision = n/σ² = 9/36 = 0.25"
+     "math": "prior precision = 1/τ² = 1/25 = 0.04;   data precision = n/σ² = 9/36 = 0.25",
+     "why": "For normal data with a normal prior, precisions add and variances do not. So change to precisions first."
     },
     {
      "say": "Add them for the posterior precision, then invert for the variance.",
-     "math": "1/σₙ² = 0.04 + 0.25 = 0.29  ⟹  σₙ² = 1/0.29 = 3.4483,  σₙ = 1.8570"
+     "math": "1/σₙ² = 0.04 + 0.25 = 0.29  ⟹  σₙ² = 1/0.29 = 3.4483,  σₙ = 1.8570",
+     "why": "Prior and data are independent sources of information about μ. The posterior variance 3.448 is below both 25 and 36/9 = 4."
     },
     {
      "say": "Take the precision-weighted average for the posterior mean.",
-     "math": "μₙ = (100 × 0.04 + 112 × 0.25)/0.29 = (4 + 28)/0.29 = 32/0.29 = 110.3448"
+     "math": "μₙ = (100 × 0.04 + 112 × 0.25)/0.29 = (4 + 28)/0.29 = 32/0.29 = 110.3448",
+     "why": "Each source is weighted by its precision. The data weigh 0.25 against 0.04, so the answer lies much nearer 112."
     },
     {
      "say": "Check it by reading off the weight on the prior.",
-     "math": "w = 0.04/0.29 = 0.1379;   0.1379 × 100 + 0.8621 × 112 = 110.3448 ✓"
+     "math": "w = 0.04/0.29 = 0.1379;   0.1379 × 100 + 0.8621 × 112 = 110.3448 ✓",
+     "why": "The same answer from the weighted-average form. The prior carries about 14% of the weight."
     },
     {
      "say": "State the posterior and the point estimate.",
-     "math": "μ | x ~ N(110.3448, 3.4483);   squared-error Bayes estimate = 110.3448"
+     "math": "μ | x ~ N(110.3448, 3.4483);   squared-error Bayes estimate = 110.3448",
+     "why": "A normal prior with normal data gives a normal posterior. Under squared error the Bayes estimate is the posterior mean."
     },
     {
      "say": "Build the interval from the posterior standard deviation.",
-     "math": "110.3448 ± 1.96 × 1.8570 = 110.3448 ± 3.6397  ⟹  (106.705, 113.984)"
+     "math": "110.3448 ± 1.96 × 1.8570 = 110.3448 ± 3.6397  ⟹  (106.705, 113.984)",
+     "why": "The posterior is normal and symmetric, so 2.5% in each tail means 1.96 posterior standard deviations either side of the mean."
     },
     {
      "say": "Note what the interval means, because this is where marks are lost.",
-     "math": "P(106.705 < μ < 113.984 | x) = 0.95 — a statement about μ, not about the procedure"
+     "math": "P(106.705 < μ < 113.984 | x) = 0.95 — a statement about μ, not about the procedure",
+     "why": "The prior makes μ a random quantity, so a probability statement about it is allowed. A confidence interval does not permit this reading."
     }
    ],
    "answer": "μ | x ~ N(110.345, 3.448), so σₙ = 1.857. The squared-error Bayes estimate is 110.345, and the 95% credible interval is (106.705, 113.984). Because the posterior is normal and symmetric, the mean, median and mode coincide, so all three standard losses give the same point estimate here.",
@@ -2696,13 +2704,15 @@
     "teaser": "The same interval, computed two ways, meaning two different things.",
     "title": "Why the frequentist interval here is (108.08, 115.92) and the Bayesian one is narrower",
     "body": [
-     "Take the same numbers and do the frequentist calculation. With σ² = 36 known and n = 9, the standard error is 6/3 = 2. The 95% confidence interval for μ is\n    112 ± 1.96 × 2 = (108.08, 115.92)\nThe Bayesian credible interval was (106.705, 113.984). The two differ in centre and in width, and both are correct.",
-     "The centre differs because the prior pulled the estimate down from 112 towards 100, by an amount the weight 0.1379 made explicit. The width differs because the prior contributed information: posterior variance 3.448 is below σ²/n = 4, so the credible interval is shorter — width 7.279 against 7.840. Information from any source narrows an interval, and a prior is a source.",
-     "Now the part that is actually examined.\nConfidence: a statement about the procedure. Repeat the experiment many times with μ fixed, and 95% of the intervals would contain it. About this one interval, nothing is said. It either contains μ or it does not.\nCredible: a statement about μ. Given the prior and these data, the probability that μ lies in the stated range is 0.95.\nOnly the second is a probability about the parameter, and it is available only because a prior was supplied.",
-     "The exam exploits the fact that most people state the Bayesian interpretation while computing the frequentist interval. If a question gives you a confidence interval and four readings of it, the one that says 'there is a 95% probability that μ lies in this interval' is wrong — and the one that says it about a credible interval is right.",
-     "A last observation worth carrying: as n grows with the prior fixed, the weight on the prior goes to zero, the posterior variance approaches σ²/n, and the two intervals converge. The disagreement is a small-sample phenomenon, which is exactly when a prior is worth having and exactly when it is worth declaring."
+     "Use the same numbers in both ways: x̄ = 112, σ² = 36 known, n = 9, so the standard error is 6/3 = 2. The 95% confidence interval is\n    112 ± 1.96 × 2 = (108.08, 115.92)\nThe credible interval found above is (106.705, 113.984).",
+     "The centre moves because the prior pulls the estimate from 112 towards 100, with weight 0.1379. The width falls from 7.840 to 7.279 because the prior adds information: the posterior variance is 3.448, below σ²/n = 4.",
+     "The meanings differ too.\nConfidence: over many repetitions with μ fixed, 95% of such intervals contain μ. This one either does or does not.\nCredible: given the prior and these data, μ lies in the interval with probability 0.95.",
+     "This is the exam trap. \"There is a 95% probability that μ lies here\" is wrong for the confidence interval and right for the credible one.",
+     "As n grows with the prior fixed, the prior's weight goes to zero and the two intervals come together."
     ],
-    "close": "Same data, two intervals: one is a statement about the parameter, the other about the method, and only the prior makes the first available."
+    "close": "Same data, two intervals: one is a statement about the parameter, the other about the method, and only the prior makes the first available.",
+    "q": "Why is the credible interval shorter than the confidence interval here?",
+    "answer": "The prior adds information. Precisions add: the data give 1/4 and the prior 1/25, so the posterior variance is 1/(0.25 + 0.04) = 3.448 instead of 4. The half-width is 1.96√3.448 = 3.64 instead of 3.92."
    }
   },
   {
@@ -3071,31 +3081,38 @@
    "solution": [
     {
      "say": "Apply the Poisson update.",
-     "math": "posterior = Gamma(α + Σxᵢ, β + n) = Gamma(3 + 14, 2 + 7) = Gamma(17, 9)"
+     "math": "posterior = Gamma(α + Σxᵢ, β + n) = Gamma(3 + 14, 2 + 7) = Gamma(17, 9)",
+     "why": "The likelihood is proportional to λ^(Σx) e^(−nλ), and the prior to λ^(α−1) e^(−βλ). Multiplying adds the powers and adds the rates."
     },
     {
      "say": "Squared-error loss — the posterior mean.",
-     "math": "A/B = 17/9 = 1.8889"
+     "math": "A/B = 17/9 = 1.8889",
+     "why": "Expected squared error is smallest at the mean, and a Gamma(A, B) with rate B has mean A/B."
     },
     {
      "say": "0–1 loss — the posterior mode.",
-     "math": "(A − 1)/B = 16/9 = 1.7778"
+     "math": "(A − 1)/B = 16/9 = 1.7778",
+     "why": "Under 0–1 loss the best choice is the most probable value, the peak of the density. The formula (A − 1)/B needs A ≥ 1."
     },
     {
      "say": "Absolute-error loss — the posterior median, by the standard approximation.",
-     "math": "(A − 1/3)/B = (17 − 0.3333)/9 = 1.8519   [exact value 1.8520]"
+     "math": "(A − 1/3)/B = (17 − 0.3333)/9 = 1.8519   [exact value 1.8520]",
+     "why": "Expected absolute error is smallest at the median. A gamma median has no closed form, and (A − 1/3)/B is a close approximation when A is not small."
     },
     {
      "say": "Order them and check against the skew.",
-     "math": "mode 1.7778 < median 1.8519 < mean 1.8889 — the right-skewed ordering ✓"
+     "math": "mode 1.7778 < median 1.8519 < mean 1.8889 — the right-skewed ordering ✓",
+     "why": "A gamma density has a long right tail, which pulls the mean above the median and the median above the mode. A different order would reveal a slip."
     },
     {
      "say": "Compare with the MLE and decompose the mean.",
-     "math": "MLE = Σx/n = 14/7 = 2.0;  w = β/(β+n) = 2/9 = 0.2222;  0.2222(1.5) + 0.7778(2.0) = 1.8889 ✓"
+     "math": "MLE = Σx/n = 14/7 = 2.0;  w = β/(β+n) = 2/9 = 0.2222;  0.2222(1.5) + 0.7778(2.0) = 1.8889 ✓",
+     "why": "The posterior mean lies between the prior mean 3/2 and the MLE 2. All three estimates are below 2 because the prior pulls them down; the mode is the furthest away."
     },
     {
      "say": "Answer the 'why' part.",
-     "math": "mean − mode = 1/9 = 0.1111, the skew of Gamma(17,9) expressed in the summaries"
+     "math": "mean − mode = 1/9 = 0.1111, the skew of Gamma(17,9) expressed in the summaries",
+     "why": "The three losses pick out different features of one distribution. They would agree only if the posterior were symmetric with a single peak."
     }
    ],
    "answer": "Posterior Gamma(17, 9). Squared-error estimate 1.889, 0–1 estimate 1.778, absolute-error estimate 1.852. The mode differs most from the MLE of 2.0. They are not equal because the Gamma posterior is right-skewed, and mean, median and mode coincide only for a symmetric posterior — so the loss function genuinely changes the answer here, unlike in the normal case.",
@@ -3151,6 +3168,122 @@
     "The distinction. A credible interval is a probability statement about the parameter given the data; a confidence interval is a statement about the procedure over repeated samples. They converge in large samples and mean different things in every sample, and the exam tests this directly.",
     "When n itself is unknown in X | n ~ Binomial(n,p) with a Poisson(λ) prior, derive n−x | X=x ~ Poisson(λ(1−p)) and use the posterior mean for squared-error loss.",
     "The habit. Derive the posterior from the kernels, then check it against the standard update rule. The two must agree, and when they do not, the exponents are out by one or the shape and rate have been swapped."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which conjugate update?",
+     "alt": "Decision diagram. Successes in n trials, Beta prior? If yes: Beta(α + x, β + n − x). Poisson counts, gamma prior? If yes: Gamma(α + Σx, β + n). Exponential times, gamma prior? If yes: Gamma(α + n, β + Σx). Normal mean, σ known, normal prior? If yes: Normal: the precisions add. Otherwise: Multiply likelihood by prior, read the kernel.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Successes in n trials, Beta prior?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Beta(α + x, β + n − x)",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Poisson counts, gamma prior?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Gamma(α + Σx, β + n)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Exponential times, gamma prior?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Gamma(α + n, β + Σx)",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Normal mean, σ known, normal prior?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Normal: the precisions add",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Multiply likelihood by prior, read the kernel",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Beta(2, 2) with 7 successes in 10 becomes Beta(9, 5), with mean 9/14 = 0.643."
+    }
    ]
   },
   {

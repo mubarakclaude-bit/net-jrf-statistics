@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — curvature of the log-likelihood, and the variance floor it sets",
  "estMin": 51,
- "version": "1.5",
+ "version": "1.8",
  "status": "approved",
- "provenance": "v1.5, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.4, December 2026: added a third reference (Casella and Berger, Section 7.3.2); mastery pool difficulty relabelled to the 6/10/4 mix: m-06 (direct I = n/σ²) moderate to easy, m-08 (variance formula given) hard to moderate. v1.4, December 2026: visuals added (visuals_t6.py) — sharp versus flat log-likelihood for n = 3 and 12, the two forms of Fisher information for one exponential observation, the U(0, θ) variance falling under the formal bound, the exponential-rate gap above the floor, and efficiency for the mean against the rate. Asserts observed curvature n/λ̂² = 48 and 192, E[U] = 0 and Var(U) = −E[ℓ″] = 1/λ² by integration, Var((n+1)/n X(n)) = θ²/(n(n+2)), Var((n−1)/ΣX) = λ²/(n−2) = 0.03125 against 0.025 at n = 10, and efficiency (n−2)/n. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.4, December 2026: added a third reference (Casella and Berger, Section 7.3.2); mastery pool difficulty relabelled to the 6/10/4 mix: m-06 (direct I = n/σ²) moderate to easy, m-08 (variance formula given) hard to moderate. v1.4, December 2026: visuals added (visuals_t6.py) — sharp versus flat log-likelihood for n = 3 and 12, the two forms of Fisher information for one exponential observation, the U(0, θ) variance falling under the formal bound, the exponential-rate gap above the floor, and efficiency for the mean against the rate. Asserts observed curvature n/λ̂² = 48 and 192, E[U] = 0 and Var(U) = −E[ℓ″] = 1/λ² by integration, Var((n+1)/n X(n)) = θ²/(n(n+2)), Var((n−1)/ΣX) = λ²/(n−2) = 0.03125 against 0.025 at n = 10, and efficiency (n−2)/n. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
  "objectives": [
   "Compute Fisher information by either formula, E[(∂ℓ/∂θ)²] or −E[∂²ℓ/∂θ²], and scale it to a sample as nI₁(θ).",
   "Write the Cramér–Rao bound for an unbiased estimator of θ, and for a function g(θ) with [g′(θ)]² on top.",
@@ -247,11 +247,10 @@
     "teaser": "How many measurements does a sensor need? The Cramér–Rao bound answers before anything is built.",
     "title": "Specifying a sensor before it exists",
     "body": [
-     "An engineering team is specifying a vibration monitor for rotating equipment. The requirement is to estimate a shaft's rotational frequency to within a stated tolerance. The questions on the table are how long to sample, at what rate, and whether a cheaper sensor with more noise can be rescued by simply taking more samples.",
-     "None of these can be answered by trying estimation algorithms, because the answer must not depend on which algorithm is eventually written. What is needed is a floor: the best precision ANY unbiased estimator could achieve from data of that quality. That floor is 1/(n I(θ)), and computing it needs only the measurement model — no data and no code.",
-     "This is routine practice in signal processing. The Cramér–Rao bound on a time-of-arrival estimate sets the theoretical ranging accuracy of a radar or a satellite navigation signal, and it is computed at the system-design stage to decide bandwidth and power. If the bound says the required accuracy is unreachable with the proposed signal, no amount of clever processing will rescue it, and the specification has to change.",
-     "Two consequences shape the engineering. First, information adds: Iₙ = n I₁, so the floor on the variance falls like 1/n and the standard error like 1/√n. Halving the error costs four times the samples — which is why 'just sample more' runs into diminishing returns, and why a quieter sensor usually beats a longer record.",
-     "Second, a design can be judged before it is built. If a candidate algorithm's variance sits close to the bound it is efficient and there is nothing left to gain from better processing; if it sits far above, the money is better spent on the algorithm than on the hardware. Efficiency, computed as bound ÷ achieved variance, is the number that decides where the next pound goes."
+     "A team is specifying a vibration monitor that must estimate a shaft's frequency to a stated tolerance. How long should it sample, how fast, and can many readings rescue a cheap, noisy sensor?",
+     "Trying algorithms cannot answer this, because the answer must hold for any algorithm. The team needs a floor: the smallest variance any unbiased estimator can reach. That is 1/(n I(θ)). It needs only the measurement model, with no data and no code.",
+     "Radar and satellite navigation are designed this way. If the bound says the accuracy is out of reach, no processing will reach it, and the specification must change.",
+     "Two results guide the design.\nMore readings: the variance floor falls like 1/n, so half the error costs four times the data.\nBetter processing: efficiency is bound ÷ achieved variance. Near 1, the algorithm has nothing left to gain. Far below 1, improve the algorithm before buying hardware."
     ],
     "q": "The team doubles the sampling rate, doubling n. By what factor does the achievable standard error improve, and what would the same money buy if spent on halving the sensor noise instead?",
     "answer": "Doubling n halves the variance floor, so the standard error falls by a factor of √2 — about 29%. Halving the noise standard deviation, in a Gaussian measurement model where I(θ) ∝ 1/σ², quadruples the information and halves the standard error — a 50% improvement. Noise reduction beats sampling because information enters linearly in n but as 1/σ² in the noise. That comparison is exactly what the bound is for: it is a design calculation, not a data analysis.",
@@ -1172,27 +1171,33 @@
    "solution": [
     {
      "say": "Log-density, keeping only μ terms.",
-     "math": "ℓ(μ) = −(x − μ)² / (2σ²) + constant"
+     "math": "ℓ(μ) = −(x − μ)² / (2σ²) + constant",
+     "why": "Terms without μ vanish when we differentiate, so they can be collected in a constant."
     },
     {
      "say": "First derivative — the score.",
-     "math": "∂ℓ/∂μ = (x − μ) / σ²"
+     "math": "∂ℓ/∂μ = (x − μ) / σ²",
+     "why": "The score measures how fast the log-density changes with μ. Its mean is zero, as it must be."
     },
     {
      "say": "Second derivative.",
-     "math": "∂²ℓ/∂μ² = −1/σ²,   free of x"
+     "math": "∂²ℓ/∂μ² = −1/σ²,   free of x",
+     "why": "The curvature is the same for every x, so no averaging will be needed in the next step."
     },
     {
      "say": "Fisher information.",
-     "math": "I(μ) = −E[ −1/σ² ] = 1/σ²,   so Iₙ(μ) = n/σ²"
+     "math": "I(μ) = −E[ −1/σ² ] = 1/σ²,   so Iₙ(μ) = n/σ²",
+     "why": "Information is minus the mean curvature. For n independent observations the information adds, giving n times as much."
     },
     {
      "say": "The bound.",
-     "math": "CRLB = 1/Iₙ(μ) = σ²/n"
+     "math": "CRLB = 1/Iₙ(μ) = σ²/n",
+     "why": "For an unbiased estimator of μ itself the numerator of the bound is 1."
     },
     {
      "say": "Attainment.",
-     "math": "Var(X̄) = σ²/n = CRLB  ✓  x̄ is efficient, with e(x̄) = 1"
+     "math": "Var(X̄) = σ²/n = CRLB  ✓  x̄ is efficient, with e(x̄) = 1",
+     "why": "Efficiency is the bound divided by the variance. A ratio of 1 means that no unbiased estimator can do better."
     }
    ],
    "answer": "I(μ) = 1/σ², the bound is σ²/n, and x̄ attains it exactly — so x̄ is efficient and is the UMVUE of μ.",
@@ -1264,27 +1269,33 @@
    "solution": [
     {
      "say": "Identify g and differentiate.",
-     "math": "g(λ) = e^(−λ),   g′(λ) = −e^(−λ),   [g′(λ)]² = e^(−2λ)"
+     "math": "g(λ) = e^(−λ),   g′(λ) = −e^(−λ),   [g′(λ)]² = e^(−2λ)",
+     "why": "The bound for a function g(λ) has [g′(λ)]² in the numerator, so the derivative is needed first. The minus sign disappears on squaring."
     },
     {
      "say": "Information for the Poisson.",
-     "math": "I(λ) = 1/λ,  so  n I(λ) = n/λ"
+     "math": "I(λ) = 1/λ,  so  n I(λ) = n/λ",
+     "why": "For a Poisson the second derivative of the log-pmf is −x/λ². Its mean is −1/λ, because E[X] = λ."
     },
     {
      "say": "The bound.",
-     "math": "CRLB = e^(−2λ) / (n/λ) = λ e^(−2λ) / n"
+     "math": "CRLB = e^(−2λ) / (n/λ) = λ e^(−2λ) / n",
+     "why": "Divide the squared derivative by the information in the whole sample."
     },
     {
      "say": "Variance of the UMVUE, writing a = (n−1)/n.",
-     "math": "E[a^T] = e^(nλ(a−1)) = e^(−λ)  ✓ unbiased.\nE[a^(2T)] = e^(nλ(a²−1)) = e^(−2λ + λ/n),   since a² − 1 = (1 − 2n)/n²"
+     "math": "E[a^T] = e^(nλ(a−1)) = e^(−λ)  ✓ unbiased.\nE[a^(2T)] = e^(nλ(a²−1)) = e^(−2λ + λ/n),   since a² − 1 = (1 − 2n)/n²",
+     "why": "T is Poisson(nλ), so E[aᵀ] is its generating function e^(nλ(a − 1)). The second moment uses the same formula with a² in place of a."
     },
     {
      "say": "Subtract.",
-     "math": "Var = e^(−2λ + λ/n) − e^(−2λ) = e^(−2λ) ( e^(λ/n) − 1 )"
+     "math": "Var = e^(−2λ + λ/n) − e^(−2λ) = e^(−2λ) ( e^(λ/n) − 1 )",
+     "why": "Variance is the mean of the square minus the square of the mean, and that mean is e^(−λ)."
     },
     {
      "say": "Compare.",
-     "math": "e^(λ/n) − 1 = λ/n + λ²/(2n²) + …  >  λ/n,\nso Var > λe^(−2λ)/n = CRLB, strictly, at every finite n — but the ratio → 1 as n → ∞."
+     "math": "e^(λ/n) − 1 = λ/n + λ²/(2n²) + …  >  λ/n,\nso Var > λe^(−2λ)/n = CRLB, strictly, at every finite n — but the ratio → 1 as n → ∞.",
+     "why": "All the extra terms of the exponential series are positive. The UMVUE is the best unbiased estimator here, yet it does not reach the bound: the bound is not always attainable."
     }
    ],
    "answer": "CRLB = λe^(−2λ)/n. The UMVUE has variance e^(−2λ)(e^(λ/n) − 1), which is strictly greater than the bound for every finite n, though the two agree in the limit.",
@@ -1305,7 +1316,48 @@
     "Compute efficiency as CRLB/Var, and state the MLE's efficiency as an asymptotic claim, not a finite-sample one.",
     "The mastery test is ten unseen questions across all of this. Hints are off. The pass is 80% overall with 70% floors on the numerical and multi-statement items."
    ],
-   "id": "s12"
+   "id": "s12",
+   "visuals": [
+    {
+     "id": "sumcmp",
+     "kind": "compare",
+     "title": "Cramér–Rao: reached, missed or not allowed",
+     "alt": "Side-by-side comparison. Bound reached: When: the score is A(θ)[T − g(θ)]; Example: exponential mean θ, estimator X̄. Bound missed: When: regular, but the score is not linear in T; Example: exponential rate λ, estimator (n − 1)/ΣX. Bound not valid: When: the support depends on θ; Example: U(0, θ), estimator (n + 1)max/n.",
+     "cols": [
+      {
+       "h": "Bound reached",
+       "tone": "ac",
+       "items": [
+        "When: the score is A(θ)[T − g(θ)]",
+        "Example: exponential mean θ, estimator X̄",
+        "Bound θ²/10, variance θ²/10",
+        "Efficiency 1"
+       ]
+      },
+      {
+       "h": "Bound missed",
+       "tone": "ok",
+       "items": [
+        "When: regular, but the score is not linear in T",
+        "Example: exponential rate λ, estimator (n − 1)/ΣX",
+        "Bound λ²/10, variance λ²/8",
+        "Efficiency 0.8, and still the UMVUE"
+       ]
+      },
+      {
+       "h": "Bound not valid",
+       "tone": "och",
+       "items": [
+        "When: the support depends on θ",
+        "Example: U(0, θ), estimator (n + 1)max/n",
+        "Variance θ²/120, of order 1/n²",
+        "Trap: it does not “beat” the bound; the bound does not apply"
+       ]
+      }
+     ],
+     "caption": "With n = 10. Check the support first, then ask whether the score is linear in T."
+    }
+   ]
   },
   {
    "kind": "quiz",

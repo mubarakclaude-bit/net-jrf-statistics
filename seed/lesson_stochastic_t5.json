@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Poisson process → Counts and waiting times",
  "engine": "B",
  "engineName": "Translate between event counts, inter-arrival times and waiting-time distributions using the rate λ.",
- "version": "4.2",
+ "version": "4.4",
  "status": "approved",
  "estMin": 93,
  "objectives": [
@@ -75,7 +75,7 @@
    "why": "A standard mathematical treatment of counting processes and inter-arrival times."
   }
  ],
- "provenance": "v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
+ "provenance": "v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
  "anchors": [
   {
    "paper": "j26",
@@ -1049,13 +1049,16 @@
    "answer": "P(T₁>10 minutes)=e^(−1)≈0.3679.",
    "solution": [
     {
-     "say": "Ten minutes is 1/6 hour."
+     "say": "Ten minutes is 1/6 hour.",
+     "why": "The rate is per hour, so the time must be in hours too. Mixing units is the commonest mistake here."
     },
     {
-     "say": "The first waiting time is Exp(6) when time is measured in hours."
+     "say": "The first waiting time is Exp(6) when time is measured in hours.",
+     "why": "In a Poisson process the gaps between events are independent and exponential with the same rate."
     },
     {
-     "say": "P(T₁>1/6)=e^(−6/6)=e^(−1)≈0.3679."
+     "say": "P(T₁>1/6)=e^(−6/6)=e^(−1)≈0.3679.",
+     "why": "The exponential tail is P(T > t) = e^(−λt). It is also the probability of no event in 10 minutes, where the mean count is 1."
     }
    ],
    "scenario": {
@@ -1898,16 +1901,20 @@
    "answer": "P(T₃>1)=P(N(1)≤2)=e^(−2)(1+2+2)=5e^(−2)≈0.6767.",
    "solution": [
     {
-     "say": "The event T₃>1 is equivalent to N(1)≤2: the third arrival has not yet occurred exactly when no more than two arrivals have occurred."
+     "say": "The event T₃>1 is equivalent to N(1)≤2: the third arrival has not yet occurred exactly when no more than two arrivals have occurred.",
+     "why": "Turning a waiting time into a count avoids integrating a gamma density."
     },
     {
-     "say": "The count in one minute is Poisson with mean λt=2×1=2."
+     "say": "The count in one minute is Poisson with mean λt=2×1=2.",
+     "why": "The number of events in an interval of length t is Poisson with mean λt."
     },
     {
-     "say": "Therefore P(T₃>1)=P(N(1)=0)+P(N(1)=1)+P(N(1)=2)."
+     "say": "Therefore P(T₃>1)=P(N(1)=0)+P(N(1)=1)+P(N(1)=2).",
+     "why": "Counts of 0, 1 and 2 cannot happen together, so their probabilities add."
     },
     {
-     "say": "Evaluate the Poisson terms: e^(−2)[1+2+2²/2!]=5e^(−2)≈0.6767."
+     "say": "Evaluate the Poisson terms: e^(−2)[1+2+2²/2!]=5e^(−2)≈0.6767.",
+     "why": "Take out the common factor e^(−2): 1 + 2 + 2 = 5. The mean wait is 3/2 minutes, so a probability above one half is reasonable."
     }
    ]
   },
@@ -1927,7 +1934,48 @@
    "ask": {
     "q": "A question asks for the probability that the fourth arrival occurs after time t. Which count event is equivalent?",
     "nudge": "The fourth arrival is still pending when at most three events have occurred."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumcmp",
+     "kind": "compare",
+     "title": "Counting, one gap, or waiting for the kth",
+     "alt": "Side-by-side comparison. Count N(t): Question: how many by time t?; Law: Poisson(λt). Gap X: Question: how long to the next event?; Law: exponential, rate λ. Arrival time Tₖ: Question: how long until the kth?; Law: gamma, shape k, rate λ.",
+     "cols": [
+      {
+       "h": "Count N(t)",
+       "tone": "ac",
+       "items": [
+        "Question: how many by time t?",
+        "Law: Poisson(λt)",
+        "Example t = 3: mean 6, variance 6",
+        "Trap: “at least one” is 1 − e^(−λt)"
+       ]
+      },
+      {
+       "h": "Gap X",
+       "tone": "ok",
+       "items": [
+        "Question: how long to the next event?",
+        "Law: exponential, rate λ",
+        "Example: mean 0.5 hour, variance 0.25",
+        "Trap: time already waited does not matter"
+       ]
+      },
+      {
+       "h": "Arrival time Tₖ",
+       "tone": "och",
+       "items": [
+        "Question: how long until the kth?",
+        "Law: gamma, shape k, rate λ",
+        "Example k = 4: mean 2 hours, variance 1",
+        "Link: Tₖ > t means N(t) < k"
+       ]
+      }
+     ],
+     "caption": "One process with rate λ = 2 per hour, seen three ways."
+    }
+   ]
   },
   {
    "kind": "quiz",

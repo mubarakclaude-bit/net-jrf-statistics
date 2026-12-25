@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → First Passage and First Return Times",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.5",
+ "version": "4.8",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -75,7 +75,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): a stock hint replaced and the last guided step split so the substitution is shown. v4.3, December 2026: visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. Version 4.2 adds the minimal-solution rule, stopping times and the strong Markov property in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 11, 12 and 14 to 16. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: added mean return time as 1/π, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): a stock hint replaced and the last guided step split so the substitution is shown. v4.3, December 2026: visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. Version 4.2 adds the minimal-solution rule, stopping times and the strong Markov property in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 11, 12 and 14 to 16. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "First passage is the first arrival at a target state.",
@@ -291,6 +291,11 @@
      "t": "step",
      "h": "Hitting probability",
      "body": "For gᵢ=Pᵢ(Tⱼ<∞), set gⱼ=1 and gᵢ=Σₖpᵢₖgₖ for i≠j."
+    },
+    {
+     "t": "formula",
+     "h": "Mean return time and the stationary distribution",
+     "body": "For an irreducible chain with stationary distribution π, the mean recurrence time of state j, the expected number of steps to come back to j, is\n    mⱼⱼ = 1/πⱼ\nTwo states with p₀₁ = 0.3 and p₁₀ = 0.2 have π = (0.4, 0.6), so m₀₀ = 1/0.4 = 2.5.\nCheck by the first step: one step is always taken, and with probability 0.3 the chain is at state 1, from where the return takes 1/0.2 = 5 steps on average. So m₀₀ = 1 + 0.3 × 5 = 2.5."
     }
    ],
    "flow": {
@@ -452,19 +457,23 @@
    "solution": [
     {
      "say": "Set the boundary value.",
-     "math": "h₃=0"
+     "math": "h₃=0",
+     "why": "Starting at the target takes no time. This boundary value makes the system solvable."
     },
     {
      "say": "Write the state-2 equation.",
-     "math": "h₂=1+(1/2)h₂"
+     "math": "h₂=1+(1/2)h₂",
+     "why": "One step is always used. Then with probability 1/2 the chain is still in state 2 and starts again."
     },
     {
      "say": "Solve it: take (1/2)h₂ from both sides.",
-     "math": "(1/2)h₂ = 1\nh₂ = 2"
+     "math": "(1/2)h₂ = 1\nh₂ = 2",
+     "why": "The answer fits the geometric law: a success probability of 1/2 needs 2 steps on average."
     },
     {
      "say": "Write the state-1 equation, then put in h₂ = 2 and h₃ = 0.",
-     "math": "h₁ = 1 + (3/4)h₂ + (1/4)h₃\nh₁ = 1 + (3/4)(2) + 0 = 5/2"
+     "math": "h₁ = 1 + (3/4)h₂ + (1/4)h₃\nh₁ = 1 + (3/4)(2) + 0 = 5/2",
+     "why": "Each term is a probability times the time still needed from that state. The direct move to 3 needs no further time."
     }
    ],
    "answer": "h₂=2 transitions and h₁=5/2 transitions."
@@ -503,11 +512,13 @@
    "solution": [
     {
      "say": "The direct branch reaches 3 in one step; the other branch reaches 2 and then 3 in a second step.",
-     "math": "P(T₃≤2)=2/3+1/3=1"
+     "math": "P(T₃≤2)=2/3+1/3=1",
+     "why": "Every path from state 1 reaches 3 in one or two steps, so the probabilities of the two branches add to 1."
     },
     {
      "say": "For the mean time, use the boundary value and first-step equation.",
-     "math": "h₃=0, h₂=1, h₁=1+(1/3)(1)+(2/3)(0)=4/3"
+     "math": "h₃=0, h₂=1, h₁=1+(1/3)(1)+(2/3)(0)=4/3",
+     "why": "The time is 1 with probability 2/3 and 2 with probability 1/3. The direct average 2/3 + 2/3 = 4/3 agrees."
     }
    ],
    "answer": "The hitting probability within two steps is 1 and the expected hitting time from state 1 is 4/3 transitions.",
@@ -717,7 +728,75 @@
    "ask": {
     "q": "What is the key difference between the two boundary values?",
     "nudge": "Expected remaining time is zero; probability of having hit is one."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which first-step equation?",
+     "alt": "Decision diagram. Is it the chance of ever reaching j? If yes: g = 1 at j; elsewhere g = Σpg. Is it the mean time to reach j? If yes: h = 0 at j; elsewhere h = 1 + Σph. Otherwise: Mean return to j: 1 + Σph, starting from j.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it the chance of ever reaching j?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "g = 1 at j; elsewhere g = Σpg",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it the mean time to reach j?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "h = 0 at j; elsewhere h = 1 + Σph",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Mean return to j: 1 + Σph, starting from j",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Rows (1/2, 1/2) and (1/4, 3/4): from state 2 it takes 4 steps on average to reach 1. The mean return time to 1 is 1 + (1/2)(4) = 3."
+    }
+   ]
   },
   {
    "kind": "quiz",

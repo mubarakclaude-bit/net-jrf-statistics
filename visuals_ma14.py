@@ -36,4 +36,4 @@ VIS["s6"] = [anatomy("nullity", "Free variables = unknowns − rank",
     "dim Null(A) equals n minus rank(A); for a 3 by 5 matrix of rank %d this is 5 − %d = %d free variables." % (rA, rA, n_ - rA),
     [("dim Null(A)", "free variables = %d here" % (n_ - rA), "ok"), ("=", None, None), ("n", "columns (unknowns) = %d" % n_, "ac"), ("−", None, None), ("rank(A)", "pivots = %d (row 3 is row 1 + row 2)" % rA, "ac")], at=1,
     caption="The 3 × 5 matrix [[1,0,2,0,1],[0,1,1,0,3],[1,1,3,0,4]] has rank %d, so Ax = 0 has a %d-dimensional set of solutions." % (rA, n_ - rA))]
-write("seed/lesson_ma14.json", VIS, "1.1", "visuals added: Gauss-Jordan run, three outcomes, solution geometry, nullity anatomy; exact RREF.")
+write("seed/lesson_ma14.json", VIS, "1.3", "visuals added: Gauss-Jordan run, three outcomes, solution geometry, nullity anatomy; exact RREF.")

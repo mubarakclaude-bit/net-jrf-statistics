@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Multiple integration and coordinate changes",
  "engine": "B",
  "engineName": "Mathematics — accumulation over regions and volumes",
- "version": "1.2",
+ "version": "1.4",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy. v1.1, December 2026: visuals added: polar rings, order reversal, polar anatomy, Jacobian run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include rectangular, triangular, polar and triple integrals. Not production-approved.",
+ "provenance": "v1.4, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: visual added: the triangle sliced by vertical then horizontal strips, animated; computed with numpy. v1.1, December 2026: visuals added: polar rings, order reversal, polar anatomy, Jacobian run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include rectangular, triangular, polar and triple integrals. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -617,7 +617,7 @@
    "mins": 8,
    "title": "Guided: triangular region",
    "objective": "Set up and evaluate an integral on a triangle.",
-   "problem": "Evaluate ∬ᴿx dA over 0≤x≤1, 0≤y≤x.",
+   "problem": "Evaluate the double integral ∬ x dA over 0≤x≤1, 0≤y≤x.",
    "hints": [
     "Use x as the outer variable from 0 to 1.",
     "For each x, y runs from 0 to x.",
@@ -626,7 +626,19 @@
    "answer": "1/3.",
    "solution": [
     {
-     "say": "∫₀¹∫₀ˣx dy dx=∫₀¹x·x dx=∫₀¹x²dx=1/3."
+     "say": "Set up the inner integral in y.",
+     "math": "∫₀^1 ∫₀^x x dy dx",
+     "why": "For a fixed x, the region runs from y = 0 up to y = x."
+    },
+    {
+     "say": "Do the inner integral.",
+     "math": "∫₀^x x dy = x · x = x²",
+     "why": "x is constant while y varies, so the integral is x times the length of the strip."
+    },
+    {
+     "say": "Do the outer integral.",
+     "math": "∫₀^1 x² dx = 1/3",
+     "why": "Outer limits must be numbers. The other order, ∫₀^1 ∫_y^1 x dx dy, gives 1/3 as well."
     }
    ],
    "ask": {
@@ -812,7 +824,7 @@
    "mins": 8,
    "title": "Guided: area of the unit disk",
    "objective": "Use polar coordinates and the Jacobian.",
-   "problem": "Evaluate ∬ᴰ1 dA over the unit disk x²+y²≤1.",
+   "problem": "Evaluate ∬ 1 dA over the unit disk x²+y²≤1.",
    "hints": [
     "In polar coordinates, 0≤r≤1 and 0≤θ≤2π.",
     "Replace dA by r dr dθ.",
@@ -821,7 +833,19 @@
    "answer": "π.",
    "solution": [
     {
-     "say": "∫₀²π∫₀¹r dr dθ=∫₀²π(1/2)dθ=π."
+     "say": "Change to polar coordinates.",
+     "math": "0 ≤ r ≤ 1, 0 ≤ θ ≤ 2π, dA = r dr dθ",
+     "why": "A disk has constant limits in r and θ. The extra r is the Jacobian and must not be left out."
+    },
+    {
+     "say": "Integrate over r.",
+     "math": "∫₀^1 r dr = 1/2",
+     "why": "This is the area of a thin sector, per unit of angle."
+    },
+    {
+     "say": "Integrate over θ.",
+     "math": "(1/2)(2π) = π",
+     "why": "It is the area of a circle of radius 1, as expected. Without the factor r the answer would be 2π."
     }
    ],
    "ask": {
@@ -1022,6 +1046,98 @@
     "5. Polar coordinates: x=r cosθ, y=r sinθ and dA=r dr dθ.",
     "6. Triple integral of one gives volume; density gives mass.",
     "7. Cylindrical coordinates use dV=r dr dθ dz."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "How should this integral be set up?",
+     "alt": "Decision diagram. Does x² + y² appear? If yes: Polar, with the factor r. Is the inner integral impossible? If yes: Swap the order and redraw the limits. Do slanted lines bound the region? If yes: New variables, times |Jacobian|. Otherwise: Iterate as it stands.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does x² + y² appear?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Polar, with the factor r",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the inner integral impossible?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Swap the order and redraw the limits",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do slanted lines bound the region?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "New variables, times |Jacobian|",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Iterate as it stands",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "x² + y² over the unit disk is π/2. Leaving out the factor r would give 2π/3, a common slip."
+    }
    ]
   },
   {

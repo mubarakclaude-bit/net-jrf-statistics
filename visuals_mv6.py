@@ -45,4 +45,4 @@ VIS["s2"] = [anatomy("mv-C-anatomy", "The standardised cross-covariance",
     [("C", "its singular values are ρ₁ ≥ ρ₂ ≥ …", "ac"), ("=", None, None), ("Σ₁₁⁻¹ᐟ²", "puts X on unit scale", "och"), ("Σ₁₂", "raw link between X and Y", "ok"),
      ("Σ₂₂⁻¹ᐟ²", "puts Y on unit scale", "och")], at=1,
     caption="Whitening both sides removes units, so what is left is pure association. If both blocks are already I, C = Σ₁₂.")]
-write(SEED, VIS, "1.2", "visuals added: canonical pair scatter, singular values as semi-axes, anatomy of C; every number computed in visuals_mv6.py")
+write(SEED, VIS, "1.3", "visuals added: canonical pair scatter, singular values as semi-axes, anatomy of C; every number computed in visuals_mv6.py")

@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Analysis → Convergence of series and power series",
  "engine": "B",
  "engineName": "Mathematics — where a series is a formula, and where it is nothing",
- "version": "1.2",
+ "version": "1.5",
  "status": "approved",
- "estMin": 99,
+ "estMin": 107,
  "objectives": [
   "Find a radius of convergence by the ratio test and by the root test.",
   "Recognise the coefficient patterns that give radius ∞, 0 and 1.",
@@ -199,7 +199,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.5, December 2026: added bounded, monotone and Cauchy sequences, lim sup and lim inf, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -278,12 +278,12 @@
     "teaser": "A two-term expansion is pushed past its radius and the estimate is worse than doing nothing.",
     "title": "More terms, worse answer",
     "body": [
-     "An analyst needs 1/(1 − x) for x = 1.5 and uses the familiar expansion 1 + x + x² + x³ + ⋯, reasoning that more terms give a better estimate. The true value is 1/(1 − 1.5) = −2.",
-     "The partial sums are 1, 2.5, 4.75, 8.125, 13.19, … climbing without limit, and every additional term takes the estimate further from −2. The sign is wrong from the first term and the magnitude diverges.",
-     "The cause is not an arithmetic slip but a domain error. Σxⁿ equals 1/(1 − x) only for |x| < 1, so at x = 1.5 the identity is simply false. The left side is −2; the right side does not exist.",
-     "Notice what makes this dangerous in practice: the partial sums look like a sequence that is 'still converging'. Nothing in the first few terms announces failure, and a plausible-looking number can be reported from any truncation. The only protection is checking the radius BEFORE using the series.",
-     "The same trap appears with statistical expansions. A delta-method or Taylor approximation to a variance, a log-likelihood expanded about an estimate, a generating function expanded in t — each is valid in a neighbourhood, and each can be evaluated outside it without complaint. The mgf of a geometric, for instance, is peᵗ/(1 − qeᵗ) only for t < −ln q, and evaluating it beyond that returns a finite number that means nothing.",
-     "The honest procedure is three steps: find the radius, check the point of interest lies inside it, and only then truncate. If the point lies outside, the series is the wrong tool and some other representation is needed."
+     "An analyst needs 1/(1 − x) at x = 1.5 and uses 1 + x + x² + x³ + ⋯, expecting more terms to give a better answer. The true value is 1/(1 − 1.5) = −2.",
+     "The partial sums are 1, 2.5, 4.75, 8.125, 13.19, … Each step moves further from −2. Even the sign is wrong.",
+     "The arithmetic is fine. The formula is being used where it does not hold: Σxⁿ = 1/(1 − x) only for |x| < 1.",
+     "Nothing warns you. The first few sums look like a sequence on its way to a limit, and any of them could be reported.",
+     "Statistics has the same trap. The mgf of a geometric is peᵗ/(1 − qeᵗ) only for t < −ln q. Beyond that the formula still returns a number, and the number means nothing.",
+     "So find the radius, check that your point lies inside it, and only then cut the series off."
     ],
     "q": "The partial sums 1, 2.5, 4.75, 8.125 are increasing steadily. Why is that not evidence of convergence?",
     "answer": "Because convergence requires the partial sums to settle towards a limit, not merely to change smoothly. These are increasing without bound — each term xⁿ = 1.5ⁿ is larger than the last, so the nᵗʰ-term test already fails: if a series converges its terms must tend to zero, and here they tend to infinity. A smooth-looking sequence of partial sums is entirely compatible with divergence, which is what makes truncating outside the radius so easy to do unknowingly. The test has to be applied to the terms, not eyeballed from the partial sums."
@@ -1199,6 +1199,44 @@
      "caption": "Press play. Between the marks, more terms means a better fit. Outside them, more terms means a worse one: the radius is the edge of the identity."
     }
    ]
+  },
+  {
+   "kind": "theory",
+   "id": "s16",
+   "mins": 8,
+   "title": "Sequences first: bounded, monotone and Cauchy",
+   "objective": "Decide whether a sequence converges, even when its limit is not known.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Convergence and boundedness",
+     "body": "aₙ → L means the terms are as close to L as you like from some point on.\nEvery convergent sequence is bounded. The converse fails: (−1)ⁿ is bounded and does not converge."
+    },
+    {
+     "t": "formula",
+     "h": "The monotone convergence theorem",
+     "body": "increasing and bounded above ⟹ convergent, with limit sup aₙ\ndecreasing and bounded below ⟹ convergent, with limit inf aₙ"
+    },
+    {
+     "t": "step",
+     "h": "Using it: a₁ = √2 and aₙ₊₁ = √(2 + aₙ)",
+     "body": "The terms are 1.4142, 1.8478, 1.9616, 1.9904, … By induction they increase and stay below 2, so a limit L exists.\nNow the limit must satisfy the rule:\n    L = √(2 + L)\n    L² − L − 2 = 0\n    L = 2, since L cannot be −1\nThe existence step comes first. Without it, solving for L proves nothing."
+    },
+    {
+     "t": "def",
+     "h": "Cauchy sequences",
+     "body": "A sequence is Cauchy if ALL later terms are close to each other: |aₘ − aₙ| < ε for all m, n beyond some N.\nFor real numbers, convergent and Cauchy mean the same.\nIt is not enough that neighbouring terms get close. For Hₙ = 1 + 1/2 + ⋯ + 1/n the gap Hₙ₊₁ − Hₙ = 1/(n + 1) → 0, yet H₂ₙ − Hₙ ≥ n × 1/(2n) = 1/2 always. So Hₙ is not Cauchy, and it diverges."
+    },
+    {
+     "t": "def",
+     "h": "lim sup and lim inf",
+     "body": "They are the largest and the smallest limit that any subsequence can have. A bounded sequence converges exactly when the two are equal.\nFor aₙ = (−1)ⁿ(1 + 1/n) the even terms tend to 1 and the odd terms to −1. So lim sup = 1, lim inf = −1, and there is no limit."
+    }
+   ],
+   "ask": {
+    "q": "A sequence is bounded and aₙ₊₁ − aₙ → 0. Must it converge?",
+    "nudge": "Try sin(√n): the steps shrink, but the terms keep moving between −1 and 1."
+   }
   },
   {
    "kind": "explore",
@@ -2708,12 +2746,12 @@
     "teaser": "Two students compute the same radius and write three different intervals between them.",
     "title": "Where the marks actually go",
     "body": [
-     "Three students are asked for the interval of convergence of Σ(x − 2)ⁿ/n. All three correctly find the radius to be 1 about the centre 2. One writes (1, 3), one writes [1, 3], and one writes [1, 3). Only the third is right.",
-     "The first stopped at the radius, which is the commonest outcome: the ratio test is mechanical and feels like the whole answer. But the radius only ever gives the open interval; it is silent at the two points where the ratio test itself is inconclusive, which is precisely the endpoints.",
-     "The second assumed that whatever happens at one endpoint happens at the other. That is true for a geometric series, where both ends fail the nᵗʰ-term test together, and it is false in general — as this series shows.",
-     "The third substituted both endpoints. At x = 1 the series is Σ(−1)ⁿ/n, which the alternating series test settles immediately. At x = 3 it is Σ1/n, the harmonic series, which diverges. Different tests, different answers, one square bracket and one round.",
-     "The structural reason is worth stating. Inside the radius a power series converges absolutely, so sign patterns are irrelevant there. At an endpoint the absolute series is exactly on the boundary — here Σ1/n — so convergence depends entirely on cancellation between terms, which is to say entirely on the signs. That is why the two ends of the same series can disagree: they differ only in sign pattern, and at the boundary the sign pattern is all that matters.",
-     "So the examinable procedure has three parts, not one: radius by ratio test, then two separate substitutions. The first part is the easy part and carries the fewest marks."
+     "Three students find the interval of convergence of Σ(x − 2)ⁿ/n. All get radius 1 about the centre 2. They write (1, 3), [1, 3] and [1, 3). Only the third is right.",
+     "The first stopped at the radius. The ratio test gives only the open interval and says nothing at the endpoints.",
+     "The second assumed that both ends behave alike. That is true for a geometric series, but not in general.",
+     "The third substituted both ends.\nAt x = 1: Σ(−1)ⁿ/n converges by the alternating series test.\nAt x = 3: Σ1/n is the harmonic series and diverges.",
+     "Why can they differ? Inside the radius the series converges absolutely, so signs do not matter. At these endpoints the absolute series is Σ1/n, which diverges, so only cancelling signs can save it. One end has them and the other does not.",
+     "So there are three steps: the radius, then one endpoint, then the other."
     ],
     "q": "Why can the two endpoints of a power series behave differently, when they are the same distance from the centre?",
     "answer": "Because at that distance the series of absolute values sits exactly on the boundary between convergence and divergence, so whether the series converges depends on cancellation rather than on magnitude — and the two endpoints differ precisely in their sign pattern. For Σ(x−2)ⁿ/n, substituting x = 1 gives (−1)ⁿ/n with alternating signs, which the alternating series test accepts, while x = 3 gives 1/n with no alternation, which diverges. Inside the radius this cannot happen, since convergence there is absolute and signs are irrelevant; it is only at the endpoint that signs become decisive."
@@ -2909,6 +2947,98 @@
     "Use the p-series boundary p > 1, the alternating series test, geometric sums and telescoping sums.",
     "Distinguish absolute, conditional and divergent, and say why conditional convergence only occurs at an endpoint.",
     "State the nᵗʰ-term test correctly, in one direction only."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Does the series converge?",
+     "alt": "Decision diagram. Do the terms fail to tend to 0? If yes: Diverges. Are there factorials or nth powers? If yes: Ratio or root test. Do the signs alternate? If yes: Alternating series test. Otherwise: Compare with Σ1/nᵖ: converges when p > 1.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Do the terms fail to tend to 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Diverges",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are there factorials or nth powers?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Ratio or root test",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do the signs alternate?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Alternating series test",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Compare with Σ1/nᵖ: converges when p > 1",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Σ(x − 2)ⁿ/n: the ratio test gives |x − 2| < 1. At x = 1 the signs alternate and it converges; x = 3 is the harmonic series. So [1, 3)."
+    }
    ]
   },
   {

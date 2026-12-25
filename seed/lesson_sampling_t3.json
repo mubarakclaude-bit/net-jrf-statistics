@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Auxiliary information → Ratio and regression estimation",
   "engine": "B",
   "engineName": "Use known population auxiliary information to adjust the sample mean of a study variable.",
-  "version": "1.3",
+  "version": "1.6",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -625,6 +625,11 @@
           "t": "step",
           "h": "Exam method",
           "body": "First identify whether X̄ or X is known. Then write the correct estimator, substitute the sample and population quantities, and state the design/approximation assumptions before using a variance formula."
+        },
+        {
+          "t": "step",
+          "h": "When does the ratio estimator beat the plain mean?",
+          "body": "Write C_x and C_y for the coefficients of variation and ρ for the correlation of x and y. To first order, dividing each variance by (1 − f)Ȳ²/n:\n    plain mean:   C_y²\n    ratio:        C_y² + C_x² − 2ρC_xC_y\n    regression:   C_y²(1 − ρ²)\nFor positive R the ratio estimator wins only if ρ > C_x/(2C_y). With C_x = 0.4 and C_y = 0.5 that means ρ > 0.4.\nThe regression estimator is never worse than the ratio one to this order. They tie when ρ = C_x/C_y, when the true line passes through the origin: at ρ = 0.8 both give 0.09, against 0.25 for the plain mean."
         }
       ],
       "ask": {
@@ -755,13 +760,16 @@
       },
       "solution": [
         {
-          "say": "The proportional relationship supports ratio estimation."
+          "say": "The proportional relationship supports ratio estimation.",
+          "why": "If y is about R times x, the ratio y/x is stable. Then what we know about x tells us a lot about y."
         },
         {
-          "say": "The auxiliary adjustment factor is 8/6=4/3."
+          "say": "The auxiliary adjustment factor is 8/6=4/3.",
+          "why": "The sample happened to contain small x values: 6 against a true mean of 8. The factor corrects for that."
         },
         {
-          "say": "The adjusted mean is 30×4/3=40."
+          "say": "The adjusted mean is 30×4/3=40.",
+          "why": "A sample with low x also has low y, so the estimate is raised in the same proportion. The estimator has a small bias that shrinks as n grows."
         }
       ],
       "ask": {
@@ -825,16 +833,20 @@
       "check": "The auxiliary difference is 2 and the adjustment is 3.",
       "solution": [
         {
-          "say": "The population auxiliary mean exceeds the sample mean by 2."
+          "say": "The population auxiliary mean exceeds the sample mean by 2.",
+          "why": "The sample has smaller x values than the population: 12 − 10 = 2."
         },
         {
-          "say": "The fitted slope converts that difference into an estimated y adjustment of 3."
+          "say": "The fitted slope converts that difference into an estimated y adjustment of 3.",
+          "why": "Along the line, 2 more units of x go with 2 × 1.5 = 3 more units of y."
         },
         {
-          "say": "Add the adjustment to 50 to obtain 53."
+          "say": "Add the adjustment to 50 to obtain 53.",
+          "why": "This is ȳ + b(X̄ − x̄). The ratio estimate would be 50 × 12/10 = 60, which assumes a line through the origin."
         },
         {
-          "say": "A regression line can accommodate a nonzero intercept, unlike a strict proportional model."
+          "say": "A regression line can accommodate a nonzero intercept, unlike a strict proportional model.",
+          "why": "The fitted line has intercept 50 − 1.5 × 10 = 35, far from 0. So the proportional model does not fit here."
         }
       ],
       "ask": {
@@ -858,7 +870,99 @@
       "ask": {
         "q": "A plot of y against x is a straight line, but it does not go through the origin. Ratio or regression estimator, and why?",
         "nudge": "The ratio estimator assumes y is proportional to x."
-      }
+      },
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Can x improve the estimate of Ȳ?",
+          "alt": "Decision diagram. Is the population mean X̄ known? If no: Use ȳ, or a two-phase sample. Is y nearly proportional to x? If yes: Ratio: ȳX̄/x̄. Is y linear in x, with an intercept? If yes: Regression: ȳ + b(X̄ − x̄). Otherwise: Stay with ȳ.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Is the population mean X̄ known?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "Use ȳ, or a two-phase sample",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is y nearly proportional to x?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "Ratio: ȳX̄/x̄",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "Is y linear in x, with an intercept?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "Regression: ȳ + b(X̄ − x̄)",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 3,
+              "c": 0,
+              "label": "Stay with ȳ",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "no"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "ȳ = 20, x̄ = 10, X̄ = 12, b = 1.5: the ratio estimate is 24 and the regression estimate 23."
+        }
+      ]
     },
     {
       "kind": "quiz",
@@ -970,5 +1074,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
+  "provenance": "v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added when the ratio estimator beats the mean, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
 }

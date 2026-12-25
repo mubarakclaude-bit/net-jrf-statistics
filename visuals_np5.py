@@ -54,6 +54,6 @@ VIS["s11"] = [steps("four-checks", "The checklist, one check at a time", "Four c
      ("State the target", "Group difference, association, distributional fit or sequence randomness.", None)],
     at=0, caption="Each answer removes some tests from the table above, until one is left.")]
 
-write("seed/lesson_nonparam_t5.json", VIS, "1.1",
+write("seed/lesson_nonparam_t5.json", VIS, "1.2",
       "visuals added: design-by-target table, run-count row, three-target compare, checklist steps; "
       "verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols).")

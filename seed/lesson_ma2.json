@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Eigenvalues and diagonalisation",
  "engine": "B",
  "engineName": "Mathematics — invariant directions and matrix structure",
- "version": "1.2",
+ "version": "1.4",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added: turning-angle chart, char poly, multiplicity compare, CH check, inverse anatomy, eigen powers; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors are checked in verify_mathst2.py. Not production-approved. Structural review: updated to meet repository vScene house gates (15 core scenes, required scene kinds, flow, two scenarios, and three references). v1.1 (December 2026): added s15 (rank-one matrices uv′: rank, trace, eigenvalues, powers, and the idempotent P = I − uv′/(u′v)) and the worked scene s16 for June 2026 Q21, which no lesson taught. Every figure is recomputed in verify_maths_t2_rank_one.py.",
+ "provenance": "v1.4, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added: turning-angle chart, char poly, multiplicity compare, CH check, inverse anatomy, eigen powers; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors are checked in verify_mathst2.py. Not production-approved. Structural review: updated to meet repository vScene house gates (15 core scenes, required scene kinds, flow, two scenarios, and three references). v1.1 (December 2026): added s15 (rank-one matrices uv′: rank, trace, eigenvalues, powers, and the idempotent P = I − uv′/(u′v)) and the worked scene s16 for June 2026 Q21, which no lesson taught. Every figure is recomputed in verify_maths_t2_rank_one.py.",
  "anchors": [
   {
    "paper": "j26",
@@ -603,7 +603,19 @@
    "answer": "For λ=3, an eigenvector is (1,1); for λ=1, an eigenvector is (1,−1).",
    "solution": [
     {
-     "say": "The eigenspace for λ=3 is span{(1,1)}. The eigenspace for λ=1 is span{(1,−1)}. The two eigenvectors are independent and form the columns of an invertible P."
+     "say": "Eigenspace for λ = 3.",
+     "math": "(A − 3I)v = 0 ⟹ −v₁ + v₂ = 0 ⟹ v = (1, 1)′",
+     "why": "An eigenvector is a non-zero solution of (A − λI)v = 0. Both rows give the same equation, so one direction is left."
+    },
+    {
+     "say": "Eigenspace for λ = 1.",
+     "math": "(A − I)v = 0 ⟹ v₁ + v₂ = 0 ⟹ v = (1, −1)′",
+     "why": "The same method with the other eigenvalue. The two vectors are orthogonal because A is symmetric."
+    },
+    {
+     "say": "Build P from the eigenvectors and D from the eigenvalues, in the same order.",
+     "math": "P = [[1, 1], [1, −1]], D = diag(3, 1)",
+     "why": "det(P) = −2 ≠ 0, so P is invertible and P⁻¹AP = D. Changing the order in only one of them would break the match."
     }
    ]
   },
@@ -786,7 +798,19 @@
    "answer": "A⁻¹=(5I−A)/6.",
    "solution": [
     {
-     "say": "From A²−5A+6I=0, obtain A(A−5I)=−6I. Multiplication by A⁻¹ gives A−5I=−6A⁻¹, hence A⁻¹=(5I−A)/6."
+     "say": "Move the constant term to the other side.",
+     "math": "A² − 5A = −6I",
+     "why": "We want A times something equal to I, so isolate the identity matrix."
+    },
+    {
+     "say": "Take out the factor A.",
+     "math": "A(A − 5I) = −6I",
+     "why": "The constant −5 must become −5I, because a number cannot be subtracted from a matrix."
+    },
+    {
+     "say": "Divide by −6.",
+     "math": "A · (5I − A)/6 = I ⟹ A⁻¹ = (5I − A)/6",
+     "why": "A square matrix with a right inverse is invertible. This works because the constant term 6 is not zero, so 0 is not an eigenvalue."
     }
    ]
   },
@@ -1230,6 +1254,98 @@
     "4. Add geometric multiplicities: n independent eigenvectors means diagonalisation.",
     "5. If A is real symmetric, use orthogonal diagonalisation immediately.",
     "6. For powers and inverses, consider A=PDP⁻¹ or substitute A into Cayley–Hamilton."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is A diagonalisable?",
+     "alt": "Decision diagram. Is A real and symmetric? If yes: Yes, with orthogonal eigenvectors. Are its n eigenvalues distinct? If yes: Yes. Does GM = AM for every eigenvalue? If yes: Yes. Otherwise: No.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is A real and symmetric?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Yes, with orthogonal eigenvectors",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are its n eigenvalues distinct?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Yes",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Does GM = AM for every eigenvalue?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Yes",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "No",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "[[2, 1], [0, 2]] fails: λ = 2 is repeated twice but has only one independent eigenvector."
+    }
    ]
   },
   {

@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Multivariable optimisation",
  "engine": "B",
  "engineName": "Mathematics — Hessian classification and constraints",
- "version": "1.2",
+ "version": "1.4",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -156,7 +156,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: visual added: level line sliding across the constraint circle, animated; computed with numpy. v1.1, December 2026: visuals added: saddle slices, Hessian cases, circle values, Lagrange run; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include saddle and minimum Hessians, a line-constrained minimum and circle-constrained extrema. Not production-approved.",
+ "provenance": "v1.4, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: visual added: level line sliding across the constraint circle, animated; computed with numpy. v1.1, December 2026: visuals added: saddle slices, Hessian cases, circle values, Lagrange run; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include saddle and minimum Hessians, a line-constrained minimum and circle-constrained extrema. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -520,7 +520,19 @@
    "answer": "A strict local minimum at (0,0).",
    "solution": [
     {
-     "say": "The only stationary point is the origin. The Hessian determinant is 8>0 and fₓₓ=2>0, so the second derivative test gives a strict local minimum."
+     "say": "Find the stationary points.",
+     "math": "f_x = 2x = 0, f_y = 4y = 0 ⟹ (0, 0)",
+     "why": "Both partial derivatives must be zero together."
+    },
+    {
+     "say": "Find the Hessian determinant.",
+     "math": "D = f_xx f_yy − (f_xy)² = (2)(4) − 0 = 8 > 0",
+     "why": "A positive D rules out a saddle point."
+    },
+    {
+     "say": "Read the sign of f_xx.",
+     "math": "f_xx = 2 > 0 ⟹ strict local minimum",
+     "why": "With D > 0, f_xx decides between minimum and maximum. Here f ≥ 0 everywhere, so the minimum is also global."
     }
    ],
    "ask": {
@@ -1815,7 +1827,19 @@
    "answer": "The constrained minimum is 1/2 at (1/2,1/2).",
    "solution": [
     {
-     "say": "The multiplier equations give 2x=λ and 2y=λ, so x=y. The constraint gives x=y=1/2, and f=1/4+1/4=1/2."
+     "say": "Write the Lagrange equations.",
+     "math": "2x = λ, 2y = λ, x + y = 1",
+     "why": "At the solution the gradient of f is a multiple of the gradient of the constraint."
+    },
+    {
+     "say": "Solve.",
+     "math": "x = y ⟹ x = y = 1/2, λ = 1",
+     "why": "The first two equations make x and y equal, and the constraint then fixes the value."
+    },
+    {
+     "say": "Find the minimum value.",
+     "math": "f = 1/4 + 1/4 = 1/2",
+     "why": "It is a minimum: other points on the line are further from the origin, for example f(1, 0) = 1. There is no maximum, since the line goes on for ever."
     }
    ],
    "ask": {
@@ -2017,6 +2041,122 @@
     "4. For g=0, solve ∇f=λ∇g together with g=0.",
     "5. Check regularity and any exceptional points where ∇g=0.",
     "6. Evaluate the objective at all feasible candidates before claiming a global optimum."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "What kind of point is it?",
+     "alt": "Decision diagram. Is there an equality constraint? If yes: Lagrange: ∇f = λ∇g with g = 0. Is D < 0? If yes: Saddle point. Is D = 0? If yes: The test is silent: study f directly. Is fₓₓ > 0? If yes: Local minimum. Otherwise: Local maximum.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is there an equality constraint?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Lagrange: ∇f = λ∇g with g = 0",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is D < 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Saddle point",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is D = 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "The test is silent: study f directly",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Is fₓₓ > 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Local minimum",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Local maximum",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Constrained example: the largest xy with x + y = 10 is 25, at (5, 5), with λ = 5."
+    }
    ]
   },
   {

@@ -1,0 +1,641 @@
+@@ t8 s9
+Minimax never mentions a prior, yet the usual way to find a minimax rule runs through one. A two-person game shows why.
+
+You choose a rule δ. Nature chooses θ, knowing your rule. Your loss is the risk R(θ, δ), so you pick δ to make sup_θ R(θ, δ) as small as possible.
+
+Now let nature choose θ at random. A distribution over θ is a prior, and your average loss is the Bayes risk r(π, δ). Nature's best distribution is the least favourable prior: the one for which even your best rule does worst.
+
+At the equilibrium you play the Bayes rule against that prior, and nature gains nothing by moving between the θ values it uses. So your risk is the same at all of them. That is the flat risk curve.
+
+The prior is a device, not a belief. In the binomial problem it is Beta(√n/2, √n/2), which nobody need hold as an opinion.
+Q: Why does the risk of the minimax rule come out equal at every θ that nature uses?
+A: If the risk were higher at one of those values, nature would put all its weight there and do better, so its distribution would not have been the best one. At the equilibrium nature gains nothing by shifting weight, which means the risks are equal.
+@@ t1 s13
+So far every sample of n numbers has reduced to one or two. That does not always happen. The Cauchy location family is the standard exception.
+
+Its density is 1/(π[1 + (x − θ)²]). In the joint density θ sits inside n separate factors, and nothing collects the data into one sum as the normal exponent does.
+
+Use the ratio test. For samples x and y the ratio is
+    ∏[1 + (yᵢ − θ)²] / ∏[1 + (xᵢ − θ)²]
+Both parts are polynomials in θ. The ratio is free of θ only if they have the same roots, with the same multiplicities. Then the two samples hold the same numbers, in some order.
+
+So the minimal sufficient statistic is the whole ordered sample: 100 observations need 100 numbers. The sample mean is no summary here; it has the same Cauchy distribution as a single observation.
+
+For the exam: a minimal sufficient statistic can have many more dimensions than the parameter.
+Q: How many numbers does the minimal sufficient statistic hold for 100 Cauchy observations with one unknown θ, and what does that show?
+A: All 100: the ordered sample. The dimension of a minimal sufficient statistic is not limited by the number of parameters, and outside the exponential family there may be no reduction beyond sorting.
+@@ t7 s1
+An inspector tests 10 items from a new supplier and finds 7 acceptable. Three analysts report on the same data.
+No prior: p̂ = 7/10 = 0.70.
+Prior Beta(2, 3), mean 0.4: (2 + 7)/(5 + 10) = 0.60.
+Prior Beta(20, 30), mean 0.4: (20 + 7)/(50 + 10) = 0.45.
+
+The answers differ because the priors carry different weight, and the weight is stated openly:
+    (α + β)/(α + β + n)
+It is 5/15 = 1/3 for the first prior and 50/60 = 5/6 for the second. As n grows both weights shrink and both answers move to the data.
+
+There are three usual sources of a prior. An informative prior records earlier evidence. A weakly informative one only keeps the estimate away from impossible values. A reference prior tries to add as little as possible; Jeffreys' prior, proportional to √I(θ), gives Beta(1/2, 1/2) here.
+
+More data cannot rescue one kind of prior: one that gives the true value no probability at all.
+Q: Both priors have mean 0.4. Why does one give 0.60 and the other 0.45?
+A: The posterior mean is a weighted average of 0.4 and 0.7. Beta(2, 3) counts as 5 observations against 10 real ones, a weight of 1/3: 0.4/3 + 2(0.7)/3 = 0.60. Beta(20, 30) counts as 50, a weight of 5/6: 5(0.4)/6 + 0.7/6 = 0.45.
+@@ ts4 s8
+An analyst estimates an AR(2) and gets φ̂ = (1.3, −0.35). The variance formula is
+    γ₀ = (1 − φ₂)σ² / [(1 + φ₂)((1 − φ₂)² − φ₁²)]
+Here 1 − φ₂ = 1.35 and 1 + φ₂ = 0.65, so
+    γ₀ = 1.35/(0.65 × 0.1325) σ² = 15.67σ²
+
+A colleague gets φ̂ = (1.4, −0.35). Now (1 − φ₂)² − φ₁² = 1.8225 − 1.96 = −0.1375, and the variance comes out negative.
+
+A variance cannot be negative, so these coefficients do not describe a stationary process. The direct check agrees: 1.4 − 0.35 = 1.05, which is not below 1.
+
+The link is exact. The denominator is (1 + φ₂)(1 − φ₂ − φ₁)(1 − φ₂ + φ₁), and stationarity needs all three factors positive. A negative variance means at least one has failed.
+
+A positive variance is not proof, because two negative factors cancel: φ = (4, −2) gives 0.43σ² and is not stationary. So check the three conditions first, and only then use the formula.
+@@ ts10 s1
+An analyst fits an AR(1) with φ̂ = 0.7. A unit shock has a total long-run effect of
+    1/(1 − 0.7) = 3.33
+A colleague fits an ARMA(1,1) with φ̂ = 0.8 and θ̂ = 0.15 to the same data. The fit is about as good, and the long-run effect is
+    (1 − 0.15)/(1 − 0.8) = 4.25
+
+Both add up the ψ weights of their own model. The answers differ by 28% although the data barely separate the two models.
+
+The reason is where the total comes from. It includes weights at long lags, and a short sample says least about those. A one-step forecast uses only the start of the sequence.
+
+Near a unit root it gets worse: φ̂ = 0.95 gives 20 and φ̂ = 0.98 gives 50.
+
+So report the long-run effect with the uncertainty about the model included. A tight interval from one fitted model claims too much.
+@@ ts8 s8
+One forecaster uses simple exponential smoothing with α̂ = 0.35. Another fits an ARIMA(0,1,1) and gets θ̂ = 0.65. Both report the same flat forecast, and each believes the methods are different.
+
+They are one method. Simple exponential smoothing gives the forecasts of an ARIMA(0,1,1) with
+    θ = 1 − α = 1 − 0.35 = 0.65
+
+The ARIMA form shows what smoothing takes for granted: the series has a unit root, and its first difference is an MA(1). Both can be checked, the first with a Dickey–Fuller test and the second from the ACF of the differences, which should stop after lag 1.
+
+It also explains the flat forecast. This model has no trend to project, so the best forecast at every horizon is the current level. For a series with a trend use Holt's method, which corresponds to ARIMA(0,2,2).
+
+For the exam, carry the two pairs: SES with ARIMA(0,1,1), Holt with ARIMA(0,2,2).
+@@ ts11 s8
+A system forecasts an AR(1) for horizons one to twelve and gives every forecast the same interval, ±1.96σ̂. The point forecasts are right. The intervals are not.
+
+σ̂ is the error of a one-step forecast. Further ahead, more unknown shocks add up. With φ = 0.7 and σ² = 1 the error variances are 1, 1.49, 1.73, … and rise towards γ₀ = 1.96. So the twelve-step interval should be √1.96 = 1.4 times as wide.
+
+The more persistent the series, the larger the mistake. The factor is 2.29 at φ = 0.9 and 3.20 at φ = 0.95.
+
+A correct chart fans out quickly and then levels off: at φ = 0.7 the one-step variance is already 51% of the limit, and the five-step variance 97%. A band of constant width is right only for white noise.
+
+Even the correct fan is a little narrow, because it treats φ̂ and σ̂ as if they were the true values.
+@@ np4 s8
+A report says two expert panels ranked five candidates in exactly the same order, so ρ = 1. How strong is that evidence?
+
+Suppose the second panel had ranked at random. There are 5! = 120 orders and only one matches, so the probability is 1/120 = 0.0083. With five candidates, perfect agreement is significant at 5%.
+
+Fewer items change this quickly:
+4 items: 1/24 = 0.042, just under 5%.
+3 items: 1/6 = 0.167, so no result can be significant at 5%.
+
+The p-values also move in jumps. At n = 5 the smallest one-sided values are 0.0083, 0.0417 and 0.0667, with nothing between. An exact 5% test does not exist.
+
+One more caution: agreement is not accuracy. Two panels with the same bias also agree perfectly. So give the exact probability and n beside any small-sample rank correlation.
+@@ pr10 s1
+A monitor records that exactly one fault occurred in a two-hour window, but not when. An engineer starts with the middle of the log, believing that faults tend to fall there.
+
+If faults arrive as a Poisson process, this does not help. Given exactly one event in an interval, its time is uniform over the interval. The first and last minutes are as likely as any other.
+
+The reason is the lesson's main result. The wait before the fault and the time after it are two exponential pieces, and once their total is fixed at two hours the split is uniform.
+
+So a systematic sweep loses nothing against a guess at the middle. With three faults the times behave like three sorted uniform draws, with expected positions 1/4, 1/2 and 3/4 of the way through.
+
+This rests on a constant fault rate. If faults become more likely as equipment heats up or wears, the position is no longer uniform, and the later part deserves the first look.
+@@ pr5 s8
+A game succeeds with probability 0.1 on each independent attempt. A player has failed nine times and argues that a success is due, because the mean number of attempts is 1/0.1 = 10.
+
+The mean is right. The conclusion is not. The number of attempts is geometric, and the geometric has no memory:
+    P(X > m + n | X > m) = P(X > n)
+After nine failures the player still needs 10 more attempts on average, and the next one still succeeds with probability 0.1.
+
+The mean is not a deadline either. P(X > 10) = 0.9¹⁰ = 0.349, so more than a third of players are still waiting after ten attempts.
+
+The geometric is the only distribution on 1, 2, 3, … with this property. That makes it a strong assumption: no wear, no learning, no warming up. A machine that jams more often the longer it runs is not geometric, and there a failure can be due.
+@@ ts11 s1
+A team fits an ARMA model to a monthly series. The residuals pass every check and the one-step forecasts are good. At twelve months the forecasts do no better than the series mean, and the team decides the model has failed.
+
+It has not. For an AR(1) with φ̂ = 0.6, today's deviation is multiplied by 0.6¹² = 0.0022 after twelve steps. The model's own best forecast is the mean. Finding the two equal agrees with the model.
+
+The warning sign is the opposite result. If a stationary model beats the mean clearly at long horizons, suspect a trend that was handled wrongly, or future data that leaked into the test.
+
+What the model still gives at twelve months is an interval, the mean ± 1.96√γ₀. A planner may need just that: the level cannot be predicted, but it can be bounded.
+
+Choose the test horizon from the ψ weights. Once their squares have nearly all been added up, forecasting further ahead gains nothing over the mean.
+@@ ts4 s1
+An analyst simulates 200 values of an AR(1) with φ = 0.95 and σ² = 1 and gets a sample variance of 4.1. Other seeds give 12.7 and 7.3. The theory says 1/(1 − 0.9025) = 10.26. Is the simulation broken?
+
+No. Neighbouring values are so alike that 200 of them carry little information. A rough count of independent values is
+    for the mean: n(1 − φ)/(1 + φ) = 5
+    for the variance: n(1 − φ²)/(1 + φ²) = 10
+A variance estimated from about ten values scatters this much.
+
+There is also a bias. The sample variance is measured around the sample mean, which follows wherever the series wandered. That removes some real variation, so the estimate is too low on average.
+
+At φ = 0.5 the same formulas give 67 and 120, and the simulation settles down.
+
+The same effect matters with real data: standard errors that treat autocorrelated values as independent are too small.
+@@ ts2 s1
+In a series of 200 values the sample ACF is −0.42 at lag 1. Lags 2 to 20 are small, except that lag 7 is just outside the band and lag 13 touches it. The PACF decays smoothly. Which order fits?
+
+An MA(1). The bands are about ±2/√n for each lag separately, so roughly one lag in twenty falls outside by chance. Among 20 lags, one stray value is what we expect.
+
+Ask whether a stray lag has a meaning. Lag 12 in monthly data is seasonal and worth modelling. Lag 7 in data with no weekly pattern is probably noise.
+
+The PACF confirms the choice: the ACF stops and the PACF tapers, which is the MA pattern.
+
+The coefficient follows from ρ₁:
+    −θ/(1 + θ²) = −0.42 gives θ = 0.545 or 1.836
+Invertibility selects 0.545. An MA(1) can never have |ρ₁| above 0.5, so a value near −0.7 would point to a different model.
+@@ ts7 s1
+A team has three years of daily server loads, n = 1095, and suspects a weekly pattern. The sample ACF is about 0.05 at lags 7, 14 and 21. Each value is inside the band ±2/√n = ±0.06, so the team decides there is no weekly effect.
+
+The mistake is to judge each lag alone. A weekly cycle spreads its evidence over every multiple of 7, and each piece looks small.
+
+The spectrum adds these pieces together. They all contribute at the frequency ω = 2π/7, and a clear peak can appear there.
+
+One tall value of the raw periodogram is not enough, though: its standard deviation is about as large as the quantity it estimates. Smooth it with several window widths. A peak that stays is evidence; a peak seen at one width only is probably noise.
+
+For a periodic pattern, the frequency domain collects the evidence that the time domain scatters.
+@@ t7 s9
+Use the same numbers in both ways: x̄ = 112, σ² = 36 known, n = 9, so the standard error is 6/3 = 2. The 95% confidence interval is
+    112 ± 1.96 × 2 = (108.08, 115.92)
+The credible interval found above is (106.705, 113.984).
+
+The centre moves because the prior pulls the estimate from 112 towards 100, with weight 0.1379. The width falls from 7.840 to 7.279 because the prior adds information: the posterior variance is 3.448, below σ²/n = 4.
+
+The meanings differ too.
+Confidence: over many repetitions with μ fixed, 95% of such intervals contain μ. This one either does or does not.
+Credible: given the prior and these data, μ lies in the interval with probability 0.95.
+
+This is the exam trap. "There is a 95% probability that μ lies here" is wrong for the confidence interval and right for the credible one.
+
+As n grows with the prior fixed, the prior's weight goes to zero and the two intervals come together.
+Q: Why is the credible interval shorter than the confidence interval here?
+A: The prior adds information. Precisions add: the data give 1/4 and the prior 1/25, so the posterior variance is 1/(0.25 + 0.04) = 3.448 instead of 4. The half-width is 1.96√3.448 = 3.64 instead of 3.92.
+@@ ts1 s8
+Two analysts fit an MA(1) to the same data. One reports θ = 0.5, the other θ = 2. Their fits are equally good, and each thinks the other is wrong.
+
+Neither is. ρ₁ = −θ/(1 + θ²) does not change when θ is replaced by 1/θ: both values give −0.4, and every later autocorrelation is 0. For Gaussian data the two models cannot be told apart.
+
+Only the shock variance differs. The variance of the series is σ²(1 + θ²), so the θ = 2 model needs a σ² that is 1.25/5 = 0.25 times the other.
+
+So the likelihood has two maxima of equal height. The rule |θ| < 1 picks one of each pair. It also picks the useful one, where today's shock can be recovered from past values.
+
+By convention, then, report 0.5. The restriction makes the answer unique; it says nothing about the world, because the data can never decide between 0.5 and 2.
+@@ t8 s7
+Minimax sounds cautious, and caution has a price. For n = 9 the minimax rule has constant risk 1/64 = 0.015625, while the MLE has risk p(1 − p)/9.
+
+At p = 0.5 the MLE is at its worst, 0.027778, and minimax is 43.8% better.
+At p = 0.1 the MLE has 0.010000, and minimax is 56.2% worse.
+At p = 0.05 the MLE has 0.005278, and minimax is nearly three times as bad.
+
+The curves cross where p(1 − p)/9 = 1/64, at p = 0.1693 and 0.8307. Minimax wins on the middle two-thirds of the range and loses outside it.
+
+So minimax answers one question: how do I guard against the worst p? It does not name the best estimator, because once risk curves cross, neither rule wins everywhere.
+
+When an exam asks you to compare two estimators, give these facts: where each wins, where the curves cross, which has the better worst case, and whether one dominates.
+Q: You have good reason to believe p is near 0.05. Which estimator should you prefer?
+A: The MLE. Its risk there is 0.05 × 0.95/9 = 0.005278, against 0.015625 for the minimax rule. Minimax is insurance against p near 0.5, and here that insurance is not needed.
+@@ ts6 s8
+A team differences every series once before modelling. One series then shows a lag-1 autocorrelation near −0.5, and the fitted MA coefficient is very close to 1.
+
+That is the mark of over-differencing. Suppose the series was already white noise, yₜ = εₜ. Then
+    Δyₜ = εₜ − εₜ₋₁
+This is an MA(1) with θ = 1. Its variance is 2σ² instead of σ², and its lag-1 autocorrelation is exactly −0.5. The lesson's simulation gave 2.0102 and −0.4998.
+
+The value θ = 1 is awkward. It lies on the edge of the invertible region |θ| < 1, where estimates pile up and standard errors are unreliable.
+
+So test for a unit root first, and difference only if you find one. If a fitted MA coefficient then comes out near 1, doubt the differencing before adding more terms.
+
+The opposite error looks different: too little differencing leaves a slowly decaying ACF and an AR root near 1.
+@@ ts7 s8
+A team finds its periodogram too noisy to read. It widens the smoothing window until the curve looks clean. A candidate peak has disappeared, and the team reports no cycle.
+
+Smoothing did two things at once. Averaging over m neighbours cuts the variance like 1/m: in the lesson's check the standard deviation falls from 0.152 at m = 1 to 0.018 at m = 81. It also mixes a narrow true peak with its lower neighbours, so the peak shrinks.
+
+One setting controls both, and no value removes both. So look at several widths. A peak that stays visible as the window widens is evidence of a cycle. A peak seen only at the narrowest width may be a single noisy value.
+
+The theory says the same: m must grow so that the variance vanishes, while m/n goes to 0 so that the bias does.
+
+The team chose by appearance. A smooth curve shows only that the window was wide.
+@@ ts9 s1
+An analyst has 50,000 readings from one sensor and reports the mean with standard error σ̂/√50000, which is tiny.
+
+Suppose the sensor left the factory with a fixed offset Z. Every reading is
+    yₜ = μ + Z + εₜ
+The noise averages out, but Z is in every reading. The sample mean settles at μ + Z, not at μ.
+
+So the reported standard error answers another question: how well do we know this sensor's own mean? The uncertainty that matters, Var(Z), is missing, and it does not shrink with n.
+
+The remedy is more sensors. Ten sensors with 500 readings each say much more about μ than one sensor with 50,000, because ten different offsets are averaged.
+
+The same thing happens with one patient, one firm or one region. If the sample autocorrelations stay level out to long lags instead of dying away, suspect a fixed effect of this kind before trusting σ̂/√n.
+@@ pr1 s1
+A river has eighty years of annual peak flows. Engineers design a dam for the largest peak seen, plus a margin. It overtops within a decade.
+
+The record is not a ceiling. It is only the largest of eighty draws. If the years are alike and independent, each of 81 years is equally likely to hold the largest flow, so next year beats the record with probability exactly 1/81. No distribution is needed.
+
+Over a longer period the risk grows. By the same argument, the largest of 110 years falls in the 30 new ones with probability 30/110 = 27%.
+
+A standard such as the 1-in-200-year flood names a quantile of the annual distribution, not a past maximum. Estimating it so far beyond the data needs a model for the tail.
+
+The maximum is also a poor base for a design because it varies so much from sample to sample. Estimate the quantile the standard names, and report its uncertainty.
+@@ ts8 s1
+An analyst smooths an annual series with a five-year moving average, sees waves about seven years apart, and predicts the next peak.
+
+The waves may come from the filter. This is the Slutsky–Yule effect: a five-term average of pure noise has ρ₁ = 4/5 = 0.8, and on a chart that looks like smooth cycles. A longer filter gives longer waves.
+
+Two checks settle it.
+Apply the same filter to simulated white noise of the same length. If similar waves appear, those in the data prove nothing.
+Look at the ACF of the raw series. A real seven-year cycle shows a peak near lag 7. If the raw ACF is flat, there is no sign of a cycle.
+
+Slutsky gave this warning in 1927, about business cycles read from smoothed data.
+
+Smoothing was not the mistake. With independent errors, a five-term average cuts their variance by a factor of five and shows the trend well. The mistake was to read the pattern of the smoothed series as if it belonged to the data.
+@@ ts9 s8
+A study reports the mean of 10,000 autocorrelated values with standard error σ̂/100. A reviewer asks whether that is right.
+
+If the series is ergodic and behaves like an AR(1), multiply the standard error by √((1 + φ)/(1 − φ)):
+φ = 0.5: 1.73
+φ = 0.8: 3
+φ = 0.9: 4.36
+φ = 0.95: 6.24
+In the last case the 10,000 values are worth about 256 independent ones.
+
+That is a large correction, but it works. The mean still converges, only more slowly.
+
+If the series is not ergodic, no correction helps. The sample mean settles at the wrong value, and only more realisations can fix that.
+
+So ask two questions in order. Does this realisation carry a fixed component of its own? That is a judgement about how the data arose. If not, how fast does the series forget? That can be estimated. In the wrong order you get a corrected number that is still wrong, with no warning.
+@@ pr5 s1
+An inspector takes 10 items without replacement from a lot of 50 and passes the lot if at most two are defective. The passing probability is computed from a binomial.
+
+Take a lot with 20 defectives, so p = 0.4. Both models give the same mean, 10 × 0.4 = 4. The variances differ:
+    binomial: 10 × 0.4 × 0.6 = 2.40
+    hypergeometric: 2.40 × (50 − 10)/(50 − 1) = 1.96
+
+Without replacement, each defective drawn leaves fewer behind. The draws pull against each other, so the count varies less.
+
+This changes the decision. The probability of passing this bad lot is 0.167 by the binomial and 0.139 in truth.
+
+A check of average counts cannot find the error, because the means agree. The binomial is a fair approximation when the sample is under about 5% of the lot. Here it is 20%.
+@@ pr1 s8
+One analyst reports the mean household income of a district, another the median. The median is far lower. A manager asks which is wrong.
+
+Neither. Incomes are skewed to the right, and then the mean and the median are two different numbers in the population. Each analyst has estimated one of them.
+
+The confusion comes from calling the median the robust version of the mean. It does resist outliers. But it estimates the population median, and that equals the mean only in special cases, such as a symmetric population.
+
+For an exponential population with mean θ, the median is θ ln 2, about 69% of the mean.
+
+So ask what the decision needs. For a typical household, use the median. For the district's total income, use the mean, because the total is the number of households times the mean. If some large values look wrong, investigate them; do not change to the median.
+@@ t5 s1
+A spillway must pass the 100-year flood. The hydrologist has about forty annual peak flows and must defend a design flow that is exceeded with probability 0.01 in a year.
+
+A common approach is to fit a two-parameter distribution, such as a gamma, and read off the quantile. The method of moments sets the model's mean and variance equal to the sample's and solves.
+
+Why not maximum likelihood, which is more efficient? The moment estimates have a formula. A reviewer can check them on a spreadsheet, there is no iteration that may fail on a short record, and two engineers get the same answer.
+
+The price is precision. With forty values the shape estimate is noisy, and the 100-year flow inherits that noise. So report it with an interval.
+
+Read the estimate too. A gamma shape α̃ = x̄²/m₂ below 1 is allowed, but it implies a density that is infinite at zero flow, which should make you question the model.
+@@ ts5 s1
+An analyst regresses the monthly rupee–dollar rate on the wholesale price index over twenty years. R² is high, t is above 8, and the report says the index drives the exchange rate.
+
+Both series have unit roots. Each wanders without returning to a mean, and both happened to drift upward. The regression sees two rising series and cannot tell that they rise for separate reasons.
+
+This is spurious regression. With two independent random walks the usual t test rejects "no relationship" far more often than 5%, and the rate grows with the sample.
+
+You can see the danger beforehand. If the sample ACF of each series starts near 1 and falls slowly, almost in a straight line, suspect a unit root.
+
+The usual repair is to regress monthly changes on monthly changes. One exception is worth knowing: two series can share the same wandering part, so that a combination of them is stationary. That is cointegration, and then a relation between the levels is real.
+@@ np4 s1
+Two analysts study the same ten years of crude oil and gasoline prices. One reports r = 0.72, the other ρ = 0.35. Both are correct. Which belongs in the report?
+
+It depends on the claim. "Gasoline rises in proportion to crude" is about a straight line, so use r. "The same years are expensive for both" is about order, so use ρ.
+
+Do not pick the larger one because it is larger. The gap is itself a finding: here two extreme years carry much of the linear relation.
+
+In general,
+r well above ρ: suspect a few extreme points.
+ρ well above r: suspect a curved but steadily rising relation.
+
+Ten years is also a small sample. The exact one-sided p-value for ρ = 0.345 at n = 10 is about 0.165, so chance alone could produce it.
+
+When two sound summaries disagree this much, report both and explain why.
+@@ ts6 s1
+An analyst regresses one trending economic series on another and finds a large t and a high R². The two series were in fact simulated as independent random walks.
+
+This is not bad luck. For independent random walks, the share of samples with a "significant" slope at the 5% level rises towards 1 as the sample grows.
+
+A random walk stays wherever it has wandered, so over any period it seems to have a direction. Two series with a direction look related.
+
+What fails is the standard error. The usual formula assumes stationary errors, but these residuals wander too. The uncertainty is understated, and more so as n grows, so t gets larger instead of more reliable.
+
+There are two repairs. Difference both series and regress the changes, which loses information about levels. Or test for cointegration: if some combination of the levels is stationary, the relation is real.
+
+Either way, check each series for a unit root before regressing levels on levels.
+@@ 10a5 s7
+A birth rate or a death rate is high or low only against another place or year. The sex ratio at birth is different: it has a benchmark.
+
+Across human populations about 105 boys are born for every 100 girls. In India's convention, females per 1,000 males, that is
+    1000/1.05 = 952
+Higher male mortality at later ages then reverses the excess.
+
+The SRS figure for 2022-24 is 918, well below 952. By state it runs from 978 in Chhattisgarh and 974 in Kerala to 872 in Uttarakhand. Biology does not change so much between states, so gaps this wide need another explanation. Sampling error and the quality of reporting also play a part, so the figure alone does not prove one cause.
+
+For the exam, check three things.
+The convention: a figure near 1,050 is males per 1,000 females.
+The period: a three-year average.
+The reading: this indicator does not follow a story of steady improvement.
+Q: A table lists a sex ratio at birth of 1,050 for one country and 918 for India. Can the two be compared directly?
+A: No. The first counts males per 1,000 females, the second females per 1,000 males. Convert first: 1,050 males per 1,000 females is 1000/1.05 = 952 females per 1,000 males, and that is the number to set beside 918.
+@@ t6 s1
+A team is specifying a vibration monitor that must estimate a shaft's frequency to a stated tolerance. How long should it sample, how fast, and can many readings rescue a cheap, noisy sensor?
+
+Trying algorithms cannot answer this, because the answer must hold for any algorithm. The team needs a floor: the smallest variance any unbiased estimator can reach. That is 1/(n I(θ)). It needs only the measurement model, with no data and no code.
+
+Radar and satellite navigation are designed this way. If the bound says the accuracy is out of reach, no processing will reach it, and the specification must change.
+
+Two results guide the design.
+More readings: the variance floor falls like 1/n, so half the error costs four times the data.
+Better processing: efficiency is bound ÷ achieved variance. Near 1, the algorithm has nothing left to gain. Far below 1, improve the algorithm before buying hardware.
+@@ ts10 s8
+A model of daily returns passes every linear check. The ACF and PACF are flat, the residual test passes, and the fitted model is nearly white noise.
+
+It is then used to set a risk limit, and it does badly. In quiet periods the limit is far too wide; in turbulent periods it is broken again and again.
+
+The missed feature is in the squares. A large move today makes a large move tomorrow more likely, in either direction. The returns are uncorrelated, but their squares are not.
+
+Wold's theorem does not promise more. Its shocks εₜ are uncorrelated, which is weaker than independent. So the linear part of the model was right, and the assumption of a constant conditional variance was wrong.
+
+The check is one line: the ACF of the squared residuals. The repair is a model for the variance, such as ARCH, and the equation for the level can stay as it is.
+@@ ts1 s1
+A fitted model returns an MA coefficient of 1.000, flagged at the boundary, with an enormous standard error. The analyst blames the optimiser.
+
+The optimiser has probably done its job. θ = 1 is the edge of the invertible region, and the likelihood is nearly flat there. A flat likelihood means a poorly determined estimate, and so a huge standard error.
+
+The useful question is why the data push θ to the edge.
+Over-differencing is the usual reason. Differencing white noise gives εₜ − εₜ₋₁, an MA(1) with θ exactly 1, variance 2σ² and lag-1 autocorrelation −0.5. Try the model without the difference.
+Filtering is another. A series that was already smoothed or aggregated can show the same thing, so model the original series if you can.
+
+Compare the AR side: a coefficient near 1 points to a unit root and to the Dickey–Fuller test. An AR value near 1 suggests too little differencing, an MA value near 1 too much.
+@@ mle s1
+In the Second World War the Allies needed to know how many tanks Germany was building. Intelligence reports suggested 1,000 to 1,550 a month.
+
+Statisticians used the serial numbers on captured tanks. If the numbers run from 1 to N and the captured tanks are a random sample, the data come from a uniform distribution with unknown upper end N.
+
+The likelihood is zero for any N below the largest serial seen and falls as N rises above it. So the MLE is the largest serial number, m. It can never exceed N, so it is biased downwards.
+
+The correction adds about one average gap:
+    N̂ = m + m/k − 1
+With k = 10 tanks and m = 1,200 this is 1,200 + 120 − 1 = 1,319.
+
+After the war the records could be checked. For August 1942 the statistical estimate was 327 a month and the truth 342. Intelligence had said 1,550. It was not perfect: June 1940 gave 169 against an actual 122.
+@@ pr7 s1
+An analyst checks Jensen's inequality by simulation, averaging 1/X over a million Exponential(1) values. The answer is about 15. With ten million values it is about 40. The code is correct.
+
+The quantity does not exist as a finite number. Near zero the density is close to 1, and
+    E(1/X) = ∫₀^∞ (1/x)e^(−x) dx
+diverges there. Larger samples contain smaller values of X, whose reciprocals are huge, so the average keeps climbing.
+
+Jensen is safe. It says E(1/X) ≥ 1/E(X) = 1, and infinity satisfies that. Only the experiment was wrong.
+
+Choose a distribution that stays away from zero. For Uniform(1, 3),
+    E(1/X) = (ln 3)/2 = 0.549 and 1/E(X) = 0.5
+which confirms the inequality.
+
+Remember the symptom: a sample mean that does not settle as n grows points to a mean that is infinite or undefined, as with the Cauchy. More data will not help.
+@@ ts2 s8
+A series of 150 values has ACF 0.55, 0.32, 0.17, 0.10, 0.05 and PACF 0.55, 0.03, −0.04, 0.02. The PACF stops at lag 1, so an AR(1) is fitted, with φ̂ = 0.55.
+
+A colleague fits an ARMA(1,1) and gets a slightly better log-likelihood. Both sets of residuals pass. Which model is right?
+
+A better fit was certain. The AR(1) is the ARMA(1,1) with θ = 0, so the larger model can never fit worse. The question is whether it improves enough.
+AIC charges 2 per parameter, so log L must rise by more than 1.
+BIC charges log 150 = 5.0, so log L must rise by more than 2.5.
+A slight improvement passes neither. The interval for θ will probably cover 0 as well.
+
+So work in three steps. Use the plots to choose candidates, compare them with AIC or BIC, and check the residuals of the winner. The plots narrow the choice; they do not make it.
+@@ pr10 s8
+Teams A and B take calls from one stream. A handles half as many as B. Four calls arrived in the last hour. What is the probability that exactly one went to A?
+
+The arrival rate is unknown, and that turns out not to matter. Treat the two streams as independent Poisson counts with rates λ and 2λ. Given a total of 4, A's count is Binomial(4, 1/3): λ cancels, because the total is already known and only the split is left.
+
+    P(one to A) = 4 × (1/3) × (2/3)³ = 32/81 = 0.395
+The expected number is 4/3.
+
+Exact tests use the same idea. Fisher's exact test fixes the margins of a 2 × 2 table so that the unknown common probability drops out.
+
+Conditioning removed one unknown, not all of them. The ratio 1 : 2 had to be given. Knowing only that the teams differ would not be enough.
+@@ pr13 s8
+Two groups both report r = 0.6 and a significant correlation. One has 12 observations, the other 200.
+
+The 95% intervals for ρ are very different:
+    n = 12: 0.04 to 0.87
+    n = 200: 0.50 to 0.68
+
+The first group calls the association strong. Its interval excludes zero, but only just, and allows almost any positive value. A ρ of 0.1 and a ρ of 0.85 both fit its data. Only the second group can say something about the size.
+
+The mistake is to read a rejected null as an estimate. The p-value 0.039 says that ρ is probably not zero, and nothing about how large it is.
+
+The first interval is also lopsided: 0.56 below the estimate and 0.27 above, because ρ cannot pass 1. A symmetric r ± 1.96 s.e. ignores this.
+
+So test ρ = 0 with t. For the size of ρ, change to Fisher's z, build the interval there, and change back.
+@@ ma1 s1
+An analyst models salary with an intercept and four columns, one for each of four departments. Another program gives quite different coefficients for the same data, yet the residuals are identical.
+
+Look at the columns. The four department columns add up to a column of ones, which is the intercept. So there are five columns but rank 4, and the nullity is 1.
+
+This leaves one free direction: add c to the intercept, subtract c from all four department effects, and every fitted value stays the same. The data cannot choose between these answers, and each program picks its own. Differences between departments are the same in all of them.
+
+The repair is to remove the redundancy. Drop one department column, or drop the intercept, or make the effects add to zero. Each gives full rank, and each gives the coefficients a slightly different meaning.
+
+The test to remember: X′X is invertible exactly when X has full column rank, because the two ranks are equal.
+@@ pr7 s8
+A part has mean 50 mm and standard deviation 0.5 mm. The specification is ±1.5 mm. Does an interval holding at least 95% of production fit inside it?
+
+Chebyshev, with 1/k² = 0.05, gives k = √20 = 4.47 and 50 ± 2.24 mm. The process seems to fail.
+The normal distribution gives 50 ± 1.96 × 0.5 = 50 ± 0.98 mm. The process passes easily.
+
+Both are correct under their own assumptions. Chebyshev needs only a finite variance. The normal interval needs normality and is 2.3 times narrower.
+
+So the decision rests on whether the data are close to normal. Check that with a few hundred measurements and a normal plot. If they are skewed, an interval from the sample quantiles still beats Chebyshev and assumes little.
+
+A method with no assumptions cannot be wrong for that reason, but it can be too wide to use. Here it would reject a good process.
+@@ ma1 s7
+A model with 40 observations, an intercept and 5 predictors has 40 − 6 = 34 residual degrees of freedom. The analyst adds two predictors and expects 32. The software says 33.
+
+One new column is a linear combination of columns already present. The matrix gained two columns but only one rank.
+
+Degrees of freedom count rank, not columns:
+    residual df = rank(I − H) = n − rank(X) = 40 − 7 = 33
+
+The same rule explains every ANOVA table. The model has rank(H) degrees of freedom and the residuals rank(I − H). They add to n because the two matrices split the space into perpendicular parts.
+
+Treat the surprise as a warning. At least one coefficient among the columns involved cannot be estimated, and the software has quietly dropped a column or used a generalised inverse. If the residual df is one too high, one column is redundant. Find it before reading the coefficients.
+@@ pr13 s1
+A pilot study of four patients finds a correlation of 0.97 between a biomarker and a severity score. The report calls the association near-perfect.
+
+First ask what r looks like when there is no association. For n = 4 it is uniform on (−1, 1), so every value is equally likely, and
+    P(|r| ≥ 0.97) = 0.03
+So the result is just significant: the 5% critical value at n = 4 is 0.95.
+
+That is thin evidence. If the team screened many biomarkers, one value this large could easily come from chance.
+
+The critical value shows how much n matters:
+n = 4: 0.95
+n = 12: 0.576
+n = 30: 0.361
+A value of 0.6 means nothing with four patients and is highly significant with thirty.
+
+So r cannot be read on its own. Always give n beside it.
+@@ ma4 s8
+Three students find the interval of convergence of Σ(x − 2)ⁿ/n. All get radius 1 about the centre 2. They write (1, 3), [1, 3] and [1, 3). Only the third is right.
+
+The first stopped at the radius. The ratio test gives only the open interval and says nothing at the endpoints.
+
+The second assumed that both ends behave alike. That is true for a geometric series, but not in general.
+
+The third substituted both ends.
+At x = 1: Σ(−1)ⁿ/n converges by the alternating series test.
+At x = 3: Σ1/n is the harmonic series and diverges.
+
+Why can they differ? Inside the radius the series converges absolutely, so signs do not matter. At these endpoints the absolute series is Σ1/n, which diverges, so only cancelling signs can save it. One end has them and the other does not.
+
+So there are three steps: the radius, then one endpoint, then the other.
+@@ pr8 s7
+A team runs twenty independent tests at the 5% level, finds one significant, and reports it as a discovery.
+
+Suppose every null is true. The probability of at least one false positive is
+    1 − 0.95²⁰ = 0.6415
+The expected number of false positives is 20 × 0.05 = 1. One significant result is just what chance predicts.
+
+Bonferroni's correction tests each hypothesis at α/m = 0.05/20 = 0.0025. The probability of any false positive is then at most 5%.
+
+If the tests are independent, an exact level is available: 1 − 0.95^(1/20) = 0.00256, only slightly larger. Bonferroni is still the usual choice because it needs no independence, and tests in one study often share subjects or outcomes.
+
+Always report how many tests were run. One significant result out of one and one out of twenty are very different claims.
+@@ 10a3 s7
+In 1782 Euler asked whether 36 officers, of six ranks and six regiments, can stand in a 6 × 6 square so that every row and column has each rank once and each regiment once. He could not do it. He conjectured that it is impossible for every order 4k + 2: 6, 10, 14 and so on.
+
+For order 6 he was right; it was proved by listing cases in 1900. For the others he was wrong. In 1959 R. C. Bose and S. S. Shrikhande built a square of order 22, and E. T. Parker built one of order 10. Together they showed that the conjecture fails for every order 4k + 2 above 6.
+
+The link with statistics is direct. Mahalanobis had brought Bose into statistics to work on field experiments, and orthogonal Latin squares are a design for them.
+
+For the exam: the three names, order 22 from Bose and Shrikhande, order 10 from Parker, and the orders with no such pair, 2 and 6.
+Q: For which orders n is there no pair of orthogonal Latin squares?
+A: Only n = 2 and n = 6. Euler was right about 6 and wrong about 10, 14, 18 and every later order of the form 4k + 2.
+@@ mle s9
+An engineer has 400 units on test. When the test stops, 60 have failed and 340 are still running. Leaving out the 340 would make the product look far worse than it is.
+
+Maximum likelihood uses both kinds of unit.
+Failed at time t: contributes the density f(t; θ).
+Still running at time t: contributes the survival probability 1 − F(t; θ).
+The likelihood is the product of all 400 terms, and the rest of the method is unchanged.
+
+Invariance then gives the numbers the company needs. B10 life is the time by which 10% of units fail. It is a function of θ, so its MLE is the same function of θ̂.
+
+Check the fit against the physics. In a Weibull model a shape below 1 means a falling failure rate, typical of manufacturing faults, and a shape above 1 means wear-out. If the shape contradicts what is known about the product, do not trust the B10 life.
+Q: What does a unit still running at 1,000 hours contribute to the likelihood?
+A: Its survival probability 1 − F(1000; θ), the probability of lasting longer than 1,000 hours. Using the density f(1000; θ) would treat it as a failure at that moment, and leaving it out would throw away evidence of long life.
+@@ t14 s1
+A supplier claims that yarn breaks per shift follow a stated distribution: mostly zero or one, sometimes two, rarely more. The mill has a month of counts.
+
+The mean cannot settle it. Too many quiet shifts and too many disastrous ones can average to exactly the promised value.
+
+So compare category by category. For zero, one, two, three or more breaks, the claim gives an expected number of shifts and the records give the observed number.
+
+A difference must be judged against its expected count. Observing 15 where 10 were expected is a real mismatch; observing 1,500 where 1,505 were expected is nothing. That is why each squared difference is divided by E:
+    (15 − 10)²/10 = 2.5 but (1500 − 1505)²/1505 = 0.017
+
+Very small expected counts cause trouble. One shift where 0.3 was expected adds (0.7)²/0.3 = 1.63 by itself. Such categories are merged first, as section 8 explains.
+@@ ma4 s1
+An analyst needs 1/(1 − x) at x = 1.5 and uses 1 + x + x² + x³ + ⋯, expecting more terms to give a better answer. The true value is 1/(1 − 1.5) = −2.
+
+The partial sums are 1, 2.5, 4.75, 8.125, 13.19, … Each step moves further from −2. Even the sign is wrong.
+
+The arithmetic is fine. The formula is being used where it does not hold: Σxⁿ = 1/(1 − x) only for |x| < 1.
+
+Nothing warns you. The first few sums look like a sequence on its way to a limit, and any of them could be reported.
+
+Statistics has the same trap. The mgf of a geometric is peᵗ/(1 − qeᵗ) only for t < −ln q. Beyond that the formula still returns a number, and the number means nothing.
+
+So find the radius, check that your point lies inside it, and only then cut the series off.
+@@ pr3 s1
+An insurer's motor policies average one claim per policy per year. The actuary treats the claims as Poisson with that mean and sets the reserves.
+
+The average proves right, but bad years are worse and more frequent than the model allows.
+
+Policyholders are not alike. Each has their own claim rate, so claims arise in two stages: a rate is drawn, then the claims at that rate. The law of total variance gives
+    variance = average Poisson variance + variance of the rates
+The model kept the first part and left out the second.
+
+A Poisson count with a random rate always has variance above its mean. This is overdispersion. If the rates follow a Gamma distribution, the counts are negative binomial, which is why insurers use that model. Section 7 derives it.
+
+Checking averages could not reveal this, because both models have the same mean. Compare the variance with the mean instead.
+@@ pr8 s1
+A system has seven independent components, each failing with probability 0.2. An engineer reports the probability that at least one fails as 7 × 0.2 = 1.4.
+
+A probability above 1 gives the error away. With four components the same method gives 0.8, which looks reasonable and is just as wrong: the truth is 1 − 0.8⁴ = 0.590.
+
+Go through the complement. All seven survive with probability 0.8⁷ = 0.2097, so at least one fails with probability 0.7903.
+
+The sum 1.4 is the expected number of failures, which may exceed 1. It equals P(at least one) only when no two failures can happen together.
+
+It is also an upper bound: Bonferroni's inequality says P(∪Aᵢ) ≤ ΣP(Aᵢ). For rare events the bound is close to the truth, which is why the mistake often goes unnoticed.
+@@ 10a4 s6
+Follow housing from the survey into the index. The old CPI, base 2012 = 100, priced housing in urban areas only. Rural households mostly own their homes and pay no rent, so rural housing was left out.
+
+The 2023-24 consumption survey asked what rural households spend on housing: rent, but also repairs, water supply and related services, which owners pay too. That spending was large enough to include.
+
+So the new series, base 2024 = 100, covers rural housing, and the housing weight rises from 10.07% to 11.88%. Nobody chose that number; it is the share the survey found.
+
+The same survey reshaped the rest. Streaming services came in; VCR and DVD players, tape recorders and coir rope went out. Food and beverages fell from 45.86% to 40.10%.
+
+That last change is a favourite exam trap. A smaller weight means a smaller share of the budget. It does not mean that food became cheaper.
+Q: The food weight fell from 45.86% to 40.10%. Did households spend less on food?
+A: That does not follow. A weight is a share of the total budget. If total spending grows faster than food spending, the food share falls even while the amount spent on food rises. The weight says nothing by itself about food prices either.
+@@ 10a3 s3
+In 1945 the Bulletin of the Calcutta Mathematical Society printed a paper by C. R. Rao, then a young statistician at the ISI: "Information and the accuracy attainable in the estimation of statistical parameters". It holds three famous ideas.
+
+A bound: the variance of an unbiased estimator is at least the reciprocal of the Fisher information. Harald Cramér found it independently, so it is the Cramér–Rao bound.
+An improvement: conditioning an unbiased estimator on a sufficient statistic never increases its variance. David Blackwell also found this independently, hence Rao–Blackwell.
+A distance: Rao used the Fisher information to measure how far apart two distributions are. This is the start of information geometry.
+
+The exam point is the names. Each hyphen marks two independent discoveries, not a joint paper.
+
+Rao later gave us the score test and orthogonal arrays. He received the US National Medal of Science in 2002 and the International Prize in Statistics in 2023.
+Q: Did Rao and Blackwell write the Rao–Blackwell theorem together?
+A: No. Each found it independently, and the double name records that. The same is true of Cramér and Rao for the variance bound.
+@@ t16 s1
+A hospital network records whether patients improved at three centres. The table has three columns for the centres and two rows for the outcome.
+
+What the test means depends on how the data arrived.
+180 cases taken from the combined records, then sorted by centre: no centre total was fixed. The hypothesis is that centre and outcome are independent.
+60 cases chosen from each centre: the column totals were fixed. The hypothesis is that the three improvement rates are equal, which is homogeneity.
+
+The arithmetic is the same: the same expected counts, the same statistic, the same 2 degrees of freedom. Only the wording of the conclusion changes.
+
+Neither design explains why. A centre with worse results may simply have sicker patients, and this table cannot show that.
+
+A third design has one sample and one classification, compared with a claimed distribution. That is goodness of fit, topic 4.14, with a different rule for the degrees of freedom.
+@@ ts3 s1
+A reservoir engineer has forty years of monthly inflows and must plan next month's releases. The records give two correlations: 0.8 between neighbouring months, and 0.5 between months two apart.
+
+A forecast needs weights for last month and for the month before. The weights are not 0.8 and 0.5.
+
+The reason is double counting. Two months ago influenced last month, and last month influences this one. That indirect route alone would give a lag-2 correlation of
+    0.8 × 0.8 = 0.64
+The measured value is only 0.5. So the direct influence of two months ago must be negative, to bring 0.64 down to 0.5.
+
+This is what the June 2026 question tested: both correlations are positive, yet the second coefficient is negative.
+
+The Yule–Walker equations separate the two routes. They are two linear equations in two unknowns, and the next section derives them.
