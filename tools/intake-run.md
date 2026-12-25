@@ -88,11 +88,12 @@ Do not re-run a command to see output you already have, and do not open page ima
 <!-- only: transcribe explain fix repeats any -->
 ## Question documents
 
-**Transcribe** (task `transcribe`). **Fill the worksheet in batches in batches, solving and explaining as you go.** It lives in the workspace and survives between
+**Transcribe** (task `transcribe`). **Fill the worksheet in batches, solving and explaining as you go.** It lives in the workspace and survives between
    runs, so a long document takes several runs. In this run, add **at most 25 questions**, continuing where `next`
    says. Give `covers` (the first and last question numbers printed in the document) in your first batch file. For
    each question, while you have it in front of you:
-   - transcribe the stem as printed from the page image, and record the printed key;
+   - transcribe the stem as printed from the page image, and record the printed key exactly as printed (a
+     range stays a range), never your own value; write a sequence as {Xₙ}, n ≥ 1, not {Xₙ}_{n≥1};
    - solve it, and write the `explanation`: a short worked solution in your own words that ends at the keyed option. A
      multiple-correct question also gets `whys`, one reason per statement; a numeric one gets `check`, a one-line sanity
      check;
@@ -105,6 +106,12 @@ Do not re-run a command to see output you already have, and do not open page ima
      answer. A question that fails is `left-out` with a note saying exactly what is wrong ("the density integrates to
      5/4"), even when the printed key matches a mechanical working. Found in review on 28 Nov 2026: three of 27
      questions in one test series were flawed this way;
+   - **with no printed key, keep only what is settled.** Keep the question if one option is right by definition, rule,
+     date, measurement or calculation and you can say why each other option is wrong. Leave it out ("no printed key;
+     options 2 and 3 are both defensible") when it asks for the main focus, best method, most important factor or school
+     of thought and a standard textbook could support a second option, or when its wording is loose. Never present an
+     opinion as a fact in an explanation. A question on another paper's subject (pollution, general awareness) is
+     `left-out` as off the syllabus; do not file it under the nearest topic;
    - **save every few questions** so a stopped run loses little: write `batch.json` (`{"covers": {...}, "items":
      [{"n": .., "page": .., "format": .., "decision": .., "topic": .., "stem": .., "options": [..], "printedKey": ..,
      "answer": .., "explanation": ..}, ...]}`) and `batch_verify.py` (the `def q<n>()` functions and their imports) in
