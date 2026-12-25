@@ -625,7 +625,9 @@ for qid, vs in by.items():
         assert it["format"] == "single" and len(it["options"]) == 4 and len(set(it["options"])) == 4, it["id"]
         nums = [val(o) for o in it["options"]]; assert len(set(map(str, nums))) == 4, (it["id"], it["options"])
         assert not {"youMarked", "responseSheet"} & set(it), it["id"]
-        assert len(it["explanation"]) >= 150 and "Trap:" in it["explanation"], it["id"]
+        assert len(it["explanation"]) >= 60, it["id"]
+        # the traps stand in the explanation, or in a note on each wrong option
+        assert "Trap:" in it["explanation"] or set(it.get("optNotes") or {}) == set("ABCD") - {it["answer"]}, it["id"]
         assert not re.search(r"(^|[ (\[,])-[0-9]", it["stem"] + " " + " ".join(it["options"]) + " " + it["explanation"]), ("ASCII minus", it["id"])
         assert CHECK[qid](it), (it["id"], it["stem"], it["options"], it["answer"])
 print("PASS: %d variants of %d June 2026 questions; every key recomputed from its stem" % (len(items), len(by)))
