@@ -607,7 +607,8 @@ function loadRegister() {
    text (first pages), textChars, inProgress: {kind, done, total} | null }. */
 function classify(f, register, seen) {
   const name = f.name, text = f.text || "";
-  const banked = register.find(s => (s.sha256 || []).includes(f.sha256) || (s.files || []).some(n => n.toLowerCase() === name.toLowerCase()));
+  // an entry marked "partial" is a paper that was closed too early: it goes back in the queue, and build makes it "banked"
+  const banked = register.find(s => s.status !== "partial" && ((s.sha256 || []).includes(f.sha256) || (s.files || []).some(n => n.toLowerCase() === name.toLowerCase())));
   if (banked) return { decision: "skip", why: "already in the app: " + banked.title + " → " + (banked.outputs || []).join(", ") };
   if (seen[f.sha256]) return { decision: "skip", why: "duplicate of " + seen[f.sha256] };
   if (f.bundled) return { decision: "skip", why: "assessed; waits in the next bundled PR (.cache/intake/bundle/)" };
@@ -729,6 +730,19 @@ function symbolsMangled(text) {
     /â[\u0080-¿Œ-˜–-›€™]|Ã[\u0080-¿]|Â[ -¿]/.test(text));   // UTF-8 read as cp1252: "âˆ’" for −, "Â²" for ²
 }
 
+/* A paper closed too early. `covers.to` is the run's own guess, and on 24 Dec 2026 three papers were called complete at the
+   number where a batch happened to stop: GDC 2026 at Q100 of 120, BHU 2019 at Q25 of 100 (page 14 of 46) and UP Higher
+   Education 2026 at Q38 of 100 (page 13 of 32). So when every number is accounted for but more than END_PAGES pages follow
+   the last question, the worksheet stays open until someone has looked at them: either a later question is found and
+   `covers.to` goes up, or `covers.endsOn` names the last page that prints a question (rough work, key or solutions after). */
+const END_PAGES = 3;
+function endsEarly(src, sheet) {
+  const cov = (sheet && sheet.covers) || {}, ps = ((sheet && sheet.items) || []).flatMap(q => [].concat(q.page)).filter(Number.isInteger);
+  if (!ps.length || !Number.isInteger(cov.to)) return null;
+  const last = Math.max(...ps);
+  return src.pages - last > END_PAGES && cov.endsOn !== last ? { last, to: cov.to, pages: src.pages } : null;
+}
+
 function checkQuestions(src, sheet, S) {
   const P = [], items = Array.isArray(sheet.items) ? sheet.items : null;
   if (!items) return ["questions.json needs an items array"];
@@ -774,6 +788,8 @@ function checkQuestions(src, sheet, S) {
     if (missing.length) P.push("not accounted for: Q" + missing.slice(0, 20).join(", Q") + (missing.length > 20 ? " and " + (missing.length - 20) + " more" : "") + ". Every question is kept, a repeat or left out with a note");
     const outside = Object.keys(seen).map(Number).filter(n => n < cov.from || n > cov.to);
     if (outside.length) P.push("Q" + outside.join(", Q") + " lie outside covers " + cov.from + "-" + cov.to);
+    const early = !missing.length && endsEarly(src, sheet);
+    if (early) P.push("the worksheet ends at Q" + early.to + " on page " + early.last + " but the source has " + early.pages + " pages: look at the pages after it, then raise covers.to to the last question printed, or set covers.endsOn to " + early.last + " if no question follows");
   }
   return P;
 }
@@ -881,7 +897,7 @@ function explain(id, opts) {
 const BATCH_FIELDS = ["n", "page", "format", "decision", "topic", "stem", "options", "statements", "items", "pairs", "printedKey", "answer", "keyNote", "note", "explanation", "whys", "check"];
 /* The field reference a first batch needs, so a run does not read the 20 KB docs/SOURCE_INTAKE.md for it. */
 const FIELD_GUIDE = [
-  "Batch file shape (batch.json): {\"covers\": {\"from\": <first Q printed>, \"to\": <last Q printed>}, \"items\": [ ... ]}; covers only in the first batch.",
+  "Batch file shape (batch.json): {\"covers\": {\"from\": <first Q printed>, \"to\": <last Q printed; look at the source's last pages, do not guess>}, \"items\": [ ... ]}; covers only in the first batch.",
   "Each item: n (printed number), page (int or [ints]), format (single | multi | numeric), decision (keep | repeat | left-out),",
   "  topic (an id from `node tools/intake.js topics <word>`), stem (as printed, Unicode maths), options (single: the four printed),",
   "  statements (multi: the four printed), printedKey (single: A-D; multi: true letters e.g. \"AC\"; numeric: the value), answer (what you",
@@ -930,6 +946,12 @@ function nextBatch(id, opts) {
         : "Topic ids: node tools/intake.js topics <word> (e.g. topics poisson). Do not read seed/catalog.json.",
       last ? "Last entry: " + JSON.stringify(pick(last)) : "No entries yet.\n" + FIELD_GUIDE].join("\n") };
   }
+  const early = endsEarly(src, sheet);
+  if (early) return { stage: "transcribe", text: [
+    "Worksheet: Q" + cov.from + "-Q" + cov.to + " are all accounted for, but they end on page " + early.last + " of " + early.pages + ". `to` must be the last question printed in the source, not where a batch stopped.",
+    "Look at the last page that prints a question: open " + pagesDir + "/p" + pad3(early.last + 1) + ".png, then page images from the end (p" + pad3(early.pages) + ".png) backwards.",
+    "If questions follow, put {\"covers\": {\"from\": " + cov.from + ", \"to\": <last question number>}, \"items\": [...]} with the next batch, from Q" + (cov.to + 1) + ".",
+    "If none do (rough work, a key, solutions), put {\"covers\": {\"from\": " + cov.from + ", \"to\": " + cov.to + ", \"endsOn\": " + early.last + "}, \"items\": []}."].join("\n") };
   const st = explainStatus(sheet, vsrc, +opts.batch || 30);
   return { stage: st.left ? "explain" : "build", text: ["Worksheet complete: " + items.length + " entries; explained and recomputed " + st.done.length + " of " + st.kept + " kept questions.",
     ...st.problems.map(p => "  - " + p),
@@ -1319,4 +1341,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
