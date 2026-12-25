@@ -69,6 +69,6 @@ VIS["s6"] = [
             "The error df is (p − 1)(p − 2) = 6 for the Latin square.")]
 VIS["s6"][1]["alt"] = ("A three by three table of letters A, B and C. Row 3 has C twice and column 3 has C twice, so four cells are flagged red: "
                        "the table is not a Latin square.")
-write("seed/lesson_design_t2.json", VIS, "4.5",
+write("seed/lesson_design_t2.json", VIS, "4.6",
       "visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; "
       "verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design.")

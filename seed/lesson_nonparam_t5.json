@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Test selection → Match test to design",
  "engine": "B",
  "engineName": "Design first, target second, test last.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
  "scenes": [
   {
    "kind": "foundation",
@@ -853,7 +853,123 @@
    "ask": {
     "q": "What is the safest order for selecting a test?",
     "nudge": "Design first, target second, test last."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "From the question to the rank test",
+     "alt": "Decision diagram. Is it about association? If yes: Spearman's ρ or Kendall's τ. Is it about a whole distribution? If yes: Kolmogorov–Smirnov. Is it about the order of a sequence? If yes: Runs test. Are the observations linked? If yes: Two: signed-rank or sign. More: Friedman. Otherwise: Two groups: Mann–Whitney. More: Kruskal–Wallis.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it about association?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Spearman's ρ or Kendall's τ",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it about a whole distribution?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Kolmogorov–Smirnov",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is it about the order of a sequence?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Runs test",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Are the observations linked?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Two: signed-rank or sign. More: Friedman",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Two groups: Mann–Whitney. More: Kruskal–Wallis",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Read the target first, then the design. Kruskal–Wallis and Friedman say that something differs, not which pair."
+    }
+   ]
   },
   {
    "kind": "quiz",

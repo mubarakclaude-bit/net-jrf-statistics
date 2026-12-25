@@ -6,7 +6,7 @@
  "breadcrumb": "Time series → Non-stationarity → The random walk",
  "engine": "B",
  "engineName": "Time series — the process that accumulates every shock it receives",
- "version": "1.3",
+ "version": "1.5",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -200,7 +200,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, November 2026: visuals added (visuals_ts6.py) — an animated shock fade over phi, a random walk against an AR(1) at phi = 0.99 on the same shocks, the drift-model anatomy, the random walk's correlation sqrt(t/(t+k)), trend- against difference-stationary paths, a three-condition comparison, a seeded spurious-regression simulation and a drift forecast fan. Asserts 0.995, 0.976, 0.953, 0.913, 0.816, 0.015 and 0.669 for phi^40, the 50 sigma-squared variance at 0.99, the shared-shock identities, and monotone rejection rates in the simulation. Authored November 2026, the third lesson of the time-series module. PYQ anchor: June 2026 Q23 (official answer D) — the mean and variance of a random walk with drift are tμ and tσ²ₑ. The lesson was built anyway because the question's nine variants extend well beyond it, into weak versus strict stationarity, the trend-stationary distinction, over-differencing and the ARIMA(0,1,0) label, and because the random walk is the canonical non-stationary process the rest of the module is defined against. Every figure was computed and cross-checked against a 200,000-path simulation with μ = 0.5 and σ = 2: the means at t = 1, 5, 20, 40 came to 0.495, 2.496, 9.990, 19.956 against the exact 0.5, 2.5, 10, 20, and the variances to 3.99, 19.99, 79.89, 159.36 against 4, 20, 80, 160; the driftless case gave mean −0.0102 and variance 79.89 at t = 20; and the correlation √(t/(t+k)) was confirmed at (t,k) = (10,5), (20,20), (5,45) and (30,30) as 0.8164, 0.7070, 0.3141 and 0.7075 against 0.8165, 0.7071, 0.3162 and 0.7071. The over-differencing result was verified separately: differencing white noise gives variance 2.0102 against the exact 2 and lag-1 autocorrelation −0.4998 against −0.5, with θ = 1 exactly on the invertibility boundary. Scope was set deliberately against the two time-series lessons already built: topic 7.5 owns unit-root testing, the Dickey–Fuller test and general ARIMA orders, and 7.3 owns Yule–Walker, so both are cross-referenced rather than repeated. Uses the existing `ar-acf` visualisation rather than a new one, since a random walk is the AR(1) case φ = 1 and the chart correctly refuses to draw an ACF there while naming the failed stationarity condition — which is the right picture for this topic. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, November 2026: visuals added (visuals_ts6.py) — an animated shock fade over phi, a random walk against an AR(1) at phi = 0.99 on the same shocks, the drift-model anatomy, the random walk's correlation sqrt(t/(t+k)), trend- against difference-stationary paths, a three-condition comparison, a seeded spurious-regression simulation and a drift forecast fan. Asserts 0.995, 0.976, 0.953, 0.913, 0.816, 0.015 and 0.669 for phi^40, the 50 sigma-squared variance at 0.99, the shared-shock identities, and monotone rejection rates in the simulation. Authored November 2026, the third lesson of the time-series module. PYQ anchor: June 2026 Q23 (official answer D) — the mean and variance of a random walk with drift are tμ and tσ²ₑ. The lesson was built anyway because the question's nine variants extend well beyond it, into weak versus strict stationarity, the trend-stationary distinction, over-differencing and the ARIMA(0,1,0) label, and because the random walk is the canonical non-stationary process the rest of the module is defined against. Every figure was computed and cross-checked against a 200,000-path simulation with μ = 0.5 and σ = 2: the means at t = 1, 5, 20, 40 came to 0.495, 2.496, 9.990, 19.956 against the exact 0.5, 2.5, 10, 20, and the variances to 3.99, 19.99, 79.89, 159.36 against 4, 20, 80, 160; the driftless case gave mean −0.0102 and variance 79.89 at t = 20; and the correlation √(t/(t+k)) was confirmed at (t,k) = (10,5), (20,20), (5,45) and (30,30) as 0.8164, 0.7070, 0.3141 and 0.7075 against 0.8165, 0.7071, 0.3162 and 0.7071. The over-differencing result was verified separately: differencing white noise gives variance 2.0102 against the exact 2 and lag-1 autocorrelation −0.4998 against −0.5, with θ = 1 exactly on the invertibility boundary. Scope was set deliberately against the two time-series lessons already built: topic 7.5 owns unit-root testing, the Dickey–Fuller test and general ARIMA orders, and 7.3 owns Yule–Walker, so both are cross-referenced rather than repeated. Uses the existing `ar-acf` visualisation rather than a new one, since a random walk is the AR(1) case φ = 1 and the chart correctly refuses to draw an ACF there while naming the failed stationarity condition — which is the right picture for this topic. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -279,12 +279,12 @@
     "teaser": "Two unrelated random walks are regressed on each other and the relationship is highly significant.",
     "title": "The spurious regression, and why it happens",
     "body": [
-     "An analyst has two economic series, each of which looks like it trends upward over the sample. Regressing one on the other gives a large t-statistic, a high R², and an apparently strong relationship.",
-     "The two series were in fact generated as independent random walks, with no connection whatever. The regression is spurious, and the problem is not bad luck — it happens most of the time. With independent random walks, the proportion of samples in which the slope appears significant at the 5% level rises towards 1 as the sample grows, rather than settling at 0.05.",
-     "The cause is the accumulation. Each series wanders away from its start and stays wherever it has wandered, so over any finite window each one has an apparent direction. Two series each with an apparent direction will appear related, and the usual standard errors are computed under an assumption — stationary, weakly dependent errors — that a random walk violates completely.",
-     "What breaks specifically is the standard error, not the coefficient. The residuals of such a regression are themselves non-stationary, so the usual residual variance understates the true uncertainty by a factor that grows with the sample size. A larger sample makes the t-statistic bigger rather than more honest, which is the opposite of the usual reassurance.",
-     "Two repairs are standard. Difference both series and regress the changes, which is valid because the differences are stationary — at the cost of discarding information about levels. Or test formally whether the two series are cointegrated, meaning some linear combination of them IS stationary, in which case a relationship between the levels is real and can be estimated.",
-     "The diagnostic habit worth forming is to check each series for a unit root BEFORE regressing levels on levels. A significant relationship between two non-stationary series is uninformative until that check has been done."
+     "An analyst regresses one trending economic series on another and finds a large t and a high R². The two series were in fact simulated as independent random walks.",
+     "This is not bad luck. For independent random walks, the share of samples with a \"significant\" slope at the 5% level rises towards 1 as the sample grows.",
+     "A random walk stays wherever it has wandered, so over any period it seems to have a direction. Two series with a direction look related.",
+     "What fails is the standard error. The usual formula assumes stationary errors, but these residuals wander too. The uncertainty is understated, and more so as n grows, so t gets larger instead of more reliable.",
+     "There are two repairs. Difference both series and regress the changes, which loses information about levels. Or test for cointegration: if some combination of the levels is stationary, the relation is real.",
+     "Either way, check each series for a unit root before regressing levels on levels."
     ],
     "q": "Why does a larger sample make the spurious relationship look stronger rather than exposing it?",
     "answer": "Because the standard error is computed under an assumption the data violate. The usual formula treats the regression residuals as stationary with finite variance, but when both series are random walks the residuals are themselves non-stationary and their variance grows with t. So the reported standard error understates the true uncertainty, and the understatement grows with the sample size — making the t-statistic larger as n increases. The coefficient estimate is not the problem; the yardstick used to judge it is. This is why the rejection rate tends towards 1 rather than towards the nominal 5%, and why a unit-root check has to come before the regression."
@@ -2013,12 +2013,11 @@
     "teaser": "A forecaster differences every series as a matter of routine, and one model develops an odd residual pattern.",
     "title": "Over-differencing leaves a fingerprint",
     "body": [
-     "A forecasting team adopts a rule: difference every series once before modelling, since so many economic series have unit roots. One series then produces a fitted model with a strong negative autocorrelation at lag 1 in what should be white-noise residuals, and an estimated MA coefficient very close to 1.",
-     "That pattern is the fingerprint of over-differencing. The series was stationary to begin with, and differencing a stationary series manufactures structure that was not there. In the extreme case, if yₜ was white noise εₜ, then Δyₜ = εₜ − εₜ₋₁, which is an MA(1) with θ = 1 — variance 2σ² instead of σ², and a lag-1 autocorrelation of exactly −0.5.",
-     "The simulation confirms both figures: Var(Δy) came to 2.0102 against the exact 2, and the lag-1 autocorrelation to −0.4998 against the exact −0.5. So differencing has doubled the variance and introduced a correlation, which is the opposite of what the operation was meant to achieve.",
-     "The θ = 1 part matters beyond being untidy. The invertibility condition for an MA(1) is |θ| < 1, so θ = 1 sits exactly on the boundary and the model is non-invertible: it cannot be rewritten as a convergent autoregression, the likelihood surface is badly behaved at the boundary, and estimation routines often return a value pinned at or just below 1 with an unreliable standard error.",
-     "So the diagnostic sequence runs the other way round from the team's rule. Test for a unit root first; difference only if one is found; and if a fitted MA coefficient comes out near 1 after differencing, suspect that the differencing was unnecessary rather than that the model needs another term.",
-     "The general lesson is that both errors are detectable but their signatures differ. Under-differencing leaves a slowly decaying ACF and a near-unit AR root; over-differencing leaves a near-unit MA root. Neither is silent, which is what makes the diagnostic worth running."
+     "A team differences every series once before modelling. One series then shows a lag-1 autocorrelation near −0.5, and the fitted MA coefficient is very close to 1.",
+     "That is the mark of over-differencing. Suppose the series was already white noise, yₜ = εₜ. Then\n    Δyₜ = εₜ − εₜ₋₁\nThis is an MA(1) with θ = 1. Its variance is 2σ² instead of σ², and its lag-1 autocorrelation is exactly −0.5. The lesson's simulation gave 2.0102 and −0.4998.",
+     "The value θ = 1 is awkward. It lies on the edge of the invertible region |θ| < 1, where estimates pile up and standard errors are unreliable.",
+     "So test for a unit root first, and difference only if you find one. If a fitted MA coefficient then comes out near 1, doubt the differencing before adding more terms.",
+     "The opposite error looks different: too little differencing leaves a slowly decaying ACF and an AR root near 1."
     ],
     "q": "What is the specific signature of over-differencing, and why is that particular value awkward?",
     "answer": "A moving-average coefficient estimated close to 1, together with a strong negative autocorrelation at lag 1 in the residuals — exactly −0.5 in the extreme case where the original series was white noise, with the variance doubled from σ² to 2σ². The value is awkward because the invertibility condition for an MA(1) is |θ| < 1, so θ = 1 lies precisely on the boundary: the process cannot be written as a convergent autoregression, the likelihood is ill-behaved there, and estimates pile up at the boundary with unreliable standard errors. It is also diagnostically useful, because under-differencing leaves the opposite fingerprint — a near-unit AR root and a slowly decaying ACF — so the two errors can be told apart."
@@ -2214,6 +2213,98 @@
     "Separate trend-stationary from difference-stationary and give the correct repair for each.",
     "Say what over-differencing produces and why θ = 1 is awkward.",
     "Identify a random walk as ARIMA(0, 1, 0) and explain why its shocks are permanent."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Random walk: what is asked?",
+     "alt": "Decision diagram. Is it the mean at time t? If yes: tμ, so 0 without drift. Is it the variance at time t? If yes: tσ², with or without drift. The correlation of times s < t? If yes: √(s/t): depends on more than the lag. Otherwise: The differences: μ + εₜ, which is stationary.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it the mean at time t?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "tμ, so 0 without drift",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it the variance at time t?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "tσ², with or without drift",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "The correlation of times s < t?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "√(s/t): depends on more than the lag",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "The differences: μ + εₜ, which is stationary",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "μ = 0.5, σ = 2, t = 20: mean 10, variance 80. The correlation between times 25 and 100 is √(25/100) = 0.5."
+    }
    ]
   },
   {

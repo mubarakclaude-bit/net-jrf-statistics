@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Contingency tables",
  "engine": "C",
  "engineName": "Testing — whether two classifications of the same data are related",
- "version": "1.3",
+ "version": "1.5",
  "status": "approved",
  "estMin": 98,
  "objectives": [
@@ -208,7 +208,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t16.py) — the expected-count formula with its numbers, observed against expected for section 4's table, wrong and right degrees of freedom for a 4 by 3 table, the three designs compared, χ² against φ as counts double, and the dimension derivation. Asserts E = 100/3, χ² = 17.865, 6.787 and 13.575 on doubling, φ = 0.336 at every scale, and (rc − 1) − (r − 1) − (c − 1) = (r − 1)(c − 1) for r, c up to 7. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is the thinnest of the six lessons built in this run, and is stated plainly: the June 2026 paper has no question whose whole subject is a contingency table. Q33, a match-the-test item, includes 'testing equality of several population proportions → chi-square test'. Two practice variants are directly on this topic — the degrees of freedom of a 3 by 4 table tested for homogeneity, tagged to Q33, and the degrees of freedom of a 4 by 3 table, tagged to Q29 — and both are taught in named sections and appear in the pool. The catalog gives the topic 1.8 marks, about 0.92 expected questions per paper. It was built to complete the chi-square machinery of topic 4.14 and because (r − 1)(c − 1) is the one degrees-of-freedom form in the module that does not follow the k − 1 − m pattern. Every numerical value was computed rather than recalled: the 2 by 3 centre table giving expected counts 33.333 and 26.667, terms 4.0833, 0.0033, 3.8533, 5.1042, 0.0042 and 4.8167, total 17.865 on 2 degrees of freedom; the 2 by 2 table giving expected counts 17 and 13, uncorrected 6.7873, Yates-corrected 5.4977, two-proportion z of −2.6053 whose square is 6.7873; the 3 by 4 brand table giving expected counts 25, 25, 26.667 and 23.333 and a statistic of 5.3393 on 6 degrees of freedom; and the association measures φ = 0.3363, C = 0.3188 and V = 0.3150, with φ unchanged at 0.3363 when every count is doubled and the statistic rises to 13.5746. Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t16.py) — the expected-count formula with its numbers, observed against expected for section 4's table, wrong and right degrees of freedom for a 4 by 3 table, the three designs compared, χ² against φ as counts double, and the dimension derivation. Asserts E = 100/3, χ² = 17.865, 6.787 and 13.575 on doubling, φ = 0.336 at every scale, and (rc − 1) − (r − 1) − (c − 1) = (r − 1)(c − 1) for r, c up to 7. Authored November 2026 for this platform against the UGC NET Statistics syllabus. The PYQ evidence for this topic is the thinnest of the six lessons built in this run, and is stated plainly: the June 2026 paper has no question whose whole subject is a contingency table. Q33, a match-the-test item, includes 'testing equality of several population proportions → chi-square test'. Two practice variants are directly on this topic — the degrees of freedom of a 3 by 4 table tested for homogeneity, tagged to Q33, and the degrees of freedom of a 4 by 3 table, tagged to Q29 — and both are taught in named sections and appear in the pool. The catalog gives the topic 1.8 marks, about 0.92 expected questions per paper. It was built to complete the chi-square machinery of topic 4.14 and because (r − 1)(c − 1) is the one degrees-of-freedom form in the module that does not follow the k − 1 − m pattern. Every numerical value was computed rather than recalled: the 2 by 3 centre table giving expected counts 33.333 and 26.667, terms 4.0833, 0.0033, 3.8533, 5.1042, 0.0042 and 4.8167, total 17.865 on 2 degrees of freedom; the 2 by 2 table giving expected counts 17 and 13, uncorrected 6.7873, Yates-corrected 5.4977, two-proportion z of −2.6053 whose square is 6.7873; the 3 by 4 brand table giving expected counts 25, 25, 26.667 and 23.333 and a statistic of 5.3393 on 6 degrees of freedom; and the association measures φ = 0.3363, C = 0.3188 and V = 0.3150, with φ unchanged at 0.3363 when every count is doubled and the statistic rises to 13.5746. Previous-year questions themselves are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "scenes": [
   {
    "kind": "foundation",
@@ -280,12 +280,11 @@
     "teaser": "A hospital network has outcome data from three centres and two ways to read it.",
     "title": "Three centres, one table",
     "body": [
-     "A hospital network runs the same procedure at three centres and records whether each patient improved. The audit team builds a table: three columns for the centres, two rows for improved and not improved.",
-     "How that table should be described depends on how the data arrived. If the team pulled 180 consecutive cases from the network's combined records and then noted which centre each came from, nobody fixed the column totals — they came out as they came out. The hypothesis is that centre and outcome are independent.",
-     "If instead the team deliberately sampled 60 cases from each centre, the column totals were fixed at 60 by design. The hypothesis is now that the three centres have the same improvement rate — homogeneity across three populations rather than independence of two attributes.",
-     "The arithmetic will not notice the difference. Same expected counts, same statistic, same two degrees of freedom. What changes is what a rejection licenses you to say: in the first design, that outcome is associated with centre; in the second, that the centres differ.",
-     "And in neither design does it license a claim about why. A centre with worse outcomes may have sicker patients, and the table cannot see that. The test establishes association; attributing it to the centre's practice is a separate argument requiring separate evidence.",
-     "There is a third design worth naming, because it is where topic 4.14 sits: a single sample classified ONE way, compared against a claimed distribution. One classification is goodness of fit; two classifications is this topic. The family is the same and the degrees-of-freedom rules differ."
+     "A hospital network records whether patients improved at three centres. The table has three columns for the centres and two rows for the outcome.",
+     "What the test means depends on how the data arrived.\n180 cases taken from the combined records, then sorted by centre: no centre total was fixed. The hypothesis is that centre and outcome are independent.\n60 cases chosen from each centre: the column totals were fixed. The hypothesis is that the three improvement rates are equal, which is homogeneity.",
+     "The arithmetic is the same: the same expected counts, the same statistic, the same 2 degrees of freedom. Only the wording of the conclusion changes.",
+     "Neither design explains why. A centre with worse results may simply have sicker patients, and this table cannot show that.",
+     "A third design has one sample and one classification, compared with a claimed distribution. That is goodness of fit, topic 4.14, with a different rule for the degrees of freedom."
     ],
     "q": "If the audit team sampled 60 cases from each centre, which margin was fixed, and does that change the computation?",
     "answer": "The column totals were fixed at 60 each by the design. It does not change the computation at all — the expected counts are still (row total × column total)/n, the statistic is still Σ(O − E)²/E, and the degrees of freedom are still (r − 1)(c − 1) = 2. What changes is the hypothesis being tested and therefore the wording of the conclusion: homogeneity of three populations rather than independence of two attributes."
@@ -1116,6 +1115,98 @@
     "Treat equality of several proportions as a 2 by c table with c − 1 degrees of freedom.",
     "Handle the 2 by 2 case: apply Yates' correction, know it is conservative, know the test equals the two-proportion z test squared, and know when Fisher's exact test is required instead.",
     "Report a measure of association alongside a significant result, and say why the statistic alone cannot measure strength."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is the χ² test safe for this table?",
+     "alt": "Decision diagram. Are the observations independent? If no: Not this test. Is every expected count at least 5? If yes: χ² with (r − 1)(c − 1) df. Is the table 2 by 2? If yes: Fisher's exact test. Otherwise: Merge rows or columns that belong together.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are the observations independent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Not this test",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is every expected count at least 5?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "χ² with (r − 1)(c − 1) df",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is the table 2 by 2?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Fisher's exact test",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Merge rows or columns that belong together",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Look at expected counts, never observed ones. After merging, recount the rows, the columns and the df."
+    }
    ]
   },
   {

@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Bayes theorem and conditional probability",
  "engine": "B",
  "engineName": "Probability — conditioning, partitions and posterior updating",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 95,
  "objectives": [
@@ -147,7 +147,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1097,6 +1097,74 @@
     "Interpret prevalence, sensitivity, specificity, PPV and NPV.",
     "Recognise independence and avoid base-rate neglect in diagnostic problems.",
     "Define prior, likelihood, partition and posterior explicitly."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which way does the condition point?",
+     "alt": "Decision diagram. Is it P(result | cause)? If yes: Usually given in the question. Is it P(result), cause unknown? If yes: Total probability: add over the causes. Otherwise: P(cause | result): Bayes.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it P(result | cause)?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Usually given in the question",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it P(result), cause unknown?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Total probability: add over the causes",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "P(cause | result): Bayes",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "1% are ill, the test catches 90% of them, and 5% of the healthy test positive. Then P(ill | positive) = 0.009/0.0585 = 0.154."
+    }
    ]
   },
   {

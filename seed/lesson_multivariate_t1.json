@@ -6,7 +6,7 @@
   "breadcrumb": "Unit VIII · Multivariate Analysis · Multivariate Normal",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.5",
+  "version": "1.6",
   "status": "review",
   "estMin": 100,
   "objectives": [
@@ -159,7 +159,7 @@
       "q": 24
     }
   ],
-  "provenance": "v1.5, December 2026: added to scene s2 blocks on the p-variate MGF and the linear-transformation theorem with a 2×3 worked example (source: MVN.pdf, pages 3-5 and 7-9; verify_mvn_linear.py). v1.4, December 2026: maths-dense passage set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py Authored 11 November 2026. No direct June 2026 official question is claimed as an anchor for this topic. The lesson focuses on the multivariate-normal marginal and conditional formulas; the June 2026 Q24 practice variants concern conditional covariance/partial association and are not represented as a direct official PYQ for this lesson. Formula and example checks are independently encoded in verify_multivariate_t1.py. Source addition: Probability Distribution Cheat Sheet, pp. 14–19. The contour and affine-map material is written fresh; verify_probability_t5.py checks the example mean 1 and variance 11 by direct covariance expansion. v1.3, December 2026: bivariate-normal density, integral-equals-one proof, joint MGF, joint moments, Cov=ρσ₁σ₂ and three worked problems added as two optional scenes from handwritten notes BVN.pdf, pp. 1-2, 11-20, 23-29, 31, written fresh with new numbers; every figure is checked in verify_bvn_intake.py.",
+  "provenance": "v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: added to scene s2 blocks on the p-variate MGF and the linear-transformation theorem with a 2×3 worked example (source: MVN.pdf, pages 3-5 and 7-9; verify_mvn_linear.py). v1.4, December 2026: maths-dense passage set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added: contour animation, conditional line, marginal vs conditional density, Σ vs Σ⁻¹ comparison; every number computed in visuals_mv1.py Authored 11 November 2026. No direct June 2026 official question is claimed as an anchor for this topic. The lesson focuses on the multivariate-normal marginal and conditional formulas; the June 2026 Q24 practice variants concern conditional covariance/partial association and are not represented as a direct official PYQ for this lesson. Formula and example checks are independently encoded in verify_multivariate_t1.py. Source addition: Probability Distribution Cheat Sheet, pp. 14–19. The contour and affine-map material is written fresh; verify_probability_t5.py checks the example mean 1 and variance 11 by direct covariance expansion. v1.3, December 2026: bivariate-normal density, integral-equals-one proof, joint MGF, joint moments, Cov=ρσ₁σ₂ and three worked problems added as two optional scenes from handwritten notes BVN.pdf, pp. 1-2, 11-20, 23-29, 31, written fresh with new numbers; every figure is checked in verify_bvn_intake.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -3951,6 +3951,74 @@
         "Marginal question: select the mean entries and principal covariance block.",
         "Conditional question: adjust the mean by Σ₂₁Σ₁₁⁻¹(x₁−μ₁) and subtract the Schur complement term from Σ₂₂.",
         "Check dimensions, symmetry and non-negative conditional variances. Never claim independence from zero covariance without joint normality."
+      ],
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which normal law for X₂?",
+          "alt": "Decision diagram. Is X₁ left unmentioned? If yes: Marginal: N(μ₂, Σ₂₂). Is Σ₂₁ = 0? If yes: Independent: X₁ changes nothing. Otherwise: Conditional: mean moves with x₁, variance shrinks.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Is X₁ left unmentioned?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "Marginal: N(μ₂, Σ₂₂)",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is Σ₂₁ = 0?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "Independent: X₁ changes nothing",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 2,
+              "c": 0,
+              "label": "Conditional: mean moves with x₁, variance shrinks",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "Unit variances and ρ = 0.6: seeing X₁ one unit above its mean moves the mean of X₂ by 0.6 and cuts its variance to 0.64."
+        }
       ]
     },
     {

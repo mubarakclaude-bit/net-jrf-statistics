@@ -88,5 +88,5 @@ VIS["s7"].append(chart("jeffreys", "line", "Jeffreys' prior for a probability, B
     caption="Jeffreys' prior puts more mass near 0 and 1 than the uniform does, and less in the middle. 'Non-informative' does not mean 'pulls towards ½'."))
 assert abs(min(jef) - 2 / pi) < 1e-9 and round(2 / pi, 2) == 0.64
 
-write("seed/lesson_t7.json", VIS, "1.7",
+write("seed/lesson_t7.json", VIS, "1.9",
       "visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π.")

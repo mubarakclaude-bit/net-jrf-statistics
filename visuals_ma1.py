@@ -53,4 +53,4 @@ VIS["s13"] = [steps("factorisation", "A = C R, shown on a 3 x 3 matrix of rank 2
      ("Multiply", "C R rebuilds A exactly.", "C R = %s" % (Cc @ R).tolist()),
      ("Read A = CR by columns", "Every column of A is a combination of the %d columns of C, so column rank <= %d. Apply to the transpose for the reverse." % (Cc.shape[1], Cc.shape[1]), None)],
     at=1, caption="The same small matrix has column rank %d too." % rk(A2.T))]
-write("seed/lesson_ma1.json", VIS, "1.3", "visuals added: rank-nullity bars, spotting order, Sylvester band, skew ranks, A=CR; computed with numpy.")
+write("seed/lesson_ma1.json", VIS, "1.5", "visuals added: rank-nullity bars, spotting order, Sylvester band, skew ranks, A=CR; computed with numpy.")

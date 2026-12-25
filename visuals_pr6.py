@@ -69,5 +69,5 @@ VIS["s6"] = [
     xt, [series("t density", ftt[0]["series"][0]["y"]), series("standard normal", ftt[0]["series"][1]["y"], "alt")], at=1, xlab="x", ylab="density", ymin=0, ymax=0.42,
     frames=ftt, ms=1400, caption="Press play. Each frame's note gives the chance of beyond ±3. With 1 degree of freedom it is about 0.2; the normal's is 0.0027.")]
 
-write("seed/lesson_pr6.json", VIS, "1.5",
+write("seed/lesson_pr6.json", VIS, "1.6",
       "visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's.")

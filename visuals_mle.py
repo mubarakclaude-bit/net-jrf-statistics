@@ -79,5 +79,5 @@ VIS["s9"] = [chart("plateau", "line", "Uniform(θ − 1, θ + 1): a whole interv
     marks=[{"x": 4.6, "label": "x₍₃₎ − 1 = 4.6"}, {"x": 5.2, "label": "x₍₁₎ + 1 = 5.2", "style": "alt"}],
     caption="Every θ from 4.6 to 5.2 gives the same, highest likelihood. The MLE is not unique: it is the whole interval.")]
 
-write("seed/lesson_mle.json", VIS, "1.9",
+write("seed/lesson_mle.json", VIS, "1.11",
       "visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2].")

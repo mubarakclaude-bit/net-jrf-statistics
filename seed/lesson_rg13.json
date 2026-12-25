@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.13 Restricted regression",
  "engine": "B",
  "engineName": "Impose linear restrictions on regression coefficients and test them using nested-model F statistics.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical restricted regression and hypothesis testing."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
  "revision": {
   "sheet": [
    "A set of q linear restrictions is written Rβ=r, with rank(R)=q.",
@@ -1044,7 +1044,99 @@
    "ask": {
     "q": "What are the three steps in a restricted-regression test?",
     "nudge": "Write Rβ=r, count q, then compare restricted and unrestricted RSS."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Testing Rβ = r",
+     "alt": "Decision diagram. Is the restriction exact? If no: Mixed estimation. Are the rows of R independent? If no: Drop the repeats: q = rank(R). Is q = 1? If yes: t test; F = t². Otherwise: F from the two RSS, with q and n − k df.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the restriction exact?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Mixed estimation",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are the rows of R independent?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Drop the repeats: q = rank(R)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is q = 1?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "t test; F = t²",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "F from the two RSS, with q and n − k df",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "RSS 120 restricted, 100 free, q = 2, n − k = 20: F = 10/5 = 2. The 5% point is 3.49, so the restrictions stand."
+    }
+   ]
   },
   {
    "kind": "theory",

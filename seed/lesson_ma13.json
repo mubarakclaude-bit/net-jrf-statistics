@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Vector spaces and dimension",
  "engine": "B",
  "engineName": "Mathematics — independent directions and coordinate systems",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: span vs independence, origin test, dimensions, Grassmann count, matrix test; computed with numpy and exact RREF. GPT-authored draft, 12 November 2026. Exact anchors include subspace tests, polynomial-space dimension, basis extraction and the dimension formula. Not production-approved.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: span vs independence, origin test, dimensions, Grassmann count, matrix test; computed with numpy and exact RREF. GPT-authored draft, 12 November 2026. Exact anchors include subspace tests, polynomial-space dimension, basis extraction and the dimension formula. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -958,6 +958,98 @@
     "5. Basis = independent + spanning.",
     "6. Dimension = number of vectors in any basis.",
     "7. dim(U+W)=dim(U)+dim(W)−dim(U∩W)."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Subspace first, then basis",
+     "alt": "Decision diagram. Does W contain 0? If no: Not a subspace. Is W closed under αu + βv? If no: Not a subspace. Do independent vectors of W span W? If yes: They are a basis; count them for dim W. Otherwise: Add a vector of W outside their span; ask again.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does W contain 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Not a subspace",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is W closed under αu + βv?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Not a subspace",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do independent vectors of W span W?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "They are a basis; count them for dim W",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Add a vector of W outside their span; ask again",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Two different planes through 0 in R³ meet in a space of dimension 2 + 2 − 3 = 1, a line."
+    }
    ]
   },
   {

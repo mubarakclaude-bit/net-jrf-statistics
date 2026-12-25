@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Convergence and limit theorems",
  "engine": "B",
  "engineName": "Probability — convergence, laws and normal limits",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -143,7 +143,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2716,6 +2716,98 @@
     "Apply the central limit theorem to sample means and sums.",
     "Interpret the CLT as an asymptotic law for scaled errors, not an exact finite-sample identity.",
     "State assumptions and distinguish exact identities, bounds and approximations."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which limit theorem or mode?",
+     "alt": "Decision diagram. Is the shape of the error asked? If yes: CLT: √n(X̄ − μ)/σ tends to N(0, 1). Does the path settle with probability 1? If yes: Almost sure: the SLLN. Does P(miss by more than ε) go to 0? If yes: In probability: the WLLN. Otherwise: Only the cdfs converge: in distribution.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the shape of the error asked?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "CLT: √n(X̄ − μ)/σ tends to N(0, 1)",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Does the path settle with probability 1?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Almost sure: the SLLN",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Does P(miss by more than ε) go to 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "In probability: the WLLN",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Only the cdfs converge: in distribution",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "σ = 5, n = 100: the standard error is 0.5, so by the CLT X̄ misses μ by more than 1 with probability about 0.0455."
+    }
    ]
   },
   {
