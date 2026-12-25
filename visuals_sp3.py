@@ -62,4 +62,4 @@ VIS["s7"] = [chart("exact-bias", "bar", "All 20 samples of size 3: the ratio est
     caption="Averaging over every sample, the ratio estimator gives %.3f and the regression estimator %.3f against the true %.3f. Both are biased at n = 3. The bias is small compared with the spread of the estimates, which is why the lesson treats it as a first-order effect." % (m_rat, m_reg, Yb))]
 assert abs(m_rat - Yb) < 0.1 * (max(rat_l) - min(rat_l))
 
-write("seed/lesson_sampling_t3.json", VIS, "1.4", "visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples")
+write("seed/lesson_sampling_t3.json", VIS, "1.5", "visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples")

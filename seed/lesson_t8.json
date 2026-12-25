@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — risk as a curve, and the two ways of collapsing it to a number",
  "estMin": 93,
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
- "provenance": "v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
+ "provenance": "v1.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: admissibility no longer rests on the two rules not dominating each other. v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
  "objectives": [
   "Define loss, decision rule, risk and Bayes risk, and say which are functions of θ and which are numbers.",
   "Decide whether one rule dominates another, and hence whether a rule is admissible.",
@@ -1365,15 +1365,18 @@
    "solution": [
     {
      "say": "(a) δ₁ is unbiased, so its risk is Var(X/16).",
-     "math": "R(p, δ₁) = 16p(1−p)/256 = p(1−p)/16"
+     "math": "R(p, δ₁) = 16p(1−p)/256 = p(1−p)/16",
+     "why": "With zero bias, risk under squared error is just the variance. Var(X) = 16p(1 − p), and dividing X by 16 divides the variance by 256."
     },
     {
      "say": "δ₂ is δ_a with a = 2 = √16/2, so it is the minimax rule and its risk is the constant from the general form.",
-     "math": "R(p, δ₂) = 1/(4(1 + √16)²) = 1/(4 × 25) = 1/100 = 0.01"
+     "math": "R(p, δ₂) = 1/(4(1 + √16)²) = 1/(4 × 25) = 1/100 = 0.01",
+     "why": "With a = √n/2 the p² and p terms of the risk cancel, which leaves a constant. This is the Bayes rule for a Beta(2, 2) prior."
     },
     {
      "say": "(b) Set them equal to locate the crossings.",
-     "math": "p(1−p)/16 = 1/100  ⟹  p² − p + 0.16 = 0  ⟹  p = (1 ± √0.36)/2 = (1 ± 0.6)/2 = 0.2, 0.8"
+     "math": "p(1−p)/16 = 1/100  ⟹  p² − p + 0.16 = 0  ⟹  p = (1 ± √0.36)/2 = (1 ± 0.6)/2 = 0.2, 0.8",
+     "why": "The curves can change places only where they are equal. Multiplying by 16 gives p(1 − p) = 0.16."
     },
     {
      "say": "Read off which is lower where.",
@@ -1382,18 +1385,21 @@
     },
     {
      "say": "So neither dominates.",
-     "math": "the curves cross at p = 0.2 and p = 0.8 ⟹ no domination either way"
+     "math": "the curves cross at p = 0.2 and p = 0.8 ⟹ no domination either way",
+     "why": "Domination needs one curve to be no higher at every p. A crossing means that each rule is better somewhere."
     },
     {
      "say": "(c) Compare the worst cases.",
-     "math": "sup R(δ₁) = 1/64 = 0.015625 at p = 0.5;   sup R(δ₂) = 0.01  ⟹  δ₂ is minimax, value 0.01"
+     "math": "sup R(δ₁) = 1/64 = 0.015625 at p = 0.5;   sup R(δ₂) = 0.01  ⟹  δ₂ is minimax, value 0.01",
+     "why": "Beating δ₁ in the worst case is not a proof by itself. δ₂ is minimax because it is a Bayes rule with constant risk: any rule with a smaller maximum would also have a smaller Bayes risk."
     },
     {
-     "say": "(d) Admissibility follows from (b).",
-     "math": "neither is dominated ⟹ both admissible"
+     "say": "(d) Admissibility needs its own argument: a unique Bayes rule is admissible.",
+     "math": "δ₁ and δ₂ are each the unique Bayes rule of a suitable problem ⟹ both admissible",
+     "why": "Not being dominated by each other is not enough, because a third rule might dominate one of them. δ₂ is the unique Bayes rule for Beta(2, 2). δ₁ is the unique Bayes rule for a uniform prior when the loss is divided by p(1 − p), and that division does not change which rule dominates which."
     }
    ],
-   "answer": "R(p, δ₁) = p(1−p)/16 and R(p, δ₂) = 0.01. The curves cross at p = 0.2 and 0.8, so neither dominates and both are admissible. δ₂ is minimax with minimax value 0.01, against δ₁'s worst case of 1/64 = 0.015625.",
+   "answer": "R(p, δ₁) = p(1−p)/16 and R(p, δ₂) = 0.01. The curves cross at p = 0.2 and 0.8, so neither dominates. Both are admissible, because each is the unique Bayes rule of a suitable problem. δ₂ is minimax with minimax value 0.01, against δ₁'s worst case of 1/64 = 0.015625.",
    "check": "Three checks. The crossing points must be symmetric about 0.5, because R(δ₁) is, and 0.2 and 0.8 are. The minimax value must be below the other rule's worst case — 0.01 < 0.015625 ✓. And δ₂'s risk must be genuinely constant; if yours depends on p, the coefficient-killing condition a = √n/2 was not used.",
    "scenario": {
     "teaser": "Why a prior nobody believes in is the key to a criterion that mentions no prior at all.",
@@ -1465,11 +1471,13 @@
    "solution": [
     {
      "say": "(a) Identify the loss. It is absolute error with unequal weights, 2 for under-estimation and 1 for over-estimation.",
-     "math": "L = k₁(θ − a) for a < θ with k₁ = 2;  k₂(a − θ) for a ≥ θ with k₂ = 1"
+     "math": "L = k₁(θ − a) for a < θ with k₁ = 2;  k₂(a − θ) for a ≥ θ with k₂ = 1",
+     "why": "Name the loss first, because the loss alone decides which posterior summary to report."
     },
     {
      "say": "The Bayes rule for weighted absolute loss is the k₁/(k₁ + k₂) quantile of the posterior.",
-     "math": "quantile at 2/(2 + 1) = 2/3  ⟹  the posterior 66.7th percentile"
+     "math": "quantile at 2/(2 + 1) = 2/3  ⟹  the posterior 66.7th percentile",
+     "why": "Differentiate the expected loss: k₂P(θ ≤ a) = k₁P(θ > a) at the minimum. Solving gives P(θ ≤ a) = k₁/(k₁ + k₂)."
     },
     {
      "say": "Sanity-check the direction and the special case.",

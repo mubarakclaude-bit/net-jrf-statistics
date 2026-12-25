@@ -86,6 +86,6 @@ VIS["s6"] = [plotgrid("df-2x2-r2", "Degrees of freedom for a 2² factorial with 
     "A table with five rows: A, B and AB each have 1 degree of freedom, pure error has 4 and the total is 7, for 8 observations.",
     [[str(d)] for _, d in dfs], at=1, rowh=[n for n, _ in dfs], colh=["df"],
     caption="Three factorial contrasts use the 3 treatment df. Pure error is 4(r − 1) = 4. 3 + 4 = 7 = N − 1 with N = 8.")]
-write("seed/lesson_design_t3.json", VIS, "4.4",
+write("seed/lesson_design_t3.json", VIS, "4.5",
       "visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; "
       "verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums.")
