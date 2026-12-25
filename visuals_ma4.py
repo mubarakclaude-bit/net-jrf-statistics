@@ -48,4 +48,4 @@ VIS["s7"].append(chart("alt-zigzag", "line", "Alternating harmonic series: parti
     "Partial sums of the alternating harmonic series for N from 1 to 30 alternate above and below ln 2 = 0.693, with swings shrinking: 1, 0.5, 0.833, 0.583 and so on.",
     M, [series("partial sum", zz)], at=1, xlab="N", ylab="partial sum", hline=[{"y": log(2), "label": "ln 2 = 0.6931"}], ymin=0.4, ymax=1.05,
     caption="Odd partial sums sit above ln 2, even ones below, and the gap shrinks with the terms. That is why the alternating series test works."))
-write("seed/lesson_ma4.json", VIS, "1.3", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")
+write("seed/lesson_ma4.json", VIS, "1.4", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")
