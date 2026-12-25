@@ -13,18 +13,27 @@ B The second parameter is one more than the power n − r.
 D A gamma variable has no upper limit, but the values stay below 1.
 # pr-t1-m-03
 Q Say what must happen for the largest value to be at most x.
+W The maximum X₍ₙ₎ is at most x exactly when all n observations are at most x.
+W The observations are independent, and each is at most x with probability F(x).
+W Multiplying the n equal probabilities gives the cdf [F(x)]ⁿ.
 = why All n observations must be at most x.
 A This becomes the density of the maximum when multiplied by f(x).
 B This is the cdf of the smallest observation.
 C This is the probability that the largest exceeds x.
 # pr-t1-m-04
 Q Use r/(n + 1) with r = 2.
+W For a sample of size n from U(0, 1), the r-th order statistic has mean r/(n + 1).
+W Here r = 2 and n = 4, so the divisor is 4 + 1 = 5 and not 4.
+W Therefore E(X₍₂₎) = 2/5 = 0.4.
 = 2/5
 A [1/3] This would need a sample of size 5.
 C [2/4] This divides by n instead of n + 1.
 D [1/5] This is the mean of the smallest observation.
 # pr-t1-m-05
 Q Use r/(n + 1) with r = 5.
+W For a sample of size n from U(0, 1), E(X₍ᵣ₎) = r/(n + 1).
+W X₍₅₎ is the maximum of the 5 values, so r = 5 and n = 5.
+W This gives E(X₍₅₎) = 5/6, and the integral ∫5x⁵dx over (0, 1) gives the same value.
 = 5/6
 A [4/6] This is the mean of the 4th smallest.
 B [1/6] This is the mean of the smallest.
@@ -52,6 +61,9 @@ C Symmetry is enough. The law need not be normal.
 D For even n the average of the two middle values is also symmetric.
 # pr-t1-m-09
 Q Subtract the mean of the smallest from the mean of the largest.
+W The range is R = X₍ₙ₎ − X₍₁₎, and the mean of a difference is the difference of the means.
+W For U(0, 1), E(X₍ₙ₎) = n/(n + 1) and E(X₍₁₎) = 1/(n + 1).
+W Subtracting gives E(R) = (n − 1)/(n + 1).
 = near(7/8-1/8, 6/8)
 A The divisor is n + 1, not n.
 B This is the mean of the largest value alone.
@@ -67,6 +79,9 @@ B Sorted values cannot appear in every order, and the factor n! is missing.
 C There are n! orderings, not n.
 # pr-t1-m-11
 Q Name the beta law of the median and use its variance.
+W The median of 3 values is X₍₂₎, and for U(0, 1) it follows Beta(2, 2).
+W The variance of Beta(a, b) is ab/((a + b)²(a + b + 1)), which is 4/(16 × 5) here.
+W So the variance of the median is 4/80 = 1/20.
 = 4/(16*5)
 A [1/12] This is the variance of one uniform observation.
 C [1/16] This leaves out the last factor or uses the wrong one. The variance is 4/(16 × 5).
@@ -134,6 +149,9 @@ C The factor 2 is missing, so it does not integrate to 1.
 D ~ The length of the y range is x, so the result depends on x.
 # pr-t2-m-03
 Q Divide the joint density by the marginal of X.
+W The conditional density is the joint density divided by the marginal density of X: f(y | x) = f(x, y)/f_X(x).
+W For 0 < y < x the marginal is f_X(x) = 2x, so f(y | x) = 2/(2x) = 1/x.
+W A constant density 1/x on (0, x) means that Y given X = x is Uniform(0, x).
 = why 2/(2x) = 1/x on (0, x), which is flat.
 A For this triangle y lies below x, not above it.
 B The density is constant in y, not curved.
@@ -158,6 +176,9 @@ C This is the length of the interval.
 D This is half the length, measured from y.
 # pr-t2-m-07
 Q See what the joint density becomes.
+W The joint density always equals the conditional density times the marginal: f(x, y) = f(x | y)f_Y(y).
+W If f(x | y) = f_X(x), this becomes f(x, y) = f_X(x)f_Y(y).
+W A joint density that splits into its marginals means X and Y are independent, which is stronger than uncorrelated.
 = why f(x, y) = f_X(x)f_Y(y).
 A Mutually exclusive events are strongly dependent.
 B Independence is stronger than zero correlation.
@@ -206,18 +227,27 @@ B This is the mean.
 C The divisor is 12, not 6.
 # pr-t2-m-13
 Q Move from μ_X along the regression line.
+W For a bivariate normal pair, E(X | Y = y) = μ_X + ρ(σ_X/σ_Y)(y − μ_Y).
+W Putting in the values gives 10 + 0.6 × (4/5) × (25 − 20).
+W This equals 10 + 2.4 = 12.4.
 = round(10*(10+.6*4/5*(25-20)))/10
 B [10] This is the mean without using Y = 25.
 C ~ The adjustment is 0.6 × 0.8 × 5 = 2.4, not 2.
 D [10+4/5*5] The correlation has been left out.
 # pr-t2-m-14
 Q Take away the share explained by Y.
+W For a bivariate normal pair, Var(X | Y = y) = σ_X²(1 − ρ²), and it is the same for every y.
+W Putting in σ_X = 4 and ρ = 0.6 gives 16 × (1 − 0.36) = 16 × 0.64.
+W The conditional variance is therefore 10.24.
 = round(100*16*(1-.36))/100
 A [16] This is the variance before Y is known.
 C [16*(1-.6)] This uses ρ instead of ρ².
 D [16*.8] This uses √(1 − ρ²) instead of 1 − ρ².
 # pr-t2-m-15
 Q Take the midpoint of (0.4, 1).
+W The mean of a uniform distribution on (a, b) is the midpoint (a + b)/2.
+W Given Y = 0.4, X is uniform on (0.4, 1).
+W So E(X | Y = 0.4) = (0.4 + 1)/2 = 0.7.
 = (0.4+1)/2
 A [0.4] This is the lower end.
 B [1-0.4] This is the length of the interval.
@@ -230,6 +260,9 @@ B The condition cuts off the values below 0.25.
 C This does not integrate to 1: 2/3 × 0.75 = 0.5.
 # pr-t2-m-17
 Q Take the square root of the conditional variance.
+W For a bivariate normal pair, the conditional standard deviation of X given Y is σ_X√(1 − ρ²).
+W Here √(1 − 0.36) = √0.64 = 0.8.
+W The conditional SD is 4 × 0.8 = 3.2.
 = 4*sqrt(1-.36)
 B [4*.6] This multiplies by ρ.
 C [4] This is the standard deviation before Y is known.
@@ -321,12 +354,19 @@ B The mean is one of its two parts.
 C The added part is never negative.
 # pr-t3-m-09
 Q Find the within part and the between part.
+W The law of total variance says Var(Y) = E[Var(Y | machine)] + Var[E(Y | machine)].
+W A Poisson variance equals its mean, so the first part is 0.6 × 2 + 0.4 × 5 = 3.2.
+W The second part is 0.6 × 4 + 0.4 × 25 − 3.2² = 12.4 − 10.24 = 2.16.
+W Adding the two parts gives Var(Y) = 3.2 + 2.16 = 5.36.
 = near(3.2 + .6*4+.4*25-3.2**2, 5.36)
 A [.6*2+.4*5] This is the within part only.
 C [.6*4+.4*25-3.2**2] This is the between part only.
 D [3.2**2] This is the squared mean.
 # pr-t3-m-10
 Q Add the within and between parts.
+W The law of total variance says Var(Y) = E[Var(Y | X)] + Var[E(Y | X)].
+W Here Var(Y | X) = 1 always, and E(Y | X) = X has variance σ².
+W Adding the two parts gives Var(Y) = 1 + σ².
 = why 1 from inside and σ² from the random mean.
 A The part from inside is missing.
 B ~ The part from the random mean is missing.
@@ -345,6 +385,9 @@ Q Test each law.
 = why The second part is never negative, and it is zero when E(Y | X) is constant.
 # pr-t3-m-13
 Q Use E(X) for the mean and E(X) + Var(X) for the variance.
+W For Y | X ~ Poisson(X), both the conditional mean and the conditional variance equal X.
+W So E(Y) = E(X) = 3, and the law of total variance gives Var(Y) = E(X) + Var(X) = 3 + 6.
+W The mean is 3 and the variance is 9.
 = 3+6 === 9
 B The variance 6 leaves out the Poisson part, 3.
 C This ignores the spread of X.
@@ -412,6 +455,9 @@ C This is the second derivative at 0.
 D Differentiating brings down X, not |X|.
 # pr-t4-m-02
 Q Differentiate E(e^(tX)) twice and set t = 0.
+W The moment generating function is M(t) = E(e^(tX)), and each derivative in t brings down one factor X.
+W Two derivatives give M″(t) = E(X²e^(tX)).
+W At t = 0 the exponential is 1, so M″(0) = E(X²), the second raw moment and not the variance.
 = why The second derivative is E(X²e^(tX)).
 A Subtract the squared mean to get this.
 C This is the central moment, which is the variance.
@@ -499,6 +545,9 @@ B This is κ₃.
 D κ₄ is μ₄ − 3σ⁴, a different quantity.
 # pr-t4-m-12
 Q Use npq(1 − 2p).
+W The third cumulant of a Binomial(n, p) variable is κ₃ = npq(1 − 2p), with q = 1 − p.
+W Here n = 5, p = 0.2 and q = 0.8, so κ₃ = 5 × 0.2 × 0.8 × (1 − 0.4).
+W This equals 0.8 × 0.6 = 0.48.
 = round(100*5*.2*.8*.6)/100
 A [5*.2*.8] This is the variance.
 B [.8*.3] The factor 1 − 2p is 0.6, not 0.3.
@@ -608,6 +657,9 @@ B This is a waiting law.
 D This is a continuous law.
 # pr-t5-m-07
 Q Find the average number of trials up to the first success.
+W When X counts the trials up to and including the first success, its values are 1, 2, 3, and so on.
+W If success has probability p on each trial, we wait 1/p trials on average.
+W So the mean is 1/p, while q/p is the mean when we count only the failures.
 = near(sum(1,400,k=>k*.25*pow(.75,k-1)), 4, 1e-6)
 A This is the variance.
 B This is the probability of success.
@@ -662,6 +714,9 @@ B [10*.4*.6] This leaves out the finite population factor.
 C [10*.4] This is the mean.
 # pr-t5-m-15
 Q Ask whether past failures matter.
+W The attempts are independent, so past results do not change the chance on a later attempt.
+W Nine failures therefore give no information about the tenth attempt; this is the memoryless property.
+W The probability of success on the tenth attempt stays 0.1.
 = 0.1
 A [pow(.9,10)] This is the chance of ten failures in a row.
 C [1-pow(.9,10)] This is the chance of a success somewhere in ten attempts.
@@ -687,6 +742,9 @@ C The ratio depends on p.
 D For p = 0.1 the mean is 10 and the variance is 90.
 # pr-t5-m-19
 Q Build G(n) from G(1).
+W Putting m = n = 1 in G(m + n) = G(m)G(n) gives G(2) = G(1)².
+W Repeating the step gives G(n) = G(1)ⁿ = qⁿ, where q = G(1) = P(X > 1).
+W Then P(X = n) = q^(n−1) − qⁿ = q^(n−1)(1 − q), so X is geometric.
 = why G(n) = G(1)ⁿ by repeated use of the equation.
 A The equation fixes the family completely.
 B 1/(m + n) is not (1/m)(1/n).
@@ -763,6 +821,9 @@ B [1/2] This needs equal parameters.
 D [1/5] The numerator is 2.
 # pr-t6-m-08
 Q Put 2 and 3 into the variance formula.
+W The variance of Beta(α, β) is αβ/((α + β)²(α + β + 1)).
+W With α = 2 and β = 3 this is 6/(5² × 6) = 6/150.
+W The variance is therefore 1/25 = 0.04.
 = 6/(25*6)
 A [2/5] This is the mean.
 B ~ The formula gives 6/150, half of this.
@@ -866,24 +927,36 @@ Q Test each general fact.
 == probability_t7_mastery
 # pr-t7-m-01
 Q Compare the curve with its tangent at the mean.
+W A convex function lies on or above its tangent line at every point, including the point E(X).
+W So g(x) ≥ g(E(X)) + g′(E(X))(x − E(X)), and the last term has mean zero.
+W Taking expectations of both sides gives E(g(X)) ≥ g(E(X)).
 = why A convex curve lies on or above its tangent.
 A This holds for straight lines.
 B This is the direction for a concave function.
 D Convexity fixes the direction.
 # pr-t7-m-02
 Q Check whether 1/x is convex.
+W The function 1/x has second derivative 2/x³, which is positive for x > 0, so it is convex there.
+W Jensen's inequality for a convex function gives E(1/X) ≥ 1/E(X).
+W So E(1/X) is larger or equal; for example, X = 1 or 3 with equal chance gives 2/3 against 1/2.
 = (1+1/3)/2 > 1/2
 A The direction is reversed.
 C Equality needs a constant X.
 D Convexity fixes the direction.
 # pr-t7-m-03
 Q Recall the area under the survival curve.
+W The quantity 1 − F(x) is the survival function P(X > x).
+W Writing X as ∫₀^X dx and taking the expectation inside the integral gives E(X) = ∫₀^∞ P(X > x)dx for X ≥ 0.
+W So the integral equals E(X); for Exponential(1) it is ∫₀^∞ e^(−x)dx = 1, which is the mean.
 = near(integ(x=>exp(-x/2),0,60), 2, 1e-3)
 A ~ This holds only when the mean is 1.
 B The second moment needs an extra factor 2x.
 C The variance also needs the squared mean.
 # pr-t7-m-04
 Q Use the tail formula for the second moment.
+W For a non-negative X, the general rule is E(Xⁿ) = ∫₀^∞ n x^(n−1)[1 − F(x)]dx.
+W Taking n = 2 gives the factor 2x that appears in the question.
+W So the integral equals E(X²); for Exponential(1) it gives 2, which is the correct second moment.
 = near(integ(x=>2*x*exp(-x),0,40), 2, 1e-3)
 A The factor x sits inside the integral, so it is not twice the mean.
 B The mean has no factor 2x.
@@ -896,6 +969,9 @@ C The inequality gives an upper limit.
 D This is the shape of Chebyshev's bound.
 # pr-t7-m-06
 Q Put k = 2 into 1/k².
+W Chebyshev's inequality says P(|X − μ| ≥ kσ) ≤ 1/k² for any distribution with finite variance.
+W Here the distance is 2σ, so k = 2.
+W The bound is 1/2² = 1/4.
 = 1/4
 A [1] This is the bound for k = 1.
 B [1/2] This is 1/k.
@@ -920,6 +996,9 @@ C This gives a statement about E(1/X).
 D This gives a statement about E(√X).
 # pr-t7-m-09
 Q Apply the inequality to X − μ_X and Y − μ_Y.
+W The Cauchy–Schwarz inequality says [E(UV)]² ≤ E(U²)E(V²).
+W Taking U = X − E(X) and V = Y − E(Y) gives Cov(X, Y)² ≤ Var(X)Var(Y).
+W Dividing by the variances gives ρ² ≤ 1, which means |ρ| ≤ 1.
 = why Cov² ≤ Var(X)Var(Y).
 A A mean may be negative.
 B This comes from comparing X with a·1{X ≥ a}.
@@ -932,6 +1011,9 @@ B Starting at 0 adds 1 to the mean.
 D The factor k gives a larger sum.
 # pr-t7-m-11
 Q Divide the mean by 30.
+W Markov's inequality says P(X ≥ a) ≤ E(X)/a for a non-negative variable X.
+W Here E(X) = 6 and a = 30.
+W The bound is 6/30 = 0.2.
 = 6/30
 A [1/30] The mean has been replaced by 1.
 C [30/6] This is upside down.
@@ -962,6 +1044,9 @@ C It holds for all laws with a finite variance.
 D The statement is correct.
 # pr-t7-m-16
 Q Take the square root of the product of the variances.
+W The Cauchy–Schwarz inequality gives Cov(X, Y)² ≤ Var(X)Var(Y).
+W Here Var(X)Var(Y) = 9 × 16 = 144, and this number bounds the square of the covariance.
+W Taking the square root gives |Cov(X, Y)| ≤ 12.
 = sqrt(9*16)
 A [3+4] This adds the standard deviations.
 B [9+16] This adds the variances.
@@ -977,12 +1062,18 @@ B This includes C, which has the wrong direction.
 D This includes C and leaves out two true statements.
 # pr-t7-m-19
 Q Find the bound and the true tail.
+W Markov's bound is P(X ≥ a) ≤ E(X)/a, which gives 1/3 = 0.3333 for mean 1 and a = 3.
+W The true probability for Exponential(1) is P(X ≥ 3) = e^(−3) = 0.0498.
+W So the bound 0.3333 is larger than the truth 0.0498 by a factor of about 6.7.
 = near(1/3/exp(-3), 6.7, 0.01)
 A The two values are swapped.
 C The true tail is e^(−3), not 1/3.
 D The true tail is e^(−3), not 1/3.
 # pr-t7-m-20
 Q Look at the bound as n grows.
+W Chebyshev's inequality for the sample mean gives P(|X̄ₙ − μ| ≥ ε) ≤ σ²/(nε²).
+W For fixed σ² and ε, this bound is a constant times 1/n, so it tends to zero as n grows.
+W The weak law needs only this limit, so a loose constant in the bound does no harm.
 = why σ²/(nε²) falls to zero.
 A This proof uses the inequality directly.
 B Normality is not needed.

@@ -214,9 +214,9 @@
    "answer": "C",
    "explanation": "0.8 < 1, −1.6 < 1 and |−0.4| < 1, so all three hold. The roots are a complex pair of modulus 1/√0.4 = 1.5811, comfortably outside the unit circle. None of the three conditions involves φ₁ alone, and the triangle extends to φ₁ = ±2.",
    "work": [
-    "Sum 0.8 < 1; difference −1.6 < 1; |−0.4| < 1.",
-    "All three hold.",
-    "Stationary: C."
+    "An AR(2) is stationary when φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1.",
+    "Here the sum is 1.2 − 0.4 = 0.8, the difference is −0.4 − 1.2 = −1.6, and |φ₂| = 0.4.",
+    "All three conditions hold, so the process is stationary even though φ₁ is above 1."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Check the three conditions.",
@@ -246,9 +246,9 @@
    "answer": "B",
    "explanation": "φ₁ + φ₂ = 1.0 exactly, which does NOT satisfy the strict inequality. The polynomial factors as (1 − B)(1 − 0.2B), so the roots are 1 and 5 and one sits on the unit circle — a unit root, so differencing is the repair. A numerical root-finder returns 1.0000000000000002 here, which is why boundary cases need algebra.",
    "work": [
-    "Sum 1.2 − 0.2 = 1.0, not < 1.",
-    "1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
-    "A unit root: B."
+    "A stationary AR(2) needs φ₁ + φ₂ strictly less than 1.",
+    "Here 1.2 − 0.2 = 1.0, and the polynomial factors as 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
+    "The factor (1 − B) has the root B = 1, so the process has a unit root and is not stationary."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Check the sum of the coefficients.",
@@ -311,9 +311,9 @@
    "answer": "C",
    "explanation": "Every finite MA is stationary. For invertibility the same three inequalities apply in θ, and θ₁ + θ₂ = 1.0 fails the first — the MA polynomial factors as (1 − B)(1 + 0.4B), with a root at 1. So it is stationary but not invertible.",
    "work": [
-    "Every finite MA is stationary.",
-    "θ₁ + θ₂ = 1.0: (1 − B)(1 + 0.4B), a root at 1.",
-    "Not invertible: C."
+    "Every moving average with a finite number of terms is stationary, so this MA(2) is stationary.",
+    "Invertibility needs θ₁ + θ₂ < 1, but here 0.6 + 0.4 = 1.0, and the polynomial is (1 − B)(1 + 0.4B).",
+    "It has a root at B = 1, so the process is stationary but not invertible."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Test the MA side on its own.",
@@ -344,9 +344,9 @@
    "explanation": "yₜ = Σ(j≥0) φʲεₜ₋ⱼ, so the variance is σ²Σφ^(2j) = σ²/(1 − φ²), convergent exactly when |φ| < 1 — which is the stationarity condition. Summed numerically: 1.3333 at φ = 0.5, 2.7778 at 0.8 and 10.2564 at 0.95.",
    "check": "The variance must exceed σ², since the series starts with the term j = 0 and all terms are positive.",
    "work": [
-    "yₜ = Σφʲεₜ₋ⱼ.",
-    "Var = σ²Σφ²ʲ.",
-    "= σ²/(1 − φ²)."
+    "A stationary AR(1) can be written as yₜ = Σφʲεₜ₋ⱼ, summed over j ≥ 0.",
+    "The shocks are uncorrelated with variance σ², so the variance is σ²Σφ^(2j), a geometric series with ratio φ².",
+    "Since |φ| < 1, the series sums to give the variance σ²/(1 − φ²)."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Add the squared weights.",
@@ -428,9 +428,9 @@
    "explanation": "The product of the two roots of 1 − φ₁B − φ₂B² is −1/φ₂, and for a conjugate pair that product is the squared modulus, so |B| = 1/√|φ₂|. The stationarity condition then reduces to |φ₂| < 1 alone in the complex case.",
    "check": "At (1.2, −0.4) the discriminant 1.44 − 1.6 is negative so the roots are complex, and 1/√0.4 = 1.5811 matches the computed modulus.",
    "work": [
-    "Roots of 1 − φ₁B − φ₂B²: product −1/φ₂.",
-    "Conjugate pair: product = |B|².",
-    "|B| = 1/√|φ₂|."
+    "The product of the two roots of 1 − φ₁B − φ₂B² = 0 is −1/φ₂.",
+    "Complex roots come as a conjugate pair, and the product of such a pair is the squared modulus |B|².",
+    "So |B|² = 1/|φ₂|, and each root has modulus 1/√|φ₂|."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Use the product of the two roots.",
@@ -460,9 +460,9 @@
    "answer": "C",
    "explanation": "ρ₁ = −θ/(1 + θ²) is unchanged by replacing θ with 1/θ: both give −0.4, and all higher autocorrelations are zero. So the two are observationally identical, which is precisely why the invertibility restriction |θ| < 1 exists — to select one representative and make the parameter identified. Simulation at both values gave −0.3996.",
    "work": [
-    "ρ₁ = −θ/(1 + θ²).",
-    "θ = 2: −2/5; θ = 0.5: −0.5/1.25. Both −0.4.",
-    "Identical ACFs: C."
+    "For an MA(1), ρ₁ = −θ/(1 + θ²), and all autocorrelations beyond lag 1 are zero.",
+    "With θ = 2, ρ₁ = −2/5 = −0.4, and with θ = 0.5, ρ₁ = −0.5/1.25 = −0.4.",
+    "The values agree at every lag, so the two processes have identical autocorrelation functions."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Work out ρ₁ for both.",
@@ -524,9 +524,9 @@
    "answer": "D",
    "explanation": "An invertible MA can be rewritten as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯, convergent when |θ| < 1, so the unobservable shock is recoverable from the data. Without it the residuals cannot be computed from observations and the one-step forecast cannot be formed. Finite variance is delivered by stationarity, which a finite MA has automatically.",
    "work": [
-    "Invertible: εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + …",
-    "Shocks recoverable from data.",
-    "Forecasting needs that: D."
+    "An invertible MA(1) can be rewritten as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + …, and this sum converges when |θ| < 1.",
+    "So the shock εₜ, which we cannot see, can be worked out from the observed past.",
+    "Forecasts use these shocks, so invertibility matters because it lets εₜ be written in terms of the observed past."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask what a forecast needs.",
@@ -608,9 +608,9 @@
    "explanation": "The sum is 1/(1 − φ²) = 1/(1 − 0.9025) = 1/0.0975 = 10.2564, which is the variance of a stationary AR(1) with σ² = 1 and φ = 0.95. Summed numerically over 2,000 terms as 10.256410.",
    "check": "As φ approaches 1 the variance diverges, so a value near 1 must give a large number — which rules out options B and D at once.",
    "work": [
-    "Geometric sum 1/(1 − φ²).",
-    "= 1/(1 − 0.9025) = 1/0.0975.",
-    "≈ 10.26."
+    "The terms φ^(2j) form a geometric series with ratio φ², so the sum is 1/(1 − φ²).",
+    "With φ = 0.95, φ² = 0.9025, so the sum is 1/(1 − 0.9025) = 1/0.0975.",
+    "So the sum is approximately 10.26."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Add a geometric series.",

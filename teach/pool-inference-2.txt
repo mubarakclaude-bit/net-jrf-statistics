@@ -25,6 +25,9 @@ B The unbiased version divides by 15, not 16.
 C The value 5 is the sample mean, 80/16.
 # mle-m-05
 Q Apply the invariance property to ψ.
+W The invariance property says that the MLE of any function g(θ) is g(θ̂).
+W Here the function is g(θ) = e^(−2θ), so we put θ̂ in place of θ.
+W The MLE of ψ is therefore e^(−2θ̂), and no new derivation is needed.
 = why The MLE of g(θ) is g(θ̂).
 B This is the derivative of ψ, not its value.
 C An expectation over samples plays no part in the MLE.
@@ -91,6 +94,9 @@ B It is a function of θ, positive for θ at or above the maximum.
 D The score has no zero, but that alone does not say where the maximum is.
 # mle-m-16
 Q Divide the sum of squares by n and by n − 1.
+W The MLE of σ² divides the sum of squares by n, so σ̂² = 76/20 = 3.8.
+W The unbiased estimator divides by n − 1, so s² = 76/19 = 4.0.
+W Dividing by the smaller number gives the larger result, so s² is larger.
 = 76/20 === 3.8 && 76/19 === 4
 A The divisors are 20 and 19, so the values differ.
 B The value 76 is the sum of squares before dividing.
@@ -285,6 +291,9 @@ B The variance is 0.5, which is above the bound, so the efficiency is below 1.
 C The ratio is upside down. Efficiency cannot exceed 1.
 # inf-t6-m-09
 Q Invert nI(θ) and compare it with Var(x̄).
+W The Cramér–Rao bound for unbiased estimators of θ is 1/(nI(θ)), which is θ²/n here.
+W An exponential variable with mean θ has variance θ², so x̄ is unbiased with variance θ²/n.
+W The variance equals the bound θ²/n, so x̄ attains it exactly.
 = why 1/(n/θ²) = θ²/n, and Var(x̄) = θ²/n.
 B The information 1/θ² has not been inverted.
 C The bound has θ², because the variance of one observation is θ².
@@ -382,6 +391,9 @@ B Conjugate families are the ones where it is easy to compute.
 C It involves both the prior and the data.
 # inference-t7-m-04
 Q Update the gamma parameters, then divide them.
+W For Poisson data, a Gamma(α, β) prior becomes the posterior Gamma(α + Σxᵢ, β + n).
+W Here this is Gamma(2 + 10, 1 + 5) = Gamma(12, 6).
+W In rate form the mean is shape divided by rate, so the posterior mean is 12/6 = 2.00.
 = (2+10)/(1+5)
 A [10/6] The prior shape 2 has been left out.
 B [12/5] The prior rate 1 has been left out.
@@ -409,6 +421,9 @@ C [11/12] This adds 2 to the successes instead of 1.
 D [9/11] The added success has been left out.
 # inference-t7-m-08
 Q Multiply the likelihood by the prior and collect powers.
+W The exponential likelihood is λⁿ e^(−λΣxᵢ), and the prior is proportional to λ^(α − 1) e^(−βλ).
+W Their product is proportional to λ^(α + n − 1) e^(−(β + Σxᵢ)λ).
+W This is the form of a Gamma(α + n, β + Σxᵢ) density, so that is the posterior.
 = why λⁿe^(−λΣx) times λ^(α−1)e^(−βλ) has power α + n − 1 and rate β + Σx.
 A This is the update for Poisson data.
 B The rate must grow by the total time Σxᵢ, not by n.
@@ -421,12 +436,18 @@ W Statement B is false: precisions add, not variances. Only one choice fits that
 = why Precisions add, not variances, so the posterior variance is below both.
 # inference-t7-m-10
 Q Add the precisions, then invert.
+W With a normal prior and normal data, the posterior precision is the prior precision plus the data precision.
+W The prior gives 1/4 and the data give n/σ² = 3/9 = 1/3, so the sum is 7/12.
+W The posterior variance is one over the precision, 12/7 = 1.7143.
 = round(1e4/(1/4+3/9))/1e4
 A [4+3] This adds the variances instead of the precisions.
 C [9/3] This is the variance from the data alone.
 D [1/4+3/9] This is the posterior precision. Invert it.
 # inference-t7-m-11
 Q Take the square root of the Fisher information for p.
+W Jeffreys' prior is proportional to the square root of the Fisher information, √I(p).
+W For one Bernoulli trial the information is I(p) = 1/(p(1 − p)).
+W Its square root is p^(−½)(1 − p)^(−½), which is the form of a Beta(½, ½) density.
 = why I(p) = 1/[p(1 − p)].
 B The uniform prior is a different choice, and it changes under reparametrisation.
 C The information has been inverted and not rooted.
@@ -466,6 +487,9 @@ C [(12-1/3)/8] This is close to the posterior median, for absolute-error loss.
 D [10/5] This is the MLE, which ignores the prior.
 # inference-t7-m-18
 Q Update the uniform prior and take the posterior mean.
+W The uniform prior is Beta(1, 1), and with ten passes and no failure the posterior is Beta(1 + 10, 1 + 0) = Beta(11, 1).
+W Under squared-error loss the Bayes estimate is the posterior mean.
+W The mean of Beta(11, 1) is 11/(11 + 1) = 11/12 = 0.9167.
 = round(1e4*11/12)/1e4
 A [10/10] This is the MLE. It says failure is impossible after ten tests.
 B [10.5/11] This is the posterior mean under the Jeffreys prior.

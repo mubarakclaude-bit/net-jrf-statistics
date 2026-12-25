@@ -10,6 +10,9 @@ C That comes from squares.
 D It needs its own mean and covariance block.
 # mv-t1-m-02
 Q Ask whether anything is known about the other block.
+W The marginal distribution of a block of a normal vector is normal, with the matching block of μ and Σ.
+W The block of Σ that belongs to X₂ is Σ₂₂, so Cov(X₂) = Σ₂₂.
+W The form Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂ is the covariance of X₂ given X₁, not the marginal one.
 = why Nothing is, so the block is simply read off.
 A This is the conditional one.
 C This belongs to the other block and is inverted.
@@ -44,12 +47,18 @@ C Something usually stays unexplained.
 D That belongs to the other block.
 # mv-t1-m-06
 Q Take away the explained part.
+W For a bivariate normal pair, Var(Y|X) = Var(Y) − Cov(X, Y)²/Var(X).
+W Putting in the numbers gives 9 − 2²/4 = 9 − 1.
+W The conditional variance of Y given X is 8.
 = 9-2**2/4
 A ~ This takes away the covariance itself.
 C ~ This is the marginal variance.
 D ~ This takes away the variance of X.
 # mv-t1-m-07
 Q Move from the mean along the regression line.
+W The conditional mean is E(Y|X = x) = μY + [Cov(X, Y)/Var(X)](x − μX).
+W Putting in the numbers gives 20 + (2/4)(12 − 10) = 20 + 1.
+W So the conditional mean at X = 12 is 21.
 = 20+2/4*(12-10)
 A ~ This uses a slope of 1.
 B ~ This ignores what is known about X.
@@ -74,6 +83,9 @@ C This block belongs to X₂.
 D This mean belongs to X₂.
 # mv-t1-m-10
 Q Multiply by 1 − ρ².
+W For a bivariate normal pair, Var(Y|X) = σY²(1 − ρ²).
+W Putting in the numbers gives 25(1 − 0.36) = 25 × 0.64.
+W So the conditional variance equals 16.
 = 25*(1-.36)
 A ~ This is the explained part.
 C ~ This is the marginal variance.
@@ -92,6 +104,9 @@ Q Test each claim.
 = why The conditional mean moves with the known value.
 # mv-t1-m-13
 Q Divide by the variance of X.
+W In E(Y|X = x), the coefficient of (x − μX) is the regression slope Cov(X, Y)/Var(X).
+W Putting in the numbers gives the slope 3/9.
+W So the coefficient is equal to 1/3.
 = near(3/9, 1/3, 1e-12)
 B ~ This is the covariance, or the slope upside down.
 C ~ The covariance is missing.
@@ -116,6 +131,9 @@ B Equal variances say nothing about links.
 D One number cannot show one pair.
 # mv-t1-m-16
 Q Take away the adjustment, entry by entry.
+W The conditional covariance of X₂ given X₁ is Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂.
+W The part to subtract is [[2],[4]](1/2)[2, 4] = [[2,4],[4,8]].
+W Then [[5,1],[1,12]] − [[2,4],[4,8]] = [[3,−3],[−3,4]], which is the conditional covariance.
 = 5-2*2/2 === 3 && 1-2*4/2 === -3 && 12-4*4/2 === 4
 A This is the marginal covariance.
 B Its entries do not match the subtraction.
@@ -131,6 +149,9 @@ C These belong to X₁.
 D It is a normal law.
 # mv-t1-m-18
 Q Take away the explained part.
+W For a bivariate normal pair, Var(Y|X) = Var(Y) − Cov(X, Y)²/Var(X).
+W Putting in the numbers gives 9 − (−6)²/16 = 9 − 36/16; the minus sign disappears when we square.
+W This equals 9 − 9/4 = 27/4.
 = 9-(-6)**2/16
 A ~ This is the explained part.
 C ~ This is the marginal variance.
@@ -201,12 +222,18 @@ B This is not a share of variance.
 D This takes a root where a square is needed.
 # mv-t2-m-07
 Q Take away the product.
+W The numerator of the partial correlation r₁₂.₃ is r₁₂ − r₁₃r₂₃.
+W Putting in the numbers gives 0.70 − 0.50 × 0.40 = 0.70 − 0.20.
+W So the numerator is equal to 0.50.
 = round(10*(.7-.5*.4))/10
 A ~ This takes away r₂₃.
 B ~ This is r₂₃.
 C ~ Nothing is taken away.
 # mv-t2-m-08
 Q Square first, then take it from 1.
+W First square the correlation: r₁₃² = 0.60² = 0.36.
+W Then subtract this square from 1: 1 − 0.36 = 0.64.
+W So the factor 1 − r₁₃² equals 0.64.
 = near(1-.6**2, .64, 1e-12)
 B ~ This is the square.
 C ~ The square is missing.
@@ -231,6 +258,9 @@ B This stands in the numerator.
 D No root is taken here.
 # mv-t2-m-11
 Q Add the squares and take away the double product.
+W For two predictors, the numerator of R² is r_Y1² + r_Y2² − 2r_Y1r_Y2r₁₂.
+W Putting in the numbers gives 0.36 + 0.25 − 2(0.60)(0.50)(0.20) = 0.61 − 0.12.
+W So the numerator is equal to 0.49.
 = near(.36+.25-2*.6*.5*.2, .49, 1e-12)
 A ~ Nothing is taken away.
 B ~ The product is taken away four times.
@@ -258,6 +288,9 @@ B The transpose is Σ itself.
 D This is a multiple of the identity.
 # mv-t2-m-15
 Q Multiply across and take away.
+W The determinant of [[a, b],[c, d]] is ad − bc, so here it is 1 − r₁₂².
+W Putting in r₁₂ = 0.30 gives 1 − 0.09.
+W So the determinant is equal to 0.91.
 = near(1-.3**2, .91, 1e-12)
 A ~ This is the square.
 B ~ The square is missing.
@@ -307,6 +340,9 @@ B ~ This is for the second component.
 C ~ This is the total variance.
 # mv-t3-m-02
 Q Add the diagonal.
+W The sum of the eigenvalues of a matrix equals its trace, the sum of the diagonal entries.
+W Every diagonal entry of a correlation matrix is 1.
+W A 3×3 correlation matrix has trace 1 + 1 + 1 = 3, so the eigenvalues add to 3.
 = 1+1+1
 A ~ This is one diagonal entry.
 B ~ This would need two variables.
@@ -340,18 +376,27 @@ C It keeps the units.
 D It leaves out the links.
 # mv-t3-m-06
 Q Add the eigenvalues.
+W The total variance is the trace of the matrix, which equals the sum of its eigenvalues.
+W Here the sum is 1.6 + 0.4 = 2.
+W This agrees with the trace of a 2×2 correlation matrix, 1 + 1, so the total variance is 2.
 = 1.6+.4
 A ~ This is the variance of one variable.
 B ~ This is the first component only.
 C ~ This is the number of entries.
 # mv-t3-m-07
 Q Test the direction (1, 1).
+W A matrix of the form [[a, b],[b, a]] has eigenvalues a + b and a − b.
+W Here a = 4 and b = 2, so the eigenvalues are 6 and 2.
+W The largest eigenvalue is therefore 6.
 = 4+2
 A ~ This is the other eigenvalue.
 B ~ This is a diagonal entry.
 D ~ This is the sum of both.
 # mv-t3-m-08
 Q Divide by the total.
+W The share of variance explained by PC1 is its eigenvalue divided by the sum of all eigenvalues.
+W Here the share is 6/(6 + 2) = 6/8 = 0.75.
+W So PC1 explains 75% of the total variance.
 = near(100*6/8, 75, 1e-9)
 A ~ This is for the second component.
 B ~ The two are not equal.
@@ -376,12 +421,18 @@ C This is the total variance.
 D This is a product of eigenvalues.
 # mv-t3-m-11
 Q Add the first two and divide by the total.
+W The share explained by the first two PCs is (λ₁ + λ₂) divided by the sum of all eigenvalues.
+W The top is 2.5 + 1.2 = 3.7, and the total is 2.5 + 1.2 + 0.8 + 0.5 = 5.
+W The share is 3.7/5 = 0.74, that is, 74%.
 = near(100*(2.5+1.2)/5, 74, 1e-9)
 A ~ This is the first one alone.
 B ~ This does not match 3.7/5.
 D ~ This does not match 3.7/5.
 # mv-t3-m-12
 Q Ask what holds without normality.
+W PCA uses orthogonal eigenvectors of the covariance matrix to form the scores.
+W This makes the covariance of any two different component scores zero, so the scores are always uncorrelated.
+W Independence and normality need extra assumptions, and the score variances are the eigenvalues, which usually differ.
 = why Only zero covariance is sure.
 A That needs normality.
 C Their variances are the eigenvalues.
@@ -421,6 +472,9 @@ C ~ The sum is not 0.
 D This is at least as large as the average.
 # mv-t3-m-17
 Q Find both eigenvalues.
+W A matrix of the form [[a, b],[b, a]] has eigenvalues a + b and a − b, here 6 and 4.
+W The share explained by PC1 is the largest eigenvalue over the total, 6/(6 + 4).
+W This equals 0.60, so PC1 explains 60% of the variance.
 = near(100*6/(6+4), 60, 1e-9)
 A ~ This is for the second component.
 B ~ The two are not equal.
@@ -433,6 +487,9 @@ W Statement B is false: any orthonormal basis of the eigenspace is valid, so no 
 = why The basis can be turned inside the eigenspace.
 # mv-t3-m-19
 Q Add the first two and divide by the total.
+W The share explained by the first two components is (λ₁ + λ₂) divided by the sum of all eigenvalues.
+W Here the share is (3 + 1)/(3 + 1 + 0) = 4/4.
+W The zero eigenvalue adds no variance, so the first two components explain 100%.
 = near(100*(3+1)/4, 100, 1e-9)
 A ~ This does not match 4/4.
 B ~ This does not match 4/4.
@@ -500,6 +557,9 @@ C That is a rank method.
 D That loses the pairing.
 # mv-t4-m-07
 Q Multiply by (n − p)/[p(n − 1)].
+W The one-sample T² statistic changes to F by F = (n − p)T²/[p(n − 1)].
+W Putting in the numbers gives F = (10 − 2) × 8/(2 × 9) = 64/18.
+W So F is 32/9, which is about 3.556.
 = near(8*8/(2*9), 32/9, 1e-12)
 A ~ This does not match 64/18.
 B ~ This does not match 64/18.
@@ -524,6 +584,9 @@ C Correlated variables are allowed.
 D Different variances are allowed.
 # mv-t4-m-10
 Q Divide each square by its variance.
+W The inverse of a diagonal matrix has the reciprocals on the diagonal, so S⁻¹ = diag(1, 1/4).
+W The quadratic form is then d′S⁻¹d = 1²/1 + 2²/4 = 1 + 1.
+W So d′S⁻¹d is equal to 2.
 = 1/1+4/4
 A ~ This is one of the two terms.
 C ~ This does not match 1 + 1.
@@ -545,6 +608,9 @@ W Statement B is false: the statistic carries the factor n. Only one choice fits
 = why The factor n must be there.
 # mv-t4-m-13
 Q Multiply by (n − p)/[p(n − 1)].
+W The one-sample T² statistic changes to F by F = (n − p)T²/[p(n − 1)].
+W Putting in the numbers gives F = (12 − 3) × 9/(3 × 11) = 81/33.
+W So F is 27/11, which is about 2.455.
 = near(9*9/(3*11), 27/11, 1e-12)
 B ~ This does not match 81/33.
 C ~ This only divides by p.
@@ -569,6 +635,9 @@ B It uses the whole matrix.
 D Only one group is present.
 # mv-t4-m-16
 Q Multiply by (n − p)/[p(n − 1)].
+W The one-sample T² statistic changes to F by F = (n − p)T²/[p(n − 1)].
+W The multiplier is (6 − 2)/(2 × 5) = 4/10 = 0.4.
+W So the statistic is F = 0.4 × 10 = 4.0.
 = near(10*4/(2*5), 4, 1e-12)
 A ~ This does not match 40/10.
 B ~ This does not match 40/10.
@@ -863,6 +932,9 @@ C They use weights on all the variables.
 D They can be large.
 # mv-t6-m-11
 Q Divide each link by its two standard deviations.
+W The canonical correlations are the singular values of C = Σ₁₁^(−1/2)Σ₁₂Σ₂₂^(−1/2).
+W Here C = diag(1/2, 1) · I · diag(1, 1/3) = diag(1/2, 1/3).
+W The first canonical correlation is the largest singular value, which is 1/2.
 = max(1/2, 1/3)
 A ~ This is the second one.
 B ~ This does not match 1/2.
@@ -926,6 +998,9 @@ W Statement C is false: the eigenvalues are ρ², not ρ. Only one choice fits t
 = why The eigenvalues are the squares.
 # mv-t6-m-19
 Q Take the root of the larger eigenvalue.
+W The eigenvalues of C′C are the squared canonical correlations.
+W They solve λ² − 0.50λ + 0.04 = 0, so they are 0.40 and 0.10.
+W The maximum correlation is the square root of the larger one: √0.40 ≈ 0.632.
 = near(.4+.1, .5, 1e-12) && near(.4*.1, .04, 1e-12) ? round(1e3*sqrt(.4))/1e3 : 0
 A ~ This is the square.
 B ~ This is the trace.
@@ -991,6 +1066,9 @@ B This is the opposite.
 D It is a square matrix.
 # mv-t7-m-07
 Q Average each coordinate.
+W The sample mean vector holds the average of each coordinate.
+W The first average is (1 + 3 + 5)/3 = 3, and the second is (2 + 4 + 6)/3 = 4.
+W So the sample mean vector is x̄ = (3, 4)′.
 = (1+3+5)/3 === 3 && (2+4+6)/3 === 4
 A The first average is 3.
 B The first average is 3.
@@ -1048,12 +1126,18 @@ C It holds for every n.
 D That does not give symmetry.
 # mv-t7-m-14
 Q Find the two limits.
+W The n centred deviations add to zero, so at most n − 1 of them are linearly independent.
+W The covariance matrix is p × p, so its rank is also at most p.
+W Both limits hold together, so the rank is at most min(p, n − 1).
 = why The deviations add to 0, and there are only p rows.
 A The mean uses up one.
 B A rank cannot be above its limits.
 D Few observations can lower it.
 # mv-t7-m-15
 Q Multiply by (n − 1)/n.
+W S divides by n − 1 and the MLE divides by n, so Σ̂ = [(n − 1)/n]S.
+W With n = 6 the multiplier is 5/6, and the (1,1) entry of S is 3.
+W So the (1,1) entry of the MLE is 3 × 5/6 = 2.5.
 = 3*5/6
 A ~ This is the unbiased entry.
 B ~ The factor is upside down.
@@ -1149,6 +1233,9 @@ C It compares groups.
 D That is ANOVA.
 # mv-t8-m-07
 Q Divide each square by its variance.
+W For a diagonal Σ, D² is the sum of (deviation²/variance) over the variables.
+W The deviations are 2 and 1, and the variances are 4 and 1.
+W So D² = 2²/4 + 1²/1 = 1 + 1 = 2.
 = 4/4+1/1
 A ~ This is one of the two terms.
 B ~ This leaves out the second term and the variance.
@@ -1200,6 +1287,9 @@ B They must be chosen first.
 C It handles more groups and more responses.
 # mv-t8-m-13
 Q Divide each square by its variance.
+W For a diagonal Σ, D² is the sum of (deviation²/variance) over the variables.
+W The deviations are 3 − 1 = 2 for both variables, and the variances are 1 and 4.
+W So D² = 2²/1 + 2²/4 = 4 + 1 = 5.
 = 4/1+4/4
 B ~ This does not match 4 + 1.
 C ~ This is one of the two terms.
@@ -1215,6 +1305,9 @@ C ~ Nothing is added.
 D The sample size plays no part.
 # mv-t8-m-15
 Q Divide each square by its variance.
+W For a diagonal Σ, D² is the sum of (deviation²/variance) over the variables.
+W The deviations are 3 and 2, and the variances are 9 and 4.
+W So D² = 3²/9 + 2²/4 = 1 + 1 = 2.
 = 9/9+4/4
 A ~ This is one of the two terms.
 B ~ This does not match 1 + 1.
@@ -1242,6 +1335,9 @@ Q Test each claim.
 = why All of them describe MANOVA.
 # mv-t8-m-20
 Q Divide each square by its variance.
+W For a diagonal Σ, D² is the sum of (deviation²/variance) over the variables.
+W The deviations are 4 and 3, and the variances are 4 and 9.
+W So D² = 4²/4 + 3²/9 = 4 + 1 = 5.
 = 16/4+9/9
 A ~ This is one of the two terms.
 B ~ This does not match 4 + 1.
@@ -1303,6 +1399,9 @@ C Those come from regression.
 D It uses whole cases.
 # mv-t9-m-07
 Q Square and add.
+W With orthogonal factors, the communality h² is the sum of the squared loadings.
+W Here the squares are 0.6² = 0.36 and 0.5² = 0.25.
+W So the communality is 0.36 + 0.25 = 0.61.
 = near(.36+.25, .61, 1e-12)
 A ~ This is one of the two squares.
 B ~ This is one of the two squares.
@@ -1354,6 +1453,9 @@ B Large units weigh more.
 C Different starts can end differently.
 # mv-t9-m-13
 Q Square and add.
+W With orthogonal factors, the communality h² is the sum of the squared loadings.
+W Here the squares are 0.8² = 0.64 and 0.3² = 0.09.
+W So the communality is 0.64 + 0.09 = 0.73.
 = near(.64+.09, .73, 1e-12)
 B ~ This is one of the two squares.
 C ~ This is one of the two squares.
@@ -1403,6 +1505,9 @@ Q Test each claim.
 = why The user chooses k.
 # mv-t9-m-20
 Q Square and add.
+W With orthogonal factors, the communality h² is the sum of the squared loadings.
+W Here the squares are 0.5² = 0.25, 0.4² = 0.16 and 0.3² = 0.09.
+W So the communality is 0.25 + 0.16 + 0.09 = 0.50.
 = near(.25+.16+.09, .5, 1e-12)
 A ~ This is one of the three squares.
 B ~ The last square is missing.

@@ -2,6 +2,9 @@
 == probability_probability_assignment_315
 # probability-assignment-315-q063 probability-t8.arrangement
 Q Find the share of arrangements of UNIVERSITY in which the two I's are apart.
+W The two I's take 2 of the 10 places, and there are C(10, 2) = 45 equally likely pairs of places.
+W Nine of these pairs are next to each other, so P(together) = 9/45 = 1/5.
+W The probability that they are not together is 1 − 1/5 = 4/5.
 = 1 - 2/10
 A ~ With 10 places, P(together) = 9/C(10, 2) = 1/5, which leaves 4/5, not 3/5.
 B ~ P(together) is 1/5; doubling it because there are two I's counts each arrangement twice.
@@ -17,6 +20,9 @@ C [1 - 1/2**5] This is the chance of at least one head in five tosses, before an
 D ~ The fifth toss is one toss with two equally likely results; the number of tosses does not enter.
 # probability-assignment-315-q065 probability-t8.classical
 Q Among all 2 × 2 determinants of 0s and 1s, find the share with ad − bc > 0.
+W The determinant is ad − bc, and there are 2⁴ = 16 matrices with entries 0 or 1.
+W It is positive only when ad = 1 and bc = 0, so a = d = 1 and (b, c) is any pair except (1, 1).
+W This gives 3 matrices, so the probability is 3/16.
 = total([0,1].flatMap(a => [0,1].flatMap(b => [0,1].flatMap(c => [0,1].map(d => a*d - b*c > 0 ? 1 : 0))))) / 16
 B [6/16] This counts every non-zero determinant, negative ones included.
 C [4/16] This counts all four cases with ad = 1, but bc = 1 as well makes the value 0.
@@ -38,18 +44,27 @@ C ~ This is about (2/3)(1/3), one order only, and it leaves out pairs with two m
 D [33/100] This is the chance that one single number is a multiple of 3.
 # probability-assignment-315-q068 probability-t8.arrangement
 Q Find the chance that the first and last digits are both even, digits not repeated.
+W Take the numbers as formed without repeating a digit; four of the seven digits are even: 2, 4, 6 and 8.
+W The first place is even with probability 4/7, and then the last place is even with probability 3/6.
+W The probability is (4/7)(3/6) = 12/42 = 2/7.
 = (4/7)*(3/6)
 B [3/7] This is the share of odd digits, 3 out of 7.
 C [4/7] This makes one end even and leaves the other end free.
 D (4/7)(3/6) = 2/7 is listed.
 # probability-assignment-315-q069 probability-t8.arrangement
 Q Count the ordered results of three four-faced dice that add to 5.
+W Each tetrahedron shows 1, 2, 3 or 4, so there are 4³ = 64 equally likely results.
+W Sum 5 comes from {1, 1, 3} in 3 orders and from {1, 2, 2} in 3 orders.
+W So the probability is 6/64 = 3/32.
 = total([1,2,3,4].flatMap(a => [1,2,3,4].flatMap(b => [1,2,3,4].map(c => a+b+c === 5 ? 1 : 0)))) / 64
 A ~ Three dice give 4³ = 64 results, not 24.
 B ~ There are six ordered results: 1, 1, 3 in three orders and 1, 2, 2 in three orders.
 D [12/64] This is twice the correct count of 6.
 # probability-assignment-315-q071 probability-t12.bayes
 Q Find P(girl | studies Mathematics) from the two rates and the share of girls.
+W Take 100 students: 60 are girls and 40 are boys.
+W Mathematics is studied by 10% of the girls, which is 6, and by 25% of the boys, which is 10.
+W Given that the student studies Mathematics, the chance of a girl is 6/16 = 3/8.
 = 0.6*0.10/(0.6*0.10 + 0.4*0.25)
 A ~ The girls make up 6 of every 16 who study Mathematics, not 1 of 6.
 C [0.4*0.25/(0.6*0.10 + 0.4*0.25)] This is the chance that the student is a boy.
@@ -78,6 +93,10 @@ C This is three times the correct value, so over n = 2 to 50 it adds to 3.
 D This is four times the correct value, so over n = 2 to 50 it adds to 4.
 # probability-assignment-315-q075 probability-t8.arrangement
 Q Find the chance that the right code comes exactly on trial k.
+W There are 1000 codes; if no code is repeated, the right one is equally likely to come at any of the 1000 trials.
+W So the probability of success at the kᵗʰ trial is 1/1000 for every k.
+W If codes may repeat, the probability is (999/1000)ᵏ⁻¹(1/1000).
+W Neither value is listed, so the answer is "None of these".
 = why Without repeats every position is equally likely to hold the right code, so the chance is 1/1000 for each k. With repeats allowed it is (999/1000)ᵏ⁻¹(1/1000). Neither is listed.
 E There are 1000 codes. If the stranger never repeats a code, the right one is equally likely to stand at any of the 1000 positions, so the chance for trial k is 1/1000 whatever k is. If codes may be repeated, the chance is (999/1000)ᵏ⁻¹ × (1/1000). Neither value is listed, so the answer is "None of these".
 A The codes 000 to 999 number 1000, and the chance of success exactly at trial k does not grow with k.
@@ -85,12 +104,18 @@ B This is the chance of success within the first k trials, not exactly at trial 
 C This is the chance of success before trial k. At k = 1 it gives 0, but the first guess can be right.
 # probability-assignment-315-q076 probability-t8.arrangement
 Q Find the chance that 3 black balls among 7 white ones are all separated.
+W The 7 white balls make 8 gaps, counting the two ends, and each gap can take at most one black ball.
+W The black balls can go into 3 different gaps in C(8, 3) = 56 ways, out of C(10, 3) = 120 placements.
+W So the probability is 56/120 = 7/15.
 = C(8,3)/C(10,3)
 A ~ The 8 gaps around the white balls give C(8, 3) = 56 of 120 arrangements, just under half.
 C ~ This is 16/120, but there are 56 ways to pick three different gaps.
 D ~ This is 40/120, but there are 56 ways to pick three different gaps.
 # probability-assignment-315-q077 probability-t8.arrangement
 Q Find the chance that the three who resign are one from each institution.
+W One expert from each institution can be chosen in 2 × 3 × 4 = 24 ways.
+W Any three experts can be chosen from all 9 in C(9, 3) = 84 ways.
+W So the probability is 24/84 = 2/7.
 = 2*3*4/C(9,3)
 A [1/9**3] This is the chance of one named ordered triple drawn with replacement.
 B ~ 24 is the number of favourable groups, 2 × 3 × 4; it belongs on top.
@@ -108,12 +133,18 @@ C [2/4] This is the chance that the first machine tested is faulty.
 D [(1/2)*(1/2)] This treats the two tests as independent, but after one faulty machine only 1 of the 3 left is faulty.
 # probability-assignment-315-q079 probability-t8.arrangement
 Q Find the share of arrangements of 1, 2, 3, 4, 5 whose last two digits form a multiple of 4.
+W A number is divisible by 4 when its last two digits form a multiple of 4.
+W The last two places can be filled in 5 × 4 = 20 equally likely ways, and the good endings are 12, 24, 32 and 52.
+W So the probability is 4/20 = 1/5.
 = [12,24,32,52].length / 20
 A ~ Of the 20 possible endings only 12, 24, 32 and 52 work.
 B ~ This is more than 1, so it cannot be a probability.
 D ~ This is more than 1, so it cannot be a probability.
 # probability-assignment-315-q080 probability-t8.arrangement
 Q Find the chance that five people choose five different floors out of 7.
+W Each person can leave at any of the 7 floors above the ground floor, so there are 7⁵ equally likely ways.
+W All five leave at different floors in 7 × 6 × 5 × 4 × 3 = 7P5 ways.
+W So the probability is 7P5/7⁵.
 = near(7*6*5*4*3/7**5, C(7,5)*fact(5)/7**5)
 A This is the correct ratio upside down, and it is more than 1.
 C 5! orders the people on five given floors but forgets to choose which 5 of the 7 floors.
@@ -136,6 +167,9 @@ C This picks 2 below and 3 from the 31 numbers x₂₀ to x₅₀, so x₂₀ ne
 D The correct count is listed.
 # probability-assignment-315-q083 probability-t5.binomial
 Q Find the chance of 2 hearts, 2 diamonds and 2 black cards in six draws with replacement.
+W On each draw, the chance is 1/4 for a heart, 1/4 for a diamond and 1/2 for a black card.
+W Two of each kind can come in 6!/(2! 2! 2!) = 90 orders.
+W The probability is 90(1/4)²(1/4)²(1/2)² = 90/2¹⁰.
 = near(fact(6)/(2*2*2) * (1/4)**2 * (1/4)**2 * (1/2)**2, 90/2**10)
 A This gives a black card chance 1/4, but half the pack is black.
 B This is about 7.1, more than 1, so it cannot be a probability.
@@ -176,6 +210,9 @@ C ~ The complement is C(9, 3)/C(15, 3) = 12/65, which leaves 53/65, not 51/65.
 D ~ Three tablets out of 15 with 6 narcotics are more likely than not to include one.
 # probability-assignment-315-q089 probability-t8.classical
 Q Among the ways to fill three boxes with none empty, find the share with two balls in each.
+W The number of ways with no box empty is 3⁶ − 3 × 2⁶ + 3 = 729 − 192 + 3 = 540.
+W Two balls in each box can be arranged in 6!/(2! 2! 2!) = 90 ways.
+W So the probability is 90/540 = 1/6.
 = (fact(6)/8) / (3**6 - 3*2**6 + 3)
 A ~ There are 90 equal arrangements out of 540, which is 1/6.
 C ~ There are 90 equal arrangements out of 540, which is 1/6.
@@ -201,6 +238,9 @@ C ~ There are 90 such results out of 216, not 165.
 D 90/216 = 5/12 is listed.
 # probability-assignment-315-q092 probability-t8.arrangement
 Q Find the chance that exactly two teachers, both used, check the four papers.
+W Two teachers can be picked in C(7, 2) = 21 ways, and 4 papers can be shared so that both get some in 2⁴ − 2 = 14 ways.
+W There are 7⁴ = 2401 ways in total, so the probability is 21 × 14/2401 = 294/2401 = 6/49.
+W This value is not listed, so the answer is "None of these".
 = !near(C(7,2)*(2**4 - 2)/7**4, 2/7) && !near(6/49, 12/49) && !near(6/49, 32/343) && near(C(7,2)*14/7**4, 6/49)
 A [2/7] The correct value is 294/2401 = 6/49, less than half of this.
 B [2*C(7,2)*14/7**4] This is twice the correct value 6/49.
@@ -216,6 +256,9 @@ B [15/36] This is the chance that A's number is strictly smaller; ties also coun
 C ~ The two strict orders share only the 30 results without a tie. "Not greater" also takes the 6 ties.
 # probability-assignment-315-q100 probability-t8.classical
 Q Find P(2, 3 or 5) for a die whose even faces weigh twice as much as its odd ones.
+W Give each odd face weight 1 and each even face weight 2, so the total weight is 3 + 6 = 9.
+W The prime faces 2, 3 and 5 have weights 2, 1 and 1, which add to 4.
+W So the probability of a prime number is 4/9.
 = (2 + 1 + 1)/9
 A ~ The primes are 2, 3 and 5, with weights 2 + 1 + 1 = 4 out of 9.
 C [1/9] This is the chance of one odd face.
@@ -238,6 +281,9 @@ C ~ The two directions give 364 groups in all: 2 × (2 × 56 + 70). That makes 1
 D ~ There are 635376 groups of four squares and only 364 lie on a diagonal line, so the chance is tiny.
 # probability-assignment-315-q103 probability-t8.classical
 Q Find the chance that one letter from CHOICE and one from CHANCE are the same.
+W The common letters are C (twice in each word), H (once in each) and E (once in each).
+W The matching pairs number 2 × 2 + 1 × 1 + 1 × 1 = 6, out of 6 × 6 = 36 pairs.
+W So the probability is 6/36 = 1/6.
 = (2*2 + 1 + 1)/36
 B [4/36] This counts only the letter C and leaves out H and E.
 C ~ There are 4 matches with C, 1 with H and 1 with E: six out of 36, not five.
@@ -263,6 +309,9 @@ C ~ 5 is equally likely to stand in any of the 4 places.
 D 1/4 is listed.
 # probability-assignment-315-q106 probability-t8.arrangement
 Q Find the chance that m passengers choose m different floors out of n.
+W Each of the m passengers can leave at any of the n floors, so there are nᵐ equally likely ways.
+W All leave at different floors in n(n − 1)…(n − m + 1) = nPₘ ways.
+W So the probability is nPₘ/nᵐ.
 = near(5*4*3/5**3, C(5,3)*fact(3)/5**3)
 A Each of the m passengers has n choices, so the total is nᵐ, not mⁿ.
 C The total is nᵐ, and the passengers are different people, so their order counts.
@@ -275,6 +324,9 @@ C Everyone gets one object in 10! ways, not in one way.
 D (10¹⁰ − 10!)/10¹⁰ is listed.
 # probability-assignment-315-q108 probability-t8.classical
 Q Find the chance that the first ten cards are not aces and the eleventh is one.
+W The first ace must be at place 11, so the other 3 aces lie in the last 41 places.
+W The four ace places can be chosen in C(52, 4) = 270725 ways, and C(41, 3) = 10660 of them are good.
+W So the probability is 10660/270725 = 164/4165.
 = C(48,10)/C(52,10) * 4/42
 A ~ The correct value is about 0.039; this is about 0.166.
 C ~ The correct value is about 0.039; this is above one half.
@@ -291,6 +343,9 @@ B ~ There are 44 arrangements with no object in its place, out of 120.
 D 44/120 = 11/30 is listed.
 # probability-assignment-315-q110 probability-t8.arrangement
 Q Find the chance that men and women alternate round a table of eight.
+W Eight people can sit round a table in 7! = 5040 different ways.
+W Seat the gentlemen in 3! ways; the ladies then fill the 4 gaps between them in 4! ways, which gives 144 ways.
+W So the probability is 144/5040 = 1/35.
 = fact(3)*fact(4)/fact(7)
 A ~ Seat the men in 3! ways round the table, then the ladies in 4! ways: 144 out of 5040, not 576.
 B [fact(4)*fact(4)/fact(8)] This is for a row that starts with a man. Round a table there is no first seat.
@@ -312,6 +367,9 @@ B [9/35] This lets the other two seats come from 1, 2, 3 and 5, 6, 7, but seats 
 D 4/35 is listed.
 # probability-assignment-315-q114 probability-t8.arrangement
 Q Find the chance of a shared birthday among 10 people, all in a month of 30 days.
+W April has 30 days, so there are 30¹⁰ equally likely lists of ten birthdays.
+W All ten birthdays are different in 30P10 of these lists.
+W The remaining lists have at least two the same, so the probability is (30¹⁰ − 30P10)/30¹⁰.
 = near(1 - [...Array(10).keys()].reduce((p, i) => p*(30-i)/30, 1), (30**10 - fact(30)/fact(20))/30**10)
 A This is the chance that all ten birthdays differ, the complement.
 B The total is 30¹⁰, because each person has 30 choices; 30! orders the days instead.
@@ -363,12 +421,18 @@ B [4/5] This is the odds ratio itself. Divide by the total 9, not by 5.
 D [5/9] This is the chance that the event does not occur.
 # probability-assignment-315-q121 probability-t8.classical
 Q Find the odds against drawing a spade or an ace.
+W The ace of spades is both a spade and an ace, so the winning cards number 13 + 4 − 1 = 16.
+W The other 52 − 16 = 36 cards lose the bet.
+W The odds against winning are losing : winning = 36 : 16 = 9 : 4.
 = (52 - 16)/16 === 9/4
 A Odds compare losing cards with winning cards, not a count with the whole pack.
 B This compares the pack with 17 cards, which also counts the ace of spades twice.
 D These are the odds in favour, 16 : 36.
 # probability-assignment-315-q122 probability-t8.independence
 Q Find P(at least one) after turning both odds into probabilities.
+W Odds in favour 2 : 5 give probability 2/7, and odds against 5 : 6 give probability 6/11.
+W By independence, neither event happens with probability (5/7)(5/11) = 25/77.
+W At least one happens with probability 1 − 25/77 = 52/77.
 = 1 - (1 - 2/7)*(1 - 6/11)
 A ~ The complement is (5/7)(5/11) = 25/77, which leaves 52/77.
 B ~ The complement is (5/7)(5/11) = 25/77, which leaves 52/77.
@@ -381,6 +445,9 @@ C [1/4 + 1/5] This leaves out the first horse.
 D ~ The sum is 20/60 + 15/60 + 12/60 = 47/60.
 # probability-assignment-315-q124 probability-t8.independence
 Q Find the chance that exactly one of the two is alive after 30 years.
+W The odds against survival are 8 : 5 and 4 : 3, so the survival chances are 5/13 and 3/7.
+W Read "one of them" as exactly one, and take the two lives as independent.
+W The probability is (5/13)(4/7) + (8/13)(3/7) = 20/91 + 24/91 = 44/91.
 = (5/13)*(4/7) + (8/13)*(3/7)
 A [1 - (8/13)*(4/7)] This is the chance that at least one is alive; it also counts both.
 C ~ The two cases give 20/91 and 24/91, which add to 44/91.
@@ -402,6 +469,9 @@ C This is for a row, where P(together) = 2/n. Round a table it is 2/(n − 1).
 D These are the odds in favour for a row.
 # probability-assignment-315-q127 probability-t8.independence
 Q Find the chance that exactly one of three students solves the question.
+W The odds against give solving chances 1/3, 2/7 and 3/8, so the failing chances are 2/3, 5/7 and 5/8.
+W Exactly one solves it with probability (1 × 5 × 5 + 2 × 2 × 5 + 2 × 5 × 3)/168, taking the students as independent.
+W This equals 75/168 = 25/56.
 = 1/3*5/7*5/8 + 2/3*2/7*5/8 + 2/3*5/7*3/8
 A ~ The three cases give 25/168, 20/168 and 30/168, which add to 75/168 = 25/56.
 B ~ The three cases give 25/168, 20/168 and 30/168, which add to 75/168 = 25/56.

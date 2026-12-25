@@ -10,24 +10,36 @@ C These are the values as they came.
 D This is falling order.
 # rprog-t1-m-02
 Q Ask where the smallest value stands, then the next.
+W The function order() returns the positions of the values, from the smallest value to the largest.
+W In c(3,1,2), the value 1 is at position 2, the value 2 is at position 3 and the value 3 is at position 1.
+W So the result is c(2,3,1).
 = [3,1,2].map((v,i)=>[v,i+1]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join() === "2,3,1"
 A These are the sorted values.
 C The last two positions are swapped.
 D These are the ranks.
 # rprog-t1-m-03
 Q Give each value its place, without moving it.
+W The function rank() gives the rank of each element and keeps the original order of the elements.
+W In c(3,1,2), the value 3 has rank 3, the value 1 has rank 1 and the value 2 has rank 2.
+W So the result is c(3,1,2), the same as the input.
 = [3,1,2].map(v=>[3,1,2].filter(w=>w<=v).length).join() === "3,1,2"
 A These are positions from another function.
 B These places are not in the right order.
 D These are the sorted values.
 # rprog-t1-m-04
 Q Ask how many numbers come back.
+W In R, range() returns a vector with two values, the minimum and the maximum.
+W Here the minimum is -154 and the maximum is 6.
+W The result is c(-154,6), while the difference 160 would come from diff(range(x)).
 = min(1,6,-14,-154,0) === -154 && max(1,6,-14,-154,0) === 6
 A ~ This is only the largest.
 B ~ This is only the smallest.
 C ~ This is the distance between the two.
 # rprog-t1-m-05
 Q Ask whether positions or values come back.
+W The function which() returns the positions where a condition is TRUE, not the values themselves.
+W The negative values -14 and -154 are at positions 3 and 4.
+W So the result is the vector c(3,4).
 = [1,6,-14,-154,0].map((v,i)=>v<0?i+1:0).filter(x=>x).join() === "3,4"
 B These are the values.
 C The value in place 2 is 6.
@@ -79,6 +91,9 @@ C This gives all the values.
 D This gives positions.
 # rprog-t1-m-11
 Q Let equal values share their places.
+W By default, rank() gives tied values the average of the ranks they share.
+W In sorted order 7, 7, 12, 20, the two 7s share ranks 1 and 2, so each gets 1.5, while 12 gets 3 and 20 gets 4.
+W In the original order the result is c(3,1.5,1.5,4).
 = (1+2)/2 === 1.5
 A These follow the sorted order, not the given one.
 B The two equal values must get equal ranks.
@@ -103,6 +118,9 @@ C ~ This is the third element, or the value itself.
 D ~ This is the fourth element.
 # rprog-t1-m-14
 Q Take the smallest from the largest.
+W The statistical range is one number, the maximum minus the minimum.
+W Here the maximum is 6 and the minimum is -154.
+W The range is 6 − (−154) = 160.
 = 6-(-154)
 A ~ This is the size of the smallest value.
 C ~ This is the largest value.
@@ -188,6 +206,9 @@ B Earlier values are lost.
 C It is handed back only if it stands last.
 # rprog-t2-m-05
 Q Ask for a sequence of no numbers.
+W The function seq_len(n) produces the integers from 1 up to n, so its length is always n.
+W For n = 0 the result must have length 0, which is an empty integer vector.
+W R prints this as integer(0), while 1:0 would give c(1,0).
 = why It has length 0.
 B That comes from 1:0.
 C That has two numbers.
@@ -221,6 +242,9 @@ B ~ This is not worked out anywhere.
 C ~ The first line does not change x.
 # rprog-t2-m-09
 Q Leave out one value.
+W In an R loop, next skips the rest of the current pass and moves to the next value of i.
+W When i = 2 nothing is added, so the additions are 1, 3 and 4.
+W The final total is 1 + 3 + 4 = 8.
 = 1+3+4
 B ~ This leaves out nothing.
 C ~ This does not match 1 + 3 + 4.
@@ -299,6 +323,9 @@ Q Follow x for n = 4.
 = fact(4) === 24
 # rprog-t2-m-20
 Q Keep only the odd values.
+W The condition i%%2==0 is TRUE for even i, and next then skips the addition.
+W So the loop adds only the odd values 1, 3 and 5.
+W The final total is 1 + 3 + 5 = 9.
 = 1+3+5
 A ~ This adds the even values.
 B ~ This does not match 1 + 3 + 5.
@@ -360,6 +387,9 @@ C The place of the call is not kept.
 D Neither is needed.
 # rprog-t3-m-07
 Q Ask where g was made.
+W R looks for a free variable in the environment where the function was created, not where it was called.
+W The function g was created in the global environment, so it finds the global x = 10.
+W The x = 20 inside f belongs only to the caller, so f() returns 10.
 = why It was made outside, where x is 10.
 A ~ That x belongs to the caller.
 B ~ Nothing is added.
@@ -426,6 +456,9 @@ C ~ That is the global value.
 D ~ Nothing is added.
 # rprog-t3-m-15
 Q Ask whether n starts again.
+W The operator <<- changes n in the enclosing environment, so n keeps its value between calls.
+W Starting from n = 0, each call adds 1, so the results are 1, 2, 3, 4.
+W The fourth call therefore returns the value 4.
 = 0+4
 A ~ This is the third result.
 B ~ This is the fifth result.
@@ -453,6 +486,9 @@ Q Test each claim.
 = why The outer call may be long over.
 # rprog-t3-m-20
 Q Ask where g was made.
+W R looks for a free variable first in the environment where the function was created.
+W Here g is created inside f, so its enclosing environment is the one where x = 3.
+W R finds x = 3 before it reaches the global x = 10, so f() returns 3.
 = why It was made inside f, where x is 3.
 A ~ That one is hidden.
 B ~ Nothing is added.
@@ -568,6 +604,9 @@ B This is the number of entries.
 C This adds the two.
 # rprog-t4-m-13
 Q Multiply across and take away.
+W The determinant of a 2 × 2 matrix [[a,b],[c,d]] is ad − bc.
+W Here a = 2, b = 1, c = 3 and d = 2, so det(A) = 2 × 2 − 1 × 3.
+W This gives 4 − 3 = 1, so det(A) is 1.
 = det([[2,1],[3,2]])
 B ~ This is the first product.
 C ~ The order of the subtraction is reversed.
@@ -607,6 +646,9 @@ Q Compare the inner numbers.
 = why The last pair has inner numbers 3 and 2.
 # rprog-t4-m-19
 Q Multiply across and take away.
+W For a 2 × 2 matrix, multiply the main diagonal and subtract the product of the other diagonal.
+W The main diagonal gives 2 × 2 = 4 and the other diagonal gives 1 × 3 = 3.
+W So det(A) = 4 − 3 = 1, which is not zero, and A is nonsingular.
 = det([[2,1],[3,2]])
 A ~ The order of the subtraction is reversed.
 B ~ This is the first product.
@@ -758,6 +800,9 @@ B ~ The 1 is not added.
 D ~ This does not match 8 + 1.
 # rprog-t5-m-16
 Q Stop at i = 3.
+W The break statement ends the whole loop at once, before any later line in the body runs.
+W For i = 1, x becomes 1 + 1 = 2, and for i = 2, x becomes 2 + 2 = 4.
+W At i = 3 the loop stops before the addition, so the final x is 4.
 = 1+1+2
 A ~ This stops one step early.
 B ~ This leaves out the starting value.
@@ -773,6 +818,9 @@ W Statement B is false: next skips only the current iteration. Only one choice f
 = why next stays in the loop.
 # rprog-t5-m-19
 Q Leave out i = 3.
+W The next statement skips the rest of the current turn, but the loop continues with the next i.
+W So x is increased for i = 1, 2 and 4, and nothing is added for i = 3.
+W The final value is x = 1 + 1 + 2 + 4 = 8.
 = 1+1+2+4
 A ~ This stops too early.
 B ~ This leaves out the starting value.
@@ -1058,8 +1106,8 @@ D This does not set an order.
 # rprog-t7-m-12
 Q Ask what kind of thing it is.
 W Every object in R has a class, such as "numeric", "factor" or "data.frame".
-W class(x) returns that name.
-W Functions like print() and summary() use the class to choose what to do.
+W The call class(x) returns this class name; it does not list values, factor levels or missing counts.
+W So class(x) reports the class of the object x.
 = why It names that kind.
 A Printing shows those.
 B Another function does that.

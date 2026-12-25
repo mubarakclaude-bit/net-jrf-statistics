@@ -18,6 +18,9 @@ B Three chits are drawn, so a fourth power cannot appear.
 C This is the chance that the smallest is 5 or more. It still includes draws of only 6 and 7.
 # probability-assignment-315-q217 probability-t12.conditional
 Q Given that both numbers are at most 10, find the chance that the smaller is 5.
+W The maximum is at most 10, so both tickets come from 1 to 10, which gives C(10, 2) = 45 pairs.
+W For minimum 5, one ticket is 5 and the other is 6, 7, 8, 9 or 10, which gives 5 pairs.
+W So the conditional probability is 5/45 = 1/9.
 = 5/C(10,2)
 A ~ There are C(10, 2) = 45 pairs, and 5 of them pair the 5 with a number from 6 to 10.
 B ~ Only 5 of the 45 possible pairs have 5 as the smaller number.
@@ -33,6 +36,9 @@ C [(1/2)**3] This is for drawing with replacement.
 D ~ The product is 900/6840 = 5/38.
 # probability-assignment-315-q219 probability-t12.conditional
 Q Among the primes from 2 to 20, find the share above 10.
+W The primes in the set A are 2, 3, 5, 7, 11, 13, 17 and 19, which makes eight.
+W Four of these are more than 10: 11, 13, 17 and 19.
+W So the conditional probability is 4/8 = 1/2.
 = [11,13,17,19].length / [2,3,5,7,11,13,17,19].length
 A ~ Of the 8 primes, 4 are above 10.
 B ~ Of the 8 primes, 4 are above 10.
@@ -60,6 +66,9 @@ C ~ A sum of 7 is more likely than 5, so 5 comes first less than half the time.
 D 4/10 = 2/5 is listed.
 # probability-assignment-315-q223 probability-t8.independence
 Q Find the chance of one red and one black ball, one from each bag.
+W Red from the first bag and black from the second has probability (3/8)(4/10) = 12/80.
+W Black from the first bag and red from the second has probability (5/8)(6/10) = 30/80.
+W The sum is 42/80 = 21/40.
 = (3/8)*(4/10) + (5/8)*(6/10)
 A [(3/8)*(4/10)] This is red from the first bag and black from the second only.
 C [(5/8)*(6/10)] This is black from the first bag and red from the second only.
@@ -81,6 +90,9 @@ B ~ The first shot alone hits with chance 0.4, so the answer is more than that.
 C ~ The first shot alone hits with chance 0.4, so the answer is more than that.
 # probability-assignment-315-q226 probability-t12.bayes
 Q Find p for which P(B | A) is one half when P(B) = 0.05.
+W From the given values, P(A ∩ B) = 0.05p and P(A ∩ B′) = 0.95(1 − p).
+W P(B | A) = 0.5 means that these two parts of A are equal, so 0.05p = 0.95(1 − p).
+W This gives 0.05p + 0.95p = 0.95, so p = 0.95.
 = [0.75, 0.85, 0.95, 1].filter(p => near(0.05*p/(0.05*p + 0.95*(1-p)), 0.5))[0]
 A ~ At this p, P(B | A) = 0.0375/0.275, about 0.14.
 B ~ At this p, P(B | A) = 0.0425/0.185, about 0.23.
@@ -150,6 +162,9 @@ Q Decide which pairs of conditional chances must add to 1.
 = why For a fixed condition, P(· | F) is a probability, so it adds to 1 over E and its complement. Sums over two different conditions have no fixed value.
 # probability-assignment-315-q237 probability-t8.independence
 Q Decide whether A is independent of B ∪ C and of B ∩ C.
+W S₂ is true: P(A ∩ B ∩ C) = P(A)P(B)P(C) = P(A)P(B ∩ C).
+W S₁ is true: P(A ∩ (B ∪ C)) = P(A)[P(B) + P(C) − P(B)P(C)] = P(A)P(B ∪ C).
+W Therefore both S₁ and S₂ are true.
 = [[.2,.5,.7],[.9,.1,.4]].every(([a,b,c]) => near(a*b + a*c - a*b*c, a*(b + c - b*c)) && near(a*b*c, a*(b*c)))
 B The second statement holds as well: P(A ∩ B ∩ C) = P(A)P(B)P(C) = P(A)P(B ∩ C).
 C The first statement holds as well: P(A ∩ (B ∪ C)) = P(A)[P(B) + P(C) − P(B)P(C)].
@@ -168,6 +183,9 @@ Q Decide which statements follow from independence.
 = why Independence gives P(B | A) = P(B), P(A | B) = P(A), and independent complements; the complements are not exclusive, so their chances do not simply add.
 # probability-assignment-315-q240 probability-t8.independence
 Q Find the chance of the win sequences ABA or BAB.
+W In one game A wins with probability 6/12 = 1/2 and B wins with probability 4/12 = 1/3.
+W Alternate wins in 3 games are A, B, A with probability (1/2)(1/3)(1/2) = 1/12, or B, A, B with probability (1/3)(1/2)(1/3) = 1/18.
+W The sum is 3/36 + 2/36 = 5/36.
 = (1/2)*(1/3)*(1/2) + (1/3)*(1/2)*(1/3)
 A ~ The two sequences have chances 1/12 and 1/18, which add to 5/36.
 C ~ The two sequences have chances 1/12 and 1/18, which add to 5/36.
@@ -214,6 +232,9 @@ B ~ The red parts are 6, 4 and 5, so the first urn has 6 out of 15.
 D ~ The red parts are 6, 4 and 5, so the first urn has 6 out of 15.
 # probability-assignment-315-q247 probability-t12.bayes
 Q Given a white ball, find the chance that its bag is one of the first three.
+W Each of the 5 bags is equally likely, so weight each group by its number of bags times the chance of white.
+W The first group has weight 3 × 5/8 = 15/8, and the second has weight 2 × 2/6 = 2/3.
+W By Bayes' rule the probability is (15/8)/(15/8 + 2/3) = 45/(45 + 16) = 45/61.
 = (3/5)*(5/8)/((3/5)*(5/8) + (2/5)*(2/6))
 A ~ The first group has more bags and a larger share of white, so its chance is far above one half.
 C ~ The first group has more bags and a larger share of white, so its chance is far above one half.
@@ -232,12 +253,18 @@ C ~ The second bag then has 9 balls, so the denominator is 7 × 9 = 63.
 D ~ At least 5 of the 9 balls are black, so the chance is above one half.
 # probability-assignment-315-q250 probability-t12.total
 Q Find the chance that the home is unlocked or the right key is among three of eight.
+W The home is unlocked with probability 2/5, and then the man can get in without a key.
+W The home is locked with probability 3/5, and the right key is among the 3 chosen from 8 with probability 3/8.
+W The total probability is 2/5 + (3/5)(3/8) = 16/40 + 9/40 = 5/8.
 = 0.4 + 0.6*(3/8)
 A [3/8] This is the chance of having the right key; an unlocked home needs none.
 B ~ The two parts are 0.4 and 0.6 × 3/8 = 0.225, which add to 0.625.
 D 0.625 = 5/8 is listed.
 # probability-assignment-315-q251 probability-t5.binomial
 Q Find the chance that two people get the same number of heads in 3 tosses each.
+W In 3 tosses, the chances of 0, 1, 2 and 3 heads are 1/8, 3/8, 3/8 and 1/8.
+W Both persons get the same number with probability (1² + 3² + 3² + 1²)/64 = 20/64.
+W This fraction reduces to 5/16.
 = sum(0, 3, k => C(3,k)**2)/64
 A [C(3,1)/8] This is the chance that one person gets exactly one head.
 B ~ The squares 1 + 9 + 9 + 1 = 20 are divided by 64.
@@ -282,12 +309,18 @@ C ~ The expected accidents are 20, 120 and 900, so scooters have 20 out of 1040.
 D ~ Car and truck drivers have accidents too.
 # probability-assignment-315-q257 probability-t12.bayes
 Q Given a white ball from the second urn, find the chance that it holds 3 white and 1 black.
+W The number of ways to transfer k white balls among the 4 is C(3, k)C(5, 4 − k), and then white is drawn with probability k/4.
+W The weights k × ways are 1 × 30 = 30, 2 × 30 = 60 and 3 × 5 = 15, which add to 105.
+W By Bayes' rule, the probability of 3 white and 1 black is 15/105 = 1/7.
 = 3*C(3,3)*C(5,1)/sum(1, 3, k => k*C(3,k)*C(5,4-k))
 A ~ The weights for 1, 2 and 3 white balls are 30, 60 and 15, so the case of 3 has 15 out of 105.
 B ~ The weights for 1, 2 and 3 white balls are 30, 60 and 15, so the case of 3 has 15 out of 105.
 C ~ The weights for 1, 2 and 3 white balls are 30, 60 and 15, so the case of 3 has 15 out of 105.
 # probability-assignment-315-q258 probability-t12.bayes
 Q Find P(knew | answered correctly).
+W The examinee knows the answer with probability 1 − 1/3 − 1/6 = 1/2.
+W The chances of a correct answer are 1/2 = 24/48 by knowing, (1/3)(1/4) = 4/48 by guessing and (1/6)(1/8) = 1/48 by copying.
+W By Bayes' rule, the probability that he knew it is 24/(24 + 4 + 1) = 24/29.
 = (1/2)/(1/2 + (1/3)*(1/4) + (1/6)*(1/8))
 A ~ The parts are 24 for knowing, 4 for guessing and 1 for copying, 29 in all.
 C ~ The parts are 24 for knowing, 4 for guessing and 1 for copying, 29 in all.
@@ -339,6 +372,9 @@ C n = mean/p = 4/(1/4) = 16, not 12, and the powers are swapped.
 D n = mean/p = 4/(1/4) = 16, not 12.
 # probability-assignment-315-q265 probability-t5.binomial
 Q Solve 4P(X = 4) = P(X = 2) for p when n = 6.
+W Write q = 1 − p; since C(6, 4) = C(6, 2), the condition becomes 4p⁴q² = p²q⁴.
+W Cancelling p²q² gives 4p² = q², so 2p = q = 1 − p.
+W Then 3p = 1, which gives p = 1/3.
 = [1/2,1/3,1/4,1/6].filter(p => near(4*C(6,4)*p**4*(1-p)**2, C(6,2)*p**2*(1-p)**4))[0]
 A ~ At p = 1/2 the two chances are equal, so the factor 4 does not fit.
 B ~ The equation becomes 2p = 1 − p, and p = 1/4 gives 1/2 = 3/4.
@@ -354,6 +390,9 @@ C ~ With n = 10, p = 0.6 and the variance is 2.4, not 4.
 D [6/(4/6)] This divides the mean by q = 2/3; it must be divided by p = 1/3.
 # probability-assignment-315-q267 probability-t5.binomial
 Q Find p for which P(X = r)/P(X = n − r) does not change with r.
+W Write q = 1 − p; since C(n, r) = C(n, n − r), the ratio is (p/q)^(2r − n).
+W This does not change with n and r only if p/q = 1.
+W Then p = 1 − p, which gives p = 1/2.
 = why The ratio is (q/p) to the power n − 2r, which is constant only when q = p.
 B The ratio is 2 to the power n − 2r, which changes with r.
 C The ratio is 3 to the power n − 2r, which changes with r.
@@ -378,12 +417,18 @@ C ~ The product 0.05⁴ is 0.00000625; this is three times as large.
 D ~ This is close to 0.95⁴ = 0.8145, the chance that it never happens.
 # probability-assignment-315-q270 probability-t5.binomial
 Q Find the chance of two successes or three in three throws, with success chance 1/3.
+W The chance of a success on one throw is 2/6 = 1/3.
+W At least two successes means exactly two or exactly three, with probability 3(1/3)²(2/3) + (1/3)³.
+W This equals 6/27 + 1/27 = 7/27.
 = C(3,2)*(1/3)**2*(2/3) + (1/3)**3
 A [C(3,2)*(1/3)**2*(2/3)] This is the chance of exactly two successes.
 C [(1/3)**3] This is the chance of three successes only.
 D 7/27 is listed.
 # probability-assignment-315-q271 probability-t5.binomial
 Q Give the binomial formula for r successes in n trials.
+W One fixed order with r successes and n − r failures has probability pʳqⁿ⁻ʳ.
+W The r successes can be placed among the n trials in C(n, r) ways.
+W Multiplying gives the total chance C(n, r) q^(n−r) p^r.
 = why Choose the r trials that succeed in C(n, r) ways; each choice has chance pʳqⁿ⁻ʳ.
 A C(n, n + r) is 0 for r above 0, because no more than n trials can be chosen.
 B This has one success too few and one failure too many.
@@ -507,6 +552,9 @@ C The four terms 160 + 240 + 192 + 64 add to 656 = 41 × 16, not 20 × 16.
 D The correct value is listed.
 # probability-assignment-315-q289 probability-t5.waiting
 Q Find the chance that throw 8 gives the third six.
+W The third six comes on the eighth throw when the first seven throws have exactly two sixes and the eighth is a six.
+W The probability is C(7, 2)(1/6)²(5/6)⁵ × (1/6).
+W Collecting the powers of 6 gives C(7, 2) × 5⁵/6⁸.
 = near(C(7,2)*(1/6)**2*(5/6)**5*(1/6), C(7,2)*5**5/6**8)
 A The last six is fixed on throw 8, so only 2 sixes are placed among the first 7 throws.
 C Eight throws are made, so the denominator is 6⁸.
@@ -531,6 +579,9 @@ B C(7, 2) = 21, not 20.
 D C(7, 2) = 21, not 23.
 # probability-assignment-315-q292 probability-t5.binomial
 Q Find the chance of three hits or more in five tries with hit chance 3/4.
+W The number of hits in 5 independent shots is Binomial(5, 3/4), and we need 3, 4 or 5 hits.
+W With the common denominator 4⁵ = 1024, the three cases give C(5, 3) × 27 = 270, C(5, 4) × 81 = 405 and 3⁵ = 243.
+W The total is 270 + 405 + 243 = 918, so the probability is 918/1024 = 459/512.
 = sum(3, 5, k => C(5,k)*(3/4)**k*(1/4)**(5-k))
 A ~ The three parts are 270, 405 and 243 out of 1024, which add to 918/1024 = 459/512.
 B ~ The three parts are 270, 405 and 243 out of 1024, which add to 918/1024 = 459/512.
@@ -601,6 +652,9 @@ C ~ Four tosses give 0.9375, but three already give 0.875.
 D ~ Five tosses work, but three already give 0.875.
 # probability-assignment-315-q300 probability-t5.waiting
 Q Find the chance that draw 7 gives the fourth white ball.
+W The 4th white ball comes on draw 7 only if the first 6 draws have exactly 3 whites and draw 7 is white.
+W Draws with replacement are independent with P(white) = 1/2, so this is C(6, 3)/2⁶ × 1/2 = 20/64 × 1/2.
+W The probability is 20/128 = 5/32.
 = C(6,3)*(1/2)**7
 A ~ C(6, 3) = 20 out of 128 is 5/32; this is half of that.
 B ~ The chance of 5/32 is far below this.
@@ -643,6 +697,9 @@ C The mean is np = 3 × 1/6 = 1/2, not 5/6.
 D The correct pair is listed.
 # probability-assignment-315-q307 probability-t5.waiting
 Q Find the chance that B needs more shots than A.
+W Think of rounds in which A and B shoot once each; B needs more shots than A when A hits first and B misses in that round.
+W In one round this has probability (3/5)(2/7) = 6/35, and both miss with probability (2/5)(2/7) = 4/35, after which the game starts again.
+W Adding over all rounds gives (6/35)/(1 − 4/35) = (6/35)/(31/35) = 6/31.
 = sum(1, 60, k => (2/5)**(k-1)*(3/5)*(2/7)**k)
 B ~ On each round A alone hits with chance 6/35, and somebody hits with chance 31/35: the ratio is 6/31.
 C ~ On each round A alone hits with chance 6/35, and somebody hits with chance 31/35: the ratio is 6/31.
@@ -662,6 +719,9 @@ C This holds the values, but it takes 25 for the limit. That is the bound for th
 D This takes the bound of the variance and also leaves out 0.
 # probability-assignment-315-q311 probability-t5.binomial
 Q Find the chance that no factor is even or a multiple of 5.
+W The product ends in 1, 3, 7 or 9 only if every one of the n integers ends in 1, 3, 7 or 9, because a factor ending in an even digit or 5 spoils it.
+W Each integer has one of these 4 last digits out of 10 with probability 4/10 = 2/5.
+W The n integers are independent, so the probability is (2/5)ⁿ = 2ⁿ/5ⁿ.
 = why A product ends in 1, 3, 7 or 9 exactly when every factor does, and each does so with chance 4/10 = 2/5.
 B For n = 1 this is 6/5, more than 1.
 C This is the chance that the product ends in 2, 4, 6 or 8: no factor ends in 0 or 5, but at least one is even.

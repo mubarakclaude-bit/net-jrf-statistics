@@ -84,9 +84,9 @@
    "answer": "D",
    "explanation": "Both functions decaying is the signature of a mixed model: a finite AR has a finite PACF and a finite MA a finite ACF, so neither being finite points to both components being present. The route is then to fit small candidates, ARMA(1,1) first, and compare by an information criterion.",
    "work": [
-    "AR: PACF cuts off. MA: ACF cuts off.",
-    "Neither cuts off: both parts present.",
-    "ARMA: D."
+    "For a pure AR model the PACF cuts off, and for a pure MA model the ACF cuts off.",
+    "Here neither function cuts off, so neither a pure AR nor a pure MA model fits the pattern.",
+    "Both parts are needed, so the indicated model class is ARMA."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Rule out the pure models.",
@@ -117,9 +117,9 @@
    "explanation": "The standard error of a sample autocorrelation under the white-noise null is about 1/√n = 0.10, so the bands at roughly two standard errors are ±0.20. They are pointwise, so about one lag in twenty falls outside by chance.",
    "check": "At n = 400 the bands would halve to ±0.10, since they scale as 1/√n.",
    "work": [
-    "SE of r_k ≈ 1/√n = 0.1.",
-    "Bands ±2/√n.",
-    "= ±0.20."
+    "For white noise, the standard error of a sample autocorrelation is about 1/√n.",
+    "With n = 100 this is 1/10 = 0.10, and the usual bands are about two standard errors on each side.",
+    "So the significance bands are approximately ±0.20."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Use two standard errors.",
@@ -216,9 +216,9 @@
    "explanation": "ρ₁ = −θ/(1 + θ²) = −0.5/1.25 = −0.40. Note the sign: under the minus convention a POSITIVE θ gives a NEGATIVE lag-1 autocorrelation. Simulated as −0.3996 over a long series.",
    "check": "Under the plus convention the answer would be +0.40, so the convention must be read from the question.",
    "work": [
-    "ρ₁ = −θ/(1 + θ²).",
-    "= −0.5/1.25.",
-    "= −0.40."
+    "For yₜ = εₜ − θεₜ₋₁, the lag-1 autocorrelation is ρ₁ = −θ/(1 + θ²).",
+    "Putting in θ = 0.5 gives −0.5/(1 + 0.25) = −0.5/1.25.",
+    "So ρ₁ = −0.40, and a positive θ gives a negative autocorrelation under this convention."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Put θ into the formula.",
@@ -249,9 +249,9 @@
    "explanation": "Maximising |θ|/(1 + θ²) gives a derivative vanishing at θ² = 1, so the maximum is 1/2 attained at θ = ±1. Since θ = ±1 is the invertibility boundary, an invertible MA(1) has |ρ₁| strictly below 0.5 — which makes this a useful one-number check on a sample ACF.",
    "check": "A sample ρ₁ of −0.7 would therefore rule out an MA(1), since the quadratic 0.7θ² − θ + 0.7 = 0 has a negative discriminant.",
    "work": [
-    "|ρ₁| = |θ|/(1 + θ²).",
-    "Derivative zero at θ² = 1.",
-    "Maximum 1/2."
+    "For an MA(1), the modulus of the lag-1 autocorrelation is |ρ₁| = |θ|/(1 + θ²).",
+    "Its derivative is zero when θ² = 1, so the largest value occurs at θ = ±1.",
+    "At that point |ρ₁| = 1/(1 + 1) = 0.5, which is the largest possible modulus."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Find the largest value of θ/(1 + θ²).",
@@ -281,9 +281,9 @@
    "answer": "D",
    "explanation": "The bands are ±2/√400 = ±0.10. The PACF has exactly two values outside them and then cuts off, so p = 2, while the ACF merely decays. These are the figures for φ = (0.5, 0.3): ρ₁ = 0.7143, ρ₂ = 0.6571, and the second PACF stem equals φ₂ = 0.3 exactly.",
    "work": [
-    "Bands ±2/√400 = ±0.10.",
-    "PACF: 0.71, 0.30 outside; then inside — cuts off at 2.",
-    "ACF tapers. AR(2)."
+    "An AR(p) process has a PACF that cuts off after lag p, while its ACF decays slowly.",
+    "The bands are ±2/√400 = ±0.10, so the PACF values 0.71 and 0.30 are significant, but 0.02 and −0.01 are not.",
+    "The PACF cuts off after lag 2 and the ACF tapers, so the indicated model is AR(2)."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Compare each PACF value with the band.",
@@ -314,9 +314,9 @@
    "explanation": "Solving −θ/(1+θ²) = −0.40 gives 0.4θ² − θ + 0.4 = 0, so θ = (1 ± 0.6)/0.8 = 2 or 0.5. The two roots are reciprocals — the non-identifiability of topic 7.1 — and invertibility selects 0.5.",
    "check": "Substituting back: −0.5/(1 + 0.25) = −0.40 ✓, and −2/(1 + 4) = −0.40 ✓ — both give the same value, which is exactly why the restriction is needed.",
    "work": [
-    "−θ/(1 + θ²) = −0.4 ⇒ 0.4θ² − θ + 0.4 = 0.",
-    "θ = 2 or 0.5 (reciprocals).",
-    "Invertible: 0.5."
+    "For an MA(1), ρ₁ = −θ/(1 + θ²), so setting this equal to −0.40 gives 0.4θ² − θ + 0.4 = 0.",
+    "The solutions are θ = (1 ± 0.6)/0.8, which are 2 and 0.5.",
+    "Invertibility needs |θ| < 1, so the invertible coefficient is θ = 0.5."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Solve for θ and keep the one below 1.",
@@ -430,9 +430,9 @@
    "explanation": "ρ₁ = φ₁/(1 − φ₂) = 0.5/0.7 = 0.7143, simulated as 0.7145. Note it exceeds φ₁ itself, because the second lag reinforces the first. Subsequent values follow ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂, giving 0.6571, 0.5429 and 0.3971.",
    "check": "Setting φ₂ = 0 must recover ρ₁ = φ₁, the AR(1) case, which it does.",
    "work": [
-    "ρ₁ = φ₁/(1 − φ₂).",
-    "= 0.5/0.7.",
-    "≈ 0.7143."
+    "For an AR(2), the first Yule–Walker equation gives ρ₁ = φ₁/(1 − φ₂).",
+    "Putting in φ₁ = 0.5 and φ₂ = 0.3 gives 0.5/(1 − 0.3) = 0.5/0.7.",
+    "So the lag-1 autocorrelation is about 0.7143."
    ],
    "concept": "timeseries-t2.identify",
    "asked": "Use the lag-1 equation.",

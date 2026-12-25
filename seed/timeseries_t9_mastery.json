@@ -53,9 +53,9 @@
    "answer": "B",
    "explanation": "The standard counterexample is yₜ = Z + εₜ with Z drawn once per realisation: it is stationary with mean 0, variance 2 and γₖ = 1 at every lag, yet its sample mean converges to Z rather than to 0. Stationarity concerns the ensemble at each time; ergodicity bridges ensemble and time averages.",
    "work": [
-    "yₜ = Z + εₜ is stationary.",
-    "But ȳₙ → Z, not 0.",
-    "Separate properties: B."
+    "Stationarity means that the mean and autocovariances do not change with time; ergodicity means that a time average converges to the true mean.",
+    "Take yₜ = Z + εₜ, where Z has mean 0 and is drawn once for the whole series: this process is stationary.",
+    "Its sample mean converges to Z and not to 0, so it is not ergodic, and the two properties are separate."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Look for a stationary series whose average does not settle.",
@@ -118,9 +118,9 @@
    "explanation": "The (1 − k/n) factor is the proportion of pairs available at lag k: there are n − k ordered pairs at that lag out of n possible. With independence every ρₖ is zero and the bracket reduces to 1, giving the familiar γ₀/n.",
    "check": "At n = 1 the formula must give γ₀, the variance of a single observation, which it does since the sum is empty.",
    "work": [
-    "Var(ȳ) = (1/n²)ΣΣγ_{i−j}.",
-    "Group by lag: n − k pairs at lag k.",
-    "= (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ]."
+    "The variance of the sample mean is the sum of all covariances between pairs of observations, divided by n².",
+    "There are n terms at lag 0 and 2(n − k) terms at each lag k, so Var(ȳ) = (1/n²)[nγ₀ + 2Σ(n − k)γₖ].",
+    "Taking out γ₀/n gives the variance (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ]."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Group the pairs by their lag.",
@@ -151,9 +151,9 @@
    "explanation": "It is γ₀(1 + φ)/(1 − φ), and since γ₀ = σ²/(1 − φ²) = σ²/((1−φ)(1+φ)) this reduces to σ²/(1 − φ)². At φ = 0.8 with σ² = 1 it is 25. Note option A is γ₀ itself, not the long-run variance.",
    "check": "At φ = 0 the two must coincide at σ², since the process is then white noise — and both formulas give σ².",
    "work": [
-    "Long-run variance = γ₀(1 + φ)/(1 − φ).",
-    "γ₀ = σ²/((1 − φ)(1 + φ)).",
-    "= σ²/(1 − φ)²."
+    "The long-run variance is the sum of all autocovariances, which for an AR(1) is γ₀(1 + φ)/(1 − φ).",
+    "The process variance is γ₀ = σ²/[(1 − φ)(1 + φ)], so the factor (1 + φ) cancels.",
+    "This leaves the long-run variance σ²/(1 − φ)²."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Square the sum of the weights.",
@@ -216,9 +216,9 @@
    "explanation": "Long-run variance σ²/(1−φ)² = 1/0.04 = 25, so Var(ȳₙ) ≈ 25/200 = 0.125. The exact value is 0.122222 and the simulated 0.121690. Option B is γ₀/n = 2.7778/200, the value independence would give — nine times too small.",
    "check": "The exact figure must be slightly below the asymptotic one, since the (1 − k/n) weights discount the higher lags, and 0.1222 < 0.1250 ✓.",
    "work": [
-    "Long-run variance = 1/(1 − 0.8)² = 25.",
-    "Var(ȳ) ≈ 25/n.",
-    "= 25/200 = 0.125."
+    "For large n, the variance of the sample mean is the long-run variance divided by n.",
+    "For this AR(1), the long-run variance is σ²/(1 − φ)² = 1/0.2² = 25.",
+    "So the asymptotic variance of the sample mean is 25/200 = 0.125."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Divide the long-run variance by n.",
@@ -249,9 +249,9 @@
    "explanation": "At n = 200 this is 66.7 at φ = 0.5, 22.2 at φ = 0.8 and 10.5 at φ = 0.9. The formula is asymptotic: the exact figures at n = 200 are 11.0 at φ = 0.9 and 5.7 at φ = 0.95, so it is a guide rather than a precise count.",
    "check": "Positive autocorrelation must REDUCE the effective sample size, so the factor has to be below 1 for φ > 0 — which rules out option A at once.",
    "work": [
-    "Var(ȳ) ≈ (γ₀/n)(1 + φ)/(1 − φ).",
-    "Equate to γ₀/n_eff.",
-    "n_eff = n(1 − φ)/(1 + φ)."
+    "For a long AR(1) series, Var(ȳ) ≈ (γ₀/n)(1 + φ)/(1 − φ).",
+    "The effective sample size n_eff is the number of independent observations with the same variance, so set this equal to γ₀/n_eff.",
+    "Solving gives the effective sample size n(1 − φ)/(1 + φ)."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Ask how much positive dependence costs.",
@@ -313,9 +313,9 @@
    "answer": "C",
    "explanation": "The factor is (1 + φ)/(1 − φ) = 0.2/1.8 = 1/9, so the variance is a NINTH of the independence value and n_eff = 9n. Consecutive observations are strongly negatively correlated, so they offset each other and their average is less variable than a single observation. Only positive autocorrelation costs information.",
    "work": [
-    "Factor (1 + φ)/(1 − φ) = 0.2/1.8.",
-    "= 1/9.",
-    "Smaller; n_eff = 9n: C."
+    "For an AR(1), the variance of the sample mean is about γ₀/n multiplied by (1 + φ)/(1 − φ).",
+    "With φ = −0.8 this factor is 0.2/1.8 = 1/9, because neighbouring values tend to cancel each other.",
+    "So the variance is smaller than γ₀/n, and the effective sample size is 9n."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Work out (1 + φ)/(1 − φ).",
@@ -397,9 +397,9 @@
    "explanation": "The variance correction relative to γ₀/n is (1 + φ)/(1 − φ) = 1.95/0.05 = 39, so the STANDARD ERROR correction is √39 = 6.245. Option A is the variance factor, not the standard-error factor — confusing the two is the natural error here.",
    "check": "A standard-error multiplier must be the square root of a variance multiplier, so it has to be the smaller of the two candidates.",
    "work": [
-    "Variance factor (1 + φ)/(1 − φ) = 1.95/0.05 = 39.",
-    "SE factor = √39.",
-    "≈ 6.24."
+    "For an AR(1), the variance of the sample mean is larger than γ₀/n by the factor (1 + φ)/(1 − φ).",
+    "With φ = 0.95 this variance factor is 1.95/0.05 = 39.",
+    "The standard error is a square root, so it must be multiplied by √39, which is about 6.24."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Take the square root of the variance factor.",
@@ -429,9 +429,9 @@
    "answer": "D",
    "explanation": "The readings are μ + Z + εₜ with Z the instrument's offset, so the sample mean converges to μ + Z and the residual error Var(Z) does not shrink with n. Averaging cannot touch a component present identically in every observation. Reducing it requires sampling the ENSEMBLE — more instruments — which is exactly why panel data combines a cross-section with a time dimension.",
    "work": [
-    "Readings = μ + Z + εₜ, Z fixed for the instrument.",
-    "Averaging cannot remove Z.",
-    "Use more instruments: D."
+    "Each reading is μ + Z + εₜ, where Z is the fixed offset of this one instrument.",
+    "Averaging more readings removes the noise εₜ, but Z is the same in every reading and stays in the average.",
+    "Different instruments have different offsets that can average out, so the best route is readings from more instruments."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Ask which part does not average out.",
@@ -610,9 +610,9 @@
    "explanation": "When ρₖ = 0.9ᵏ decays slowly, a large share of Σγₖ sits at lags that the exact formula discounts by (1 − k/50) and the asymptotic sum counts in full. The gap shrinks to 5% at n = 200, so the asymptotic approximation needs a reasonably long series when persistence is high. Simulation gave 1.636, confirming the exact value.",
    "check": "The exact value must be the smaller of the two for a positively autocorrelated process, since every weight is at most 1.",
    "work": [
-    "Exact uses (1 − k/50) weights.",
-    "ρₖ = 0.9ᵏ puts much weight on long lags.",
-    "Those are discounted: C."
+    "The exact variance multiplies the autocovariance at lag k by (1 − k/n), but the asymptotic formula counts every lag in full.",
+    "With φ = 0.9, ρₖ = 0.9ᵏ falls slowly, so the long lags carry much of the long-run variance.",
+    "With n = 50 the weights (1 − k/n) discount these long lags, so the exact value 1.623 is below 2.000."
    ],
    "concept": "timeseries-t9.ergodic",
    "asked": "Compare the two formulas.",

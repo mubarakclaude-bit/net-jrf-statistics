@@ -183,15 +183,25 @@ B Here xy = 1 but z = 0, so A − I has rank 2.
 D Here xy = 2 but z = √2, so A − I has rank 2.
 # gate-statistics-paper-2019-with-an-q042
 Q Use the bounds for xᵗAx over unit vectors.
+W For a symmetric matrix, the Rayleigh quotient rule says that every unit vector x satisfies λₙ ≤ xᵗAx ≤ λ₁.
+W So xᵗAx can never be above λ₁ or below λₙ.
+W It also cannot be above nα, because all eigenvalues are non-negative and so λ₁ ≤ trace(A) ≤ nα.
+W The true statement is therefore λₙ ≤ xᵗAx ≤ λ₁.
 = why For every unit x the value lies between the smallest and the largest eigenvalue.
 A λ₁ is the largest possible value.
 B λₙ is the smallest possible value.
 D λ₁ is at most the trace, which is at most nα, so no unit vector goes above nα.
 # gate-statistics-paper-2019-with-an-q044 maths-t7.integration
 Q Add up the square cross-sections along the x-axis.
+W The curves meet where x² = 8 − x², so x = ±2, and the side of each square is (8 − x²) − x² = 8 − 2x².
+W The volume is the integral of the square areas: ∫₋₂² (8 − 2x²)² dx = 2(128 − 256/3 + 128/5).
+W This equals 2048/15 = 136.533…, so the volume is 136.53 to two decimal places.
 = integ(x => (8-2*x*x)**2, -2, 2)
 # gate-statistics-paper-2019-with-an-q052
 Q Expand f near 0 up to h².
+W Near 0 we have cos h = 1 − h²/2 + …, so f(h) = (4 + 3h²)(1 − h²/2 + …) = 4 + h² + O(h⁴).
+W The function f is even, so f(−h) = f(h) and f(h) + f(−h) − 8 = 2h² + O(h⁴).
+W Dividing by h² and letting h → 0 gives the limit 2.
 = 2*(3-4/2)
 # gate-statistics-paper-2019-with-an-q053
 Q Find the point of the disc farthest from (1, 2).
@@ -208,9 +218,16 @@ B Statement (ii) is false: the covariance of X₁ + X₃ and X₂ is −3.
 C Statement (i) is false: the covariance of X₂ and X₃ is −3.
 # gate-statistics-paper-2019-with-an-q019
 Q Use the symmetry of X₁ + X₂ about 0.
+W A sum of jointly normal variables is normal, so X₁ + X₂ ~ N(0, 2 + 2ρ).
+W Since |ρ| < 1, the variance 2 + 2ρ is positive, so the sum is not a constant.
+W A normal variable with mean 0 is symmetric about 0, so P(X₁ + X₂ > 0) = 0.5.
 = Phi(0)
 # gate-statistics-paper-2019-with-an-q030
 Q Compare each score x₁ + 2x₂ with the score at the midpoint.
+W With Σ = I and equal priors, the rule scores z by (μ₁ − μ₂)ᵀz, where μ₁ − μ₂ = (1, 2).
+W The cut-off is the score of the midpoint (1.5, 2), which is 1.5 + 4 = 5.5; a higher score means P₁.
+W z₁ scores 2.5 + 4 = 6.5 > 5.5, and z₂ scores 2 + 3 = 5 < 5.5.
+W Therefore z₁ is assigned to P₁, and z₂ is assigned to P₂.
 = 2.5+2*2 > 1.5+2*2 && 2+2*1.5 < 1.5+2*2
 B Both are the wrong way round: the scores are 6.5 and 5, and the cut-off is 5.5.
 C z₂ scores 5, which is below the cut-off 5.5, so it goes to P₂.
@@ -350,6 +367,10 @@ W The correlation is the covariance divided by the two standard deviations, so i
 == stochastic_gate_statistics_paper_2019_with_an
 # gate-statistics-paper-2019-with-an-q011
 Q Find the states from which the chain may never return.
+W A state is recurrent if the chain is certain to return to it, and transient if it may never return.
+W State 3 has probability 1 of staying at 3, so it is absorbing and therefore recurrent.
+W The chain can move from 1 to 2 and from 2 to 3, but it can never move back, so it may never return to 1 or 2.
+W So state 3 is recurrent, and states 1 and 2 are transient.
 = why State 3 keeps the chain for ever, and there is no way back to 1 or 2.
 A State 1 can be left for state 2, with no way back.
 C States 1 and 2 are left for good sooner or later.
@@ -362,12 +383,18 @@ W Follow the path: multiply by p₂₃ = 0.3 and p₃₁ = 0.2.
 W The product is 0.31 × 0.3 × 0.2 = 0.0186, which rounds to 0.019.
 # gate-statistics-paper-2019-with-an-q037
 Q Find the stationary distribution; every row tends to it.
+W All entries of P are positive, so the chain is irreducible and aperiodic, and every row of Pⁿ tends to the stationary distribution π.
+W The balance equation 0.8π₁ = 0.3π₂ with π₁ + π₂ = 1 gives π₁ = 0.3/1.1 = 3/11 and π₂ = 8/11.
+W So the limit is the matrix with both rows equal to (3/11, 8/11).
 = near(mul([[3/11,8/11]], [[0.2,0.8],[0.3,0.7]])[0], [3/11,8/11])
 B The chain moves between the states, so it does not stay where it started.
 C The chain has no fixed cycle, because it can stay in a state.
 D The two values are swapped: state 2 is left less often, so it has the larger share.
 # gate-statistics-paper-2019-with-an-q047
 Q Find two return times without a common divisor.
+W The period of a state is the gcd of all step counts in which the chain can return to it.
+W State 1 can return in 2 steps by 1 → 2 → 1, and in 3 steps by 1 → 2 → 3 → 1.
+W The gcd of 2 and 3 is 1, and all states communicate, so the period of the chain is 1.
 = 3-2
 # gate-statistics-paper-2019-with-an-q048
 Q Find the mean number of arrivals in 18 minutes.
@@ -436,6 +463,9 @@ Q Use Basu's theorem to drop the condition.
 = (3*integ(x => x*exp(-3*(x-2)), 2, 30) - 1/3)/1 > 1.999 ? 2 : 0
 # gate-statistics-paper-2020-with-an-q025
 Q Find the allowed θ nearest to the sample mean.
+W Without any restriction, the normal likelihood is highest at the sample mean, x̄ = (0 + 1 + 2 + 3)/4 = 1.5.
+W The parameter must satisfy θ ≥ 2, and the likelihood keeps falling as θ moves above 1.5.
+W So the best allowed value is the boundary point, and the maximum likelihood estimate is 2.
 = max(2, mean([0,1,2,3]))
 # gate-statistics-paper-2020-with-an-q034
 Q Find what the likelihood needs from the data.
@@ -461,6 +491,9 @@ Q Count the sets of ranks with a sum of at most 5.
 = 32*Array.from({length:16}, (_, m) => total([1,2,3,4].filter((r, i) => m>>i&1))).filter(s => s <= 5).length/16
 # gate-statistics-paper-2020-with-an-q055
 Q Find the chance of at most 2 positive signs out of 5.
+W The size of a test is the chance of rejecting a true H₀.
+W When θ = 0 the density is symmetric about 0, so each Yᵢ is 1 with probability 1/2 and ΣYᵢ ~ Bin(5, 1/2).
+W The size is P(ΣYᵢ ≤ 2) = (1 + 5 + 10)/32 = 16/32 = 0.5.
 = (C(5,0)+C(5,1)+C(5,2))/2**5
 == maths_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q001
@@ -525,6 +558,9 @@ B It grows without limit near 0.
 D At x = −1 it jumps from 1 to −1.
 # gate-statistics-paper-2020-with-an-q051 maths-t12.multiple
 Q Use symmetry and the centre of the simplex.
+W The region D is the unit simplex, with volume 1/6 and centroid (1/4, 1/4, 1/4).
+W The integral of x over D is the centroid value times the volume, (1/4)(1/6) = 1/24, and by symmetry the integral of y is the same.
+W So I = 1/24 + 1/24 = 1/12, and 84 × I = 7.
 = 84*2*(1/4)*(1/6)
 == multivariate_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q013
@@ -535,12 +571,19 @@ B The factor p(n − 1)/(n − p) is missing.
 D The factor is upside down, and so are the degrees of freedom.
 # gate-statistics-paper-2020-with-an-q017
 Q Check that the sum is not constant, then use symmetry.
+W A sum of jointly normal variables is normal, and here its mean is 0.
+W Its variance is the sum of all entries of Σ: 4 + 2(0.7 + 0.6 + 0.4 + 0.5 + 0.8 + 0.7) = 11.4 > 0.
+W A normal variable with mean 0 and positive variance is symmetric about 0, so the probability is 0.5.
 = det([[1,0.7,0.6,0.4],[0.7,1,0.5,0.8],[0.6,0.5,1,0.7],[0.4,0.8,0.7,1]]) > 0 ? Phi(0) : 0
 # gate-statistics-paper-2020-with-an-q022
 Q Find the eigenvalues of an equal-correlation matrix.
 = ((1+3*0.5)+(1-0.5))/4
 # gate-statistics-paper-2020-with-an-q033
 Q Compare x₁ + x₂ with its value at the midpoint.
+W The linear rule uses the direction Σ⁻¹(μ₂ − μ₁), which is proportional to (1, 1) here.
+W The midpoint of the means is (0.5, 0.5), so an observation goes to P₂ when x₁ + x₂ > 1.
+W Z₁ has sum 1.5 > 1, and Z₂ has sum 0.5 < 1.
+W Therefore Z₁ is assigned to P₂ and Z₂ is assigned to P₁.
 = 0.75+0.75 > 1 && 0.25+0.25 < 1
 A Both are the wrong way round: Z₁ is nearer to (1, 1) and Z₂ to (0, 0).
 C Z₁ has sum 1.5, above the cut-off 1, so it goes to P₂.
@@ -565,6 +608,9 @@ B The covariance is −(1 + 0.5) = −1.5.
 D The covariance is 2 + 0.5 − 2 − 2 = −1.5.
 # gate-statistics-paper-2020-with-an-q048
 Q Remove the effect of X₁ from the correlation.
+W The partial correlation is ρ₂₃.₁ = (r₂₃ − r₂₁r₃₁)/√[(1 − r₂₁²)(1 − r₃₁²)], and every r is 1/3.
+W The top is 1/3 − 1/9 = 2/9, and the bottom is 1 − 1/9 = 8/9.
+W The ratio is (2/9)/(8/9) = 1/4 = 0.25.
 = (1/3-1/9)/(1-1/9)
 == probability_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q005
@@ -593,6 +639,9 @@ W P(|X| ≤ 3/2) = 3/4 = 0.75.
 = 1.5/2
 # gate-statistics-paper-2020-with-an-q019
 Q Add the chances of exactly two and of all three.
+W At least two events means exactly two of them, or all three.
+W Exactly E and F has probability 3/24, exactly E and G has 2/24, exactly F and G has 1/24, and all three have 1/24.
+W So p = 7/24, and 12p = 3.5.
 = 12*(1/2*1/3*3/4 + 1/2*2/3*1/4 + 1/2*1/3*1/4 + 1/2*1/3*1/4)
 # gate-statistics-paper-2020-with-an-q020
 Q Merge the two categories into one binomial count.
@@ -608,18 +657,27 @@ C The joint density contains a sine term with all three variables, so X₃ depen
 D Each variance is (2π)²/12 = π²/3, so the variance of the sum is 2π²/3.
 # gate-statistics-paper-2020-with-an-q043
 Q Find the density of Y given X = 1 up to a constant.
+W The joint density is f(x | y)g(y) = y e^(−yx) × y e^(−y) = y²e^(−y(1 + x)).
+W At x = 1, the density of Y is proportional to y²e^(−2y), which is a gamma density with shape 3 and rate 2.
+W The mean is shape/rate = 3/2 = 1.5.
 = integ(y => y**3*exp(-2*y), 0, 40)/integ(y => y**2*exp(-2*y), 0, 40)
 # gate-statistics-paper-2020-with-an-q044
 Q Read the laws of X and Y from the two factors.
 = 2*(1-0.6915)+1
 # gate-statistics-paper-2020-with-an-q046
 Q Find the law of X, then split the variance of Y.
+W Summing over y gives P(X = x) = 2ˣ(1/4)ˣ = (1/2)ˣ, so X is geometric with mean 2 and variance 2.
+W Given X = x, Y is Bin(x, 1/2), with mean x/2 and variance x/4.
+W Then Var(Y) = E(X/4) + Var(X/2) = 1/2 + 1/2 = 1.
 = sum(1, 80, x => (x/4+x*x/4)/2**x) - sum(1, 80, x => x/2/2**x)**2
 # gate-statistics-paper-2020-with-an-q052 probability-t8.joint
 Q Split F into a factor in x and a factor in y.
 = 16*1+32*(1/4)*(3/4)
 # gate-statistics-paper-2020-with-an-q053
 Q Find the limits of the two parts and add them.
+W By the law of large numbers Yₙ → 1, and by the central limit theorem √n(Yₙ − 1) → N(0, 2), since Var(X₁²) = 3 − 1 = 2.
+W By Slutsky's theorem the whole expression tends to 1 + Z, where Z ~ N(0, 2/3).
+W The limit is P(Z ≤ 1) = Φ(1/√(2/3)) = Φ(√1.5), so c² = 1.5.
 = 1/((3-1)/3)
 # gate-statistics-paper-2020-with-an-q054 probability-t1.order
 Q Recognise the density of three ordered values.
@@ -655,9 +713,15 @@ Q Move the starting distribution two steps forward.
 = 27*mul(mul([[1/3,2/3]], [[1/2,1/2],[1/3,2/3]]), [[1/2,1/2],[1/3,2/3]])[0][1]
 # gate-statistics-paper-2020-with-an-q041
 Q Add the variances of the five waiting times.
+W The time T is the sum of the independent exponential waiting times in states 0, 1, 2, 3 and 4, with rates 1, 2, 4, 8 and 16.
+W An exponential time with rate λ has variance 1/λ², so Var(T) = 1 + 1/4 + 1/16 + 1/64 + 1/256 = 341/256.
+W So 256 × Var(T) = 341.
 = 256*sum(0, 4, n => 1/4**n)
 # gate-statistics-paper-2020-with-an-q042
 Q Follow the chain for two steps from state 2.
+W From state 2 the chain always moves to state 1, and from state 1 it moves to 2 with probability 0.7 or to 0 with probability 0.3.
+W State 0 also always moves to state 1, so two steps from either 0 or 2 end at 2 with probability 0.7.
+W So P(X₂ₙ = 2 | X₀ = 2) = 0.7 for every n ≥ 1, and the limit is 0.7.
 = mul([[0,1,0]], [[0,1,0],[0.3,0,0.7],[0,1,0]])[0][2]
 # gate-statistics-paper-2020-with-an-q045
 Q Use the first step from state 1.

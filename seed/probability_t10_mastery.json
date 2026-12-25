@@ -52,9 +52,9 @@
    "answer": "B",
    "explanation": "Given X + Y = s, X is Uniform(0, s), so X/s is Uniform(0, 1) — and this holds for every s, so the unconditional distribution is Uniform(0,1) as well. Simulated mean 0.49992 and variance 0.08341 against 0.5 and 1/12 = 0.08333.",
    "work": [
-    "Given X + Y = s, X ~ Uniform(0, s), so X/s ~ Uniform(0, 1).",
-    "That holds for every s.",
-    "So unconditionally Uniform(0, 1)."
+    "For iid exponential X and Y, the value of X given X + Y = s is uniform on (0, s).",
+    "Dividing by s shows that X/(X + Y) is Uniform(0, 1) when the total is s.",
+    "This is the same for every s, so X/(X + Y) is Uniform(0, 1) without any condition."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Scale the flat law on (0, s).",
@@ -84,9 +84,9 @@
    "answer": "D",
    "explanation": "The Gamma's shape parameter counts the exponentials, giving mean n/λ and variance n/λ². Option B is the MINIMUM, whose mean 1/(nλ) shrinks with n while the sum's mean grows — the two results point in opposite directions and are easily swapped.",
    "work": [
-    "MGFs multiply: (λ/(λ − t))ⁿ.",
-    "That is Gamma(n, λ).",
-    "Trap: exponential(nλ) is the minimum."
+    "The MGF of a sum of independent variables is the product of their MGFs.",
+    "Each exponential(λ) has MGF λ/(λ − t), so the sum has MGF (λ/(λ − t))ⁿ.",
+    "This is the MGF of Gamma(n, λ), while exponential(nλ) is the distribution of the minimum."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Multiply the MGFs.",
@@ -213,9 +213,9 @@
    "explanation": "The conditional distribution is Uniform(0, s), whose mean is s/2. Option A is the UNCONDITIONAL mean E(X); a conditional expectation must depend on the observed total s, and must not contain λ, since λ cancels from the conditional distribution entirely.",
    "check": "Verify by the tower property: E(E(X | X+Y)) = E((X+Y)/2) = (2/λ)/2 = 1/λ = E(X) ✓.",
    "work": [
-    "X | X + Y = s ~ Uniform(0, s).",
-    "Mean s/2.",
-    "Check: E(E(X | S)) = E(S)/2 = 1/λ."
+    "For iid exponential X and Y, X given X + Y = s is uniform on (0, s).",
+    "The mean of a uniform variable on (0, s) is the midpoint s/2.",
+    "So E(X | X + Y = s) = s/2, and it does not contain λ."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Take the mean of a uniform law on (0, s).",
@@ -246,9 +246,9 @@
    "explanation": "Given the total, N₁ is Binomial(4, p) with p = λ/(λ + 2λ) = 1/3 — the λ cancels, and so does the observation period. So P(N₁ = 1) = C(4,1)(1/3)(2/3)³ = 4 × (1/3) × (8/27) = 32/81 = 0.39506. Simulated as 0.39459 over 101,098 qualifying draws.",
    "check": "The four probabilities for N₁ = 0,…,4 must sum to 1: (2/3)⁴ + 32/81 + 24/81 + 8/81 + 1/81 = 16/81 + 32/81 + 24/81 + 8/81 + 1/81 = 81/81 ✓.",
    "work": [
-    "Given the total, N₁ ~ Binomial(4, λ/(λ + 2λ)) = Binomial(4, 1/3).",
-    "P(N₁ = 1) = 4 × (1/3)(2/3)³.",
-    "= 32/81."
+    "Given the total of two independent Poisson counts, N₁ is binomial with p equal to its share of the total rate.",
+    "Here p = λ/(λ + 2λ) = 1/3 and the total is 4, so N₁ is Binomial(4, 1/3).",
+    "P(N₁ = 1) = 4 × (1/3) × (2/3)³ = 32/81."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Give each event to N₁ with probability 1/3.",
@@ -344,9 +344,9 @@
    "explanation": "The inverse map is x = u, y = v − u, so the matrix of partial derivatives is [[1, 0], [−1, 1]] with determinant 1. The joint density therefore transfers unchanged, which is why the main derivation of this lesson takes only three lines.",
    "check": "A unit Jacobian means the map preserves area, which is plausible: it is a shear, and a shear does not change areas.",
    "work": [
-    "Inverse: x = u, y = v − u.",
-    "Matrix [[1, 0], [−1, 1]], determinant 1.",
-    "A shear preserves area."
+    "To change variables in a density, we write x and y in terms of u and v and take the determinant of the partial derivatives.",
+    "The inverse is x = u and y = v − u, so the matrix is [[1, 0], [−1, 1]].",
+    "Its determinant is 1 × 1 − 0 × (−1) = 1, and the forward matrix [[1, 0], [1, 1]] also has determinant 1."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Write x and y in terms of u and v.",
@@ -428,9 +428,9 @@
    "explanation": "The minimum of 5 iid exponential(2) variables is exponential with rate 5 × 2 = 10, so its mean is 1/10 = 0.1. Option B is the mean lifetime of a single component, 1/λ = 0.5, and option C is the mean of the SUM, 5/λ = 2.5.",
    "check": "The first of five failures must come sooner than a single component's mean of 0.5, which rules out every option above it.",
    "work": [
-    "Minimum of 5 exponential(2): rate 10.",
-    "Mean 1/10 = 0.1.",
-    "Trap: 0.5 is one component; 2.5 the sum."
+    "The time to the first failure is the minimum of the lifetimes, and the rates of independent exponentials add for the minimum.",
+    "Five components with rate 2 each give a total rate of 5 × 2 = 10.",
+    "The mean of an exponential is 1/rate, so the expected time is 1/10 = 0.1."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Add the rates, then take the reciprocal.",
@@ -493,9 +493,9 @@
    "explanation": "The sum is Gamma(n, λ), whose skewness is 2/√n — independent of λ, because λ is a pure scale parameter and rescaling cannot change a shape measure. It gives 2, 1.41, 0.89, 0.63 and 0.37 for n = 1, 2, 5, 10 and 30, which is the central limit theorem arriving at a visible rate.",
    "check": "At n = 1 it must reduce to the exponential's own skewness, which is 2 ✓.",
    "work": [
-    "Sum of n exponentials: Gamma(n, λ).",
-    "Gamma skewness 2/√n.",
-    "Check: n = 1 gives 2."
+    "The sum of n iid exponential variables follows a Gamma distribution with shape n.",
+    "The skewness of a Gamma distribution is 2/√(shape), and the rate λ does not change it.",
+    "So the skewness is 2/√n, which gives the known exponential value 2 when n = 1."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Use the skewness of a gamma law with shape n.",

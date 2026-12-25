@@ -20,9 +20,9 @@
    "answer": "D",
    "explanation": "Unrolling gives yₜ = tμ + Σεᵢ, so the mean is tμ and, since the shocks are independent, the variance is tσ²ₑ. Both grow with t, which is the signature of a random walk. This is June 2026 Q23; the options with one moment held constant are the traps.",
    "work": [
-    "yₜ = tμ + Σεᵢ.",
-    "Mean tμ.",
-    "Variance tσ²."
+    "Repeated substitution from a zero start gives yₜ = tμ + (ε₁ + … + εₜ).",
+    "The shocks have mean 0, so the drift μ added t times gives the mean tμ.",
+    "The t uncorrelated shocks each have variance σ²ₑ, so the variance is tσ²ₑ."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Write yₜ as a sum of t steps.",
@@ -180,9 +180,9 @@
    "answer": "C",
    "explanation": "No AR terms, one difference, no MA terms. Differencing once leaves Δyₜ = εₜ, which is white noise, so the series is integrated of order 1 with nothing else in the model.",
    "work": [
-    "p = 0, d = 1, q = 0.",
-    "Δyₜ = εₜ.",
-    "Random walk: C."
+    "In ARIMA(p, d, q), p counts AR terms, d counts differences and q counts MA terms.",
+    "Here p = 0, d = 1 and q = 0, so one difference leaves only the shock, Δyₜ = εₜ.",
+    "This means yₜ = yₜ₋₁ + εₜ, which is a random walk."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Read the three numbers.",
@@ -212,9 +212,9 @@
    "answer": "D",
    "explanation": "Cov(yₜ, yₜ₊ₖ) = tσ², since the two sums share their first t shocks, and dividing by √(tσ² · (t+k)σ²) gives √(t/(t+k)). Option B is the stationary AR(1)'s autocorrelation. Simulated: t = 10, k = 5 gave 0.8164 against 0.8165; t = 20, k = 20 gave 0.7070 against 0.7071.",
    "work": [
-    "Cov(yₜ, yₜ₊ₖ) = tσ².",
-    "Divide by √(tσ² · (t + k)σ²).",
-    "√(t/(t + k))."
+    "The values yₜ and yₜ₊ₖ share their first t shocks, so Cov(yₜ, yₜ₊ₖ) = tσ².",
+    "Their variances are tσ² and (t + k)σ², so the correlation is tσ²/√(tσ² × (t + k)σ²).",
+    "This simplifies to Corr(yₜ, yₜ₊ₖ) = √(t/(t + k))."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Divide the covariance by the two standard deviations.",
@@ -245,9 +245,9 @@
    "explanation": "√(t/(t+k)) with t = 25 and t + k = 100 gives √(25/100) = √0.25 = 0.5 exactly. Option A is the ratio t/(t+k) without the square root, which is the standard slip.",
    "check": "The correlation must exceed the variance ratio 0.25, since taking a square root of a number below 1 increases it.",
    "work": [
-    "√(t/(t + k)) with t = 25, t + k = 100.",
-    "√0.25.",
-    "= 0.50."
+    "For a driftless random walk started at 0, the correlation is the square root of the earlier time over the later time.",
+    "Here the times are 25 and 100, so the correlation is √(25/100) = √0.25.",
+    "So Corr(y₂₅, y₁₀₀) = 0.50; the value 0.25 forgets the square root."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Use the ratio of the two times.",
@@ -277,9 +277,9 @@
    "answer": "C",
    "explanation": "Its mean 5 + 0.2t is not constant, so it is not stationary; but its variance is σ² throughout and its autocovariance depends only on the lag, so subtracting the deterministic line leaves a stationary series. The correct repair is to de-trend, not to difference — differencing would over-difference.",
    "work": [
-    "Mean 5 + 0.2t varies; variance and covariances do not.",
-    "Remove the line: stationary.",
-    "Trend-stationary: C."
+    "A series is trend-stationary if it becomes stationary after a fixed function of time is subtracted.",
+    "Here the mean 5 + 0.2t changes with time, but subtracting this line leaves only the stationary shock εₜ.",
+    "So the series is trend-stationary, and removing the trend is the correct treatment."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Ask what is left without the line.",
@@ -523,9 +523,9 @@
    "explanation": "1/(1 − 0.99²) = 1/0.0199 = 50.25, so the variance is about 50σ² — large but finite, and the process does eventually revert. At φ = 1 the formula breaks down and the variance is tσ², growing without bound. The qualitative change happens at a single point.",
    "check": "A random walk's variance exceeds 50σ² once t > 50, so option D fails for large t and holds only early on.",
    "work": [
-    "1/(1 − 0.99²) = 1/0.0199.",
-    "≈ 50σ², finite.",
-    "Random walk: tσ², unbounded."
+    "The AR(1) variance is σ²/(1 − φ²), and with φ = 0.99 this is σ²/(1 − 0.9801) = σ²/0.0199.",
+    "This equals about 50σ², which is large but finite and does not change with time.",
+    "A random walk has variance tσ², which grows without bound, so only the AR(1) variance stays bounded over time."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Work out 1/(1 − 0.99²).",
@@ -607,9 +607,9 @@
    "explanation": "Δyₜ = εₜ − εₜ₋₁ has variance σ² + σ² = 2σ², and Cov(Δyₜ, Δyₜ₋₁) = −σ², giving an autocorrelation of −σ²/2σ² = −0.5. So differencing has doubled the variance and manufactured a correlation. Simulated: 2.0102 and −0.4998.",
    "check": "This is an MA(1) with θ = 1, whose theoretical ρ₁ is −θ/(1+θ²) = −1/2 ✓ — and θ = 1 is exactly on the invertibility boundary.",
    "work": [
-    "Δεₜ = εₜ − εₜ₋₁: variance 2σ².",
-    "Cov(Δεₜ, Δεₜ₋₁) = −σ².",
-    "ρ₁ = −σ²/2σ² = −0.5."
+    "The differenced series is Δyₜ = εₜ − εₜ₋₁, so its variance is σ² + σ² = 2σ².",
+    "Neighbouring differences share the shock εₜ₋₁ with opposite signs, so their covariance is −σ².",
+    "The lag-1 autocorrelation is −σ²/(2σ²) = −0.5, so the answer is 2σ² and −0.5."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Work out the variance and one covariance.",

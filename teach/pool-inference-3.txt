@@ -152,6 +152,9 @@ B That is the chi-square law with 2 degrees of freedom only.
 C The sample size does not set the degrees of freedom.
 # inf-t10-m-06
 Q Count the restrictions.
+W By Wilks' theorem, −2 log λ is asymptotically chi-square with df = dim(Θ) − dim(Θ₀).
+W This difference is the number of independent restrictions that H₀ puts on the parameter.
+W H₀ imposes 3 restrictions, so the degrees of freedom are 3, whatever the sample size n is.
 = why Each independent restriction adds one degree of freedom.
 A ~ This would be right for one restriction.
 B ~ One restriction has been dropped.
@@ -316,6 +319,9 @@ C Its error rates are approximate, because the ratio can jump past a boundary.
 D Both densities must be known.
 # inf-t11-m-16 inference-t11.sprt
 Q Say what a forced stop does to the error rates.
+W Wald's boundaries are worked out for a test that can continue for as long as it needs.
+W Truncation forces a decision at the maximum sample size, even when the evidence has not reached a boundary.
+W So the true error probabilities differ from the nominal α and β, while the average sample number does not rise.
 = why Some decisions are now made inside the band.
 A The plan is still usable, with slightly changed error rates.
 C A forced stop cannot increase the number of observations.
@@ -546,6 +552,9 @@ C ~ This is the interval multiplied by 9/10.
 D This divides s² = 4 by the points close to it, leaving out most of the factor n − 1 = 9.
 # inf-t13-m-11
 Q Use how the width depends on n.
+W At a fixed confidence level, the width of the interval for μ is proportional to 1/√n.
+W To make the width half as large, √n must become twice as large.
+W Then n must be multiplied by 2² = 4.
 = 2**2
 A [2] Doubling n divides the width by only √2.
 B [2**4] This would make the width a quarter.
@@ -573,12 +582,18 @@ C Each term gives 2 degrees of freedom, so the total has 2n.
 D The normal law is only approximate, and x̄/θ would have mean 1.
 # inf-t13-m-15
 Q Scale the width by the ratio of the two percentiles.
+W The width of a t interval is 2 × t × s/√n, and s and n are the same for both intervals.
+W So the width changes only by the ratio of the t values, 2.947/2.131 = 1.383.
+W The 99% interval has width 6.39 × 1.383 ≈ 8.84.
 = round(100*6.39*2.947/2.131)/100
 B [6.39] The width must change with the level.
 C [6.39*2.131/2.947] The ratio is upside down.
 D [2*6.39] The ratio of the percentiles is 1.383, not 2.
 # inf-t13-m-16
 Q Transform both limits.
+W The square root is an increasing function, so it keeps the order of the inequalities in the interval.
+W So we can take the square root of each end of the interval for σ²: √1.892 = 1.375 and √13.331 = 3.651.
+W The 95% confidence interval for σ is (1.375, 3.651).
 = round(1000*sqrt(1.892))/1000 === 1.375 && round(1000*sqrt(13.331))/1000 === 3.651
 A This halves the limits instead of taking square roots.
 C This squares the limits.
@@ -610,6 +625,9 @@ B That is a number of degrees of freedom.
 C The statistic squares the differences first.
 # inf-t14-m-03
 Q Say what a large and a small value mean.
+W The chi-square statistic adds the squared gaps between observed and expected counts, so a poor fit makes it large.
+W A small value means that the data agree well with the claimed distribution, which is no reason to reject it.
+W So the test is one-tailed and rejects for large values only.
 = why Any misfit makes the squared terms larger.
 A A small value means good agreement, not evidence against the null.
 C Small values support the null.
@@ -640,6 +658,9 @@ B An estimated parameter changes the degrees of freedom.
 C Larger tables are not corrected.
 # inf-t14-m-07
 Q Find the expected counts and add the five terms.
+W For four unbiased coins the expected counts are 160 × (1, 4, 6, 4, 1)/16 = 10, 40, 60, 40, 10.
+W The terms (O − E)²/E are 49/10 = 4.9, 144/40 = 3.6, 36/60 = 0.6, 81/40 = 2.025 and 16/10 = 1.6.
+W Their sum is the calculated chi-square, 12.725.
 = 49/10+144/40+36/60+81/40+16/10
 A ~ The five terms add to 12.725.
 B ~ The five terms add to 12.725.
@@ -773,12 +794,18 @@ B A test that does not reject is still valid.
 D It means p is above α, not equal to it.
 # inf-t15-m-07
 Q Work through the complement.
+W Each true null hypothesis is kept with probability 1 − 0.05 = 0.95, and the tests are independent.
+W So the probability of no rejection in five tests is 0.95⁵ = 0.774.
+W The probability of at least one rejection is 1 − 0.774 = 0.226.
 = round(1000*(1-pow(.95,5)))/1000
 A [0.05] This is the rate for one test.
 C [5*0.05] Adding counts the overlaps more than once.
 D ~ Even adding the five rates gives only 0.25.
 # inf-t15-m-08
 Q Work through the complement.
+W Each true null hypothesis is kept with probability 0.95, and the twenty tests are independent.
+W So the probability of no rejection at all is 0.95²⁰ = 0.358.
+W The probability of at least one rejection is 1 − 0.358 = 0.642, which is closest to 0.64.
 = round(100*(1-pow(.95,20)))/100
 A [0.05] This is the rate for one test.
 B ~ This is far below 1 − 0.95²⁰ = 0.642.
@@ -794,6 +821,9 @@ B Repeating tests does not change the hypotheses.
 C Each p-value is still correct for its own test.
 # inf-t15-m-10
 Q Share the total error rate among the tests.
+W The Bonferroni correction divides the family-wise error rate by the number of tests, giving the level α/m.
+W Here α = 0.05 and m = 20, so each test uses 0.05/20 = 0.0025.
+W As a check for independent tests, 1 − 0.9975²⁰ = 0.0488, which stays below 0.05.
 = 0.05/20
 A [0.05] This gives a family rate of 0.64.
 B [0.05/2] This divides by 2, not by the number of tests.
@@ -888,6 +918,9 @@ B [4*3-1] This removes only the grand total.
 D [4+3] This adds the two dimensions.
 # inf-t16-m-03
 Q Use the same rule as for independence.
+W A homogeneity test uses the same degrees of freedom as an independence test, (rows − 1)(columns − 1).
+W For a 3 × 4 table this is (3 − 1)(4 − 1) = 2 × 3.
+W So the chi-square test has 6 degrees of freedom.
 = (3-1)*(4-1)
 A [3*4] This counts all cells.
 B [3+4] This adds the two dimensions.
@@ -912,12 +945,18 @@ C Larger tables are not corrected.
 D The correction matters less for large samples.
 # inf-t16-m-06
 Q Say what a large value means.
+W The statistic Σ(O − E)²/E measures how far the observed counts are from those expected under H₀.
+W A small value means that the counts agree with H₀, so it gives no reason to reject.
+W Only a big gap is evidence against H₀, so the test rejects for large values of the statistic only.
 = why Any departure from independence makes the squared terms larger.
 A Values far below the degrees of freedom show close agreement.
 B Small values support independence.
 C Only the upper tail is evidence against independence.
 # inf-t16-m-07
 Q Multiply the margins and divide by the total.
+W The expected count in a cell is its row total times its column total, divided by n.
+W Row 2 has total 100, column 3 has total 80, and n = 300.
+W The expected count is 100 × 80/300 = 26.667.
 = round(1000*100*80/300)/1000
 A [100*75/300] This uses the total of column 1 or 2.
 B [80/4] This divides a column total by the number of columns.
@@ -939,6 +978,9 @@ B Balanced margins do not remove the question.
 C No single distribution is claimed.
 # inf-t16-m-10
 Q Find the expected counts and add four terms.
+W In all, 34 of the 60 executives passed, so each group of 30 has expected counts of 30 × 34/60 = 17 passes and 13 failures.
+W Every observed count differs from its expected count by 5, so each term is 25/17 or 25/13.
+W The uncorrected chi-square is 2 × (25/17 + 25/13) = 6.787.
 = round(1000*2*(25/17+25/13))/1000
 B ~ This is the value after the Yates correction.
 C ~ This is the 5% critical value for 1 degree of freedom.
@@ -1048,12 +1090,18 @@ Q Put the steps in order.
 = why Everything depends on whether the alternative has one side or two.
 # inf-t17-m-06
 Q Give each term its degrees of freedom and add.
+W If X is exponential with rate θ, then 2θX is exponential with mean 2, which is a chi-square with 2 df.
+W The eight terms 2θxᵢ are independent, so their degrees of freedom add.
+W The quantity 2θΣxᵢ therefore has 2 × 8 = 16 degrees of freedom.
 = 2*8
 A [8] Each term gives 2 degrees of freedom, not 1.
 B [8-1] No mean is estimated here.
 D [2*(8-1)] No degrees of freedom are lost.
 # inf-t17-m-07
 Q Check first whether a UMP test can exist.
+W A UMP test must be most powerful against every value of θ in the alternative, here on both sides of θ₀.
+W For θ > θ₀ the best region has small Σxᵢ, but for θ < θ₀ the best region has large Σxᵢ.
+W One region cannot be best on both sides, so no UMP test exists.
 = why The two directions need opposite tails.
 A This is the best region for θ > θ₀ only.
 B This is the best region for θ < θ₀ only.
@@ -1102,12 +1150,18 @@ B For the normal and t laws, equal tails are right.
 D Discreteness is not the condition.
 # inf-t17-m-14
 Q Find the changes that keep μ = 0 true.
+W An invariant test needs a group of changes that leaves the hypotheses the same.
+W The change xᵢ → cxᵢ with c > 0 sends μ to cμ, so μ = 0 stays true or false as before, and the t statistic keeps its value.
+W A location shift would move μ away from 0, so the correct group is the scale changes.
 = why Scaling keeps a zero mean at zero and leaves t unchanged.
 B A shift moves the mean away from zero.
 C Most transformations do not keep the normal model.
 D Reordering changes nothing, so it does not single out the t test.
 # inf-t17-m-15
 Q Choose the upper tail and undo the factor 2θ₀.
+W A smaller rate θ gives larger observations, so the UMP test against θ < 1 rejects for large Σxᵢ.
+W Under H₀ with θ = 1, 2Σxᵢ is chi-square with 2 × 5 = 10 df, so we reject when 2Σxᵢ ≥ 18.3070.
+W Dividing by 2 gives the rule Σxᵢ ≥ 9.1535.
 = near(18.307/2, 9.1535, 1e-9)
 A This is the region for θ > 1.
 C The chi-square point must be divided by 2.

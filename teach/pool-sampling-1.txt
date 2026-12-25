@@ -19,6 +19,9 @@ C This is right only when all units have equal chances.
 D This is a mean, not a total.
 # sampling-t1-m03
 Q Take the reciprocal.
+W The inverse-probability weight of a selected unit is 1/πᵢ, where πᵢ is its inclusion probability.
+W Here πᵢ = 0.25, so the weight is 1/0.25.
+W The weight is 4, so this unit represents four units of the population.
 = 1/.25
 A [.25] This is the probability itself.
 B [sqrt(1/.25)] This takes a square root.
@@ -76,6 +79,9 @@ C ~ This would need N = 4.
 D ~ This is the chance for a pair.
 # sampling-t1-m10
 Q Count the pairs.
+W In SRSWOR, two distinct units are both selected with probability πᵢⱼ = n(n − 1)/[N(N − 1)].
+W Putting in n = 2 and N = 5 gives (2 × 1)/(5 × 4) = 2/20.
+W So the joint inclusion probability πᵢⱼ is 1/10.
 = 2*1/(5*4)
 A ~ This is the chance for one unit.
 C ~ This leaves out one of the factors.
@@ -118,24 +124,36 @@ B With unequal probabilities equal values still give variation.
 D It changes with the sample.
 # sampling-t1-m15
 Q Count the pairs.
+W In SRSWOR, the joint inclusion probability of two distinct units is n(n − 1)/[N(N − 1)].
+W Putting in n = 2 and N = 3 gives (2 × 1)/(3 × 2) = 2/6.
+W So πᵢⱼ = 1/3, which fits the three equally likely samples of size 2.
 = 2*1/(3*2)
 B ~ This is the chance for one unit.
 C ~ This is the chance of an ordered pair.
 D ~ This is not one of the three equal chances.
 # sampling-t1-m16
 Q Divide the value by its probability.
+W In the Horvitz–Thompson estimator, each selected unit contributes its value divided by its inclusion probability, yᵢ/πᵢ.
+W Here yᵢ = 12 and πᵢ = 0.4, so the contribution is 12/0.4.
+W The HT contribution of this unit is 30.
 = 12/.4
 A [round(10*12*.4)/10] This multiplies.
 B ~ This leaves out the weight.
 C ~ This would need a probability of 0.6.
 # sampling-t1-m17
 Q Divide the two values by 2/3 and add.
+W The HT estimate of the total is the sum of yᵢ/πᵢ over the sample, and πᵢ = n/N = 2/3 in SRSWOR.
+W Sample {1,3} has values 10 and 30, so the estimate is 10/(2/3) + 30/(2/3) = 15 + 45.
+W The HT estimate for this sample is 60.
 = round((10+30)/(2/3))
 A ~ This belongs to the sample {1, 2}.
 C ~ This belongs to the sample {2, 3}.
 D ~ This multiplies the sum 60 by 3/2.
 # sampling-t1-m18
 Q Average the squared distances from the mean.
+W The design variance is the average squared distance of the possible estimates from their mean.
+W The mean of 45, 60 and 75 is 60, so the squared deviations are 225, 0 and 225.
+W Their average is 450/3 = 150, so the design variance is 150.
 = ss([45,60,75])/3
 A ~ This is one third of 225.
 C [ss([45,60,75])/2] This divides by 2, but all three samples are listed.
@@ -170,6 +188,9 @@ B No means appear here.
 C This is part of a variance.
 # sampling-t2-m03
 Q Divide the stratum size by the total.
+W The weight of a stratum is its share of the population, W₂ = N₂/N.
+W The population size is N = 100 + 300 = 400, so W₂ = 300/400.
+W So the weight of the second stratum is W₂ = 3/4.
 = 300/(100+300)
 A [100/400] This is the weight of the other stratum.
 B ~ This compares the two strata.
@@ -204,12 +225,18 @@ B A larger stratum should raise the share.
 C The standard deviation enters once, not squared.
 # sampling-t2-m07
 Q Take the population share of the sample.
+W Proportional allocation gives each stratum a sample in proportion to its size, n₁ = nN₁/N.
+W Here N = 80 + 120 = 200, so n₁ = 40 × 80/200.
+W So the first stratum gets n₁ = 16 units.
 = 40*80/(80+120)
 A ~ This is half of the right value.
 B ~ This is below the share 0.4.
 D [40/2] This is equal allocation.
 # sampling-t2-m08
 Q Take the share given by N_hS_h.
+W Neyman allocation gives n₁ = n × N₁S₁/ΣN_hS_h, so larger and more variable strata get more units.
+W The sum is 300 + 900 = 1200, so n₁ = 24 × 300/1200.
+W So the Neyman sample size is n₁ = 6.
 = 24*300/(300+900)
 A ~ This is a share of 1/6, not 1/4.
 C [24*300/900] This compares with the other stratum only.
@@ -234,6 +261,9 @@ B The weight must be squared and the size must not.
 C This is close to the variance of the total, without the correction.
 # sampling-t2-m11
 Q Add the variances with squared weights.
+W When the sampling fractions are ignored, V(ȳ_st) is the sum of W_h²S_h²/n_h over the strata.
+W The two terms are 0.25 × 4/10 = 0.1 and 0.25 × 16/10 = 0.4.
+W Adding them gives V(ȳ_st) = 0.1 + 0.4 = 0.5.
 = .25*4/10+.25*16/10
 A ~ This is half of the right value.
 C [.5*4/10+.5*16/10] The weights have not been squared.
@@ -264,6 +294,9 @@ B The factor 1 − f_h removes it.
 D The factor 1 − f_h is 0, not 1.
 # sampling-t2-m15
 Q Take the share given by N_hS_h.
+W Neyman allocation gives the second stratum n₂ = n × N₂S₂/ΣN_hS_h.
+W The sum is 400 + 1200 = 1600, so n₂ = 32 × 1200/1600.
+W So the Neyman sample size is n₂ = 24.
 = 32*1200/(400+1200)
 A [32*400/1600] This is the size for the other stratum.
 B [32/2] This is equal allocation.
@@ -276,6 +309,9 @@ W Statement D is false: the cost enters as √c_h, not c_h. Only one choice fits
 = why The cost enters through its square root, below the line.
 # sampling-t2-m17
 Q Divide each N_hS_h by the square root of its cost.
+W When the cost per unit differs between strata, optimum allocation makes n_h proportional to N_hS_h/√c_h.
+W The two values are 600/√1 = 600 and 1200/√4 = 600.
+W The values are equal, so the ratio n₁:n₂ is 1:1.
 = 600/sqrt(1) === 1200/sqrt(4)
 B This ignores the costs.
 C This divides by the cost in place of its square root.
@@ -365,12 +401,18 @@ C A variance does not enter the estimate.
 D This has no use of x.
 # sampling-t3-m07
 Q Multiply ȳ by the factor.
+W The ratio estimate of the population mean is ȳ × X̄/x̄.
+W Putting in ȳ = 12, X̄ = 4 and x̄ = 3 gives 12 × 4/3.
+W So the ratio estimate of the mean is 16.
 = 12*4/3
 A [12*3/4] The factor is upside down.
 B ~ This has no correction.
 C ~ This adds x̄ in place of scaling.
 # sampling-t3-m08
 Q Add the slope times the gap in x.
+W The regression estimate of the population mean is ȳ + b(X̄ − x̄).
+W Putting in the numbers gives 20 + 2 × (6 − 5) = 20 + 2.
+W So the regression estimate of the mean is 22.
 = 20+2*(6-5)
 A ~ This has no correction.
 B [20+(6-5)] The slope is missing.
@@ -395,6 +437,9 @@ B This leaves out the help from x.
 D Spread is needed, not only size.
 # sampling-t3-m11
 Q Multiply ȳ by the factor.
+W The ratio estimate multiplies the sample mean ȳ by the factor X̄/x̄.
+W Here X̄ = 8 and x̄ = 6, so the estimate is 30 × 8/6 = 240/6.
+W So the ratio estimate of the mean is 40.
 = 30*8/6
 A [30+(8-6)] This adds the gap.
 B ~ This uses a factor of 1.2.
@@ -416,6 +461,9 @@ C The mean of x plays no such part.
 D Then neither method changes ȳ.
 # sampling-t3-m14
 Q Add the slope times the gap in x.
+W The regression estimate corrects ȳ by the slope times the gap in x: ȳ + b(X̄ − x̄).
+W The gap is 12 − 10 = 2, so the correction is 1.5 × 2 = 3.
+W So the regression estimate is 50 + 3 = 53.
 = 50+1.5*(12-10)
 A ~ This is too small: the correction is 3.
 B [50+(12-10)] The slope is missing.
@@ -437,6 +485,9 @@ W Statement D is false: no estimator guarantees a smaller error in every sample.
 = why One unlucky sample can still give a larger error.
 # sampling-t3-m17
 Q Multiply ȳ by the factor.
+W The ratio estimate of the population mean is ȳ × X̄/x̄.
+W The factor X̄/x̄ is 9/6 = 1.5, so the estimate is 18 × 1.5.
+W So the ratio estimate of the mean is 27.
 = 18*9/6
 A ~ This has no correction.
 B ~ This uses a factor of 4/3.
@@ -461,6 +512,9 @@ C This is the mean of x.
 D One sample does not settle bias.
 # sampling-t3-m20
 Q Divide the two x means.
+W The ratio adjustment factor is X̄/x̄, the number that multiplies ȳ in the ratio estimate.
+W Here X̄ = 10 and x̄ = 8, so the factor is 10/8.
+W So the ratio adjustment factor is 1.25.
 = 10/8
 A [8/10] This is upside down.
 B ~ This needs equal means.
@@ -522,12 +576,18 @@ B Sampling still causes error.
 C Similar elements do not give equal totals.
 # sampling-t4-m07
 Q Divide the clusters by the sample.
+W The value M/n is the number of clusters in the population divided by the number sampled.
+W Putting in M = 20 and n = 4 gives 20/4.
+W So M/n = 5, which multiplies the sampled cluster totals to estimate the population total.
 = 20/4
 A ~ This is the number sampled.
 B [20+4] This adds.
 C [20-4] This subtracts.
 # sampling-t4-m08
 Q Scale the mean cluster total to all clusters.
+W The estimated population total is the number of clusters M times the mean of the sampled cluster totals.
+W The mean cluster total is (20 + 25 + 30 + 25)/4 = 100/4 = 25.
+W So the estimated total is 20 × 25 = 500.
 = 20*mean([20,25,30,25])
 B ~ This uses a mean of 22.5.
 C [20*20] This uses the first cluster only.
@@ -543,6 +603,9 @@ C This divides where it should multiply.
 D This subtracts two different counts.
 # sampling-t4-m10
 Q Put the numbers into the formula.
+W For clusters of size m with intraclass correlation ρ, the design effect is DEFF = 1 + (m − 1)ρ.
+W Putting in m = 8 and ρ = 0.25 gives 1 + 7 × 0.25 = 1 + 1.75.
+W So the design effect DEFF is 2.75.
 = 1+7*.25
 A [7*.25] This leaves out the 1.
 B [8*.25] This leaves out the 1 and uses m.
@@ -573,12 +636,18 @@ C This is upside down.
 D The effect is a factor, not a difference.
 # sampling-t4-m14
 Q Divide by the design effect.
+W The effective sample size is the actual sample size divided by the design effect, n/DEFF.
+W Putting in n = 160 and DEFF = 2 gives 160/2.
+W So the sample is worth 80 units of simple random sampling.
 = 160/2
 A [160/4] This divides by the square.
 B ~ This is too small for a factor of 2.
 C ~ This is too large for a factor of 2.
 # sampling-t4-m15
 Q Scale the mean cluster total to all clusters.
+W The estimated total is M times the mean of the sampled cluster totals.
+W The mean cluster total is (15 + 18 + 21)/3 = 54/3 = 18.
+W With M = 12 clusters, the estimated total is 12 × 18 = 216.
 = 12*mean([15,18,21])
 A [12*15] This uses the first cluster only.
 B ~ This uses a mean of 17.
@@ -591,6 +660,9 @@ W Statement D is false: the simple formula is an approximation, not universal. O
 = why The formula assumes equal sizes and one common correlation.
 # sampling-t4-m17
 Q Put the numbers into the formula.
+W The design effect for equal clusters of size m is DEFF = 1 + (m − 1)ρ.
+W Putting in m = 10 and ρ = 0.1 gives 1 + 9 × 0.1 = 1 + 0.9.
+W So the design effect DEFF is 1.9.
 = 1+9*.1
 A [1+.1] This leaves out the cluster size.
 B ~ This is too small for nine neighbours.
@@ -680,6 +752,9 @@ C This uses a step of 5.
 D Positions beyond 12 must go back to the start.
 # sampling-t5-m07
 Q Divide N by n.
+W In systematic sampling, the sampling interval is k = N/n.
+W Putting in N = 20 and n = 4 gives k = 20/4.
+W So k = 5, which means every fifth unit is taken after a random start.
 = 20/4
 A ~ This is the sample size.
 C [20/2] This divides by 2.
@@ -695,6 +770,9 @@ C This uses a step of 3.
 D This uses a step of 6, and the last one is not even that.
 # sampling-t5-m09
 Q Divide the sample size by the population size.
+W In systematic sampling with N = nk, every unit has inclusion probability πᵢ = n/N = 1/k.
+W Putting in n = 4 and N = 20 gives πᵢ = 4/20.
+W So each unit is selected with probability 1/5.
 = 4/20
 A ~ This is 1/n.
 C ~ This is the chance on one draw.
@@ -725,12 +803,18 @@ W Statement C is false: only k of the C(N, n) subsets are possible. Only one cho
 = why Only k subsets are possible.
 # sampling-t5-m13
 Q Average the four means.
+W Each random start is equally likely, so each of the four sample means has probability 1/4.
+W The design mean is therefore the plain average (3 + 5 + 7 + 9)/4 = 24/4.
+W So the design mean of the sample mean is 6.
 = mean([3,5,7,9])
 A ~ This is the mean of 3 and 5.
 B ~ This is one of the four means.
 D ~ This is one of the four means.
 # sampling-t5-m14
 Q Average the squared distances from the mean.
+W The design variance is the average squared deviation of the equally likely sample means from their design mean.
+W The design mean is 24/4 = 6, so the squared deviations are 9, 1, 1 and 9.
+W Their average is 20/4 = 5, so the design variance is 5.
 = ss([3,5,7,9])/4
 A ~ This is the gap between neighbours.
 B ~ This is the square of that gap.
@@ -779,6 +863,9 @@ B The variance depends on the pairs.
 D Only k subsets are possible.
 # sampling-t5-m20
 Q Compare the cycle with the step.
+W Systematic sampling is risky when the list has a repeating pattern that matches the interval k.
+W Here the pattern repeats every six entries and k = 6, so each sample always hits the same point of the pattern.
+W The sample can then be unrepresentative, so the main concern is periodicity.
 = why Every pick lands on the same place in the cycle.
 A The step is a whole number.
 C Every unit can still be reached.
@@ -840,12 +927,18 @@ C Variances are not known yet.
 D This gives every unit the same chance.
 # sampling-t6-m07
 Q Divide the size by the total size.
+W In PPS sampling, the draw probability of a unit is its size divided by the total size.
+W The total size is 1 + 2 + 3 = 6, and the third unit has size 3.
+W So its draw probability is 3/6 = 1/2.
 = 3/(1+2+3)
 A ~ This is for the first unit.
 B ~ This is for the second unit.
 D ~ This compares unit 2 with unit 3.
 # sampling-t6-m08
 Q Divide by the probability.
+W In the Hansen–Hurwitz estimator, one draw contributes y/p, the value divided by its draw probability.
+W Putting in y = 10 and p = 1/6 gives 10 ÷ (1/6) = 10 × 6.
+W So the contribution of this draw is 60.
 = round(10/(1/6))
 A ~ This would need p = 1/3.
 B ~ This would need p = 1/4.
@@ -861,6 +954,9 @@ C Sizes enter only through p.
 D These are not used here.
 # sampling-t6-m10
 Q Divide by the number of draws.
+W The HH estimator is the average of n independent draws, so its variance is the single-draw variance divided by n.
+W Putting in the single-draw variance 200 and n = 4 gives 200/4.
+W So the variance of the HH mean estimator is 50.
 = 200/4
 A ~ This would need 8 draws.
 B ~ This is for one draw.
@@ -882,6 +978,9 @@ W Statement C is false: PPSWOR πᵢ generally differ from the first-draw pᵢ. 
 = why After the first draw a unit has more chances to enter.
 # sampling-t6-m13
 Q Divide the size by the total size.
+W In PPS sampling, pᵢ is the size of unit i divided by the sum of all sizes.
+W The sum is 2 + 3 + 5 = 10, and the second unit has size 3.
+W So p₂ = 3/10 = 0.3.
 = 3/(2+3+5)
 A ~ This would need a size of 1.
 B ~ This is for the first unit.
@@ -910,6 +1009,9 @@ W Statement D is false: πᵢⱼ is generally not πᵢπⱼ. Only one choice fi
 # sampling-t6-m17
 T In a PPSWR example, z=yᵢ/pᵢ for one draw has E(z²)=5100 and E(z)=70. Find V(z).
 Q Take the square of the mean from the mean of the squares.
+W The variance of any random variable is V(z) = E(z²) − [E(z)]².
+W Putting in E(z²) = 5100 and E(z) = 70 gives 5100 − 70² = 5100 − 4900.
+W So the single-draw variance V(z) is 200.
 = 5100-70**2
 A ~ This does not match 5100 − 4900.
 B ~ This does not match 5100 − 4900.
@@ -998,24 +1100,36 @@ C It is only a part.
 D Phases are not levels of units.
 # sampling-t7-m07
 Q Multiply the three probabilities.
+W In multistage sampling, the overall selection probability is the product of the probabilities at each stage.
+W Here the product is (1/2) × (1/3) × (1/4).
+W So the overall probability is 1/24.
 = 1/(2*3*4)
 A ~ This leaves out the third stage.
 B ~ This does not match 2 × 3 × 4.
 D ~ This does not match 2 × 3 × 4.
 # sampling-t7-m08
 Q Divide the sampled groups by all groups.
+W In SRSWOR, each unit is selected with probability equal to the sample size divided by the population size.
+W Here 2 PSUs are selected from 10, so πᵢ = 2/10.
+W So each PSU is selected with probability 1/5.
 = 2/10
 B ~ This is 1/n.
 C ~ This is the chance on one draw.
 D ~ This is half of the chance on one draw.
 # sampling-t7-m09
 Q Divide the sampled households by all of them.
+W Given that the PSU is selected, a household's probability is the number sampled divided by the number in the PSU.
+W Here 5 households are sampled from 20, so the probability is 5/20.
+W So the conditional probability of selection is 1/4.
 = 5/20
 B [5/15] This compares with those left out.
 C ~ This would need 10 households.
 D ~ This is 1/m.
 # sampling-t7-m11
 Q Divide the value by its probability.
+W The HT contribution of an element is y/π, its value divided by its overall inclusion probability.
+W Putting in y = 12 and π = 1/20 gives 12 ÷ (1/20) = 12 × 20.
+W So the HT contribution of this element is 240.
 = 12*20
 A ~ This is half of the right value.
 B ~ This leaves out part of the product.
@@ -1028,6 +1142,9 @@ W Statement C is false: two-stage and two-phase are different ideas. Only one ch
 = why Stages change the unit, and phases change what is measured.
 # sampling-t7-m13
 Q Multiply the two probabilities.
+W In two-phase sampling, a unit must be selected in phase one and again in phase two, so the probabilities multiply.
+W Phase one gives 200/1000 = 0.2 and phase two gives 50/200 = 0.25.
+W The overall probability is 0.2 × 0.25 = 0.05.
 = 50/1000
 A ~ This is too small by a factor of 5.
 B ~ This is half of the right value.
@@ -1149,6 +1266,9 @@ B That is made while collecting the answer.
 D That comes from seeing only a part.
 # sampling-t8-m07
 Q Divide the missing units by the target.
+W Undercoverage is the share of the target population that is missing from the frame.
+W The number of missing households is 1000 − 900 = 100, out of 1000 in the target population.
+W So the undercoverage proportion is 100/1000 = 10%.
 = 100*(1000-900)/1000 === 10
 A ~ This is half of the right value.
 C ~ This does not match 100 out of 1,000.
@@ -1322,6 +1442,9 @@ B It is made for unequal chances.
 C It is built on them.
 # sampling-t9-m07
 Q Put the numbers into the coefficient.
+W The Sen–Yates–Grundy coefficient for a pair of units is (πᵢπⱼ − πᵢⱼ)/πᵢⱼ.
+W Here πᵢπⱼ = 0.4 × 0.5 = 0.20, so the coefficient is (0.20 − 0.15)/0.15 = 0.05/0.15.
+W So the pair coefficient is 1/3.
 = near((.4*.5-.15)/.15,1/3,1e-9)
 A ~ This is the product of the two probabilities.
 B [.05/.2] This divides by the product.
@@ -1337,6 +1460,9 @@ B No value exists.
 C No value exists.
 # sampling-t9-m09
 Q Take the joint probability from the product.
+W In the Sen–Yates–Grundy form, Δᵢⱼ for a pair of units is πᵢπⱼ − πᵢⱼ.
+W The product πᵢπⱼ is 0.3 × 0.4 = 0.12, and πᵢⱼ is 0.10.
+W So Δᵢⱼ = 0.12 − 0.10 = 0.02.
 = round(100*(.3*.4-.1))/100
 A ~ This is half of the right value.
 C ~ This is double the right value.
@@ -1365,6 +1491,9 @@ W Statement C is false: a negative estimate says nothing about the true variance
 # sampling-t9-m13
 T For Des Raj's estimator with n=2, p₁=0.2, y₁=10, p₂=0.3 and y₂=12, find v(Ŷ_d).
 Q Halve the gap between the two ordered terms and square it.
+W For n = 2, Des Raj's variance estimate is v = ¼(1 − p₁)²(y₁/p₁ − y₂/p₂)².
+W Here y₁/p₁ = 10/0.2 = 50, y₂/p₂ = 12/0.3 = 40 and (1 − p₁)² = 0.8² = 0.64.
+W So v = ¼ × 0.64 × 10² = 0.16 × 100 = 16.
 = round(.25*.64*(10/.2-12/.3)**2)
 A ~ This is the square root of the right value.
 B ~ This does not match ¼ × 0.64 × 100.
@@ -1386,6 +1515,9 @@ W Statement D is false: Murthy's estimator still uses the selection probabilitie
 = why The average over orders is weighted by selection probabilities.
 # sampling-t9-m16
 Q Weight each value by one minus the other probability.
+W For n = 2, Murthy's estimate is [(1 − p₂)y₁/p₁ + (1 − p₁)y₂/p₂]/(2 − p₁ − p₂).
+W Putting in the numbers gives (0.7 × 50 + 0.8 × 40)/(2 − 0.5) = (35 + 32)/1.5.
+W So Murthy's estimate is 67/1.5 ≈ 44.6667.
 = round(1e4*(.7*50+.8*40)/1.5)/1e4
 A ~ This is not the weighted value 67/1.5.
 C ~ This is the Des Raj estimate for the given order.
@@ -1419,6 +1551,9 @@ C It is zero only when the two values agree.
 D It contains (1 − p₁)².
 # sampling-t9-m20
 Q Put the numbers into the formula.
+W For n = 2, Murthy's variance estimate is (1 − p₁)(1 − p₂)(1 − p₁ − p₂)/(2 − p₁ − p₂)² × (z₁ − z₂)², where zᵢ = yᵢ/pᵢ.
+W Putting in the numbers gives (0.8 × 0.6 × 0.4)/1.4² × (50 − 40)² = 0.192/1.96 × 100.
+W So the variance estimate is 19.2/1.96 ≈ 9.7959.
 = round(1e4*.8*.6*.4/1.4**2*100)/1e4
 A ~ This does not match 19.2/1.96.
 C ~ This does not match 19.2/1.96.
@@ -1508,12 +1643,18 @@ C ~ This is upside down.
 D ~ This is not (10 − 2)/(10 − 1).
 # sampling-t10-m10
 Q Put P into the variance of a proportion.
+W Under sampling with replacement, the variance of a sample proportion is V(p_WR) = P(1 − P)/n.
+W Putting in P = 0.4 and n = 2 gives 0.4 × 0.6/2 = 0.24/2.
+W So V(p_WR) = 0.12, and N is not needed here.
 = round(1000*.4*.6/2)/1000
 A ~ This divides by 4.
 C [.4*.6] This has not been divided by n.
 D ~ This does not match 0.24/2.
 # sampling-t10-m11
 Q Multiply by the correction factor.
+W Without replacement, the with-replacement variance P(1 − P)/n is multiplied by (N − n)/(N − 1).
+W The with-replacement variance is 0.4 × 0.6/2 = 0.12, and the factor is (5 − 2)/(5 − 1) = 3/4.
+W So V(p_WOR) = 0.12 × 3/4 = 0.09.
 = round(1000*.4*.6/2*(5-2)/(5-1))/1000
 A ~ This has no correction.
 B ~ This does not match 0.12 × 3/4.
@@ -1541,12 +1682,18 @@ C That is the chance for one unit.
 D That does not count samples.
 # sampling-t10-m15
 Q Divide the variance by n.
+W Under sampling with replacement, the variance of the sample mean is V(ȳ_WR) = σ²_N/n.
+W Putting in σ²_N = 25 and n = 5 gives 25/5.
+W So V(ȳ_WR) = 5, whatever the population size N is.
 = 25/5
 A ~ This is smaller than 25/5.
 B ~ This is smaller than 25/5.
 D ~ This is larger than 25/5.
 # sampling-t10-m16
 Q Multiply by the correction factor.
+W Without replacement, the variance of the sample mean is [(N − n)/(N − 1)] × σ²_N/n.
+W The factor is (20 − 5)/(20 − 1) = 15/19, and σ²_N/n = 25/5 = 5.
+W So V(ȳ_WOR) = (15/19) × 5 = 75/19.
 = 15/19*5
 B [15/20*5] This uses 1 − n/N, which goes with S².
 C ~ This has no correction.

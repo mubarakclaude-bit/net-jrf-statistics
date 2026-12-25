@@ -32,18 +32,28 @@ Q Look for a line through all three points.
 = mean([8.62,26.86,54.02]) + ss([3.29,21.53,48.69],[8.62,26.86,54.02])/ss([3.29,21.53,48.69])*(1-mean([3.29,21.53,48.69]))
 # gate-statistics-paper-2021-with-an-q038
 Q Find the mean of the second smallest value, and use the total variance formula.
+W For a uniform sample on [0, θ], the mean of the k-th order statistic is kθ/(n + 1).
+W Statement P is true, because E(X₍₂₎) = 2θ/6 = θ/3, so 3X₍₂₎ has mean θ.
+W Statement Q is true, because Var(W) = Var(E[W | T]) + E[Var(W | T)], and the last term is never negative.
+W So both P and Q are true.
 = near(3*2/(5+1), 1)
 A Q is true too: conditioning never increases the variance.
 B P is true too: E(X₍₂₎) = θ/3.
 D Both hold: E(3X₍₂₎) = θ, and conditioning never increases the variance.
 # gate-statistics-paper-2021-with-an-q039
 Q Use Basu's theorem for the ratio of the minimum to the sum.
+W T is complete and sufficient, while the ratio X₍₁₎/T does not depend on the scale θ, so it is ancillary; by Basu's theorem the ratio is independent of T.
+W So E(X₍₁₎ | T) = T × E(X₍₁₎/T), and independence also gives E(X₍₁₎/T) = E(X₍₁₎)/E(T).
+W Here E(X₍₁₎) = θ/n and E(T) = nθ, so the ratio is 1/n² and the answer is T/n².
 = [2,3,5].every(n => near(n/n**2, 1/n))
 B This is the sample mean, with mean θ; the minimum has mean θ/n.
 C Its mean is (n + 1)θ/2, but the minimum has mean θ/n.
 D Its mean is (n + 1)²θ/(4n), but the minimum has mean θ/n.
 # gate-statistics-paper-2021-with-an-q040
 Q Test the pair for completeness and the range for dependence on θ.
+W Statement P is false: by symmetry E(X₍₁₎ + X₍ₙ₎) = 0 for every θ, but the sum itself is not always 0, so the pair is not complete.
+W Statement Q is false: the range has mean 2θ(n − 1)/(n + 1), which changes with θ, so the range is not ancillary.
+W So neither P nor Q is true.
 = why The sum of the two extremes has mean 0 for every θ, and the range has mean 2θ(n − 1)/(n + 1).
 A P is false: the sum of the extremes has mean 0 for every θ without being 0.
 B Q is false: the range grows with θ.
@@ -53,6 +63,9 @@ Q Find the best value without the limit on θ, then use the limit.
 = max(0.5, (a => a/(1+a))(-4/(log(0.9)+log(0.5)+log(0.01)+log(0.95))))
 # gate-statistics-paper-2021-with-an-q052 inference-t17.umpu
 Q Find Z and the area in both tails.
+W The variance is known, so the UMPU test for a two-sided alternative rejects for large |Z|, where Z = (x̄ − μ₀)/(σ/√n).
+W Here Z = (5.608 − 5.02)/(3/√100) = 0.588/0.3 = 1.96.
+W The two-sided p-value is 2[1 − Φ(1.96)] = 2 × 0.025 = 0.050.
 = 2*(1-Phi((5.608-5.02)/(3/sqrt(100))))
 # gate-statistics-paper-2021-with-an-q053
 Q Fill the region from the largest ratio p₁/p₀ until the size is 0.05.
@@ -76,16 +89,27 @@ C This leaves out the error of the slope; it holds only when x̄ = 0.
 D A constant does not change a variance, and S₂ contains the observed y values.
 # gate-statistics-paper-2021-with-an-q043
 Q Use the conditions for a chi-square form and for independent forms.
+W We take Σ₁ and Σ₂ as symmetric, which is the usual convention for a quadratic form.
+W Statement P is true: for Y ~ N(0, I), YᵀAY is central chi-square only when A is idempotent, and its rank gives the degrees of freedom.
+W Statement Q is true: by Craig's theorem, YᵀΣ₁Y and YᵀΣ₂Y are independent only when Σ₁Σ₂ = 0.
+W So both P and Q are true.
 = why With I₈ as covariance, chi-square means idempotent, and independent means product zero.
 A Q is true too: independent forms have Σ₁Σ₂ = 0.
 B P is true too: a chi-square form needs an idempotent matrix.
 D Both hold for symmetric matrices and a standard normal vector.
 # gate-statistics-paper-2021-with-an-q055 regression-t4.r2
 Q Divide each sum of squares by its degrees of freedom.
+W Adjusted R² = 1 − (SSE/its df)/(SST/its df), where SSE is the error sum of squares and SST is the total.
+W SSE = 522.30 − 338.92 = 183.38 with 123 − 23 = 100 df, and SST has 123 − 1 = 122 df.
+W So R²adj = 1 − 1.8338/4.28115 = 0.57166, and 100 R²adj is 57.17 to two decimals.
 = 100*(1-((522.30-338.92)/100)/(522.30/122))
 == maths_gate_statistics_paper_2021_with_an
 # gate-statistics-paper-2021-with-an-q010
 Q Take the factor 2ⁿ out and look at each part.
+W Write the base as 2ⁿ(1 + n sin²(n/2)) and the exponent as 1/[n(2 − cos(1/n))], where 2 − cos(1/n) → 1.
+W The factor 2ⁿ raised to this exponent becomes 2^(1/(2 − cos(1/n))), which tends to 2.
+W The other factor lies between 1 and 1 + n raised to the same exponent, and both of these bounds tend to 1.
+W So the limit is 2 × 1 = 2.
 = round(1000*exp((1e7*log(2)+log(1+1e7*sin(5e6)**2))/(2e7-1e7*cos(1e-7))))/1000
 # gate-statistics-paper-2021-with-an-q011
 Q Change to polar coordinates.
@@ -104,6 +128,10 @@ B The ratio f(x)/x tends to 0 for both kinds of x, so the derivative exists.
 D The ratio f(x)/x tends to 0, not to 1.
 # gate-statistics-paper-2021-with-an-q027
 Q Look for the statement without a counterexample.
+W If f is continuous with a finite limit at ∞, its values far out are all close together, and on the remaining closed interval f is uniformly continuous, so f is uniformly continuous everywhere.
+W Bounded and continuous is not enough, because sin(x²) has both properties but swings faster and faster.
+W A uniformly continuous function need not have a limit, as sin x shows; and f(x) = x is uniformly continuous, but x sin x is not.
+W So the true statement is that a continuous f with a finite limit at ∞ is uniformly continuous.
 = why Far out f is nearly constant, and on a closed interval a continuous f is uniformly continuous.
 A sin(x²) is bounded and continuous, but it swings faster and faster.
 B sin x is uniformly continuous and has no limit.
@@ -128,6 +156,10 @@ B Then A is skew-symmetric, and its non-zero eigenvalues are imaginary.
 D The determinant is det(I − B)/det(I + B) = 1.
 # gate-statistics-paper-2021-with-an-q033
 Q Look for the statement that a probability law can break.
+W The probabilities add to 1, so Σαₙ converges and αₙ → 0 must hold.
+W Choose N so that P({N, N + 1, …}) < 0.001; single points in this tail give k disjoint events, and the sets {N, …, N + i} give strictly increasing events, so both existence statements hold.
+W Take αₙ = 6/(π²n²): then √αₙ is a constant times 1/n, and Σ1/n diverges.
+W So the statement that is not true is the convergence of Σ√αₙ.
 = why With αₙ = 6/(π²n²), the square roots are multiples of 1/n, and their sum diverges.
 A This holds: the terms of a convergent series tend to 0.
 C This holds: far enough out, single outcomes have a total probability below 0.001.
@@ -172,6 +204,10 @@ Q Use that the uniform start is stationary and that 0 and 1 do not change under 
 = 100*(0.5*0.75+0.5*0.25)
 # gate-statistics-paper-2021-with-an-q036
 Q Look for the statement without a counterexample.
+W If all probability is placed on an absorbing state, one step of the chain leaves it there, so this is a stationary distribution.
+W A recurrent state need not exist, because a walk that always moves right on a countable space never returns to any state.
+W Positive recurrence does not give uniqueness, because the identity chain on two states has many stationary distributions; and the irreducible chain that swaps 1 and 2 has return probabilities that alternate between 0 and 1, so they do not converge.
+W So the true statement is that an absorbing state guarantees at least one stationary distribution.
 = why All the mass on an absorbing state does not change in a step, so it is stationary.
 A A walk that always moves one step to the right never returns to any state.
 C Two states that are never left are both positive recurrent, and every mixture is stationary.
@@ -188,6 +224,10 @@ Q Multiply the chances of arrival, arrival, departure.
 == probability_gate_statistics_paper_2021_with_an
 # gate-statistics-paper-2021-with-an-q001
 Q Use Jensen's inequality for the mean and Markov's inequality for the probability.
+W The function 1/(x + 1) is strictly convex for x > 0 and X is not constant, so Jensen's inequality is strict.
+W This gives E(1/(X + 1)) > 1/(9 + 1) = 0.1.
+W Markov's inequality gives P(X ≥ 10) ≤ E(X)/10 = 0.9.
+W So E(1/(X+1)) > 0.1 and P(X ≥ 10) ≤ 0.9 are both true.
 = (1/(4+1)+1/(14+1))/2 > 0.1 && near(9/10, 0.9)
 B 1/(x + 1) is convex, so its mean is above 1/(9 + 1).
 C Markov's inequality gives at most 9/10.
@@ -221,6 +261,9 @@ W Compare with x⁶(2 − x): k − 1 = 6, so k = 7.
 = 6+1
 # gate-statistics-paper-2021-with-an-q018
 Q Find when the sum of n^(−2α) is finite.
+W The variables take only the values 0 and 1, so they converge to 0 almost surely exactly when only finitely many equal 1.
+W The variables are independent, so by the two Borel–Cantelli lemmas this happens exactly when Σ n^(−2α) < ∞.
+W The sum is finite when 2α > 1, so S = (1/2, ∞) and its infimum is 0.50.
 = 1/2
 # gate-statistics-paper-2021-with-an-q019
 Q Find the mean of −ln U for U uniform on (0, 2).
@@ -248,12 +291,21 @@ B This holds: 4(1/4 − 1/16) = 3/4.
 D This holds: given X = 2, the mean of 2 + Y is 6.
 # gate-statistics-paper-2021-with-an-q047
 Q Split the generating function into two known ones.
+W (eᵗ − 1)/t is the MGF of U ~ U(0, 1), and 1/(1 − t) is the MGF of E ~ Exp(1).
+W The product of the MGFs means that X = U + E with U and E independent.
+W So P(X > 1) = ∫₀¹ e^(−(1 − u)) du = 1 − e⁻¹ ≈ 0.63.
 = 1-exp(-1)
 # gate-statistics-paper-2021-with-an-q048
 Q Find the chance for Y = k, then average over k.
+W Given Y = k, all k uniform values must be at most 1, so the probability is (1/3)ᵏ.
+W Averaging over Y gives Σ (1/3)ᵏ/[(e − 1)k!] = (e^(1/3) − 1)/(e − 1).
+W This is 0.3956/1.7183, which is about 0.23.
 = sum(1, 30, k => (1/3)**k/((exp(1)-1)*fact(k)))
 # gate-statistics-paper-2021-with-an-q049
 Q Find the limit law and set it equal to 1/2.
+W P(X₍ₙ₎ − logₑ n ≤ z) = (1 − e^(−z)/n)ⁿ → exp(−e^(−z)), which is the Gumbel distribution.
+W The median solves exp(−e^(−z)) = 1/2, so e^(−z) = logₑ 2.
+W The median is z = −logₑ(logₑ 2) ≈ 0.37.
 = -log(log(2))
 == inference_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q013
@@ -325,9 +377,15 @@ B Statement (I) is true too: 8/aₙ₊₁ − 8/aₙ is negative while aₙ < 7.
 D Both hold: the sequence grows and stays below 7, so it converges.
 # gate-statistics-paper-2022-with-an-q022
 Q Use that the rank cannot be above the nullity.
+W M² = 0 means that M sends every column of M to zero, so the column space lies inside the null space and rank ≤ nullity = 6.
+W By the rank–nullity theorem, n = rank + nullity ≤ 6 + 6 = 12.
+W Six diagonal blocks [[0, 1], [0, 0]] reach this bound, so the maximum value of n is 12.
 = 6+6
 # gate-statistics-paper-2022-with-an-q023
 Q Find the unit vector orthogonal to S, then project v on it.
+W Vectors orthogonal to S are multiples of (1, 1, 1, 1), so the unit vector is u = ±(1, 1, 1, 1)/2.
+W Since u and v − αu are orthogonal and uᵀu = 1, we get α = uᵀv = ±(1 − 2 + 1 + 1)/2 = ±1/2.
+W Squaring removes the sign, so α² = 0.25.
 = ((1-2+1+1)/2)**2
 # gate-statistics-paper-2022-with-an-q036
 Q Divide by the eigenvalues, add the vectors and find the length.
@@ -362,12 +420,19 @@ Q Write the squared distance with x + y alone.
 == multivariate_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q017
 Q Check the law of 19S, then what replaces Σ.
+W Statement (I) is true: for a normal sample, (n − 1)S ~ Wₚ(n − 1, Σ), and here n − 1 = 19 and p = 6.
+W Statement (II) is false: (X₃ − μ)ᵀΣ⁻¹(X₃ − μ) is χ²₆ only with the true Σ.
+W The matrix S is random and is computed from X₃ itself, so using S changes the distribution.
+W Therefore only statement (I) is true.
 = why (n − 1)S has the Wishart law with 19 degrees of freedom; the second form uses the random S, not Σ.
 B Statement (II) is false: it needs the true Σ, but S is random and contains X₃.
 C Statement (II) is false: it needs the true Σ, but S is random and contains X₃.
 D Statement (I) is true: this is the law of 19S for a normal sample of size 20.
 # gate-statistics-paper-2022-with-an-q038
 Q Find both estimates, then multiply.
+W The MLE of μ is the sample mean, so μ̂ = (16/4, 24/4) = (4, 6).
+W The MLE of Σ divides the sums of squares and products (2, 1, 6) by n = 4, so Σ̂ has rows (0.5, 0.25) and (0.25, 1.5).
+W The product is Σ̂μ̂ = (0.5 × 4 + 0.25 × 6, 0.25 × 4 + 1.5 × 6) = (3.5, 10)ᵀ.
 = near(mul([[ss([3,4,5,4])/4, ss([3,4,5,4],[6,4,7,7])/4],[ss([3,4,5,4],[6,4,7,7])/4, ss([6,4,7,7])/4]], [[4],[6]]).flat(), [3.5,10])
 B The first entry is 0.5 × 4 + 0.25 × 6 = 3.5, not 7.5.
 C The first entry is 0.5 × 4 + 0.25 × 6 = 3.5, not 4.
@@ -381,12 +446,18 @@ D ~ Then the partial correlation would be 3/7, not 5/7.
 == nonparam_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q015
 Q Test whether the law of the statistic depends on F, and where Dₙ goes.
+W Statement (I) is true: for continuous F the values F(Xᵢ) are uniform on (0, 1), so Tₙ has the same distribution for every such F.
+W Statement (II) is true: the Glivenko–Cantelli theorem says that Dₙ → 0 almost surely.
+W Therefore both statements (I) and (II) are true.
 = why F(Xᵢ) is uniform for every continuous F, and Dₙ tends to 0 by the Glivenko–Cantelli theorem.
 A Statement (II) is true too: this is the Glivenko–Cantelli theorem.
 B Statement (I) is true too: F(Xᵢ) is uniform for every continuous F.
 D Both hold: F(Xᵢ) is uniform, and Dₙ tends to 0 almost surely.
 # gate-statistics-paper-2022-with-an-q035
 Q Find F(2), then the variance of a proportion of 8.
+W The count 8F₈(2) of values up to 2 is binomial with n = 8 and success probability F(2).
+W Here F(x) = x²/16 on (0, 4), so F(2) = 4/16 = 1/4.
+W Then α = (1/4)(3/4)/8 = 3/128, so 128α = 3.
 = 128*(4/16)*(1-4/16)/8
 # gate-statistics-paper-2022-with-an-q051
 Q Count the pairs in order, with 1/2 for each tie.
@@ -394,6 +465,9 @@ Q Count the pairs in order, with 1/2 for each tie.
 == regression_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q052
 Q Divide the two mean squares.
+W The overall test uses F = (SSR/3)/(SSE/48), because there are 3 slopes and 52 − 4 = 48 error degrees of freedom.
+W The error sum of squares is SSE = 79.23 − 18.6 = 60.63.
+W So F = 6.2/1.263125 = 4.908 to three decimals.
 = (18.6/3)/((79.23-18.6)/48)
 # gate-statistics-paper-2022-with-an-q054
 Q Use the variance of the fitted mean at X = 6.
@@ -401,6 +475,10 @@ Q Use the variance of the fitted mean at X = 6.
 == stochastic_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q012
 Q Find what flows into state i, what flows out, and where the process starts.
+W A forward equation says that the rate of change of pᵢ(t) is the flow into state i minus the flow out of it.
+W State i is entered from i + 1 at rate 5(i + 1) and left at rate 5i, so dpᵢ(t)/dt = 5(i + 1)pᵢ₊₁(t) − 5i pᵢ(t).
+W State N can only be left, so dp_N(t)/dt = −5N p_N(t).
+W The process starts at its highest state N, so p_N(0) = 1 and pᵢ(0) = 0 for i ≠ N.
 = why State i gains from i + 1 at rate 5(i + 1) and loses at rate 5i, and the process starts at N.
 A The flow out of a state must have a minus sign.
 C The flow out must have a minus sign, and the process starts at N.
@@ -428,10 +506,16 @@ W So x = 0.3/(0.3 + 0.5) = 0.375.
 = 0.3/(0.3+0.5)
 # gate-statistics-paper-2022-with-an-q057
 Q Move the starting shares two steps forward.
+W This is a two-state Markov chain: a cat moves from food A to A with probability 0.7, and from food B to A with probability 0.5.
+W Starting with 0.4 on food A, the second experiment has 0.4 × 0.7 + 0.6 × 0.5 = 0.58 on food A.
+W The third experiment has 0.58 × 0.7 + 0.42 × 0.5 = 0.406 + 0.21 = 0.616, which is 61.6%.
 = 100*mul(mul([[0.4,0.6]], [[0.7,0.3],[0.5,0.5]]), [[0.7,0.3],[0.5,0.5]])[0][0]
 == probability_gate_statistics_paper_2022_with_an
 # gate-statistics-paper-2022-with-an-q025
 Q Find the two rates, then the chance that X ends first.
+W For an exponential variable with rate λ, E(X²) = 2/λ², so X has rate 2 and Y has rate 3.
+W Then 2Y is exponential with rate 3/2, and it is independent of X.
+W For independent exponentials the smaller-one rule gives P(X < 2Y) = 2/(2 + 3/2) = 4/7 ≈ 0.57.
 = 2/(2+3/2)
 # gate-statistics-paper-2022-with-an-q026
 Q Write each term with tails and add the geometric series.
@@ -441,6 +525,9 @@ Q Find the variance and the mean of X².
 = 2*4**2+4*1*4 - (1+4)**2
 # gate-statistics-paper-2022-with-an-q028
 Q Find the chance for one interval and take the fifth power.
+W The number of calls in 2 minutes is Poisson with mean 2, so P(at most 1 call) = e⁻²(1 + 2) = 3e⁻².
+W Taking the five intervals as non-overlapping, they are independent, so p = (3e⁻²)⁵ = 243e⁻¹⁰.
+W Multiplying by e¹⁰ gives e¹⁰p = 243.
 = (1+2)**5
 # gate-statistics-paper-2022-with-an-q029
 Q Find c, then add the areas over the two pieces.
@@ -465,6 +552,10 @@ C Statement (II) is false: the top of K is also part of the bottom.
 D Statement (III) is true too: K has a beta law with parameters 1 and 5/2.
 # gate-statistics-paper-2022-with-an-q044
 Q Use that a difference of two equal laws has a characteristic function that is never negative.
+W Statement (I) is true: the difference of two independent Exp(1) variables has the density (1/2)e^(−|x|).
+W For statement (II), a difference of two i.i.d. variables has characteristic function |φ(t)|², which is never negative.
+W The uniform law on (−2, 2) has sin(2t)/(2t), which is negative for some t, so statement (II) is false.
+W Therefore only statement (I) is true.
 = sin(2*2)/(2*2) < 0
 B Statement (I) is true, and statement (II) fails because sin(2t)/(2t) can be negative.
 C Statement (II) is false: sin(2t)/(2t) is negative at t = 2.
@@ -561,12 +652,18 @@ D ~ Each rank has mean 1 + 2/3 + 1/2 = 13/6, so the sum is 13/3.
 == regression_gate25
 # gate25-q24
 Q Write the new slope with the old one.
+W For a line through the origin, least squares gives β̂ = Σxy/Σx², and in the same way γ̂ = Σuv/Σu².
+W Putting in u = 2x and v = y − x gives γ̂ = 2(Σxy − Σx²)/(4Σx²) = (β̂ − 1)/2.
+W With β̂ = 10 this is γ̂ = 9/2 = 4.5.
 = (10-1)/2
 B [10/2] This forgets that x is taken away from y.
 C [10] This is the old slope.
 D [10-1] The new regressor is 2x, so the slope is also halved.
 # gate25-q35
 Q Correct 1 − R² with the degrees of freedom.
+W Adjusted R² = 1 − (1 − R²)(n − 1)/(n − p − 1), where p is the number of regressors.
+W Here n = 25, p = 4 and 1 − R² = 1/6, so the value is 1 − (1/6)(24/20).
+W This equals 1 − 0.2 = 0.80.
 = 1-(1-5/6)*(25-1)/(25-4-1)
 # gate25-q46
 Q Find the regression and the error sum of squares.
@@ -586,6 +683,9 @@ B Y + Z counts the arrivals in (1, 5], so its mean is 8.
 C Y and Z are independent counts, so they can differ.
 # gate25-q31 probability-t6.normal
 Q Expand the square and use E(W(s)W(t)) = min(s, t).
+W For standard Brownian motion, E[W(s)W(t)] = min(s, t), so E[W(t)²] = t.
+W Expanding the square gives E[W(2)²] + 2E[W(2)W(3)] + E[W(3)²] = 2 + 2 × 2 + 3.
+W So the expected value is 2 + 4 + 3 = 9.
 = 2+2*min(2,3)+3
 # gate25-q51
 Q Multiply π by P, and find the two-step return to state 1.
@@ -611,9 +711,16 @@ Q Put the eigenvalues of P into the polynomial.
 = (q => q(2)*q(3))(t => t**3-2*t*t-4*t+13)
 # gate25-q27
 Q Test whether the determinant is 0.
+W Write the map as a matrix with rows (3, 5, 1), (0, 0, 1) and (2, 0, 2); the rank of T is the rank of this matrix.
+W Expand the determinant along the second row: det = −1 × (3 × 0 − 5 × 2) = 10.
+W The determinant is not zero, so the 3 × 3 matrix has full rank and the rank of T is 3.
 = det([[3,5,1],[0,0,1],[2,0,2]]) !== 0 ? 3 : 0
 # gate25-q36
 Q Look for the statement without a counterexample.
+W If f′ ≥ 0 and f′ is zero at only two points, the mean value theorem on the pieces between those points shows that f rises on every piece, so f is strictly increasing.
+W The bound |x − y|² forces f′ = 0 everywhere, so f is constant; and f(x) = x³ at x₀ = 0 has slope 0 there, but no secant line of x³ has slope 0.
+W By Darboux's theorem a derivative takes every value between two of its values, so the point x₀ with f′(x₀) = c always exists.
+W So the only correct statement is that f is strictly increasing when f′ ≥ 0 is zero at only two points.
 = why Between and outside the two points f grows strictly, so it grows strictly on [a, b].
 A The condition makes the derivative 0 everywhere, so f is constant.
 B For x³ on [−1, 1] and x₀ = 0, no two points give slope 0.
@@ -641,9 +748,16 @@ Q Find the critical points and the sign of the Hessian determinant.
 = (2*2**2)*(2*(-1)**2) - (4*(-1)*2)**2 < 0 ? 1 : 0
 # gate25-q56
 Q Use that the matrix is skew-symmetric of odd order.
+W The product of all the eigenvalues of a matrix is its determinant, so we need det P.
+W Here Pᵀ = −P, so P is skew-symmetric and det P = det(Pᵀ) = det(−P) = (−1)⁵ det P = −det P.
+W A number equal to its own negative is 0, so the product of the eigenvalues is 0.
 = round(det([[0,1,1,1,1],[-1,0,1,1,1],[-1,-1,0,1,1],[-1,-1,-1,0,1],[-1,-1,-1,-1,0]])*1e6)/1e6
 # gate25-q57
 Q Add the powers of the eigenvalues.
+W The trace of a matrix power is the sum of the same powers of its eigenvalues.
+W P has trace 4 and determinant 3, so its eigenvalues are 1 and 3, and trace(P⁵) = 1 + 243 = 244.
+W Q has trace 5 and determinant 6, so its eigenvalues are 2 and 3, and trace(Q⁴) = 16 + 81 = 97.
+W The trace of the sum is the sum of the traces, 244 + 97 = 341.
 = 1**5+3**5+2**4+3**4
 == multivariate_gate25
 # gate25-q23
@@ -663,6 +777,9 @@ Q Turn each trace into a number, then find means and variances.
 = near(4*4+0+1*4, 20) && near(4+9+4, 17) && !near(2*4-1*4, 3)
 # gate25-q64
 Q Remove the effect of X₃ from the correlation.
+W All variances are 1, so the covariances are the correlations: ρ₁₂ = 0.4, ρ₁₃ = 0 and ρ₂₃ = 0.6.
+W The partial correlation is ρ₁₂.₃ = (ρ₁₂ − ρ₁₃ρ₂₃)/√[(1 − ρ₁₃²)(1 − ρ₂₃²)].
+W Putting in the numbers gives (0.4 − 0)/√(1 × 0.64) = 0.4/0.8 = 0.50.
 = 0.4/sqrt(1-0.6**2)
 # gate25-q65
 Q Use the formula for the chance that both are above their means.
@@ -670,12 +787,18 @@ Q Use the formula for the chance that both are above their means.
 == probability_gate25
 # gate25-q14
 Q Use the generating function at t = ln 3.
+W For X ~ Poisson(λ), the moment generating function is E(e^(tX)) = exp(λ(eᵗ − 1)).
+W Here t = logₑ 3 and λ = logₑ 2, so eᵗ − 1 = 3 − 1 = 2.
+W The value is exp(2 logₑ 2) = 2² = 4.
 = exp(log(2)*(3-1))
 A ~ 3 to the power X is at least 1 and often more, so its mean is above 1.
 B [exp(log(2))] This uses 1 in place of 3 − 1.
 C [3] This is the value for X = 1, not the mean.
 # gate25-q15
 Q Share the other 60 trials between categories 1 and 2.
+W Given X₃ = 40, the other 60 trials fall in category 1 or 2 in the ratio 3/10 : 1/10 = 3 : 1.
+W So X₂ given X₃ = 40 is binomial with 60 trials and success probability 1/4.
+W Its mean is 60 × 1/4 = 15.
 = 60*(1/10)/(4/10)
 A [100/4] This uses all 100 trials; 40 of them are already in category 3.
 C [60/2] The two categories are not equally likely; the ratio is 3 to 1.
@@ -730,6 +853,9 @@ Q Read the three laws, then list the cases with X above Y + Z.
 = 10*((4/9)*exp(-3)+(1/9)*exp(-3)*(1+3))
 # gate25-q59
 Q Average the two chances and find the matching λ.
+W By total probability, P(T > 1) = ½e^(−λ) + ½(1 + λ)e^(−λ) = [(2 + λ)/2]e^(−λ).
+W At λ = 2 this equals (4/2)e⁻² = 2e⁻², which is the given probability.
+W The expression decreases as λ > 0 grows, so λ = 2 is the only solution.
 = [1,2,3,4].find(t => near((2+t)/2*exp(-t), 2*exp(-2)))
 # gate25-q60
 Q Read the sum as a random binary number.

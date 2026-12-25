@@ -118,9 +118,9 @@
    "explanation": "The Poisson update gives Gamma(α + Σxᵢ, β + n) = Gamma(12, 6), with mean 12/6 = 2.00. Here it happens to equal the MLE of Σx/n = 2 exactly, because the prior mean α/β = 2 is also 2 — a useful reminder that the posterior mean is a weighted average of two numbers and coincides with both when they agree.",
    "check": "Gamma(A, B) in rate form has mean A/B. The posterior mean must lie between the prior mean 2 and the MLE 2, so it can only be 2.",
    "work": [
-    "Update: Gamma(α + Σx, β + n) = Gamma(12, 6).",
-    "Mean: 12/6 = 2.00.",
-    "Check: prior mean 2 and MLE 2 agree, so the weighted average is 2."
+    "For Poisson data, a Gamma(α, β) prior becomes the posterior Gamma(α + Σxᵢ, β + n).",
+    "Here this is Gamma(2 + 10, 1 + 5) = Gamma(12, 6).",
+    "In rate form the mean is shape divided by rate, so the posterior mean is 12/6 = 2.00."
    ],
    "concept": "inference-t7.bayes",
    "asked": "Update the gamma parameters, then divide them.",
@@ -247,9 +247,9 @@
    "answer": "D",
    "explanation": "For the exponential, the sample SIZE adds to the shape and the TOTAL TIME adds to the rate: Gamma(α + n, β + Σxᵢ). The first option is the Poisson update, where the roles are reversed — the sum goes to the shape and n to the rate. These two cases are mirror images and this is the most productive confusion in the topic.",
    "work": [
-    "Exponential likelihood: λⁿ e^(−λΣx).",
-    "Times λ^(α−1)e^(−βλ) gives Gamma(α + n, β + Σx).",
-    "Trap: A is the Poisson update, with the roles reversed."
+    "The exponential likelihood is λⁿ e^(−λΣxᵢ), and the prior is proportional to λ^(α − 1) e^(−βλ).",
+    "Their product is proportional to λ^(α + n − 1) e^(−(β + Σxᵢ)λ).",
+    "This is the form of a Gamma(α + n, β + Σxᵢ) density, so that is the posterior."
    ],
    "concept": "inference-t7.bayes",
    "asked": "Multiply the likelihood by the prior and collect powers.",
@@ -331,9 +331,9 @@
    "explanation": "Precisions add: 1/4 + 3/9 = 0.25 + 0.3333 = 0.5833, so the posterior variance is 1/0.5833 = 1.7143, or exactly 12/7. The value 0.5833 is the posterior PRECISION, offered because candidates stop one step early, and 7.0000 adds the two variances, which is the error the arithmetic is designed to expose.",
    "check": "The posterior variance must be below both the prior variance 4 and σ²/n = 3. Only 1.7143 passes that test.",
    "work": [
-    "Precisions: 1/4 + n/σ² = 1/4 + 3/9 = 7/12.",
-    "Variance: 12/7 = 1.7143.",
-    "Check: below both 4 and σ²/n = 3. Trap: 0.5833 is the precision."
+    "With a normal prior and normal data, the posterior precision is the prior precision plus the data precision.",
+    "The prior gives 1/4 and the data give n/σ² = 3/9 = 1/3, so the sum is 7/12.",
+    "The posterior variance is one over the precision, 12/7 = 1.7143."
    ],
    "concept": "inference-t7.bayes",
    "asked": "Add the precisions, then invert.",
@@ -363,9 +363,9 @@
    "answer": "A",
    "explanation": "Jeffreys' prior is ∝ √I(θ), and for a Bernoulli I(p) = 1/(p(1−p)), so the prior is ∝ p^(−½)(1−p)^(−½) — the Beta(½, ½) kernel. Note that this puts MORE mass near 0 and 1 than the uniform prior does, so a non-informative prior is not the same thing as one that pulls towards the middle.",
    "work": [
-    "Jeffreys: π(p) ∝ √I(p).",
-    "I(p) = 1/(p(1 − p)), so π ∝ p^(−½)(1 − p)^(−½), Beta(½, ½).",
-    "Trap: the uniform prior is a different choice."
+    "Jeffreys' prior is proportional to the square root of the Fisher information, √I(p).",
+    "For one Bernoulli trial the information is I(p) = 1/(p(1 − p)).",
+    "Its square root is p^(−½)(1 − p)^(−½), which is the form of a Beta(½, ½) density."
    ],
    "concept": "inference-t7.bayes",
    "asked": "Take the square root of the Fisher information for p.",
@@ -624,9 +624,9 @@
    "explanation": "The posterior is Beta(1 + 10, 1 + 0) = Beta(11, 1), with mean 11/12 = 0.9167 — Laplace's rule of succession. The MLE of 1.0000 asserts that failure is impossible on the strength of ten trials, which is the practical argument for not reporting it; 0.9545 is the Jeffreys-prior answer, 21/22, and 0.9091 is 10/11, which is neither.",
    "check": "(x+1)/(n+2) = 11/12. Any estimate of exactly 1 should be suspected: no finite sample can rule out failure.",
    "work": [
-    "Posterior: Beta(1 + 10, 1 + 0) = Beta(11, 1).",
-    "Mean: 11/12 = 0.9167.",
-    "Trap: 1.0 (the MLE) claims failure is impossible."
+    "The uniform prior is Beta(1, 1), and with ten passes and no failure the posterior is Beta(1 + 10, 1 + 0) = Beta(11, 1).",
+    "Under squared-error loss the Bayes estimate is the posterior mean.",
+    "The mean of Beta(11, 1) is 11/(11 + 1) = 11/12 = 0.9167."
    ],
    "concept": "inference-t7.bayes",
    "asked": "Update the uniform prior and take the posterior mean.",
