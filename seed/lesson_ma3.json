@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Quadratic forms and definiteness",
  "engine": "B",
  "engineName": "Mathematics — signs, curvature and canonical forms",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 112,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.2, December 2026: visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy. v1.1, December 2026: visuals added: sign slices, inertia bars, Sylvester run, spectral anatomy, minor trap; computed with numpy. GPT-authored draft, 12 November 2026. Sign classifications are anchored in exact diagonal matrices and exact leading-principal-minor calculations. Not production-approved.",
+ "provenance": "v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy. v1.1, December 2026: visuals added: sign slices, inertia bars, Sylvester run, spectral anatomy, minor trap; computed with numpy. GPT-authored draft, 12 November 2026. Sign classifications are anchored in exact diagonal matrices and exact leading-principal-minor calculations. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1472,6 +1472,98 @@
     "4. For negative definite: (−1)^kΔ_k>0 for every k.",
     "5. For semidefinite: use all principal minors with the appropriate non-strict signs.",
     "6. For canonical reduction, use orthogonal diagonalisation for real symmetric A; inertia is preserved by nonsingular congruence."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is the form definite?",
+     "alt": "Decision diagram. Are all leading minors positive? If yes: Positive definite. Do they go −, +, −, …? If yes: Negative definite. Is an even-order principal minor negative? If yes: Indefinite. Otherwise: Find the eigenvalues and read their signs.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are all leading minors positive?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Positive definite",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Do they go −, +, −, …?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Negative definite",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is an even-order principal minor negative?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Indefinite",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Find the eigenvalues and read their signs",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "[[1, 2], [2, 1]] has determinant −3, so it is indefinite; its eigenvalues are 3 and −1."
+    }
    ]
   },
   {

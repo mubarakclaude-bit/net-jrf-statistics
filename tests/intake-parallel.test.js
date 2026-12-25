@@ -92,6 +92,20 @@ expect("new packages on main are installed", p4.wt === p2.wt && npm === 3);
   const code = "const{withLock}=require(process.argv[1]),fs=require('fs');for(let k=0;k<15;k++)withLock(process.argv[2],()=>{const n=+fs.readFileSync(process.argv[3],'utf8');fs.writeFileSync(process.argv[3],String(n+1))})";
   const exits = await Promise.all([1, 2, 3, 4].map(() => new Promise(r => spawn(process.execPath, ["-e", code, LOCKJS, lk, counter], { stdio: "inherit" }).on("close", r))));
   expect("four processes under one lock lose no update, and a dead owner's lock is taken over", exits.every(c => c === 0) && fs.readFileSync(counter, "utf8") === "60" && !fs.existsSync(lk), exits + " " + fs.readFileSync(counter, "utf8"));
+  // Many processes meet the same dead owner's lock at the same moment, round after round. Only one may be inside at a time.
+  const ROUNDS = 25, PROCS = 8, race = path.join(tmp, "race"); fs.mkdirSync(race);
+  for (let r = 0; r < ROUNDS; r++) { fs.writeFileSync(path.join(race, r + ".lock"), "999999999"); fs.writeFileSync(path.join(race, r + ".n"), "0"); }
+  const racer = "const{withLock,sleep}=require(process.argv[1]),fs=require('fs'),d=process.argv[2]+'/',t=+process.argv[3];for(let r=0;r<" + ROUNDS + ";r++){while(Date.now()<t+r*250);" +
+    "withLock(d+r+'.lock',()=>{const n=+fs.readFileSync(d+r+'.n','utf8');sleep(3);fs.writeFileSync(d+r+'.n',String(n+1))})}";
+  const start = String(Date.now() + 1500);
+  const raced = await Promise.all(Array.from({ length: PROCS }, () => new Promise(r => spawn(process.execPath, ["-e", racer, LOCKJS, race, start], { stdio: "inherit" }).on("close", r))));
+  const short = []; for (let r = 0; r < ROUNDS; r++) { const n = fs.readFileSync(path.join(race, r + ".n"), "utf8"); if (n !== String(PROCS)) short.push(r + ":" + n); }
+  expect("processes that find the same dead lock together never hold it together", raced.every(c => c === 0) && !short.length, "rounds that lost updates " + short.join(" "));
+  expect("no lock or takeover file is left behind", !fs.readdirSync(race).some(f => /lock/.test(f)), fs.readdirSync(race).filter(f => /lock/.test(f)).join(" "));
+  fs.writeFileSync(lk, "999999999"); fs.writeFileSync(lk + ".takeover", "999999998");
+  expect("a process that died in the middle of a takeover blocks nobody", withLock(lk, () => "in", { wait: 5000 }) === "in" && !fs.existsSync(lk) && !fs.existsSync(lk + ".takeover"));
+  withLock(lk, () => fs.writeFileSync(lk, String(process.ppid)));
+  expect("a lock that now belongs to another process is not released", fs.existsSync(lk)); fs.unlinkSync(lk);
   let threw = null; try { withLock(lk, () => { throw new Error("x"); }); } catch (e) { threw = e.message; }
   expect("the lock is released when the step fails", threw === "x" && !fs.existsSync(lk));
 

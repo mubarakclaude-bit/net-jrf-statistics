@@ -6,7 +6,7 @@
   "breadcrumb": "Module 9 · R Programming · Data frames, I/O and graphics",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.3",
+  "version": "1.4",
   "status": "review",
   "estMin": 70,
   "objectives": [
@@ -165,7 +165,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: added 6 visuals (data frame columns and types, row condition, drop=FALSE table, write.csv comparison, histogram bins, plot-choice flow); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t8: Data frames, data input/output, graphics and plots. Content aligned to base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated data-frame filtering solution attached to the CSV import/export guided question.",
+  "provenance": "v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: added 6 visuals (data frame columns and types, row condition, drop=FALSE table, write.csv comparison, histogram bins, plot-choice flow); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t8: Data frames, data input/output, graphics and plots. Content aligned to base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated data-frame filtering solution attached to the CSV import/export guided question.",
   "scenes": [
     {
       "kind": "foundation",
@@ -959,7 +959,99 @@
       "ask": {
         "q": "Match histogram and scatter plot to their data structures.",
         "nudge": "One numeric variable versus paired numeric variables."
-      }
+      },
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Taking part of a data frame",
+          "alt": "Decision diagram. Is one column wanted, as a vector? If yes: df$score. One column, still as a data frame? If yes: df[\"score\"], or drop = FALSE. Are rows wanted that meet a condition? If yes: df[df$score > 50, ]. Otherwise: Both at once: df[rows, columns].",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Is one column wanted, as a vector?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "df$score",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "One column, still as a data frame?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "df[\"score\"], or drop = FALSE",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "Are rows wanted that meet a condition?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "df[df$score > 50, ]",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 3,
+              "c": 0,
+              "label": "Both at once: df[rows, columns]",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "The comma matters: rows go before it, columns after it. Leaving it out asks for columns."
+        }
+      ]
     },
     {
       "kind": "quiz",

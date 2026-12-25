@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.7 Autocorrelation and Durbin–Watson",
  "engine": "B",
  "engineName": "Understand serial correlation in regression disturbances, derive its consequences for OLS inference, and apply the Durbin–Watson diagnostic.",
- "version": "4.2",
+ "version": "4.3",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -79,7 +79,7 @@
    "why": "Time-series background for lag dependence and residual autocorrelation."
   }
  ],
- "provenance": "v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
+ "provenance": "v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
  "revision": {
   "sheet": [
    "Autocorrelation: Cov(uₜ,uₛ|X)≠0 for some t≠s; first-order AR(1): uₜ=ρuₜ₋₁+εₜ.",
@@ -1384,7 +1384,123 @@
    "ask": {
     "q": "What is the most important limitation to remember about the usual DW test?",
     "nudge": "Think about lagged dependent variables and the order of serial correlation."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Reading a Durbin–Watson value d",
+     "alt": "Decision diagram. Is d below d_L? If yes: Positive autocorrelation. Is d between d_L and d_U? If yes: Inconclusive. Is 4 − d below d_L? If yes: Negative autocorrelation. Is 4 − d between d_L and d_U? If yes: Inconclusive. Otherwise: No evidence of first-order autocorrelation.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is d below d_L?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Positive autocorrelation",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is d between d_L and d_U?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Inconclusive",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is 4 − d below d_L?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Negative autocorrelation",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Is 4 − d between d_L and d_U?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Inconclusive",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "No evidence of first-order autocorrelation",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "With r₁ = 0.6, d is about 0.8; with r₁ = −0.6 it is about 3.2. A lagged response among the regressors rules this test out."
+    }
+   ]
   },
   {
    "kind": "quiz",

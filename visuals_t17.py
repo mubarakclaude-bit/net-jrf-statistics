@@ -66,5 +66,5 @@ VIS["s11"] = [compare("hierarchy", "Three optimality classes for a test, and whe
      ("UMP invariant", "och", ["Best among tests respecting a symmetry", "Unit changes: the t test and F test", "Needs the problem to have the symmetry"])],
     at=0, caption="'The best test' always means best in a class. Name the class.")]
 
-write("seed/lesson_t17.json", VIS, "1.4",
+write("seed/lesson_t17.json", VIS, "1.5",
       "visuals added (visuals_t17.py) — the power curves of the two one-sided tests, their disjoint regions, equal tails against skew, the equal-tail and UMPU power curves near θ₀ and the three optimality classes. Asserts the chi-square points 3.9403 and 18.3070, power 0.05 at θ = 1 and 0.003 at θ = 0.5, the cut-offs 3.2470 and 20.4832, the unbiasedness value 0.0649, and that the UMPU minimum sits at θ = 1 while the equal-tail minimum does not.")
