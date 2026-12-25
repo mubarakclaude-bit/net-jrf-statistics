@@ -62,7 +62,7 @@ completion("Your turn: a throw at 45°", "Use the same steps with new numbers.",
 
 theory("When release and landing are at different heights", "Adjust the rules to real events.",
  ("A shot leaves the hand two metres above the ground. Is it still in the air when it comes back to hand height?", "What happens in the last two metres?"),
- [("step", "Extra time", "The shot comes back to the height of release and then has two more metres to fall. During that time it goes on moving forward."),
+ [("step", "Extra time", "A shot leaves the hand about two metres up. It comes back to that height and then has two more metres to fall. During that time it goes on moving forward."),
   ("step", "A flatter path uses this better", "With more horizontal speed the extra time gives more distance. The best angle therefore falls below 45°. For a shot released at 13 m/s from 2.1 m it is about 42° by calculation."),
   ("step", "The gap grows with height and shrinks with speed", "The higher the release and the slower the throw, the farther the best angle lies below 45°."),
   ("step", "The long jump", "At take-off the centre of gravity is about a metre above the ground. At landing the jumper sits low, so it is about half a metre lower. The jumper cannot turn a run of 10 m/s into a steep jump, so the take-off angle is near 20°."),
