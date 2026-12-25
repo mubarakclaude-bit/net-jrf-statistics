@@ -51,4 +51,4 @@ VIS["s0"] = [states("classes-graph", "Reading the classes off the graph",
     [("1", None, "och"), ("2", None, "och"), ("3", None, "ok"), ("4", None, "ok")], matrix_edges(["1", "2", "3", "4"], Q), at=1, stochastic=True,
     key=[("och", "transient: {1, 2} can be left for good"), ("ok", "recurrent: {3, 4} is closed")],
     caption="Follow the arrows. 1 and 2 reach each other, so they form one class; so do 3 and 4. The arrow from 2 to 3 has no way back, so {1, 2} is eventually left for good. {3, 4} cannot be left, and returns to 3 happen only at even times: period 2.")]
-write("seed/lesson_stochastic_t4.json", VIS, "4.4", "visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py")
+write("seed/lesson_stochastic_t4.json", VIS, "4.5", "visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py")

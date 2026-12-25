@@ -71,5 +71,5 @@ V.add("s7", compare("rank-pass-fail", "Two exclusions each time, two different o
      ("Rank 1: not identified", "bad", ["Matrix [[3, 6], [1, 2]]", "Determinant 0: the second column is twice the first", "Two exclusions carry one piece of information; order passes, rank fails"])],
     at=1, caption="The order condition counts exclusions. The rank condition asks whether they are independent."))
 
-write("seed/lesson_rg9.json", V.out(), "1.1",
+write("seed/lesson_rg9.json", V.out(), "1.2",
       "visuals added (visuals_rg9.py): the OLS slope of Q on P against shock mix (exact formula, checked by a 200,000-draw simulation), the reduced-form anatomy, an animated supply shifter tracing the demand curve, an order-condition comparison and a rank pass/fail comparison. Asserts the five slopes 1, 1/4, -1/2, -5/4, -2, the equilibria 5 - W, and determinants 2 and 0.")

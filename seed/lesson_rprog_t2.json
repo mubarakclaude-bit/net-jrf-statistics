@@ -6,7 +6,7 @@
  "breadcrumb": "Module 9 · R Programming · Loops, functions and return values",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.1",
+ "version": "1.2",
  "status": "review",
  "estMin": 65,
  "objectives": [
@@ -170,7 +170,7 @@
    "q": 22
   }
  ],
- "provenance": "v1.1, December 2026: added 5 visuals (accumulator trace, while trace, return exit table, 1:n versus seq_len table, break versus return comparison); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t2 (Loops, functions, return values; Apply; importance 2; estimated question share 0.67 and marks 1.3). Anchored to the exact repository transcription of June 2026 Paper 2 Q22 (`j26-q22`): a function multiplies an accumulator through a for loop and returns 5! = 120. Official answer D.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: added 5 visuals (accumulator trace, while trace, return exit table, 1:n versus seq_len table, break versus return comparison); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t2 (Loops, functions, return values; Apply; importance 2; estimated question share 0.67 and marks 1.3). Anchored to the exact repository transcription of June 2026 Paper 2 Q22 (`j26-q22`): a function multiplies an accumulator through a for loop and returns 5! = 120. Official answer D.",
  "scenes": [
   {
    "kind": "foundation",
@@ -880,7 +880,75 @@
    "ask": {
     "q": "What is the most reliable way to solve an R loop-output question?",
     "nudge": "Trace every iteration and then inspect the final function expression."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "for, while or repeat?",
+     "alt": "Decision diagram. Is the number of passes known? If yes: for, over seq_len(n). Must the test come before the first pass? If yes: while: it may run zero times. Otherwise: repeat, with a break inside.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the number of passes known?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "for, over seq_len(n)",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Must the test come before the first pass?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "while: it may run zero times",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "repeat, with a break inside",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "With n = 0, 1:n is 1, 0 and the loop runs twice. seq_len(0) is empty and the loop does not run."
+    }
+   ]
   },
   {
    "kind": "quiz",

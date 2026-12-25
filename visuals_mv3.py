@@ -57,4 +57,4 @@ VIS["s10"] = [chart("mv-repeated", "line", "A circle has no preferred axes",
     None, [lines("contour of Σ = I", c1), lines("axes, one choice", bA, "alt"), lines("axes turned by 30°", bB, "aux")],
     at=2, equal=True, xmin=-1.5, xmax=1.5, ymin=-1.5, ymax=1.5,
     caption="When the eigenvalues repeat, the eigenspace is fixed but its basis is not: both pairs of axes give the same variances.")]
-write(SEED, VIS, "1.1", "visuals added: PCA axes on a scatter, explained variance bars, covariance vs correlation PCA, repeated eigenvalues; every number computed in visuals_mv3.py")
+write(SEED, VIS, "1.3", "visuals added: PCA axes on a scatter, explained variance bars, covariance vs correlation PCA, repeated eigenvalues; every number computed in visuals_mv3.py")

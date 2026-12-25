@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Core principles",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.3",
+  "version": "4.4",
   "status": "approved",
   "estMin": 88,
   "objectives": [
@@ -167,7 +167,7 @@
       "Claiming randomisation removes all error."
     ]
   },
-  "provenance": "v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and repeated paragraphs replaced; the guided solution now shows its working; added a computed example of what blocking protects against (24 against a true 4) and of what replication buys. v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
+  "provenance": "v4.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and repeated paragraphs replaced; the guided solution now shows its working; added a computed example of what blocking protects against (24 against a true 4) and of what replication buys. v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
   "anchors": [],
   "scenes": [
     {
@@ -928,6 +928,98 @@
       "body": [
         "Replication uses multiple independent experimental units; randomisation uses chance allocation; local control groups similar units to reduce nuisance variation.",
         "CRD has no explicit blocking, RBD controls one blocking factor, and Latin square controls two orthogonal directions. The principles complement each other and do not eliminate all error."
+      ],
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "What is this step for?",
+          "alt": "Decision diagram. Does it use more units per treatment? If yes: Replication: estimates error, adds precision. Does it allocate by chance? If yes: Randomisation: guards against bias. Does it group similar units first? If yes: Local control: removes a known nuisance. Otherwise: More readings of one unit: not replication.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Does it use more units per treatment?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "Replication: estimates error, adds precision",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Does it allocate by chance?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "Randomisation: guards against bias",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "Does it group similar units first?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "Local control: removes a known nuisance",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 3,
+              "c": 0,
+              "label": "More readings of one unit: not replication",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "Three pots per treatment, each measured four times, give 3 replicates, not 12."
+        }
       ]
     },
     {

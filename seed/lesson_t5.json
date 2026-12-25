@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — matching what you observe to what the model predicts",
  "estMin": 51,
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
- "provenance": "v1.10, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_t5.py) — what the method of moments does and does not guarantee, the chi-square criterion anatomy and the modified version, a least-squares fit, an estimability comparison and the mean-versus-quantile variance chart. Asserts S_xx = 10, S_xy = 6, the fit 2.2 + 0.6x, residuals orthogonal to 1 and x, c′v = 0 for (1,1) and not for (1,0), and the 9/4 variance ratio. Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Content enhancement, November 2026: expanded minimum chi-square for grouped counts; clarified the exact normal-error condition under which OLS and MLE coefficient estimates coincide, distinguished BLUE from MLE, and added the residual orthogonality check with the intercept condition. Reference: uploaded CSIR NET Methods of Estimation collection, Sept 2022 Question 9 (page 4) and related regression-estimation items.",
+ "provenance": "v1.11, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.10, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_t5.py) — what the method of moments does and does not guarantee, the chi-square criterion anatomy and the modified version, a least-squares fit, an estimability comparison and the mean-versus-quantile variance chart. Asserts S_xx = 10, S_xy = 6, the fit 2.2 + 0.6x, residuals orthogonal to 1 and x, c′v = 0 for (1,1) and not for (1,0), and the 9/4 variance ratio. Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Content enhancement, November 2026: expanded minimum chi-square for grouped counts; clarified the exact normal-error condition under which OLS and MLE coefficient estimates coincide, distinguished BLUE from MLE, and added the residual orthogonality check with the intercept condition. Reference: uploaded CSIR NET Methods of Estimation collection, Sept 2022 Question 9 (page 4) and related regression-estimation items.",
  "objectives": [
   "Set up and solve the moment equations for a one- or two-parameter family, choosing raw or central moments to keep the algebra short.",
   "State what the method of moments guarantees (consistency, asymptotic normality) and what it does not (unbiasedness, efficiency, a legal estimate).",
@@ -1205,7 +1205,99 @@
     "For a sample p-quantile, use the asymptotic variance p(1−p)/[n f(qₚ)²], and distinguish consistency from asymptotic efficiency.",
     "The mastery test is ten unseen questions across all of this. Hints are off. The pass is 80% overall with 70% floors on the numerical and multi-statement items."
    ],
-   "id": "s12"
+   "id": "s12",
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which method suits the data?",
+     "alt": "Decision diagram. Are the data counts in classes? If yes: Minimum chi-square, or ML on the counts. Is the mean a linear model in x? If yes: Least squares. Is the likelihood hard to maximise? If yes: Method of moments, if the moments exist. Otherwise: Maximum likelihood.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Are the data counts in classes?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Minimum chi-square, or ML on the counts",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the mean a linear model in x?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Least squares",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is the likelihood hard to maximise?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Method of moments, if the moments exist",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Maximum likelihood",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Moments example: a gamma sample with mean 6 and m₂ = 12 gives β̃ = 12/6 = 2 and α̃ = 36/12 = 3."
+    }
+   ]
   },
   {
    "kind": "quiz",

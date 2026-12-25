@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Generalized inverses and linear models",
  "engine": "B",
  "engineName": "Mathematics — inverse identities beyond full rank",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -868,6 +868,98 @@
     "5. AA⁺ projects onto Col(A); A⁺A projects onto Row(A).",
     "6. Least-squares fitted vector is XX⁺y; residual is orthogonal to Col(X).",
     "7. cᵀβ is estimable iff c∈Row(X), equivalently c is orthogonal to Null(X)."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which inverse is needed?",
+     "alt": "Decision diagram. Is A square with full rank? If yes: A⁻¹, the only one. Is the shortest solution wanted? If yes: A⁺b. Only fitted values or estimable c′β? If yes: Any G of X′X: the answer is the same. Otherwise: Any G with AGA = A, if Ax = b is consistent.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is A square with full rank?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "A⁻¹, the only one",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is the shortest solution wanted?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "A⁺b",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Only fitted values or estimable c′β?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Any G of X′X: the answer is the same",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Any G with AGA = A, if Ax = b is consistent",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "x₁ + x₂ = 2: A⁺b = (1, 1) has length √2. The solution (2, 0) works too, but it is longer."
+    }
    ]
   },
   {

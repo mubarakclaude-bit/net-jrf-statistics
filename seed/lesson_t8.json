@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — risk as a curve, and the two ways of collapsing it to a number",
  "estMin": 93,
- "version": "1.5",
+ "version": "1.6",
  "status": "approved",
- "provenance": "v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
+ "provenance": "v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_t8.py) — the risk and Bayes-risk anatomy, the loss-to-summary map, admissible against minimax, a test's risk cut in two by H₀ and H₁, and the flat binomial risk against the MLE's. Asserts the risk of X/9 is p(1 − p)/9 with maximum 1/36, and the risk of (X + 3/2)/12 is exactly 1/64 at four values of p. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Authored for this platform in October 2026. The central worked example was computed from the binomial sum rather than quoted: for n = 9, the rule (x + 1.5)/12 has risk E[(d − p)²] equal to 0.015625 at p = 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 and 0.9 — constant in p, and matching the closed form 1/(4(1 + √n)²) = 1/64. The MLE's risk p(1−p)/9 has worst case 1/36 = 0.027778 at p = 0.5, and the two curves cross where p(1−p)/9 = 1/64, giving p = (1 ± √0.4375)/2 = 0.169281 and 0.830719, both verified to eight decimal places. The identification of (x + √n/2)/(n + √n) as the Bayes rule under Beta(√n/2, √n/2) follows from the Beta(a,a) posterior mean (x + a)/(n + 2a) with a = √n/2, and is what ties this topic to 4.7. The n = 16 case in scenes 7 and 10 was derived the same way: risk 1/100, crossings at p = 0.2 and 0.8.",
  "objectives": [
   "Define loss, decision rule, risk and Bayes risk, and say which are functions of θ and which are numbers.",
   "Decide whether one rule dominates another, and hence whether a rule is admissible.",
@@ -1500,6 +1500,122 @@
     "The losses and their Bayes rules. Squared error → posterior mean. Absolute error → posterior median. 0–1 loss → posterior mode. Weighted absolute error with weights k₁ below and k₂ above → the k₁/(k₁+k₂) posterior quantile.",
     "The translations. Testing is a decision problem with 0–1 loss, where risk is the probability of error — type I on H₀ and type II on H₁. Neyman–Pearson constrains one error and minimises the other rather than minimising the maximum, which is why it is not a minimax criterion. Unbiasedness and invariance are restrictions imposed so that a best rule exists within a class. Bayes rules form a complete class, which is why they appear in every search for admissible and minimax rules.",
     "The counterexamples worth keeping. A constant rule is admissible — so admissibility is weak. The MLE for a normal mean vector in dimension three or more is inadmissible, by James–Stein. And 'always report x₁' has perfectly constant risk and is still dominated by x̄, because constant risk alone is not enough: the rule has to be Bayes as well."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "What can you conclude about a rule?",
+     "alt": "Decision diagram. Does another rule dominate it? If yes: Inadmissible. Is it Bayes with constant risk? If yes: Minimax. Is it the only Bayes rule for its prior? If yes: Admissible. Is it the only minimax rule? If yes: Admissible. Otherwise: Nothing follows yet: study its risk function.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Does another rule dominate it?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Inadmissible",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it Bayes with constant risk?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Minimax",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is it the only Bayes rule for its prior?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Admissible",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Is it the only minimax rule?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Admissible",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Nothing follows yet: study its risk function",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Binomial, n = 9: (x + 1.5)/12 has constant risk 1/64 and is Bayes, so it is minimax. The MLE's worst risk is 1/36. A rule may pass several questions."
+    }
    ]
   },
   {

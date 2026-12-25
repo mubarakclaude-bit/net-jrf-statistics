@@ -85,5 +85,5 @@ V.add("s11", compare("three-responses", "Three responses to heteroscedasticity",
      ("FGLS, estimated form", "och", ["Estimates the variance function, then reweights", "Efficient in large samples if the model is right", "Treat estimated weights as an estimate, not the truth"])],
     at=2, caption="With no reliable variance function, start in the left column."))
 
-write("seed/lesson_rg7.json", V.out(), "4.2",
+write("seed/lesson_rg7.json", V.out(), "4.3",
       "visuals added (visuals_rg7.py): an animated fan of errors as the variance exponent grows, OLS against WLS variance (exact 25333/148225 against 1/10), simulated standard errors (3,000 samples, fixed seed), a chi-square(2) rejection region for a Breusch-Pagan statistic, the GLS anatomy and a three-response comparison.")

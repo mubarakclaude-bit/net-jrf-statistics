@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.5",
+  "version": "4.6",
   "status": "approved",
   "estMin": 99,
   "objectives": [
@@ -175,7 +175,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -1115,6 +1115,98 @@
         "CRD randomises all experimental units without an explicit block factor. RBD groups units into b blocks, each containing all a treatments once. Latin square arranges p treatments in p rows and p columns so each treatment appears once in every row and column.",
         "The design choice depends on the nuisance structure: no useful block, one block direction or two crossed block directions. The more restricted the design, the more carefully its layout and assumptions must be justified.",
         "For an RBD, the residual df are (a−1)(b−1). For a Latin square, rows, columns and treatments each use p−1 df, leaving (p−1)(p−2) error df. Always verify the source df add to total df."
+      ],
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which design suits the field?",
+          "alt": "Decision diagram. Are the units alike? If yes: CRD. Is there one nuisance direction? If yes: RBD: every treatment in every block. Are there two crossed directions? If yes: Latin square, if both have p levels. Otherwise: Blocks too small for all treatments: incomplete blocks.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Are the units alike?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "CRD",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is there one nuisance direction?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "RBD: every treatment in every block",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "Are there two crossed directions?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "Latin square, if both have p levels",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 3,
+              "c": 0,
+              "label": "Blocks too small for all treatments: incomplete blocks",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "RBD with 4 treatments, 4 blocks, error mean square 8: SE of a difference is √(2 × 8/4) = 2, and t on 9 df is 2.262, so CD = 4.52."
+        }
       ]
     },
     {

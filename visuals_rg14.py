@@ -78,5 +78,5 @@ V.add("s13", chart("toward-zero", "line", "Attenuation is toward zero, from eith
     xlab="Var(v)", ylab="plim of the naive slope", ymin=-2.2, ymax=2.2, hline=[{"y": 0, "label": "0"}],
     caption="The naive slope keeps the sign of the true slope and loses size. A slope near zero in the data may be a larger one, shrunk."))
 
-write("seed/lesson_rg14.json", V.out(), "1.1",
+write("seed/lesson_rg14.json", V.out(), "1.2",
       "visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory.")

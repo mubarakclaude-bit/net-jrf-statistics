@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.10 Two-stage least squares",
  "engine": "B",
  "engineName": "Build the first stage, form fitted endogenous regressors and understand the 2SLS projection estimator.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical treatment of simultaneous equations and 2SLS."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg10.py): the first-stage split of X on 60 simulated points, the X and Z column lists, the 2SLS anatomy, a naive against correct standard error bar chart, the exact just-identified steps (3/2, 3, 2 and fitted values 5/6, 7/3, 23/6) and the exclusion-failure bias beta + gamma/pi. Fixed seed 10. Authored for UGC NET Statistics Paper 2 Unit VI. The 3-observation first-stage/reduced-form example is original practice material; its slopes and Wald ratio are verified exactly in verify_regression_t10.py. No June 2026 question is claimed as a direct 2SLS PYQ.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg10.py): the first-stage split of X on 60 simulated points, the X and Z column lists, the 2SLS anatomy, a naive against correct standard error bar chart, the exact just-identified steps (3/2, 3, 2 and fitted values 5/6, 7/3, 23/6) and the exclusion-failure bias beta + gamma/pi. Fixed seed 10. Authored for UGC NET Statistics Paper 2 Unit VI. The 3-observation first-stage/reduced-form example is original practice material; its slopes and Wald ratio are verified exactly in verify_regression_t10.py. No June 2026 question is claimed as a direct 2SLS PYQ.",
  "revision": {
   "sheet": [
    "2SLS estimates structural coefficients when some RHS regressors are endogenous and valid instruments are available.",
@@ -1081,7 +1081,99 @@
    "ask": {
     "q": "Give the four-word sequence for 2SLS.",
     "nudge": "Build Z, estimate the first stage, fit X and estimate the second stage."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Is 2SLS the right tool?",
+     "alt": "Decision diagram. Is every regressor exogenous? If yes: OLS: 2SLS only loses precision. Are the instruments relevant and valid? If no: 2SLS does not repair this. One excluded instrument per endogenous X? If yes: Just identified: 2SLS is the IV estimator. Otherwise: Overidentified: 2SLS with its own standard errors.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is every regressor exogenous?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "OLS: 2SLS only loses precision",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are the instruments relevant and valid?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "2SLS does not repair this",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "One excluded instrument per endogenous X?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Just identified: 2SLS is the IV estimator",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Overidentified: 2SLS with its own standard errors",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "The usual second-stage OLS standard errors are wrong. The residuals must use the original X, not the fitted one."
+    }
+   ]
   },
   {
    "kind": "theory",
