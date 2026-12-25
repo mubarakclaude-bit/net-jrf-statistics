@@ -11,8 +11,8 @@ original exam paper was read again.
 | Mean score out of 100 | 45.9 | 89.3 |
 | Questions at 80 or more | 0 | 4,900 |
 | Answers checked with notes | 0 | 5,548 |
-| Marked complete | 0 | 3,150 |
-| Answer in doubt, shown to the learner | 0 | 9 |
+| Marked complete | 0 | 3,159 |
+| Answer in doubt | 0 | 0 |
 | Without a concept card | 4,906 | 0 |
 | Without notes on wrong options, where the format has them | 4,155 | 0 |
 
@@ -20,7 +20,7 @@ original exam paper was read again.
 
 ## B. Mathematical quality
 
-- 2,474 answers are backed by an independent calculation that `tools/teach.js check` repeats. 3,074 are backed by a written reason.
+- 2,481 answers are backed by an independent calculation that `tools/teach.js check` repeats. 3,067 are backed by a written reason.
 - Wrong keys and faulty questions found on the way were corrected. The last two: `inf-t12-m-10` (0.8023 to 0.6387) and
   `csir-est-q106`, which had two correct options and is now a statement question.
 - Formula drawing is tested: no question, lesson or answer loses a character when it is drawn.
@@ -40,25 +40,26 @@ original exam paper was read again.
 
 ## E. Remaining work
 
-**Needs the owner's decision (9).** The source key is kept and the learner sees that it is in doubt.
+**Corrected on the owner's instruction (9).** Each question was wrong or ambiguous as printed. The learner sees what the source says
+under "About the printed answer key".
 
-| Question | Why it is in doubt |
+| Question | Correction |
 |---|---|
-| `j26-id114512` | The key needs the density (1/4)(1 + xy); (1/4)(1 + cy) is printed. |
-| `j26-id114593` | Ordered estimates are usually credited to Des Raj, not to Sukhatme. |
-| `j26-id114598` | The key holds only for p = q = 1/2. |
-| `j26-id114604` | The key fits a plus sign; a minus sign is printed. |
-| `jamprob-q13` | The last line of the question is garbled. |
-| `probability-assignment-315-q078` | The wording fits 1/3, the key says 1/6. |
-| `probability-assignment-315-q081` | Two options are true, and the key is "None of these". |
-| `probability-assignment-315-q141` | "Dependent" is true as well as the key. |
-| `probability-assignment-315-q215` | The wording fits 11/20, which is not offered. |
+| `j26-id114512` | Density (1/4)(1 + cy) is now (1/4)(1 + xy); key unchanged. |
+| `j26-id114593` | P. V. Sukhatme is now Des Raj; key unchanged. |
+| `j26-id114598` | The keyed choice is now the general answer (q²/s, pq/s, p²/s), s = q² + pq + p². |
+| `j26-id114604` | The keyed choice is now 1.49 − 1.4cos(2πω), which fits the printed model. |
+| `jamprob-q13` | The garbled last line is reworded; key unchanged. |
+| `probability-assignment-315-q078` | Key changed from 1/6 to 1/3. |
+| `probability-assignment-315-q081` | The two inequalities are now strict; key unchanged. |
+| `probability-assignment-315-q141` | "Dependent" is replaced by "Equally likely"; key unchanged. |
+| `probability-assignment-315-q215` | Key changed from 3/5 to 11/20, which replaces the choice 2/3. |
 
 **Needs outside material.** Original papers were compared only for the June 2026 key and 173 CSIR questions.
 
 **Not done.**
 
-- 2,390 questions have no full set of steps. Most ask for a single fact; 55 are Physical Education calculations.
+- 2,389 questions have no full set of steps. Most ask for a single fact; 55 are Physical Education calculations.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
@@ -68,4 +69,4 @@ original exam paper was read again.
 
 ## F. Delivery
 
-Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251 and 256 are merged and live. Pull request 260 carries this report.
+Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256 and 260, and the pull request with the nine corrections above.
