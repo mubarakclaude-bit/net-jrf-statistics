@@ -6,15 +6,16 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.11",
+  "version": "4.12",
   "status": "approved",
-  "estMin": 99,
+  "estMin": 112,
   "objectives": [
     "Identify when a completely randomised, randomised block or Latin square design is appropriate.",
     "Construct treatment allocation layouts and identify experimental units, treatments, blocks, rows and columns.",
     "Compare the control of nuisance variation and replication structure across the three designs.",
     "Calculate and interpret the ANOVA components and degrees of freedom for complete RBD and Latin square layouts.",
-    "Recognise the assumptions and limitations of Latin square designs, including equal numbers of treatments, rows and columns."
+    "Recognise the assumptions and limitations of Latin square designs, including equal numbers of treatments, rows and columns.",
+    "Analyse a 2×2 cross-over for carry-over, treatment and period effects."
   ],
   "prereq": [
     {
@@ -175,7 +176,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.10, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.12, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.11, December 2026: 2×2 cross-over designs (washout, carry-over, tests on subject totals, period differences, parametrisations) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 265-306; the worked example is recomputed and cross-checked with scipy in verify_design_shalabh2.py. v4.10, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -1339,6 +1340,104 @@
       "title": "Unseen mastery test",
       "objective": "Demonstrate design selection and layout analysis without hints.",
       "setId": "design_t2_mastery"
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "title": "Cross-over designs: each subject as its own block",
+      "objective": "Explain the 2×2 cross-over and its carry-over problem.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "The idea",
+          "body": "In a cross-over design every subject receives each treatment in turn, in different periods. Subjects are blocks and periods are a second blocking factor, so the layout is a row-column design. Comparisons are made within a subject, which removes between-subject variation and needs fewer subjects. It suits stable, chronic conditions where a treatment can be stopped without lasting change."
+        },
+        {
+          "t": "step",
+          "h": "The 2×2 layout",
+          "body": "Subjects are randomised to two sequence groups: AB (A first, then B) and BA. A washout period between the two periods lets the first treatment wear off. If it does not, the earlier treatment's residual (carry-over) effect contaminates the second period."
+        },
+        {
+          "t": "formula",
+          "h": "Model",
+          "body": "y = μ + subject + period π + direct effect τ + carry-over λ + error. Carry-over enters only in period 2, from the treatment given in period 1. Two sequence groups can give different carry-over, λ_A for A and λ_B for B."
+        },
+        {
+          "t": "assume",
+          "h": "What it needs",
+          "body": "Treatment effects must be reversible, the washout must be long enough, the condition must be stable across periods and the effect must act fast. If these fail, use a parallel-group design."
+        }
+      ],
+      "ask": {
+        "q": "Why is the within-subject comparison in a cross-over more precise?",
+        "nudge": "What is removed by blocking on subject?"
+      }
+    },
+    {
+      "kind": "worked",
+      "id": "s16",
+      "mins": 10,
+      "title": "Worked 2×2 cross-over analysis",
+      "objective": "Test carry-over, treatment and period effects.",
+      "problem": "Twelve subjects: six in sequence AB with (period 1, period 2) responses (20,26), (18,25), (23,27), (21,30), (19,24), (22,28), and six in BA with (27,21), (24,20), (29,25), (26,22), (25,19), (28,23). Analyse carry-over, treatment and period effects (each test has n₁ + n₂ − 2 = 10 df).",
+      "steps": [
+        {
+          "say": "Test carry-over first, using subject totals.",
+          "math": "Mean subject total: AB 47.17, BA 48.17. Two-sample t on the totals gives t = −0.457, p = 0.657.",
+          "why": "A subject total adds both periods, so treatment and period effects cancel and only carry-over differs between sequences. The test is weak, so a high level such as 10% is used. No evidence of unequal carry-over."
+        },
+        {
+          "say": "Treatment effect from period differences.",
+          "math": "d = period 1 − period 2: mean d(AB) = −6.17, mean d(BA) = +4.83. τ̂ = (d̄_AB − d̄_{BA})/2 = −5.50 (A − B). t on d, AB versus BA, = −13.59, p ≈ 9×10⁻⁸.",
+          "why": "The difference of the two period differences cancels the period effect and doubles the treatment effect, hence the divide by 2. Valid only when carry-over is equal, which the previous step supports."
+        },
+        {
+          "say": "Period effect.",
+          "math": "Compare d(AB) with −d(BA): means −6.17 and −4.83. Both estimate the treatment difference A − B, one with the period difference added and one with it subtracted. t = −1.647, p = 0.131.",
+          "why": "After the sign flip the treatment difference is the same in both groups, so it cancels when the groups are compared and only twice the period difference is left. It is not significant."
+        },
+        {
+          "say": "The decision.",
+          "math": "Equal carry-over (p = 0.66), significant treatment effect, no period effect.",
+          "why": "If carry-over had been unequal, τ̂ would be biased and only the period-1 data (a parallel-group comparison) would be trustworthy, but that discards the within-subject precision. Pre-testing carry-over and then choosing the analysis also distorts the overall error rate."
+        }
+      ],
+      "after": "Carry-over was tested on totals, treatment on period differences, period on the sign-reversed differences. All three are two-sample t tests on 10 df.",
+      "ask": {
+        "q": "Which statistic is tested for carry-over in a 2×2 cross-over?",
+        "nudge": "The sum of the two periods."
+      },
+      "ext": true
+    },
+    {
+      "kind": "theory",
+      "id": "s17",
+      "mins": 7,
+      "title": "Parametrisations of the 2×2 cross-over",
+      "objective": "Compare the model parametrisations and read an interaction.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Parametrisation 1",
+          "body": "The mean and (π, τ, λ) are four parameters for the four group × period means, and the 4 × 4 design matrix has full rank, so all four can be estimated. A fifth parameter, such as a sequence effect, could not be separated from them. In this fit τ̂ and λ̂ are correlated, and Var(λ̂) is twice Var(τ̂). If λ = 0 is accepted, the reduced model uses both periods for τ and halves Var(τ̂), as in the worked example."
+        },
+        {
+          "t": "formula",
+          "h": "Orthogonal versions",
+          "body": "Parametrisations that add a sequence effect γ, or a treatment × sequence interaction, can be given orthogonal columns with X′X = 4I, so the estimators are uncorrelated and each has the same variance."
+        },
+        {
+          "t": "def",
+          "h": "Reading a significant interaction",
+          "body": "In a 2×2 cross-over, unequal carry-over, a sequence effect and the treatment × period interaction all rest on the same contrast, the difference of the subject totals, so the data cannot tell them apart. A significant result may mean the washout was too short, the two groups differed from the start, or the treatment effect changes with the period. The usual test of treatment is safe only when none of these is present."
+        }
+      ],
+      "ask": {
+        "q": "In which sense is carry-over an alias of an interaction?",
+        "nudge": "A single contrast carries both."
+      },
+      "ext": true
     }
   ]
 }

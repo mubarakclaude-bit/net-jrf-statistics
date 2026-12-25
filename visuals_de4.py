@@ -87,6 +87,6 @@ VIS["s9"] = [plotgrid("bibd-9-12", "A construction for v = 9, k = 3, r = 4: twel
     bibd={"v": 9, "b": 12, "r": 4, "k": 3, "lambda": 1},
     caption="The numbers v = 9, k = 3, r = 4 pass both equations (b = vr/k = 12, λ = r(k − 1)/(v − 1) = 1), and here is an actual design. "
             "These blocks are the lines of a 3 × 3 grid of points.")]
-write("seed/lesson_design_t4.json", VIS, "4.7",
+write("seed/lesson_design_t4.json", VIS, "4.8",
       "visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; "
       "verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J.")

@@ -12,7 +12,7 @@ Every figure shown must stand in the case itself. Running this again changes not
 import collections, glob, io, json, re, subprocess, sys
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "2e1159e"
+BASE = "3c2aa53"
 NOTE = "real-world cases set out in steps, with the idea at work named%s (teach_cases.py)."
 D = "audits/scenarios/"
 read = lambda p: io.open(D + p, encoding="utf-8").read()
