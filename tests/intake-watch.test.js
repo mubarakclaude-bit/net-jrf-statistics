@@ -106,7 +106,7 @@ expect("gemini may write the shared intake folder but only read the source folde
   gs.permissions.allow.includes("write_file(C:/intake)") && gs.permissions.allow.includes("read_file(C:/src)") && !gs.permissions.allow.some(r => /write_file\(C:\/src/.test(r)) && !gs.permissions.allow.some(r => /^command|\*/.test(r)) &&
   gs.permissions.deny.some(r => /git push/.test(r)) && gs.useG1Credits === false && gm.args[gm.args.indexOf("--add-dir") + 1] === "C:\\intake" && !gm.args.includes("C:\\src"), JSON.stringify(gs));
 expect("the chosen model and effort reach agy", gm.args.join(" ").includes("--model some-model --effort high"));
-const agyRes = (status, o) => "{\"event\":\"init\"}\n" + JSON.stringify({ event: "result", result: Object.assign({ status, num_turns: 3, duration_seconds: 180, usage: { input_tokens: 50000, output_tokens: 9000, thinking_tokens: 4000, cache_read_tokens: 40000, total_tokens: 59000 } }, o) });
+const agyRes = (status, o) => "{\"event\":\"init\"}\n" + JSON.stringify({ event: "result", result: Object.assign({ status, num_turns: 3, duration_seconds: 180, usage: { input_tokens: 10000, output_tokens: 9000, thinking_tokens: 4000, cache_read_tokens: 40000, total_tokens: 19000 } }, o) });
 expect("a run's cost is read from agy's result line", W.runUsage(agyRes("SUCCESS")) === "3 turns, 3 min; tokens in 10k + cache read 40k + cache write 0k, out 9k", W.runUsage(agyRes("SUCCESS")));
 expect("agy's quota error pauses until the time it gives", W.usageLimit(agyRes("ERROR", { error: "RESOURCE_EXHAUSTED: quota reached. Resets in 3h 20m." }), now0).until === now0 + 12000 * 1000);
 expect("a successful agy run that talks about quotas is not a limit", W.usageLimit(agyRes("SUCCESS", { response: "usage limit reached is handled" }), now0) === null);

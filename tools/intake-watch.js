@@ -186,12 +186,12 @@ function resultEvent(text) {
   }
   return null;
 }
-/* The Antigravity CLI's result, in the same shape. Only a run that did not succeed has a message to judge; its input
-   tokens include the cached ones. */
+/* The Antigravity CLI's result, in the same shape. Only a run that did not succeed has a message to judge. Its
+   input tokens leave out the cached ones (measured with agy 1.6.4: 29,166 in, 80,425 cached, total = in + out). */
 function agyResult(r) {
   const u = r.usage || {}, hit = u.cache_read_tokens || 0;
   return { type: "result", result: r.status === "SUCCESS" ? "" : String(r.error || r.response || r.status || ""), num_turns: r.num_turns, duration_ms: (r.duration_seconds || 0) * 1000,
-    usage: { input_tokens: (u.input_tokens || 0) - hit, cache_read_input_tokens: hit, output_tokens: u.output_tokens } };
+    usage: { input_tokens: u.input_tokens, cache_read_input_tokens: hit, output_tokens: u.output_tokens } };
 }
 /* Signed out: Claude says "Not logged in · Please run /login". Treated like a limit (an hour's pause, one note) so the
    watcher does not start a doomed run every minute. */
