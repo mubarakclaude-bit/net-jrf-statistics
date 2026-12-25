@@ -896,7 +896,8 @@ function scGuided(sc){
       '<div class="out" id="sayOut" hidden></div></div>'+
     (sol?'<div class="sep"></div>'+
       sc.solution.map((s,k)=>'<div class="wstep"><div class="wn">'+(k+1)+'</div><div class="wb">'+
-        '<div class="ws1">'+richText(s.say)+'</div>'+formulaHTML(s.math)+'</div></div>').join("")+
+        '<div class="ws1">'+richText(s.say)+'</div>'+formulaHTML(s.math)+
+        (s.why?'<div class="wy">'+partsHTML(s.why)+'</div>':"")+'</div></div>').join("")+
       '<div class="expl ok"><h4>Answer</h4>'+partsHTML(sc.answer)+'</div>'+
       (sc.check?'<div class="expl och"><h4>Terminal check</h4>'+partsHTML(sc.check)+'</div>':"")+
       (h?'<p class="note">You used '+h+' hint'+(h>1?"s":"")+' here. That is recorded — the mastery test is hint-free, and this is how the two stay distinguishable.</p>':"")

@@ -42,4 +42,4 @@ VIS["s7"] = [steps("adjugate-run", "Inverse by adjugate: A = [[2,0,1],[1,3,2],[1
     [("Determinant first", "If it is zero, stop: no inverse.", "det(A) = %d" % d), ("Nine cofactors", "Each is a 2 × 2 minor with the sign (−1)^(i+j).", "C = %s" % mat(Cf)),
      ("Transpose to get the adjugate", None, "adj(A) = Cᵀ = %s" % mat(adj)), ("Divide by the determinant", None, "A⁻¹ = %s" % mat([[F(int(v), d) for v in row] for row in adj])),
      ("Check", "A·A⁻¹ should be the identity.", "A·A⁻¹ = %s" % mat(np.round(M3 @ inv).astype(int)))], at=0)]
-write("seed/lesson_ma16.json", VIS, "1.2", "visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy.")
+write("seed/lesson_ma16.json", VIS, "1.3", "visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy.")

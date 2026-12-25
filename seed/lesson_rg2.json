@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.2 Gauss–Markov, BLUE and estimability",
  "engine": "B",
  "engineName": "Move from the linear model to unbiased estimators, least squares and estimable functions.",
- "version": "4.5",
+ "version": "4.6",
  "status": "approved",
  "estMin": 106,
  "objectives": [
@@ -74,7 +74,7 @@
    "why": "Foundational reference for linear estimation."
   }
  ],
- "provenance": "v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -2482,19 +2482,23 @@
    "solution": [
     {
      "say": "Construct the design matrix.",
-     "math": "X=[[1,1],[2,0],[1,−1]]"
+     "math": "X=[[1,1],[2,0],[1,−1]]",
+     "why": "Each row holds the coefficients of β₁ and β₂ in one equation. The missing β₂ in the second equation gives a 0."
     },
     {
      "say": "Multiply to obtain the cross-product matrix.",
-     "math": "X′X=[[6,0],[0,2]]"
+     "math": "X′X=[[6,0],[0,2]]",
+     "why": "The off-diagonal entry is 1×1 + 2×0 + 1×(−1) = 0. The columns are orthogonal, which makes the rest easy."
     },
     {
      "say": "Multiply X′ by y.",
-     "math": "X′y=(y₁+2y₂+y₃, y₁−y₃)′"
+     "math": "X′y=(y₁+2y₂+y₃, y₁−y₃)′",
+     "why": "Each entry is one column of X multiplied by y: the first uses 1, 2, 1 and the second uses 1, 0, −1."
     },
     {
      "say": "Invert the diagonal matrix and multiply.",
-     "math": "β̂₁=(y₁+2y₂+y₃)/6; β̂₂=(y₁−y₃)/2"
+     "math": "β̂₁=(y₁+2y₂+y₃)/6; β̂₂=(y₁−y₃)/2",
+     "why": "A diagonal matrix is inverted by inverting its entries. With spherical errors OLS is BLUE by Gauss–Markov, and the two estimators are uncorrelated."
     }
    ],
    "ask": {
@@ -2553,19 +2557,23 @@
    "solution": [
     {
      "say": "The row space is one-dimensional.",
-     "math": "row(X)=span{(1,1)}"
+     "math": "row(X)=span{(1,1)}",
+     "why": "c′β is estimable exactly when c′ lies in the row space of X. Every row here is a multiple of (1, 1)."
     },
     {
      "say": "The coefficient vectors for β₁ and β₂ are (1,0) and (0,1).",
-     "math": "(1,0),(0,1)∉span{(1,1)}"
+     "math": "(1,0),(0,1)∉span{(1,1)}",
+     "why": "No multiple of (1, 1) has a zero in one place only. So neither coefficient can be estimated alone."
     },
     {
      "say": "The coefficient vector for the sum is (1,1).",
-     "math": "(1,1)∈row(X)"
+     "math": "(1,1)∈row(X)",
+     "why": "The first row itself gives E(y₁) = β₁ + β₂, so y₁ is already an unbiased estimator of the sum."
     },
     {
      "say": "The coefficient vector for the difference is (1,−1).",
-     "math": "(1,−1)∉row(X)"
+     "math": "(1,−1)∉row(X)",
+     "why": "The two coordinates would have to be equal, and 1 ≠ −1. The data show only the sum, never how it is shared."
     }
    ],
    "ask": {

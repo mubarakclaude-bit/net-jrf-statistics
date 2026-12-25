@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood curves, sampling distributions, visible assumptions",
  "estMin": 46,
- "version": "1.11",
+ "version": "1.12",
  "status": "approved",
- "provenance": "v1.11, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.10, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
+ "provenance": "v1.12, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.11, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.10, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.9, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.8, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.7, November 2026: visuals added (visuals_mle.py) — a probability-versus-likelihood comparison, the three-point likelihood bars, the constrained mean, the clipped likelihood for 3, 6, 9, the variances of mean, median and blend, and the uniform plateau. Asserts L(0), L(1/2), L(1), the peak at 6, Var(T) as the average of the parts and between them, and the interval [4.6, 5.2]. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The review also found the MLE described as ALWAYS a function of the sufficient statistic in the prerequisite and the revision sheet; applying that finding across the lesson turned up a third copy in a prerequisite-check recall, which the review had not flagged. All three now qualify the claim to an MLE that exists and is unique, and state that otherwise the sufficient statistic determines the set of maximisers. Theory and worked examples authored for this platform; previous-year questions marked separately and carry their exam cycle. Content enhancement, November 2026: added the non-unique MLE case for U(θ−1, θ+1), derived directly from the support inequalities and constant likelihood. This addresses the Feb 2022 CSIR NET Methods of Estimation collection, Question 10 (uploaded reference, page 5). Existing scene and question IDs preserved.",
  "anchors": [
   {
    "paper": "j26",
@@ -1231,27 +1231,33 @@
    "solution": [
     {
      "say": "Likelihood.",
-     "math": "L(λ) = ∏ e^(−λ) λ^(xᵢ)/xᵢ! = e^(−nλ) λ^(Σxᵢ) / ∏xᵢ!"
+     "math": "L(λ) = ∏ e^(−λ) λ^(xᵢ)/xᵢ! = e^(−nλ) λ^(Σxᵢ) / ∏xᵢ!",
+     "why": "The observations are independent, so their probabilities multiply. The powers of λ add up to Σxᵢ."
     },
     {
      "say": "Log-likelihood, dropping the constant.",
-     "math": "ℓ(λ) = −nλ + (Σxᵢ) log λ − Σ log(xᵢ!)"
+     "math": "ℓ(λ) = −nλ + (Σxᵢ) log λ − Σ log(xᵢ!)",
+     "why": "The logarithm turns the product into a sum and has its maximum at the same λ. The last term has no λ in it."
     },
     {
      "say": "Score equation.",
-     "math": "dℓ/dλ = −n + (Σxᵢ)/λ = 0"
+     "math": "dℓ/dλ = −n + (Σxᵢ)/λ = 0",
+     "why": "At an interior maximum the slope is zero."
     },
     {
      "say": "Solve.",
-     "math": "λ̂ = Σxᵢ / n = x̄ = 20/8 = 2.5"
+     "math": "λ̂ = Σxᵢ / n = x̄ = 20/8 = 2.5",
+     "why": "The mean of a Poisson is λ, so estimating it by the sample mean also makes sense."
     },
     {
      "say": "Check.",
-     "math": "d²ℓ/dλ² = −(Σxᵢ)/λ² < 0  ✓"
+     "math": "d²ℓ/dλ² = −(Σxᵢ)/λ² < 0  ✓",
+     "why": "A negative second derivative at every λ means that the log-likelihood has a single peak, so this point is the maximum."
     },
     {
      "say": "Second part, by invariance.",
-     "math": "P(X=0) = e^(−λ), so its MLE is e^(−λ̂) = e^(−2.5) = 0.0821"
+     "math": "P(X=0) = e^(−λ), so its MLE is e^(−λ̂) = e^(−2.5) = 0.0821",
+     "why": "The MLE of a function of λ is that function of λ̂. No new maximisation is needed. The estimate says that about 8% of counts are zero."
     }
    ],
    "answer": "λ̂ = 2.5 and the MLE of P(X=0) is e^(−2.5) ≈ 0.0821",
@@ -1312,19 +1318,23 @@
    "solution": [
     {
      "say": "Log-likelihood.",
-     "math": "ℓ(μ, v) = −(n/2)log(2πv) − (1/(2v))·Σ(xᵢ−μ)²,  writing v for σ²"
+     "math": "ℓ(μ, v) = −(n/2)log(2πv) − (1/(2v))·Σ(xᵢ−μ)²,  writing v for σ²",
+     "why": "Writing v for σ² avoids a common slip: we differentiate with respect to σ², not σ."
     },
     {
      "say": "Differentiate in μ.",
-     "math": "∂ℓ/∂μ = (1/v)·Σ(xᵢ−μ) = 0  ⟹  μ̂ = x̄"
+     "math": "∂ℓ/∂μ = (1/v)·Σ(xᵢ−μ) = 0  ⟹  μ̂ = x̄",
+     "why": "The factor 1/v is never zero, so the sum must be. The answer does not depend on v, which lets us deal with μ first."
     },
     {
      "say": "Substitute and differentiate in v.",
-     "math": "∂ℓ/∂v = −n/(2v) + (1/(2v²))·Σ(xᵢ−x̄)² = 0"
+     "math": "∂ℓ/∂v = −n/(2v) + (1/(2v²))·Σ(xᵢ−x̄)² = 0",
+     "why": "For every v the best μ is x̄, so put it in and maximise over v alone."
     },
     {
      "say": "Solve.",
-     "math": "v̂ = σ̂² = Σ(xᵢ−x̄)² / n"
+     "math": "v̂ = σ̂² = Σ(xᵢ−x̄)² / n",
+     "why": "Multiply by 2v² and solve. The derivative is positive below v̂ and negative above, so this is the maximum. The divisor is n, not n − 1, so σ̂² is biased downwards."
     }
    ],
    "answer": "μ̂ = x̄ and σ̂² = Σ(xᵢ−x̄)²/n",
