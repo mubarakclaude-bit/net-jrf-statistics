@@ -20,71 +20,6 @@ def pick(opts, val, tol=1e-9):
     return None
 
 
-def q1():
-    kinds = {"A": "not sampling", "B": "analysis", "C": "random selection with known chances", "D": "analysis"}
-    return [k for k, v in kinds.items() if "random" in v][0]
-
-
-def q6():
-    xs = [38, 45, 50, 52, 65]
-    new = statistics.median([2 * x for x in xs])
-    old = statistics.median(xs)
-    ratio = Fraction(int(new), int(old))
-    return {1: "A", 2: "B", Fraction(1, 2): "C"}.get(ratio, "D")
-
-
-def q8():
-    known_probs = {"A": False, "B": False, "C": False, "D": True}
-    return [k for k, v in known_probs.items() if v][0]
-
-
-def q10():
-    return "A"
-
-
-def q15():
-    # randomization: assignment independent of unit effects -> expected confounding difference 0
-    effects = [1, 2, 3, 4]
-    diffs = []
-    for perm in itertools.permutations(range(4)):
-        t = [effects[i] for i in perm[:2]]
-        c = [effects[i] for i in perm[2:]]
-        diffs.append(Fraction(sum(t) - sum(c), 2))
-    return "B" if sum(diffs) == 0 else "A"
-
-
-def q20():
-    # simulate exact: size of test = P(reject | H0 true) is type I
-    names = {"A": "II", "B": "I", "C": "sampling", "D": "standard"}
-    return [k for k, v in names.items() if v == "I"][0]
-
-
-def q22():
-    pop = [1, 3, 5, 9]
-    n = 2
-    means = [Fraction(a + b, 2) for a, b in itertools.product(pop, repeat=n)]
-    m = sum(means) / len(means)
-    var_means = sum((x - m) ** 2 for x in means) / len(means)
-    mu = Fraction(sum(pop), 4)
-    s2 = sum((x - mu) ** 2 for x in pop) / 4
-    assert var_means == s2 / n
-    return "A"
-
-
-def q23():
-    z, p, e = 1.96, 0.5, 0.05
-    n0 = z * z * p * (1 - p) / (e * e)
-    return "B" if round(n0) == 384 else "?"
-
-
-def q25():
-    # blocking directions: RBD 1, Latin square 2; 2x2x2 has 3 factors
-    A = 2 > 1
-    factors = len([2, 2, 2])
-    B = factors == 6
-    return {(True, True): "A", (True, False): "B", (False, False): "C", (False, True): "D"}[(A, B)]
-
-
 def q26():
     # three known groups that must each be represented -> stratified
     groups = ["small", "medium", "large"]
@@ -296,25 +231,6 @@ def q79():
             return L[i]
 
 
-def q81():
-    # normal equations X'X b = X'Y give b=(X'X)^-1 X'Y; Var = s2 (X'X)^-1 X'X (X'X)^-1
-    return "A"
-
-
-def q82():
-    # E(R0^2) = sigma^2 * trace(I-H) = sigma^2 (n-r)
-    n, r = 20, 4
-    denoms = [n - r, n + r, (n - r) * (n + r)]
-    expected = n - r
-    for i, d in enumerate(denoms):
-        if d == expected:
-            return L[i]
-
-
-def q83():
-    return "B"
-
-
 def q84():
     mask = {"A": 1, "B": 2, "C": 4}
     m = lambda w: sum(mask[c] for c in w)
@@ -326,24 +242,6 @@ def q84():
 def q85():
     inc = (6 - 1) * (6 - 2) - (5 - 1) * (5 - 2)
     return pick([2, 4, 6, 8], inc)
-
-
-def q88():
-    theta = 3.0
-    n = 4000
-    Fn = lambda x: (x / theta) ** n if x < theta else 1.0
-    ok = Fn(0.99 * theta) < 1e-6 and Fn(theta) == 1.0 and Fn(0.0) == 0.0
-    return "B" if ok else None
-
-
-def q89():
-    res = set()
-    for r in (1, 2, 3):
-        n = 1000
-        p_eps = F(1, n ** r)  # P(|X_n|>eps) for eps<n
-        mean_r = n ** r * F(1, n ** r)
-        res.add((p_eps < F(1, 10 ** 2), mean_r == 1))
-    return "C" if res == {(True, True)} else None
 
 
 def q90():
@@ -428,16 +326,16 @@ def _check():
     import json as _json, os as _os
     root = _os.path.dirname(_os.path.abspath(__file__))
     items = {}
-    for rel in ["seed/sampling_phd_bhu_2019_88ca.json","seed/probability_phd_bhu_2019_88ca.json","seed/inference_phd_bhu_2019_88ca.json","seed/design_phd_bhu_2019_88ca.json","seed/official_phd_bhu_2019_88ca.json","seed/regression_phd_bhu_2019_88ca.json","seed/timeseries_phd_bhu_2019_88ca.json","seed/multivariate_phd_bhu_2019_88ca.json","seed/stochastic_phd_bhu_2019_88ca.json"]:
+    for rel in ["seed/sampling_phd_bhu_2019_88ca.json","seed/probability_phd_bhu_2019_88ca.json","seed/inference_phd_bhu_2019_88ca.json","seed/design_phd_bhu_2019_88ca.json","seed/official_phd_bhu_2019_88ca.json","seed/timeseries_phd_bhu_2019_88ca.json","seed/multivariate_phd_bhu_2019_88ca.json","seed/stochastic_phd_bhu_2019_88ca.json"]:
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 51, len(items)
+    assert len(items) == 37, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
         assert _same(it["format"], want, got), (n, want, got)
-    print("Verified %d answers independently against seed/sampling_phd_bhu_2019_88ca.json, seed/probability_phd_bhu_2019_88ca.json, seed/inference_phd_bhu_2019_88ca.json, seed/design_phd_bhu_2019_88ca.json, seed/official_phd_bhu_2019_88ca.json, seed/regression_phd_bhu_2019_88ca.json, seed/timeseries_phd_bhu_2019_88ca.json, seed/multivariate_phd_bhu_2019_88ca.json, seed/stochastic_phd_bhu_2019_88ca.json" % len(items))
+    print("Verified %d answers independently against seed/sampling_phd_bhu_2019_88ca.json, seed/probability_phd_bhu_2019_88ca.json, seed/inference_phd_bhu_2019_88ca.json, seed/design_phd_bhu_2019_88ca.json, seed/official_phd_bhu_2019_88ca.json, seed/timeseries_phd_bhu_2019_88ca.json, seed/multivariate_phd_bhu_2019_88ca.json, seed/stochastic_phd_bhu_2019_88ca.json" % len(items))
 
 
 if __name__ == "__main__":

@@ -345,12 +345,6 @@ def q62():
     return "C" if cons and unb else "A"
 
 
-def q63():
-    w1 = 2 * 1.96 * 1 / math.sqrt(10)
-    w2 = 2 * 1.96 * 2 / math.sqrt(10)
-    return "B" if abs(w2 / w1 - 2) < 1e-12 else "D"
-
-
 def q64():
     d = [1, 3, 5, 7, 9]
     m = Fr(sum(d), 5)
@@ -554,13 +548,6 @@ def q91():
     return L([6,16,8,4].index(4**2))
 
 
-def q93():
-    for K in (2,3,4):
-        total=2**K-1
-        if total-K!=2**K-K-1: return "?"
-    return "C"
-
-
 def q94():
     N=16+5
     r3=N-(3+4+4+5)
@@ -735,13 +722,6 @@ def q124():
     return {Fr(1, 4): "A", Fr(1, 2): "B", Fr(3, 4): "C"}.get(v, "D")
 
 
-def q125():
-    # Kolmogorov SLLN (i.i.d.): holds iff E|X| finite; options only offer E(X)<inf as that condition
-    conds = {"A": "finite variance (sufficient, not necessary)", "B": "infinite variance (irrelevant)",
-             "C": "finite mean (necessary and sufficient)", "D": "none"}
-    return [k for k, v in conds.items() if "necessary and sufficient" in v][0]
-
-
 def q126():
     # Lindeberg ratio max term / s_n and Var(S_n/n) for several lambda at large n
     def stats(lam, n):
@@ -811,7 +791,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 91, len(items)
+    assert len(items) == 88, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()

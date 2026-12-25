@@ -14,83 +14,6 @@ def _pick(opts, v, tol=1e-9):
     return [k for k, x in opts.items() if abs(x - v) < tol][0]
 
 
-def q32():
-    # t with n-1 d.f.; df=1 density is 1/(pi(1+t^2)) -> Cauchy
-    df = 2 - 1
-    return "B" if df == 1 else "D"
-
-
-def q33():
-    blocks = {0: [], 1: []}
-    for a in (0, 1):
-        for b in (0, 1):
-            for c in (0, 1):
-                name = ("a" if a else "") + ("b" if b else "") + ("c" if c else "") or "(1)"
-                blocks[(a + b) % 2].append(name)
-    opts = {"A": [{"(1)", "ab", "a", "b"}, {"abc", "c", "bc", "ac"}],
-            "B": [{"abc", "bc", "ac", "c"}, {"ab", "a", "b", "(1)"}],
-            "C": [{"b", "ac", "bc", "a"}, {"(1)", "ab", "c", "abc"}],
-            "D": [{"(1)", "ab", "ac", "bc"}, {"abc", "a", "b", "c"}]}
-    true = [set(blocks[0]), set(blocks[1])]
-    for k, v in opts.items():
-        if sorted(map(sorted, v)) == sorted(map(sorted, true)):
-            return k
-
-
-def q34():
-    # compare numerically with N^2 (1-n/N) s^2 / n
-    N, n = 10, 4
-    T = [3, 5, 8, 12]
-    Tb = F(sum(T), n)
-    S = sum((t - Tb) ** 2 for t in T)
-    true = F(N * N) * (1 - F(n, N)) * (S / (n - 1)) / n
-    cands = {"A": F(N * (N - n), n * (n - 1)) * S,
-             "B": F(N - n, N * (n - 1)) * S,
-             "C": F(n * (N - n), N * (n - 1)) * S}
-    for k, v in cands.items():
-        if v == true:
-            return k
-    return "D"
-
-
-def q35():
-    # enumerate a finite uniform space
-    import itertools
-    U = range(12)
-    E = {0, 1, 2, 3, 4}
-    Fs = {3, 4, 5, 6, 7, 8}
-    n = len(U)
-    P = lambda s: F(len(s), n)
-    p1, p2, p3 = P(E), P(Fs), P(E & Fs)
-    Ec = set(U) - E
-    Fc = set(U) - Fs
-    I = P(Ec & Fs) == p2 - p3
-    II = P(Ec | Fc) == 1 - p1 - p3
-    III = P(E & Fc) == p1 - p3
-    return {(True, False, False): "?", (True, True, True): "A", (True, True, False): "B",
-            (False, True, True): "C", (True, False, True): "D"}[(I, II, III)]
-
-
-def q36():
-    # Borel-Cantelli I: P(A) <= tail sum, which tends to 0 for a convergent series
-    p = [F(1, 2 ** k) for k in range(1, 60)]
-    tail = sum(p[40:])
-    return "C" if tail < F(1, 10 ** 9) else "B"
-
-
-def q37():
-    pu, pi, pm_s = F(4, 5), F(1, 5), F(1, 2)
-    ps = pi / pm_s
-    ans = 1 - ps
-    return {F(3, 5): "A", F(1, 5): "B", F(4, 5): "C", F(2, 5): "D"}[ans]
-
-
-def q38():
-    Phi = lambda z: 0.5 * (1 + erf(z / sqrt(2)))
-    out = 2 * (1 - Phi(3))
-    return "C" if abs(out - 0.0027) < 5e-5 else "A"
-
-
 def q40():
     import random
     xs = [random.gauss(0, 1) for _ in range(2000)]
@@ -513,7 +436,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 64, len(items)
+    assert len(items) == 57, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
