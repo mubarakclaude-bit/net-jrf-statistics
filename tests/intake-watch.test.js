@@ -97,6 +97,44 @@ expect("limit words quoted in a tool's output do not pause a run whose result is
 expect("a run's cost is read from Claude's result line or Codex's footer",
   W.runUsage(JSON.stringify({ num_turns: 40, duration_ms: 540000, total_cost_usd: 2.5, usage: { input_tokens: 900, cache_read_input_tokens: 812000, cache_creation_input_tokens: 64000, output_tokens: 31000 }, type: "result" })) ===
     "40 turns, 9 min; tokens in 1k + cache read 812k + cache write 64k, out 31k; API-price equivalent $2.50" && W.runUsage("tokens used\n114,550\n") === "114,550 tokens");
+// Gemini, through Google's Antigravity CLI
+const la = { LOCALAPPDATA: path.join(tmp, "no-local") }, gm = W.engineCommand("gemini", "BRIEF \"x\"\nline 2", undefined, "C:\\src", la, "some-model", null, "C:/wt", ["C:\\intake"], "high");
+const gs = JSON.parse(gm.args[gm.args.indexOf("--settings") + 1]), gmsg = JSON.parse(gm.stdin);
+expect("gemini gets the brief as one stream-json message on stdin, never on the command line", gm.cmd === "agy" && gmsg.event === "user" && gmsg.message.content === "BRIEF \"x\"\nline 2" && gm.stdin.trim().split("\n").length === 1 && !gm.args.some(a => /BRIEF/.test(a)) && !gm.args.includes("-p"));
+expect("gemini runs in auto mode inside its sandbox, never with permissions skipped", gm.args.join(" ").startsWith("--mode auto --sandbox ") && !/dangerously/.test(gm.args.join(" ")));
+expect("gemini may write the shared intake folder but only read the source folder, may not push, and spends no AI credits",
+  gs.permissions.allow.includes("write_file(C:/intake)") && gs.permissions.allow.includes("read_file(C:/src)") && !gs.permissions.allow.some(r => /write_file\(C:\/src/.test(r)) && !gs.permissions.allow.some(r => /^command|\*/.test(r)) &&
+  gs.permissions.deny.some(r => /git push/.test(r)) && gs.useG1Credits === false && gm.args[gm.args.indexOf("--add-dir") + 1] === "C:\\intake" && !gm.args.includes("C:\\src"), JSON.stringify(gs));
+expect("the chosen model and effort reach agy", gm.args.join(" ").includes("--model some-model --effort high"));
+const agyRes = (status, o) => "{\"event\":\"init\"}\n" + JSON.stringify({ event: "result", result: Object.assign({ status, num_turns: 3, duration_seconds: 180, usage: { input_tokens: 50000, output_tokens: 9000, thinking_tokens: 4000, cache_read_tokens: 40000, total_tokens: 59000 } }, o) });
+expect("a run's cost is read from agy's result line", W.runUsage(agyRes("SUCCESS")) === "3 turns, 3 min; tokens in 10k + cache read 40k + cache write 0k, out 9k", W.runUsage(agyRes("SUCCESS")));
+expect("agy's quota error pauses until the time it gives", W.usageLimit(agyRes("ERROR", { error: "RESOURCE_EXHAUSTED: quota reached. Resets in 3h 20m." }), now0).until === now0 + 12000 * 1000);
+expect("a successful agy run that talks about quotas is not a limit", W.usageLimit(agyRes("SUCCESS", { response: "usage limit reached is handled" }), now0) === null);
+expect("a signed-out agy is told apart, but not from words in a long log", W.usageLimit("Error: authentication required. Run agy to sign in.", now0).login === true && W.usageLimit("x".repeat(3000) + " authentication required", now0) === null);
+expect("a wait may be given in days, hours or minutes", W.resetIn("try again after 45 minutes") === 2700e3 && W.resetIn("resets in 2 days") === 172800e3 && Number.isNaN(W.resetIn("resets 3pm")));
+expect("merging is off by default for gemini", !W.mergeOn({ agent: "gemini" }));
+// one engine for one task
+const te0 = W.parse([], { agent: "claude", model: "sonnet", reasoningEffort: "medium", taskEngines: { transcribe: "gemini", explain: { agent: "gemini", model: "m1", reasoningEffort: "high" } } });
+te0.engineReady = () => true;
+const eT = W.engineFor(te0, "transcribe"), eE = W.engineFor(te0, "explain"), eL = W.engineFor(te0, "edit-lessons");
+expect("a task goes to its own engine, without the default engine's model; other tasks stay", eT.agent === "gemini" && eT.model === null && eT.effort === "medium" && eE.model === "m1" && eE.effort === "high" && eL === te0 && eL.model === "sonnet");
+expect("an engine that is not installed leaves its tasks to the default engine", W.engineFor(Object.assign({}, te0, { engineReady: () => false }), "transcribe").agent === "claude");
+fs.writeFileSync(path.join(process.env.INTAKE_DIR, "paused-gemini.json"), JSON.stringify({ until: Date.now() + 3600e3, engine: "gemini" }));
+expect("so does one that is out of quota, and the default engine is not paused by it", W.engineFor(te0, "transcribe").agent === "claude" && W.pausedState(Date.now()) === null);
+fs.unlinkSync(path.join(process.env.INTAKE_DIR, "paused-gemini.json"));
+fs.writeFileSync(path.join(process.env.INTAKE_DIR, "paused.json"), JSON.stringify({ until: Date.now() + 3600e3, engine: "claude" }));
+expect("the default engine's limit holds its own tasks, not those of another engine", W.pausedFor(te0, "transcribe", Date.now()) === null && !!W.pausedFor(te0, "edit-lessons", Date.now()));
+const laneItems = [{ pick: { name: "l.pdf", sha256: "1".repeat(64) }, actor: { who: "model", task: "skim", remaining: 1 } }, { pick: { name: "q.pdf", sha256: "2".repeat(64) }, actor: { who: "model", task: "transcribe" } }];
+const laneRun = o => W.lanes(Object.assign({}, te0, { parallel: 1, max: 6, maxRuns: 30, freeMemory: () => 8e9, actors: t => laneItems.filter(x => t.includes(x.pick)) }, o), { now: Date.now(), unsettled: [], locked: false, act: [], todo: laneItems.map(x => x.pick) });
+expect("while the default engine is out of quota, a task of another engine further down the queue still starts", (laneRun().jobs[0] || {}).pick === undefined && laneRun().jobs.length === 1 && laneRun().jobs[0].action.pick.name === "q.pdf", JSON.stringify(laneRun()));
+expect("without a second engine, nothing starts during that pause", laneRun({ taskEngines: {} }).jobs.length === 0 && /usage limit/.test(laneRun({ taskEngines: {} }).why), JSON.stringify(laneRun({ taskEngines: {} })));
+fs.writeFileSync(path.join(process.env.INTAKE_DIR, "paused.json"), JSON.stringify({ until: Date.now() + 3600e3, reason: "failures", streak: 2 }));
+expect("a pause after failures holds every engine", !!W.pausedFor(te0, "transcribe", Date.now()));
+fs.unlinkSync(path.join(process.env.INTAKE_DIR, "paused.json"));
+expect("a mistyped task or engine is refused at the start", W.taskEnginesError(te0.taskEngines) === null && /unknown task "transcrbe"/.test(W.taskEnginesError(W.readTaskEngines({ transcrbe: "gemini" }))) && /must be claude, codex, gemini/.test(W.taskEnginesError(W.readTaskEngines({ skim: "gemni" }))));
+fs.mkdirSync(path.join(process.env.INTAKE_DIR, "abcabcabcabc"), { recursive: true });
+W.noteEngine("abcabcabcabc", "claude"); W.noteEngine("abcabcabcabc", "gemini"); W.noteEngine("abcabcabcabc", "gemini");
+expect("each engine that wrote in a workspace is recorded once", fs.readFileSync(path.join(process.env.INTAKE_DIR, "abcabcabcabc", "engines.json"), "utf8") === '["claude","gemini"]\n');
 expect("no model means the engine's own default (no -m)", !W.engineCommand("codex", "B", undefined, "C:/src", { APPDATA: tmp }).args.includes("-m"));
 
 // tick() over a real folder, with a fake planner
@@ -148,6 +186,30 @@ fs.writeFileSync(path.join(fakeWt, "tools", "intake-run.md"), "# brief copy in t
 const addMarker = path.join(tmp, "add-ran.json");
 fs.writeFileSync(path.join(fakeWt, "tools", "intake.js"), "require('fs').writeFileSync(" + JSON.stringify(addMarker) + ", JSON.stringify({ args: process.argv.slice(2), dir: process.env.INTAKE_DIR }))");
 const calls = [];
+/* A fake agy, for a task routed to gemini: it saves a batch, then meets its quota, then falls over at once. */
+function geminiRuns(done) {
+  const gid = "abababababab", gdir = path.join(process.env.INTAKE_DIR, gid), agy = path.join(tmp, "fake-agy.js"), D = process.env.INTAKE_DIR;
+  fs.mkdirSync(gdir, { recursive: true }); fs.writeFileSync(path.join(gdir, "questions.json"), "{}");
+  fs.writeFileSync(agy, "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=JSON.parse(s),how=require('fs').readFileSync(process.env.INTAKE_DIR+'/agy-how','utf8');" +
+    "if(how==='crash')process.exit(3);if(how==='quota'){console.log(JSON.stringify({event:'result',result:{status:'ERROR',error:'quota reached. Resets in 2h',usage:{}}}));process.exit(1);}" +
+    "if(/^# Unattended intake run/.test(m.message.content))require('fs').writeFileSync(process.env.INTAKE_DIR+'/" + gid + "/questions.json','{\"n\":1}');console.log(JSON.stringify({event:'result',result:{status:'SUCCESS',response:'ok',usage:{}}}));});");
+  process.env.INTAKE_AGY_JS = agy;
+  for (const f of ["paused.json", "paused-gemini.json"]) { try { fs.unlinkSync(path.join(D, f)); } catch (e) { /* none */ } }
+  const p = { name: "g.pdf", kind: "questions", sha256: gid + "0".repeat(52) }, act = { kind: "model", task: "transcribe", picks: [p] };
+  const go = (how, publish, cb) => { fs.rmSync(path.join(D, "results", "20261122-000000.json"), { force: true }); fs.rmSync(path.join(D, "runs", "20261122-000000.log"), { force: true }); fs.writeFileSync(path.join(D, "agy-how"), how); W.start({ folder, agent: "claude", model: "sonnet", taskEngines: { transcribe: { agent: "gemini" } }, publisher: Object.assign({}, fakePublisher, { publish }) }, cb, p, act); };
+  go("work", (prep, rf, merge) => ({ outcome: "progress", done: 1, total: 2, note: "batch saved, merge " + merge }), (c1, r1) => {
+    expect("a task routed to gemini runs agy with the brief, never merges, and records who wrote", r1.outcome === "progress" && /merge false/.test(r1.note) && fs.readFileSync(path.join(gdir, "engines.json"), "utf8") === '["gemini"]\n', JSON.stringify(r1));
+    go("quota", () => { throw new Error("must not publish"); }, (c2, r2) => {
+      const g = W.pausedState(Date.now(), "gemini");
+      expect("gemini out of quota pauses gemini alone, until the time it gives, and says who takes over", r2.outcome === "usage-limit" && g && Math.abs(g.until - Date.now() - 7200e3) < 60e3 && W.pausedState(Date.now()) === null && /its tasks go to claude/.test(r2.note), JSON.stringify([r2, g]));
+      fs.unlinkSync(path.join(D, "paused-gemini.json"));
+      go("crash", () => ({ outcome: "rejected", note: "no readable result file" }), () => {
+        expect("a gemini that falls over at once is left out for an hour, and the watcher goes on with the default engine", !!W.pausedState(Date.now(), "gemini") && W.pausedState(Date.now()) === null);
+        delete process.env.INTAKE_AGY_JS; done();
+      });
+    });
+  });
+}
 const fakePublisher = {
   prepare: () => { calls.push("prepare"); return { stamp: "20261122-000000", branch: "content/intake-test", wt: fakeWt }; },
   publish: (prep, resultFile, merge) => { calls.push("publish:" + merge + ":" + path.basename(resultFile)); return { outcome: "left-open", pr: "https://github.com/o/r/pull/1", note: "CI green; merging is off" }; },
@@ -365,9 +427,11 @@ W.start({ folder, agent: "none", command: fake, publisher: fakePublisher }, (cod
                   const d2 = JSON.parse(fs.readFileSync(path.join(process.env.INTAKE_DIR, "docs.json"), "utf8"))[sid];
                   expect("two runs that leave the document as it was set it aside, with a note, and do not pause the others",
                     d2 && !!d2.parked && /Set aside: /.test(fs.readFileSync(notesFile, "utf8")) && !(W.pausedState(Date.now()) || {}).reason, JSON.stringify(d2));
-                  fs.rmSync(tmp, { recursive: true, force: true });
-                  console.log((total - failed) + "/" + total + " intake-watch checks passed");
-                  process.exit(failed ? 1 : 0);
+                  geminiRuns(() => {
+                    fs.rmSync(tmp, { recursive: true, force: true });
+                    console.log((total - failed) + "/" + total + " intake-watch checks passed");
+                    process.exit(failed ? 1 : 0);
+                  });
                 }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });
               }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });
             }, { name: "s.pdf", kind: "learning", sha256: sid + "0".repeat(52) }, { kind: "model", task: "skim", picks: [{ name: "s.pdf", sha256: sid + "0".repeat(52) }] });

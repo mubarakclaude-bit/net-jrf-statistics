@@ -113,7 +113,12 @@ change anything; a startup task does not need to change:
 Write paths with forward slashes. A file that is not valid JSON stops the watcher with the error, rather than being
 ignored.
 
-- `agent`: `codex` (GPT, the default), `claude`, or `none` (report only).
+- `agent`: `codex` (GPT, the default), `claude`, `gemini`, or `none` (report only).
+- `taskEngines`: gives single tasks to an engine of their own, for example `{ "transcribe": "gemini" }` or
+  `{ "transcribe": { "agent": "gemini", "model": null, "reasoningEffort": "high" } }`. The tasks are `skim`, `transcribe`,
+  `explain`, `fix`, `repeats` and `edit-lessons`. While that engine is not installed, signed out, out of quota or failing
+  at once (`.cache/intake/paused-<engine>.json`), the task goes to `agent`, and while `agent` is out of quota the
+  other engine's tasks go on. The daily caps count the runs of all engines together.
 - `model`: a model name the engine accepts, or `null` for the engine's own default. `codex debug models` lists what
   your OpenAI account can use (for example `gpt-5.6-terra` or `gpt-6-luna`).
 - `sandbox` (Codex only): `workspace-write` (the default) lets a run write only inside the repository and the source
@@ -197,10 +202,21 @@ before each Codex run the watcher asks `codex doctor`, and if the sandbox backen
 writes the choices into `.cache/intake/watch-notes.md`:
 (A) set up the sandbox, (B) set `"sandbox": "danger-full-access"`, or (C) use `"agent": "claude"`. `--command "<cmd>"` runs
 anything else, with the brief's path in `INTAKE_PROMPT_FILE`. The engine is installed and logged in by the owner; the
-watcher never sees a key. **Merging** is on by default for `claude` and off for `codex`. A Codex run leaves its PRs open
+watcher never sees a key. **Merging** is on by default for `claude` and off for `codex` and `gemini`. A Codex run leaves its PRs open
 for review, listed in `.cache/intake/watch-notes.md`, until the owner passes `--merge`. `--no-merge` turns merging off
 for any engine. Whatever the engine, the same gates decide what is published: the verification script,
 `check.sh`, CI, and the merge rule in the brief.
+
+**Gemini** (`"agent": "gemini"`, or `taskEngines`) runs through Google's Antigravity CLI, `agy`, which replaced the Gemini CLI
+for personal Google accounts on 18 June 2026. The owner installs it and signs in once by running `agy` in their own terminal;
+the watcher finds it in `%LOCALAPPDATA%\agy\bin`. A run uses `--mode auto --sandbox`: it edits files in its worktree and the shared
+intake folder, and runs commands inside agy's own sandbox with no network (Windows 11 24H2 or later). Anything that would
+still ask is refused, because nobody is there. The rules are passed for that run only (`--settings`), read the source folder but
+never write it, refuse `git push` and `gh`, and keep purchased AI credits off; `--dangerously-skip-permissions` is never
+used. **What is sent:** unless "Enable Telemetry" is off in agy's `/config`, Google may review the content and use it to improve
+its products, so turn it off before the first run, and never put commercial books in a folder Gemini works on. A bank
+with questions Gemini wrote is registered as `"drafted": "gemini"` and always waits for a reader, even with
+`mergeKeyAgreed` on and every answer agreeing with the key: the model that wrote the answers also read the key.
 
 **Starting it with Windows.** To start the watcher at logon, the owner registers a scheduled task once (Task Scheduler,
 "At log on", action `node <repo>\tools\intake-watch.js`; the folder, engine and model come from `watch.json`). Without that, it runs

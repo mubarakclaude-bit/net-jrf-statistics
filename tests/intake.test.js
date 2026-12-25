@@ -150,6 +150,11 @@ r = run("explain", id);
 expect("a recomputed answer that disagrees with the worksheet fails", r.code === 1 && /Q1: q1\(\) gives C but the worksheet's answer is B/.test(r.out), r.out);
 expect("a function for a number that is not in the worksheet is reported", /q9\(\) in verify_work\.py match no question in the worksheet/.test(r.out), r.out);
 expect("a function left over for a question marked repeat is not an error", !/q3\(\)/.test(r.out), r.out);
+const DB = require("../tools/intake.js").draftedBy, engDir = path.join(process.env.INTAKE_DIR, "cdcdcdcdcdcd");
+fs.mkdirSync(engDir, { recursive: true });
+const engs = l => { fs.writeFileSync(path.join(engDir, "engines.json"), JSON.stringify(l)); return JSON.stringify(DB("cdcdcdcdcdcd")); };
+expect("a bank Gemini helped to write is registered as drafted by it, any other is not", engs(["claude", "gemini"]) === '{"drafted":"gemini"}' && engs(["claude"]) === "{}" && JSON.stringify(DB("000000000000")) === "{}");
+fs.rmSync(engDir, { recursive: true, force: true });
 const KA = require("../tools/intake.js").keyAgrees;
 expect("a letter, a set of letters, a value in a printed range and a value rounded as printed agree with the key",
   KA({ format: "single", answer: "B", printedKey: "B" }) && KA({ format: "multi", answer: "CA", printedKey: "AC" }) && KA({ format: "numeric", answer: "1.62", printedKey: "1.61 to 1.63" }) &&
