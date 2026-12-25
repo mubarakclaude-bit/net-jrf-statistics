@@ -25,7 +25,7 @@ assert [r(p7 ** k, 3) for k in (1, 5, 10)] == [0.7, 0.168, 0.028]
 assert [r(fvar(p7, k), 3) for k in (1, 2, 5, 10)] == [1.0, 1.49, 1.905, 1.959] and r(1 / (1 - p7 * p7), 4) == 1.9608
 VIS["s1"] = [chart("decay-and-rise", "line", "Forecast fades to the mean while the error variance rises to γ₀",
     "Line chart over horizons 0 to 20, animated over four values of phi. The solid curve is the share of today's deviation still in the forecast, phi to the power k. The dashed curve is the forecast error variance as a share of the process variance, rising from near zero to 1. The more persistent the process, the slower both move.",
-    ks, [series("share of today's deviation in the forecast, φᵏ", frames[2]["series"][0]["y"]), series("error variance ÷ γ₀", frames[2]["series"][1]["y"], "alt")], at=4,
+    ks, [series("share of today's deviation in the forecast, φᵏ", frames[2]["series"][0]["y"]), series("error variance ÷ γ₀", frames[2]["series"][1]["y"], "alt")], at=2,
     xlab="k, steps ahead", ylab="share", ymin=0, ymax=1.05, frames=frames, ms=2400,
     caption="The two curves are mirror images: what the forecast loses, the error gains. At φ = 0.95 the forecast still holds 77% of the deviation at five steps. At φ = 0.3 it is gone by lag three.")]
 assert F(3, 10) ** 3 < F(3, 100)
@@ -113,7 +113,7 @@ VIS["s14"].append(chart("ar2-weights-variance", "bar", "AR(2) with φ = (0.5, 0.
     hline=[{"y": round(float(g0), 4), "label": "γ₀ = 2.2436"}],
     caption="Each new variance is the last one plus the square of one more weight. The sum climbs towards γ₀ = 2.2436, the value topic 7.4 gave by another route."))
 
-write("seed/lesson_ts11.json", VIS, "1.7",
+write("seed/lesson_ts11.json", VIS, "1.11",
       "visuals added (visuals_ts11.py) — an animated forecast decay and error-variance rise over four phi, an AR(1) band, MA(1) against AR(1) error variance, "
       "a stationary against random-walk fan, a six-step module summary, an AR(2) oscillating forecast and the AR(2) weights with error variances. "
       "Asserts 0.7, 0.168, 0.028 and 3% and 77% shares, variances 1, 1.49, 1.905, 1.959 to 1.9608, the band limit 2.74, MA(1) 1.36, AR(2) weights 1, 0.5, 0.55, 0.425, 0.3775 "

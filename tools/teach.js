@@ -171,7 +171,7 @@ if (require.main === module) {
   for (const f of list) {
     const F = check(f, load, known);
     if (cmd === "check") for (const it of F.items) { const q = ((load(it.set) || {}).items || []).find(x => x.id === it.id);
-      if (q && (q.concept !== it.concept || JSON.stringify(q.optNotes || {}) !== JSON.stringify(Object.fromEntries(Object.keys(it.notes).sort().map(l => [l, clean(it.notes[l])]))))) F.errs.push(it.at + " " + it.id + ": the seed no longer matches this file; run apply, or edit both"); }
+      if (q && (q.concept !== it.concept || Object.keys(it.notes).length && JSON.stringify(q.optNotes || {}) !== JSON.stringify(Object.fromEntries(Object.keys(it.notes).sort().map(l => [l, clean(it.notes[l])]))))) F.errs.push(it.at + " " + it.id + ": the seed no longer matches this file; run apply, or edit both"); }
     if (F.errs.length) { failed = true; console.log("FAILED " + path.basename(f) + " (nothing written)\n  " + F.errs.join("\n  ")); continue; }
     nq += F.items.length; for (const it of F.items) exprs += Object.keys(it.exprs).length + it.ans.filter(a => !/^why\s/.test(a)).length;
     if (cmd === "apply") {

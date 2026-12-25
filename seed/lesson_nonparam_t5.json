@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Test selection → Match test to design",
  "engine": "B",
  "engineName": "Design first, target second, test last.",
- "version": "1.2",
+ "version": "1.5",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -153,7 +153,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
+ "provenance": "v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
  "scenes": [
   {
    "kind": "foundation",
@@ -214,10 +214,10 @@
     "teaser": "One research project, three distinct comparisons.",
     "title": "Choosing the procedure",
     "body": [
-     "A researcher has several questions from one study: compare two unrelated groups of ordinal scores, compare before-and-after scores from the same people, and compare three independent treatment groups. These are not the same design. Mann–Whitney handles two independent groups; sign or Wilcoxon signed-rank handles paired differences; Kruskal–Wallis handles several independent groups. Selecting a test from the research question alone is not enough. The relationship among observations must be identified first."
+     "A researcher has several questions from one study: compare two unrelated groups of ordinal scores, compare before-and-after scores from the same people, and compare three independent treatment groups. These are not the same design.\nMann–Whitney handles two independent groups; sign or Wilcoxon signed-rank handles paired differences; Kruskal–Wallis handles several independent groups. Selecting a test from the research question alone is not enough. The relationship among observations must be identified first."
     ],
-    "q": "Which information should be checked before choosing among these tests?",
-    "answer": "Whether the groups are independent or paired, how many groups there are, and the target of inference."
+    "q": "Which information should be checked before choosing among these tests?\nThen try: name a test for (a) 12 patients scored before and after; (b) 10 men and 14 women scored once; (c) three clinics with 8 patients each.",
+    "answer": "Whether the groups are independent or paired, how many groups there are, and the target of inference.\n(a) is paired: sign or Wilcoxon signed-rank. (b) is two independent groups: Mann–Whitney. (c) is three independent groups: Kruskal–Wallis."
    }
   },
   {
@@ -385,7 +385,101 @@
      }
     ],
     "note": "The number of groups and whether observations are linked determine the group-comparison branch."
-   }
+   },
+   "visuals": [
+    {
+     "id": "play-1",
+     "kind": "chart",
+     "title": "Why the design comes first: ten pairs or two groups of ten",
+     "alt": "Two bars: the standard error of a mean difference for two independent groups of ten, always 0.447, and for ten pairs. The paired one falls from 0.447 to 0.141 as the correlation within pairs goes from 0 to 0.9.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "standard error",
+       "y": [
+        0.447214,
+        0.447214
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "frames": [
+      {
+       "label": "correlation 0",
+       "series": [
+        {
+         "y": [
+          0.447214,
+          0.447214
+         ]
+        }
+       ],
+       "note": "Paired: √(2(1 − 0)/10) = 0.447."
+      },
+      {
+       "label": "correlation 0.3",
+       "series": [
+        {
+         "y": [
+          0.447214,
+          0.374166
+         ]
+        }
+       ],
+       "note": "Paired: √(2(1 − 0.3)/10) = 0.374."
+      },
+      {
+       "label": "correlation 0.5",
+       "series": [
+        {
+         "y": [
+          0.447214,
+          0.316228
+         ]
+        }
+       ],
+       "note": "Paired: √(2(1 − 0.5)/10) = 0.316."
+      },
+      {
+       "label": "correlation 0.7",
+       "series": [
+        {
+         "y": [
+          0.447214,
+          0.244949
+         ]
+        }
+       ],
+       "note": "Paired: √(2(1 − 0.7)/10) = 0.245."
+      },
+      {
+       "label": "correlation 0.9",
+       "series": [
+        {
+         "y": [
+          0.447214,
+          0.141421
+         ]
+        }
+       ],
+       "note": "Paired: √(2(1 − 0.9)/10) = 0.141."
+      }
+     ],
+     "xlabels": [
+      "independent groups",
+      "pairs"
+     ],
+     "ylab": "standard error of the difference",
+     "ymin": 0,
+     "ymax": 0.5,
+     "caption": "Unit variances. Choosing an independent-groups test for paired data throws this gain away, and its assumption of independence is false as well."
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -665,10 +759,10 @@
     "teaser": "A production line's pass/fail sequence.",
     "title": "Testing sequence randomness",
     "body": [
-     "A quality analyst records a sequence of pass and fail outcomes from a production line and wants to know whether the order looks random. The number of passes and fails is not the only information: the order of the labels matters. A runs test examines the sequence of consecutive identical labels. It is not a test of equality of means or medians. If the question instead asks whether a sample distribution follows a specified continuous distribution, a Kolmogorov–Smirnov test is a different tool."
+     "A quality analyst records a sequence of pass and fail outcomes from a production line and wants to know whether the order looks random. The number of passes and fails is not the only information: the order of the labels matters.\nA runs test examines the sequence of consecutive identical labels. It is not a test of equality of means or medians. If the question instead asks whether a sample distribution follows a specified continuous distribution, a Kolmogorov–Smirnov test is a different tool."
     ],
-    "q": "Why is the runs test not interchangeable with Kolmogorov–Smirnov?",
-    "answer": "Runs tests the order of labels; KS compares empirical distribution functions."
+    "q": "Why is the runs test not interchangeable with Kolmogorov–Smirnov?\nThen try: count the runs in P P F F P P P F. How many would you expect in a random order?",
+    "answer": "Runs tests the order of labels; KS compares empirical distribution functions.\nThe runs are PP, FF, PPP and F, so there are 4. With 5 passes and 3 failures the expected number is 2 × 5 × 3/8 + 1 = 4.75. Four is close to that."
    },
    "ask": {
     "q": "Does the question concern sequence order or distributional fit?",

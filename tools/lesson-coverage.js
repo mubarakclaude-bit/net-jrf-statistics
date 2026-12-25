@@ -23,7 +23,7 @@ function coverage(docs) {
   const N = needs(), L = {}, out = {};
   for (const k in docs) if (k.startsWith("lessons/")) L[docs[k].topicId] = docs[k];
   for (const c of docs["meta/concepts"].concepts) {
-    const l = L[c.topic], want = N[c.id]; if (!l || !want) { out[c.id] = { topic: c.topic, adequate: "not assessed", missing: want ? ["the lesson itself"] : [], examples: 0 }; continue; }
+    const l = L[c.topic], want = N[c.id]; if (!l || !want) { out[c.id] = { topic: c.topic, adequate: l ? "not assessed" : "no lesson yet", missing: l ? [] : ["the lesson itself"], examples: 0 }; continue; }
     const t = textOf(l.scenes.filter(s => !SKIP.has(s.kind))), missing = want.filter(w => !new RegExp(w, /[A-Z]{2}/.test(w) ? "" : "i").test(t));
     const examples = l.scenes.filter(s => PRACTICE.has(s.kind)).length;
     out[c.id] = { topic: c.topic, adequate: missing.length || examples < 2 ? "partly" : "yes", missing, examples };

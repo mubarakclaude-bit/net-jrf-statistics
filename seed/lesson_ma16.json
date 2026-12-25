@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Trace, determinant and inverse",
  "engine": "B",
  "engineName": "Mathematics — matrix invariants and invertibility",
- "version": "1.3",
+ "version": "1.5",
  "status": "approved",
  "estMin": 120,
  "objectives": [
@@ -154,7 +154,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
+ "provenance": "v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
  "scenes": [
   {
    "kind": "foundation",
@@ -259,7 +259,9 @@
      "Statistical expressions often contain traces of matrix products such as tr(XᵀX) or tr(AB). Direct multiplication can be lengthy and hide the structure.",
      "The cyclic property allows factors to rotate inside a trace, such as tr(ABC)=tr(BCA). It does not permit arbitrary swapping of factors.",
      "This is useful in simplifying quadratic forms, projection matrices and covariance expressions. Keep dimensions compatible and preserve cyclic order."
-    ]
+    ],
+    "q": "X is 100 × 3 with rank 3, and H = X(XᵀX)⁻¹Xᵀ is 100 × 100. Find tr(H) without computing H.",
+    "answer": "Rotate the factors: tr(H) = tr((XᵀX)⁻¹XᵀX) = tr(I₃) = 3.\nThe trace of a 100 × 100 matrix comes from a 3 × 3 one. It equals the number of fitted coefficients."
    }
   },
   {
@@ -520,6 +522,176 @@
      "xlab": "c",
      "ylab": "det(cA)",
      "caption": "The exponent is the size n, not 1. Doubling a 3 × 3 matrix multiplies its determinant by 8: here 18 becomes 144."
+    },
+    {
+     "id": "play-1",
+     "kind": "chart",
+     "title": "The determinant is the area of the unit square after the matrix acts",
+     "alt": "A filled parallelogram, the image of the unit square. Its area is 1 for the identity, 3 after a stretch, still 3 after a shear, 0.5 when nearly flat and 0 when the matrix is singular.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "image of the unit square",
+       "x": [
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       "y": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+       ],
+       "style": "main",
+       "fill": true
+      }
+     ],
+     "xmin": 0,
+     "xmax": 3.2,
+     "ymin": 0,
+     "ymax": 2,
+     "xlab": "x",
+     "ylab": "y",
+     "frames": [
+      {
+       "label": "identity",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = 1. Area 1."
+      },
+      {
+       "label": "stretch",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.5,
+          1.5,
+          0.0
+         ],
+         "x": [
+          0.0,
+          2.0,
+          2.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = 3. Area 3."
+      },
+      {
+       "label": "then shear",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.0,
+          1.5,
+          1.5,
+          0.0
+         ],
+         "x": [
+          0.0,
+          2.0,
+          3.0,
+          1.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = 3. Adding a multiple of one column to the other slides the shape. Area still 3."
+      },
+      {
+       "label": "nearly flat",
+       "series": [
+        {
+         "y": [
+          0.0,
+          1.0,
+          1.75,
+          0.75,
+          0.0
+         ],
+         "x": [
+          0.0,
+          2.0,
+          3.0,
+          1.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = 0.5. Area 0.5: the columns are nearly parallel."
+      },
+      {
+       "label": "flat",
+       "series": [
+        {
+         "y": [
+          0.0,
+          1.0,
+          1.5,
+          0.5,
+          0.0
+         ],
+         "x": [
+          0.0,
+          2.0,
+          3.0,
+          1.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = 0. Column 1 is twice column 2. Area 0: singular."
+      },
+      {
+       "label": "columns swapped",
+       "series": [
+        {
+         "y": [
+          0.0,
+          1.5,
+          1.5,
+          0.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          1.0,
+          3.0,
+          2.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "det = −3. Same area as the shear, with the sign reversed."
+      }
+     ],
+     "caption": "A shear changes the shape and not the area, which is why adding a multiple of one column to another leaves the determinant alone."
     }
    ]
   },
@@ -651,7 +823,9 @@
      "A square model matrix is invertible exactly when its determinant is non-zero. A zero determinant means the columns are dependent and the inverse does not exist.",
      "The determinant product rule and row-operation rules can simplify this check without a full cofactor expansion. For larger matrices, row reduction or triangular structure is often more efficient.",
      "In statistical models, singularity signals exact linear dependence or a non-identifiable parameterisation. Check rank and determinant before writing an inverse formula."
-    ]
+    ],
+    "q": "For which k is A = [[2, 4], [1, k]] singular? Find the inverse at k = 3.",
+    "answer": "det A = 2k − 4, so A is singular at k = 2. There the second column is twice the first.\nAt k = 3 the determinant is 2, and A⁻¹ = ½[[3, −4], [−1, 2]]."
    }
   },
   {

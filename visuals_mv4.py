@@ -68,4 +68,4 @@ VIS["s6"] = [compare("mv-design", "Three designs, three versions of T²",
      ("The trap", "bad", ["Not the one-sample formula with n replaced by N.", "Different scaling and different degrees of freedom.",
         "Check the design first, then pick the formula."])],
     at=2, caption="Read the design first. It fixes the covariance estimate, the multiplier and the F degrees of freedom together.")]
-write(SEED, VIS, "1.2", "visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py")
+write(SEED, VIS, "1.5", "visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py")

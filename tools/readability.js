@@ -16,14 +16,16 @@ const TEACH = new Set(["foundation", "intuition", "explore", "theory", "worked",
 const rel = t => (String(t).match(/[=≤≥≈∝~]/g) || []).length;
 const BANNED = /\b(clearly|obviously|recall that|as we know|it is easy to see|trivially)\b/i;
 
+/* the app shows "(a) … (b) …" one part to a line (partLines, src/45-learn.js) */
+const asShown = t => /\(a\)\s/.test(t) ? String(t).replace(/([.;:,?!)])\s+(?=\([a-h]\)\s)/g, "$1\n") : t;
 /* every run of prose the learner reads as one block; an authored line break starts a new one */
 function prose(sc) {
   const out = [], add = (where, t) => String(t || "").split(/\n+/).forEach(x => { if (words(x) > 2) out.push({ where, text: x.trim(), n: words(x), rel: rel(x), eq: /^\s{2,}/.test(x) }); });
   if (sc.kind !== "theory" && sc.kind !== "summary") (sc.body || []).forEach((t, i) => add("body[" + i + "]", t));
   (sc.blocks || []).forEach((b, i) => add("blocks[" + i + "]", b.body));
-  if (sc.problem) add("problem", sc.problem);
+  if (sc.problem) add("problem", asShown(sc.problem));
   for (const k of ["steps", "solution"]) (sc[k] || []).forEach((s, i) => { add(k + "[" + i + "].say", s.say); add(k + "[" + i + "].why", s.why); });
-  if (sc.after) add("after", sc.after);
+  if (sc.after) add("after", asShown(sc.after));
   if (sc.aside) add("aside", sc.aside.body);
   if (sc.scenario) (sc.scenario.body || []).forEach((t, i) => add("scenario[" + i + "]", t));
   (sc.items || []).forEach((it, i) => [].concat(it.refresh || []).forEach((t, k) => add("items[" + i + "].refresh[" + k + "]", t)));

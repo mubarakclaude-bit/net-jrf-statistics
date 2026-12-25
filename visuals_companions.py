@@ -87,7 +87,7 @@ put("t5", "s1", chart(
     "match", "line", "Matching one moment for U(0, θ)",
     "The model mean θ/2 as a rising line. A sample mean of 3 meets it at θ = 6.",
     list(range(0, 11)), [series("mean the model predicts, θ/2", [t / 2 for t in range(11)])],
-    at=0, xlab="θ", ylab="mean", ymin=0, ymax=5, hline=[{"y": 3, "label": "sample mean 3"}], marks=[{"x": 6, "label": "estimate 6", "style": "alt"}],
+    at=1, xlab="θ", ylab="mean", ymin=0, ymax=5, hline=[{"y": 3, "label": "sample mean 3"}], marks=[{"x": 6, "label": "estimate 6", "style": "alt"}],
     caption="Take a sample from U(0, θ) with mean 3. The model's mean is θ/2. The two agree at θ = 6, and that is the moment estimate."))
 
 # ---------- t7 s14: the prior still matters; the Bayes factor spreads its bets ----------

@@ -51,5 +51,5 @@ VIS["s6"] = [chart("excess-kurt", "bar", "κ₄/κ₂²: the normal is the zero 
     list(range(1, 6)), [series("κ₄/κ₂²", [v for _, v in fams])], at=2, xlabels=[n for n, _ in fams], xlab="distribution", ylab="κ₄ ÷ κ₂²",
     caption="For a normal, every cumulant above order 2 is zero, so this is 0. Flatter than normal is negative, heavier-tailed or more skewed is positive.")]
 
-write("seed/lesson_pr4.json", VIS, "1.2",
+write("seed/lesson_pr4.json", VIS, "1.3",
       "visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5.")

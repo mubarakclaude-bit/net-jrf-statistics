@@ -75,5 +75,11 @@ VIS["s14"].append(chart("true-errors", "bar", "Nominal error rates and Wald's bo
     caption="The true rates can be a little above the nominal ones, by 0.0056 and 0.0053 at most. Both bounds are tight enough that the nominal values are reported in practice."))
 assert round(a_up - al, 4) == 0.0056 and round(b_up - be, 4) == 0.0053
 
-write("seed/lesson_t11.json", VIS, "1.5",
+VIS["s11"] = [compare("np-or-sprt", "One likelihood ratio, two questions",
+    "Two columns. Neyman-Pearson fixes the sample size and the size of the test and maximises power. The SPRT fixes both error rates and minimises the expected sample size at both hypotheses.",
+    [("Neyman–Pearson test", "ac", ["Fixed: the sample size n and α", "Best at: power", "Looks at the data once, after all n observations"]),
+     ("SPRT", "ok", ["Fixed: α and β", "Best at: expected sample size, under H₀ and under H₁", "Looks after every observation, and may stop"])],
+    at=1, caption="Both compare the likelihoods of two simple hypotheses. What is held fixed, and what is made best, is different.")]
+
+write("seed/lesson_t11.json", VIS, "1.9",
       "visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053.")

@@ -6,7 +6,7 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Hotelling’s T²",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.2",
+ "version": "1.5",
  "status": "review",
  "estMin": 94,
  "objectives": [
@@ -149,7 +149,7 @@
    "q": 4
   }
  ],
- "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
+ "provenance": "v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
  "scenes": [
   {
    "kind": "foundation",
@@ -394,10 +394,10 @@
     "teaser": "Two quality measures move together.",
     "title": "A manufacturing process",
     "body": [
-     "A plant monitors tensile strength and elongation. Historical measurements show positive covariance: batches with higher tensile strength often have higher elongation. A new sample mean is displaced from the target in both coordinates. The quality team wants one joint test rather than two isolated tests. The covariance-adjusted distance recognises that a displacement along the usual joint movement direction is less surprising than an equally long displacement against that pattern."
+     "A plant monitors tensile strength and elongation. Historical measurements show positive covariance: batches with higher tensile strength often have higher elongation. A new sample mean is displaced from the target in both coordinates.\nThe quality team wants one joint test rather than two isolated tests. The covariance-adjusted distance recognises that a displacement along the usual joint movement direction is less surprising than an equally long displacement against that pattern."
     ],
-    "q": "What feature makes the joint distance different from ordinary Euclidean distance?",
-    "answer": "It uses S inverse, so it adjusts for both the variances and the covariance."
+    "q": "What feature makes the joint distance different from ordinary Euclidean distance?\nThen try: both variances are 1 and the covariance is 0.8. Compare d′S⁻¹d for the displacements (1, 1) and (1, −1).",
+    "answer": "It uses S inverse, so it adjusts for both the variances and the covariance.\nFor (1, 1) it is 2/1.8 = 1.11. For (1, −1) it is 2/0.2 = 10. Both are the same ordinary distance, √2, from the target. The second goes against the usual pattern, so it is far more surprising."
    },
    "ask": {
     "q": "What is the one-sample statistic proportional to?",
@@ -691,6 +691,98 @@
      "ymin": -5,
      "ymax": 5,
      "caption": "The circle treats every direction alike. The ellipse follows the correlation: along the diagonal a distance of 2.24 is only D² = 2.8, across it the same raw displacement is D² = 22.8."
+    },
+    {
+     "id": "play-1",
+     "kind": "chart",
+     "title": "Same shift of (2, −1), different correlation",
+     "alt": "Two bars: n times the squared straight-line distance, always 50, and Hotelling's T² for a mean shift of (2, −1) with n = 10 and unit variances. T² is 50 at correlation 0 and 115.6 at 0.6.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "value",
+       "y": [
+        50.0,
+        40.625
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "frames": [
+      {
+       "label": "ρ = −0.6",
+       "series": [
+        {
+         "y": [
+          50.0,
+          40.625
+         ]
+        }
+       ],
+       "note": "T² = 10(5 + 4ρ)/(1 − ρ²) = 40.6."
+      },
+      {
+       "label": "ρ = −0.3",
+       "series": [
+        {
+         "y": [
+          50.0,
+          41.758242
+         ]
+        }
+       ],
+       "note": "T² = 10(5 + 4ρ)/(1 − ρ²) = 41.8."
+      },
+      {
+       "label": "ρ = 0",
+       "series": [
+        {
+         "y": [
+          50.0,
+          50.0
+         ]
+        }
+       ],
+       "note": "T² = 10(5 + 4ρ)/(1 − ρ²) = 50."
+      },
+      {
+       "label": "ρ = 0.3",
+       "series": [
+        {
+         "y": [
+          50.0,
+          68.131868
+         ]
+        }
+       ],
+       "note": "T² = 10(5 + 4ρ)/(1 − ρ²) = 68.1."
+      },
+      {
+       "label": "ρ = 0.6",
+       "series": [
+        {
+         "y": [
+          50.0,
+          115.625
+         ]
+        }
+       ],
+       "note": "T² = 10(5 + 4ρ)/(1 − ρ²) = 115.6."
+      }
+     ],
+     "xlabels": [
+      "ignoring ρ",
+      "T²"
+     ],
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 125,
+     "caption": "The shift goes up on one variable and down on the other. When the variables usually rise together that is a surprising shift, so T² grows."
     }
    ]
   },
@@ -1468,7 +1560,7 @@
     "body": [
      "Each of five machines contributes a pair of two-variable measurements: one vector before calibration and one vector after calibration. The two observations from the same machine are related, so the analysis must preserve that pairing. Treating the ten vectors as if they came from ten unrelated machines would discard the within-machine comparison and answer a different question.",
      "The research question is whether calibration produces a non-zero average change in the two performance variables considered jointly. For each machine, subtract its before vector from its after vector. This creates five difference vectors in two dimensions. The null hypothesis is that the population mean of these difference vectors is the zero vector.",
-     "Now the dataset has the exact structure of a one-sample multivariate mean problem. Compute the mean difference vector and its sample covariance matrix, then apply the one-sample Hotelling statistic with n=5 and p=2. The F transformation therefore uses numerator degrees of freedom 2 and denominator degrees of freedom 3. This is a joint test; it does not say that each individual variable must change significantly on its own."
+     "Now the dataset has the exact structure of a one-sample multivariate mean problem. Compute the mean difference vector and its sample covariance matrix, then apply the one-sample Hotelling statistic with n=5 and p=2.\nThe F transformation therefore uses numerator degrees of freedom 2 and denominator degrees of freedom 3. This is a joint test; it does not say that each individual variable must change significantly on its own."
     ],
     "q": "Why should the paired observations not be analysed as two unrelated samples?",
     "answer": "Because the two measurements from each machine are dependent and the pairing is part of the design."

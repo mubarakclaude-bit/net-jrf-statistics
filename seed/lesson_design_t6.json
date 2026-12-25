@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
   "estMin": 108,
   "objectives": [
@@ -168,7 +168,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.6, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -588,7 +588,101 @@
       "ask": {
         "q": "Which factor normally receives the larger experimental unit?",
         "nudge": "The factor that is difficult to change."
-      }
+      },
+      "visuals": [
+        {
+          "id": "play-1",
+          "kind": "chart",
+          "title": "Six whole plots, eighteen subplots: which comparison is precise?",
+          "alt": "Two bars: the variance of a difference between two water levels and between two seeds. The seed comparison stays at 0.333. The water comparison goes from 0.222 to 2.889 as whole plots vary more.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "variance of a difference of two means",
+              "y": [
+                0.222222,
+                0.333333
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0
+          ],
+          "frames": [
+            {
+              "label": "whole-plot variance 0",
+              "series": [
+                {
+                  "y": [
+                    0.222222,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "Water: 2(1 + 3 × 0)/9 = 0.222. Seed: 2/6 = 0.333."
+            },
+            {
+              "label": "whole-plot variance 0.5",
+              "series": [
+                {
+                  "y": [
+                    0.555556,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "Water: 2(1 + 3 × 0.5)/9 = 0.556. Seed: 2/6 = 0.333."
+            },
+            {
+              "label": "whole-plot variance 1",
+              "series": [
+                {
+                  "y": [
+                    0.888889,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "Water: 2(1 + 3 × 1)/9 = 0.889. Seed: 2/6 = 0.333."
+            },
+            {
+              "label": "whole-plot variance 2",
+              "series": [
+                {
+                  "y": [
+                    1.555556,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "Water: 2(1 + 3 × 2)/9 = 1.556. Seed: 2/6 = 0.333."
+            },
+            {
+              "label": "whole-plot variance 4",
+              "series": [
+                {
+                  "y": [
+                    2.888889,
+                    0.333333
+                  ]
+                }
+              ],
+              "note": "Water: 2(1 + 3 × 4)/9 = 2.889. Seed: 2/6 = 0.333."
+            }
+          ],
+          "xlabels": [
+            "water (whole plot)",
+            "seed (subplot)"
+          ],
+          "ylab": "variance",
+          "ymin": 0,
+          "ymax": 3,
+          "caption": "Two water levels on three whole plots each, three seeds in every whole plot, subplot variance 1. Seeds are compared inside the same whole plot, so whole-plot differences cancel."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -1218,7 +1312,7 @@
         {
           "t": "formula",
           "h": "Model and strata",
-          "body": "y = μ + whole-plot effect + ε(1) + split-plot effect + interaction + ε(2). ε(1) is whole-plot error, ε(2) is split-plot error. With t whole-plot treatments, r replicates and s split-plot treatments the table has: whole-plot t−1; error (1) t(r−1); split-plot s−1; interaction (t−1)(s−1); error (2) t(s−1)(r−1). For t = 4, r = 3, s = 3 these are 3, 8, 2, 6, 16, adding to 35 = trs − 1."
+          "body": "y = μ + whole-plot effect + ε(1) + split-plot effect + interaction + ε(2). ε(1) is whole-plot error, ε(2) is split-plot error.\nWith t whole-plot treatments, r replicates and s split-plot treatments the table has: whole-plot t−1; error (1) t(r−1); split-plot s−1; interaction (t−1)(s−1); error (2) t(s−1)(r−1).\nFor t = 4, r = 3, s = 3 these are 3, 8, 2, 6, 16, adding to 35 = trs − 1."
         },
         {
           "t": "step",
@@ -1228,7 +1322,7 @@
         {
           "t": "formula",
           "h": "Standard errors",
-          "body": "A split-plot contrast uses error (2) only, with t(s−1)(r−1) df: Var = 2σ₂²/(rt) for two split-plot treatments averaged over the whole plots. A whole-plot contrast has variance 2(σ₂² + sσ₁²)/(rs). With σ₁² = 4, σ₂² = 2, s = 3, r = 3 that is 28/9. A contrast mixing both kinds needs a weighted combination of the two mean squares, with an approximate (Satterthwaite) df."
+          "body": "A split-plot contrast uses error (2) only, with t(s−1)(r−1) df: Var = 2σ₂²/(rt) for two split-plot treatments averaged over the whole plots.\nA whole-plot contrast has variance 2(σ₂² + sσ₁²)/(rs). With σ₁² = 4, σ₂² = 2, s = 3, r = 3 that is 28/9.\nA contrast mixing both kinds needs a weighted combination of the two mean squares, with an approximate (Satterthwaite) df."
         },
         {
           "t": "assume",
@@ -1256,7 +1350,7 @@
         {
           "t": "formula",
           "h": "ANOVA with r replicates, a levels of A and b levels of B",
-          "body": "Replicates r−1; A a−1; error (a) (r−1)(a−1); B b−1; error (b) (r−1)(b−1); A×B (a−1)(b−1); error (ab) (r−1)(a−1)(b−1). For r = 3, a = 4, b = 3: 2, 3, 6, 2, 4, 6, 12, which add to 35 = rab − 1. A is tested on error (a), B on error (b), A×B on error (ab)."
+          "body": "Replicates r−1; A a−1; error (a) (r−1)(a−1); B b−1; error (b) (r−1)(b−1); A×B (a−1)(b−1); error (ab) (r−1)(a−1)(b−1).\nFor r = 3, a = 4, b = 3: 2, 3, 6, 2, 4, 6, 12, which add to 35 = rab − 1.\nA is tested on error (a), B on error (b), A×B on error (ab)."
         },
         {
           "t": "step",

@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — likelihood families, and what makes one rich enough to pin an estimator down",
  "estMin": 51,
- "version": "1.7",
+ "version": "1.11",
  "status": "approved",
- "provenance": "v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.11, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.10, December 2026: a drawing for the text-only s3 (visuals_text.py). v1.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.4, December 2026: mastery pool difficulty relabelled to the 6/10/4 mix: m-12 and m-18 (one-step plug-ins) moderate to easy, m-16 (the standard Basu argument for X̄ and S²) hard to moderate. v1.4, December 2026: visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle.",
  "objectives": [
   "State completeness as a property of a family of distributions, and say why it is not a property of a statistic on its own.",
   "Prove a statistic complete by the standard route: set E[g(T)] = 0, and use uniqueness of a power series, a polynomial or an integral.",
@@ -251,8 +251,8 @@
      "Complete and sufficient on one side, ancillary on the other: Basu gives independence immediately, with no distribution theory at all. The two charts carry non-overlapping information, which is exactly why a shift in the mean does not inflate the range chart and a widening spread does not drag the mean chart off centre.",
      "The practical payoff is diagnostic. A signal on X̄ alone points at a setting that has moved — tool offset, thermal growth, a changed fixture. A signal on R alone points at variability — a loose spindle, inconsistent material. If the two were dependent you could not read them apart, and every alarm would be ambiguous."
     ],
-    "q": "The quality engineer now says σ is also unknown and must be estimated from the same data. Does the independence argument survive?",
-    "answer": "The conclusion survives, but this argument does not. With σ unknown, R is no longer ancillary — its distribution depends on σ, which is now a parameter — so Basu cannot be applied in that form. Independence of X̄ and S² for the normal is still true, but it needs the direct distributional proof rather than Basu. This is the trap the exam sets: Basu's hypotheses have to be checked against the parameters actually unknown, not the ones you wish were known.",
+    "q": "The quality engineer now says σ is also unknown and must be estimated from the same data. Does the independence argument survive?\nThen try, with σ known: five parts read 2, 5, 3, 6 and 4 (in microns above target). A tool offset adds 3 to each. Which chart moves?",
+    "answer": "The conclusion survives, but this argument does not. With σ unknown, R is no longer ancillary — its distribution depends on σ, which is now a parameter — so Basu cannot be applied in that form.\nIndependence of X̄ and S² for the normal is still true, but it needs the direct distributional proof rather than Basu. This is the trap the exam sets: Basu's hypotheses have to be checked against the parameters actually unknown, not the ones you wish were known.\nThe mean goes from 4 to 7, so the X̄ chart moves. The range is 6 − 2 = 4 before and 9 − 5 = 4 after, so the R chart does not.",
     "link": "The same structure underlies residual analysis in regression: residuals are ancillary for the regression coefficients, which is why they are free to be used for checking the model that produced them."
    },
    "visuals": [
@@ -283,6 +283,117 @@
       }
      ],
      "caption": "Whichever W you start from, the road ends at the same φ(T). Without completeness it could end in different places."
+    },
+    {
+     "id": "play-zero-once",
+     "kind": "chart",
+     "title": "Zero at one value of p is easy. Zero at every p is not",
+     "alt": "A curve of E[g(T)] against p for two coin tosses with g(0) = 1, g(1) = −1, g(2) = 1. It equals (1 − 2p) squared: it touches 0 at p = 0.5 and is positive everywhere else.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "E[g(T)] = (1 − 2p)²",
+       "y": [
+        1.0,
+        0.9025,
+        0.81,
+        0.7225,
+        0.64,
+        0.5625,
+        0.49,
+        0.4225,
+        0.36,
+        0.3025,
+        0.25,
+        0.2025,
+        0.16,
+        0.1225,
+        0.09,
+        0.0625,
+        0.04,
+        0.0225,
+        0.01,
+        0.0025,
+        0.0,
+        0.0025,
+        0.01,
+        0.0225,
+        0.04,
+        0.0625,
+        0.09,
+        0.1225,
+        0.16,
+        0.2025,
+        0.25,
+        0.3025,
+        0.36,
+        0.4225,
+        0.49,
+        0.5625,
+        0.64,
+        0.7225,
+        0.81,
+        0.9025,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      0.0,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.125,
+      0.15,
+      0.175,
+      0.2,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6,
+      0.625,
+      0.65,
+      0.675,
+      0.7,
+      0.725,
+      0.75,
+      0.775,
+      0.8,
+      0.825,
+      0.85,
+      0.875,
+      0.9,
+      0.925,
+      0.95,
+      0.975,
+      1.0
+     ],
+     "xlab": "p",
+     "ylab": "E[g(T)]",
+     "ymin": 0,
+     "ymax": 1,
+     "marks": [
+      {
+       "x": 0.5,
+       "label": "0 only here"
+      }
+     ],
+     "caption": "T is the number of heads in two tosses, with g(0) = 1, g(1) = −1 and g(2) = 1. This g fools you at p = 0.5 and at no other p."
     }
    ]
   },
@@ -469,7 +580,7 @@
     {
      "t": "step",
      "h": "The proof route, every time",
-     "body": "1. Write E_θ[g(T)] = 0 explicitly as a sum or integral over t.   2. Strip off every factor that does not involve t.   3. Recognise what is left as a power series, a polynomial, or an integral that must vanish for all θ.   4. Invoke uniqueness: a series vanishing on an interval has all coefficients zero; an integral vanishing for all upper limits has a zero integrand.   5. Conclude g(t) = 0 at every t the statistic can take."
+     "body": "1. Write E_θ[g(T)] = 0 explicitly as a sum or integral over t.\n2. Strip off every factor that does not involve t.\n3. Recognise what is left as a power series, a polynomial, or an integral that must vanish for all θ.\n4. Invoke uniqueness: a series vanishing on an interval has all coefficients zero; an integral vanishing for all upper limits has a zero integrand.\n5. Conclude g(t) = 0 at every t the statistic can take."
     },
     {
      "t": "formula",
@@ -491,6 +602,72 @@
    "ask": {
     "q": "In the definition of completeness, why must Eθ[g(T)] = 0 hold for every θ in the parameter space, rather than just one value of θ?",
     "nudge": "A single equation may have many non-zero solutions. Completeness requires the zero-expectation condition across the whole family."
+   },
+   "visuals": [
+    {
+     "id": "look-1",
+     "kind": "steps",
+     "title": "The route, run once: the largest of two U(0, θ) values",
+     "alt": "Four steps showing that T, the maximum of two uniform values, is complete: write the integral, drop the constant, differentiate, conclude.",
+     "at": 3,
+     "items": [
+      {
+       "h": "Write the expectation",
+       "body": "The density of T is 2t/θ² on (0, θ).",
+       "math": "E[g(T)] = ∫₀^θ g(t)·2t/θ² dt"
+      },
+      {
+       "h": "Drop what does not involve t",
+       "body": "The factor 2/θ² is never 0, so it can go.",
+       "math": "∫₀^θ g(t)·t dt = 0 for all θ > 0"
+      },
+      {
+       "h": "Differentiate in θ",
+       "body": "The integral is 0 for every upper limit, so its derivative is 0.",
+       "math": "g(θ)·θ = 0"
+      },
+      {
+       "h": "Conclude",
+       "body": "θ > 0, so g(θ) = 0 at every θ, except perhaps on a set of probability 0. T is complete."
+      }
+     ],
+     "caption": "Knowing the integral is 0 at one θ would allow no differentiation. The words 'for all θ' do the work in step 3."
+    }
+   ],
+   "table": {
+    "caption": "Sufficient and complete, for a sample from N(θ, 1).",
+    "head": [
+     "",
+     "Sufficient",
+     "Complete"
+    ],
+    "rows": [
+     [
+      "Meaning",
+      "T keeps everything the sample says about θ",
+      "No function of T averages to zero at every θ, except zero itself"
+     ],
+     [
+      "Mathematical definition",
+      "f(x; θ) = g(T(x), θ) h(x)",
+      "E[g(T)] = 0 for all θ gives P(g(T) = 0) = 1 for all θ"
+     ],
+     [
+      "Main difference",
+      "A statement about the data once T is known",
+      "A statement about the family of distributions of T"
+     ],
+     [
+      "Example",
+      "The pair (X₁, X₂) is sufficient when n = 2",
+      "ΣXᵢ is complete, and sufficient too"
+     ],
+     [
+      "Exam trap",
+      "Sufficient need not be complete: E[X₁ − X₂] = 0 for every θ, yet X₁ − X₂ is not 0",
+      "Complete need not be sufficient: X₁ alone is complete, but it ignores X₂"
+     ]
+    ]
    }
   },
   {
@@ -798,10 +975,12 @@
     "body": [
      "A calibration laboratory measures a reference mass ten times and issues a certificate with two numbers: the mean of the readings, and a spread that quantifies the repeatability of the instrument. Everyone treats those two numbers as separate pieces of information — the mean is the measurement, the spread is the uncertainty attached to it.",
      "That separation is a theorem, not a convention. For a normal sample the sample mean is a complete sufficient statistic for μ when σ is known, and the sample variance is ancillary: its distribution does not involve μ at all, since shifting every reading by the same amount leaves the deviations untouched. Basu's theorem then says the two are independent.",
-     "Independence is what licenses the practice. It means the spread the lab reports is not quietly contaminated by where the mean happened to land — a high reading does not come packaged with an inflated uncertainty. If the two were dependent, the certificate would have to report a joint statement rather than two numbers, and every downstream calculation that combines uncertainties would need rewriting.",
+     "Independence is what licenses the practice. It means the spread the lab reports is not quietly contaminated by where the mean happened to land — a high reading does not come packaged with an inflated uncertainty.\nIf the two were dependent, the certificate would have to report a joint statement rather than two numbers, and every downstream calculation that combines uncertainties would need rewriting.",
      "It is also a genuinely normal-distribution fact, not a general one. For an exponential sample the mean and the variance of the sample move together, and no amount of wishing makes them independent. That is why the normality assumption on a calibration certificate is load-bearing rather than decorative."
     ],
-    "close": "Ancillary plus complete sufficient gives independence, and independence is what lets two numbers be read separately."
+    "close": "Ancillary plus complete sufficient gives independence, and independence is what lets two numbers be read separately.",
+    "q": "An exponential sample is (1, 2, 3). Suppose the scale θ doubles, so every value doubles. What happens to the sample mean and the sample variance? Why does the argument for the normal case fail here?",
+    "answer": "The mean goes from 2 to 4 and the variance from 1 to 4. They move together.\nFor the normal case a change in μ shifts every reading and leaves the variance alone, so it is ancillary. Here the variance depends on θ, so it is not ancillary and Basu does not apply."
    },
    "ask": {
     "q": "What extra property does completeness add to sufficiency, and why does Basu's theorem need both completeness and sufficiency?",
@@ -1018,7 +1197,7 @@
    },
    "body": [
     "X₁,…,Xₙ are iid U(0, θ). The likelihood is the cliff on screen: θ^(−n) above the sample maximum, zero below. X₍ₙ₎ is sufficient — that was the previous topic — and here it is also complete.",
-    "The proof is the third ending from scene 3. X₍ₙ₎ has density n x^(n−1)/θⁿ on (0, θ), so E[g(X₍ₙ₎)] = 0 for all θ becomes ∫₀^θ g(x) x^(n−1) dx = 0 for all θ. Differentiate both sides with respect to θ and you get g(θ)θ^(n−1) = 0 for every θ > 0, so g ≡ 0. The whole argument is one differentiation.",
+    "The proof is the third ending from scene 3. X₍ₙ₎ has density n x^(n−1)/θⁿ on (0, θ), so E[g(X₍ₙ₎)] = 0 for all θ becomes ∫₀^θ g(x) x^(n−1) dx = 0 for all θ.\nDifferentiate both sides with respect to θ and you get g(θ)θ^(n−1) = 0 for every θ > 0, so g ≡ 0. The whole argument is one differentiation.",
     "Now look for something ancillary. Take the ratio X₍₁₎/X₍ₙ₎. Scaling every observation by a constant leaves it unchanged, and changing θ is exactly such a scaling — so its distribution cannot involve θ. It is ancillary.",
     "Basu now hands you a fact for free: X₍ₙ₎ and X₍₁₎/X₍ₙ₎ are independent. No joint density, no Jacobian. That is the whole point of the theorem.",
     "Drag the maximum and watch the likelihood move with it while the ratio sits quietly outside the picture, unaffected by θ. Complete sufficient on one side, ancillary on the other, independent by Basu."
@@ -1889,7 +2068,7 @@
     {
      "say": "Conclude.",
      "math": "A non-zero function of T has mean zero for every θ, so T is not complete. Basu's theorem therefore does not apply to this family.",
-     "why": "One such function is enough to break completeness. T and R are clearly related, since R is computed from T, so Basu's conclusion would be false here."
+     "why": "One such function is enough to break completeness. T and R are related, since R is computed from T, so Basu's conclusion would be false here."
     }
    ],
    "answer": "g(T) = (X₍ₙ₎ − X₍₁₎) − (n−1)/(n+1) is a non-trivial unbiased estimator of zero, so T = (X₍₁₎, X₍ₙ₎) is not complete.",

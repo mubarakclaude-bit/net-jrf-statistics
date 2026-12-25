@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Unequal probability sampling → PPS methods and estimators",
   "engine": "B",
   "engineName": "Use size-related selection chances with the estimator matched to replacement status.",
-  "version": "1.5",
+  "version": "1.7",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -142,8 +142,8 @@
         "body": [
           "A business register has firms with a few workers and firms with several thousand. A simple random sample may take many small firms and miss the large ones that hold most of the employment.\nSo the survey draws firms with probability proportional to the number of employees on the register. With replacement, each selected firm contributes its employment divided by its draw probability. This is the Hansen–Hurwitz estimator.\nWithout replacement, the right divisor is different: the firm's probability of being in the final sample. Find out which design was used before you choose the estimator."
         ],
-        "q": "Which estimator is used for independent PPS draws with replacement?",
-        "answer": "The Hansen–Hurwitz estimator."
+        "q": "Which estimator is used for independent PPS draws with replacement?\nThen try: two draws give a firm with 500 workers and p = 0.10, and a firm with 60 workers and p = 0.01. Estimate total employment.",
+        "answer": "The Hansen–Hurwitz estimator.\n500/0.10 = 5,000 and 60/0.01 = 6,000. The Hansen–Hurwitz estimate is their mean, 5,500."
       },
       "ask": {
         "q": "Does PPS itself remove the need for weights?",
@@ -196,10 +196,6 @@
       "mins": 7,
       "title": "Compare PPS draw probabilities",
       "objective": "Calculate probabilities from a size measure.",
-      "viz": {
-        "type": "disc-pmf",
-        "caption": "Size measures 1, 2 and 3 produce PPS draw probabilities 1/6, 1/3 and 1/2."
-      },
       "body": [
         "If size measures are 1, 2 and 3, their total is six. The PPS draw probabilities are 1/6, 2/6 and 3/6.",
         "The probabilities sum to one. The largest unit has three times the draw probability of the smallest unit.",
@@ -208,7 +204,109 @@
       "ask": {
         "q": "If the measure of size doubles while all other sizes remain fixed, what happens to its PPS draw probability?",
         "nudge": "Its probability rises according to its new share of the total size."
-      }
+      },
+      "visuals": [
+        {
+          "id": "play-size",
+          "kind": "chart",
+          "title": "Grow one unit and every probability moves",
+          "alt": "Three bars, the PPS draw probabilities of units with sizes 1, 2 and z. As z goes 1, 2, 3, 5, 7 the third probability goes 0.25, 0.4, 0.5, 0.625, 0.7 and the other two shrink.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "draw probability",
+              "y": [
+                0.25,
+                0.5,
+                0.25
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0
+          ],
+          "frames": [
+            {
+              "label": "sizes 1, 2, 1",
+              "series": [
+                {
+                  "y": [
+                    0.25,
+                    0.5,
+                    0.25
+                  ]
+                }
+              ],
+              "note": "Total 4. Probabilities 1/4, 2/4 and 1/4."
+            },
+            {
+              "label": "sizes 1, 2, 2",
+              "series": [
+                {
+                  "y": [
+                    0.2,
+                    0.4,
+                    0.4
+                  ]
+                }
+              ],
+              "note": "Total 5. Probabilities 1/5, 2/5 and 2/5."
+            },
+            {
+              "label": "sizes 1, 2, 3",
+              "series": [
+                {
+                  "y": [
+                    0.166667,
+                    0.333333,
+                    0.5
+                  ]
+                }
+              ],
+              "note": "Total 6. Probabilities 1/6, 2/6 and 3/6."
+            },
+            {
+              "label": "sizes 1, 2, 5",
+              "series": [
+                {
+                  "y": [
+                    0.125,
+                    0.25,
+                    0.625
+                  ]
+                }
+              ],
+              "note": "Total 8. Probabilities 1/8, 2/8 and 5/8."
+            },
+            {
+              "label": "sizes 1, 2, 7",
+              "series": [
+                {
+                  "y": [
+                    0.1,
+                    0.2,
+                    0.7
+                  ]
+                }
+              ],
+              "note": "Total 10. Probabilities 1/10, 2/10 and 7/10."
+            }
+          ],
+          "xlabels": [
+            "size 1",
+            "size 2",
+            "size z"
+          ],
+          "ylab": "probability",
+          "ymin": 0,
+          "ymax": 0.75,
+          "caption": "The size sits in the total as well as on top, so the third probability grows more slowly than the size. The three bars always add to 1."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -644,8 +742,8 @@
         "body": [
           "A regional survey samples villages without replacement, and larger villages have a higher chance of inclusion. The documentation gives each village's inclusion probability in the final sample. The aim is total crop production for the region.\nNo village can appear twice, so add each selected village's production divided by its final inclusion probability πᵢ.\nUsing the original draw probability pᵢ would generally be wrong, because each selection without replacement changes the chances at the next one. The word 'PPS' alone does not settle the weights. The documentation does."
         ],
-        "q": "Which probability is used in the estimator?",
-        "answer": "The final first-order inclusion probability π_i."
+        "q": "Which probability is used in the estimator?\nThen try: two sampled villages produce 300 and 120 tonnes, with final inclusion probabilities 0.6 and 0.3. Estimate the total.",
+        "answer": "The final first-order inclusion probability π_i.\n300/0.6 + 120/0.3 = 500 + 400 = 900 tonnes. The terms are added, not averaged, because πᵢ already refers to the whole sample."
       },
       "solution": [
         {
@@ -940,5 +1038,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
+  "provenance": "v1.7, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
 }

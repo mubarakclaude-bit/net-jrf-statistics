@@ -1,0 +1,533 @@
+== inference_t4_mastery
+# mle-m-01
+Q Take logs of the likelihood, differentiate and solve for θ.
+= near((()=>{const x=[.2,.5,.9],L=t=>x.reduce((s,v)=>s+log(t)+(t-1)*log(v),0);let b=0,m=-1e9;for(let t=.001;t<9;t+=.001)if(L(t)>m){m=L(t);b=t}return b})(), -3/log(.2*.5*.9), .002)
+B The logs are negative on (0, 1), so this value of θ would be negative.
+C This is the reciprocal of the MLE. It estimates 1/θ.
+D This is the moment estimator, from E(X) = θ/(θ + 1).
+# mle-m-02
+Q Find p̂ from the total, then use invariance for 1/p.
+= 6/24 === 0.25 && 24/6 === 4
+A The value 0.75 is 1 − p̂, not the mean number of trials.
+C The estimate 0.20 is not 6/24.
+D The two values are swapped: a probability cannot be 4.
+# mle-m-03
+Q Test each claim about the sample maximum as an estimator.
+= why The derivative −n/θ is never zero, the maximum is below θ, and its mean is nθ/(n + 1).
+# mle-m-04
+Q Divide the same sum of squares by n and by n − 1.
+= 60/16 === 3.75 && 60/15 === 4
+A The two values are swapped. The MLE has the larger divisor, so it is smaller.
+B The unbiased version divides by 15, not 16.
+C The value 5 is the sample mean, 80/16.
+# mle-m-05
+Q Apply the invariance property to ψ.
+= why The MLE of g(θ) is g(θ̂).
+B This is the derivative of ψ, not its value.
+C An expectation over samples plays no part in the MLE.
+D Invariance gives the answer at once.
+# mle-m-06
+Q Test each claim about a likelihood function.
+= why L is a function of θ for fixed data. It need not integrate to 1, and log is increasing.
+# mle-m-07
+Q Turn the information into a standard error and substitute.
+= 0.4/sqrt(25)
+A [0.4/25] This divides by n instead of √n.
+B [0.4] This leaves out the sample size.
+D [1/sqrt(25)] This leaves out λ̂.
+# mle-m-08
+Q Pick the property an MLE can lack.
+= why σ̂² for a normal sample has mean (n − 1)σ²/n, which is not σ².
+A This holds in large samples under the regularity conditions.
+B This always holds, by the definition of the MLE of a function.
+C This holds under the regularity conditions.
+# mle-m-09
+Q Use the maximum, invariance, and the mean of the maximum.
+= near(3.8*3.8, 14.44) && 3/(3+1) === 0.75
+B The mean of the maximum is below θ, so the factor is 3/4, not 4/3.
+C The value 2.5 is the median, not the maximum.
+D This doubles 3.8 instead of squaring it, and the maximum is not unbiased.
+# mle-m-10
+Q Put the steps in order for a support that depends on θ.
+= why The support is checked first, because it rules out the score equation.
+# mle-m-11
+Q Choose the definition of the maximum likelihood estimate.
+= why It makes the observed sample as likely as possible.
+A That is the method of moments.
+B Many MLEs are biased.
+D Mean squared error is not used to define the MLE.
+# mle-m-12
+Q Estimate λ by the mean, then use invariance.
+= 24/8 === 3 && near(exp(-3), 0.0498, 0.0001)
+A The value 24 is the total. Divide by n = 8.
+B This has the form of the UMVUE, (7/8)²⁴ = 0.0406. The question asks for the MLE.
+C This is the estimate of P(X ≥ 1).
+# mle-m-13 inference-t4.mle
+Q Test each general claim about maximum likelihood.
+= why Invariance always holds, unbiasedness does not, and a boundary maximum needs no derivative.
+# mle-m-14
+Q Estimate p, then use invariance for the odds.
+= near(0.3/0.7, 3/7) && near(3/7, 0.4286, 0.0001)
+A This gives p̂ again. The odds divide by 1 − p̂.
+C The value 3 is the number of successes, not a probability.
+D This is the odds against success.
+# mle-m-15
+Q Say where the likelihood is positive and which way it moves there.
+= why θ⁻ⁿ falls as θ grows, so the smallest allowed θ is best.
+A Different θ give different supports, so θ is identifiable.
+B It is a function of θ, positive for θ at or above the maximum.
+D The score has no zero, but that alone does not say where the maximum is.
+# mle-m-16
+Q Divide the sum of squares by n and by n − 1.
+= 76/20 === 3.8 && 76/19 === 4
+A The divisors are 20 and 19, so the values differ.
+B The value 76 is the sum of squares before dividing.
+C The two values are swapped.
+# mle-m-17
+Q Test each claim for the exponential mean and rate.
+= why E(x̄) = θ with variance θ²/n, the bound, but E(1/x̄) = nλ/(n − 1).
+# mle-m-18
+Q Find the smallest θ the observations allow.
+= max(2.4,0.9,3.7,1.1,3.2)
+A [(2.4+0.9+3.7+1.1+3.2)/5] This is the sample mean, which estimates θ/2.
+C [2*(2.4+0.9+3.7+1.1+3.2)/5] This is the moment estimate 2x̄.
+D [3.7/2] This is half the maximum. Three observations are above it.
+# mle-m-19
+Q Pick the property that fails in general.
+= why The MLE of a normal variance is biased low for every n.
+A Invariance always holds.
+B This holds under the regularity conditions.
+D This holds under the regularity conditions.
+# mle-m-20
+Q Put the steps of a regular MLE in order.
+= why The log-likelihood must be written before it is differentiated.
+== inference_t5_mastery
+# inf-t5-m-01
+Q Recall what the method of moments sets equal.
+= why k unknowns need k equations, one for each moment.
+B That is least squares for a centre.
+C No likelihood is used in this method.
+D That matches quantiles, not moments.
+# inf-t5-m-02
+Q Divide the variance by the mean to find β, then find α.
+= near(5/10, 0.5) && near(10/0.5, 20)
+A The two estimates are swapped.
+C This uses x̄/m₂ for β, which is upside down.
+D The product is 10, but αβ² would be 50, not 5.
+# inf-t5-m-03
+Q Test each claim about moment estimators.
+= why They are consistent, but may be biased, less efficient, or outside the parameter space.
+# inf-t5-m-04
+Q Solve the mean and variance equations for the two ends.
+= (2+14)/2 === 8 && (14-2)**2/12 === 12
+A The width here is 8, which gives variance 5.33.
+B The centre here is 7, not 8.
+C The half-width is 6, not 12.
+# inf-t5-m-05
+Q Look for the distribution whose moments do not exist.
+= why The integral for the Cauchy mean does not converge.
+B Matching the mean alone gives λ̃ = x̄.
+C Two parameters need two moments, and both exist.
+D The mean θ/2 exists, so θ̃ = 2x̄.
+# inf-t5-m-06
+Q Multiply the given mean by n, then subtract λ.
+= near(6*3/5, 3.6) && near(18/5-3, 0.6)
+A The bias has the wrong sign: 1/x is convex, so the mean is above λ.
+C This reports the mean again as the bias.
+D The mean of a reciprocal is not the reciprocal of the mean.
+# inf-t5-m-07
+Q Test each claim about the two chi-square methods and least squares.
+= why The modified version uses observed counts in the denominator.
+# inf-t5-m-08
+Q Match the mean and the mean square.
+= 50/10 === 5 && 290/10-25 === 4
+A This is the unbiased estimate 40/9, with divisor n − 1.
+B The value 29 is the mean square. Subtract x̄² = 25.
+C The value 50 is the total, not the mean.
+# inf-t5-m-09
+Q Double the mean, then compare it with the largest observation.
+= 2*3 === 6 && 6 < 7
+B This halves the maximum. The method uses the mean.
+C The method of moments uses x̄, not the maximum.
+D An observation of 7 is impossible when θ = 6, however close the two are.
+# inf-t5-m-10
+Q Put the steps of the method in order.
+= why The number of unknowns decides how many moments to write.
+# inf-t5-m-11
+Q Name the condition without which nothing can be matched.
+= why There must be a finite population moment to set equal to the sample moment.
+A No derivative of a likelihood is taken.
+B U(0, θ) shows a moving support causes no trouble here.
+D The method needs no such margin.
+# inf-t5-m-12
+Q Match the mean, then check its expectation.
+= 60/12 === 5
+A The mean of X̄ is exactly θ, so there is no bias.
+B This is n divided by the total, which estimates the rate 1/θ.
+C This estimates the rate, not the mean.
+# inf-t5-m-13
+Q Compare the two methods claim by claim.
+= why The MLE is asymptotically efficient, so a moment estimator cannot beat it in large samples.
+# inf-t5-m-14
+Q Skip the mean, which is always 0, and match the variance θ²/3.
+= sqrt(3*12) === 6
+A This is m₂ itself, not θ.
+C This is √12. The factor 3 is missing.
+D This is 2x̄, the rule for U(0, θ).
+# inf-t5-m-15
+Q Decide what to report when the estimate contradicts the data.
+= why An observation above θ̃ has probability zero under θ̃.
+A That would present a different estimator under the wrong name.
+B Dropping valid data to rescue an estimate is not allowed.
+D The arithmetic is right, but the value is impossible given the data.
+# inf-t5-m-16
+Q Solve for scale and shape, then name the distribution.
+= 16/4 === 4 && 16/16 === 1
+A The value 16 is m₂. Divide it by the mean.
+B The variance would be 4, not 16.
+C The variance would be 16 × 0.0625 = 1, not 16.
+# inf-t5-m-17
+Q Test each claim about least squares.
+= why It matches maximum likelihood only for normal errors with equal variance.
+# inf-t5-m-18
+Q Find the slope, then make the line pass through the means.
+= 30/20 === 1.5 && 10-1.5*4 === 4
+A The slope is upside down: this is S_xx/S_xy.
+C This adds β̂₁x̄ instead of subtracting it.
+D This reports ȳ. It ignores the slope term.
+# inf-t5-m-19
+Q Name the one change in the modified version.
+= why With Oᵢ below, θ appears only in the numerator.
+A Both versions need grouped counts.
+B Both versions minimise a distance.
+D Both versions use squared differences.
+# inf-t5-m-20
+Q Put the steps for two parameters in order.
+= why Count first, then write the moments, match them, and check the answer.
+== inference_t6_mastery
+# inf-t6-m-01
+Q Recall the two equal forms of Fisher information.
+= why Var(score) = E(score²) = −E(second derivative) under regularity.
+B The score has mean zero under regularity.
+C The minus sign is missing: the expected second derivative is negative.
+D That is the observed information, a number from one sample.
+# inf-t6-m-02
+Q Find the bound and compare it with the variance of x̄.
+= near(0.4*0.6/25, 0.0096)
+A The value is right, but Var(x̄) equals it, so the bound is attained.
+C This leaves out the division by n = 25.
+D This leaves out n, and x̄ does attain the bound.
+# inf-t6-m-03
+Q Test each claim about the bound.
+= why A UMVUE can lie above the bound, as for the exponential rate.
+# inf-t6-m-04
+Q Add the information over the sample, then invert it.
+= 16/4 === 4 && 1/4 === 0.25
+A The two values are swapped: 0.25 is the information in one observation.
+B This multiplies n by λ. The information in one observation is 1/λ.
+C The bound is the reciprocal of the information, not the same number.
+# inf-t6-m-05
+Q Look for the family that breaks a regularity condition.
+= why With support (0, θ), the derivative cannot be moved inside the integral.
+B Only one parameter is unknown, and the bound applies.
+C Discrete families are allowed: sums replace integrals.
+D The open interval (0, 1) is a valid parameter space.
+# inf-t6-m-06
+Q Divide n by the variance, then invert.
+= 36/9 === 4 && 9/36 === 0.25
+A The two values are swapped.
+C This multiplies n by σ² instead of dividing.
+D The value 9 is the variance of one observation.
+# inf-t6-m-07
+Q Test each claim about reaching the bound.
+= why Efficiency is at most 1, and an MLE is only asymptotically efficient.
+# inf-t6-m-08
+Q Find the bound, then divide it by the UMVUE's variance.
+= near(4/10, 0.4) && near((4/10)/(4/8), 0.8)
+A The value 0.5 is the variance of the UMVUE, not the bound.
+B The variance is 0.5, which is above the bound, so the efficiency is below 1.
+C The ratio is upside down. Efficiency cannot exceed 1.
+# inf-t6-m-09
+Q Invert nI(θ) and compare it with Var(x̄).
+= why 1/(n/θ²) = θ²/n, and Var(x̄) = θ²/n.
+B The information 1/θ² has not been inverted.
+C The bound has θ², because the variance of one observation is θ².
+D The two are equal, so x̄ does attain the bound.
+# inf-t6-m-10
+Q Put the steps for the bound in order.
+= why The bound may be used only after the support has been checked.
+# inf-t6-m-11
+Q Say what the bound limits and for which estimators.
+= why It is a floor under the variance of unbiased estimators.
+A The bound is about variance, not bias.
+B It covers every unbiased estimator, not only the MLE.
+D A biased estimator can have smaller mean squared error.
+# inf-t6-m-12
+Q Find the total information, then invert it.
+= 50/(0.5*0.5) === 200 && 1/200 === 0.005
+A The value 0.25 is p(1 − p). Divide it by n.
+B The two values are swapped.
+C This multiplies n by p(1 − p) instead of dividing.
+# inf-t6-m-13
+Q Test each claim about Fisher information.
+= why It is an expectation over the data, not a value at the MLE.
+# inf-t6-m-14
+Q Find the bound, then compare it with 8.
+= 36/9 === 4 && 4/8 === 0.5
+A The ratio is upside down.
+C The value 8 is the variance of T, not the bound.
+D This is 9/36, the information, not its reciprocal.
+# inf-t6-m-15
+Q Decide how a variance below the bound could arise.
+= why The theorem has no exceptions where its conditions hold.
+A No unbiased estimator can be that good in a regular family.
+B T is given as unbiased. Look at the conditions and the arithmetic.
+D That is one possible slip, but failed regularity is just as possible.
+# inf-t6-m-16
+Q Apply the bound for a function g, then substitute.
+= near((1-0.8)**2*0.24/25, 0.000384, 1e-9)
+A This is the bound for p, not for p(1 − p).
+B The factor p(1 − p) is missing.
+C The derivative 1 − 2p must be squared.
+# inf-t6-m-17
+Q Test each claim about efficiency.
+= why MLEs reach the bound in large samples, not at every sample size.
+# inf-t6-m-18
+Q Find θ²/n and compare it with Var(x̄).
+= 25/40 === 0.625
+A This is θ. The bound is θ²/n.
+C Var(x̄) is also 0.625, so the efficiency is 1.
+D This is θ/n. The variance of one observation is θ² = 25.
+# inf-t6-m-19
+Q Choose the form of information used by the bound.
+= why The bound is a function of θ, so it uses an expectation.
+A Observed information depends on the sample in hand.
+B The score at the MLE is zero in a regular problem.
+D The logarithm must be taken first.
+# inf-t6-m-20
+Q Put the steps of an efficiency check in order.
+= why Conditions first, then the bound, the variance and their ratio.
+== inference_t7_mastery
+# inference-t7-m-01
+Q Add the successes and the failures to the prior parameters.
+= 2+5 === 7 && 3+3 === 6
+B This adds all 8 trials to the second parameter instead of the 3 failures.
+C This uses only the data and drops the prior.
+D This multiplies the prior parameter by the count instead of adding.
+# inference-t7-m-02
+Q Recall which summary minimises expected squared error.
+= why E(θ − a)² is smallest at a = E(θ | data).
+A The mode belongs to 0–1 loss.
+B The median belongs to absolute-error loss.
+C The MLE ignores the prior.
+# inference-t7-m-03
+Q Say why the marginal of x can be left out.
+= why It is an integral over θ, so no θ remains in it.
+A It equals the marginal probability of the data, which is not 1 in general.
+B Conjugate families are the ones where it is easy to compute.
+C It involves both the prior and the data.
+# inference-t7-m-04
+Q Update the gamma parameters, then divide them.
+= (2+10)/(1+5)
+A [10/6] The prior shape 2 has been left out.
+B [12/5] The prior rate 1 has been left out.
+D [12/10] This divides by the total of the data instead of the new rate.
+# inference-t7-m-05
+Q Match the shape θˣ(1 − θ)ⁿ⁻ˣ to a prior.
+= why The product of the two has the same form with new exponents.
+A The gamma pairs with the Poisson and exponential.
+B The normal pairs with a normal mean.
+C The inverse gamma pairs with a normal variance.
+# inference-t7-m-06
+Q Say what a posterior probability of 0.95 means.
+= why The posterior is a distribution for θ, given the data.
+A That is the meaning of a confidence interval.
+B The interval is about the parameter, not the sample mean.
+C θ does not change from sample to sample.
+# inference-t7-m-07
+Q Turn the uniform prior into a beta and take the posterior mean.
+= round(1e4*10/12)/1e4
+A [9/10] This is the MLE, which is also the posterior mode.
+C [11/12] This adds 2 to the successes instead of 1.
+D [9/11] The added success has been left out.
+# inference-t7-m-08
+Q Multiply the likelihood by the prior and collect powers.
+= why λⁿe^(−λΣx) times λ^(α−1)e^(−βλ) has power α + n − 1 and rate β + Σx.
+A This is the update for Poisson data.
+B The rate must grow by the total time Σxᵢ, not by n.
+C The shape grows by the number of observations, not by their sum.
+# inference-t7-m-09
+Q Test each claim about conjugate updating.
+= why Precisions add, not variances, so the posterior variance is below both.
+# inference-t7-m-10
+Q Add the precisions, then invert.
+= round(1e4/(1/4+3/9))/1e4
+A [4+3] This adds the variances instead of the precisions.
+C [9/3] This is the variance from the data alone.
+D [1/4+3/9] This is the posterior precision. Invert it.
+# inference-t7-m-11
+Q Take the square root of the Fisher information for p.
+= why I(p) = 1/[p(1 − p)].
+B The uniform prior is a different choice, and it changes under reparametrisation.
+C The information has been inverted and not rooted.
+D This is the information itself. Its square root is needed.
+# inference-t7-m-12
+Q Match each loss with its best posterior summary.
+= why Squared gives the mean, absolute the median, 0–1 the mode; the gamma pairs with the Poisson.
+# inference-t7-m-13
+Q Compare the prior's weight with the sample size.
+= 10/(10+40)
+A [1-10/40] This is one minus the ratio of prior size to sample size.
+C [40/50] This is the weight on the data.
+D [3/40] This compares only the first prior parameter with n.
+# inference-t7-m-14
+Q See what a flat prior does to the posterior.
+= why The posterior is proportional to the likelihood, so both peak at the same place.
+B The mean is (x + 1)/(n + 2), not x/n.
+C The median lies between the mode and the mean.
+D Only the mode agrees, unless the posterior is symmetric.
+# inference-t7-m-15
+Q Test each claim about credible and confidence intervals.
+= why The HPD interval is the shortest one with the given probability.
+# inference-t7-m-16
+Q Write the posterior mean as a weighted average.
+= why Both weights are positive and they add to 1.
+B That needs the prior to have no weight.
+C That needs the data to have no weight.
+D A weighted average cannot leave the range of its two parts.
+# inference-t7-m-17
+Q Update the gamma, then take its mode.
+= (2+10-1)/(3+5)
+A [12/8] This is the posterior mean, for squared-error loss.
+C [(12-1/3)/8] This is close to the posterior median, for absolute-error loss.
+D [10/5] This is the MLE, which ignores the prior.
+# inference-t7-m-18
+Q Update the uniform prior and take the posterior mean.
+= round(1e4*11/12)/1e4
+A [10/10] This is the MLE. It says failure is impossible after ten tests.
+B [10.5/11] This is the posterior mean under the Jeffreys prior.
+D [10/11] The added success has been left out.
+# inference-t7-m-19
+Q Ask whether bias alone can settle which estimator is better.
+= why A small bias can bring a larger fall in variance.
+A It is biased in general, since it shrinks towards the prior mean.
+B It is a function of the data, so it is random.
+D Unbiasedness is one criterion, not a stronger version of the other.
+# inference-t7-m-20
+Q Work out the mean and the mode, then apply the convention.
+= near(8/11, 0.7273, 0.0001) && near(7/9, 0.7778, 0.0001)
+A The mode is right only for 0–1 loss.
+C They differ here: 0.7273 against 0.7778.
+D In practice an unstated loss is taken to be squared error.
+== inference_t8_mastery
+# inference-t8-m-01
+Q Recall what is averaged and what is held fixed in risk.
+= why The average is over the data, with θ fixed.
+A Risk gives one number for each θ, so it is a function.
+B The loss at one sample is not yet averaged.
+C That is the Bayes risk.
+# inference-t8-m-02
+Q Recall when one rule dominates another.
+= why Domination means never worse, and better somewhere.
+B Many admissible rules have risk that changes with θ.
+C Not being Bayes does not by itself mean being dominated.
+D A worse maximum can come with a better risk elsewhere.
+# inference-t8-m-03
+Q Split the mean squared error.
+= why E(δ − θ)² = Var(δ) + [E(δ) − θ]².
+A This is complete only for an unbiased estimator.
+B This leaves out the spread of the estimator.
+D Both parts add to the error.
+# inference-t8-m-04
+Q Say which feature of the risk curve is made small.
+= why It guards against the worst θ.
+A That is the Bayes rule.
+B The true θ is not known, so this cannot be done.
+C Variance leaves out bias and does not look across θ.
+# inference-t8-m-05
+Q Maximise p(1 − p)/n over p.
+= why p(1 − p) is largest at p = 1/2, where it is 1/4.
+A This uses 1/2 for the largest value of p(1 − p), which is 1/4.
+C This leaves out p(1 − p).
+D The variance falls like 1/n, not 1/n².
+# inference-t8-m-06
+Q Recall the usual route to a minimax proof.
+= why If the risk is constant, its maximum equals the Bayes risk, which no rule can beat.
+B Many admissible rules have a large maximum risk.
+C The least favourable prior is usually not uniform.
+D Unbiasedness and minimum variance do not control the worst case.
+# inference-t8-m-07
+Q Add √n/2 to each beta parameter, then find the constant risk.
+= 16+2*2 === 20 && 1/(4*(1+4)**2) === 0.01
+B This adds √n = 4 instead of √n/2 = 2.
+C The denominator must grow by √n = 4, twice the shift.
+D The risk 1/64 is the worst case of the MLE.
+# inference-t8-m-08
+Q Look at the risk when θ happens to equal c.
+= why A rule that dominates it must also have zero risk at θ = c, which forces it to be c.
+A Ignoring the data is unwise, but no rule beats this one at θ = c.
+B Its risk is (θ − c)², which is not constant.
+D Unbounded risk rules out minimax, not admissible.
+# inference-t8-m-09
+Q Test each implication between the three properties.
+= why A minimax rule can be dominated, and a Bayes rule can have a large maximum risk.
+# inference-t8-m-10
+Q Set p(1 − p)/9 equal to the constant minimax risk.
+= near(0.1693*0.8307/9, 1/64, 1e-5)
+A Here p(1 − p)/9 = 0.0208, above 1/64 = 0.0156.
+C Here p(1 − p)/9 = 0.0178, still above 0.0156.
+D At p = 0.5 the MLE's risk is 1/36, well above 1/64.
+# inference-t8-m-11
+Q Use the constant risk, and check the extra condition a minimax rule needs.
+= why x̄ is a limit of Bayes rules whose Bayes risks tend to σ²/n, so no rule has a smaller maximum risk.
+A Shrinkage beats x̄ everywhere only in three or more dimensions.
+B Being minimax involves no prior.
+C Constant risk helps a rule to be minimax. It does not prevent it.
+# inference-t8-m-12
+Q Match each term with its definition.
+= why Risk fixes θ, Bayes risk averages over it, minimax takes the worst, admissible means not dominated.
+# inference-t8-m-13
+Q Substitute n = 4 into the minimax risk.
+= round(1e4/(4*(1+2)**2))/1e4
+A [1/16] This is the worst case of the MLE, 1/(4n).
+C [1/8] This is 1/(2n).
+D [1/64] This is the MLE's worst case for n = 16.
+# inference-t8-m-14
+Q Work out the expected value of a loss that is 0 or 1.
+= why The mean of an indicator is a probability.
+A Power is the chance of a correct rejection, not of an error.
+B Size covers only θ in the null hypothesis, at its worst.
+D Sample size plays no part in this loss.
+# inference-t8-m-15
+Q Test each claim about admissible rules.
+= why The normal mean in three or more dimensions has an inadmissible MLE.
+# inference-t8-m-16
+Q Say what makes a prior least favourable.
+= why It makes the best possible Bayes risk as large as it can be.
+B It is a tool for a proof, not a belief.
+C It is generally not uniform.
+D It makes the best achievable Bayes risk large, not small.
+# inference-t8-m-17
+Q Turn the two unit costs into a quantile.
+= why The quantile is 3/(3 + 1) = 0.75.
+A The median needs equal costs on both sides.
+B The mean belongs to squared error.
+C This guards against the cheaper error. Guessing too low costs three times more.
+# inference-t8-m-18
+Q Find the condition missing from the constant-risk argument.
+= why Reporting x₁ has constant risk σ², yet x̄ has risk σ²/n.
+A Reporting x₁ alone shows that constant risk is not enough.
+C Small has no fixed meaning here. The missing condition is being Bayes.
+D Minimax rules need neither constant risk nor bounded loss.
+# inference-t8-m-19
+Q Divide the two worst-case risks.
+= (1/100)/(1/144)
+A [6/5] This is 1 + 1/√n. It must be squared.
+C [(1+1/3)**2] This is the factor for n = 9.
+D [(1+1/2)**2] This is the factor for n = 4.
+# inference-t8-m-20
+Q Apply the definition of domination to equal risks.
+= why Domination needs a strict improvement at some θ.
+A Neither improves on the other anywhere.
+B Different rules can share a risk function, such as X₁ and X₂ for a normal mean.
+C Equal risks say nothing about the best possible maximum.

@@ -47,5 +47,5 @@ VIS["s6"].append(chart("sd-shrink", "line", "How much knowing Y narrows X",
     marks=[{"x": 0.5, "label": "ρ = 0.5: 0.866"}, {"x": 0.9, "label": "ρ = 0.9: 0.436"}],
     caption="A correlation of 0.5 removes only 13% of the spread. It takes ρ near 0.9 to remove more than half."))
 
-write("seed/lesson_pr2.json", VIS, "1.2",
+write("seed/lesson_pr2.json", VIS, "1.3",
       "visuals added (visuals_pr2.py): the moving slice of the triangle played over x, and the conditional normal's line, band and shrinking spread. Asserts that every slice has area 1 and the factors 0.866 at rho 0.5 and 0.436 at rho 0.9.")

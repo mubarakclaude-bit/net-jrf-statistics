@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Design-based estimation → Horvitz–Thompson",
   "engine": "B",
   "engineName": "The Horvitz–Thompson estimator weights each observed unit by the inverse of its chance of selection.",
-  "version": "1.3",
+  "version": "1.4",
   "status": "review",
   "estMin": 95,
   "anchors": [
@@ -168,10 +168,6 @@
       "mins": 7,
       "title": "Read the sampling distribution",
       "objective": "Interpret how different samples produce different HT estimates.",
-      "viz": {
-        "type": "disc-pmf",
-        "caption": "The three possible size-two samples from a population of three produce HT totals 45, 60 and 75 under SRSWOR."
-      },
       "body": [
         "Take three population values 10, 20 and 30. Under simple random sampling without replacement of size two, every pair has probability 1/3. Each unit has first-order inclusion probability 2/3.",
         "The HT estimate for a selected pair is the sum of its observed values divided by 2/3. The possible estimates are 45, 60 and 75. Their average is 60, the true population total.",
@@ -180,7 +176,89 @@
       "ask": {
         "q": "What is the HT estimate for the sample containing units with values 10 and 30?",
         "nudge": "Each selected unit has inclusion probability 2/3; divide each observed value by 2/3 before adding."
-      }
+      },
+      "visuals": [
+        {
+          "id": "play-ht",
+          "kind": "chart",
+          "title": "Draw every possible sample, one at a time",
+          "alt": "Four bars: the HT total from the pairs 10 and 20, 10 and 30, 20 and 30, and the average of the estimates so far. The estimates are 45, 60 and 75. The average goes 45, 52.5, 60.",
+          "at": 1,
+          "type": "bar",
+          "series": [
+            {
+              "label": "HT estimate of the total",
+              "y": [
+                45.0,
+                0.0,
+                0.0,
+                45.0
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "frames": [
+            {
+              "label": "1 of 3 samples",
+              "series": [
+                {
+                  "y": [
+                    45.0,
+                    0.0,
+                    0.0,
+                    45.0
+                  ]
+                }
+              ],
+              "note": "Sample {10, 20}: (10 + 20) ÷ 2/3 = 45. Average so far 45."
+            },
+            {
+              "label": "2 of 3 samples",
+              "series": [
+                {
+                  "y": [
+                    45.0,
+                    60.0,
+                    0.0,
+                    52.5
+                  ]
+                }
+              ],
+              "note": "Sample {10, 30}: (10 + 30) ÷ 2/3 = 60. Average so far 52.5."
+            },
+            {
+              "label": "3 of 3 samples",
+              "series": [
+                {
+                  "y": [
+                    45.0,
+                    60.0,
+                    75.0,
+                    60.0
+                  ]
+                }
+              ],
+              "note": "Sample {20, 30}: (20 + 30) ÷ 2/3 = 75. Average so far 60."
+            }
+          ],
+          "xlabels": [
+            "{10, 20}",
+            "{10, 30}",
+            "{20, 30}",
+            "average"
+          ],
+          "ylab": "estimated total",
+          "ymin": 0,
+          "ymax": 80,
+          "caption": "Each pair has probability 1/3. Only one sample hits the true total of 60, but the average over all three does. That is design-unbiasedness."
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -841,5 +919,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
+  "provenance": "v1.4, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
 }

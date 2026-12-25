@@ -82,7 +82,7 @@ from `estMin`. Use it for a derivation the learner can skip.
 |---|---|
 | `foundation` | `body`, `items` (3–5, each `ask` / `recall` / `refresh`) |
 | `intuition` | `body` |
-| `explore` | `body`, `viz` |
+| `explore` | `body`, and either `viz` or `visuals` with `frames` or `steps` |
 | `theory` | `blocks` (each `t`: `formula` \| `step` \| `def`) |
 | `worked` | `problem`, `steps` (each `say` / `math` / `why`) |
 | `recall` | `intro`, `items` (each `q` / `a`) |

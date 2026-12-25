@@ -243,11 +243,16 @@ A This puts the CSO (1951) before the NSSO (1950).
 B This puts the CSO (1951) before the NSSO (1950).
 C This puts the NSO (2019) before MoSPI (1999).
 # j26-id114593 official-t3.people
-Q Match each statistician with a result; fix the sure pairs first.
-= why Mahalanobis: distance. Bose: PBIB designs. Roy: multivariate tests. The ordered estimates are left for Sukhatme.
-? Ordered estimates are usually credited to Des Raj, not to Sukhatme. The official key follows by elimination.
+Q Match each statistician with the result that carries their name.
+E Each name belongs to one result: the Mahalanobis distance, Des Raj's ordered estimators for sampling with varying probabilities without replacement, Bose's PBIB designs (with Nair), and Roy's union–intersection tests for multivariate hypotheses. The printed paper named P. V. Sukhatme in place of Des Raj. Official answer: C (A-IV, B-III, C-I, D-II).
+W Mahalanobis: the distance measure in multivariate analysis, A-IV.
+W Des Raj: ordered estimates in sampling with varying probabilities without replacement, B-III.
+W Bose, with Nair, introduced the PBIB designs, C-I.
+W Roy: the union–intersection principle for multivariate tests, D-II.
+W Shortcut: D-II already singles out the answer; no other choice has it.
+= why Mahalanobis: distance. Des Raj: ordered estimates. Bose: PBIB designs. Roy: multivariate tests.
 A C goes with I, not II: Bose is known for the PBIB designs. D goes with II, not I: Roy is known for multivariate tests.
-B B goes with III, not II: the ordered estimates are the only entry left. D goes with II, not III: Roy is known for multivariate tests.
+B B goes with III, not II: the ordered estimates are due to Des Raj. D goes with II, not III: Roy is known for multivariate tests.
 D A goes with IV, not II: Mahalanobis is known for the distance measure. C goes with I, not IV: Bose is known for the PBIB designs.
 == probability_j26fill_pyq_variants
 # j26v-g25-01 probability-t10.jacobian
@@ -295,8 +300,12 @@ C This statement is correct: the standard deviation is 2, as the central limit t
 D This statement is correct: with divisor n − 1 the sample variance is unbiased for 4.
 # j26-id114512 probability-t8.joint
 Q Integrate out each variable, then compare the product with the joint density.
+E Find the marginals by integrating out the other variable, then compare their product with the joint density. Here f(x) = f(y) = 1/2, and the product 1/4 is not (1/4)(1 + xy), so X and Y are dependent. Squaring removes the signs of x and y, and the signs carry all the dependence, so X² and Y² are independent. Official answer: B (B, C, D only).
+W f(x) = ∫(1/4)(1 + xy)dy over (−1, 1) = 1/2, because the xy term integrates to 0. B is true.
+W In the same way f(y) = 1/2. The product 1/4 is not f(x, y), so X and Y are dependent. A is false.
+W Add the density at (±x, ±y): the xy terms cancel, so (|X|, |Y|) is uniform on the unit square. X² and Y² are independent. C is true.
+W By that independence E(X²Y²) = E(X²)E(Y²) = (1/3)(1/3) = 1/9. D is true.
 = near(integ(x => integ(y => x*x*y*y*(1+x*y)/4, -1, 1, 60), -1, 1, 60), 1/9)
-? The key needs the density (1/4)(1 + xy). As printed, (1/4)(1 + cy) factorises, so all four statements would be true and no option would fit.
 A Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement D is true and missing: it is (1/3)(1/3).
 C Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement C is true and missing: the signs that link X and Y are lost by squaring.
 D Statement A is false: (1 + xy)/4 is not f(x)f(y) = 1/4. Statement B is true and missing: the term with xy integrates to 0.
@@ -851,8 +860,13 @@ C The paths are qqp, pqp and ppq. They add to pq(q + p + p) = pq(1 + p).
 D This is one path only, 1→1→1→2. Two more lead to state 2.
 # j26-id114598 stochastic-t2.stationary
 Q Balance the flow between neighbouring states, then make the values add to 1.
-= near(mul([[1/3,1/3,1/3]], [[0.5,0.5,0],[0.5,0,0.5],[0,0.5,0.5]])[0][1], 1/3)
-? The key holds only when p = q = 1/2. In general the values are proportional to 1, p/q and (p/q)².
+E The chain moves only between neighbouring states, so in the long run the flow up from a state equals the flow back down: pπ₁ = qπ₂ and pπ₂ = qπ₃. This gives π ∝ (1, p/q, p²/q²). Multiply by q² to clear the fractions, π ∝ (q², pq, p²), and divide by the sum s = q² + pq + p². For p = q = 1/2 it becomes (1/3, 1/3, 1/3). Official answer: D (the general form, as corrected here).
+W Balance between neighbours: pπ₁ = qπ₂ and pπ₂ = qπ₃.
+W So π₂ = (p/q)π₁ and π₃ = (p/q)²π₁: π ∝ (1, p/q, p²/q²).
+W Multiply by q²: π ∝ (q², pq, p²).
+W The values must add to 1, so divide by s = q² + pq + p².
+W Check at p = q = 1/2: each value is (1/4)/(3/4) = 1/3.
+= [0.2,0.5,0.7].every(p => { const q = 1-p, s = q*q+p*q+p*p, v = [q*q/s,p*q/s,p*p/s], w = mul([v], [[q,p,0],[q,0,p],[0,q,p]])[0]; return v.every((x,i) => near(x, w[i])) })
 A State 2 cannot have probability 0, because state 1 moves to it with chance p > 0.
 B State 2 cannot have probability 0, because states 1 and 3 both move to it.
 C ~ Balance needs pπ₁ = qπ₂ and pπ₂ = qπ₃, so the values rise or fall steadily; the middle one cannot be the largest.
@@ -896,11 +910,16 @@ C Φ₁ + Φ₂ = 0.7, Φ₂ − Φ₁ = −0.1 and |Φ₂| = 0.3 are all below 
 D Φ₁ + Φ₂ = 0.7, Φ₂ − Φ₁ = −0.1 and |Φ₂| = 0.3 are all below 1, so the process is stationary.
 # j26-id114604 timeseries-t7.spectral
 Q Take the squared modulus of the moving-average polynomial.
-= [0,0.1,0.3].every(w => near((1+0.7*cos(2*PI*w))**2+(0.7*sin(2*PI*w))**2, 1.49+1.4*cos(2*PI*w)))
-? The key fits yₜ = εₜ + 0.7εₜ₋₁. With the minus sign as printed the spectrum is 1.49 − 1.4cos(2πω), which is not an option.
+E With Φ₁ = Φ₂ = θ₂ = 0 the model is the MA(1) yₜ = εₜ − 0.7εₜ₋₁. The spectrum of a moving average is the noise variance times |1 − θ₁e^(−2πiω)|² = 1 + θ₁² − 2θ₁cos(2πω). A constant factor such as 1/2π depends on the convention and is left out here. Official answer: B ([1.49 − 1.4cos(2πω)], as corrected here).
+W Put in the values: yₜ = εₜ − 0.7εₜ₋₁, an MA(1) with noise variance 1.
+W The spectrum is |1 − 0.7e^(−2πiω)|², because a moving average multiplies the flat noise spectrum by this factor.
+W Expand: 1 + 0.7² − 2(0.7)cos(2πω).
+W = 1.49 − 1.4cos(2πω).
+W Check at ω = 0: (1 − 0.7)² = 0.09, and 1.49 − 1.4 = 0.09.
+= [0,0.1,0.3].every(w => near((1-0.7*cos(2*PI*w))**2+(0.7*sin(2*PI*w))**2, 1.49-1.4*cos(2*PI*w)))
 A The reciprocal is the shape of an AR(1) spectrum, and the cosine term needs 2 × 0.7.
-C Multiplied out, the cosine term is 1.49 × 0.7 = 1.043, but it must be 1.4.
-D The reciprocal is the shape of an AR(1) spectrum.
+C Multiplied out, the cosine term is 1.49 × 0.7 = 1.043, but it must be 1.4 in size, and its sign must be minus.
+D The reciprocal is the spectrum of the AR(1) model with coefficient 0.7, not of a moving average.
 # j26-id114605 timeseries-t4.acvf
 Q Find r(0), then multiply by 0.6 once for each lag.
 = near(1/(1-0.6**2), 1/0.64)

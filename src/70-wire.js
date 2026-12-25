@@ -145,7 +145,7 @@ async function startQuiz(les){
 }
 function redrawViz(){
   const L=S.learn,les=S.lessons[L.topicId];if(!les||L.i<0)return;
-  const sc=les.scenes[L.i];if(!sc||sc.kind!=="explore")return;
+  const sc=les.scenes[L.i];if(!sc||sc.kind!=="explore"||!sc.viz)return;
   const C=VIZ[sc.viz.type];if(!C)return;
   const st=vizState(sc),out=C.draw(st),box=document.querySelector("#vizbox");if(!box)return;
   box.querySelector(".vizsvg").innerHTML=out.svg;

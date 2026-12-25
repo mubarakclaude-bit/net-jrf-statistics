@@ -204,7 +204,7 @@ VIZ["np-power"]={
            ["power 1 − β",pow.toFixed(3)],
            ["standard error σ/√n",se.toFixed(3)]],
      note:st.d===0?"With no gap at all the two curves coincide, power equals α, and the test cannot tell the hypotheses apart. That is the floor: a test is never worse than its own size."
-       :pow<0.5?"Power under 50%: this test is more likely to miss the effect than to find it. Raise n, or accept a larger α — the red and blue areas trade against each other and cannot both shrink at fixed n."
+       :pow<0.5?"Power under 50%: this test is more likely to miss the effect than to find it. Raise n, or accept a larger α — the red and amber areas trade against each other and cannot both shrink at fixed n."
        :pow<0.8?"Power climbing but under the 80% convention. Notice α is unchanged — only n and the gap move power."
        :"Power above 80%. The curves have separated far enough that one cut-off serves both errors well."}
  }};

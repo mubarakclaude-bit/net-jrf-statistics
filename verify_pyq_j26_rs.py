@@ -4,7 +4,7 @@
 Source: the official NTA response sheet and the official answer key (question ID -> correct option ID) for UGC NET June 2026,
 107ST Statistics. The booklet numbers of these 50 are not known, so each item is identified by its official question ID.
 This script checks every item against the official key below, the structure of the sets, that no candidate data is
-present, that the three questions whose key holds only under a corrected reading carry a keyNote, and recomputes every
+present, that the four questions corrected against the printed paper carry a keyNote, and recomputes every
 numerical answer. Standard library only."""
 import json, glob, math, re
 from fractions import Fraction as F
@@ -20,7 +20,7 @@ OFFICIAL = {  # official question ID -> correct option (1-4), from the NTA answe
  "55125114524": 4, "55125114528": 2, "55125114543": 4, "55125114589": 2, "55125114536": 1, "55125114597": 2, "55125114598": 4,
  "55125114601": 4, "55125114599": 1, "55125114600": 3, "55125114603": 2, "55125114607": 3, "55125114604": 2, "55125114605": 3,
  "55125114606": 4}
-KEYNOTE = {"55125114512", "55125114598", "55125114604"}
+KEYNOTE = {"55125114593", "55125114512", "55125114598", "55125114604"}
 
 items = {}
 for f in sorted(R.glob("seed/*_pyq_j26_rs.json")):
@@ -79,11 +79,13 @@ for p in (F(1, 3), F(2, 5), F(1, 2)):
     assert P3[0][1] == p * q * (1 + p)                                                     # 55125114597
     pi = [F(1), p / q, (p / q) ** 2]; s = sum(pi); pi = [x / s for x in pi]
     assert [sum(pi[i] * P[i][j] for i in range(3)) for j in range(3)] == pi
-    assert (pi == [F(1, 3)] * 3) == (p == F(1, 2))                                         # 55125114598: key needs p = 1/2
+    assert (pi == [F(1, 3)] * 3) == (p == F(1, 2))                                         # 55125114598: the printed (1/3, 1/3, 1/3) needs p = 1/2
+    d = q * q + p * q + p * p; assert pi == [q * q / d, p * q / d, p * p / d]                # the corrected general answer
     f115 = q ** 4 * p; assert f115 == P[0][0] ** 4 * P[0][1]                               # 55125114599
     assert P[1][1] == 0 and P[2][0] == 0                                                   # 55125114600: f11(3) = 0
 assert opt("55125114601") == "p⁻¹" and opt("55125114600") == "0" and opt("55125114599") == "q⁴p"
-assert "keyNote" in by["55125114598"]
+assert opt("55125114598") == "(q²/s, pq/s, p²/s), s = q² + pq + p²" and "keyNote" in by["55125114598"]
+assert "Des Raj" in by["55125114593"]["stem"] and "Sukhatme" in by["55125114593"]["keyNote"]
 # r23.1 is not in this set; BIBD |NN'| = rk(r-lambda)^(v-1), checked on the (7,3,1) Fano plane
 blocks = [(0,1,2),(0,3,4),(0,5,6),(1,3,5),(1,4,6),(2,3,6),(2,4,5)]
 N = [[1 if t in b else 0 for b in blocks] for t in range(7)]
@@ -98,14 +100,14 @@ def det(M):
             f = M[r][c] / M[c][c]; M[r] = [M[r][k] - f * M[c][k] for k in range(n)]
     return d
 assert det(NN) == 3 * 3 * (3 - 1) ** 6 and opt("55125114528") == "rk(r − λ)^(v−1)"     # r = k = 3, lambda = 1, v = 7
-# MA(1) spectrum: the printed minus sign gives 1.49 - 1.4cos; the key is the plus-sign form (keyNote)
+# MA(1) spectrum: the printed minus sign gives 1.49 - 1.4cos; the paper's option had a plus sign (keyNote)
 w = 0.1; b = 0.7
 assert abs(abs(1 - b * complex(math.cos(2 * math.pi * w), -math.sin(2 * math.pi * w))) ** 2 - (1.49 - 1.4 * math.cos(2 * math.pi * w))) < 1e-12
-assert opt("55125114604") == "[1.49 + 1.4cos(2πω)]" and "keyNote" in by["55125114604"]
+assert opt("55125114604") == "[1.49 − 1.4cos(2πω)]" and "keyNote" in by["55125114604"]
 # ARMA roots: 1 - 0.6z - 0.4z^2 = (1 - z)(1 + 0.4z); 1 - 0.6z - 0.4z^2 MA part of Q146 also has a unit root
 assert abs(1 - 0.6 - 0.4) < 1e-12 and opt("55125114606") == "ARIMA(1, 1, 1) process" and opt("55125114603") == "Stationary but not invertible"
-# density (1/4)(1 + xy): f(x) = 1/2 and E(X^2 Y^2) = 1/9 (keyNote explains the printed 'cy')
+# density (1/4)(1 + xy): f(x) = 1/2 and E(X^2 Y^2) = 1/9 (the paper prints 'cy'; corrected, see keyNote)
 g = [(-1 + (i + 0.5) / 200) for i in range(400)]
 ex2y2 = sum(x * x * y * y * (1 + x * y) / 4 for x in g for y in g) * (1 / 200) ** 2
-assert abs(ex2y2 - 1 / 9) < 1e-3 and opt("55125114512") == "B, C, D only" and "keyNote" in by["55125114512"]
+assert abs(ex2y2 - 1 / 9) < 1e-3 and opt("55125114512") == "B, C, D only" and "(1 + xy)" in by["55125114512"]["stem"] and "keyNote" in by["55125114512"]
 print("PASS: 50 June 2026 Paper 2 questions match the official key; structure, privacy, keyNotes and the numerical answers checked")
