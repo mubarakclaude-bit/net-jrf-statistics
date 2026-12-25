@@ -4,6 +4,9 @@ Figures come from `node tools/question-audit.js` and `node tools/lesson-coverage
 `reports/question_audit.csv`. "Checked" means the answer was worked out again or argued for in writing. It does not mean that the
 original exam paper was read again.
 
+The figures below are for the 5,548 questions that had been worked on. The intake added 320 more on 25 December (182 in Statistics, 138 in
+Physical Education). They have no steps, notes or concept card yet, so the bank now holds 5,868 questions with a mean score of 89.2.
+
 ## A. Audit
 
 | | Start (4,906 questions) | Now (5,548 questions) |
