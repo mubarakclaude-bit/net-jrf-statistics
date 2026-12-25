@@ -179,8 +179,8 @@ check("the elimination grid leaves exactly the keyed option (" + grids + " grids
 check("options are read as statement lists", api.optionSet({ options: ["Statements 1 and 3 only"] }, "Statements 1 and 3 only") === "AC" && api.optionSet({ options: ["A, B only"] }, "A, B only") === "AB" &&
   api.optionSet({ options: ["B only"] }, "All four statements") === "ABCD" && api.optionSet({ options: ["x"] }, "Uniform(0, 1)") === null);
 const x01 = api.explainQ(q01);
-check("a CSIR answer opens with its idea, then steps, then a chart with a slider and a Play button",
-  api.explainQ({ explanation: "Idea: one. Two." }) === '<p class="xidea">one. Two.</p>' && x01.startsWith('<p class="xidea">') && x01.indexOf("xidea") < x01.indexOf("xwork") && x01.indexOf("xwork") < x01.indexOf("data-qviz") && x01.includes("data-qplay") && !/relevance|audit/i.test(x01));
+check("a CSIR answer opens with what is asked and its idea, then steps, then a chart with a slider and a Play button",
+  api.explainQ({ explanation: "Idea: one. Two." }) === '<p class="xidea">one. Two.</p>' && /^<p class="[^"]*"><b>What is asked/.test(x01) && x01.indexOf("What is asked") < x01.indexOf("xidea") && x01.indexOf("xidea") < x01.indexOf("xwork") && x01.indexOf("xwork") < x01.indexOf("data-qviz") && x01.includes("data-qplay") && !/relevance|audit/i.test(x01));
 const long = api.explainQ({ explanation: "Word word word word word word. ".repeat(20), work: ["Tool: a. Trap: b.", "c"] });
 check("a long derivation is folded away when there are steps, and a trap inside a step becomes a callout",
   long.startsWith('<ol class="xwork">') && long.includes("Read the full derivation") && long.includes('class="xtag bad"><b>Trap</b>b.') && (long.match(/<li>/g) || []).length === 2);
