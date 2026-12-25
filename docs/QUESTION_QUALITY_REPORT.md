@@ -8,15 +8,15 @@ original exam paper was read again.
 
 | | Start (4,906 questions) | Now (5,548 questions) |
 |---|---|---|
-| Mean score out of 100 | 45.9 | 89.3 |
-| Questions at 80 or more | 0 | 4,900 |
+| Mean score out of 100 | 45.9 | 89.8 |
+| Questions at 80 or more | 0 | 5,079 |
 | Answers checked with notes | 0 | 5,548 |
-| Marked complete | 0 | 3,159 |
+| Marked complete | 0 | 3,338 |
 | Answer in doubt | 0 | 0 |
 | Without a concept card | 4,906 | 0 |
 | Without notes on wrong options, where the format has them | 4,155 | 0 |
 
-648 questions score below 80, the lowest 70. 469 of them are in Physical Education. What most of them lack is a written set of steps.
+469 questions score below 80, the lowest 70. All of them are in Physical Education. What most of them lack is a written set of steps.
 
 ## B. Mathematical quality
 
@@ -59,7 +59,7 @@ under "About the printed answer key".
 
 **Not done.**
 
-- 2,389 questions have no full set of steps. Most ask for a single fact; 55 are Physical Education calculations.
+- 2,210 questions have no full set of steps. Most ask for a single fact; 55 are Physical Education calculations.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
