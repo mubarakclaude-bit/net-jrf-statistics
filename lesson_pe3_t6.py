@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""pe3-t6: friction, spin, impact and elasticity. Numbers: verify_pe3.py."""
+import sys; sys.path.insert(0, "tools"); from lesson_lib import *
+
+foundation("When two surfaces meet", "Check the ideas behind contact forces.",
+ ("A footballer wears studs, a curler wears one smooth shoe. What does each of them want from the ground?", "One wants grip, the other wants to slide."),
+ ["Every contact in sport is a small meeting of surfaces: shoe and floor, bat and ball, hand and bar. Three questions cover this lesson. How strongly do the surfaces resist sliding? How does the ball leave after it has been squeezed? What does its spin do?",
+  "Friction, impact and spin work together. A tennis player uses the friction of the strings to spin the ball, the spin bends its flight, and it changes the bounce."],
+ [("What is a normal force?", "The push of a surface at right angles to itself.",
+   ["The word normal here means at right angles. When you stand on a level floor, the floor pushes straight up with a force equal to your weight.", "If someone presses down on your shoulders the normal force grows. On a slope it is less than the weight, because part of the weight pulls along the slope."]),
+  ("What is a coefficient?", "A plain number that tells how strong an effect is.",
+   ["The coefficient of friction is one force divided by another, so it has no unit. A value of 0.02 means almost no grip, as with a skate on ice. A value near 1 means strong grip, as with rubber on a dry court.", "It belongs to a pair of surfaces, never to one surface alone."]),
+  ("What are kinetic and potential energy?", "Energy of motion, and energy stored by height.",
+   ["A ball held high has potential energy, m × g × h. As it falls this turns into kinetic energy, ½ × m × v².", "A ball that bounces back to a lower height has lost mechanical energy. It was turned into heat and sound while the ball was squeezed."]),
+  ("What is relative velocity?", "The velocity of one body as seen from another.",
+   ["Two cars that drive towards each other at 50 and 40 km an hour approach at 90 km an hour. If they drive the same way, the gap changes at only 10 km an hour.", "In a collision the speed of approach and the speed of separation are relative velocities."])])
+
+intuition("The heavy box", "See the two stages of friction.",
+ ("You push a heavy box and it will not move. You push harder and it suddenly slides. Is it easier to keep it going?", "Compare the push just before and just after."),
+ ["A heavy box stands on the floor. You lean on it with a small push and nothing happens. The floor is pushing back just as much. Lean harder and the floor pushes back harder too. Static friction grows to match your push.",
+  "It cannot grow for ever. At a certain limit the box breaks free and slides. To keep it sliding you need less push than you needed to start it. This is kinetic friction, and it stays about the same however fast the box moves.",
+  "Now put a heavy friend on the box. Everything becomes harder, in proportion to the weight that presses the surfaces together. But lay the box on its smaller side, and the friction is about the same. For dry, hard surfaces the area of contact hardly matters."],
+ visuals=[chart("two", "line", "Friction on a box as the push grows", "Line chart: with a limit of 300 newtons, friction rises equal to the push up to 300 newtons, then drops to 240 newtons and stays there while the box slides.", None, [series("friction force", [0, 100, 200, 300, 240, 240, 240], x=[0, 100, 200, 300, 301, 400, 500])], at=1, xlab="push (N)", ylab="friction (N)", ymin=0, ymax=330, marks=[{"x": 300, "label": "starts to slide"}], caption="An example with a 500 N box, a static coefficient of 0.6 and a kinetic one of 0.48. Up to the peak, friction is only as large as the push.")],
+ scenario=scen("Dust on the indoor court", "The same shoes, a different floor",
+  ["Before an inter-college basketball match the hall is used for a wedding. The floor is swept in a hurry. In the first five minutes three players slip as they change direction, and one lands badly on the wrist. They wear the same shoes as in every match.",
+   "The physical education teacher stops the game. She wipes a strip of the floor with a damp cloth and asks a player to cut sharply on it, and then beside it. On the clean strip he turns easily. The fine dust had kept the rubber from touching the floor. She explains that grip belongs to the pair of surfaces, so the best shoes cannot help on a dirty floor. The whole court is mopped and dried, and the players wipe their soles at each break. Nobody slips in the rest of the match."],
+  "Did the dust change the normal force or the coefficient of friction?", "The coefficient of friction. The weight of the players, and so the normal force on the level floor, was the same."))
+
+theory("Friction", "Calculate friction and say when it helps.",
+ ("Would a wider shoe sole of the same rubber double the grip?", "Is area part of the formula?"),
+ [("formula", "The rule for dry surfaces", "greatest static friction = μₛ × N\nkinetic friction = μₖ × N\nN is the normal force. μₛ is larger than μₖ for most pairs of surfaces."),
+  ("step", "Rolling friction", "It is far smaller than sliding friction, often a hundred times. It depends on how much wheel and surface are squeezed. A soft tyre or wet grass raises it."),
+  ("step", "Where more is wanted", "Studs, spikes, rubber soles, chalk or magnesia on the hands, resin, rough grips on rackets and javelins."),
+  ("step", "Where less is wanted", "Wax under skis, ice under skates, smooth rollers in skating wheels, synovial fluid in the joints."),
+  ("trap", "Friction does not always oppose the body's motion", "It opposes the sliding of the surfaces. When you walk, the foot tends to slip backward on the ground, so friction on the foot acts forward. It is the force that drives you."),
+  ("step", "Too much grip can injure", "If the foot is fixed firmly while the body turns, the knee takes the twist. Shoes should fit the surface and the sport.")],
+ table=("Rounded coefficients of friction. They vary with surface, dirt and moisture.", ["Pair of surfaces", "About"], [["Skate on ice", "0.003 to 0.01"], ["Waxed ski on snow", "0.05"], ["Leather on dry wood", "0.4 to 0.6"], ["Rubber on a clean dry court", "0.8 to 1.2"]]), mins=9)
+
+worked("Will the foot slip?", "Compare the friction needed with the friction available.",
+ ("Guess first: on a dusty floor, can a 70 kg player push off with 500 N sideways without slipping?", "Work out the largest friction first."),
+ "A 70 kg player cuts to the side on a level floor and needs a sideways force of 500 N. The static coefficient is 0.9 on the clean floor and 0.6 on the dusty one. Take the normal force as the body weight. Does the foot hold?",
+ [("Find the normal force.", "70 × 9.8 = 686 N", "On a level floor it equals the weight, if the body is not accelerating up or down."), ("Largest friction on the clean floor.", "0.9 × 686 = 617.4 N", "Coefficient times normal force."), ("Compare.", "617 is more than 500 → the foot holds", "Friction only grows to the 500 N that is needed."), ("Largest friction on the dusty floor.", "0.6 × 686 = 411.6 N", "Same weight, smaller coefficient."), ("Compare.", "412 is less than 500 → the foot slips", "The floor cannot supply what the turn needs.")],
+ "In a real cut the player also presses down harder than body weight, which raises the normal force and the grip.")
+
+recall("Pause and recall", "Fix the rules of friction.",
+ [("Which is larger as a rule, static or kinetic friction?", "Static, at its limit."), ("On what two things does kinetic friction depend?", "The pair of surfaces and the normal force."), ("Does the area of contact matter for hard, dry surfaces?", "Hardly."), ("Which is smaller, rolling or sliding friction?", "Rolling."), ("In walking, which way does friction act on the foot at push-off?", "Forward.")])
+
+theory("Impact and elasticity", "Explain how bodies change shape and come back.",
+ ("A ball of putty and a rubber ball hit the wall at the same speed. Which one gets the larger impulse from the wall?", "Which one changes its velocity more?"),
+ [("def", "Elasticity", "The ability of a body to return to its shape after the force is gone. Stress is force divided by area. Strain is the change of length divided by the first length. Up to a limit, strain grows in proportion to stress: Hooke's law. Their ratio is Young's modulus."),
+  ("step", "An impact in two parts", "First the bodies squeeze each other until they have no speed relative to each other. Then they push each other apart as they regain their shape. Part of the energy is lost as heat and sound."),
+  ("formula", "Coefficient of restitution", "e = speed of separation ÷ speed of approach\nFor a ball dropped on a fixed floor: e = √(height of bounce ÷ height of drop)"),
+  ("step", "The range of e", "e = 1 is a perfectly elastic impact, with no kinetic energy lost. e = 0 is a perfectly inelastic one: the bodies stay together. Real sports balls lie between."),
+  ("step", "What changes e", "The two materials, the temperature, and the speed of impact. A warm squash ball bounces better than a cold one. A harder hit usually lowers e a little. More pressure in the ball raises it."),
+  ("trap", "Momentum is not lost with the energy", "In every collision without outside forces the total momentum stays the same, elastic or not. Only kinetic energy is lost."),
+  ("step", "Direct and oblique impact", "In a direct impact a ball meets a surface at a right angle. In an oblique one it arrives at a slant. Without spin or friction it would leave at a lower angle than it came, because e reduces only the part of the velocity at right angles to the surface.")],
+ visuals=[chart("bounce", "bar", "Height of bounce for a drop of 100 cm", "Bar chart: coefficient 0.9 gives a bounce of 81 centimetres, 0.75 gives 56, 0.5 gives 25 and 0.3 gives 9.", [1, 2, 3, 4], [series("height of bounce (cm)", [100 * e * e for e in (.9, .75, .5, .3)])], at=2, xlabels=["e = 0.9", "e = 0.75", "e = 0.5", "e = 0.3"], ylab="cm", ymin=0, ymax=100, caption="The height goes with the square of e. A ball with e = 0.5 comes back to only a quarter of the height.")], mins=9)
+
+completion("Your turn: test a ball", "Find the coefficient of restitution from two heights.",
+ "A tennis ball is dropped from 254 cm onto a hard floor and bounces to 140 cm.",
+ [("Divide the heights.", "140 ÷ 254 =", "0.551", ["0.55", ".551", "0.5512"], "Bounce over drop.", "This is the share of energy that comes back."), ("Take the square root.", "√0.551 =", "0.742", ["0.74", ".742", "0.7423"], "What number times itself gives 0.551?", "This is e."), ("Find the share of energy lost, in percent.", "100 − 55.1 =", "44.9", ["45", "44.9%", "45%"], "Subtract the share that came back.", "It became heat and sound.")],
+ "The rules of tennis control balls with this drop test. The accepted bounce from 254 cm is about 135 to 147 cm.")
+
+theory("Spin", "Predict how spin bends the flight and changes the bounce.",
+ ("A topspin drive clears the net by a metre and still lands inside the line. What pulled it down?", "Gravity alone would not be enough."),
+ [("step", "Where spin comes from", "A force whose line misses the centre of the ball gives it spin as well as speed. Friction between ball and strings, bat rubber, fingers or boot supplies it."),
+  ("def", "Magnus effect", "A spinning ball in the air is pushed to one side. The ball turns the air behind it to one side, and the air pushes back on the ball. The push is towards the side to which the front of the ball is turning."),
+  ("step", "Topspin", "The top of the ball turns forward and the front turns downward. The Magnus force acts downward. The ball dips and can be hit harder without going out."),
+  ("step", "Backspin", "The front turns upward and the force acts upward. The ball stays in the air longer. This is how a golf ball flies so far."),
+  ("step", "Sidespin", "The ball curves to the side to which its front turns, as in a swerving free kick or a hook in golf."),
+  ("step", "Spin and bounce", "On landing, topspin makes the bottom of the ball push backward on the ground, or slide less. The ball keeps more of its forward speed. With backspin friction on the ball acts more strongly backward, so it slows, stops short or even comes back."),
+  ("trap", "Spin and swing are not the same", "A cricket ball that swings is turned by its seam and by a rough and a smooth side, not mainly by the Magnus effect. Off-breaks and leg-breaks turn after pitching, through friction with the ground.")],
+ flow=flow("Why a topspin shot dips", "Chain: strings brush up the back of the ball, the ball turns forward over its top, air is thrown upward behind the ball, the air pushes the ball down, it dips and lands inside.", ["Strings brush up the back of the ball", "Ball spins forward over its top", "Air behind the ball is turned upward", "Air pushes the ball downward", "The ball dips into the court"], "Newton's third law in the air: air up, ball down."), mins=9)
+
+guided("On your own: three bounces", "Use e more than once.",
+ "A ball with e = 0.8 is dropped from 2 m. How high does it rise after the first bounce and after the second?",
+ ["The height after a bounce is the height before it times e squared.", "Work out e squared once.", "Use the first height as the drop height for the second bounce."],
+ "1.28 m after the first bounce and about 0.82 m after the second.",
+ "It keeps 64% of its height each time. A common slip is to multiply by 0.8.",
+ [("e squared.", "0.8 × 0.8 = 0.64"), ("First bounce.", "2 × 0.64 = 1.28 m"), ("Second bounce.", "1.28 × 0.64 = 0.819 m")],
+ scenario=scen("The cold squash ball", "Why the first rallies feel dead",
+  ["Two students book a squash court early on a winter morning. The ball feels dead. It hardly leaves the front wall, and every rally ends after two or three shots. One of them thinks that it is broken and wants to buy another.",
+   "An older member tells them to warm it. They hit the ball hard against the wall for some minutes, and slowly it begins to jump. Each hit squeezes the rubber, and part of the energy turns to heat inside it. The warm rubber loses less energy in the next squeeze, and the air inside presses harder on the shell. So the coefficient of restitution goes up. For fun they drop a ball from two metres before and after warming it. Cold, it comes back to the middle of the shin. Warm, it reaches the knee."],
+  "If warming raises e from 0.4 to 0.5, how does the height of bounce from 2 m change?", "From 0.16 × 2 = 0.32 m to 0.25 × 2 = 0.50 m. A small rise in e gives a large rise in height, because e is squared."))
+
+trapcheck("Catch the usual slips on contact.",
+ [("Friction always acts against the direction in which a person moves.", False, "It opposes sliding between the surfaces. In walking and running, friction at push-off acts forward."),
+  ("The coefficient of friction has no unit.", True, "It is one force divided by another."),
+  ("A ball that bounces to half of its drop height has e = 0.5.", False, "e is the square root of 0.5, about 0.71."),
+  ("A ball hit with topspin dips more than one without spin.", True, "The Magnus force acts downward."),
+  ("In an inelastic collision momentum is lost.", False, "Kinetic energy is lost. Total momentum is conserved if no outside force acts."),
+  ("Steel is more elastic than rubber in the language of physics.", True, "Elasticity is measured by the resistance to a change of shape together with a full return. Young's modulus of steel is far higher.")])
+
+guided("A new case: bat meets ball", "Transfer restitution to two moving bodies.",
+ "A ball reaches the bat at 30 m/s. The bat moves towards it at 20 m/s and is so heavy, with the arms behind it, that its speed hardly changes. The coefficient of restitution is 0.5. Find the speed of the ball after the hit.",
+ ["First find the speed of approach. The two move towards each other.", "Speed of separation = e × speed of approach.", "The ball leaves the bat at this speed, and the bat itself is moving forward."],
+ "45 m/s.",
+ "Leaving out the forward speed of the bat would give only 25 m/s.",
+ [("Approach.", "30 + 20 = 50 m/s"), ("Separation.", "0.5 × 50 = 25 m/s"), ("Ball over the ground.", "20 + 25 = 45 m/s")])
+
+summary(["Tell static, kinetic and rolling friction apart.", "Calculate friction and decide whether a foot slips.", "Find the coefficient of restitution from heights or speeds.", "Explain what raises or lowers a bounce.", "Predict the curve of topspin, backspin and sidespin.", "Say what is lost and what is conserved in a collision."])
+
+one("easy", "Friction between two dry solid surfaces depends mainly on the normal force and:", "The nature of the two surfaces", ["The colour of the surfaces | Colour has no effect.", "The area of contact | It hardly matters for hard, dry surfaces.", "The speed of sliding | Kinetic friction is nearly the same at ordinary speeds."], "This is what the formula friction = coefficient × normal force says.")
+one("easy", "The coefficient of restitution of a perfectly elastic impact is:", "1", ["0 | This is a perfectly inelastic impact.", "0.5 | Such a ball returns to a quarter of the height.", "10 | The value cannot be greater than 1 for a passive bounce."], "The speed of separation equals the speed of approach, and no kinetic energy is lost.")
+one("easy", "The sideways force on a spinning ball in the air is known as the:", "Magnus effect", ["Doppler effect | This is a change of pitch or frequency.", "Coriolis effect | This comes from the rotation of the Earth.", "Buoyant force | This acts upward on every body in a fluid."], "The ball turns the air to one side and is pushed to the other.")
+match("easy", "Match each aid in List I with its purpose in List II.", [("Studs on football boots", "More grip on grass"), ("Wax on skis", "Less friction on snow"), ("Chalk on a gymnast's hands", "Dry skin and a firmer hold"), ("Synovial fluid", "Less friction in a joint")], "Ask of each one whether the athlete wants to hold or to slide.")
+one("easy", "The property by which a body returns to its shape after a force is removed is:", "Elasticity", ["Plasticity | A plastic body keeps the new shape.", "Inertia | This is resistance to a change of motion.", "Friction | This is resistance to sliding."], "Rubber balls, bows and vaulting poles use this property.")
+order("easy", "Arrange the stages of the impact of a ball with the floor.", ["The ball touches the floor", "The ball is squeezed", "The ball stops for an instant", "The ball regains its shape and leaves"], "Compression comes first, then restitution.")
+num("moderate", "A 50 kg box lies on a level floor. The static coefficient of friction is 0.4. The horizontal push needed to start it moving is just over:", "196 N", ["20 N | This multiplies the mass in kilograms and leaves out g.", "490 N | This is the weight.", "1225 N | This divides the weight by 0.4."], "Normal force = 50 × 9.8 = 490 N. 0.4 × 490 = 196 N.", "With a coefficient below 1 the push is less than the weight.")
+num("moderate", "A ball dropped from 1.0 m bounces to 0.49 m. Its coefficient of restitution is:", "0.70", ["0.49 | This is the share of the height, not its square root.", "0.51 | This is the share of energy lost.", "0.24 | This squares the ratio."], "e = √(0.49 ÷ 1.0) = 0.70.", "For a ratio below 1 the square root is larger than the ratio.")
+match("moderate", "Match each spin in List I with its effect in flight in List II.", [("Topspin", "The ball dips"), ("Backspin", "The ball stays up longer"), ("Sidespin", "The ball curves to one side"), ("No spin", "No Magnus force acts")], "The push is towards the side to which the front of the ball turns.")
+one("moderate", "Kinetic friction compared with the greatest static friction for the same surfaces is usually:", "Smaller", ["Larger | It is harder to start a body than to keep it sliding.", "Equal | The two coefficients differ for most surfaces.", "Zero | A sliding box still needs a push."], "This is why a wheel that locks, or a foot that slips, loses grip.")
+order("moderate", "Arrange these pairs by coefficient of friction, lowest first.", ["Skate on ice", "Waxed ski on snow", "Leather sole on wood", "Rubber sole on a clean dry court"], "About 0.005, 0.05, 0.5 and 1.0.")
+one("moderate", "A squash ball bounces higher after some minutes of play mainly because:", "It has become warmer", ["It has become heavier | Its mass does not change.", "Gravity is weaker near the wall | Gravity is the same.", "Its surface has become wider | Its size hardly changes."], "Warm rubber loses less energy when it is squeezed, and the warm air inside presses harder.")
+multi("moderate", "Consider these statements about collisions without outside forces.", [("Total momentum is conserved in elastic and in inelastic collisions.", True, "The forces between the bodies are equal and opposite."), ("Kinetic energy is conserved only in a perfectly elastic collision.", True, "Otherwise part of it becomes heat and sound."), ("In a perfectly inelastic collision the bodies stay together.", True, "The speed of separation is zero, so e = 0."), ("A coefficient of restitution of 0.8 means that 80% of the kinetic energy returns.", False, "For a ball on a fixed floor 0.8 × 0.8 = 0.64, so 64% returns.")], "Momentum follows e in no way. Kinetic energy follows the square of e.")
+one("moderate", "A leg-break in cricket changes direction after pitching mainly because of:", "Friction between the spinning ball and the pitch", ["The Magnus effect after the bounce only | It bends the path in the air.", "The weight of the ball | It acts straight down.", "The colour of the ball | It has no such effect."], "The surface of the ball moves sideways where it touches the pitch, and friction pushes the ball the other way.")
+match("moderate", "Match each term in List I with its meaning in List II.", [("Stress", "Force divided by area"), ("Strain", "Change of length divided by first length"), ("Young's modulus", "Stress divided by strain"), ("Hooke's law", "Strain is proportional to stress up to a limit")], "Strain has no unit, because it is one length divided by another.")
+order("moderate", "Arrange these balls by height of bounce from the same drop, lowest first.", ["Ball with e = 0.35", "Ball with e = 0.55", "Ball with e = 0.75", "Ball with e = 0.85"], "The height grows with the square of e: 12%, 30%, 56% and 72% of the drop.")
+num("hard", "A ball with e = 0.6 is dropped from 2.5 m. After the first bounce it rises to:", "0.90 m", ["1.50 m | This multiplies by e and not by e squared.", "0.54 m | This multiplies by e cubed.", "1.94 m | This multiplies by the square root of e."], "0.6 × 0.6 = 0.36. 0.36 × 2.5 = 0.90 m.", "With e a little over one half the height is a little over one quarter of the drop.")
+one("hard", "During a tennis serve with topspin and one without spin at the same speed and height, the topspin serve allows:", "More clearance over the net for the same landing point", ["Less clearance, because the ball rises | Topspin pushes the ball down.", "The same path, because gravity is the same | The air adds a downward force.", "No contact with the net at any aim | A bad aim still hits the net."], "The ball dips more sharply, so it can cross the net higher and still land inside the box.")
+multi("hard", "Which statements about friction in running are correct?", [("At push-off, friction from the ground acts forward on the shoe.", True, "The shoe pushes backward on the ground."), ("If the shoe does not slip, the friction is static.", True, "The surfaces do not slide on each other."), ("At foot strike in front of the body, friction can act backward.", True, "This is the braking part of the stride."), ("Doubling the area of the sole doubles the grip.", False, "For dry, hard surfaces the area hardly matters.")], "Friction can brake or drive. Look at which way the shoe tends to slide.")
+order("hard", "Rank these situations on a level floor by greatest static friction, smallest first.", ["50 kg athlete, coefficient 0.5", "80 kg athlete, coefficient 0.4", "60 kg athlete, coefficient 0.7", "70 kg athlete, coefficient 0.9"], "Coefficient times weight: 245, 314, 412 and 617 N.")
+
+finish("pe3-t6", title="Friction, spin, impact and elasticity", area="contact and flight", engine="B",
+ engineName="Look at the contact: does it slide, squeeze or spin?",
+ objectives=["Tell the kinds of friction apart", "Calculate friction and restitution", "Explain bounce by energy", "Predict the effect of spin", "Apply conservation of momentum to impacts"],
+ prereq=[("Normal force", "Friction is a share of it"), ("Momentum", "It is conserved in impacts"), ("Kinetic energy", "Part of it is lost in a bounce"), ("Square roots", "They link height and speed")],
+ traps=["Taking the ratio of heights as e", "Letting friction always oppose the walker", "Making grip depend on area", "Losing momentum in inelastic impacts", "Sending a topspin ball upward"],
+ sheet=["Greatest static friction = μₛ N, kinetic friction = μₖ N; μₛ is usually the larger.", "Rolling friction is far smaller than sliding friction.", "Friction opposes sliding; it drives the walker forward.", "e = speed of separation ÷ speed of approach.", "Drop test: e = √(bounce ÷ drop).", "e = 1 elastic, e = 0 inelastic; warm balls bounce better.", "Momentum is conserved, kinetic energy may be lost.", "Hooke's law: strain proportional to stress up to a limit.", "Magnus force: towards the side to which the front of the ball turns.", "Topspin dips, backspin lifts, sidespin curves."],
+ cards=[("e from heights", "Square root of bounce ÷ drop"), ("Perfectly inelastic", "e = 0, the bodies stay together"), ("Topspin", "Force downward, ball dips"), ("Backspin", "Force upward, longer flight"), ("Friction formula", "μ × normal force"), ("Rolling or sliding: which is less?", "Rolling"), ("Warm squash ball", "Higher e"), ("Unit of μ and e", "None")],
+ tricks=["Topspin takes it down, backspin buoys it up.", "Harder to start than to keep going: static beats kinetic.", "Heights need a root, speeds do not."],
+ shortcuts=["Friction on the level = μ × mass × 9.8", "Height after a bounce = drop × e × e", "Ball off a heavy bat = bat speed + e × speed of approach"],
+ remember=["Grip belongs to two surfaces, not to one shoe.", "Energy may be lost in an impact; momentum is not."],
+ howto="Short of time? Do sections 2, 3, 6 and 8, the six statements and the test. Drag, lift and swing are in topic 3.7, and momentum is in 3.3.",
+ refs=[physics("5.1: Friction", "5-1-friction", "Static and kinetic friction"), physics("5.3: Elasticity: Stress and Strain", "5-3-elasticity-stress-and-strain", "Hooke's law and Young's modulus"), physics("8.5: Inelastic Collisions in One Dimension", "8-5-inelastic-collisions-in-one-dimension", "What is lost and what is kept"), ref("Biomechanics of Sport and Exercise", "Chapters on linear kinetics and fluid mechanics", "Peter M. McGinnis", "", "Textbook", False, "Restitution and spin in sport")],
+ provenance="Written December 2026 in original words. Friction forces, coefficients of restitution and bounce heights computed in verify_pe3.py with g = 9.8 m/s². Coefficients of friction are rounded and depend on conditions. The tennis bounce range is the one in the International Tennis Federation rules for a drop from 254 cm. The unit book was used for coverage only.")

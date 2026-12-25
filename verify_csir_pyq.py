@@ -597,7 +597,7 @@ def main() -> None:
         ("csir-est-q113", "ABC", 2024, "December"),
         ("csir-est-q116", "ACD", 2025, "June"),
         ("csir-est-q117", "AC", 2025, "June"),
-        ("csir-est-q106", 2011, "June", "CD"),
+        ("csir-est-q106", "CD", 2011, "June"),
     ]:
         q = next(x for x in estimation["items"] if x["id"] == qid)
         assert q["type"] == "practice" and q["format"] == "multi"

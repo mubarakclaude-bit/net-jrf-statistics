@@ -64,5 +64,5 @@ V.add("s7", chart("interaction-anim", "line", "Parallel lines until the interact
     xs, [series("D = 0", l0), series("D = 1", frames[0]["series"][1]["y"], "alt")], at=1, xlab="x", ylab="predicted y", ymin=0, ymax=32, frames=frames, ms=1300,
     caption="Press play. At γ = 0 the dummy only shifts the line and the lines stay parallel. A negative γ tilts group 1 down; the dummy alone cannot do that."))
 
-write("seed/lesson_rg11.json", V.out(), "1.3",
+write("seed/lesson_rg11.json", V.out(), "1.4",
       "visuals added (visuals_rg11.py): four regional means with the reference-region intercept, the dummy-trap identity (5 columns, rank 4), a reference-swap comparison, interaction lines crossing at x = 4 and an animated interaction coefficient. Asserts dummy coefficients equal gaps of group means for references A and D, identical fitted values, and the rank deficiency.")

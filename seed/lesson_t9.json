@@ -7,9 +7,9 @@
  "engine": "C",
  "engineName": "Testing — fixing one error rate and making the other as small as it can be",
  "estMin": 56,
- "version": "1.6",
+ "version": "1.7",
  "status": "approved",
- "provenance": "v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: added a third reference (Casella and Berger, Section 8.3.2); mastery pool difficulty relabelled to the 6/10/4 mix: m-12 (the standard exponential most powerful test) hard to moderate. v1.4, December 2026: visuals added (visuals_t9.py) — the Neyman–Pearson region with α shaded (σ = 3, n = 9, 0 versus 2), the likelihood ratio rising with x̄, the Binomial(10, 0.5) sizes, three power functions crossing (σ = 10, n = 25, μ₀ = 50), and the log ratio for the normal against the Cauchy. Asserts c = 1.645 gives α = 0.05 and power 0.639, Λ increasing with k = 3.63, sizes 0.0107 and 0.0547 with γ = 0.893, every power curve equal to 0.05 at μ₀ and each one-sided test below α on the wrong side, the two-sided test never below α, and the Cauchy ratio not monotone. Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. v1.4 (December 2026): added a third reference (Casella and Berger, Section 8.3.2) to meet the house minimum, and anchored the lesson to June 2026 Q14.",
+ "provenance": "v1.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.6, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: added a third reference (Casella and Berger, Section 8.3.2); mastery pool difficulty relabelled to the 6/10/4 mix: m-12 (the standard exponential most powerful test) hard to moderate. v1.4, December 2026: visuals added (visuals_t9.py) — the Neyman–Pearson region with α shaded (σ = 3, n = 9, 0 versus 2), the likelihood ratio rising with x̄, the Binomial(10, 0.5) sizes, three power functions crossing (σ = 10, n = 25, μ₀ = 50), and the log ratio for the normal against the Cauchy. Asserts c = 1.645 gives α = 0.05 and power 0.639, Λ increasing with k = 3.63, sizes 0.0107 and 0.0547 with γ = 0.893, every power curve equal to 0.05 at μ₀ and each one-sided test below α on the wrong side, the two-sided test never below α, and the Cauchy ratio not monotone. Review pass, October 2026: 5 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. v1.4 (December 2026): added a third reference (Casella and Berger, Section 8.3.2) to meet the house minimum, and anchored the lesson to June 2026 Q14.",
  "anchors": [
   {
    "paper": "j26",
@@ -1641,27 +1641,33 @@
    "solution": [
     {
      "say": "Write the family in exponential form to confirm MLR.",
-     "math": "f(x;p) = p^x(1−p)^(1−x) = (1−p)·exp{ x·log(p/(1−p)) }\nT = ΣXᵢ, natural parameter log(p/(1−p)), strictly increasing in p"
+     "math": "f(x;p) = p^x(1−p)^(1−x) = (1−p)·exp{ x·log(p/(1−p)) }\nT = ΣXᵢ, natural parameter log(p/(1−p)), strictly increasing in p",
+     "why": "Karlin–Rubin needs a monotone likelihood ratio. In a one-parameter exponential family this holds when the natural parameter increases with p."
     },
     {
      "say": "Increasing natural parameter ⇒ MLR in T. Apply Karlin–Rubin.",
-     "math": "The UMP level-α test for H₀: p ≤ 0.3 vs H₁: p > 0.3 rejects when T > c"
+     "math": "The UMP level-α test for H₀: p ≤ 0.3 vs H₁: p > 0.3 rejects when T > c",
+     "why": "Large values of T favour large p, and H₁ says that p is large. So the rejection region is the upper tail."
     },
     {
      "say": "Fix c at the boundary of the null, p = 0.3, where the size is largest.",
-     "math": "T ~ Binomial(20, 0.3).  Need P(T ≥ c+1 | p = 0.3) ≤ 0.05"
+     "math": "T ~ Binomial(20, 0.3).  Need P(T ≥ c+1 | p = 0.3) ≤ 0.05",
+     "why": "Under H₀ the rejection probability grows with p, so its largest value is at the edge, p = 0.3. If the size is right there, it is right for all p ≤ 0.3."
     },
     {
      "say": "Read the two given probabilities and choose.",
-     "math": "P(T ≥ 10) = 0.0480 ≤ 0.05  ✓     P(T ≥ 9) = 0.1133 > 0.05  ✗\nSo reject when T ≥ 10"
+     "math": "P(T ≥ 10) = 0.0480 ≤ 0.05  ✓     P(T ≥ 9) = 0.1133 > 0.05  ✗\nSo reject when T ≥ 10",
+     "why": "We want the largest region whose size is not above 0.05. Adding T = 9 would push the size to 0.1133."
     },
     {
      "say": "State the exact size.",
-     "math": "size = P(T ≥ 10 | p = 0.3) = 0.0480, not 0.0500"
+     "math": "size = P(T ≥ 10 | p = 0.3) = 0.0480, not 0.0500",
+     "why": "T takes only whole values, so its tail probabilities jump. Here none of them equals 0.05."
     },
     {
      "say": "Say what exact size 0.05 would require.",
-     "math": "Reject when T ≥ 10; when T = 9, reject with probability\nγ = (0.05 − 0.0480)/(0.1133 − 0.0480) = 0.0020/0.0653 = 0.031"
+     "math": "Reject when T ≥ 10; when T = 9, reject with probability\nγ = (0.05 − 0.0480)/(0.1133 − 0.0480) = 0.0020/0.0653 = 0.031",
+     "why": "Randomising at T = 9 fills the gap: 0.0480 + γ × P(T = 9) = 0.05, with P(T = 9) = 0.0653. In practice the simpler test is used."
     }
    ],
    "answer": "The Bernoulli is a one-parameter exponential family with increasing natural parameter, so it has MLR in T = ΣXᵢ and Karlin–Rubin applies: the UMP level-0.05 test rejects when T ≥ 10. Its exact size is 0.0480. To obtain size exactly 0.05 the test must be randomised — reject outright when T ≥ 10, and when T = 9 reject with probability γ ≈ 0.031.",
@@ -1722,27 +1728,33 @@
    "solution": [
     {
      "say": "Fix an alternative above the null and apply the lemma.",
-     "math": "For μ₁ > μ₀ the unique MP size-α test rejects when x̄ > μ₀ + z_α σ/√n.  Call this region R₊"
+     "math": "For μ₁ > μ₀ the unique MP size-α test rejects when x̄ > μ₀ + z_α σ/√n.  Call this region R₊",
+     "why": "Against one fixed value, Neyman–Pearson gives the best test. For μ₁ > μ₀ the likelihood ratio increases with x̄, so the best region is the upper tail."
     },
     {
      "say": "Now fix an alternative below the null and apply the lemma again.",
-     "math": "For μ₂ < μ₀ the unique MP size-α test rejects when x̄ < μ₀ − z_α σ/√n.  Call this region R₋"
+     "math": "For μ₂ < μ₀ the unique MP size-α test rejects when x̄ < μ₀ − z_α σ/√n.  Call this region R₋",
+     "why": "For μ₂ < μ₀ the likelihood ratio decreases as x̄ grows, so the best region is the lower tail."
     },
     {
      "say": "Suppose a UMP level-α test with region R existed. By definition it is at least as powerful as any other size-α test at EVERY alternative.",
-     "math": "power_R(μ₁) ≥ power_{R₊}(μ₁)  and  power_R(μ₂) ≥ power_{R₋}(μ₂)"
+     "math": "power_R(μ₁) ≥ power_{R₊}(μ₁)  and  power_R(μ₂) ≥ power_{R₋}(μ₂)",
+     "why": "This is what \"uniformly\" means: a single region must do as well as the best test at each alternative, on both sides."
     },
     {
      "say": "But R₊ is the unique most powerful test at μ₁, so matching its power forces R = R₊. The same argument at μ₂ forces R = R₋.",
-     "math": "R = R₊  and  R = R₋ ,  yet  R₊ ∩ R₋ = ∅"
+     "math": "R = R₊  and  R = R₋ ,  yet  R₊ ∩ R₋ = ∅",
+     "why": "The Neyman–Pearson lemma also says that the best test is unique here, apart from sets of probability zero. So R would have to be both regions."
     },
     {
      "say": "Two disjoint non-empty regions cannot be equal. The assumption fails.",
-     "math": "No UMP level-α test exists for the two-sided alternative. ∎"
+     "math": "No UMP level-α test exists for the two-sided alternative. ∎",
+     "why": "One region rejects only for large x̄, the other only for small x̄. The contradiction shows that no such R exists."
     },
     {
      "say": "Identify the replacement and why it is natural.",
-     "math": "R₊ is BIASED: its power at μ₂ < μ₀ is below α. Requiring β(μ) ≥ α for all μ ≠ μ₀ excludes both one-sided tests, and the best remaining test — the UMPU test — is the symmetric two-tailed region |x̄ − μ₀| > z_(α/2) σ/√n."
+     "math": "R₊ is BIASED: its power at μ₂ < μ₀ is below α. Requiring β(μ) ≥ α for all μ ≠ μ₀ excludes both one-sided tests, and the best remaining test — the UMPU test — is the symmetric two-tailed region |x̄ − μ₀| > z_(α/2) σ/√n.",
+     "why": "An unbiased test never rejects a false H₀ less often than a true one. This removes the one-sided tests, and among the tests that remain a uniformly best one does exist."
     }
    ],
    "answer": "Neyman–Pearson gives a unique most powerful test at each simple alternative: the upper-tail region for μ₁ > μ₀ and the lower-tail region for μ₂ < μ₀. A UMP test would have to coincide with both, and they are disjoint, so none exists. Restricting to unbiased tests removes the two one-sided regions, and the best of what remains is the two-tailed test |x̄ − μ₀| > z_(α/2)σ/√n — the UMPU test, and the one actually used.",
