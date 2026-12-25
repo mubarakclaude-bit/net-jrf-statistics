@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Missing observations",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -167,7 +167,7 @@
       "Forgetting the one-df error adjustment."
     ]
   },
-  "provenance": "v4.6, December 2026: added the upward bias of the treatment sum of squares, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
+  "provenance": "v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: added the upward bias of the treatment sum of squares, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
   "anchors": [],
   "scenes": [
     {
@@ -525,19 +525,23 @@
       "solution": [
         {
           "say": "Work out the numerator.",
-          "math": "rB + tT − G = 60 + 54 − 48 = 66"
+          "math": "rB + tT − G = 60 + 54 − 48 = 66",
+          "why": "Yates's formula chooses x to make the error sum of squares as small as possible. The totals leave out the missing value."
         },
         {
           "say": "Work out the denominator.",
-          "math": "(t − 1)(r − 1) = 2 × 2 = 4"
+          "math": "(t − 1)(r − 1) = 2 × 2 = 4",
+          "why": "These are the error df that the full RBD would have."
         },
         {
           "say": "Divide.",
-          "math": "x̂ = 66/4 = 16.5"
+          "math": "x̂ = 66/4 = 16.5",
+          "why": "The value is only a device that makes the analysis of complete data possible. It adds no information."
         },
         {
           "say": "Test it: the filled value should equal block mean + treatment mean − grand mean.",
-          "math": "Block mean = 36.5/3 = 12.17\nTreatment mean = 34.5/3 = 11.5\nGrand mean = 64.5/9 = 7.17\n12.17 + 11.5 − 7.17 = 16.5"
+          "math": "Block mean = 36.5/3 = 12.17\nTreatment mean = 34.5/3 = 11.5\nGrand mean = 64.5/9 = 7.17\n12.17 + 11.5 − 7.17 = 16.5",
+          "why": "In an additive model with no residual, a cell equals this combination of means. So the filled cell has residual zero. Afterwards take 1 df off the error, which leaves 3."
         }
       ]
     },
@@ -872,15 +876,18 @@
       "solution": [
         {
           "say": "List the classifications.",
-          "math": "RBD: blocks and treatments\nLatin square: rows, columns and treatments"
+          "math": "RBD: blocks and treatments\nLatin square: rows, columns and treatments",
+          "why": "Count what the design controls. The Latin square has one more classification than the RBD."
         },
         {
           "say": "See what the RBD formula would ignore.",
-          "math": "It uses two totals, so either the row effect or the column effect would be left out."
+          "math": "It uses two totals, so either the row effect or the column effect would be left out.",
+          "why": "The estimate would then carry the ignored row or column effect as an error."
         },
         {
           "say": "Use the formula with three totals.",
-          "math": "x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]"
+          "math": "x̂ = [p(R + C + T) − 2G]/[(p − 1)(p − 2)]",
+          "why": "The formula uses the row, column and treatment totals of the missing cell. The denominator (p − 1)(p − 2) is again the error df, which then falls by one."
         }
       ],
       "answer": "Use the Latin-square missing-value estimator.",

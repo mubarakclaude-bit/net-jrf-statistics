@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.7 Autocorrelation and Durbin–Watson",
  "engine": "B",
  "engineName": "Understand serial correlation in regression disturbances, derive its consequences for OLS inference, and apply the Durbin–Watson diagnostic.",
- "version": "4.3",
+ "version": "4.4",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -79,7 +79,7 @@
    "why": "Time-series background for lag dependence and residual autocorrelation."
   }
  ],
- "provenance": "v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
+ "provenance": "v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
  "revision": {
   "sheet": [
    "Autocorrelation: Cov(uₜ,uₛ|X)≠0 for some t≠s; first-order AR(1): uₜ=ρuₜ₋₁+εₜ.",
@@ -1198,13 +1198,16 @@
    "answer": "r̂₁≈1−DW/2=1−1.4=−0.4.",
    "solution": [
     {
-     "say": "Start from DW≈2(1−r̂₁)."
+     "say": "Start from DW≈2(1−r̂₁).",
+     "why": "The statistic is the sum of squared successive differences over the sum of squares. Expanding the square gives about 2 − 2r̂₁."
     },
     {
-     "say": "Then r̂₁≈1−DW/2."
+     "say": "Then r̂₁≈1−DW/2.",
+     "why": "Divide by 2 and rearrange. DW near 2 means r̂₁ near 0."
     },
     {
-     "say": "Substitute 2.8: r̂₁≈1−1.4=−0.4, suggesting negative first-order residual autocorrelation."
+     "say": "Substitute 2.8: r̂₁≈1−1.4=−0.4, suggesting negative first-order residual autocorrelation.",
+     "why": "DW above 2 means negative autocorrelation: successive residuals tend to change sign. The relation is approximate because the end terms are ignored."
     }
    ],
    "ask": {
@@ -1294,13 +1297,16 @@
    "answer": "The Breusch–Godfrey LM test is generally appropriate.",
    "solution": [
     {
-     "say": "The usual DW bounds test has a restriction concerning lagged dependent variables."
+     "say": "The usual DW bounds test has a restriction concerning lagged dependent variables.",
+     "why": "With yₜ₋₁ among the regressors, DW is pulled towards 2. It can then miss autocorrelation that is present."
     },
     {
-     "say": "The requested alternative is higher-order serial correlation."
+     "say": "The requested alternative is higher-order serial correlation.",
+     "why": "DW looks only at lag 1. A pattern at lag 2 could pass unnoticed."
     },
     {
-     "say": "The Breusch–Godfrey LM test can test serial correlation through a chosen order in dynamic regression settings."
+     "say": "The Breusch–Godfrey LM test can test serial correlation through a chosen order in dynamic regression settings.",
+     "why": "It regresses the residuals on all the regressors, including yₜ₋₁, and on two lagged residuals. Then nR² is approximately χ² with 2 df if there is no serial correlation."
     }
    ],
    "ask": {

@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — prior and likelihood pooled, and the loss that picks a number",
  "estMin": 101,
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "provenance": "v1.9, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: the Beta(20, 30) posterior mean is 0.45. v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
+ "provenance": "v1.10, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.9, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: the Beta(20, 30) posterior mean is 0.45. v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Scene 8: the prior weight is exactly 0.75 and the posterior mean lies in 0.375 to 0.625. v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.4, November 2026: visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass scoped two 'always' claims in the three-Bayesians scenario that the review did not flag: the posterior mean lying between the prior mean and the MLE, and the prior washing out as n grows, both hold for the conjugate families in that scene but not in general. Authored for this platform in October 2026. Every numerical result was computed rather than recalled, and checked independently: the Beta(2,3) + 7/10 example (posterior Beta(9,6), mean 0.6, mode 8/13, prior weight 1/3, weighted decomposition exact); the Normal–Normal case (prior N(100,25), σ²=36, n=9, x̄=112, giving posterior precision 0.29, variance 3.448276, sd 1.856953, mean 110.344828 and a 95% credible interval of (106.705, 113.984)); and the Gamma–Poisson transfer case (Gamma(3,2) with Σx=14, n=7, giving Gamma(17,9), mean 1.888889, mode 1.777778, and an exact median of 1.851984 by bisection on the regularised incomplete gamma, against the approximation (A−1/3)/B = 1.851852). The Gamma family is used in the RATE parameterisation throughout, and the lesson says so, because Indian textbooks use both. Version 1.3, November 2026: added a scene on Bayesian testing with posterior odds and the Bayes factor; the topic was identified as a gap against Statistical inference (2).pdf (D. A. Stephens, Statistical Inference and Methods), pages 127–129, and written fresh. Numbers are checked by verify_intake_score_wald_bayes.py.",
  "objectives": [
   "Write a posterior as proportional to prior times likelihood and recognise the resulting kernel.",
   "State and apply the Beta–Binomial, Gamma–Poisson, Gamma–Exponential and Normal–Normal conjugate updates.",
@@ -2664,31 +2664,38 @@
    "solution": [
     {
      "say": "Write the two precisions.",
-     "math": "prior precision = 1/τ² = 1/25 = 0.04;   data precision = n/σ² = 9/36 = 0.25"
+     "math": "prior precision = 1/τ² = 1/25 = 0.04;   data precision = n/σ² = 9/36 = 0.25",
+     "why": "For normal data with a normal prior, precisions add and variances do not. So change to precisions first."
     },
     {
      "say": "Add them for the posterior precision, then invert for the variance.",
-     "math": "1/σₙ² = 0.04 + 0.25 = 0.29  ⟹  σₙ² = 1/0.29 = 3.4483,  σₙ = 1.8570"
+     "math": "1/σₙ² = 0.04 + 0.25 = 0.29  ⟹  σₙ² = 1/0.29 = 3.4483,  σₙ = 1.8570",
+     "why": "Prior and data are independent sources of information about μ. The posterior variance 3.448 is below both 25 and 36/9 = 4."
     },
     {
      "say": "Take the precision-weighted average for the posterior mean.",
-     "math": "μₙ = (100 × 0.04 + 112 × 0.25)/0.29 = (4 + 28)/0.29 = 32/0.29 = 110.3448"
+     "math": "μₙ = (100 × 0.04 + 112 × 0.25)/0.29 = (4 + 28)/0.29 = 32/0.29 = 110.3448",
+     "why": "Each source is weighted by its precision. The data weigh 0.25 against 0.04, so the answer lies much nearer 112."
     },
     {
      "say": "Check it by reading off the weight on the prior.",
-     "math": "w = 0.04/0.29 = 0.1379;   0.1379 × 100 + 0.8621 × 112 = 110.3448 ✓"
+     "math": "w = 0.04/0.29 = 0.1379;   0.1379 × 100 + 0.8621 × 112 = 110.3448 ✓",
+     "why": "The same answer from the weighted-average form. The prior carries about 14% of the weight."
     },
     {
      "say": "State the posterior and the point estimate.",
-     "math": "μ | x ~ N(110.3448, 3.4483);   squared-error Bayes estimate = 110.3448"
+     "math": "μ | x ~ N(110.3448, 3.4483);   squared-error Bayes estimate = 110.3448",
+     "why": "A normal prior with normal data gives a normal posterior. Under squared error the Bayes estimate is the posterior mean."
     },
     {
      "say": "Build the interval from the posterior standard deviation.",
-     "math": "110.3448 ± 1.96 × 1.8570 = 110.3448 ± 3.6397  ⟹  (106.705, 113.984)"
+     "math": "110.3448 ± 1.96 × 1.8570 = 110.3448 ± 3.6397  ⟹  (106.705, 113.984)",
+     "why": "The posterior is normal and symmetric, so 2.5% in each tail means 1.96 posterior standard deviations either side of the mean."
     },
     {
      "say": "Note what the interval means, because this is where marks are lost.",
-     "math": "P(106.705 < μ < 113.984 | x) = 0.95 — a statement about μ, not about the procedure"
+     "math": "P(106.705 < μ < 113.984 | x) = 0.95 — a statement about μ, not about the procedure",
+     "why": "The prior makes μ a random quantity, so a probability statement about it is allowed. A confidence interval does not permit this reading."
     }
    ],
    "answer": "μ | x ~ N(110.345, 3.448), so σₙ = 1.857. The squared-error Bayes estimate is 110.345, and the 95% credible interval is (106.705, 113.984). Because the posterior is normal and symmetric, the mean, median and mode coincide, so all three standard losses give the same point estimate here.",
@@ -3074,31 +3081,38 @@
    "solution": [
     {
      "say": "Apply the Poisson update.",
-     "math": "posterior = Gamma(α + Σxᵢ, β + n) = Gamma(3 + 14, 2 + 7) = Gamma(17, 9)"
+     "math": "posterior = Gamma(α + Σxᵢ, β + n) = Gamma(3 + 14, 2 + 7) = Gamma(17, 9)",
+     "why": "The likelihood is proportional to λ^(Σx) e^(−nλ), and the prior to λ^(α−1) e^(−βλ). Multiplying adds the powers and adds the rates."
     },
     {
      "say": "Squared-error loss — the posterior mean.",
-     "math": "A/B = 17/9 = 1.8889"
+     "math": "A/B = 17/9 = 1.8889",
+     "why": "Expected squared error is smallest at the mean, and a Gamma(A, B) with rate B has mean A/B."
     },
     {
      "say": "0–1 loss — the posterior mode.",
-     "math": "(A − 1)/B = 16/9 = 1.7778"
+     "math": "(A − 1)/B = 16/9 = 1.7778",
+     "why": "Under 0–1 loss the best choice is the most probable value, the peak of the density. The formula (A − 1)/B needs A ≥ 1."
     },
     {
      "say": "Absolute-error loss — the posterior median, by the standard approximation.",
-     "math": "(A − 1/3)/B = (17 − 0.3333)/9 = 1.8519   [exact value 1.8520]"
+     "math": "(A − 1/3)/B = (17 − 0.3333)/9 = 1.8519   [exact value 1.8520]",
+     "why": "Expected absolute error is smallest at the median. A gamma median has no closed form, and (A − 1/3)/B is a close approximation when A is not small."
     },
     {
      "say": "Order them and check against the skew.",
-     "math": "mode 1.7778 < median 1.8519 < mean 1.8889 — the right-skewed ordering ✓"
+     "math": "mode 1.7778 < median 1.8519 < mean 1.8889 — the right-skewed ordering ✓",
+     "why": "A gamma density has a long right tail, which pulls the mean above the median and the median above the mode. A different order would reveal a slip."
     },
     {
      "say": "Compare with the MLE and decompose the mean.",
-     "math": "MLE = Σx/n = 14/7 = 2.0;  w = β/(β+n) = 2/9 = 0.2222;  0.2222(1.5) + 0.7778(2.0) = 1.8889 ✓"
+     "math": "MLE = Σx/n = 14/7 = 2.0;  w = β/(β+n) = 2/9 = 0.2222;  0.2222(1.5) + 0.7778(2.0) = 1.8889 ✓",
+     "why": "The posterior mean lies between the prior mean 3/2 and the MLE 2. All three estimates are below 2 because the prior pulls them down; the mode is the furthest away."
     },
     {
      "say": "Answer the 'why' part.",
-     "math": "mean − mode = 1/9 = 0.1111, the skew of Gamma(17,9) expressed in the summaries"
+     "math": "mean − mode = 1/9 = 0.1111, the skew of Gamma(17,9) expressed in the summaries",
+     "why": "The three losses pick out different features of one distribution. They would agree only if the posterior were symmetric with a single peak."
     }
    ],
    "answer": "Posterior Gamma(17, 9). Squared-error estimate 1.889, 0–1 estimate 1.778, absolute-error estimate 1.852. The mode differs most from the MLE of 2.0. They are not equal because the Gamma posterior is right-skewed, and mean, median and mode coincide only for a symmetric posterior — so the loss function genuinely changes the answer here, unlike in the normal case.",
