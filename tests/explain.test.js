@@ -136,7 +136,7 @@ const SUBS = {
   "pu_{i+1}+qu_{i−1}": "pu‹i+1›+qu‹i−1›", "sup_θ R": "sup‹θ› R", "x_i^2": "x‹i›^2",
   "(X′P_ZX)⁻¹σ²_N/n": "[(X′P‹Z›X)⁻¹σ²‹N› over n]", "Σ(−1)ⁿ⁺¹/n": "[Σ(−1)ⁿ⁺¹ over n]", "Σ⁻¹/²WΣ⁻¹/²": "Σ⁻¹/²WΣ⁻¹/²",
   "M|x−a|ⁿ⁺¹/(n+1)!": "M|x−a|ⁿ⁺¹/(n+1)!", "3ⁿ/3ⁿ⁺¹": "[3ⁿ over 3ⁿ⁺¹]", "V(ȳ_st)/S_h²": "[V(ȳ‹st›) over S‹h›²]", "nR²_aux": "nR²‹aux›", "λ̃/x̃": "[λ̃ over x̃]", "∫_ℝ": "∫‹ℝ›",
-  "X₍ₙ/₂₎": "X₍ₙ/₂₎", "X₍(n+1)/2₎": "X₍(n+1)/2₎", "∫₀ˣ(y/x)": "∫₀ˣ[y over x]", "∫₀^(1/2)x²/4": "∫₀^[1 over 2][x² over 4]", "∫_{−∞}^{∞}x/2": "∫‹−∞›^∞[x over 2]", "∫₁/₂¹12x/5": "∫₁/₂¹[12x over 5]", "|1−θe^(−iω)|²/2": "|1−θe^−iω|²/2", "(1/n)²": "([1 over n])²", "(q/p)^i": "([q over p])^i",
+  "X₍ₙ/₂₎": "X₍ₙ/₂₎", "X₍(n+1)/2₎": "X₍(n+1)/2₎", "∫₀ˣ(y/x)": "∫₀ˣ[y over x]", "∫₀^(1/2)x²/4": "∫₀^[1 over 2][x² over 4]", "∫₀^∞x/2": "∫₀^∞[x over 2]", "∫_{−∞}^{∞}x/2": "∫‹−∞›^∞[x over 2]", "∫₁/₂¹12x/5": "∫₁/₂¹[12x over 5]", "|1−θe^(−iω)|²/2": "|1−θe^−iω|²/2", "(1/n)²": "([1 over n])²", "(q/p)^i": "([q over p])^i",
   "nN_hS_h/(Σ_g N_gS_g)": "[nN‹h›S‹h› over (Σ‹g› N‹g›S‹g›)]",
   // not subscripts
   "seq_len(n)": "seq_len(n)", "tax_rate": "tax_rate", "_____": "_____", "RSS_ _____": "RSS_ _____", "verify_x.py": "verify_x.py",
@@ -179,8 +179,8 @@ check("the elimination grid leaves exactly the keyed option (" + grids + " grids
 check("options are read as statement lists", api.optionSet({ options: ["Statements 1 and 3 only"] }, "Statements 1 and 3 only") === "AC" && api.optionSet({ options: ["A, B only"] }, "A, B only") === "AB" &&
   api.optionSet({ options: ["B only"] }, "All four statements") === "ABCD" && api.optionSet({ options: ["x"] }, "Uniform(0, 1)") === null);
 const x01 = api.explainQ(q01);
-check("a CSIR answer opens with its idea, then steps, then a chart with a slider and a Play button",
-  api.explainQ({ explanation: "Idea: one. Two." }) === '<p class="xidea">one. Two.</p>' && x01.startsWith('<p class="xidea">') && x01.indexOf("xidea") < x01.indexOf("xwork") && x01.indexOf("xwork") < x01.indexOf("data-qviz") && x01.includes("data-qplay") && !/relevance|audit/i.test(x01));
+check("a CSIR answer opens with what is asked and its idea, then steps, then a chart with a slider and a Play button",
+  api.explainQ({ explanation: "Idea: one. Two." }) === '<p class="xidea">one. Two.</p>' && /^<p class="[^"]*"><b>What is asked/.test(x01) && x01.indexOf("What is asked") < x01.indexOf("xidea") && x01.indexOf("xidea") < x01.indexOf("xwork") && x01.indexOf("xwork") < x01.indexOf("data-qviz") && x01.includes("data-qplay") && !/relevance|audit/i.test(x01));
 const long = api.explainQ({ explanation: "Word word word word word word. ".repeat(20), work: ["Tool: a. Trap: b.", "c"] });
 check("a long derivation is folded away when there are steps, and a trap inside a step becomes a callout",
   long.startsWith('<ol class="xwork">') && long.includes("Read the full derivation") && long.includes('class="xtag bad"><b>Trap</b>b.') && (long.match(/<li>/g) || []).length === 2);

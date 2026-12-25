@@ -1623,7 +1623,8 @@ add("csir-est-q105", ["Known mean 0: E(Xᵢ²) = σ², so (1/n)ΣXᵢ² is unbia
                       "Trap: centring at X̄ throws away the known mean; option C is not even unbiased."], L="A")
 
 add("csir-est-q106", ["Support: X₁ < θ and X₂ < 1 + θ, i.e. θ > X₁ and θ > X₂ − 1.",
-                      "Both say θ > max(X₁, X₂ − 1), and the rest of the likelihood is 1/[θ(1 + θ)]: so max(X₁, X₂ − 1) is sufficient."], L="C")
+                      "Both say θ > max(X₁, X₂ − 1), and the rest of the likelihood is 1/[θ(1 + θ)]: so max(X₁, X₂ − 1) is sufficient.",
+                      "Compare: max(X₁ + 1, X₂) = 1 + max(X₁, X₂ − 1), so each can be found from the other: statement 4 holds too."], L="C")
 
 add("csir-est-q107", ["Tool: X̄ is UMVU (complete sufficient, unbiased) and consistent; the MLE is max(X̄, 0), which moves X̄ closer to any μ ≥ 0."]
     + elim("csir-est-q107", [("A", "they differ whenever X̄ < 0")]), L="B")
