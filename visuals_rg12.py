@@ -86,5 +86,5 @@ V.add("s13", chart("loglik-curve", "line", "The log-likelihood of the slope has 
     hline=[{"y": round(lmax - 1.92, 2), "label": "ℓ max − 1.92"}], marks=[{"x": round(float(bh), 3), "label": "MLE %.2f" % bh}],
     caption="The likelihood-ratio test compares 2(ℓ_full − ℓ_restricted) with χ²(1) = 3.84, which is the same as asking whether the restricted value sits more than 1.92 below the top."))
 
-write("seed/lesson_rg12.json", V.out(), "1.3",
+write("seed/lesson_rg12.json", V.out(), "1.4",
       "visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted.")

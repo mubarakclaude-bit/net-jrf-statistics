@@ -81,6 +81,6 @@ VIS["s9"] = [plotgrid("two-counters", "Each counter keeps its own n",
     key=[("ac", "counter c1"), ("och", "counter c2")],
     caption="Both counters came from the same code, but each call to make_counter built a fresh n. c2 starting again at 1 and c1 carrying on to 4 shows the two environments are separate.")]
 
-write("seed/lesson_rprog_t3.json", VIS, "1.4",
+write("seed/lesson_rprog_t3.json", VIS, "1.5",
       "added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); "
       "every R output shown was run in R and asserted equal to the value displayed.")

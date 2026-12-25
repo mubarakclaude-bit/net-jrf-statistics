@@ -77,6 +77,18 @@ L.scenes.forEach((s, i) => {
 if (!L.howto) (atV41 ? house : advisory).push("no 'how to use this lesson' note");
 if (!L.scenes.filter(s => s.flow).length) house.push("no flow diagram anywhere");
 if (L.scenes.filter(s => s.scenario).length < 2) house.push("fewer than 2 scenarios");
+L.scenes.forEach((s, i) => {
+  const c = s.scenario, at = "scene " + (i + 1) + " scenario"; if (!c) return;
+  const text = " " + (c.body || []).join(" ") + " ", words = text.trim().split(/\s+/).length;
+  if (words > 200) house.push(at + " has " + words + " words; 200 is the limit");
+  if (c.heads && c.heads.length !== c.body.length) house.push(at + " has " + c.heads.length + " headings for " + c.body.length + " paragraphs");
+  if (!c.heads && c.body.length > 1) advisory.push(at + " has no headings (heads, one per paragraph)");
+  if (!c.uses) advisory.push(at + " does not name the idea at work (uses)");
+  if (c.q && !c.answer) house.push(at + " asks a question without an answer");
+  (c.facts || []).forEach(f => (f[1].match(/\d[\d,.]*\d|\d/g) || []).forEach(n => {
+    if (!new RegExp("(^|[^\\d.])" + n.replace(/\./g, "\\.") + "(?!\\d|\\.\\d)").test(text)) house.push(at + " shows the figure " + n + ", which the case does not state");
+  }));
+});
 if ((L.objectives || []).length < 4) house.push("fewer than 4 objectives");
 if ((L.prereq || []).length < 3) house.push("fewer than 3 prerequisites");
 if ((L.refs || []).length < 3) house.push("fewer than 3 references");

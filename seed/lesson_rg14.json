@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -199,11 +199,18 @@
    "scenario": {
     "teaser": "Self-reported study hours",
     "title": "Signal diluted by noise",
+    "uses": "Attenuation from measurement error",
     "body": [
      "A researcher wants the effect of true weekly study hours X on exam score Y. The survey records W=X+v, where v is random reporting error independent of true study time and the outcome disturbance.",
      "The observed regressor has more variance than the true study time because it includes the noise variance. But the covariance of W with Y is unchanged under the classical assumptions because the noise is independent.",
      "The ratio Cov(W,Y)/Var(W) is therefore smaller in magnitude than the true slope. More reporting noise lowers the reliability ratio and pushes the naive OLS coefficient closer to zero.",
      "The result is systematic attenuation in the coefficient, not simply wider confidence intervals around an unbiased estimate."
+    ],
+    "heads": [
+     "The situation",
+     "What the noise adds",
+     "What happens to the slope",
+     "Bias, not just noise"
     ],
     "q": "What does random reporting error do to the naive slope?\nThen try: Var(X) = 16, Var(v) = 4 and the true slope is 2.5. What does the naive OLS slope converge to?",
     "answer": "It attenuates the slope toward zero under the classical measurement-error assumptions.\nThe reliability ratio is 16/(16 + 4) = 0.8. So the naive slope converges to 0.8 × 2.5 = 2.0. A larger sample does not repair it."
@@ -2072,11 +2079,18 @@
    "scenario": {
     "teaser": "Assigned exposure level versus noisy self-report",
     "title": "Two directions of measurement error",
+    "uses": "Classical and Berkson error",
     "body": [
      "A laboratory assigns participants a target exposure W, but each participant's actual exposure is X=W+v because of random deviations from the target. This is a Berkson-type structure.",
      "That differs from a self-report where the observed W is the true exposure X plus reporting noise v. The latter is classical measurement error.",
      "For a simple linear regression with independent mean-zero Berkson deviation, the slope on assigned W can remain unbiased, although the residual variance increases. Classical error in the observed regressor instead produces attenuation under its assumptions.",
      "Always write the measurement equation first. The symbols alone do not determine the model; the direction of conditioning does."
+    ],
+    "heads": [
+     "The situation",
+     "The other kind",
+     "What each does to the slope",
+     "How to tell which one you have"
     ],
     "q": "Which equation represents Berkson-type error here?\nThen try: the true slope is 2, the first variable has variance 9 and the deviation has variance 3. What slope do you get under Berkson error, and under classical error?",
     "answer": "X=W+v, where W is the assigned exposure.\nUnder Berkson error the slope stays 2. Under classical error it shrinks to 2 × 9/(9 + 3) = 1.5. The variances are the same; only the direction of the equation differs."

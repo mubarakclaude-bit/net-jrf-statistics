@@ -30,6 +30,7 @@ S.append({"kind":"foundation","id":"s0","mins":7,"title":"<...>","objective":"<.
 S.append({"kind":"intuition","id":"s1","mins":7,"title":"<...>","objective":"<...>",
  "body":["<...>"],
  "scenario":{"teaser":"<one line, shown collapsed>","title":"<...>",
+             "uses":"<the idea at work, a short phrase>","heads":["The situation"],  # one heading per body paragraph
              "body":["<400+ characters across these strings — a real situation, not a word problem>"],
              "q":"<...>","answer":"<...>"},
  "ask":{"q":"<...>","nudge":"<...>"}})
@@ -90,7 +91,7 @@ S.append({"kind":"guided","id":"s8","mins":8,"title":"On your own","objective":"
           "<next step: the one operation>"],
  "answer":"<...>",
  "check":"<the part that looks wrong and is not, or the sanity test>",
- "scenario":{"teaser":"<...>","title":"<...>","body":["<400+ chars>"],"q":"<...>","answer":"<...>"},
+ "scenario":{"teaser":"<...>","title":"<...>","uses":"<...>","heads":["The situation"],"body":["<400+ chars>"],"q":"<...>","answer":"<...>"},
  "solution":[{"say":"<...>","math":"<...>","why":"<...>"}]})
 
 # 10 ── trapcheck. 6 claims, each tf a real boolean, each why explaining the error.

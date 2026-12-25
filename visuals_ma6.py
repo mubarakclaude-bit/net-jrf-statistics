@@ -35,4 +35,4 @@ VIS["s2"] = [chart("local-vs-global", "line", "Two valleys: one local minimum, o
     g, [series("f(x) = x⁴ − 2x² + 0.5x", gf)], at=1, xlab="x", ylab="f(x)",
     marks=[{"x": round(gl, 3), "label": "absolute min %.3f" % F(gl)}, {"x": round(lc, 3), "label": "local min %.3f" % F(lc)}, {"x": round(mx[0], 3), "label": "local max"}],
     caption="Both valleys have f′ = 0 and f″ > 0, so both are local minima. Only the deeper one is absolute. To tell them apart you compare values, not derivatives.")]
-write("seed/lesson_ma6.json", VIS, "1.5", "visuals added: flat cases, sign chart, closed-interval candidates; computed with numpy.")
+write("seed/lesson_ma6.json", VIS, "1.6", "visuals added: flat cases, sign chart, closed-interval candidates; computed with numpy.")

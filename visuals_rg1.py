@@ -69,5 +69,5 @@ M = np.eye(6) - X @ np.linalg.inv(X.T @ X) @ X.T
 ev = np.sort(np.linalg.eigvalsh(M))
 assert np.allclose(ev, [0, 0, 1, 1, 1, 1]) and abs(np.trace(M) - 4) < 1e-9
 
-write("seed/lesson_rg1.json", V.out(), "1.6",
+write("seed/lesson_rg1.json", V.out(), "1.7",
       "visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1.")

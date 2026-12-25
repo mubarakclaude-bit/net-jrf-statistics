@@ -67,4 +67,4 @@ VIS["s3"] = [compare("hh-vs-ht", "Hansen–Hurwitz or Horvitz–Thompson?",
     "Two columns. Hansen-Hurwitz: draws with replacement, uses the per-draw probability p. Horvitz-Thompson: distinct units, uses the final inclusion probability pi.",
     [("Hansen–Hurwitz", "ac", ["With replacement, n independent draws.", "Weight 1/pᵢ per draw, averaged over n.", "A unit drawn twice counts twice.", "Variance estimated from the n draws."]),
      ("Horvitz–Thompson", "ok", ["Without replacement, distinct units.", "Weight 1/πᵢ per unit.", "πᵢ is the chance of appearing in the final sample.", "Variance needs πᵢⱼ."])], at=4)]
-write("seed/lesson_sampling_t6.json", VIS, "1.7", "visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions")
+write("seed/lesson_sampling_t6.json", VIS, "1.8", "visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions")

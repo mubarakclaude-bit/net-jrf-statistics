@@ -31,4 +31,4 @@ VIS["s10"] = [chart("directional", "line", "Directional derivative of x²y at (1
     np.degrees(th), [series("Dᵤf = 4cosθ + sinθ", D)], at=1, xlab="direction θ (degrees)", ylab="rate of change", hline=[{"y": 0}],
     marks=[{"x": round(float(ga), 2), "label": "gradient direction %.1f°" % ga}],
     caption="The highest point is |∇f| = √17 = %.3f, reached along the gradient. The curve is zero at %.1f° and %.1f°, perpendicular to it: along the level curve." % (np.hypot(*g), ga + 90, ga + 270))]
-write("seed/lesson_ma10.json", VIS, "1.5", "visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy.")
+write("seed/lesson_ma10.json", VIS, "1.6", "visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy.")

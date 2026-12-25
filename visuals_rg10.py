@@ -76,5 +76,5 @@ V.add("s7", chart("iv-bias-direct", "line", "A small direct effect of Z on Y is 
     caption="The IV limit is β + γ/π. The same small violation of exclusion costs five times as much when π is five times smaller. 2SLS repairs neither failure."))
 assert 2 + 0.5 / 0.2 == 4.5
 
-write("seed/lesson_rg10.json", V.out(), "1.5",
+write("seed/lesson_rg10.json", V.out(), "1.6",
       "visuals added (visuals_rg10.py): the first-stage split of X on 60 simulated points, the X and Z column lists, the 2SLS anatomy, a naive against correct standard error bar chart, the exact just-identified steps (3/2, 3, 2 and fitted values 5/6, 7/3, 23/6) and the exclusion-failure bias beta + gamma/pi. Fixed seed 10.")

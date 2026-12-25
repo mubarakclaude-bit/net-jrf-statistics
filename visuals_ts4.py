@@ -68,7 +68,7 @@ VIS["s11"] = [chart("mse-to-gamma0", "line", "The k-step forecast error variance
     ks, [series("error variance of the k-step forecast", mse), series("γ₀ = 1.9608", [g0] * len(ks), "alt")], at=3, xlab="k, the forecast horizon", ylab="variance", ymin=0, ymax=2.2,
     caption="At k = 1 the error is the unpredictable shock, σ² = 1. By k = 10 the forecast knows no more than the mean does, and the error variance has reached the process variance.")]
 
-write("seed/lesson_ts4.json", VIS, "1.7",
+write("seed/lesson_ts4.json", VIS, "1.8",
       "visuals added (visuals_ts4.py) — the variance amplification curve 1/(1 - phi^2), the sign pattern at phi = +-0.7, the factored AR(2) variance, "
       "an animated ACF over the three AR(2) root regimes and the forecast error variance rising to gamma0. Asserts 1.3333, 2.7778, 10.2564, identical |rho| at +-0.7, "
       "alternating signs, the three factors 1.3, 0.2, 1.2 giving 2.2436, the discriminant signs and sign changes of each regime, and the error variances 1 and 1.49 with the limit 1.9608.")

@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Taylor approximation and continuity",
  "engine": "B",
  "engineName": "Mathematics — approximation, limits and global continuity",
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include eˣ and cos x Maclaurin polynomials, standard L'Hôpital limits and a sequence proof of non-uniform continuity for x² on R. Not production-approved.",
+ "provenance": "v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include eˣ and cos x Maclaurin polynomials, standard L'Hôpital limits and a sequence proof of non-uniform continuity for x² on R. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2519,10 +2519,16 @@
    "scenario": {
     "teaser": "A numerical method needs a certified approximation error.",
     "title": "Taylor approximation in numerical computation",
+    "uses": "Taylor remainder",
     "body": [
      "A numerical algorithm may replace eˣ or sin x with a low-degree polynomial near a chosen centre. The polynomial is cheap to evaluate, but its accuracy must be justified.",
      "Taylor's theorem supplies a remainder term. If the next derivative is bounded by M, the error is at most M|x−a|ⁿ⁺¹/(n+1)! for the degree-n approximation.",
      "This gives a practical way to choose the polynomial degree for a required tolerance. The bound is a guarantee; simply observing that the next term is small is not always a proof."
+    ],
+    "heads": [
+     "The situation",
+     "How large is the error?",
+     "Choose the degree"
     ],
     "q": "Replace eˣ by 1 + x + x²/2 on [0, 0.5]. Bound the error, using e^0.5 < 1.65. Then compare the bound with the true error at x = 0.5.",
     "answer": "The third derivative is eˣ, so the error is at most 1.65 × 0.5³/3! = 0.0344.\nAt x = 0.5 the true value is 1.6487 and the polynomial gives 1.625. The error is 0.0237, inside the bound."
@@ -4925,10 +4931,16 @@
    "scenario": {
     "teaser": "A single tolerance must work across an entire operating range.",
     "title": "Uniform continuity in numerical stability",
+    "uses": "Uniform continuity",
     "body": [
      "A numerical procedure may perturb its input by at most δ and require the output to change by less than ε. If δ can be chosen independently of the input location, the function is uniformly continuous on the domain.",
      "On a compact interval, continuity guarantees this property. On an unbounded domain, a function such as x² is continuous but not uniformly continuous because the same input perturbation can create larger output changes farther out.",
      "This is why the domain matters. Always state the interval or set when deciding uniform continuity."
+    ],
+    "heads": [
+     "The situation",
+     "Where it holds and where it fails",
+     "Always name the domain"
     ],
     "q": "For f(x) = x², move the input by 0.01. How much does the output change at x = 1 and at x = 1000?",
     "answer": "At x = 1 the change is 1.01² − 1 = 0.0201. At x = 1000 it is 1000.01² − 1000² = 20.0001.\nThe same δ gives a change about 1000 times larger. No single δ works on the whole line, so x² is not uniformly continuous there."

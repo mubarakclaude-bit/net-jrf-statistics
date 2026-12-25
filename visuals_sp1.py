@@ -40,4 +40,4 @@ VIS["s7"] = [compare("pi-vs-pij", "What each condition buys you",
      ("πᵢⱼ > 0 for every pair", "ok", ["Every pair can be selected together.", "The usual unbiased variance estimator can use every pair.", "A pair with πᵢⱼ = 0 leaves its term unrecoverable."])],
     at=3, caption="Estimating the total needs the first column; estimating its variance unbiasedly needs the second as well.")]
 
-write("seed/lesson_sampling_t1.json", VIS, "1.4", "visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples")
+write("seed/lesson_sampling_t1.json", VIS, "1.5", "visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples")

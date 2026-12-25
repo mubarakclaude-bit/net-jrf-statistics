@@ -88,6 +88,6 @@ VIS["s7"].append(chart("runs-null", "bar", "Exact null distribution of the numbe
             r(var, 3), r(F(10, 252), 3))))
 assert cnt[6] == 72 == max(cnt.values()) and r(F(10, 252), 3) == 0.04
 
-write("seed/lesson_nonparam_t6.json", VIS, "1.5",
+write("seed/lesson_nonparam_t6.json", VIS, "1.6",
       "visuals added: clustered and alternating rows, KS formula anatomy, step curve with largest gap, PPPFFP run row, exact runs null; "
       "verified D = 0.15 in the worked data, run counts 2 and 10, runs null mean 6 and variance 20/9 over 252 orderings.")

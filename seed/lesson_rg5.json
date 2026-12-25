@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.5 Multicollinearity",
  "engine": "B",
  "engineName": "Diagnose near-linear dependence among regressors and reason about what it changes in OLS.",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
  "estMin": 90,
  "objectives": [
@@ -76,7 +76,7 @@
    "why": "Classical econometric discussion of collinearity."
   }
  ],
- "provenance": "v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -208,11 +208,18 @@
    "scenario": {
     "teaser": "A housing model includes two measures of size",
     "title": "The overlapping predictor problem",
+    "uses": "Multicollinearity",
     "body": [
      "A housing analyst includes floor area in square metres and floor area in square feet as separate regressors. The two columns are almost perfectly proportional.",
      "Many combinations of the two coefficients produce nearly the same fitted values. A small change in the sample can shift the estimated weight from one size variable to the other.",
      "The model can retain a high R² because the size information is still present. Yet individual standard errors can be large, signs can look unstable and separate coefficient interpretations become unreliable.",
      "The problem is not that the response is unexplained; it is that the predictors do not provide enough independent variation to isolate their individual effects."
+    ],
+    "heads": [
+     "The situation",
+     "Many coefficients, one fit",
+     "What the output looks like",
+     "What the trouble is"
     ],
     "q": "What is difficult to identify in this example?\nThen try: regressing one size variable on the other predictors gives R² = 0.99. Find its VIF. By what factor is its standard error inflated?",
     "answer": "The separate effects of the two highly overlapping size variables.\nVIF = 1/(1 − 0.99) = 100. The standard error is √100 = 10 times what it would be if this variable were uncorrelated with the others."
@@ -943,11 +950,18 @@
    "scenario": {
     "teaser": "A VIF report flags one predictor",
     "title": "Read the diagnostic, not just the threshold",
+    "uses": "Variance inflation factor",
     "body": [
      "A model reports R²_j=0.90 when predictor xⱼ is regressed on the remaining explanatory variables. Its VIF is 1/(1−0.90)=10.",
      "This indicates that the variance of the coefficient estimator is inflated relative to an orthogonal-design benchmark, conditional on the other model assumptions.",
      "The value 10 is often used as a warning threshold, but it does not prove that the model is unusable. The analyst should inspect coefficient uncertainty, scientific purpose, sample design and whether prediction or interpretation is the priority.",
      "A diagnostic is evidence to investigate, not an automatic instruction to delete the predictor."
+    ],
+    "heads": [
+     "The situation",
+     "What it says",
+     "What it does not prove",
+     "Use it as evidence"
     ],
     "q": "What is the VIF when R²_j=0.90?",
     "answer": "10."

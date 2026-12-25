@@ -40,4 +40,4 @@ VIS["s8"] = [dict(id="mvt-family", kind="flow", title="How the three theorems ne
                  {"id": "r", "r": 2, "c": 0, "label": "Rolle: f'(c) = 0", "kind": "end"}],
     edges=[{"from": "c", "to": "l", "label": "take g(x) = x"}, {"from": "l", "to": "r", "label": "f(a) = f(b)"}],
     caption="Each theorem is the one above it with a special choice. Rolle needs the most conditions on the data and gives the simplest conclusion.")]
-write("seed/lesson_ma5.json", VIS, "1.5", "visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy.")
+write("seed/lesson_ma5.json", VIS, "1.6", "visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy.")

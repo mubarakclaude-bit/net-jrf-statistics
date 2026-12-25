@@ -64,7 +64,9 @@ Hard floors, all validator-enforced:
 - ≥ 4 `objectives`, each something the learner can *do*
 - ≥ 3 `prereq` entries — these become the foundation drill
 - ≥ 2 `guided` scenes, the last one a **transfer** case the lesson has not shown
-- ≥ 2 `scenario` blocks, each ≥ 400 characters of `body`
+- ≥ 2 `scenario` blocks, each ≥ 400 characters and ≤ 200 words of `body`. A case is read in steps: `uses` names the idea at work, `heads`
+  gives one short heading per paragraph (the first is "The situation"), `facts` may show 2–4 `[label, figure]` pairs that the case
+  states, `q` and `answer` end it (the answer stays closed until asked for) and `close` is an optional line to take away
 - ≥ 1 `flow` diagram
 - `howto`, `traps`, `revision` and `provenance` all present
 - every non-self-check scene carries `ask: {q, nudge}`

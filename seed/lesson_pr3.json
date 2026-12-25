@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Conditioning → Conditional expectation and total variance",
  "engine": "B",
  "engineName": "Probability — splitting variability into the part a variable explains and the rest",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -196,7 +196,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.10, December 2026: a summary table for the text-only s10 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.11, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.10, December 2026: a summary table for the text-only s10 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -274,12 +274,20 @@
    "scenario": {
     "teaser": "An insurer prices a policy on the average claim rate and is repeatedly surprised by bad years.",
     "title": "The average was right and the reserves were wrong",
+    "uses": "Overdispersion",
     "body": [
      "An insurer's motor policies average one claim per policy per year. The actuary treats the claims as Poisson with that mean and sets the reserves.",
      "The average proves right, but bad years are worse and more frequent than the model allows.",
      "Policyholders are not alike. Each has their own claim rate, so claims arise in two stages: a rate is drawn, then the claims at that rate. The law of total variance gives\n    variance = average Poisson variance + variance of the rates\nThe model kept the first part and left out the second.",
      "A Poisson count with a random rate always has variance above its mean. This is overdispersion. If the rates follow a Gamma distribution, the counts are negative binomial, which is why insurers use that model. Section 7 derives it.",
      "Checking averages could not reveal this, because both models have the same mean. Compare the variance with the mean instead."
+    ],
+    "heads": [
+     "The situation",
+     "What went wrong",
+     "Policyholders differ",
+     "Variance above the mean",
+     "How to find it"
     ],
     "q": "Why did the Poisson model get the mean right and the variance wrong?",
     "answer": "Because the tower property makes the mean insensitive to the heterogeneity: E(Y) = E[E(Y|X)] = E(X), so the portfolio mean is the average rate whether or not rates vary.\nThe variance has no such property — it picks up both E[Var(Y|X)] and Var[E(Y|X)], and the Poisson model silently set the second term to zero. Heterogeneity in the population affects the variance and leaves the mean untouched, so a model can be calibrated correctly on averages and still be badly wrong about risk."
@@ -1687,13 +1695,34 @@
    "scenario": {
     "teaser": "A multi-centre trial reports an interval that is far too narrow, and the reason is a term set to zero.",
     "title": "Why a random effect is not optional",
+    "uses": "Law of total variance",
     "body": [
-     "A trial runs at twelve centres. Each centre has its own baseline response level — differences in patient mix, staff, measurement habits — and within a centre, responses scatter around that level.",
-     "An analyst pools all patients and computes a single mean and standard error as though every observation came from one homogeneous population. That treats the centre effect as zero, which means setting the between term of the law of total variance to zero.",
-     "The consequence is in the arithmetic above. If the between-centre variance is four times the within-centre variance, the true standard deviation is √5 times the one assumed, so intervals are less than half as wide as they should be and the stated 95% coverage is nothing like 95%.",
-     "The repair is to model the centre effect as random: Y given centre is normal around that centre's level, and the levels themselves are normal around a grand mean. That is exactly the two-stage structure of this section, and the two variances are called the within-group and between-group variance components.",
-     "What makes the normal–normal case special is that the marginal is still normal, so the whole analysis stays tractable — the variances simply add. For most other pairings the marginal has no convenient form and one works with the moments alone.",
-     "The general lesson is the insurer's again in a different setting: pooling heterogeneous groups gets the mean right and the uncertainty wrong, and the error is always in the direction of overconfidence."
+     "A trial runs at twelve centres. Each has its own baseline response, because patients, staff and habits of measurement differ. Within a centre, responses scatter around that level.",
+     "All patients were pooled, with one mean and one standard error, as if they came from one uniform population. That sets the between-centre term of the law of total variance to zero.",
+     "If the between-centre variance is four times the within-centre variance, the true standard deviation is √5 times the one assumed. The intervals are less than half as wide as they should be, so their real coverage is far below 95%.",
+     "Treat the centre effect as random. Given the centre, Y is normal around that centre's level, and the levels are normal around a grand mean. The two variances are the variance components.\nWith normal at both stages the marginal is normal too, and the variances add. Most other pairs give no convenient form.",
+     "Pooling unlike groups gets the mean right and the uncertainty too small."
+    ],
+    "heads": [
+     "The situation",
+     "What the analyst did",
+     "What it costs",
+     "The repair",
+     "The general lesson"
+    ],
+    "facts": [
+     [
+      "Centres",
+      "twelve"
+     ],
+     [
+      "Between-centre variance",
+      "four times the within"
+     ],
+     [
+      "True SD",
+      "√5 times the one assumed"
+     ]
     ],
     "q": "Why does pooling heterogeneous centres leave the estimated mean roughly right while making the interval badly wrong?",
     "answer": "Because the tower property makes the mean insensitive to the grouping — averaging the centre means recovers the grand mean whether or not the centres differ.\nThe variance has no such property: pooling discards Var[E(Y | centre)] entirely, so the reported uncertainty omits the between-centre component. The estimate is near-unbiased and the interval around it is too narrow, which is the worst combination because the result looks both correct and precise."

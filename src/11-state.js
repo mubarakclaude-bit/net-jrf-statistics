@@ -9,10 +9,10 @@ const S={fullCatalog:null,subject:"statistics",db:null,user:null,uid:null,sample
   mode2:null,navOpen:((typeof window!=="undefined"&&window.innerWidth)||1200)>980,
   aideOpen:((typeof window!=="undefined"&&window.innerWidth)||1200)>980,
   learn:{topicId:null,lessonId:null,i:-1,seen:{},viz:{},steps:{},reveal:{},blanks:{},
-         hints:{},verd:{},solShown:{},said:{},nudge:{},flip:{},scen:{},found:{},quiz:null,showRev:false},
+         hints:{},verd:{},solShown:{},said:{},nudge:{},flip:{},scen:{},scenA:{},found:{},quiz:null,showRev:false},
   filt:{mod:"",fmt:"",src:"",st:"",paper:""},drill:null,mock:null};
 function resetLearn(tid){
   S.learn={topicId:tid||null,lessonId:null,i:-1,seen:{},viz:{},steps:{},reveal:{},blanks:{},
-    hints:{},verd:{},solShown:{},said:{},nudge:{},flip:{},scen:{},found:{},quiz:null,showRev:false};
+    hints:{},verd:{},solShown:{},said:{},nudge:{},flip:{},scen:{},scenA:{},found:{},quiz:null,showRev:false};
   if(tid){const st=S.topics[tid]||{};(st.seen||[]).forEach(id=>{S.learn.seen[id]=1})}
 }

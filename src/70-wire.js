@@ -221,6 +221,9 @@ function wireAll(){
     S.learn.found=S.learn.found||{};
     const bag=S.learn.found[p[0]]=S.learn.found[p[0]]||{};
     bag[p[1]]=p[2];render()});
+  on("[data-scena]",e=>{const id=e.dataset.scena;S.learn.scenA=S.learn.scenA||{};
+    S.learn.scenA[id]=!S.learn.scenA[id];render();
+    const b=document.querySelector('[data-scena="'+id+'"]');if(b)b.focus({preventScroll:true})});
   on("[data-scen]",e=>{const id=e.dataset.scen;S.learn.scen=S.learn.scen||{};
     S.learn.scen[id]=!S.learn.scen[id];render();
     if(S.learn.scen[id]){const el=document.querySelector(".scenwrap");if(el)el.scrollIntoView({block:"nearest"})}});
