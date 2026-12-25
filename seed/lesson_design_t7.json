@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Missing observations",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.4",
+  "version": "4.5",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -167,7 +167,7 @@
       "Forgetting the one-df error adjustment."
     ]
   },
-  "provenance": "v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
+  "provenance": "v4.5, December 2026: added the upward bias of the treatment sum of squares, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
   "anchors": [],
   "scenes": [
     {
@@ -738,6 +738,11 @@
           "t": "assume",
           "h": "Do not count it as observed",
           "body": "The filled cell fits the model perfectly by construction, so it adds nothing to the error. Treating it as a real observation would make the error mean square too small.\nThe completed table also slightly overstates the treatment SS, so read a borderline F with care. Always report that a value was estimated."
+        },
+        {
+          "t": "step",
+          "h": "The treatment SS from the completed table is too large",
+          "body": "The estimate x̂ makes the ERROR sum of squares right. The treatment sum of squares worked out from the completed table is biased upward. In an RBD the excess is\n    [B − (t − 1)x̂]² / [t(t − 1)]\nTake t = 4, r = 3, B = 33, T = 18, G = 111. Then x̂ = (99 + 72 − 111)/6 = 10, and the excess is (33 − 30)²/12 = 0.75. Subtract it before the F test.\nThe error df also falls by one, here from 6 to 5."
         }
       ],
       "ask": {

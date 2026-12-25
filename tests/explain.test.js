@@ -258,6 +258,14 @@ check("every question that names a concept shows its card", named.length > 4000 
 const open_ = named.filter(q => / open>/.test(api.remindHTML(q))), flat = s => s.toLowerCase().replace(/\s/g, "");
 const leaks = open_.filter(q => { const k = flat(q.options["ABCD".indexOf(q.answer)] || ""); return k.length > 6 && flat(S.concepts[q.concept].remember).includes(k); });
 check("an open reminder never contains the keyed option", open_.length > 0 && !leaks.length, leaks.slice(0, 5).map(q => q.id).join(" "));
+const doubtful = allQ.filter(q => q.checked && q.checked.status === "manual");
+check("an answer in doubt says so, and no other answer does", doubtful.length > 0 && doubtful.every(q => /This answer is in doubt/.test(show(q))) && !allQ.some(q => !doubtful.includes(q) && /in doubt/.test(show(q))));
+const exams = JSON.parse(fs.readFileSync(path.join(ROOT, "seed/meta_exams.json"), "utf8")).exams;
+check("every exam in the syllabus map gives its source and names real concepts", exams.every(e => e.source && e.concepts.length && e.concepts.every(c => S.concepts[c])), exams.flatMap(e => e.concepts.filter(c => !S.concepts[c])).join(" "));
+const umvue = named.find(q => q.concept === "inference-t3.umvue"), dw = named.find(q => q.concept === "regression-t6.dw");
+check("syllabus relevance is shown apart from where the question came from", /On the syllabus of:<\/b> UGC NET Statistics, GATE Statistics/.test(show(umvue)) && !/On the syllabus of:[^.]*GATE/.test(show(dw)) && /This question:<\/b> written for this lesson/.test(show({ ...umvue, source: "mastery" })));
+const lacking = Object.entries(require("../tools/lesson-coverage").coverage(docs)).filter(([, c]) => c.adequate === "not assessed").map(x => x[0]);
+check("every concept card has its lesson assessed", !lacking.length, lacking.join(" "));
 const bareQ = { id: "x", format: "single", stem: "s", options: ["1", "2", "3", "4"], answer: "A", explanation: "Because." };
 check("a question with none of the new fields, or an unknown concept, still renders", /Because/.test(show(bareQ)) && !/undefined|xwhy|xexamcard/.test(show(bareQ) + show({ ...bareQ, concept: "no.such" })) && api.remindHTML(bareQ) === "");
 const raw = allQ.filter(q => q.moduleId !== "rprog" && !/^rprog/.test(q.topic || "") && !/^rprog/.test(q.concept || "") && !/^rprog/.test(q.id) && !/^rp|^j26v-q50/.test(q.id))   // R code, where ^ is an operator
