@@ -6,7 +6,7 @@
  "breadcrumb": "Module 9 · R Programming · Scoping Rules",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.4",
+ "version": "1.5",
  "status": "review",
  "estMin": 60,
  "objectives": [
@@ -166,7 +166,7 @@
   "note": "Platform mastery settings; not an NTA rule."
  },
  "anchors": [],
- "provenance": "v1.4, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): one stock hint shown under all thirteen questions replaced by a hint for each; repeated prerequisite notes and rules rewritten; problems no longer give their answers away. v1.1, December 2026: added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
+ "provenance": "v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): one stock hint shown under all thirteen questions replaced by a hint for each; repeated prerequisite notes and rules rewritten; problems no longer give their answers away. v1.1, December 2026: added 4 visuals (enclosing versus calling flow, lookup table, assignment versus superassignment table, two-counter table); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t3: Scoping rules; State; importance 2; estimated question share 0.67 and marks 1.3. No direct R-scoping PYQ was identified in the available June 2026 Paper 2 repository bank; no PYQ anchor is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -220,9 +220,16 @@
    "scenario": {
     "teaser": "A reusable pricing function",
     "title": "A function called from a temporary workspace",
+    "uses": "Lexical scoping",
     "body": [
-     "A pricing function is created in an environment where tax_rate=0.05. Later, another function is called from a temporary workspace where tax_rate=0.10. The pricing function refers to tax_rate but does not receive it as an argument and does not create a local binding with that name. The two values are deliberately different so that the lookup rule can be observed.",
+     "A pricing function is created in an environment where tax_rate=0.05. Later, another function is called from a temporary workspace where tax_rate=0.10.",
+     "The pricing function refers to tax_rate but does not receive it as an argument and does not create a local binding with that name. The two values are deliberately different so that the lookup rule can be observed.",
      "R uses lexical scoping. The function remembers the environment in which it was created, and that environment is the starting point for resolving its free variables after local arguments and assignments are checked. The caller's temporary tax_rate is not automatically inserted into this lookup chain, so it cannot replace the function's enclosing binding."
+    ],
+    "heads": [
+     "The situation",
+     "Two values, one name",
+     "Which value R finds"
     ],
     "q": "Which tax_rate is found if no nearer binding exists?",
     "answer": "0.05."
@@ -685,9 +692,16 @@
    "scenario": {
     "teaser": "A nested counter",
     "title": "A counter retained by a closure",
+    "uses": "Closures",
     "body": [
      "A factory function creates a local variable named counter and then returns an inner function. The inner function uses counter <<- counter+1 and then returns counter. The factory has already finished executing by the time the learner calls the returned function several times, so the example tests whether the inner function retains access to its creation environment.",
-     "The returned inner function is a closure: it retains its enclosing environment while it remains reachable. The counter binding is stored in that retained environment, and superassignment searches outward from the inner function's evaluation environment to find and update it. Each call therefore sees the value left by the previous call, even though the factory call has returned."
+     "The returned inner function is a closure: it retains its enclosing environment while it remains reachable. The counter binding is stored in that retained environment, and superassignment searches outward from the inner function's evaluation environment to find and update it.",
+     "Each call therefore sees the value left by the previous call, even though the factory call has returned."
+    ],
+    "heads": [
+     "The situation",
+     "The function keeps its workspace",
+     "What each call sees"
     ],
     "q": "Why can the returned function still access counter?",
     "answer": "It retains the factory environment as its enclosing environment."

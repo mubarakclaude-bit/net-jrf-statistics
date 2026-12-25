@@ -43,4 +43,4 @@ VIS["s6"] = [chart("mv-bias-factor", "line", "How much the MLE undershoots, by s
     ns, [series("E(Σ̂)/Σ = (n − 1)/n", [(k - 1) / k for k in ns])], at=0, xlab="n", ylab="fraction of the true value", ymin=0.4, ymax=1,
     marks=[{"x": 3, "label": "n = 3: 2/3"}],
     caption="The shortfall is Σ/n: 33 percent for n = 3, 10 percent for n = 10. Simulation of 20,000 samples agrees with (n − 1)/n at n = 3 and n = 10.")]
-write(SEED, VIS, "1.4", "visuals added: MLE vs unbiased ellipse, variance profile likelihood, bias factor; every number computed in visuals_mv7.py")
+write(SEED, VIS, "1.5", "visuals added: MLE vs unbiased ellipse, variance profile likelihood, bias factor; every number computed in visuals_mv7.py")

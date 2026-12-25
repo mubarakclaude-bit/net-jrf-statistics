@@ -90,5 +90,5 @@ VIS["s6"] = [chart("clt-error", "line", "How far the normal is off: a skewed par
     ymin=0, ymax=0.25,
     caption="Both go to zero, but the skewed parent needs far more terms for the same accuracy. This is the statement that the approximation depends on the parent.")]
 
-write("seed/lesson_pr9.json", VIS, "1.3",
+write("seed/lesson_pr9.json", VIS, "1.4",
       "visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2.")

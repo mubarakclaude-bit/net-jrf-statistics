@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Generalized inverses and linear models",
  "engine": "B",
  "engineName": "Mathematics — inverse identities beyond full rank",
- "version": "1.5",
+ "version": "1.6",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
+ "provenance": "v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -493,10 +493,16 @@
    "scenario": {
     "teaser": "A redundant predictor makes a design matrix rank deficient.",
     "title": "A generalized inverse in an over-specified regression",
+    "uses": "Moore–Penrose inverse",
     "body": [
      "Suppose two columns of a design matrix are identical. The coefficient vector is not uniquely determined: adding a value to one coefficient and subtracting it from the other leaves fitted values unchanged.",
      "The ordinary inverse (XᵀX)⁻¹ does not exist. The Moore–Penrose inverse X⁺ still gives a least-squares solution, selecting the minimum-Euclidean-norm coefficient vector among all least-squares solutions.",
      "The fitted vector XX⁺y is unique even when the coefficient representation is not. This separates prediction from parameter identifiability."
+    ],
+    "heads": [
+     "The situation",
+     "Choose one solution",
+     "What stays unique"
     ],
     "q": "With two identical columns, every solution satisfies β₁ + β₂ = 6. Compare (6, 0) with (3, 3). Which one does the Moore–Penrose inverse choose?",
     "answer": "Both give the same fitted values. Their squared lengths are 36 and 18.\nMoore–Penrose chooses the shortest solution, (3, 3). It is a convention, not evidence that the two effects are equal."
@@ -933,10 +939,16 @@
    "scenario": {
     "teaser": "The fitted values remain unique despite non-unique coefficients.",
     "title": "Least squares with redundant predictors",
+    "uses": "Least squares without full rank",
     "body": [
      "When columns of X are linearly dependent, several coefficient vectors can produce the same fitted vector. The ordinary normal-equation inverse fails, but least-squares fitted values remain well-defined.",
      "The Moore–Penrose inverse chooses the minimum-norm coefficient solution β̂=X⁺y. The fitted vector XX⁺y is the orthogonal projection of y onto Col(X).",
      "Thus prediction can be unique even when individual regression coefficients are not identifiable. Estimability asks which linear combinations of those coefficients are determined by the model."
+    ],
+    "heads": [
+     "The situation",
+     "The minimum-norm solution",
+     "Prediction and estimation differ"
     ],
     "q": "Two solutions of the same least-squares problem are (6, 0) and (3, 3). Which of β₁, β₁ + β₂ and β₁ − β₂ is estimable?",
     "answer": "Only β₁ + β₂. It is 6 for both solutions.\nβ₁ is 6 or 3, and β₁ − β₂ is 6 or 0. A quantity that changes from one solution to another is not determined by the model."

@@ -63,4 +63,4 @@ VIS["s6"] = [chart("mv-R2-r12", "line", "R² depends on how the predictors corre
     marks=[{"x": 0.2, "label": "r₁₂ = 0.2"}, {"x": float(b_ / a), "label": "r₁₂ = rY2/rY1", "style": "alt"}],
     caption="Overlapping predictors share information, so R² is smaller. At r₁₂ = rY2/rY1 the second predictor adds nothing, and the curve touches the "
             "R² of X₁ alone.")]
-write(SEED, VIS, "1.4", "visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py")
+write(SEED, VIS, "1.5", "visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py")

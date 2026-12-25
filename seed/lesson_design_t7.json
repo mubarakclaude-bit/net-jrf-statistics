@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Missing observations",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.8",
+  "version": "4.9",
   "status": "approved",
   "estMin": 96,
   "objectives": [
@@ -167,7 +167,7 @@
       "Forgetting the one-df error adjustment."
     ]
   },
-  "provenance": "v4.8, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: added the upward bias of the treatment sum of squares, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
+  "provenance": "v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: added the upward bias of the treatment sum of squares, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: teaching rewrite (teach_de2.py): shows where the missing-plot formula comes from (the value whose residual is zero) and checks both worked estimates against it; computes the effect of the double count (14 instead of 16.5); stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.3, December 2026: corrected the RBD missing-plot formula from (tB+rT−G) to (rB+tT−G)/[(t−1)(r−1)], with r blocks, t treatments, B the block total and T the treatment total; verified by exact least-squares minimisation for unequal r and t (the two forms agree only when t=r, so the worked values 16.5 and 28.5 stand). v4.3, December 2026: visuals added: layout of B, T and G around a missing RBD cell, error SS parabola minimised at 16.5, Latin-square missing cell with R, C, T, df table after one estimate; verified by exact least-squares minimisation that the RBD (rB + tT - G)/((t-1)(r-1)) and Latin-square estimators minimise SS_E, worked values 16.5 and 28.5, df counts. Original GPT-authored lesson for design-t7. No official PYQ is claimed. Covers one missing observation in RBD and Latin square designs, ANOVA recalculation and error-df adjustment. Multiple missing values are treated as requiring simultaneous or iterative methods; the simple formulas are not presented as universal imputation procedures. Independent mathematical audit 2026-11-14 added the p=2 boundary for the Latin-square single-missing-value estimator: its denominator and residual degrees of freedom are zero.",
   "anchors": [],
   "scenes": [
     {
@@ -229,10 +229,16 @@
       "scenario": {
         "teaser": "One crop plot is lost in a complete RBD.",
         "title": "Identify the required totals",
+        "uses": "Missing plot in an RBD",
         "body": [
           "Three treatments are grown in three blocks, and the plot with treatment 2 in block 3 is lost. Two totals pass through the empty cell.",
           "B is the block total: add the two plots that survive in block 3. T is the treatment total: add the two plots that survive for treatment 2. G is the total of all eight surviving plots.",
           "All three are sums of real harvests. Nothing has been guessed yet. The number of treatments is t = 3 and the number of blocks is r = 3. Write these five values down first, with their labels. Most lost marks come from swapping t with r, or B with T."
+        ],
+        "heads": [
+          "The situation",
+          "Two totals through the gap",
+          "Put them together"
         ],
         "q": "Which two totals correspond to the missing cell's row and column in an RBD?",
         "answer": "Its treatment total T and its block total B."
@@ -708,10 +714,26 @@
       "scenario": {
         "teaser": "A student adds a provisional x=10 to the grand total before applying the formula.",
         "title": "Spot the double count",
+        "uses": "Missing plot formula",
         "body": [
           "Go back to the worked RBD: r = 3, t = 3, B = 20, T = 18 and G = 48, and the correct estimate is 66/4 = 16.5.",
           "The student writes G = 48 + 10 = 58, because ten looked like a reasonable yield. The numerator becomes 60 + 54 − 58 = 56, and the estimate is 56/4 = 14.",
           "Nothing in the working looks wrong, and 14 is a believable yield. That is what makes the slip dangerous. The answer now depends on the guess: start from a different guess and you get a different estimate. A correct method gives 16.5 whatever anyone guessed."
+        ],
+        "heads": [
+          "The situation",
+          "The slip",
+          "Why it is hard to notice"
+        ],
+        "facts": [
+          [
+            "Correct estimate",
+            "16.5"
+          ],
+          [
+            "With the slip",
+            "14"
+          ]
         ],
         "q": "Should the missing value be included in G when calculating the estimate?",
         "answer": "No. G must exclude the missing observation."

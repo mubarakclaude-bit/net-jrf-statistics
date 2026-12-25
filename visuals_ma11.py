@@ -48,4 +48,4 @@ VIS["s6"].append(chart("tangency", "line", "Slide the level line x + y = c acros
     None, [series("constraint x² + y² = 1", cy, x=cx), series("level line x + y = c", y0, "alt", x=x0)],
     at=1, equal=True, xmin=-2, xmax=2, ymin=-2, ymax=2, xlab="x", ylab="y", frames=fr, ms=1300,
     caption="Press play. While the line cuts the circle, a larger c is still reachable. The largest c that meets the circle is where the line only touches it: there the circle's normal ∇g and the line's normal ∇f = (1, 1) point the same way."))
-write("seed/lesson_ma11.json", VIS, "1.6", "a note for every position of the level line; visual added: level line sliding across the constraint circle, animated; computed with numpy.")
+write("seed/lesson_ma11.json", VIS, "1.7", "a note for every position of the level line; visual added: level line sliding across the constraint circle, animated; computed with numpy.")

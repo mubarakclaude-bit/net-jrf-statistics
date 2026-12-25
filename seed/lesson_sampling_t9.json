@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → PPSWOR → Variance estimation and ordered estimators",
   "engine": "B",
   "engineName": "Check pairwise variance coefficients and distinguish ordered from unordered estimators.",
-  "version": "1.9",
+  "version": "1.10",
   "status": "review",
   "estMin": 95,
   "objectives": [
@@ -95,9 +95,18 @@
       "scenario": {
         "teaser": "Two units with unequal inclusion chances",
         "title": "The sign comes from the pair coefficient",
+        "uses": "Sen–Yates–Grundy variance estimator",
         "body": [
-          "Take a fixed-size design in which every pair has a positive joint inclusion probability πᵢⱼ. Each pair in the sample adds one term to the SYG estimate:\n    [(πᵢπⱼ − πᵢⱼ)/πᵢⱼ] × (yᵢ/πᵢ − yⱼ/πⱼ)²\nThe square is never negative, so the sign comes from the first bracket. If πᵢⱼ ≤ πᵢπⱼ for every pair, no term is negative, and neither is the estimate, for any sample.\nIf some pair breaks that condition, its term is negative. The total may still be positive. So the correct statement carries a condition: SYG is not always nonnegative.",
+          "Take a fixed-size design in which every pair has a positive joint inclusion probability πᵢⱼ. Each pair in the sample adds one term to the SYG estimate:\n    [(πᵢπⱼ − πᵢⱼ)/πᵢⱼ] × (yᵢ/πᵢ − yⱼ/πⱼ)²",
+          "The square is never negative, so the sign comes from the first bracket. If πᵢⱼ ≤ πᵢπⱼ for every pair, no term is negative, and neither is the estimate, for any sample.",
+          "If some pair breaks that condition, its term is negative. The total may still be positive. So the correct statement carries a condition: SYG is not always nonnegative.",
           "The design's joint inclusion probabilities, not merely its first-order probabilities, control this property."
+        ],
+        "heads": [
+          "The situation",
+          "Where the sign comes from",
+          "When the condition fails",
+          "What controls it"
         ],
         "q": "What inequality gives nonnegative pair coefficients?\nThen try: πᵢ = 0.5 and πⱼ = 0.4. Find the bracket when πᵢⱼ = 0.10 and when πᵢⱼ = 0.25.",
         "answer": "π_ij≤π_iπ_j for every relevant pair.\nπᵢπⱼ = 0.20. The bracket is (0.20 − 0.10)/0.10 = 1 in the first case. In the second it is (0.20 − 0.25)/0.25 = −0.2, so that pair pulls the estimate down."
@@ -785,9 +794,18 @@
       "scenario": {
         "teaser": "PPS without replacement sample of two villages",
         "title": "Order changes the estimate",
+        "uses": "Des Raj's ordered estimator",
         "body": [
-          "A survey selects two villages one after the other, with probability proportional to a size measure and without replacement.\nFirst village: initial probability p₁ = 0.2, study value y₁ = 10.\nSecond village: initial probability p₂ = 0.3, study value y₂ = 12.\nDes Raj's estimator uses the first draw's probability in the correction for the second draw. The two draws give\n    10/0.2 = 50\n    10 + 12(1 − 0.2)/0.3 = 42\nand their average is 46.\nReverse the draw order and the correction uses p₂ instead, so the result changes. The order is therefore part of the data that this estimator needs.",
+          "A survey selects two villages one after the other, with probability proportional to a size measure and without replacement.\nFirst village: initial probability p₁ = 0.2, study value y₁ = 10.\nSecond village: initial probability p₂ = 0.3, study value y₂ = 12.",
+          "Des Raj's estimator uses the first draw's probability in the correction for the second draw. The two draws give\n    10/0.2 = 50\n    10 + 12(1 − 0.2)/0.3 = 42\nand their average is 46.",
+          "Reverse the draw order and the correction uses p₂ instead, so the result changes. The order is therefore part of the data that this estimator needs.",
           "The variance estimate is a nonnegative squared-difference expression for this two-draw case."
+        ],
+        "heads": [
+          "The situation",
+          "Two estimates, then their average",
+          "What if the order changes?",
+          "Is its variance estimate ever negative?"
         ],
         "q": "What feature of the observed sample must be retained?",
         "answer": "The order in which the two units were selected."
@@ -1060,7 +1078,7 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.8, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.4, December 2026: corrected the SYG statement in s1 (intuition), which put one half in front of the sum over unordered pairs. That sum has no half, as the s3 formula already says; the half belongs to a sum over ordered pairs i≠j. Exact check on an N = 4, n = 2 design: the unordered-pair sum averages to the true variance 184/5; with the half it would average to 92/5. v1.3, December 2026: visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py.",
+  "provenance": "v1.10, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.8, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.6, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.5, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.4, December 2026: corrected the SYG statement in s1 (intuition), which put one half in front of the sum over unordered pairs. That sum has no half, as the s3 formula already says; the half belongs to a sum over ordered pairs i≠j. Exact check on an N = 4, n = 2 design: the unordered-pair sum averages to the true variance 184/5; with the half it would average to 92/5. v1.3, December 2026: visuals added: SYG coefficient curve, negative SYG estimate (exact design), Des Raj tree and all-order estimates; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t9. Practice items are original and are not represented as official PYQs. Formulas are checked against Singh and Mangat, Elements of Survey Sampling, sections 4.7–4.8, and IIT Kanpur Sampling Theory Chapter 7. The SYG nonnegativity statement is conditional on positive pairwise inclusion probabilities and π_ij≤π_iπ_j for all relevant pairs; no blanket claim is made for arbitrary designs. Independent audit on 2026-11-14 corrected Murthy's n=2 unbiased variance estimator: the numerator factor is (1−p₁−p₂), not (p₁+p₂). The transfer example now uses p₁=0.2 and p₂=0.4 so the two expressions no longer coincide; exact arithmetic is checked in verify_sampling_t9.py.",
   "anchors": [
     {
       "paper": "j26",

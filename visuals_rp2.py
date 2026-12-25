@@ -100,6 +100,6 @@ VIS["s9"].append(compare("break-vs-return", "break leaves the loop; return() lea
      ("if (i == 3) return(i)", "och", ["Function stops with i = 3", "i * 10 is never evaluated", "The function returns %s" % v2])],
     at=1, caption="Same loop, same i = 3, two different results. break only ends the loop; return() ends the whole call."))
 
-write("seed/lesson_rprog_t2.json", VIS, "1.4",
+write("seed/lesson_rprog_t2.json", VIS, "1.5",
       "added 5 visuals (accumulator trace, while trace, return exit table, 1:n versus seq_len table, break versus return comparison); "
       "every R output shown was run in R and asserted equal to the value displayed.")

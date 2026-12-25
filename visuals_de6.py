@@ -106,6 +106,6 @@ VIS["s10"] = [plotgrid("pbibd-concurrence", "Concurrence by associate class",
     key=[("dim", "own replication r = 2"), ("ok", "first associates: λ₁ = 2"), ("ac", "second associates: λ₂ = 1")],
     caption="The value in a cell depends only on the pair's associate class: 2 for first associates, 1 for second. "
             "This is the pattern the lesson's last worked problem describes.")]
-write("seed/lesson_design_t6.json", VIS, "4.6",
+write("seed/lesson_design_t6.json", VIS, "4.8",
       "visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; "
       "verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts.")

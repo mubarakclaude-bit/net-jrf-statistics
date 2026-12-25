@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Size and power",
  "engine": "C",
  "engineName": "Testing — fixing one error rate and measuring the other",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 99,
  "objectives": [
@@ -169,7 +169,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.9, December 2026: checked against the redesign brief: a five-part comparison table added (visuals_prompt.py). v1.8, December 2026: passages with many relations set on separate lines (visuals_text.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.10, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a five-part comparison table added (visuals_prompt.py). v1.8, December 2026: passages with many relations set on separate lines (visuals_text.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "anchors": [
   {
    "paper": "j26",
@@ -249,12 +249,20 @@
    "scenario": {
     "teaser": "A dairy has four minutes to decide whether a milk tanker has been watered down.",
     "title": "The tanker at the gate",
+    "uses": "Type I and Type II errors",
     "body": [
-     "A collection dairy receives tankers all morning. Watered milk has a lower freezing point than pure milk, so the lab takes a sample and reads the freezing point. Pure milk sits near −0.545 °C; adding water pulls the reading up toward zero.",
-     "The rule in use is simple: if the reading is above a threshold, reject the tanker. H₀ is 'this tanker is pure'. Rejecting means sending it back.",
-     "Now the two mistakes. Sending back a pure tanker costs the dairy a supplier relationship and a day's milk — a false alarm. Accepting a watered tanker costs them a diluted batch and, if a regulator samples it, a penalty — a missed detection.",
-     "Notice that the dairy can set the threshold wherever it likes, and that is the only dial it has. Push the threshold up and almost no pure tanker is ever rejected, but watered tankers slip through. Pull it down and nothing slips through, but honest suppliers get turned away.",
-     "The one thing that improves both at once is a better reading — two samples instead of one, a more precise instrument. In statistics that is exactly the role of sample size. It is the only way to buy your way out of the trade-off rather than just moving along it."
+     "A dairy receives milk tankers all morning. Pure milk freezes near −0.545 °C, and added water moves the freezing point up towards zero. The lab reads the freezing point of a sample from each tanker.",
+     "H₀ says that this tanker is pure. If the reading is above a threshold, reject H₀ and send the tanker back.",
+     "Send back a pure tanker: a false alarm. It costs a day's milk and a supplier's goodwill.\nAccept a watered tanker: a missed detection. It costs a diluted batch and perhaps a penalty.",
+     "The dairy can only move the threshold. Raise it, and pure tankers are almost never rejected, but watered ones slip through. Lower it, and nothing slips through, but honest suppliers are turned away.",
+     "Take a better reading: two samples instead of one, or a more precise instrument. In Statistics that is the role of the sample size. It is how you reduce both errors instead of trading one for the other."
+    ],
+    "heads": [
+     "The situation",
+     "The rule",
+     "Two mistakes",
+     "One dial",
+     "How to improve both"
     ],
     "q": "If the dairy lowers its threshold, which of the two mistakes becomes more common, and which becomes rarer?",
     "answer": "Lowering the threshold means rejecting more often. So false alarms — rejecting pure tankers — become more common, and missed detections become rarer. In the language of this lesson, the size goes up and so does the power. They move together, which is why you cannot improve one without paying in the other."
@@ -280,11 +288,18 @@
    "scenario": {
     "teaser": "A seed company has to decide how many plots to plant before it can claim its new variety yields more.",
     "title": "How many plots?",
+    "uses": "Power and sample size",
     "body": [
-     "A seed company has a new paddy variety it believes yields more than the standard one. It will plant both on matched plots and compare mean yields. H₀ is 'no improvement'.",
-     "The agronomist asks a question the statistician cannot dodge: how many plots? Too few, and a real improvement of two quintals a hectare will fail to show up — the trial will end inconclusive and the season is gone. Too many, and the trial costs more than the information is worth.",
-     "This is the power calculation and nothing else. Fix α at 0.05 because a false claim of improvement is the error the regulator cares about. Decide the smallest improvement worth detecting — that is an agronomic judgement, not a statistical one.\nDecide what chance of detecting it you will accept, usually 0.80 or 0.90. Those three numbers and the plot-to-plot variation determine n, and there is only one answer.",
-     "What makes this worth seeing before the algebra is the direction of the reasoning. In the exam you are given n and asked for the power. In practice you are given the power you need and asked for n. Scene 9 does it that way round, and it is the harder of the two."
+     "A seed company believes that its new paddy variety yields more than the standard one. It will plant both on matched plots and compare the mean yields. H₀ says there is no improvement.",
+     "With too few, a real improvement of two quintals a hectare may not show, and the season is lost. With too many, the trial costs more than the information is worth.",
+     "α: 0.05, because a false claim of improvement is the error the regulator cares about.\nThe smallest improvement worth finding: this is for the agronomist to decide.\nThe chance of finding it: usually 0.80 or 0.90.\nTogether with the plot-to-plot variation, these three numbers fix n.",
+     "An exam usually gives you n and asks for the power. In practice you know the power you need and ask for n. Section 9 works in that harder direction."
+    ],
+    "heads": [
+     "The situation",
+     "How many plots?",
+     "What fixes the number",
+     "In the exam and in practice"
     ],
     "q": "Which of the three numbers the agronomist has to supply is not a statistical question at all?",
     "answer": "The smallest improvement worth detecting. No amount of statistics can tell you whether two quintals a hectare matters to a farmer — that is agronomy and economics. The statistician's job starts once that number is fixed, and a power calculation presented without it is hiding the one judgement that mattered."

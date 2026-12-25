@@ -96,5 +96,5 @@ V.add("s10", compare("three-diagnostics", "Which test for which setting",
      ("Durbin's h", "och", ["First-order, for models with yₜ₋₁", "Needs a usable variance expression", "If it fails, use Breusch–Godfrey"])],
     at=0, caption="Dynamic model, or order above 1: reach for Breusch–Godfrey first."))
 
-write("seed/lesson_rg6.json", V.out(), "4.6",
+write("seed/lesson_rg6.json", V.out(), "4.7",
       "visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r).")

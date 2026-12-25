@@ -790,20 +790,30 @@ function tableHTML(t){
     '</tbody></table></div>';
 }
 /* A real-world use of the idea, opened on demand and closed again without losing your place. */
+/* A case is read in steps: the situation, one short heading per later paragraph (heads runs parallel to body, and heads[0]
+   belongs to the situation), then a question whose answer stays closed until it is asked for. uses names the idea at work,
+   facts are the case's own figures, close is the line to take away. All but the paragraphs are optional. */
 function scenarioHTML(sc){
   const sn=sc.scenario;if(!sn)return"";
-  const open=(S.learn.scen||{})[sc.id];
+  const open=(S.learn.scen||{})[sc.id],uses=sn.uses?'<span class="scuses">'+richText(sn.uses)+'</span>':"";
   if(!open)return '<button class="scenbtn" data-scen="'+sc.id+'">'+
     '<span class="si">◉</span><span class="sb2"><b>Where this shows up in the real world</b>'+
     '<span>'+richText(sn.teaser||sn.title||"A worked case from practice")+'</span></span>'+
     '<span class="note">open ›</span></button>';
-  return '<div class="scenwrap"><div class="scenhd"><span class="si">◉</span>'+
-      '<b>'+richText(sn.title||"In the real world")+'</b>'+
-      '<button class="btn sm" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
-    '<div class="scenbody">'+paras(sn.body)+
+  const body=sn.body||[],heads=sn.heads||[],shown=(S.learn.scenA||{})[sc.id];
+  return '<div class="scenwrap" role="region" aria-label="Real-world case"><div class="scenhd"><span class="si">◉</span>'+
+      '<div class="sct2"><span class="sclbl">Real-world case</span><b>'+richText(sn.title||"In the real world")+'</b></div>'+
+      '<button class="btn sm" data-scen="'+sc.id+'" aria-label="Close the case">Close</button></div>'+
+    '<div class="scenbody">'+
+      (uses?'<p class="scidea">The idea at work: '+uses+'</p>':"")+
+      '<div class="scsit"><h4>'+esc(heads[0]||"The situation")+'</h4>'+teachHTML(body[0])+'</div>'+
+      ((sn.facts||[]).length?'<dl class="scfacts">'+sn.facts.map(f=>'<div><dt>'+richText(f[0])+'</dt><dd>'+richText(f[1])+'</dd></div>').join("")+'</dl>':"")+
+      (body.length>1?'<ol class="scsteps">'+body.slice(1).map((x,i)=>'<li>'+(heads[i+1]?'<h4>'+richText(heads[i+1])+'</h4>':"")+teachHTML(x)+'</li>').join("")+'</ol>':"")+
       (sn.flow?flowBlock(sn.flow):"")+
-      (sn.q?'<div class="scenq"><b>Have a go at this:</b> '+richText(sn.q)+'</div>':"")+
-      (sn.answer?'<div class="expl ok"><h4>'+(S.subject===DEFAULT_SUBJECT?"What the statistics tells us":"What this shows")+'</h4>'+richText(sn.answer)+'</div>':"")+
+      (sn.q?'<div class="scenq"><h4>Your turn</h4>'+partsHTML(sn.q)+
+        (sn.answer?'<button class="btn sm" data-scena="'+sc.id+'" aria-expanded="'+!!shown+'">'+(shown?"Hide the answer":"Show the answer")+'</button>'+
+          (shown?'<div class="scenans"><h4>Answer</h4>'+partsHTML(sn.answer)+'</div>':""):"")+'</div>':"")+
+      (sn.close?'<div class="scclose"><h4>Take away</h4>'+teachHTML(sn.close)+'</div>':"")+
       (sn.link?'<p class="note">'+richText(sn.link)+'</p>':"")+
       '<div class="row" style="margin-top:12px"><button class="btn" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
     '</div></div>';

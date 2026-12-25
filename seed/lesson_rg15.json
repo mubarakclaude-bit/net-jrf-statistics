@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.15 k-class estimators",
  "engine": "B",
  "engineName": "Connect OLS, 2SLS and LIML through the k-class estimator family.",
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Applied discussion of IV estimator behaviour and instrument strength."
   }
  ],
- "provenance": "v1.4, December 2026: a playable visual added to s7, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg15.py): the scalar k-class path from OLS (1.5) to 2SLS (2.5) with exact endpoints, the k-class anatomy, an OLS/2SLS/LIML comparison and a 2,000-sample simulation of the median estimate against kappa with four weak instruments (fixed seed). Asserts the endpoints, monotonicity in kappa, and the median falling toward the truth. Authored for UGC NET Statistics Paper 2 Unit VI. The scalar k-class cross-product example is original practice material and is verified exactly in verify_regression_t15.py. No June 2026 question is claimed as a direct k-class/LIML PYQ.",
+ "provenance": "v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s7, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg15.py): the scalar k-class path from OLS (1.5) to 2SLS (2.5) with exact endpoints, the k-class anatomy, an OLS/2SLS/LIML comparison and a 2,000-sample simulation of the median estimate against kappa with four weak instruments (fixed seed). Asserts the endpoints, monotonicity in kappa, and the median falling toward the truth. Authored for UGC NET Statistics Paper 2 Unit VI. The scalar k-class cross-product example is original practice material and is verified exactly in verify_regression_t15.py. No June 2026 question is claimed as a direct k-class/LIML PYQ.",
  "revision": {
   "sheet": [
    "M_Z=I−P_Z is the residual-maker matrix for the instrument space.",
@@ -201,11 +201,18 @@
    "scenario": {
     "teaser": "OLS and 2SLS as endpoints",
     "title": "Check the two special cases",
+    "uses": "k-class estimators",
     "body": [
      "An analyst has a structural regressor matrix X and an instrument projection P_Z. Define M_Z=I−P_Z and consider the k-class estimator.",
      "At κ=0, the factor I−κM_Z equals I, so the formula reduces to (X′X)⁻¹X′Y, the OLS estimator.",
      "At κ=1, the factor becomes I−M_Z=P_Z, so the estimator is (X′P_ZX)⁻¹X′P_ZY, the 2SLS estimator.",
      "These endpoint checks are the fastest way to verify whether a proposed k-class formula has been written correctly."
+    ],
+    "heads": [
+     "The situation",
+     "Set κ = 0",
+     "Set κ = 1",
+     "Why check the ends"
     ],
     "q": "Which estimator is obtained at κ=1?",
     "answer": "2SLS, because I−M_Z=P_Z."
@@ -633,11 +640,18 @@
    "scenario": {
     "teaser": "Many weak instruments in a small sample",
     "title": "LIML is not a magic fix",
+    "uses": "LIML and weak instruments",
     "body": [
      "A researcher has many excluded instruments relative to the sample size. The first stages are weak, and 2SLS estimates are highly variable.",
      "LIML may have more favourable finite-sample median bias in some such designs, and a Fuller adjustment may further improve finite-sample behaviour.",
      "However, if an instrument directly affects the outcome or is correlated with the structural disturbance, LIML remains inconsistent. If the instruments are weak, inference can still be unreliable.",
      "The estimator choice should be accompanied by first-stage diagnostics, weak-instrument-robust inference and a substantive exclusion argument."
+    ],
+    "heads": [
+     "The situation",
+     "What LIML can do",
+     "What it cannot do",
+     "What to report with it"
     ],
     "q": "What problem can LIML not solve?",
     "answer": "It cannot repair invalid exclusion or eliminate weak identification."

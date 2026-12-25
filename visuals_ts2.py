@@ -90,7 +90,7 @@ VIS["s14"] = [steps("durbin-levinson", "Durbin–Levinson on an AR(2) with φ = 
      ("Read the result", "At the cut-off lag the last PACF value is the last coefficient.", "(φ₂₁, φ₂₂) = (0.5, 0.3) = (φ₁, φ₂)")],
     at=1, caption="Each order reuses the one before, so the whole PACF comes from one pass. For an AR(2) the second step returns φ₂ exactly.")]
 
-write("seed/lesson_ts2.json", VIS, "1.11",
+write("seed/lesson_ts2.json", VIS, "1.12",
       "visuals added (visuals_ts2.py) — MA(1) shock windows, an animated ACF and PACF of four models, the |rho1| <= 0.5 curve, the 1.96/sqrt(n) band and a "
       "Durbin–Levinson worked step list. Exact asserts: gamma1 = -theta, gamma2 = 0 for the windows; PACF cut-offs and the MA(1) closed form "
       "-0.4, -0.1905, -0.0941, -0.0469 (all negative); rho = 0.7143, 0.6571, 0.5429 and PACF 0.7143, 0.3 for (0.5, 0.3); max |rho1| = 1/2 at theta = +-1; bands 0.196 and 0.098.")

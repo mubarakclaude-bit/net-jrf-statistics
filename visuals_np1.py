@@ -119,6 +119,6 @@ VIS["s7"] = [
             r(F(2, 70), 4), r(F(4, 70), 3)))]
 assert cnt[8] == 8 and r(F(2, 70), 4) == 0.0286 and r(F(4, 70), 3) == 0.057
 
-write("seed/lesson_nonparam_t1.json", VIS, "1.5",
+write("seed/lesson_nonparam_t1.json", VIS, "1.6",
       "visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; "
       "verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70.")
