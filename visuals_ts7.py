@@ -127,7 +127,7 @@ VIS["s14"] = [chart("lag-windows", "line", "The three lag windows: how much weig
     at=3, xlab="lag k / cut-off M", ylab="weight on γ̂ₖ", ymin=0, ymax=1,
     caption="Each window trusts the short lags and removes the long ones. Halfway to the cut-off Parzen keeps 0.25 of the weight and the other two keep 0.5, so at the same M Parzen smooths the most.")]
 
-write("seed/lesson_ts7.json", VIS, "1.10",
+write("seed/lesson_ts7.json", VIS, "1.11",
       "visuals added (visuals_ts7.py) — a seeded 12-period cycle in noise as an ACF and as a periodogram, the MA(1) spectrum under both sign conventions, "
       "the periodogram's non-shrinking spread, the 1/sqrt(m) smoothing, and the cumulative periodogram. All simulations use a fixed numpy seed. "
       "Asserts the periodogram peak at j = 20 (omega = 2 pi/12), 0.09 and 2.89 for the MA(1) density x 2 pi, area 1.49, mean near 1/(2 pi) and sd in 0.13-0.19 for each n, "

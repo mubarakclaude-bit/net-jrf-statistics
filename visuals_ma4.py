@@ -58,4 +58,4 @@ VIS["s14"] = [chart("abel-endpoint", "line", "Σ(−1)ⁿ⁺¹xⁿ/n against ln(
     at=2, xlab="x", ylab="value", ymin=0, ymax=0.9, hline=[{"y": log(2), "label": "ln 2"}],
     caption="At x = 0.5 ten terms are already correct to four decimals. At x = 1 the partial sums still close in on ln 2, but slowly. Abel's theorem says the curve reaches the same value there.")]
 
-write("seed/lesson_ma4.json", VIS, "1.8", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")
+write("seed/lesson_ma4.json", VIS, "1.9", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")

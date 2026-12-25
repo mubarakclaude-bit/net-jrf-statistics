@@ -70,6 +70,6 @@ VIS["s7"] = [compare("latex-vs-word", "The same document jobs in LaTeX and in a 
      ("Word processor", "ok", ["Headings: Heading 1, Heading 2 styles", "Contents: an inserted field built from those styles, updated on request", "You edit: the formatted page itself"])],
     at=1, caption="In both tools the contents list is generated from the heading structure, not typed by hand. The difference is whether you mark the structure in source text or with styles.")]
 
-write("seed/lesson_rprog_t9.json", VIS, "1.5",
+write("seed/lesson_rprog_t9.json", VIS, "1.6",
       "added 5 visuals (document skeleton, command and environment anatomies, inline versus displayed math, LaTeX versus word processor); "
       "every LaTeX snippet shown was compiled with pdflatex before it was drawn.")

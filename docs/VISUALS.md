@@ -93,6 +93,10 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
    `xlabels` wrap there onto two or three lines; a single long word that cannot wrap keeps the wide drawing, which scrolls.
 12. **Accessibility:** every visual has an `alt` of at least 20 characters that states what the picture shows,
    including the key numbers, for a screen reader.
+12. **Every lesson has something to change.** One slider scene, or one chart with `frames`, or one step-by-step trace, in the
+    scene where changing something is the point. `visuals_play.py` adds these to the Statistics lessons that had none. Their
+    ids start `play-`, and `visuals_lib.write()` keeps them when the lesson's own `visuals_<stem>.py` rebuilds that scene.
+    A comparison in words belongs in the scene's `table`; a `grid` is for short symbols (`visuals_text.py` shows both).
 
 ## Non-negotiables (the same as for a lesson)
 

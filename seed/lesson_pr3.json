@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Conditioning → Conditional expectation and total variance",
  "engine": "B",
  "engineName": "Probability — splitting variability into the part a variable explains and the rest",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -196,7 +196,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.10, December 2026: a summary table for the text-only s10 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: visuals added (visuals_pr3.py): the two-machine mixture against a Poisson, the tower property as a tree, the law of total variance as an anatomy, beta-binomial against binomial, normal over normal played over sigma squared, and the squared-error cost of missing the conditional mean. Asserts E(Y) = 16/5, within 16/5 and between 54/25 summing to 134/25 = 5.36, the beta-binomial mean 4 and variance 6 against 12/5, and the MSE of E(Y|X) as 3.2 and of the constant as 5.36. Authored November 2026, the first lesson of the probability module — the largest uncovered block in the syllabus at 10 questions and 20 marks in June 2026. PYQ anchor: Q45 (official answer D), where X is exponential with mean 1/λ and Y|X is Poisson(X), giving Var(Y) = E(X) + Var(X) = (λ + 1)/λ²; the option λ(λ + 1)/λ² is the tempting slip, a factor of λ too large. Q45 carried no practice variants; nine of the nineteen tagged to Q46 are conditional-expectation and mixture items plainly belonging to Q45, and were retagged on 2026-11-03 — the sixth misfiling found in this project and the second to rescue a question that had none. All nine are taught in named sections and appear in the pool. Every numerical result was computed and, where possible, checked twice: the two-machine mixture gives Var(Y) = 5.36 both by the decomposition and by summing the marginal pmf directly, and the beta-binomial with n = 10, a = 2, b = 3 gives mean 4 and variance 6 both by formula and by summing its pmf. No explore scene: no visualisation for mixtures or overdispersion exists yet. Previous-year questions are stored separately and carry their exam cycle. Version 1.1 (30 November 2026) adds the mean and variance of a randomly stopped sum with a compound Poisson example in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -1829,6 +1829,35 @@
    "ask": {
     "q": "Rao–Blackwell improves an estimator by conditioning. In terms of the two terms, where does the improvement come from?",
     "nudge": "Which of the two terms is the variance of the conditioned estimator, and which is the part that gets discarded?"
+   },
+   "table": {
+    "caption": "The total variance is always the sum of the last two columns.",
+    "head": [
+     "setting",
+     "condition on",
+     "explained part",
+     "left-over part"
+    ],
+    "rows": [
+     [
+      "Rao–Blackwell",
+      "Sufficient statistic S",
+      "Var[E(T|S)], kept",
+      "E[Var(T|S)], removed"
+     ],
+     [
+      "Posterior prediction",
+      "The parameter",
+      "Posterior variance of the mean",
+      "Average sampling variance"
+     ],
+     [
+      "Random effects",
+      "The group label",
+      "Between groups",
+      "Within groups"
+     ]
+    ]
    }
   },
   {

@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Paired samples → Sign and signed-rank tests",
  "engine": "B",
  "engineName": "Pair, subtract, then use signs or signed ranks.",
- "version": "1.4",
+ "version": "1.5",
  "status": "approved",
  "estMin": 96,
  "objectives": [
@@ -157,7 +157,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: signed-rank grid, sign-test binomial null, exact W+ null, paired-test compare; verified W+ 12, W- 9, binomial tail 37/256, W+ null mean 10.5 and variance 22.75 by enumeration of 64 patterns. No direct June 2026 paired-sample anchor. The paper's Q42 is an independent-sample Mann–Whitney problem; it is used only as a contrast to show why paired differences require a different procedure. Worked calculations use constructed paired differences. The verifier checks sign counts, zero exclusion, rank sums, tied average ranks, null moments and the binomial model.",
+ "provenance": "v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: signed-rank grid, sign-test binomial null, exact W+ null, paired-test compare; verified W+ 12, W- 9, binomial tail 37/256, W+ null mean 10.5 and variance 22.75 by enumeration of 64 patterns. No direct June 2026 paired-sample anchor. The paper's Q42 is an independent-sample Mann–Whitney problem; it is used only as a contrast to show why paired differences require a different procedure. Worked calculations use constructed paired differences. The verifier checks sign counts, zero exclusion, rank sums, tied average ranks, null moments and the binomial model.",
  "scenes": [
   {
    "kind": "foundation",
@@ -222,7 +222,133 @@
     ],
     "q": "Why is an independent two-sample test inappropriate here?\nThen try: six patients change by −4, −2, 0, −3, +1 and −5. Find the sign-test count and the signed-rank sums.",
     "answer": "Each patient's before and after values are linked; the analysis must preserve the pairing.\nDrop the zero. One of the five changes is positive, and P(at most 1 of 5) = 6/32 = 0.1875 under the null.\nThe sizes 1, 2, 3, 4, 5 get ranks 1 to 5. So W⁺ = 1 and W⁻ = 14."
-   }
+   },
+   "visuals": [
+    {
+     "id": "play-1",
+     "kind": "chart",
+     "title": "One person gets worse: a little, then a lot",
+     "alt": "Seven bars of paired differences, six positive and one negative. As the negative one grows from −1 to −12, the count of plus signs stays 6 while the negative rank sum goes from 1 to 7.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "difference",
+       "y": [
+        3.0,
+        5.0,
+        7.0,
+        9.0,
+        11.0,
+        2.0,
+        -1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0
+     ],
+     "frames": [
+      {
+       "label": "d₇ = −1",
+       "series": [
+        {
+         "y": [
+          3.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          2.0,
+          -1.0
+         ]
+        }
+       ],
+       "note": "Sign test: 6 plus, 1 minus. Signed ranks: W⁻ = 1, W⁺ = 27."
+      },
+      {
+       "label": "d₇ = −4",
+       "series": [
+        {
+         "y": [
+          3.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          2.0,
+          -4.0
+         ]
+        }
+       ],
+       "note": "Sign test: 6 plus, 1 minus. Signed ranks: W⁻ = 3, W⁺ = 25."
+      },
+      {
+       "label": "d₇ = −6",
+       "series": [
+        {
+         "y": [
+          3.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          2.0,
+          -6.0
+         ]
+        }
+       ],
+       "note": "Sign test: 6 plus, 1 minus. Signed ranks: W⁻ = 4, W⁺ = 24."
+      },
+      {
+       "label": "d₇ = −8",
+       "series": [
+        {
+         "y": [
+          3.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          2.0,
+          -8.0
+         ]
+        }
+       ],
+       "note": "Sign test: 6 plus, 1 minus. Signed ranks: W⁻ = 5, W⁺ = 23."
+      },
+      {
+       "label": "d₇ = −12",
+       "series": [
+        {
+         "y": [
+          3.0,
+          5.0,
+          7.0,
+          9.0,
+          11.0,
+          2.0,
+          -12.0
+         ]
+        }
+       ],
+       "note": "Sign test: 6 plus, 1 minus. Signed ranks: W⁻ = 7, W⁺ = 21."
+      }
+     ],
+     "xlab": "person",
+     "ylab": "after − before",
+     "ymin": -13,
+     "ymax": 13,
+     "caption": "The sign test gives the same answer in every frame. The signed-rank test notices how large the one bad change is."
+    }
+   ]
   },
   {
    "kind": "intuition",

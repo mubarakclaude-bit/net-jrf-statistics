@@ -81,5 +81,5 @@ VIS["s11"] = [compare("np-or-sprt", "One likelihood ratio, two questions",
      ("SPRT", "ok", ["Fixed: α and β", "Best at: expected sample size, under H₀ and under H₁", "Looks after every observation, and may stop"])],
     at=1, caption="Both compare the likelihoods of two simple hypotheses. What is held fixed, and what is made best, is different.")]
 
-write("seed/lesson_t11.json", VIS, "1.8",
+write("seed/lesson_t11.json", VIS, "1.9",
       "visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053.")
