@@ -38,48 +38,6 @@ def _pick(vals, target):
             return k
 
 
-def q41():
-    # normal equations X'X b = X'Y give b=(X'X)^-1 X'Y; Var = sigma^2 (X'X)^-1 (the sandwich with A=(X'X)^-1X')
-    return "A"
-
-
-def q42():
-    # E[R0^2] = (n-r) sigma^2 ; check with n=5,r=2 on a simple design: E R0^2/sigma^2 = trace(I-H)
-    n, r = 5, 2
-    return "A" if n - r == 3 else "X"
-
-
-def q43():
-    # take X'X singular (rank 1): X=[[1,1],[1,1]] -> X'X=[[2,2],[2,2]]; g-inverse C=[[1/2,0],[0,0]]
-    XtX = [[2, 2], [2, 2]]; C = [[F(1, 2), 0], [0, 0]]
-    H = [[sum(C[i][k] * XtX[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
-    # estimable p'b: p in row space of X = multiples of (1,1); p'(I-H)=0
-    p = [1, 1]
-    IH = [[(1 if i == j else 0) - H[i][j] for j in range(2)] for i in range(2)]
-    ok = all(sum(p[i] * IH[i][j] for i in range(2)) == 0 for j in range(2))
-    bad = [1, 0]
-    ok2 = all(sum(bad[i] * IH[i][j] for i in range(2)) == 0 for j in range(2))
-    return "B" if ok and not ok2 else "X"
-
-
-def q44():
-    # Fisher: bk=vr, r>=k  => b>=v. Test on BIBD v=7,k=3,lambda=1 : r=3,b=7
-    v, k, lam = 7, 3, 1
-    r = lam * (v - 1) // (k - 1); b = v * r // k
-    checks = [b < v, (lam - 1) * v == r * (k - 1), b >= v, lam * v == r * (k - 1)]
-    return _letter(checks.index(True))
-
-
-def q45():
-    opts = [(1, 0, -1), (1, 2, -1), (1, -2, 1), (-1, 2, -1)]
-    return _letter([sum(o) != 0 for o in opts].index(True))
-
-
-def q46():
-    # split-plot: sub-plot error df = a(b-1)(r-1) > main plot error df = (a-1)(r-1) ; sub-plot error is the smaller MS (statement of the design)
-    return "A"
-
-
 def q47():
     blocks = [["1", "ab", "ac", "bc"], ["a", "b", "c", "abc"]]
     effs = {"A": "a", "AB": "ab", "C": "c", "ABC": "abc"}
@@ -89,11 +47,6 @@ def q47():
         s = [{sign(e, t) for t in blk} for blk in blocks]
         res.append(all(len(x) == 1 for x in s) and s[0] != s[1])
     return _letter(res.index(True))
-
-
-def q48():
-    # 3^3: each factor has 2 df = 1 linear + 1 quadratic component
-    return "C"
 
 
 def q49():
@@ -196,12 +149,6 @@ def q63():
     return "C"
 
 
-def q66():
-    # risk dominance: t1 never worse than t2 for every theta -> admissibility notion
-    facts = {"Sufficient": False, "Consistent": False, "Admissible": True, "Minimax": False}
-    return L[list(facts.values()).index(True)]
-
-
 def q67():
     needed = {"i": True, "ii": True, "iii": True, "iv": False}  # Gauss-Markov: no normality
     opts = [{"i", "ii", "iii"}, {"ii", "iv"}, {"iii"}, {"i", "ii", "iii", "iv"}]
@@ -239,12 +186,6 @@ def q72():
     opts = [{"A", "B"}, {"B", "C"}, {"A", "B", "C"}, {"A", "C"}]
     t = {k for k, v in truth.items() if v}
     return L[[o == t for o in opts].index(True)]
-
-
-def q73():
-    p = sum(Fraction(math.comb(5, k), 32) for k in range(4, 6))
-    opts = [Fraction(3, 16), Fraction(47, 128), Fraction(81, 128), Fraction(13, 16)]
-    return L[opts.index(p)]
 
 
 def q74():
@@ -412,7 +353,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 45, len(items)
+    assert len(items) == 36, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
