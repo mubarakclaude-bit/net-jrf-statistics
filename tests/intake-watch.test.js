@@ -111,6 +111,7 @@ expect("a run's cost is read from agy's result line", W.runUsage(agyRes("SUCCESS
 expect("agy's quota error pauses until the time it gives", W.usageLimit(agyRes("ERROR", { error: "RESOURCE_EXHAUSTED: quota reached. Resets in 3h 20m." }), now0).until === now0 + 12000 * 1000);
 expect("a successful agy run that talks about quotas is not a limit", W.usageLimit(agyRes("SUCCESS", { response: "usage limit reached is handled" }), now0) === null);
 expect("a signed-out agy is told apart, but not from words in a long log", W.usageLimit("Error: authentication required. Run agy to sign in.", now0).login === true && W.usageLimit("x".repeat(3000) + " authentication required", now0) === null);
+expect("so is one that waited a minute for a sign-in and gave up (agy 1.6.4)", (W.usageLimit(agyRes("ERROR", { error: "authentication failed or timed out" }), now0) || {}).login === true);
 expect("a wait may be given in days, hours or minutes", W.resetIn("try again after 45 minutes") === 2700e3 && W.resetIn("resets in 2 days") === 172800e3 && Number.isNaN(W.resetIn("resets 3pm")));
 expect("merging is off by default for gemini", !W.mergeOn({ agent: "gemini" }));
 // one engine for one task

@@ -195,7 +195,7 @@ function agyResult(r) {
 }
 /* Signed out: Claude says "Not logged in · Please run /login". Treated like a limit (an hour's pause, one note) so the
    watcher does not start a doomed run every minute. */
-const LOGIN_RX = /not logged in|please run \/login|oauth token (?:has )?expired|invalid api key|authentication_error|authentication required/i;
+const LOGIN_RX = /not logged in|please run \/login|oauth token (?:has )?expired|invalid api key|authentication_error|authentication (?:required|failed|timed out)/i;
 function usageLimit(text, now) {
   // judge Claude's final result alone, not tool output earlier in the log that quotes these words
   const ev = resultEvent(text), T = ev ? String(ev.result || "") : String(text || "");
