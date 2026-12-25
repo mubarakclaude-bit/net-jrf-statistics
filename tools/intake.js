@@ -902,8 +902,8 @@ const FIELD_GUIDE = [
   "Batch file shape (batch.json): {\"covers\": {\"from\": <first Q printed>, \"to\": <last Q printed; look at the source's last pages, do not guess>}, \"items\": [ ... ]}; covers only in the first batch.",
   "Each item: n (printed number), page (int or [ints]), format (single | multi | numeric), decision (keep | repeat | left-out),",
   "  topic (an id from `node tools/intake.js topics <word>`), stem (as printed, Unicode maths), options (single: the four printed),",
-  "  statements (multi: the four printed), printedKey (single: A-D; multi: true letters e.g. \"AC\"; numeric: the value), answer (what you",
-  "  computed), keyNote (required when answer differs from printedKey), note (required for repeat / left-out), explanation, whys",
+  "  statements (multi: the four printed), printedKey (single: A-D; multi: true letters e.g. \"AC\"; numeric: exactly as printed,",
+  "  a range as \"1.70 to 1.75\", never your own value; null if the source prints no key), answer (what you computed), keyNote (required when answer differs from printedKey), note (required for repeat / left-out), explanation, whys",
   "  (multi: four reasons), check (numeric: one-line sanity check). An item replaces only the fields it gives; null removes one."].join("\n");
 function learningNext(id, src, sheet, opts) {
   const items = sheet && Array.isArray(sheet.items) ? sheet.items : [], seen = new Set([].concat(sheet && sheet.read || []));
