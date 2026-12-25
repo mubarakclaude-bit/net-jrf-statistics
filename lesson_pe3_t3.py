@@ -3,8 +3,6 @@
 """pe3-t3: laws of motion and their application in sport. Numbers: verify_pe3.py."""
 import sys; sys.path.insert(0, "tools"); from lesson_lib import *
 
-CP = "https://openstax.org/books/college-physics-2e/pages/"
-def physics(section, slug, why): return ref("College Physics 2e", "Section " + section, "OpenStax", CP + slug, "Free online textbook", True, why)
 
 foundation("Force, mass and change", "Check the words that Newton's laws use.",
  ("A ball rolls across a wooden floor and slows down. Did it run out of force?", "What touches the ball all the way?"),

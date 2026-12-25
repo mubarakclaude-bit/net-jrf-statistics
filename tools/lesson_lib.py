@@ -98,6 +98,7 @@ def order(diff, stem, items, exp):
 def ref(title, where, site, url, typ, free, why, checked="2026-12-25"):
     return {"title": title, "where": where, "site": site, "url": url, "type": typ, "free": free, "checked": checked, "why": why}
 def openstax(section, slug, why): return ref("Anatomy and Physiology 2e", "Section " + section, "OpenStax", "https://openstax.org/books/anatomy-and-physiology-2e/pages/" + slug, "Free online textbook", True, why)
+def physics(section, slug, why): return ref("College Physics 2e", "Section " + section, "OpenStax", "https://openstax.org/books/college-physics-2e/pages/" + slug, "Free online textbook", True, why)
 MCARDLE = lambda ch, why: ref("Exercise Physiology: Nutrition, Energy, and Human Performance", ch, "McArdle, Katch and Katch", "", "Textbook", False, why)
 KENNEY = lambda ch, why: ref("Physiology of Sport and Exercise", ch, "Kenney, Wilmore and Costill", "", "Textbook", False, why)
 

@@ -4,8 +4,6 @@
 import sys; sys.path.insert(0, "tools"); from lesson_lib import *
 from math import sin, cos, radians, sqrt
 G = 9.8
-CP = "https://openstax.org/books/college-physics-2e/pages/"
-def physics(section, slug, why): return ref("College Physics 2e", "Section " + section, "OpenStax", CP + slug, "Free online textbook", True, why)
 def path(v, a, n=16):
     """n+1 points of the flight from ground to ground."""
     vx, vy = v * cos(radians(a)), v * sin(radians(a)); t = [2 * vy / G * i / n for i in range(n + 1)]

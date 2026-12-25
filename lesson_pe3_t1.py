@@ -3,7 +3,6 @@
 """pe3-t1: planes, axes, joints and their movements. Numbers: verify_pe3.py."""
 import sys; sys.path.insert(0, "tools"); from lesson_lib import *
 
-A = "https://openstax.org/books/anatomy-and-physiology-2e/pages/"
 foundation("One body, one starting position", "Check the words that describe place and direction.",
  ("A bowler's arm is above the head. Is the hand now superior or inferior to the elbow?", "Direction words are fixed to one standard position, not to the pose of the moment."),
  ["To describe any movement you need a common starting point. Two coaches who say “the arm moved up” may mean different things. Kinesiology, the study of human movement, solves this with one standard position and a small set of words.",
