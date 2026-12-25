@@ -184,12 +184,12 @@ function reconcile(root, dir, opts, sh) {
       events.push({ kind: m.code === 0 ? "merged" : "merge-failed", pr: p, note: m.out.slice(-200) });
     }
     /* A new bank whose every kept answer agrees with the source's printed key, and was recomputed by its own q<n>(), needs
-       a reader only where the two disagree, and here they never do. The register entry is read at the PR's exact commit. */
+       a reader only where the two disagree, and here they never do. One that Gemini drafted ("drafted") always waits. The register entry is read at the PR's exact commit. */
     if (opts.mergeKeyAgreed === true && p.checks === "green" && !p.draft && bankOnly(p, root)) {
       const reg = p.files.find(x => REGISTER_ENTRY.test(x)), seeds = p.files.filter(x => /^seed\//.test(x)).sort();
       const r = (sh || realSh)("gh", ["api", "-H", "Accept: application/vnd.github.raw+json", "repos/{owner}/{repo}/contents/" + reg + "?ref=" + p.sha], { cwd: root });
       let e = null; try { e = JSON.parse(r.out); } catch (x) { /* not merged */ }
-      if (r.code === 0 && e && e.kind === "questions" && e.status === "banked" && e.keyAgreed === true && JSON.stringify((e.outputs || []).slice().sort()) === JSON.stringify(seeds)) {
+      if (r.code === 0 && e && e.kind === "questions" && e.status === "banked" && e.keyAgreed === true && !e.drafted && JSON.stringify((e.outputs || []).slice().sort()) === JSON.stringify(seeds)) {
         const m = (sh || realSh)("gh", ["pr", "merge", String(p.number), "--merge", "--match-head-commit", p.sha], { cwd: root });
         events.push({ kind: m.code === 0 ? "merged" : "merge-failed", pr: p, note: m.code === 0 ? "every answer agrees with the printed key" : m.out.slice(-200) });
       }
