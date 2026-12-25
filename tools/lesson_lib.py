@@ -14,6 +14,7 @@ import io, itertools, json, os, random
 from visuals_lib import chart, series, compare, steps, grid   # noqa: F401  (for the lesson scripts)
 
 S, Q = [], []
+UNIT = {"pe2": "Exercise physiology", "pe3": "Kinesiology and biomechanics"}   # first part of the breadcrumb
 LET, ROM = "ABCD", ["I", "II", "III", "IV"]
 NOTE = ("Proposed platform settings, not an NTA rule. Overall 80%, with a 50% floor on match and order questions, answered "
         "without hints. Each paper is drawn to the mix below, 3 easy, 5 moderate and 2 hard; NTA publishes no official split.")
@@ -111,7 +112,7 @@ def finish(topic, title, area, engine, engineName, objectives, prereq, traps, sh
         d = {"id": "%s-m-%02d" % (topic, i), "format": q.pop("format"), "topic": topic, "diff": q.pop("diff"), "stem": q.pop("stem"), "options": [o[0] for o in opts], "answer": L, "explanation": q.pop("explanation")}
         d.update(q); notes = {LET[j]: o[1] for j, o in enumerate(opts) if o[1]}; assert L not in notes and len(notes) == 3
         d["optNotes"] = notes; items.append(d)
-    les = {"id": mod + t, "topicId": topic, "moduleId": mod, "title": title, "breadcrumb": "Exercise physiology → " + area,
+    les = {"id": mod + t, "topicId": topic, "moduleId": mod, "title": title, "breadcrumb": UNIT[mod] + " → " + area,
            "engine": engine, "engineName": engineName, "version": "1.0", "status": "approved", "estMin": sum(s["mins"] for s in S if not s.get("ext")),
            "objectives": objectives, "prereq": [{"id": "p%d" % (i + 1), "name": n, "why": w} for i, (n, w) in enumerate(prereq)], "traps": traps,
            "revision": {"sheet": sheet, "cards": [list(c) for c in cards], "tricks": tricks, "shortcuts": shortcuts, "remember": remember},
