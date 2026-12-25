@@ -410,7 +410,9 @@ function taskText(id, a) {
 }
 /* A bank name from the title: lower case, digits kept, never one already used. */
 function bankName(title, id) {
-  let n = String(title || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "").slice(0, 34).replace(/_+$/, "");
+  const full = String(title || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "");
+  // a cut title can be the same for two papers that wait side by side (Paper II and Paper III): the id keeps them apart
+  let n = full.length > 34 ? full.slice(0, 29).replace(/_+$/, "") + "_" + id.slice(0, 4) : full;
   if (n.length < 3) n = "source_" + id.slice(0, 6);
   const taken = x => fs.existsSync(path.join(ROOT, x + "_bank.py")) || fs.existsSync(path.join(ROOT, "verify_" + x + ".py"));
   return taken(n) ? n + "_" + id.slice(0, 4) : n;
@@ -974,6 +976,12 @@ function splitVerify(src) {
   }
   return { head: head.join("\n").trim(), defs };
 }
+/* A bank with questions Gemini wrote says so, and waits for a reader even when every answer agrees with the key (reconcile
+   in intake-flow.js): the model that wrote the answers also read the printed key they are compared with. */
+function draftedBy(id) {
+  let l = []; try { l = JSON.parse(fs.readFileSync(path.join(DIR, id, "engines.json"), "utf8")); } catch (e) { /* not recorded */ }
+  return l.includes("gemini") ? { drafted: "gemini" } : {};
+}
 /* Does a computed answer agree with the source's own printed key? A numeric key may be printed as a range ("0.91 to
    0.93") or rounded to fewer decimal places than the answer; an integer key must match exactly (GATE 2022 Q65 printed 6
    for 35/6). The register entry records keyAgreed when every kept answer agrees: with "mergeKeyAgreed" the watcher may
@@ -1187,7 +1195,7 @@ function build(id, opts, S) {
   const regRel = "tools/intake-sources/" + id + ".json";
   fs.mkdirSync(REGISTER_DIR, { recursive: true });
   writeJSON(path.join(ROOT, regRel), { title, kind: "questions", status: "banked", outputs: Object.values(outs), sha256: [src.sha256], files: [src.file],
-    keyAgreed: kept.length > 0 && kept.every(keyAgrees) });
+    keyAgreed: kept.length > 0 && kept.every(keyAgrees), ...draftedBy(id) });
   // a PR description the run can use as it is
   const byTopic = {}; kept.forEach(q => { const t = S.topics[q.topic]; byTopic[t.name] = (byTopic[t.name] || 0) + 1; });
   const notes = sheet.items.filter(q => q.keyNote || q.decision !== "keep");
@@ -1341,4 +1349,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

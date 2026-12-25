@@ -105,10 +105,11 @@ expect("when gh cannot be asked, nothing is decided", F.reconcile(tmp, ws, {}, f
 // a new question bank whose answers all agree with the printed key is merged by code; any other PR is left for review
 const bank = (n, sha, extra) => ({ number: n, url: "u" + n, title: "Add 50 questions", headRefName: "content/intake-b" + n, headRefOid: sha, statusCheckRollup: green,
   files: [{ path: "seed/probability_gate_" + n + ".json", deletions: 0 }, { path: "gate_" + n + "_bank.py", deletions: 0 }, { path: "verify_gate_" + n + ".py", deletions: 0 }, { path: "tools/intake-sources/" + String(n).repeat(12).slice(0, 12) + ".json", deletions: 0 }].concat(extra || []) });
-const bankList = [bank(1, "k1"), bank(2, "k2"), bank(3, "k3", [{ path: "seed/lesson_pr6.json", deletions: 0 }]), bank(4, "k4")];
+const bankList = [bank(1, "k1"), bank(2, "k2"), bank(3, "k3", [{ path: "seed/lesson_pr6.json", deletions: 0 }]), bank(4, "k4"), bank(5, "k5")];
 const regAt = { k1: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/probability_gate_1.json"] },
   k2: { kind: "questions", status: "banked", keyAgreed: false, outputs: ["seed/probability_gate_2.json"] },
   k3: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/probability_gate_3.json"] },
+  k5: { kind: "questions", status: "banked", keyAgreed: true, drafted: "gemini", outputs: ["seed/probability_gate_5.json"] },
   k4: { kind: "questions", status: "banked", keyAgreed: true, outputs: ["seed/other.json"] } };
 sh = fakeSh([[/^gh pr list/, { out: JSON.stringify(bankList) }], [/^gh api/, line => ({ out: JSON.stringify(regAt[line.match(/ref=(\w+)/)[1]]) })]]);
 const bprs = F.openPrs(tmp, sh);

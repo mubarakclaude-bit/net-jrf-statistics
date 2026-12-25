@@ -6,15 +6,16 @@
   "breadcrumb": "Unit III · Design of Experiments · Factorial layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
-  "estMin": 96,
+  "estMin": 108,
   "objectives": [
     "Explain why factorial experiments study two or more factors simultaneously.",
     "Construct and interpret treatment combinations in a 2² and 2³ factorial experiment.",
     "Calculate main effects and interaction effects using marginal means and contrasts.",
     "Partition the treatment sum of squares into orthogonal factorial components in a balanced replicated 2² experiment.",
-    "Distinguish replication, randomisation and interaction, and interpret interaction before marginal main effects."
+    "Distinguish replication, randomisation and interaction, and interpret interaction before marginal main effects.",
+    "Write the defining relation, aliases and resolution of a fractional factorial."
   ],
   "prereq": [
     {
@@ -168,7 +169,7 @@
       "Confusing the AB interaction contrast with the average main effect of A or B."
     ]
   },
-  "provenance": "v4.6, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): each step of both worked examples now has its own reason, the contrast that gives each sum of squares is shown (12, 8, 4 giving 72, 32, 8), and the two conventions for the size of an interaction are separated. v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
+  "provenance": "v4.7, December 2026: fractional replication (generator, defining relation, aliases, complementary fraction, quarter fractions, resolution) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 197-215; the signs, aliases and generalised interaction are checked in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): each step of both worked examples now has its own reason, the contrast that gives each sum of squares is shown (12, 8, 4 giving 72, 32, 8), and the two conventions for the size of an interaction are separated. v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
   "anchors": [],
   "scenes": [
     {
@@ -1085,6 +1086,72 @@
       "title": "Unseen mastery test",
       "objective": "Demonstrate factorial design and interaction analysis without hints.",
       "setId": "design_t3_mastery"
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "title": "Fractional replication: running half of a 2³",
+      "objective": "Build a half fraction and read its aliases.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Why use a fraction",
+          "body": "A 2^k design grows fast: 2⁶ needs 64 runs, yet most high-order interactions are negligible. A fractional factorial runs a chosen part of the treatment combinations and accepts that some effects can no longer be told apart."
+        },
+        {
+          "t": "step",
+          "h": "The half fraction of 2³",
+          "body": "Keep the combinations where the product of the signs of A, B and C is +. These are a, b, c and abc. The generator is ABC and the defining relation is I = ABC. The other half, (1), ab, ac, bc, has I = −ABC and is the complementary fraction."
+        },
+        {
+          "t": "formula",
+          "h": "Aliases",
+          "body": "Multiply an effect by the defining relation and drop squares. A·ABC = BC, B·ABC = AC, C·ABC = AB.\nIn the fraction the contrast for A and the contrast for BC are the same column of signs, so one number estimates A + BC. Written A = BC, B = AC, C = AB.\nMain effects are aliased with two-factor interactions."
+        },
+        {
+          "t": "assume",
+          "h": "Using the pair of fractions",
+          "body": "The principal fraction estimates A + BC and the complementary fraction estimates A − BC. Running both recovers the full factorial, and their average and difference separate A from BC."
+        }
+      ],
+      "ask": {
+        "q": "In the fraction a, b, c, abc, which effect is aliased with AB?",
+        "nudge": "Multiply AB by ABC."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s16",
+      "mins": 8,
+      "title": "Larger fractions and resolution",
+      "objective": "Use generators, generalised interaction and resolution.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Quarter fraction",
+          "body": "Two defining relations, such as I = ABD and I = ACE, give a one-quarter fraction of 2⁵ (8 runs). Their product is also in the set: ABD·ACE = BCDE (A² = 1).\nSo the defining set is {I, ABD, ACE, BCDE}.\nThe alias of A is found by multiplying A by every word: BD, CE and ABCDE."
+        },
+        {
+          "t": "formula",
+          "h": "Half fraction of 2⁶",
+          "body": "I = ABCDEF gives 32 runs. Main effects are aliased with five-factor interactions, two-factor effects with four-factor ones, and three-factor effects with other three-factor ones. Everything up to the two-factor level is estimable if three-factor and higher effects are negligible."
+        },
+        {
+          "t": "def",
+          "h": "Resolution",
+          "body": "Resolution is the length of the shortest word in the defining relation. Resolution III: main effects are aliased with two-factor interactions (I = ABC). Resolution IV: main effects are clear of two-factor interactions but those interactions are aliased with each other (I = ABCD gives AB = CD). Resolution V: main effects and two-factor interactions are all clear of each other. The quarter fraction above has words of length 3, 3 and 4, so it is resolution III."
+        },
+        {
+          "t": "step",
+          "h": "Fractions in blocks",
+          "body": "A fraction can itself be confounded in blocks. Confounding ABC and ABD in blocks also confounds their generalised interaction CD, so a third effect is sacrificed. Choose the effects to confound among the least important ones."
+        }
+      ],
+      "ask": {
+        "q": "What is the resolution of the design with defining relation I = ABCD?",
+        "nudge": "Length of the shortest word."
+      }
     }
   ]
 }

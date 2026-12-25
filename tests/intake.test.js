@@ -150,6 +150,11 @@ r = run("explain", id);
 expect("a recomputed answer that disagrees with the worksheet fails", r.code === 1 && /Q1: q1\(\) gives C but the worksheet's answer is B/.test(r.out), r.out);
 expect("a function for a number that is not in the worksheet is reported", /q9\(\) in verify_work\.py match no question in the worksheet/.test(r.out), r.out);
 expect("a function left over for a question marked repeat is not an error", !/q3\(\)/.test(r.out), r.out);
+const DB = require("../tools/intake.js").draftedBy, engDir = path.join(process.env.INTAKE_DIR, "cdcdcdcdcdcd");
+fs.mkdirSync(engDir, { recursive: true });
+const engs = l => { fs.writeFileSync(path.join(engDir, "engines.json"), JSON.stringify(l)); return JSON.stringify(DB("cdcdcdcdcdcd")); };
+expect("a bank Gemini helped to write is registered as drafted by it, any other is not", engs(["claude", "gemini"]) === '{"drafted":"gemini"}' && engs(["claude"]) === "{}" && JSON.stringify(DB("000000000000")) === "{}");
+fs.rmSync(engDir, { recursive: true, force: true });
 const KA = require("../tools/intake.js").keyAgrees;
 expect("a letter, a set of letters, a value in a printed range and a value rounded as printed agree with the key",
   KA({ format: "single", answer: "B", printedKey: "B" }) && KA({ format: "multi", answer: "CA", printedKey: "AC" }) && KA({ format: "numeric", answer: "1.62", printedKey: "1.61 to 1.63" }) &&
@@ -363,6 +368,8 @@ w("ws/" + id7 + "/concepts.json", { source: id7, read: [1, 2, 3, 4], items: [{ c
 expect("state gives a gap to the model as a lesson edit", T.actor(id7, T.loadSeed()).task === "edit-lessons");
 expect("a bank name comes from the title, and never one already taken",
   T.bankName("JAM 2024 — Probability (set 2)", "abcdef123456") === "jam_2024_probability_set_2" && T.bankName("12", "abcdef123456") === "source_abcdef");
+expect("two papers whose long titles start alike get different names",
+  T.bankName("UGC NET Physical Education Paper II, September 2013", "96c47e08f105") !== T.bankName("UGC NET Physical Education Paper III, September 2013", "9eaf93679199"));
 expect("a document waiting in the bundle is skipped by the planner",
   T.classify({ name: "x.pdf", sha256: "9".repeat(64), pages: 3, text: "", textChars: 900, bundled: true }, [], {}).decision === "skip");
 const id5 = "def0def0def0";

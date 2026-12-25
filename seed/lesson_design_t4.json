@@ -6,15 +6,17 @@
   "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
-  "estMin": 92,
+  "estMin": 109,
   "objectives": [
     "Define BIBD parameters v, b, r, k and λ.",
     "Apply bk=vr and λ(v−1)=r(k−1).",
     "Construct and interpret the v×b incidence matrix.",
     "Verify NN′=(r−λ)I+λJ and pair concurrence.",
-    "Distinguish necessary parameter conditions from existence."
+    "Distinguish necessary parameter conditions from existence.",
+    "Compute adjusted treatment totals Q_j and the ANOVA of a BIBD.",
+    "Find the efficiency factor λv/(rk) and recognise symmetric and resolvable designs."
   ],
   "prereq": [
     {
@@ -167,7 +169,7 @@
       "Assuming equations guarantee existence."
     ]
   },
-  "provenance": "v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
+  "provenance": "v4.7, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
   "anchors": [],
   "scenes": [
     {
@@ -1326,6 +1328,109 @@
       "title": "Unseen mastery test",
       "objective": "Demonstrate that you can reconstruct and apply the design methods without hints.",
       "setId": "design_t4_mastery"
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "title": "Analysing a BIBD: adjusted totals Q and the ANOVA",
+      "objective": "Run the intrablock analysis of a BIBD.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Adjusted treatment total",
+          "body": "Treatment j has total T_j, but the blocks it sat in may be generous or poor. Remove each block's average from the treatments it held: Q_j = T_j − (1/k)·Σ B_i over the blocks containing j. Q_j is the treatment total with block differences taken out, so it is the right raw material for comparing treatments."
+        },
+        {
+          "t": "formula",
+          "h": "Estimates and sums of squares",
+          "body": "Because every pair of treatments meets λ times, the information matrix collapses to C = (λv/k)(I − J/v). Solving gives τ̂_j = kQ_j/(λv). The adjusted treatment sum of squares is SS_Treat(adj) = Σ k·Q_j²/(λv) on v−1 df. The block sum of squares is the plain unadjusted one, Σ B_i²/k − G²/(bk), on b−1 df."
+        },
+        {
+          "t": "step",
+          "h": "Error and the F test",
+          "body": "Error SS is the total minus the block SS minus the adjusted treatment SS. Its df is bk − b − v + 1, which is the total df bk−1 less (b−1) and (v−1). Test treatments with F = [SS_Treat(adj)/(v−1)] / [SSE/(bk−b−v+1)]."
+        },
+        {
+          "t": "assume",
+          "h": "Order of fitting matters",
+          "body": "Blocks are fitted first (unadjusted), then treatments adjusted for blocks. Treatment and block sums of squares are not orthogonal in an incomplete block design, so fitting treatments first would give a different split. Adjusted treatments plus unadjusted blocks plus error is the one that adds to the total."
+        }
+      ],
+      "ask": {
+        "q": "Why is the block sum of squares unadjusted while the treatment sum is adjusted?",
+        "nudge": "Which effect is fitted first?"
+      }
+    },
+    {
+      "kind": "worked",
+      "id": "s16",
+      "mins": 10,
+      "title": "Worked BIBD analysis: v = b = 7, r = k = 3, λ = 1",
+      "objective": "Compute Q_j, the ANOVA table and F for a BIBD.",
+      "problem": "A BIBD has v = 7 treatments in b = 7 blocks of size 3 (blocks 013, 124, 235, 346, 450, 561, 602, treatments numbered 0–6). The block totals are 37, 38, 46, 33, 46, 38, 45 and the treatment totals T_0..T_6 are 38, 42, 40, 36, 41, 47, 39. The grand total is 283 and the total sum of squares is 135.24. Test equality of treatments.",
+      "steps": [
+        {
+          "say": "Parameters and error df.",
+          "math": "bk = 21 = vr, λ(v−1) = 6 = r(k−1). Error df = bk − b − v + 1 = 21 − 7 − 7 + 1 = 8.",
+          "why": "The identities confirm the layout is a BIBD with λ = 1. The df count is fixed before any sum of squares is computed, and 6 + 6 + 8 = 20 = bk − 1."
+        },
+        {
+          "say": "Adjusted totals.",
+          "math": "Q_0 = 38 − (37+45+46)/3 = −4.667, and similarly Q = (−4.667, 4.333, −3.000, −2.667, 2.000, 3.667, 0.333).",
+          "why": "Treatment 0 sat in blocks 1, 5 and 7 (totals 37, 46, 45). Subtracting their mean per plot removes block effects. The Q_j sum to zero, which is a quick check on the arithmetic."
+        },
+        {
+          "say": "Sums of squares.",
+          "math": "SS_Treat(adj) = k·ΣQ²/(λv) = 3 × 74.22/7 = 31.81. SS_Block = ΣB²/3 − 283²/21 = 53.90. SSE = 135.24 − 53.90 − 31.81 = 49.52.",
+          "why": "ΣQ² = 74.22 is the sum of the seven squared adjusted totals. Blocks use the unadjusted formula because treatments are adjusted for blocks and not the other way round."
+        },
+        {
+          "say": "F test.",
+          "math": "MS_Treat = 31.81/6 = 5.30, MSE = 49.52/8 = 6.19, F = 0.856 on (6, 8) df.",
+          "why": "F is below 1, so there is no evidence that the treatments differ. The adjusted treatment effects are τ̂_j = 3Q_j/7, and these, not the raw means, are what any comparison should use."
+        }
+      ],
+      "after": "F = 0.856 on (6, 8) df: no evidence of a treatment difference. The Q_j step is what separates a BIBD from a complete block analysis.",
+      "ask": {
+        "q": "What is the error df for v = 7, b = 7, k = 3?",
+        "nudge": "bk − b − v + 1."
+      },
+      "ext": true
+    },
+    {
+      "kind": "theory",
+      "id": "s17",
+      "mins": 8,
+      "title": "Efficiency, contrast variance and the structure of BIBDs",
+      "objective": "Compare a BIBD with an RBD and recognise symmetric and resolvable designs.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Variance of a pairwise contrast",
+          "body": "In a BIBD every elementary contrast has the same variance: Var(τ̂_j − τ̂_j′) = 2kσ²/(λv). Test H₀: τ_j = τ_j′ with t = (τ̂_j − τ̂_j′)/√(2k·MSE/(λv)) on bk − b − v + 1 df. This equal variance is exactly what balance buys."
+        },
+        {
+          "t": "formula",
+          "h": "Efficiency factor",
+          "body": "An RBD with r replicates has Var = 2σ²/r. The ratio of that to the BIBD variance is E = λv/(rk) = (1 − 1/k)/(1 − 1/v), which is always below 1 for an incomplete design.\nHere v = 7, r = k = 3, λ = 1 gives E = 7/9: 2kσ²/(λv) = 6σ²/7 against 2σ²/3.\nThe price of smaller blocks is that each comparison has 9/7 times the variance it would have in complete blocks with the same r and σ²."
+        },
+        {
+          "t": "def",
+          "h": "Symmetric and resolvable designs",
+          "body": "A BIBD is symmetric when b = v, which forces r = k. Then N is square and |N|² = rk(r−λ)^(v−1) = k²(k−λ)^(v−1).\nIf v is even the exponent v−1 is odd, so k − λ must be a perfect square: (16, 6, 2) passes since 4 = 2², while a design with v = 22, k = 7, λ = 2 fails since 5 is not.\nA design is resolvable if its blocks split into r complete replicates; Bose's inequality says b ≥ v + r − 1 for such designs, with equality for the affine plane v = 9, k = 3, r = 4, b = 12."
+        },
+        {
+          "t": "assume",
+          "h": "Check by example",
+          "body": "The Fano design has |N|² = 3·3·2⁶ = 576, so |det N| = 24, which agrees with direct computation of the 7×7 determinant."
+        }
+      ],
+      "ask": {
+        "q": "A symmetric BIBD has v = 12. What must be true of k − λ?",
+        "nudge": "The exponent v − 1 is odd."
+      },
+      "ext": true
     }
   ]
 }
