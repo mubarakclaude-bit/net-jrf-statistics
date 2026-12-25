@@ -33,12 +33,16 @@
  *            [--model] [--effort]  (brief on stdin; the native claude.exe of Claude Code 2.1 is found and started directly)
  *   codex    OpenAI Codex CLI:   codex exec -s workspace-write -c approval_policy="never" (network on) -  (brief on stdin)
  *            (the owner's OpenAI key or ChatGPT login; needs Codex's Windows sandbox set up, else see "sandbox")
+ *   gemini   Google's Antigravity CLI:  agy --mode auto --sandbox --input-format stream-json --output-format stream-json
+ *            --settings <rules for this run only>  (brief on stdin; signed in once by the owner with agy)
  *   none     only report what would run
+ * "taskEngines" in watch.json gives single tasks to another engine, e.g. { "transcribe": "gemini" }; everything else, and
+ * those tasks too while that engine is not installed, signed out or out of quota, goes to "agent".
  *   --command "<cmd>" runs any other command through the shell, with the brief's path in INTAKE_PROMPT_FILE.
  * The engine must be installed and logged in by the owner; this script never handles a key.
  *
  * Merging: the watcher merges a run's green PR only when merging is on. It is on by default for claude and off by
- * default for codex, until a few Codex runs have been checked: --merge / --no-merge / "merge" in watch.json override.
+ * default for codex and gemini, until a few of their runs have been checked: --merge / --no-merge / "merge" in watch.json override.
  * With merging off each PR is left open and listed in .cache/intake/watch-notes.md.
  *
  * Several documents at once ("parallel" in watch.json, --parallel; default 3): each model run, with its preparing and
@@ -149,11 +153,18 @@ function failurePause(streak, now) {
    ... try again at Dec 21st, 2026 11:04 PM") and the watcher started 12 more runs in 7 minutes, each failing in seconds,
    until its daily cap stopped it; the next day would have repeated that. A run that ends with that message and no
    result pauses the watcher until the time the engine gives (an hour if it gives none), recorded in paused.json. */
-const PAUSED = () => path.join(DIR, "paused.json");
+const PAUSED = agent => path.join(DIR, agent ? "paused-" + agent + ".json" : "paused.json");      // agent: one that only some tasks go to
 /* Codex: "You've hit your usage limit ... try again at Dec 21st, 2026 11:04 PM". Claude Code: "Claude AI usage limit
    reached|<unix seconds>", or "You've hit your limit · resets 3pm (Asia/Calcutta)", "5-hour limit reached ∙ resets 3pm".
    Without a readable time, wait an hour: a run that meets the limit again ends at once and costs nothing. */
-const LIMIT_RX = /hit your (?:usage )?limit|usage limit (?:reached|exceeded)|(?:hour|weekly|session) limit reached|out of (?:extra )?usage|quota (?:exceeded|exhausted)|insufficient_quota|rate limit reached for/i;
+const LIMIT_RX = /hit your (?:usage )?limit|usage limit (?:reached|exceeded)|(?:hour|weekly|session) limit reached|out of (?:extra )?usage|quota (?:exceeded|exhausted)|insufficient_quota|rate limit reached for|RESOURCE_EXHAUSTED|quota (?:limit )?reached|(?:out of|exceeded your(?: current)?) quota/i;
+/* "resets in 3h 20m", "try again after 45 minutes" */
+function resetIn(s) {
+  const m = s.match(/(?:resets?|try again|retry|available again)\s+(?:in|after)\s+((?:\d+(?:\.\d+)?\s*(?:d|h|m|s)[a-z]*[\s,]*(?:and\s+)?)+)/i);
+  if (!m) return NaN;
+  const unit = { d: 86400, h: 3600, m: 60, s: 1 };
+  return [...m[1].matchAll(/(\d+(?:\.\d+)?)\s*([dhms])/gi)].reduce((t, x) => t + +x[1] * unit[x[2].toLowerCase()], 0) * 1000;
+}
 function resetTime(s, now) {
   const t = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
   if (!t) return NaN;
@@ -170,27 +181,36 @@ function resetTime(s, now) {
 function resultEvent(text) {
   const lines = String(text || "").split(/\r?\n/);
   for (let i = lines.length - 1; i >= 0; i--) {
-    if (!/"type"\s*:\s*"result"/.test(lines[i]) || lines[i][0] !== "{") continue;
-    try { const j = JSON.parse(lines[i]); if (j.type === "result") return j; } catch (e) { /* a cut line */ }
+    if (!/"(?:type|event)"\s*:\s*"result"/.test(lines[i]) || lines[i][0] !== "{") continue;
+    try { const j = JSON.parse(lines[i]); if (j.type === "result") return j; if (j.event === "result" && j.result) return agyResult(j.result); } catch (e) { /* a cut line */ }
   }
   return null;
 }
+/* The Antigravity CLI's result, in the same shape. Only a run that did not succeed has a message to judge. Its
+   input tokens leave out the cached ones (measured with agy 1.6.4: 29,166 in, 80,425 cached, total = in + out). */
+function agyResult(r) {
+  const u = r.usage || {}, hit = u.cache_read_tokens || 0;
+  return { type: "result", result: r.status === "SUCCESS" ? "" : String(r.error || r.response || r.status || ""), num_turns: r.num_turns, duration_ms: (r.duration_seconds || 0) * 1000,
+    usage: { input_tokens: u.input_tokens, cache_read_input_tokens: hit, output_tokens: u.output_tokens } };
+}
 /* Signed out: Claude says "Not logged in · Please run /login". Treated like a limit (an hour's pause, one note) so the
    watcher does not start a doomed run every minute. */
-const LOGIN_RX = /not logged in|please run \/login|oauth token (?:has )?expired|invalid api key|authentication_error/i;
+const LOGIN_RX = /not logged in|please run \/login|oauth token (?:has )?expired|invalid api key|authentication_error|authentication (?:required|failed|timed out)/i;
 function usageLimit(text, now) {
   // judge Claude's final result alone, not tool output earlier in the log that quotes these words
   const ev = resultEvent(text), T = ev ? String(ev.result || "") : String(text || "");
-  const login = ev ? LOGIN_RX.test(T) : false;
+  // without a result line only a log that is nothing but the message counts (a signed-out agy exits at once)
+  const login = ev ? LOGIN_RX.test(T) : T.length < 2000 && /authentication required/i.test(T);
   if (!login && !LIMIT_RX.test(T)) return null;
   const m = T.match(/try again (?:at|after|on) (.+?)(?:\.\s|\.$|\n|$)/i), epoch = T.match(/limit reached\|(\d{10})/i), r = T.match(/resets\s+(?:at\s+|on\s+)?([^()\n]{1,40})/i);
-  let until = login ? NaN : epoch ? +epoch[1] * 1000 : m ? Date.parse(m[1].replace(/(\d+)(st|nd|rd|th)\b/, "$1").trim()) : r ? resetTime(r[1], now) : NaN;
+  const wait = resetIn(T);
+  let until = login ? NaN : wait > 0 ? now + wait : epoch ? +epoch[1] * 1000 : m ? Date.parse(m[1].replace(/(\d+)(st|nd|rd|th)\b/, "$1").trim()) : r ? resetTime(r[1], now) : NaN;
   if (!Number.isFinite(until) || until <= now) until = now + 3600 * 1000;
-  const line = ev ? T : (T.match(/[^\n]*(?:limit|quota|out of (?:extra )?usage)[^\n]*/i) || [""])[0];
+  const line = ev ? T : (T.match(/[^\n]*(?:limit|quota|out of (?:extra )?usage|authentication required|RESOURCE_EXHAUSTED)[^\n]*/i) || [""])[0];
   return { until, login, message: line.trim().slice(0, 300) };
 }
 
-/* What a run cost, from its log: Claude's stream-json result, or Codex's "tokens used" footer. */
+/* What a run cost, from its log: Claude's or the Antigravity CLI's stream-json result, or Codex's "tokens used" footer. */
 function runUsage(text) {
   const r = resultEvent(text);
   if (r) {
@@ -201,9 +221,47 @@ function runUsage(text) {
   const c = String(text || "").match(/tokens used\s*\n\s*([\d,]+)/i);
   return c ? c[1] + " tokens" : null;
 }
-function pausedState(now) {
-  try { const p = JSON.parse(fs.readFileSync(PAUSED(), "utf8")); if (p.until > now) return p; fs.unlinkSync(PAUSED()); } catch (e) { /* not paused */ }
+function pausedState(now, agent) {
+  try { const p = JSON.parse(fs.readFileSync(PAUSED(agent), "utf8")); if (p.until > now) return p; fs.unlinkSync(PAUSED(agent)); } catch (e) { /* not paused */ }
   return null;
+}
+
+/* ------------------------------------------------------------------ which engine does a task
+   "taskEngines" gives a task to an engine of its own: { "transcribe": "gemini" } or { "transcribe": { "agent": "gemini",
+   "model": null, "reasoningEffort": "high" } }. While that engine is not installed, signed out or out of quota, the task
+   goes to the default engine, so nothing waits for it. Returns the options the run starts with. */
+const TASKS = ["skim", "transcribe", "explain", "fix", "repeats", "edit-lessons"], ENGINES = ["claude", "codex", "gemini"];
+const agyLauncher = env => launcher("agy", [], env, (env || process.env).LOCALAPPDATA ? [path.join((env || process.env).LOCALAPPDATA, "agy", "bin", "agy.exe")] : []);
+function engineReady(agent, env) { return agent !== "gemini" || process.platform !== "win32" || agyLauncher(env).cmd !== "agy"; }
+function engineFor(opts, task, now) {
+  const r = !opts.command && opts.agent !== "none" && (opts.taskEngines || {})[task];
+  if (!r || r.agent === opts.agent || !(opts.engineReady || engineReady)(r.agent) || pausedState(now || Date.now(), r.agent)) return opts;
+  return Object.assign({}, opts, { agent: r.agent, model: r.model || null, effort: r.effort || opts.effort, sandbox: undefined, routed: r.agent, fallback: opts.agent });
+}
+/* The pause that holds a task: the default engine's limit does not hold one that another engine does. */
+function pausedFor(opts, task, now) {
+  const p = pausedState(now);
+  return p && p.reason !== "failures" && engineFor(opts, task, now) !== opts ? null : p;
+}
+function readTaskEngines(m) {
+  const out = {};
+  for (const [t, v] of Object.entries(m || {})) { const e = typeof v === "string" ? { agent: v } : v || {}; out[t] = { agent: e.agent, model: e.model || null, effort: e.reasoningEffort }; }
+  return out;
+}
+function taskEnginesError(m) {
+  for (const [t, e] of Object.entries(m || {})) {
+    if (!TASKS.includes(t)) return "taskEngines: unknown task \"" + t + "\" (" + TASKS.join(", ") + ")";
+    if (!ENGINES.includes(e.agent)) return "taskEngines: the engine for " + t + " must be " + ENGINES.join(", ");
+    if (e.effort && !["low", "medium", "high", "xhigh"].includes(e.effort)) return "taskEngines: reasoningEffort for " + t + " must be low, medium, high or xhigh";
+  }
+  return null;
+}
+/* Which engines wrote in a workspace. The register entry of a bank Gemini drafted says so, and such a bank is never merged
+   without a reader: the model that wrote the answer also read the printed key it is compared with. */
+function noteEngine(id, agent) {
+  const f = path.join(DIR, id, "engines.json");
+  let l = []; try { l = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { /* the first run */ }
+  if (!l.includes(agent)) { try { fs.writeFileSync(f, JSON.stringify(l.concat(agent)) + "\n"); } catch (e) { log("could not record the engine for " + id + ": " + e.message); } }
 }
 
 /* Assessed learning sources with no lesson change wait in .cache/intake/bundle/ and go out as one PR: when nothing else is
@@ -283,6 +341,20 @@ function engineCommand(agent, briefText, custom, folder, env, model, sandbox, wo
     return { cmd: l.cmd, args: l.pre.concat(["exec", "-s", sb, "-c", "approval_policy=\"never\""]).concat(think).concat(confine)
       .concat(["-C", workdir || ROOT]).concat(model ? ["-m", model] : []).concat(["-"]), stdin: briefText };
   }
+  // Antigravity CLI (agy), which replaced the Gemini CLI for personal Google accounts on 18 June 2026. Auto mode edits files
+  // in the workspace and runs commands inside agy's own sandbox (no network) without asking; whatever would still ask is
+  // refused, since nobody is there. The rules apply to this run only (--settings is never saved): it may write the shared
+  // intake folder and read the source folder. Never --dangerously-skip-permissions. The brief goes in as one stream-json
+  // message, because a prompt given with -p would have to fit on a command line.
+  if (agent === "gemini") {
+    const l = agyLauncher(env), dirs = (extraDirs || []).filter(Boolean), slash = d => String(d).replace(/\\/g, "/");
+    // useG1Credits off: at the quota the run stops and Claude takes over; it never spends purchased AI credits
+    const rules = { useG1Credits: false, permissions: { allow: dirs.map(d => "write_file(" + slash(d) + ")").concat([folder].concat(dirs).filter(Boolean).map(d => "read_file(" + slash(d) + ")")),
+      deny: ["command(regex:git push( .*)?)", "command(regex:gh( .*)?)"] } };
+    return { cmd: l.cmd, args: l.pre.concat(["--mode", "auto", "--sandbox", "--input-format", "stream-json", "--output-format", "stream-json", "--disable-slash-commands", "--settings", JSON.stringify(rules)])
+      .concat(...dirs.map(d => ["--add-dir", d])).concat(model ? ["--model", model] : []).concat(effort ? ["--effort", effort] : []),
+      stdin: JSON.stringify({ event: "user", message: { content: briefText } }) + "\n" };
+  }
   return null;
 }
 
@@ -348,12 +420,13 @@ function lanes(opts, { now, unsettled, locked, act, todo }) {
   const editing = [].concat(...models.map(j => j.lessons || []));
   let started = 0;
   while (models.length + started < width) {
-    const cand = items.filter(x => x.actor && x.actor.who !== "code" && !(x.actor.who === "model" && ["edit-lessons", "any"].includes(x.actor.task) && F.clash(lessonsOf(x.actor), editing)));
+    let cand = items.filter(x => x.actor && x.actor.who !== "code" && !(x.actor.who === "model" && ["edit-lessons", "any"].includes(x.actor.task) && F.clash(lessonsOf(x.actor), editing)));
     if (!cand.length) break;
+    if (paused) { const open = cand.filter(x => x.actor.who === "model" && !pausedFor(opts, x.actor.task, now)); if (open.length) cand = open; }
     const at = models.length + started;
     if (at > 0 && (opts.freeMemory || os.freemem)() < (opts.minFree === undefined ? 800 : opts.minFree) * 1024 * 1024) { first = first || { start: false, why: "not enough free memory for one more run" }; break; }
     const a = F.nextAction(cand, true);
-    const d = decide(Object.assign({}, base, { todo: cand, today: today + at, runs: runs + started, action: a }));
+    const d = decide(Object.assign({}, base, { todo: cand, today: today + at, runs: runs + started, action: a, paused: a ? pausedFor(opts, a.task, now) : paused }));
     if (!d.start) { first = first || d; break; }
     d.lessons = lessonsOf(a.actor);
     jobs.push(d); started++; editing.push(...d.lessons);
@@ -435,6 +508,7 @@ function moveToDone(folder, file, sub) {
 
 function start(opts, onExit, pick, action) {
   if (pick && !pick.file && pick.name) pick = Object.assign({}, pick, { file: path.join(opts.folder, pick.name) });
+  opts = engineFor(opts, action && action.task);
   const pf = (opts.preflight || codexPreflight)(opts);
   if (!pf.ok) {
     log("not starting: " + pf.why + ". See .cache/intake/watch-notes.md");
@@ -447,7 +521,7 @@ function start(opts, onExit, pick, action) {
   }
   const brief = F.briefFor(fs.readFileSync(BRIEF, "utf8"), action && action.task);      // only the steps this task needs
   const ids = (action && action.picks || [pick]).map(F.idOf).filter(Boolean), prints = ids.map(id => F.fingerprint(DIR, id));
-  if (!engineCommand(opts.agent, brief, opts.command, folderOf(opts, pick))) { log("would start a run now, but no engine is set (--agent claude|codex or --command)"); onExit && onExit(null); return null; }
+  if (!engineCommand(opts.agent, brief, opts.command, folderOf(opts, pick))) { log("would start a run now, but no engine is set (--agent claude|codex|gemini or --command)"); onExit && onExit(null); return null; }
   const P = opts.publisher || require("./intake-publish.js");
   let prep;
   try { prep = P.prepare(ROOT, opts.sh); } catch (e) {
@@ -500,11 +574,12 @@ function start(opts, onExit, pick, action) {
     log("agent finished with exit code " + code + (usage ? " (" + usage + ")" : "") + "; publishing");
     let res;
     const moved = ids.map((id, k) => F.fingerprint(DIR, id) !== prints[k]), advanced = moved.some(Boolean);
+    if (!opts.command) ids.forEach((id, k) => { if (moved[k]) noteEngine(id, opts.agent); });
     const limited = !fs.existsSync(resultFile) && (() => { try { return usageLimit(fs.readFileSync(path.join(DIR, "runs", stamp + ".log"), "utf8").slice(-20000), Date.now()); } catch (e) { return null; } })();
     if (limited) {
       const engine = opts.command ? "the engine" : opts.agent;
-      try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: limited.until, engine, message: limited.message, since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
-      res = { outcome: "usage-limit", until: limited.until, login: limited.login, note: engine + (limited.login ? " is signed out (" : " reports its usage limit (") + limited.message + "); no runs until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
+      try { fs.writeFileSync(PAUSED(opts.routed), JSON.stringify({ until: limited.until, engine, message: limited.message, since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
+      res = { outcome: "usage-limit", until: limited.until, login: limited.login, note: engine + (limited.login ? " is signed out (" : " reports its usage limit (") + limited.message + "); " + (opts.routed ? "its tasks go to " + opts.fallback : "no runs") + " until " + new Date(limited.until).toISOString().slice(0, 16).replace("T", " ") + " UTC" };
     } else {
       // The worksheet is the record of a batch, so a run that saved one needs no result file: 15 runs had been rejected
       // for "no readable result file" by 28 Nov 2026.
@@ -557,14 +632,22 @@ function conclude(opts, P, prep, pick, res, run) {
       "\n\nThe rest of the queue goes on. To try it again, delete its entry in .cache/intake/docs.json.");
   }
   // a document that is set aside explains its own failures: no pause for the others
-  const streak = FAILED.includes(res.outcome) && !parked ? failStreak() : 0, holdUntil = failurePause(streak, Date.now());
+  // an engine that only some tasks go to and that falls over at once is left out for an hour; the default engine goes on
+  const routedDown = !!(run.agent && opts.routed && res.outcome === "rejected" && isFree(res.outcome, seconds));
+  if (routedDown) {
+    try { fs.writeFileSync(PAUSED(opts.routed), JSON.stringify({ until: Date.now() + 3600e3, engine: opts.routed, reason: "failures", message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
+    log(opts.routed + " failed at once; its tasks go to " + opts.fallback + " for an hour. Its log: .cache/intake/runs/" + stamp + ".log");
+  }
+  const streak = FAILED.includes(res.outcome) && !parked && !routedDown ? failStreak() : 0, holdUntil = failurePause(streak, Date.now());
   if (holdUntil) {
     try { fs.writeFileSync(PAUSED(), JSON.stringify({ until: holdUntil, reason: "failures", streak, engine: opts.command || opts.agent, message: String(res.note || "").slice(0, 300), since: new Date().toISOString() })); } catch (e) { /* the log has it */ }
     log("paused until " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC: " + streak + " runs failed in a row");
     noteOnce("## Paused: " + streak + " runs failed in a row (" + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC)\n\nThe last one: " + res.outcome + " — " + res.note +
       "\n\nThe watcher tries again at " + new Date(holdUntil).toISOString().slice(0, 16).replace("T", " ") + " UTC, waiting longer (up to 12 hours) while failures go on. Delete .cache/intake/paused.json to try sooner.");
   }
-  if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
+  if (res.outcome === "usage-limit" && opts.routed) noteOnce("## " + opts.routed + (res.login ? " is signed out" : " is out of quota until " + new Date(res.until).toISOString().slice(0, 10)) + "\n\n" + res.note +
+    "." + (res.login && opts.routed === "gemini" ? " To use it again, run agy once in your own terminal and sign in." : ""));
+  else if (res.outcome === "usage-limit" && res.login) noteOnce("## Paused: the engine is signed out\n\n" + res.note +
     ". Sign in once in your own terminal (for Claude: run claude, then /login); the watcher tries again within the hour.");
   else if (res.outcome === "usage-limit") noteOnce("## Paused until " + new Date(res.until).toISOString().slice(0, 10) + ": the engine's usage limit\n\n" + res.note +
     ". The watcher keeps polling and starts again by itself then. To go on sooner, raise that account's plan, or set \"agent\" in watch.json to the other engine and delete .cache/intake/paused.json.");
@@ -695,10 +778,10 @@ function makeChecker(opts, planner, startFn, schedule, flushFn, codeFn) {
   return check;
 }
 
-/* Merge only where the owner has seen enough: on for Claude, off for Codex until --merge. */
+/* Merge only where the owner has seen enough: on for Claude, off for Codex and Gemini until --merge. */
 function mergeOn(opts) {
   if (opts.merge === true || opts.merge === false) return opts.merge;
-  return opts.agent !== "codex";
+  return !["codex", "gemini"].includes(opts.agent);
 }
 
 /* ------------------------------------------------------------------ command line */
@@ -709,6 +792,7 @@ function normalise(f) {
   const o = {};
   for (const k of ["folder", "agent", "model", "sandbox", "command", "merge", "interval", "settle"]) if (f && f[k] !== undefined) o[k] = f[k];
   if (Array.isArray(o.folder)) { o.folders = o.folder; o.folder = o.folders[0]; }
+  if (f && f.taskEngines) o.taskEngines = readTaskEngines(f.taskEngines);
   if (f && f.doneFolder !== undefined) o.done = f.doneFolder;
   if (f && f.reasoningEffort !== undefined) o.effort = f.reasoningEffort;
   if (f && f.maxRunsPerDay !== undefined) o.max = f.maxRunsPerDay;            // the old name for the publication limit
@@ -767,7 +851,7 @@ function main(argv) {
   if (opts.error) { console.error(opts.error); return 2; }
   if (opts.show) {
     console.log("settings file: " + SETTINGS() + (fs.existsSync(SETTINGS()) ? "" : " (not found; defaults in force)"));
-    console.log(JSON.stringify({ folder: opts.folders || opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
+    console.log(JSON.stringify({ folder: opts.folders || opts.folder || null, engine: opts.command || opts.agent, model: opts.model || "(engine default)", taskEngines: opts.taskEngines || {}, sandbox: opts.agent === "codex" ? (opts.sandbox || "workspace-write") : "n/a", reasoningEffort: opts.agent !== "none" ? opts.effort : "n/a",
       merging: mergeOn(opts) ? "on" : "off", doneFolder: opts.done, interval: opts.interval, settle: opts.settle, maxPublishesPerDay: opts.max, maxAgentRunsPerDay: opts.maxRuns, maxBatchesInARow: opts.maxBatches, parallel: opts.parallel, minFreeMemoryMB: opts.minFree, bundle: opts.bundle !== false, bundleSize: opts.bundleSize || 8, waitForCi: mergeOn(opts) || opts.waitForCi === true, mergeRegisterOnly: opts.mergeRegisterOnly === true, mergeKeyAgreed: opts.mergeKeyAgreed === true, selfUpdate: opts.selfUpdate !== false, notify: opts.notify !== false }, null, 1));
     return 0;
   }
@@ -775,7 +859,9 @@ function main(argv) {
     console.log(fs.readFileSync(__filename, "utf8").split("*/")[0].replace(/^#!.*\n\/\* ?/, "").replace(/^ \* ?/gm, ""));
     return 2;
   }
-  if (!["claude", "codex", "none"].includes(opts.agent)) { console.error("--agent must be claude, codex or none"); return 2; }
+  if (!ENGINES.concat("none").includes(opts.agent)) { console.error("--agent must be claude, codex, gemini or none"); return 2; }
+  const te = taskEnginesError(opts.taskEngines);
+  if (te) { console.error(te); return 2; }
   if (opts.sandbox && !["workspace-write", "danger-full-access"].includes(opts.sandbox)) { console.error("sandbox must be workspace-write or danger-full-access"); return 2; }
   if (opts.effort && !["low", "medium", "high", "xhigh"].includes(opts.effort)) { console.error("reasoningEffort must be low, medium, high or xhigh"); return 2; }
   if (!Number.isInteger(opts.parallel) || opts.parallel < 1 || opts.parallel > 8) { console.error("parallel must be a whole number from 1 to 8"); return 2; }
@@ -816,7 +902,7 @@ function main(argv) {
     }
     if (!draining) checkQueue(reason);
   };
-  log("watching " + foldersOf(opts).join(" and ") + " (engine: " + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + (mergeOn(opts) ? ", merging on" : ", merging off") + ", up to " + opts.parallel + " runs at once, every " + opts.interval + " s, settle " + opts.settle + " s)");
+  log("watching " + foldersOf(opts).join(" and ") + " (engine: " + (opts.command || opts.agent) + (opts.model ? ", model " + opts.model : "") + Object.entries(opts.taskEngines || {}).map(([t, e]) => ", " + t + " by " + e.agent).join("") + (mergeOn(opts) ? ", merging on" : ", merging off") + ", up to " + opts.parallel + " runs at once, every " + opts.interval + " s, settle " + opts.settle + " s)");
   check("start");
   let timer = null;
   for (const dir of foldersOf(opts)) try {
@@ -848,4 +934,4 @@ function supervise(argv) {
 }
 
 if (require.main === module) { const c = main(process.argv.slice(2)); if (c !== null && c !== 0) process.exit(c); }
-module.exports = { foldersOf, planAll, activeJobs, lanes, launch, runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
+module.exports = { engineFor, pausedFor, readTaskEngines, taskEnginesError, noteEngine, resetIn, foldersOf, planAll, activeJobs, lanes, launch, runCode, conclude, bundleState, flushBundle, publishOpts, recordOutcome, failStreak, failurePause, isFree, runUsage, resetTime, CLAUDE_TOOLS, usageLimit, pausedState, setNotifier, noteOnce, settled, decide, engineCommand, launcher, tick, start, parse, lockState, mergeOn, loadSettings, codexPreflight, makeChecker, publishedToday, agentRunsToday, moveToDone };
