@@ -807,12 +807,17 @@ function scenarioHTML(sc){
       '<div class="row" style="margin-top:12px"><button class="btn" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
     '</div></div>';
 }
+/* An explore scene has one of the built-in sliders (viz) or its own playable visuals. In a long scene the slider sits part of the
+   way down, so the text that says what to try is next to it. */
 function scExplore(sc){
+  if(!sc.viz)return '<div class="prose">'+parasV(sc,sc.body)+'</div>';
   const st=vizState(sc);
   const C=VIZ[sc.viz.type];
   if(!C)return '<div class="prose">'+paras(sc.body)+'</div><p class="note">This visualisation is not available in this build.</p>';
   const out=C.draw(st);
-  return '<div class="prose">'+parasV(sc,sc.body)+'</div>'+
+  const n=(sc.body||[]).length,cut=n>3?Math.min(3,Math.floor(n/2)):n,part=(from,to)=>sc.body.slice(from,to).map((x,i)=>
+    teachHTML(x)+(sc.visuals?'</div>'+visualsAt(sc,from+i)+'<div class="prose">':"")).join("");
+  return '<div class="prose">'+part(0,cut)+'</div>'+
     '<div class="vizbox" id="vizbox"><div class="vizhead">'+richText(C.title)+'</div>'+
       '<div class="vizsvg">'+out.svg+'</div>'+
       '<div class="vizctl">'+C.controls(st).map(c=>
@@ -820,7 +825,7 @@ function scExplore(sc){
         '<input type="range" data-vz="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'"></label>').join("")+'</div>'+
       '<div class="vizread">'+out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")+'</div>'+
       '<p class="vnote">'+richText(out.note)+'</p>'+
-    '</div>';
+    '</div>'+(cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
 }
 function vizState(sc){
   const L=S.learn;

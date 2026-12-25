@@ -70,5 +70,5 @@ VIS["s14"] = [steps("df-derivation", "Counting the dimension: the (r − 1)(c �
      ("Factor", "It is the same count as free cells once the margins are fixed.", "= (r − 1)(c − 1)")],
     at=2, caption="Same principle as k − 1 − m: here k = rc and m = (r − 1) + (c − 1).")]
 
-write("seed/lesson_t16.json", VIS, "1.8",
+write("seed/lesson_t16.json", VIS, "1.9",
       "visuals added (visuals_t16.py) — the expected-count formula with its numbers, observed against expected for section 4's table, wrong and right degrees of freedom for a 4 by 3 table, the three designs compared, χ² against φ as counts double, and the dimension derivation. Asserts E = 100/3, χ² = 17.865, 6.787 and 13.575 on doubling, φ = 0.336 at every scale, and (rc − 1) − (r − 1) − (c − 1) = (r − 1)(c − 1) for r, c up to 7.")

@@ -71,7 +71,7 @@ VIS["s6"] = [compare("three-models", "One normal sample, three models, three dif
     [("μ unknown, σ² known", "ac", ["The exponent's only μ-term is μΣxᵢ/σ²", "Σxᵢ² goes into h(x)", "Sufficient: Σxᵢ (or x̄)"]),
      ("μ known, σ² unknown", "och", ["σ² multiplies the whole of Σ(xᵢ − μ)²", "Nothing about the data can go into h", "Sufficient: Σ(xᵢ − μ)²"]),
      ("both unknown", "ok", ["σ² multiplies Σxᵢ² and μ multiplies Σxᵢ", "Both sums must be kept", "Sufficient: (Σxᵢ, Σxᵢ²), or (x̄, s²)"])],
-    at=1, caption="Not one number in the sample changes from column to column. The family changes, and with it what counts as noise.")]
+    at=2, caption="Not one number in the sample changes from column to column. The family changes, and with it what counts as noise.")]
 
 VIS["s9"] = [steps("ratio-method", "The ratio method, on the coin",
     "Four steps: form the ratio of the joint probabilities at two samples, cancel what has no p, ask when the remainder "
@@ -100,7 +100,7 @@ VIS["s1b"] = [compare("three-words", "Statistic, estimator, estimate: ten tosses
      ("Estimate", "och", ["The number the rule gives for this sample", "Known only after the data arrive", "7/10 = 0.7"])],
     at=1, caption="Read it from left to right. Every estimator is a statistic, but ΣXᵢ = 7 is a statistic that cannot be an estimate of p.")]
 
-write("seed/lesson_t1.json", VIS, "4.11",
+write("seed/lesson_t1.json", VIS, "4.12",
       "visuals added (visuals_t1.py) — a chart of p⁷(1 − p)³ against the flat 1/120 in s1, an animated bar chart of the "
       "definition over p in s5, two formula anatomies, two comparisons and a stepped ratio method. Every plotted value is "
       "computed in the script, which also asserts C(10,7) = 120, the exact cancellation to 1/120 at p = 0.1, 0.5, 0.9, the "

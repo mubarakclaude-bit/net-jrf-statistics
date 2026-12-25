@@ -21,7 +21,7 @@ for lam in (0.8, 2.0):                                  # lambda cancels
 assert eta[7] == F(4, 5) ** 7 and abs(float(eta[7]) - 0.2097) < 5e-5
 VIS["s1"] = [chart("rb-poisson", "bar", "Conditioning 1{X₁ = 0} on the total, n = 5 Poisson observations",
     "Bar chart of the improved estimator, four fifths to the power t, for totals t from 0 to 12. It falls smoothly from 1 at t = 0, to about 0.21 at t = 7, to about 0.07 at t = 12. The original estimator could only return 0 or 1.",
-    ts, [series("E[δ | ΣXᵢ = t] = (4/5)ᵗ", eta)], at=3, xlab="observed total t = ΣXᵢ", ylab="estimate of exp(−λ)", ymin=0, ymax=1,
+    ts, [series("E[δ | ΣXᵢ = t] = (4/5)ᵗ", eta)], at=2, xlab="observed total t = ΣXᵢ", ylab="estimate of exp(−λ)", ymin=0, ymax=1,
     caption="The all-or-nothing 0 or 1 becomes a smooth guess that uses all five observations. Total 7 gives (4/5)⁷ ≈ 0.21, and the λ drops out of the answer, as sufficiency promised.")]
 
 # s3 blocks[3]: the decomposition
@@ -69,5 +69,5 @@ VIS["s7"].append(compare("not-invariant", "The MLE is invariant under g; the UMV
     at=4, caption="Unbiasedness is not preserved by squaring, so the UMVUE of a function is not that function of the UMVUE."))
 assert F(6, 5) ** 2 != F(7, 5)                          # n = 5: ((n+1)/n)^2 = 1.44, (n+2)/n = 1.4
 
-write("seed/lesson_t3.json", VIS, "1.11",
+write("seed/lesson_t3.json", VIS, "1.12",
       "visuals added (visuals_t3.py) — the Rao–Blackwellised Poisson estimator, the variance-split anatomy, the blend variance curve, the alternating UMVUE of e^(−2λ), the MSE of three divisors and the MLE-versus-UMVUE invariance comparison. Asserts that the conditional (4/5)^t does not depend on λ, that Σ(−1)^x P(x) = e^(−2λ), the minimum ½ at a = ½, and the MSE ordering for n = 3 to 20.")

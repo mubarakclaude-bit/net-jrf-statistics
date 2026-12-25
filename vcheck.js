@@ -91,6 +91,25 @@ if ((R.remember || []).length < 2) house.push("fewer than 2 remember lines");
 });
 if (!L.provenance) house.push("no provenance");
 
+/* An explore scene gives the learner something to change, about this topic: its own playable visual, or a built-in slider.
+   Some sliders are about one subject only; a regression lesson once showed the null distribution of Spearman's rho. */
+const VIZ_HOME = { "rank-null": /^nonparam/, "disc-pmf": /^probability/, "ar-acf": /^timeseries/, "spectral": /^timeseries/,
+  "sprt": /^inference/, "risk-curves": /^inference/, "series-conv": /^maths/ };
+L.scenes.forEach((s, i) => {
+  if (s.kind !== "explore") return;
+  if (!s.viz && !(s.visuals || []).some(v => (v.frames || []).length || v.kind === "steps"))
+    house.push("scene " + (i + 1) + " (explore) has nothing to change: give it a viz, or a visual with frames or steps");
+  const home = s.viz && VIZ_HOME[s.viz.type];
+  if (home && !home.test(L.topicId || "")) house.push("scene " + (i + 1) + " (explore) uses the " + s.viz.type +
+    " slider, which belongs to another subject; draw this topic instead (visuals with frames)");
+});
+
+// a drawing placed after a paragraph shows only where the app prints that paragraph
+L.scenes.forEach((s, i) => (s.visuals || []).forEach(v => {
+  if (v.at != null && ["foundation", "intuition", "explore", "theory"].indexOf(s.kind) < 0)
+    house.push("scene " + (i + 1) + " (" + s.kind + ") visual " + v.id + " has \"at\", but this kind of scene shows no paragraphs: leave \"at\" out");
+}));
+
 // every scene id must be unique, and no scene may reference a viz the app lacks
 const ids = {};
 L.scenes.forEach(s => { if (ids[s.id]) house.push("duplicate scene id " + s.id); ids[s.id] = 1; });
