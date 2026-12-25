@@ -156,6 +156,7 @@ const engs = l => { fs.writeFileSync(path.join(engDir, "engines.json"), JSON.str
 expect("a bank Gemini helped to write is registered as drafted by it, any other is not", engs(["claude", "gemini"]) === '{"drafted":"gemini"}' && engs(["claude"]) === "{}" && JSON.stringify(DB("000000000000")) === "{}");
 fs.rmSync(engDir, { recursive: true, force: true });
 const KA = require("../tools/intake.js").keyAgrees;
+expect("the field guide asks for the key as printed, a range included, and that form is understood", /exactly as printed/.test(require("../tools/intake.js").FIELD_GUIDE) && KA({ format: "numeric", answer: "1.73", printedKey: (require("../tools/intake.js").FIELD_GUIDE.match(/a range as "([^"]+)"/) || [])[1] }));
 expect("a letter, a set of letters, a value in a printed range and a value rounded as printed agree with the key",
   KA({ format: "single", answer: "B", printedKey: "B" }) && KA({ format: "multi", answer: "CA", printedKey: "AC" }) && KA({ format: "numeric", answer: "1.62", printedKey: "1.61 to 1.63" }) &&
   KA({ format: "numeric", answer: "0.0186", printedKey: "0.019" }) && KA({ format: "numeric", answer: "7/6", printedKey: "1.17" }));
