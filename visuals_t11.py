@@ -75,5 +75,5 @@ VIS["s14"].append(chart("true-errors", "bar", "Nominal error rates and Wald's bo
     caption="The true rates can be a little above the nominal ones, by 0.0056 and 0.0053 at most. Both bounds are tight enough that the nominal values are reported in practice."))
 assert round(a_up - al, 4) == 0.0056 and round(b_up - be, 4) == 0.0053
 
-write("seed/lesson_t11.json", VIS, "1.6",
+write("seed/lesson_t11.json", VIS, "1.7",
       "visuals added (visuals_t11.py) — Wald's constants, the two step sizes of log Λₙ, the OC and ASN curves by Wald's approximations, the proof of A ≤ (1 − β)/α and the true-error bounds. Asserts A = 18, B = 0.1053, the worked lines (slope 0.44671, intercepts 2.3072 and 1.7971), OC = 0.95 at p₀ and 0.10 at p₁, ASN below 22 at both hypotheses with its peak between them, and the bounds 0.0556 and 0.1053.")

@@ -56,4 +56,4 @@ VIS["s7"] = [tree("two-phase-tree", "Two phases: N = 600, phase one 120, phase t
     "Probability tree. A farm is in the phase-one sample with probability 120/600 = 1/5; given that, it is in the phase-two subsample with probability 30/120 = 1/4. The leaf of being measured in both phases has probability 1/20, which equals 30/600.",
     [node("in phase one", p1, [node("in phase two", p2), node("phase one only", 1 - p2)]), node("not in phase one", 1 - p1)], root="a farm", at=2,
     caption="The two fractions telescope: (120/600)(30/120) = 30/600. The phase-one size cancels, so the chance of the expensive measurement is the same as a direct SRS of 30 from 600. Checked by listing every pair of nested samples for N = 6, n′ = 3, n = 2 (probability 1/3).")]
-write("seed/lesson_sampling_t7.json", VIS, "1.5", "visuals added: stage path tree, pi_ij anatomy, two-stage enumeration of 12 samples, stage vs phase compare, two-phase tree; exact Fractions")
+write("seed/lesson_sampling_t7.json", VIS, "1.6", "visuals added: stage path tree, pi_ij anatomy, two-stage enumeration of 12 samples, stage vs phase compare, two-phase tree; exact Fractions")

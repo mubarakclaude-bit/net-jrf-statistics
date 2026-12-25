@@ -103,7 +103,7 @@ VIS["s13"] = [chart("df-distribution", "area", "Dickey–Fuller statistic under 
     xlab="t statistic", ylab="density", marks=[{"x": round(q05, 2), "label": "5%% point: %.2f" % q05}, {"x": -1.65, "label": "t table: −1.65"}],
     caption="The simulated curve sits well to the left of the normal. The true 5%% point is %.2f, not −1.65, and a t table would reject a true unit root in about %d%% of samples." % (q05, round(100 * frac_t))) ]
 
-write("seed/lesson_ts5.json", VIS, "1.9",
+write("seed/lesson_ts5.json", VIS, "1.10",
       "visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), "
       "the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. "
       "Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, "

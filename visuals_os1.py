@@ -95,4 +95,4 @@ VIS["s7"] = [
     at=2, caption="Only the first is MoSPI's own. The question is almost always which of the three belongs to whom.")]
 # the 1 June release date and the replaced bases are quoted above; the rows repeat them exactly
 
-write(SEED, VIS, "1.4", "visuals added: sub-wing compare, dates table, NSC seat count, body-origins compare, rebase table, index-owners compare; every fact quote-checked against the lesson text.")
+write(SEED, VIS, "1.5", "visuals added: sub-wing compare, dates table, NSC seat count, body-origins compare, rebase table, index-owners compare; every fact quote-checked against the lesson text.")

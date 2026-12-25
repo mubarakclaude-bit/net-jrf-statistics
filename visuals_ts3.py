@@ -89,7 +89,7 @@ VIS["s14"] = [anatomy("matrix-form", "The Yule–Walker system as one matrix equ
      ("=", None, None), ("(ρ₁, ρ₂)′", "the first p autocorrelations", "och"), ("det R = 1 − ρ₁²", "the shared denominator of both solutions, nonzero unless |ρ₁| = 1", "dim")],
     at=1, caption="Inverting the 2 × 2 matrix gives the two closed forms of section 3. With ρ₁ = 0.7 the determinant is 0.51.")]
 
-write("seed/lesson_ts3.json", VIS, "1.8",
+write("seed/lesson_ts3.json", VIS, "1.9",
       "visuals added (visuals_ts3.py) — the direct and indirect routes of rho2, the AR(2) solve with exact checks, the sign of phi2 against rho2, "
       "the stationarity ceiling, an animated fit of AR orders 1 to 4 showing the PACF as the last coefficient, and the matrix form. "
       "Asserts rho2 = phi2 + phi1 rho1 (0.8143), phi = (14/17, -3/17) satisfying both equations, the sign of phi2 on a grid, "
