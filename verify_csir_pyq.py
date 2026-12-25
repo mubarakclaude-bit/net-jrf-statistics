@@ -597,6 +597,7 @@ def main() -> None:
         ("csir-est-q113", "ABC", 2024, "December"),
         ("csir-est-q116", "ACD", 2025, "June"),
         ("csir-est-q117", "AC", 2025, "June"),
+        ("csir-est-q106", 2011, "June", "CD"),
     ]:
         q = next(x for x in estimation["items"] if x["id"] == qid)
         assert q["type"] == "practice" and q["format"] == "multi"
@@ -605,7 +606,6 @@ def main() -> None:
         assert "not a claim that this exact" in q["explanation"]
     for qid, year, session, answer in [
         ("csir-est-q105", 2011, "June", "A"),
-        ("csir-est-q106", 2011, "June", "C"),
     ]:
         q = next(x for x in estimation["items"] if x["id"] == qid)
         assert q["type"] == "practice" and q["format"] == "single"
