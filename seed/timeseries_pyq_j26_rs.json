@@ -103,36 +103,37 @@
    "stem": "Consider the model yₜ = Φ₁yₜ₋₁ + Φ₂yₜ₋₂ + εₜ − θ₁εₜ₋₁ − θ₂εₜ₋₂ for the time series {yₜ}, where {εₜ} is a purely random process and {Φ₁, Φ₂, θ₁, θ₂} are the parameters. Further, the variance of εₜ is 1 for all t. If Φ₁ = Φ₂ = 0, θ₁ = 0.7, θ₂ = 0, then the spectral density function of the process is",
    "options": [
     "[1.49 − 0.7cos(2πω)]⁻¹",
-    "[1.49 + 1.4cos(2πω)]",
+    "[1.49 − 1.4cos(2πω)]",
     "1.49[1 + 0.7cos(2πω)]",
     "[1.49 − 1.4cos(2πω)]⁻¹"
    ],
    "answer": "B",
-   "explanation": "Idea: the spectrum of an MA(1) is σ² times the squared modulus of its MA polynomial at e^(−2πiω), which gives 1 + b² + 2b cos(2πω) when the model is written yₜ = εₜ + bεₜ₋₁. Working: For an MA(1), f(ω) ∝ |1 + b e^(−2πiω)|² = 1 + b² + 2b cos(2πω). The official key corresponds to b = +0.7: 1.49 + 1.4cos(2πω). Source note: Under the model exactly as printed (yₜ = εₜ − θ₁εₜ₋₁ with θ₁ = 0.7) the spectrum is 1.49 − 1.4cos(2πω), which is not among the options (option 4 is its reciprocal, an AR(1) form). The official key (1.49 + 1.4cos(2πω)) matches the plus-sign MA convention yₜ = εₜ + θ₁εₜ₋₁. The constant factor (1, or 1/2π) is also left implicit. Official answer: B ([1.49 + 1.4cos(2πω)]).",
-   "keyNote": "Under the model exactly as printed (yₜ = εₜ − θ₁εₜ₋₁ with θ₁ = 0.7) the spectrum is 1.49 − 1.4cos(2πω), which is not among the options (option 4 is its reciprocal, an AR(1) form). The official key (1.49 + 1.4cos(2πω)) matches the plus-sign MA convention yₜ = εₜ + θ₁εₜ₋₁. The constant factor (1, or 1/2π) is also left implicit.",
+   "explanation": "With Φ₁ = Φ₂ = θ₂ = 0 the model is the MA(1) yₜ = εₜ − 0.7εₜ₋₁. The spectrum of a moving average is the noise variance times |1 − θ₁e^(−2πiω)|² = 1 + θ₁² − 2θ₁cos(2πω). A constant factor such as 1/2π depends on the convention and is left out here. Official answer: B ([1.49 − 1.4cos(2πω)], as corrected here).",
+   "keyNote": "The paper prints this choice as 1.49 + 1.4cos(2πω), which belongs to yₜ = εₜ + 0.7εₜ₋₁. The model in the question has a minus sign, so the sign is corrected here.",
    "viz": {
     "type": "spectral",
     "kind": 2,
-    "phi": -0.7,
-    "cap": "The keyed spectrum 1.49 + 1.4cos(2πω) is that of yₜ = εₜ + 0.7εₜ₋₁ (plus-sign convention): its variance sits at low frequencies. Drawn against 2πω from 0 to π with σ² = 1."
+    "phi": 0.7,
+    "cap": "The spectrum 1.49 − 1.4cos(2πω) of yₜ = εₜ − 0.7εₜ₋₁: its variance sits at high frequencies. Drawn against 2πω from 0 to π with σ² = 1."
    },
    "work": [
-    "Only θ₁ is left: an MA(1). Its spectrum has no reciprocal, so A and D fail.",
-    "|1 + be^(−2πiω)|² = 1 + b² + 2b cos(2πω), with 1 + b² = 1.49 and 2|b| = 1.4. C would give 1.043, not 1.4.",
-    "B is the only one with the right size, and it takes b = +0.7.",
-    "As printed, b = −0.7 and the sign should be minus; that is not offered."
+    "Put in the values: yₜ = εₜ − 0.7εₜ₋₁, an MA(1) with noise variance 1.",
+    "The spectrum is |1 − 0.7e^(−2πiω)|², because a moving average multiplies the flat noise spectrum by this factor.",
+    "Expand: 1 + 0.7² − 2(0.7)cos(2πω).",
+    "= 1.49 − 1.4cos(2πω).",
+    "Check at ω = 0: (1 − 0.7)² = 0.09, and 1.49 − 1.4 = 0.09."
    ],
    "concept": "timeseries-t7.spectral",
    "asked": "Take the squared modulus of the moving-average polynomial.",
    "optNotes": {
     "A": "The reciprocal is the shape of an AR(1) spectrum, and the cosine term needs 2 × 0.7.",
-    "C": "Multiplied out, the cosine term is 1.49 × 0.7 = 1.043, but it must be 1.4.",
-    "D": "The reciprocal is the shape of an AR(1) spectrum."
+    "C": "Multiplied out, the cosine term is 1.49 × 0.7 = 1.043, but it must be 1.4 in size, and its sign must be minus.",
+    "D": "The reciprocal is the spectrum of the AR(1) model with coefficient 0.7, not of a moving average."
    },
    "checked": {
-    "status": "manual",
-    "how": "The key fits yₜ = εₜ + 0.7εₜ₋₁. With the minus sign as printed the spectrum is 1.49 − 1.4cos(2πω), which is not an option.",
-    "on": "2026-12-24"
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-25"
    }
   },
   {

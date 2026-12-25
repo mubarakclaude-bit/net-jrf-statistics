@@ -312,8 +312,8 @@ out["j26-id114605"] = dict(work=[
     explanation=None)
 # Q604's key follows the plus-sign convention (see its explanation), so it gets the chart only, with that said.
 out["j26-id114604"] = dict(work=None, explanation=None, viz={
-    "type": "spectral", "kind": 2, "phi": -0.7,
-    "cap": "The keyed spectrum 1.49 + 1.4cos(2πω) is that of yₜ = εₜ + 0.7εₜ₋₁ (plus-sign convention): its variance sits at low frequencies. Drawn against 2πω from 0 to π with σ² = 1."})
+    "type": "spectral", "kind": 2, "phi": 0.7,
+    "cap": "The spectrum 1.49 − 1.4cos(2πω) of yₜ = εₜ − 0.7εₜ₋₁: its variance sits at high frequencies. Drawn against 2πω from 0 to π with σ² = 1."})
 check("605 r(1) = 0.6/0.64 = 0.9375", F(3, 5) / F(16, 25) == F(15, 16))
 
 print(f"all {ok} checks passed ({len(out)} questions)")

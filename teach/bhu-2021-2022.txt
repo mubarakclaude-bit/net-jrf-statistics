@@ -25,30 +25,45 @@ B This includes revision.
 D This includes revision.
 # phd-bhu-2021-q075
 Q Start with the complete design, then take one off.
+W The complete design has (b − 1)(t − 1) = 3 × 4 = 12 degrees of freedom for error.
+W The missing value is estimated from the data, and this uses up one of them.
+W So 12 − 1 = 11 are left.
 = (4-1)*(5-1)-1
 A [(4-1)*(5-1)] This is for the complete design.
 C [(4-1)*(5-1)-2] This takes off two for one missing value.
 D [(4-1)*(5-1)-3] This takes off three for one missing value.
 # phd-bhu-2021-q076
 Q Test each formula on data with no error.
+W Call the missing value x and write the error sum of squares: x² − (R + x)²/m − (C + x)²/m − (T + x)²/m + 2(S + x)²/m² + terms without x.
+W Set the derivative to 0, because the best x makes the error smallest: x − (R + C + T + 3x)/m + 2(S + x)/m² = 0.
+W Multiply by m² and collect x: x(m² − 3m + 2) = m(R + C + T) − 2S.
+W Since m² − 3m + 2 = (m − 1)(m − 2), x = [m(R + C + T) − 2S]/[(m − 1)(m − 2)].
 = (3*(39+33+12)-2*126)/((3-1)*(3-2)) === 0
 B The factor m is missing in front of the three totals.
 C The factor m is missing, and the bottom is wrong as well.
 D The factor m is missing, and the bottom is wrong as well.
 # phd-bhu-2021-q078
 Q Count all the confounded effects first.
+W The k chosen effects and all their products form a group with 2^k members.
+W One member is the identity, so 2^k − 1 effects are confounded.
+W Take away the k chosen ones: 2^k − 1 − k are confounded automatically.
 = 2**2-1-2 === 1 && 2**3-1-3 === 4
 A This forgets to take off the identity.
 B This has a square in place of a power of 2.
 D This is right only for k = 2.
 # phd-bhu-2021-q079
 Q Count the degrees of freedom of one factor.
+W Three levels give 3 − 1 = 2 degrees of freedom for each factor.
+W One of them measures the slope, with the contrast (−1, 0, 1).
+W The other measures the bend, with the contrast (1, −2, 1).
 = 3-1 === 2
 A Three levels also show a bend.
 B Three levels also show a slope.
 D Three levels show both.
 # phd-bhu-2021-q080
 Q Test each one on a known design.
+W Count the pairs that contain one fixed treatment in two ways: λ(v − 1) = r(k − 1). This removes both formulas offered.
+W Fisher's inequality says that a BIBD needs at least as many blocks as treatments: b ≥ v.
 = 7*3 === 7*3 && 1*(7-1) === 3*(3-1) && 7 >= 7
 A Fisher's inequality says the opposite.
 C The 1 is taken from v, not from λ.
@@ -61,6 +76,9 @@ C The design has two errors, not one.
 D The two errors are not equally small.
 # phd-bhu-2021-q087
 Q Add the coefficients.
+W A contrast is a combination whose coefficients add to 0.
+W T₁ + 2T₂ − T₃ has the sum 1 + 2 − 1 = 2, so it is not a contrast.
+W The other three sums are 1 − 1, 1 − 2 + 1 and −1 + 2 − 1, and all are 0.
 = 1+2-1 !== 0 && 1-1 === 0 && 1-2+1 === 0 && -1+2-1 === 0
 A The coefficients add to 0.
 C The coefficients add to 0.
@@ -74,6 +92,9 @@ B Each block has both signs of this effect.
 C Each block has units with c and without c.
 # phd-bhu-2022-q049
 Q Find the error degrees of freedom before and after.
+W The full square has 25 − 1 = 24 degrees of freedom in total, and rows, columns and treatments take 4 each: 24 − 12 = 12 for error.
+W Without one treatment 20 values are left, so the total is 19. Rows and columns take 4 each and treatments 3: 19 − 11 = 8.
+W The decrease is 12 − 8 = 4.
 = (24-4-4-4)-(19-4-4-3)
 A [(5-1)/2] This halves the right number.
 C [5+1] This adds 1 to the number of treatments.
@@ -87,12 +108,19 @@ C The null statement names a value, not a direction.
 D The null statement names a value, not a direction.
 # phd-bhu-2021-q072
 Q Add up the time of all units, also of those that did not fail.
+W Each failure adds the factor (1/θ)e^(−x/θ), and each of the n − r units still working adds e^(−x₍ᵣ₎/θ).
+W So L is proportional to θ^(−r) e^(−T/θ), where T = Σx₍ᵢ₎ + (n − r)x₍ᵣ₎ is the total time on test.
+W Set the derivative of ln L to 0: −r/θ + T/θ² = 0.
+W So θ̂ = T/r.
 = near((2+5+(4-2)*5)/2, 8.5, 1e-12)
 A This leaves out the units that did not fail.
 C The time of the other units must be added.
 D This needs all the lifetimes, and only r are seen.
 # phd-bhu-2021-q091
 Q Find the larger risk for each p.
+W Under θ₁ the risk is −p + (1 − p) = 1 − 2p.
+W Under θ₂ the risk is p − (1 − p) = 2p − 1.
+W The larger one is |1 − 2p|. It is smallest at p = 1/2, where it is 0.
 = [0,0.25,0.5,0.75,1].map(p=>abs(1-2*p)).indexOf(0) === 2
 A The larger risk is 1.
 C The larger risk is 1/2.
@@ -117,6 +145,9 @@ C The number 1 − α is fixed by the size.
 D It asks for the greatest power.
 # phd-bhu-2021-q096
 Q Find the chance of 4 or 5 heads with a fair coin.
+W A type I error means rejecting H₀ when p = 1/2. More than three heads means 4 or 5 heads.
+W Count the patterns: C(5, 4) + C(5, 5) = 5 + 1 = 6 out of 2⁵ = 32.
+W The probability is 6/32 = 3/16.
 = near((C(5,4)+C(5,5))/2**5, 3/16, 1e-12)
 B ~ This is the chance of the other error, with p = 3/4.
 C ~ This is the power, with p = 3/4.
@@ -129,6 +160,9 @@ B This leaves out the variance 1.
 D This adds 2μ, which does not appear.
 # phd-bhu-2021-q098
 Q Count the prior as one more observation at 0.
+W Multiply prior and likelihood: e^(−θ²/2) · e^(−Σ(xᵢ − θ)²/2).
+W Collect θ in the exponent: −[(n + 1)θ² − 2Tθ]/2, which is a normal law with mean T/(n + 1).
+W Under squared error loss the Bayes estimator is the posterior mean, T/(n + 1).
 = near(6/(3+1), 1.5, 1e-12)
 A This leaves out the prior.
 C This multiplies by n once too often.
@@ -178,6 +212,9 @@ B The first statement is true as well.
 D The second statement is true as well.
 # phd-bhu-2022-q092
 Q Find the smallest θ that covers all the values.
+W Every value must lie between −θ and θ, so θ ≥ max|xᵢ| = 4.
+W The likelihood is e^(−Σxᵢ)/(e^θ − e^(−θ))⁴, and its bottom grows with θ.
+W So the likelihood falls as θ rises, and the best value is the smallest one allowed: 4.
 = max(abs(-2), 1.5, 2.5, abs(-4)) === 4
 A This does not cover the value −4.
 B Neither of them covers the value −4.
@@ -185,6 +222,9 @@ D None of them covers the value −4.
 == maths_phd_bhu_2021
 # phd-bhu-2021-q086
 Q Use the definition of a g-inverse.
+W A g-inverse B of A is defined by ABA = A.
+W Check by multiplying: AB = [[0, 1, 1], [0, 1, 0], [0, 0, 1]].
+W Then (AB)A = [[3, 1, 2], [1, 1, 0], [2, 0, 2]] = A.
 = JSON.stringify(mul(mul([[3,1,2],[1,1,0],[2,0,2]],[[0,0,0],[0,1,0],[0,0,0.5]]),[[3,1,2],[1,1,0],[2,0,2]])) === JSON.stringify([[3,1,2],[1,1,0],[2,0,2]])
 A This stops one step early.
 B This is the other product of two.
@@ -212,6 +252,9 @@ B This is what makes it stable.
 D Migration would change the age structure.
 # phd-bhu-2022-q076
 Q Divide 70 by the rate in per cent.
+W Growth of 1% a year doubles the population when 1.01ᵗ = 2.
+W So t = ln 2/ln 1.01 = 0.6931/0.00995 = 69.7 years.
+W This is the rule of 70: 70/1 = 70 years.
 = round(log(2)/log(1.01)/10)*10
 A ~ This would need a rate of about 2.5.
 B ~ This would need a rate of about 1.5.
@@ -256,6 +299,9 @@ D Here the researcher gives a treatment.
 == probability_phd_bhu_2021
 # phd-bhu-2021-q041
 Q Test the constant with X = Y = 1.
+W For u ≥ 1 the curve |x|ᵘ bends upward, so |(a + b)/2|ᵘ ≤ (|a|ᵘ + |b|ᵘ)/2. Multiply by 2ᵘ: the constant is 2^(u−1).
+W For 0 < u ≤ 1 the curve flattens, so |a + b|ᵘ ≤ |a|ᵘ + |b|ᵘ, and the constant is 1.
+W Check with X = Y = 1 and u = 2: 4 ≤ 2 × (1 + 1) holds with equality.
 = (1+1)**2 === 2**(2-1)*(1+1) && sqrt(1+1) <= sqrt(1)+sqrt(1)
 A For u = 2 this would give 4 ≤ 2.
 B For u = 2 this would give 4 ≤ 2.
@@ -268,24 +314,36 @@ C A positive s raises the order.
 D One of the statements is true.
 # phd-bhu-2021-q044
 Q Test the two kinds of convergence one after the other.
+W Xₙ differs from 0 with probability 1/nʳ, which tends to 0. So Xₙ → 0 in probability.
+W The r-th mean of the distance from 0 is nʳ × 1/nʳ = 1 for every n.
+W It does not tend to 0, so there is no convergence in r-th mean.
 = [2,5,9].every(n=>near(n**3*(1/n**3), 1, 1e-12))
 A The r-th mean of the distance stays 1.
 B Convergence in probability does hold.
 D The limit is 0, and it cannot depend on n.
 # phd-bhu-2021-q045
 Q Ask where the largest value settles.
+W The largest value is at most x when all n values are: Fₙ(x) = (x/θ)ⁿ.
+W For x < θ the ratio is below 1, so its power tends to 0. For x ≥ θ it is 1.
+W This limit is the c.d.f. of a variable that always equals θ.
 = pow(0.99,2000) < 1e-8
 A The largest value moves up, not down.
 C The end of the range is θ, not 1/θ.
 D It settles at the end of the range.
 # phd-bhu-2021-q046
 Q Picture n points that cut the interval into equal parts.
+W The r-th smallest of n uniform values has the Beta(r, n − r + 1) distribution.
+W The mean of Beta(a, b) is a/(a + b).
+W So the mean is r/(r + n − r + 1) = r/(n + 1).
 = near(integ(x=>x*20*x*(1-x)**3,0,1,400), 2/(5+1), 1e-9)
 A For r = n this divides by 0.
 B This falls when r rises.
 D The r in the bottom does not belong there.
 # phd-bhu-2021-q047
 Q Write the condition through the mean and solve it.
+W Write the condition with P(X = k) = e^(−λ)λᵏ/k!: λ²/2 = 9λ⁴/24 + 90λ⁶/720.
+W Divide by λ² and put x = λ²: x² + 3x − 4 = 0, so x = 1. The root −4 is impossible.
+W So the mean is λ = 1, and the skewness is 1/√λ = 1.
 = near(1/2, 9/24+90/720, 1e-12)
 A The condition fails for a mean of 3.
 C A Poisson count is never skewed to the left.
@@ -298,6 +356,9 @@ C The first one is true as well.
 D Both are true.
 # phd-bhu-2021-q049
 Q Find the density of the square.
+W For t > 0, P(X² ≤ t) = P(−√t ≤ X ≤ √t) = (2/π) arctan √t.
+W Differentiate: the density is 1/(π√t(1 + t)).
+W This is t^(1/2 − 1)(1 + t)^(−1)/B(1/2, 1/2), the beta law of the second kind with both parameters 1/2.
 = near(integ(u=>2/(PI*(1+u*u)),0,1,2000), 1/2, 1e-9)
 A A square is never negative.
 B A square of this variable has no upper limit.
@@ -311,42 +372,63 @@ D The centres are added, and so are the scales.
 == probability_phd_bhu_2022
 # phd-bhu-2022-q050
 Q Ask when the integral is finite near 0.
+W E(Xᵏ) is a constant times the integral of x^(k + r/2 − 1) e^(−x/2) from 0 to ∞.
+W At infinity the exponential factor makes the integral finite for every k.
+W Near 0 it is finite only if k + r/2 > 0, that is k > −r/2.
 = near(integ(x=>(1/x)*x*exp(-x/2)/4,0.000001,80,8000), 1/2, 1e-4)
 A Near 0 the integral grows without limit for very negative k.
 B Some negative k are allowed as well.
 D This leaves out k = 0, for which the mean is 1.
 # phd-bhu-2022-q052
 Q Find the two chances for one throw first.
+W For one throw, all alike has the chance 6/216 = 1/36, and exactly two alike has 90/216 = 5/12.
+W The counts are multinomial, so E(XY) = n(n − 1)p₁p₂ = 90 × (1/36) × (5/12) = 25/24.
+W E(6XY) = 6 × 25/24 = 25/4.
 = near(6*10*9*(6/216)*(90/216), 25/4, 1e-12)
 B ~ This is only two thirds of the right value.
 C ~ This leaves out the factor 6.
 D ~ This is far too small.
 # phd-bhu-2022-q053
 Q Find the chance of no success.
+W P(X ≥ 1) = 1 − (2/3)ⁿ, because X = 0 means n failures.
+W The condition becomes (2/3)ⁿ ≤ 0.25.
+W For n = 3 it is 8/27 = 0.296, too large. For n = 4 it is 16/81 = 0.198, which works.
 = [1,2,3,4,5].find(n=>1-pow(2/3,n)>=0.75)
 A ~ The chance is 5/9, which is too small.
 B ~ The chance is 19/27, which is just too small.
 D ~ This works, but it is not the smallest.
 # phd-bhu-2022-q060
 Q Find the mean, then take its whole part.
+W P(X = 1) = P(X = 3) means λ = λ³/6, so λ² = 6 and λ = 2.449.
+W When λ is not a whole number, the mode of a Poisson law is the whole part of λ.
+W The mode is 2.
 = floor(sqrt(6))
 A ~ This rounds the mean 2.45 up.
 B ~ This is one of the two equal values, not the peak.
 D ~ The chance of 0 is smaller than that of 1.
 # phd-bhu-2022-q080
 Q Add the variances divided by k².
+W Xₖ has mean 0 and variance k^(2α).
+W Kolmogorov's condition asks that Σ k^(2α)/k² is finite. This needs 2α − 2 < −1, so α < 1/2.
+W For α ≥ 1/2 the spread of the sum grows at least as fast as n, so the average does not settle.
 = 2*0.5-2 === -1
 A The spread of the sum grows faster than n.
 B The spread of the sum grows faster than n.
 C The spread of the sum grows faster than n.
 # phd-bhu-2022-q081
 Q Find the law of the logarithm first.
+W X is lognormal, so Y = log X is normal.
+W The hazard of a normal variable is density over upper tail: φ(y)/(1 − Φ(y)).
+W At 0 it is 0.798 and at 1 it is 1.525. It rises all the time, because the logarithm of the normal density bends downward.
 = exp(-0.5)/sqrt(2*PI)/(1-Phi(1)) > 1/sqrt(2*PI)/(1-Phi(0))
 B The normal hazard rises.
 C This describes X itself, not its logarithm.
 D The normal hazard rises all the time.
 # phd-bhu-2022-q089
 Q Find the chance of the one who starts.
+W A wins at throw 1, 3, 5 and so on: P(A) = (1/6)[1 + (5/6)² + (5/6)⁴ + …].
+W Add the geometric series: (1/6)/(1 − 25/36) = 6/11.
+W So A expects 44 × 6/11 = 24 rupees, and B expects 44 − 24 = 20 rupees.
 = near(44*(1/6)/(1-(5/6)**2), 24, 1e-9)
 A The one who starts has the larger share.
 C The one who starts has the larger share.
@@ -365,36 +447,55 @@ B This hazard falls all the time.
 C This hazard goes one way only.
 # phd-bhu-2022-q093
 Q Find the mean of one square.
+W The squares Xᵢ² are independent with the same law.
+W Their mean is E(X²) = Var(X) + (E X)² = 1 + 0 = 1.
+W By the law of large numbers their average converges in probability to 1.
 = near(integ(x=>x*x*exp(-x*x/2)/sqrt(2*PI),-9,9,6000), 1, 1e-6)
 A ~ This is the mean of X, not of its square.
 B ~ This is half of the mean of the square.
 D ~ This is the variance of the square.
 # phd-bhu-2022-q094
 Q Write the chance as an n-th power.
+W The largest value is below ln n + 2 when all n values are: (1 − e^(−ln n − 2))ⁿ.
+W Since e^(−ln n) = 1/n, this is (1 − e^(−2)/n)ⁿ.
+W As n grows, (1 − a/n)ⁿ tends to e^(−a). With a = e^(−2) the limit is e^(−e^(−2)).
 = near(pow(1-exp(-2)/1e6,1e6), exp(-exp(-2)), 1e-6)
 A This holds for one variable, not for the largest.
 B This has 0.5 in place of 2.
 D This is larger than 1.
 # phd-bhu-2022-q095
 Q Read the two laws from the functions.
+W M₁ belongs to a binomial law with n = 3 and p = 1/4, and M₂ to a Poisson law with mean 2.
+W The sum is 1 in two ways: 0 + 1 or 1 + 0.
+W (27/64)(2e^(−2)) + (27/64)(e^(−2)) = (81/64)e^(−2).
 = near((27/64)*2+27/64, 81/64, 1e-12)
 B This does not match 27/64 + 54/64.
 C This has the wrong power of e.
 D This has the wrong power of e.
 # phd-bhu-2022-q096
 Q Find the area without the constant.
+W The function is the same on both sides of 0, so the area is 2c times the integral of x/(1 + x)⁴ from 0 to ∞.
+W Write x = (1 + x) − 1: the integral is that of (1 + x)⁻³ − (1 + x)⁻⁴, which gives 1/2 − 1/3 = 1/6.
+W The area 2c/6 must be 1, so c = 3.
 = round(1/(2*integ(u=>u*(1-u),0,1,400)))
 A ~ This is half of the area without c, not c.
 B ~ This gives an area of 1/6.
 C ~ This gives an area of 2/3.
 # phd-bhu-2022-q097
 Q Count the plus signs that are needed.
+W With k plus signs the sum is k − (6 − k) = 2k − 6. It is 4 when k = 5.
+W Five plus signs can stand in C(6, 5) = 6 ways.
+W The probability is 6/2⁶ = 6/64 = 3/32.
 = near(C(6,5)/2**6, 3/32, 1e-12)
 B ~ This is far too large for six patterns out of 64.
 C ~ This counts three patterns in place of six.
 D ~ This counts twelve patterns in place of six.
 # phd-bhu-2022-q100
 Q Ask when a series system still works.
+W A series system works only while both parts work, so multiply P(X > 2) and P(Y > 2).
+W X has a gamma law with shape 2 and scale 2: P(X > 2) = e^(−1)(1 + 1) = 2e^(−1).
+W Y is exponential with mean 2: P(Y > 2) = e^(−1).
+W The product is 2e^(−2).
 = near(integ(x=>x/4*exp(-x/2),2,80,8000)*exp(-1), 2*exp(-2), 1e-6)
 A This takes both parts as exponential.
 C This does not match 2e⁻¹ times e⁻¹.
@@ -446,12 +547,18 @@ C Chance chooses the start.
 D Chance chooses within each stratum.
 # phd-bhu-2021-q067
 Q Find the weights that lead to a ratio of means.
+W Use the model Yᵢ = βXᵢ + error. The BLUE of β weights each unit by 1 over its variance.
+W With variance C·Xᵢ the weight is 1/Xᵢ, so β̂ = Σ(1/Xᵢ)XᵢYᵢ/Σ(1/Xᵢ)Xᵢ² = ΣYᵢ/ΣXᵢ.
+W This is ȳ/x̄, so the ratio estimator (ȳ/x̄)X̄ is the best one in this case.
 = near((2*(4/2)+4*(12/4))/(2*2/2+4*4/4), 16/6, 1e-12)
 A This gives other weights.
 B This leads to the mean of the ratios.
 C This says nothing about the variance.
 # phd-bhu-2021-q068
 Q Find the chance that one try succeeds.
+W In one try, unit i is picked with chance 1/N and accepted with chance Xᵢ/M.
+W So one try succeeds with chance Σ(1/N)(Xᵢ/M) = X̄/M.
+W The number of tries up to the first success is geometric, with mean 1/(X̄/M) = M/X̄.
 = near(1/((2+3+4)/3/5), 5/3, 1e-12)
 A This is the chance of success, not the number of tries.
 C This leaves out the mean size.
@@ -489,6 +596,9 @@ C Here whole groups are chosen.
 D Here every k-th unit is chosen.
 # phd-bhu-2022-q088
 Q Find the mean of one ticket.
+W Every ticket from 1 to n is equally likely in each place, so one drawn number has the mean (n + 1)/2.
+W Means add, even when the draws depend on each other.
+W So the sum of k numbers has the mean k(n + 1)/2.
 = near(2*(4+1)/2, (1+2+1+3+1+4+2+3+2+4+3+4)/6, 1e-12)
 A The mean of 1 to n is not n/2.
 B The parts of n and k are exchanged.
@@ -496,6 +606,9 @@ D This is about half of the right size.
 == stochastic_phd_bhu_2021
 # phd-bhu-2021-q051
 Q Find mean and variance of one step.
+W One step is +1 with chance p and −1 with chance q, so its mean is p − q.
+W The square of a step is always 1, so its variance is 1 − (p − q)² = 4pq, because p + q = 1.
+W The n steps are independent, so means and variances add: n(p − q) and 4npq.
 = near(1-(0.7-0.3)**2, 4*0.7*0.3, 1e-12)
 B The sign is turned.
 C This is for one step.

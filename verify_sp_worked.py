@@ -542,8 +542,8 @@ out["j26-id114601"] = dict(explanation=None, viz=qp_viz(F(2, 5), "From 1 the onl
     "So the number of steps to reach 2 is geometric with success probability p.",
     "Its mean is μ₁₂ = 1/p = p⁻¹. (The first-step equation m₁ = 1 + q·m₁ gives the same.)"])
 out["j26-id114598"] = dict(work=None, explanation=None, viz={
-    "type": "markov", "qp": 1, "p": 0.5,
-    "cap": "Drawn at p = 1/2, the only value for which the keyed answer (1/3, 1/3, 1/3) is right (see the note above); the readout confirms π there.",
+    "type": "markov", "qp": 1, "p": 0.6,
+    "cap": "Drawn at p = 0.6, where π = (4/19, 6/19, 9/19): the larger p is, the more time the chain spends in state 3.",
     "show": "stationary π"})
 
 
