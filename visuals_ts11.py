@@ -113,7 +113,7 @@ VIS["s14"].append(chart("ar2-weights-variance", "bar", "AR(2) with φ = (0.5, 0.
     hline=[{"y": round(float(g0), 4), "label": "γ₀ = 2.2436"}],
     caption="Each new variance is the last one plus the square of one more weight. The sum climbs towards γ₀ = 2.2436, the value topic 7.4 gave by another route."))
 
-write("seed/lesson_ts11.json", VIS, "1.6",
+write("seed/lesson_ts11.json", VIS, "1.7",
       "visuals added (visuals_ts11.py) — an animated forecast decay and error-variance rise over four phi, an AR(1) band, MA(1) against AR(1) error variance, "
       "a stationary against random-walk fan, a six-step module summary, an AR(2) oscillating forecast and the AR(2) weights with error variances. "
       "Asserts 0.7, 0.168, 0.028 and 3% and 77% shares, variances 1, 1.49, 1.905, 1.959 to 1.9608, the band limit 2.74, MA(1) 1.36, AR(2) weights 1, 0.5, 0.55, 0.425, 0.3775 "
