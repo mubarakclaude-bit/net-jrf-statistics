@@ -86,7 +86,7 @@ def two_t(a, c):
 tot_t, tot_sp = two_t(g1.sum(1), g2.sum(1))
 # treatment (A - B): d = y_period1 - y_period2 ; group1 d estimates (A-B)+..., group2 -(A-B)
 d1 = g1[:,0]-g1[:,1]; d2 = g2[:,0]-g2[:,1]
-pe_t, pe_sp = two_t(d1, -d2)   # period effect: d1 and -d2 both estimate the period difference
+pe_t, pe_sp = two_t(d1, -d2)   # period effect: d1 and -d2 both estimate A - B, with +/- the period difference
 # period effect: use sum-of-differences orientation (d1 + d2 means)
 tr_t, tr_sp = two_t(d1, d2)    # treatment: d1 - d2 = 2(tauA - tauB)
 df = n1+n2-2
@@ -104,6 +104,11 @@ Xc = np.array([[1,-1, 1, 0],   # AB period1: A, no carry
                [1,-1,-1, 0],   # BA period1: B
                [1, 1, 1,-1]])  # BA period2: A, carry of B  (carry coded +/- with tau)
 R["t2_rank"] = int(np.linalg.matrix_rank(Xc))
+assert R["t2_rank"] == Xc.shape[1] == 4                  # full rank: all four parameters estimable
+V = np.linalg.inv(Xc.T @ Xc)
+assert abs(V[3,3] - 2*V[2,2]) < 1e-12 and abs(V[2,3]) > .1   # Var(lambda) = 2 Var(tau), correlated
+assert abs(np.linalg.inv(Xc[:,:3].T @ Xc[:,:3])[2,2] - V[2,2]/2) < 1e-12   # dropping lambda halves Var(tau)
+assert np.linalg.matrix_rank(np.c_[Xc, [1,1,-1,-1]]) == 4  # a sequence effect is a fifth column, not separable
 
 # ---- designt6: df of split-plot (CRD) and strip-plot ----
 t, rr, s = 4, 3, 3
