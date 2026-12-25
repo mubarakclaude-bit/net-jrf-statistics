@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Linear systems and row reduction",
  "engine": "B",
  "engineName": "Mathematics — pivots, rank and solution structure",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: Gauss-Jordan run, three outcomes, solution geometry, nullity anatomy; exact RREF. GPT-authored draft, 12 November 2026. Exact examples include a unique 2×2 system, contradictory augmented row and rank-nullity solution count. Not production-approved.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: Gauss-Jordan run, three outcomes, solution geometry, nullity anatomy; exact RREF. GPT-authored draft, 12 November 2026. Exact examples include a unique 2×2 system, contradictory augmented row and rank-nullity solution count. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1303,6 +1303,74 @@
     "5. Unique iff consistent and rank(A)=n.",
     "6. Infinitely many iff consistent and rank(A)<n; free variables=n−rank(A).",
     "7. Homogeneous systems are always consistent; non-trivial solutions exist iff rank(A)<n."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "How many solutions has Ax = b?",
+     "alt": "Decision diagram. After reduction, a row 0 … 0 | c, c ≠ 0? If yes: None. Has every column of A a pivot? If yes: Exactly one. Otherwise: Infinitely many: n − rank(A) free variables.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "After reduction, a row 0 … 0 | c, c ≠ 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "None",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Has every column of A a pivot?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Exactly one",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Infinitely many: n − rank(A) free variables",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Three independent equations in five unknowns: always consistent, with 2 free variables."
+    }
    ]
   },
   {

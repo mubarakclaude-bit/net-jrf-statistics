@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Analysis → Convergence of series and power series",
  "engine": "B",
  "engineName": "Mathematics — where a series is a formula, and where it is nothing",
- "version": "1.2",
+ "version": "1.3",
  "status": "approved",
  "estMin": 99,
  "objectives": [
@@ -199,7 +199,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy. Authored November 2026 on June 2026 Q28 (official answer C): the interval of convergence of Σ|x−5|ⁿ/((n+1)(n+2)). Substituting t = |x−5| and applying the ratio test gives (n+3)/(n+1) → 1, so the radius is 1 about the centre 5 and the answer is option C, (4, 6); option D, an infinite radius, would require factorial coefficients. A genuine subtlety is taught rather than hidden: at the endpoints the series becomes Σ1/((n+1)(n+2)), which telescopes to exactly 1 and therefore CONVERGES, so the true convergence set is the closed interval [4, 6] while the key gives the open one. The four options do not distinguish them and C is the only choice with the right centre and radius, but a learner who notices the endpoints is correct to, and the optional section explains that 'interval of convergence' is used loosely in some sources. All ten variants under Q28 are taught in named sections and present in the pool. Every value was computed: Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) summed to 0.9999995 over two million terms, confirming the telescoped value 1; Σ(−1)ⁿ⁺¹/n came to 0.693147 against ln 2 = 0.693147; Σxⁿ/n! reproduced e and e² to machine precision over forty and sixty terms; and the radii for 1/n!, n!, 3ⁿ and 1/2ⁿ were derived and checked. One variant was CORRUPTED and repaired: its stem had been overwritten by another item's explanation ('R = 1 about 2; at x = 1 the alternating harmonic converges...'), leaving options and an answer with no question. Its answer (−5, −1) is centre −3 with radius 2, so the stem was restored as Σ(x+3)ⁿ/2ⁿ, which is geometric in (x+3)/2 and has exactly that open interval, both endpoints failing the nᵗʰ-term test — verified numerically. This is the ninth bank defect found in the project and the second of the corrupted-stem class. Introduces the `series-conv` visualisation, written for this lesson; its factorials via lgamma were checked to a relative error below 3e-15 and its partial sums reproduce eˣ to machine precision. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -2909,6 +2909,98 @@
     "Use the p-series boundary p > 1, the alternating series test, geometric sums and telescoping sums.",
     "Distinguish absolute, conditional and divergent, and say why conditional convergence only occurs at an endpoint.",
     "State the nᵗʰ-term test correctly, in one direction only."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Does the series converge?",
+     "alt": "Decision diagram. Do the terms fail to tend to 0? If yes: Diverges. Are there factorials or nth powers? If yes: Ratio or root test. Do the signs alternate? If yes: Alternating series test. Otherwise: Compare with Σ1/nᵖ: converges when p > 1.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Do the terms fail to tend to 0?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Diverges",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Are there factorials or nth powers?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Ratio or root test",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do the signs alternate?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Alternating series test",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Compare with Σ1/nᵖ: converges when p > 1",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Σ(x − 2)ⁿ/n: the ratio test gives |x − 2| < 1. At x = 1 the signs alternate and it converges; x = 3 is the harmonic series. So [1, 3)."
+    }
    ]
   },
   {

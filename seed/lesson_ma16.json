@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Trace, determinant and inverse",
  "engine": "B",
  "engineName": "Mathematics — matrix invariants and invertibility",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 120,
  "objectives": [
@@ -154,7 +154,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: trace cyclic, determinant scaling, inverse order, eigenvalue identities, adjugate run; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors use A=[[2,1],[1,1]], a 3×3 determinant scaling check, trace cyclicity and inverse-product identities. Requires automated and browser validation before production approval.",
  "scenes": [
   {
    "kind": "foundation",
@@ -963,6 +963,122 @@
     "Determinant: det(AB)=det(A)det(B), det(Aᵀ)=det(A), det(cA)=cⁿdet(A), det(A⁻¹)=1/det(A).",
     "Invertibility: det(A)≠0 iff A⁻¹ exists. Adjugate formula: A⁻¹=adj(A)/det(A).",
     "Inverse rules: (AB)⁻¹=B⁻¹A⁻¹ and (Aᵀ)⁻¹=(A⁻¹)ᵀ."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "The quick way to a determinant",
+     "alt": "Decision diagram. Is it a product or a power? If yes: Multiply the determinants. Is it cA, of size n? If yes: cⁿdet(A). Is it an inverse? If yes: 1/det(A). Are the eigenvalues known? If yes: Multiply them. Otherwise: Row reduce, tracking swaps and scalings.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it a product or a power?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Multiply the determinants",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it cA, of size n?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "cⁿdet(A)",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is it an inverse?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "1/det(A)",
+       "kind": "end"
+      },
+      {
+       "id": "q3",
+       "r": 3,
+       "c": 0,
+       "label": "Are the eigenvalues known?",
+       "kind": "decision"
+      },
+      {
+       "id": "a3",
+       "r": 4,
+       "c": 1,
+       "label": "Multiply them",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 4,
+       "c": 0,
+       "label": "Row reduce, tracking swaps and scalings",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "q3",
+       "label": "no"
+      },
+      {
+       "from": "q3",
+       "to": "a3",
+       "label": "yes"
+      },
+      {
+       "from": "q3",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "A is 3 × 3 with det(A) = 4: det(2A) = 32, det(A²) = 16, det(A⁻¹) = 1/4."
+    }
    ]
   },
   {

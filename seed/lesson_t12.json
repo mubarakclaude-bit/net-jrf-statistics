@@ -6,7 +6,7 @@
  "breadcrumb": "Statistical Inference → Testing of Hypotheses → Size and power",
  "engine": "C",
  "engineName": "Testing — fixing one error rate and measuring the other",
- "version": "1.3",
+ "version": "1.4",
  "status": "approved",
  "estMin": 99,
  "objectives": [
@@ -169,7 +169,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
+ "provenance": "v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, November 2026: visuals added (visuals_t12.py) — one rejection region under two parameter values, the two β conventions, a composite null with its supremum at the boundary, one-sided and two-sided power shapes, the fourfold-n-halves-the-gap line, and the randomised power on the size-power line. Asserts size 6/32, power 648/1024, γ = 0.12, randomised power 0.2848 on the straight line, power 0.05 at the boundary and the 12.4, 6.2, 3.1 gaps. Authored October 2026 for this platform against the UGC NET Statistics syllabus, and prioritised from the June 2026 paper, where two of the eleven inference items (Q49, the five-toss coin; Q39, the flat density with critical region x ≥ 0.5) sat directly on this topic and a third (Q43) asked for the order of the steps of a test. Those three are worked here as the lesson's own examples and appear in the pool. Previous-year questions themselves are stored separately and carry their exam cycle.",
  "anchors": [
   {
    "paper": "j26",
@@ -1185,6 +1185,98 @@
     "Turn the power requirement round and solve for the sample size, with the size point and the power point entering with opposite signs and the answer rounded up.",
     "Read a power function: its value at the null is the size, its shape tells you one-sided from two-sided, and its limit tells you whether the test is consistent.",
     "Say which of the four levers — n, α, the effect size, the spread — gives you power for nothing, and which only moves you along a trade-off."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "The power is too low: what can change?",
+     "alt": "Decision diagram. Can you take more observations? If yes: Raise n: both error rates can fall. Can the measurements be made less noisy? If yes: Lower σ: same effect as a larger n. Is a higher false alarm rate acceptable? If yes: Raise α, before seeing the data. Otherwise: Report the low power with the result.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Can you take more observations?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Raise n: both error rates can fall",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Can the measurements be made less noisy?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Lower σ: same effect as a larger n",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is a higher false alarm rate acceptable?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Raise α, before seeing the data",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Report the low power with the result",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "One-sided z test, α = 0.05, true gap of half a σ: power 0.90 needs n = 35."
+    }
    ]
   },
   {

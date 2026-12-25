@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 92,
  "objectives": [
@@ -77,7 +77,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -2271,7 +2271,99 @@
    "ask": {
     "q": "What is the first step in any measurement-error question?",
     "nudge": "Write whether the observed variable equals true value plus error or vice versa."
-   }
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "What does the measurement error do?",
+     "alt": "Decision diagram. Is the error only in Y? If yes: Slope unbiased, larger standard error. Is it Berkson, X = W + v? If yes: Slope unbiased in a linear model. Are there several regressors? If yes: Bias can go either way. Otherwise: Classical error: the slope shrinks to λβ.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the error only in Y?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Slope unbiased, larger standard error",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is it Berkson, X = W + v?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Slope unbiased in a linear model",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Are there several regressors?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Bias can go either way",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Classical error: the slope shrinks to λβ",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Var(X) = 4 and error variance 1 give λ = 0.8. A true slope of 2 is then estimated as 1.6, however large the sample."
+    }
+   ]
   },
   {
    "kind": "theory",

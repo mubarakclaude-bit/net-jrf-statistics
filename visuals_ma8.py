@@ -42,4 +42,4 @@ VIS["s6"].append(compare("which-formula", "Which formula for A⁺, by rank",
      ("Full row rank", "ok", ["A⁺ = Aᵀ(AAᵀ)⁻¹", "AA⁺ = I", "Example: its 2 × 3 transpose"]),
      ("Rank deficient", "bad", ["Neither formula works", "[[1,2],[2,4]]: det(AᵀA) = %d" % round(np.linalg.det(B.T @ B)), "Use the four equations or the SVD"])],
     at=2, caption="Check the rank before you pick the formula. (AᵀA)⁻¹Aᵀ on a rank-deficient matrix asks for an inverse that does not exist."))
-write("seed/lesson_ma8.json", VIS, "1.1", "visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy.")
+write("seed/lesson_ma8.json", VIS, "1.2", "visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy.")

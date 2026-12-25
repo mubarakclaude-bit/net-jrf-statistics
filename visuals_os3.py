@@ -84,4 +84,4 @@ VIS["s7"] = [compare("the-others", "The names the syllabus leaves open, grouped"
      ("Institutional facts", "och", ["ISI: Institute of National Importance by an Act of Parliament, 1959; awards its own degrees", "National Statistics Day: 29 June, notified 5 June 2007", "the International Statistical Institute is not Indian"])],
     at=2, caption="For these names the result and the name are enough. The last column holds the deliberate trap: two institutes with the same initials.")]
 
-write(SEED, VIS, "1.2", "visuals added: five-names table, Rao results and two-Raos compares, who-with-whom table, other-names compare; every fact quote-checked against the lesson text.")
+write(SEED, VIS, "1.3", "visuals added: five-names table, Rao results and two-Raos compares, who-with-whom table, other-names compare; every fact quote-checked against the lesson text.")

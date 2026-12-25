@@ -7,9 +7,9 @@
  "engine": "B",
  "engineName": "Estimation and inference — sampling distributions, and the variance you remove by conditioning",
  "estMin": 58,
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
- "provenance": "v1.7, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.6, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, November 2026: visuals added (visuals_t3.py) — the Rao–Blackwellised Poisson estimator, the variance-split anatomy, the blend variance curve, the alternating UMVUE of e^(−2λ), the MSE of three divisors and the MLE-versus-UMVUE invariance comparison. Asserts that the conditional (4/5)^t does not depend on λ, that Σ(−1)^x P(x) = e^(−2λ), the minimum ½ at a = ½, and the MSE ordering for n = 3 to 20. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass qualified an unrelated overclaim the review did not flag: MLE invariance was stated as holding 'always', which needs the existence of an MLE and the induced-likelihood convention. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Revision v1.4, November 2026: two gaps found when the source-intake trial compared a textbook chapter on unbiased estimation with this lesson, concept by concept. (1) Scene 3 now shows why unbiased estimators are never unique (aT₁ + (1 − a)T₂ is unbiased for every a) and why minimum variance is the rule that picks one; a new recall item in scene 5 retrieves it. (2) A new worked scene, s7b, derives E(s) = cₙσ for a normal sample from the chi-square distribution of (n − 1)s²/σ², evaluates c₅ = 3√(2π)/8 ≈ 0.9400, and corrects s = 2 to s/c₅ ≈ 2.128 on five readings. Pool item inf-t3-m-14, which repeated inf-t3-m-09, now asks for s/c₅ with s = 3 (same id, difficulty and key). Prose written fresh for this platform; nothing is copied from the source. Every figure is computed in verify_inference_t3_unbiased.py: c₅ by the closed form, by numerical integration of E(√W) for W ~ χ²₄, and by simulating 2,000,000 normal samples of size 5 (average s within two standard errors of c₅σ); c₂, c₁₀ and c₃₀; the variance factors 1, 1/2 and 13 for a = 1, 1/2 and 3; the example's s = 2; and the pool item's four options.",
+ "provenance": "v1.8, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.7, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.6, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.5, November 2026: visuals added (visuals_t3.py) — the Rao–Blackwellised Poisson estimator, the variance-split anatomy, the blend variance curve, the alternating UMVUE of e^(−2λ), the MSE of three divisors and the MLE-versus-UMVUE invariance comparison. Asserts that the conditional (4/5)^t does not depend on λ, that Σ(−1)^x P(x) = e^(−2λ), the minimum ½ at a = ½, and the MSE ordering for n = 3 to 20. Review pass, October 2026: 3 per-scene quick checks added on theory, worked and explore scenes from a third-party module review, each read for correctness before import; a further set offered for completion and guided scenes was declined, since those scenes already end with the learner writing an answer. The same pass qualified an unrelated overclaim the review did not flag: MLE invariance was stated as holding 'always', which needs the existence of an MLE and the induced-likelihood convention. Theory, worked examples and practice authored for this platform against the UGC NET Statistics syllabus. Previous-year questions are stored separately and carry their exam cycle. Revision v1.4, November 2026: two gaps found when the source-intake trial compared a textbook chapter on unbiased estimation with this lesson, concept by concept. (1) Scene 3 now shows why unbiased estimators are never unique (aT₁ + (1 − a)T₂ is unbiased for every a) and why minimum variance is the rule that picks one; a new recall item in scene 5 retrieves it. (2) A new worked scene, s7b, derives E(s) = cₙσ for a normal sample from the chi-square distribution of (n − 1)s²/σ², evaluates c₅ = 3√(2π)/8 ≈ 0.9400, and corrects s = 2 to s/c₅ ≈ 2.128 on five readings. Pool item inf-t3-m-14, which repeated inf-t3-m-09, now asks for s/c₅ with s = 3 (same id, difficulty and key). Prose written fresh for this platform; nothing is copied from the source. Every figure is computed in verify_inference_t3_unbiased.py: c₅ by the closed form, by numerical integration of E(√W) for W ~ χ²₄, and by simulating 2,000,000 normal samples of size 5 (average s within two standard errors of c₅σ); c₂, c₁₀ and c₃₀; the variance factors 1, 1/2 and 13 for a = 1, 1/2 and 3; the example's s = 2; and the pool item's four options.",
  "anchors": [
   {
    "paper": "j26",
@@ -1237,7 +1237,99 @@
     "Explain why an unbiased s² does not make s unbiased, and correct s by cₙ when the target is σ.",
     "The mastery test is ten unseen questions across all of this. Hints are off. The pass is 80% overall with 70% floors on the numerical and multi-statement items."
    ],
-   "id": "s12"
+   "id": "s12",
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Which road to the UMVUE?",
+     "alt": "Decision diagram. Is T sufficient and complete? If no: Lehmann–Scheffé does not apply. Do you know an unbiased h(T)? If yes: h(T) is the UMVUE. Do you know any unbiased δ? If yes: E[δ | T] is the UMVUE. Otherwise: Solve E[h(T)] = g(θ) for h.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is T sufficient and complete?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Lehmann–Scheffé does not apply",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Do you know an unbiased h(T)?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "h(T) is the UMVUE",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Do you know any unbiased δ?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "E[δ | T] is the UMVUE",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Solve E[h(T)] = g(θ) for h",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "Poisson, g = e^(−λ): start from δ = 1 when X₁ = 0. The third question gives ((n − 1)/n)ᵀ, which is 0.107 at n = 5, T = 10."
+    }
+   ]
   },
   {
    "kind": "quiz",

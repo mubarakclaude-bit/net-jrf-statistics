@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Orthogonality and orthonormal bases",
  "engine": "B",
  "engineName": "Mathematics — projections and orthogonal coordinates",
- "version": "1.1",
+ "version": "1.2",
  "status": "approved",
  "estMin": 105,
  "objectives": [
@@ -158,7 +158,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
+ "provenance": "v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1051,6 +1051,74 @@
     "5. Normalise each non-zero orthogonal vector to obtain an orthonormal basis.",
     "6. Orthogonal matrix: QᵀQ=I, so Q⁻¹=Qᵀ.",
     "7. Orthogonal transformations preserve lengths, angles and inner products; det(Q)=±1."
+   ],
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Gram–Schmidt, one vector at a time",
+     "alt": "Decision diagram. Is it the first non-zero vector? If yes: Keep it as u₁. Subtract its projections: is 0 left? If yes: Drop it: it depends on earlier ones. Otherwise: Keep what is left; divide by its length.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is it the first non-zero vector?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Keep it as u₁",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Subtract its projections: is 0 left?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Drop it: it depends on earlier ones",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 2,
+       "c": 0,
+       "label": "Keep what is left; divide by its length",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "yes"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "no"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "From (1, 1) and (1, 0): the second leaves (1, 0) − (1/2)(1, 1) = (1/2, −1/2), which is orthogonal to (1, 1)."
+    }
    ]
   },
   {

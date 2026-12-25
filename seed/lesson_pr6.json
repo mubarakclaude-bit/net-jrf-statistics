@@ -6,7 +6,7 @@
   "breadcrumb": "Probability → Standard continuous distributions",
   "engine": "B",
   "engineName": "Probability — continuous laws and parameterisations",
-  "version": "1.5",
+  "version": "1.6",
   "status": "approved",
   "estMin": 124,
   "objectives": [
@@ -151,7 +151,7 @@
     "retestDays": 7,
     "note": "Proposed platform settings, not an NTA rule."
   },
-  "provenance": "v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
+  "provenance": "v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -4642,6 +4642,122 @@
         "Calculate means and variances for uniform, exponential, gamma, beta and normal laws.",
         "Recognise chi-square, t and F distributions and their parameter roles.",
         "Identify support, density kernel and parameterisation in that order."
+      ],
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which continuous law?",
+          "alt": "Decision diagram. A waiting time with no memory? If yes: Exponential. The wait for the kth event? If yes: Gamma with shape k. A proportion between 0 and 1? If yes: Beta. Is log X normal? If yes: Lognormal. Otherwise: Tail falls like a power of x: Pareto.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "A waiting time with no memory?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "Exponential",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "The wait for the kth event?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "Gamma with shape k",
+              "kind": "end"
+            },
+            {
+              "id": "q2",
+              "r": 2,
+              "c": 0,
+              "label": "A proportion between 0 and 1?",
+              "kind": "decision"
+            },
+            {
+              "id": "a2",
+              "r": 3,
+              "c": 1,
+              "label": "Beta",
+              "kind": "end"
+            },
+            {
+              "id": "q3",
+              "r": 3,
+              "c": 0,
+              "label": "Is log X normal?",
+              "kind": "decision"
+            },
+            {
+              "id": "a3",
+              "r": 4,
+              "c": 1,
+              "label": "Lognormal",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 4,
+              "c": 0,
+              "label": "Tail falls like a power of x: Pareto",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "q2",
+              "label": "no"
+            },
+            {
+              "from": "q2",
+              "to": "a2",
+              "label": "yes"
+            },
+            {
+              "from": "q2",
+              "to": "q3",
+              "label": "no"
+            },
+            {
+              "from": "q3",
+              "to": "a3",
+              "label": "yes"
+            },
+            {
+              "from": "q3",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "log X ~ N(0, 1): the median of X is 1 but its mean is e^(1/2) = 1.649, pulled up by the right tail."
+        }
       ]
     },
     {

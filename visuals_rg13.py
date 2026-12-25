@@ -70,5 +70,5 @@ V.add("s13", chart("mixed-limits", "line", "The mixed estimate slides from the r
     hline=[{"y": 2, "label": "exact restriction: 2"}, {"y": 3, "label": "sample alone: 3"}], marks=[{"x": 0, "label": "Ω = 1: 2.5"}],
     caption="A very precise restriction (small Ω) pulls the estimate to 2, the restricted value; a very imprecise one (large Ω) leaves the sample's 3. In between is a precision-weighted average."))
 
-write("seed/lesson_rg13.json", V.out(), "1.1",
+write("seed/lesson_rg13.json", V.out(), "1.2",
       "visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1.")
