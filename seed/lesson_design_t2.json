@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
   "estMin": 99,
   "objectives": [
@@ -175,7 +175,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -993,15 +993,18 @@
       "solution": [
         {
           "say": "Name the two roles.",
-          "math": "Treatments: a = 4\nBlocks (batches): b = 5"
+          "math": "Treatments: a = 4\nBlocks (batches): b = 5",
+          "why": "Treatments are what the researcher compares. Batches are not of interest; they are there to remove a known source of variation."
         },
         {
           "say": "Test for completeness: does every batch hold every treatment?",
-          "math": "Yes, each batch holds all 4 treatments once, so N = 4 × 5 = 20"
+          "math": "Yes, each batch holds all 4 treatments once, so N = 4 × 5 = 20",
+          "why": "Completeness decides between an RBD and an incomplete block design. It makes every treatment comparison possible inside each batch."
         },
         {
           "say": "One nuisance factor and complete blocks: a complete RBD. Randomise inside each batch, then count df.",
-          "math": "df_E = (4 − 1)(5 − 1) = 12\n3 + 4 + 12 = 19 = 20 − 1"
+          "math": "df_E = (4 − 1)(5 − 1) = 12\n3 + 4 + 12 = 19 = 20 − 1",
+          "why": "Randomising inside each batch keeps the batch differences out of the comparison. The df add up to N − 1, which confirms the count."
         }
       ],
       "answer": "A complete randomised block design. Treatments are the four treatment conditions and batches are the five blocks.",
@@ -1022,15 +1025,18 @@
       "solution": [
         {
           "say": "Rows, columns and treatments each have five levels.",
-          "math": "5 − 1 = 4 df each"
+          "math": "5 − 1 = 4 df each",
+          "why": "In a p × p Latin square all three classifications have p levels, so each has p − 1 df."
         },
         {
           "say": "Error df.",
-          "math": "(5 − 1)(5 − 2) = 4 × 3 = 12"
+          "math": "(5 − 1)(5 − 2) = 4 × 3 = 12",
+          "why": "Error is what remains: 24 − 3 × 4 = 12, which equals (p − 1)(p − 2)."
         },
         {
           "say": "Check against the total.",
-          "math": "4 + 4 + 4 + 12 = 24 = 25 − 1"
+          "math": "4 + 4 + 4 + 12 = 24 = 25 − 1",
+          "why": "There are 25 plots, not 125. Each treatment meets each row and each column once only."
         }
       ],
       "answer": "Rows 4, columns 4, treatments 4, error 12, total 24.",
@@ -1091,15 +1097,18 @@
       "solution": [
         {
           "say": "Count the nuisance directions.",
-          "math": "Light by row, temperature by column: two directions"
+          "math": "Light by row, temperature by column: two directions",
+          "why": "Each direction of change needs its own blocking factor. An RBD could remove only one of them."
         },
         {
           "say": "Check that a square is possible.",
-          "math": "4 treatments = 4 rows = 4 columns"
+          "math": "4 treatments = 4 rows = 4 columns",
+          "why": "A Latin square needs equal numbers of rows, columns and treatments. If they differed, another row–column design would be needed."
         },
         {
           "say": "Use a 4 × 4 Latin square, randomised by shuffling whole rows and whole columns, never single cells.",
-          "math": "df: 3 + 3 + 3 + 6 = 15 = 16 − 1"
+          "math": "df: 3 + 3 + 3 + 6 = 15 = 16 − 1",
+          "why": "Moving whole rows and columns keeps every treatment once in each. Moving single cells would destroy that balance."
         }
       ],
       "answer": "Use a 4×4 Latin square design, with rows blocking the light gradient and columns blocking the temperature gradient.",

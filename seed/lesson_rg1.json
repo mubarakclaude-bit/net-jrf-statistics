@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.1 Hat matrix, residual maker and quadratic forms",
  "engine": "B",
  "engineName": "Derive the OLS projection and residual operators, then use their matrix properties to solve regression questions.",
- "version": "1.3",
+ "version": "1.4",
  "status": "approved",
  "estMin": 100,
  "objectives": [
@@ -76,7 +76,7 @@
    "why": "Geometric and algebraic treatment of linear models."
   }
  ],
- "provenance": "v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
+ "provenance": "v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
  "anchors": [
   {
    "paper": "j26",
@@ -814,19 +814,23 @@
    "solution": [
     {
      "say": "The hat matrix projects onto C(X).",
-     "math": "rank(H)=k=5"
+     "math": "rank(H)=k=5",
+     "why": "H is the projection onto the space spanned by the columns of X. Five independent columns span five dimensions."
     },
     {
      "say": "For a projection matrix, trace equals rank.",
-     "math": "tr(H)=5"
+     "math": "tr(H)=5",
+     "why": "A projection has eigenvalues 1 (rank many) and 0. The trace adds the eigenvalues, so it counts the ones."
     },
     {
      "say": "The residual space has dimension n−k.",
-     "math": "rank(M)=24−5=19"
+     "math": "rank(M)=24−5=19",
+     "why": "M = I − H projects onto everything the columns miss, which is what remains of the 24 dimensions."
     },
     {
      "say": "Trace and residual degrees of freedom match that dimension.",
-     "math": "tr(M)=19; df(residual)=19"
+     "math": "tr(M)=19; df(residual)=19",
+     "why": "M is also a projection, so its trace equals its rank. The residuals are free to vary in only 19 directions."
     }
    ],
    "ask": {
@@ -885,15 +889,18 @@
    "solution": [
     {
      "say": "Substitute e=My into the sum of squared residuals.",
-     "math": "e′e=(My)′(My)"
+     "math": "e′e=(My)′(My)",
+     "why": "The sum of squared residuals is e′e, so write both copies of e in terms of y."
     },
     {
      "say": "Transpose the first product.",
-     "math": "=y′M′My"
+     "math": "=y′M′My",
+     "why": "A transpose reverses the order of a product: (My)′ = y′M′."
     },
     {
      "say": "Use symmetry and idempotence.",
-     "math": "=y′MMy=y′My"
+     "math": "=y′MMy=y′My",
+     "why": "M′ = M removes the transpose, and MM = M removes one of the two copies."
     },
     {
      "say": "Interpret the result.",

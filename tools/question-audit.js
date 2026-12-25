@@ -74,13 +74,13 @@ function run() {
   for (const k in docs) if (k.startsWith("qsets/")) for (const q of docs[k].items) if (q.questionId) byQid[q.questionId] = topicsOf(q.topic);
   const lessonsOf = q => { const m = /^([a-z0-9]+)-q0*(\d+)$/.exec(q.id), k = q.srcQ ? (q.srcPaper || "j26") + ":" + q.srcQ : m ? m[1] + ":" + +m[2] : "";
     const a = topicsOf(q.topic); return a.length ? a : bySrc[k] || byQid[q.srcQid] || (q.concept && concepts[q.concept] ? [concepts[q.concept].topic] : []); };
-  const ctx = { concepts, hasLesson: q => lessonsOf(q).length > 0 };
+  const ctx = { concepts, hasLesson: q => lessonsOf(q).length > 0 }, taught = require("./lesson-coverage").coverage(docs);
   const rows = [], seen = {};
   for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")).sort()) { const d = docs[k], set = k.slice(6);
     for (const q of d.items) { const a = audit(q, set, d.source, ctx);
       const key = norm(q.stem) + "|" + (q.statements || []).map(norm).join("|") + "|" + (q.options || []).map(norm).sort().join("|");
       const dup = seen[key] || ""; if (!dup) seen[key] = q.id;
-      rows.push({ id: q.id, set, module: q.moduleId || d.moduleId, lessons: lessonsOf(q).join(" "), topics: lessonsOf(q), concept: q.concept || "", exam: a.exam[0], year: a.exam[1], format: q.format, answer: q.answer, score: a.score, status: a.status, rendering: a.need.includes("maths layout") ? "fail" : "pass", lessonAvailable: a.lesson ? "yes" : "no", lessonAdequate: "not assessed", action: actionOf(a), need: a.need.join("; "), dup, q }); } }
+      rows.push({ id: q.id, set, module: q.moduleId || d.moduleId, lessons: lessonsOf(q).join(" "), topics: lessonsOf(q), concept: q.concept || "", exam: a.exam[0], year: a.exam[1], format: q.format, answer: q.answer, score: a.score, status: a.status, rendering: a.need.includes("maths layout") ? "fail" : "pass", lessonAvailable: a.lesson ? "yes" : "no", lessonAdequate: (taught[q.concept] || {}).adequate || "not assessed", action: actionOf(a), need: a.need.join("; "), dup, q }); } }
   return rows;
 }
 const tally = (rows, f) => rows.filter(f).length;

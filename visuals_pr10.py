@@ -74,5 +74,5 @@ VIS["s14"] = [chart("two-branch", "line", "Y = X²: both branches count",
     at=4, xlab="y", ylab="density", ymin=0, ymax=1.4,
     caption="Keeping only x > 0 gives a curve exactly half as high everywhere. It would integrate to 1/2, not 1.")]
 
-write("seed/lesson_pr10.json", VIS, "1.4",
+write("seed/lesson_pr10.json", VIS, "1.5",
       "visuals added (visuals_pr10.py): the flat conditional density over the rate, the minimum of n exponentials, the Poisson split, the binomial pair given a total and the two branches of Y = X squared. Asserts the conditional height 0.5 at every rate, the minimum's means 0.6667, 0.2222, 0.0952, 32/81, the exact cancellation of p, and the chi-square match.")
