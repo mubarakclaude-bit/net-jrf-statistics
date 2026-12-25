@@ -13,6 +13,9 @@ C The last sum holds a square, and the sum of squares is missing.
 D The sum of squares is missing, and so is the weight i².
 # csir-est-q03
 Q Find the mean of X and where the likelihood ends.
+W Start from the rule: L(θ) = exp(nθ − ΣXᵢ) for θ ≤ X₍₁₎, increasing in θ, so the MLE is X₍₁₎; X₍₁₎ − θ ~ Exp(rate n) has mean 1/n.
+W Statement 3: subtracting 1/n removes the bias, and X₍₁₎ is complete and sufficient. Statement 4: θ appears only in e^(nθ) and in the condition θ ≤ X₍₁₎.
+W Statement 1 is false: E(X) = θ + 1, so the moment estimator is X̄ − 1. Only one choice fits that.
 = why The mean is θ + 1, so the sample mean is one too high.
 # csir-est-q04
 Q Find the free peak, then respect the limit.
@@ -37,21 +40,33 @@ C ~ Then 0.80 would be too small.
 D ~ Then 0.80 would be too small.
 # csir-est-q54
 Q Ask whether a maximum can reach its limit on average.
+W The largest value has P(Mₙ ≤ m) = [m/(3θ)]ⁿ, so E(Mₙ) = 3θ × n/(n + 1).
+W Then E(Tₙ) = θ × n/(n + 1), which is less than θ, so Tₙ is not unbiased.
+W The other claims hold: Tₙ → θ, and the maximum is sufficient and complete for this family.
 = near(integ(t=>t*5*pow(t,4),0,1,2000), 5/6, 1e-6)
 A This is true: the maximum settles at 3θ.
 C This is true: the likelihood uses only the maximum.
 D This is true for the maximum of such a sample.
 # csir-est-q71
 Q Find the allowed values of θ, then the best one.
+W All values lie between θ and 5θ, so θ ≤ X₍₁₎ and θ ≥ X₍ₙ₎/5.
+W The likelihood (4θ)⁻ⁿ gets smaller as θ grows.
+W So take the smallest θ that is allowed: X₍ₙ₎/5.
 = why The likelihood falls with θ, so the smallest allowed value wins.
 A This lies below the allowed values.
 B This lies above the allowed values.
 C This is the largest allowed value, where the likelihood is least.
 # csir-est-q74
 Q Ask what happens when the sample mean is negative.
+W Start from the rule: the likelihood peaks at X̄ when X̄ ≥ 0 and at the boundary 0 otherwise, so μ̂ = max(X̄, 0); at μ = 0 it is ≥ 0 and positive half the time.
+W Statement 3 holds as X̄ is sufficient for a normal mean. Statement 4 holds as X̄ → μ ≥ 0, so max(X̄, 0) → μ too.
+W Statement 2 is false: at μ = 0, E max(X̄, 0) > 0. Only one choice fits that.
 = why Cutting off negative values pushes the average up.
 # csir-est-q103
 Q Ask where the likelihood stops.
+W Start from the rule: L(θ) = θⁿ/∏Xᵢ² for θ ≤ X₍₁₎, increasing in θ: sufficient statistic and MLE are both X₍₁₎.
+W By factorisation, θ meets the data only in the condition θ ≤ X₍₁₎. Statement 3 is false too: at θ = X₍ₙ₎ the likelihood is 0, because smaller values were observed.
+W Statement 2 is false: the product cannot fix the support θ ≤ X₍₁₎. Only one choice fits that.
 = why θ may not pass the smallest value, and the likelihood grows until there.
 # csir-est-q114
 Q Ask where the largest value settles.
@@ -118,12 +133,21 @@ Q Ask whether the sum of squares can be found from each.
 = why It can be found from all four.
 # csir-est-q27
 Q Find the mean of each model.
+W Start from the rule: X̄ is UMVU for θ exactly when E(X) = θ and ΣXᵢ is complete sufficient; check each mean.
+W Statement 2 is a normal law with mean θ, and statement 3 is a Poisson law with mean θ. Statement 4 is false: this geometric law has mean θ/(1 − θ).
+W Statement 1 is false: the Exp(rate θ) mean is 1/θ. Only one choice fits that.
 = why Only the normal and the Poisson model have mean θ.
 # csir-est-q29
 Q Ask what does not feel a shift.
+W Start from the rule: X̄ is complete sufficient, X̄ − X₍₁₎ is location-free (ancillary), so by Basu they are independent.
+W The normal family with known variance is a full exponential family, which gives statement 1; a complete sufficient statistic is minimal, which gives statement 2.
+W Statement 4 is false: Cov(X̄, X₍₁₎) = Cov(X̄, X̄) − Cov(X̄, X̄ − X₍₁₎) = 1/n − 0 > 0. Only one choice fits that.
 = why The gap between mean and minimum has no θ, so it is independent of the mean.
 # csir-est-q30
 Q Write the density in exponential form.
+W Write θˣ = e^(x log θ) and put η = log θ, which can be any positive number.
+W The density then has the form of a one-parameter exponential family with statistic x.
+W η fills an interval, so T = ΣXᵢ is complete and sufficient.
 = near(integ(x=>log(3)*pow(3,x)/2,0,1,2000), 1, 1e-6)
 A The natural parameter fills an interval, so it is complete.
 B A complete sufficient statistic is minimal.
@@ -136,9 +160,15 @@ Q Find the free peak, then respect the limit.
 = why The peak is at the sample mean, unless that passes one half.
 # csir-est-q10
 Q Ask what each one settles at.
+W Start from the rule: consistency needs the estimator to settle at p as n grows; Xᵢⁱ = Xᵢ for 0/1 data, and products of pairs have mean p².
+W Sequence 1 is the law of large numbers, and sequence 3 is the same average. Sequence 4 is false: it settles at p², which is not p.
+W Statement 2 is false: only two observations, however large n is. Only one choice fits that.
 = why Two values alone never settle, and products settle at p².
 # csir-est-q13
 Q Ask whether a real prior can leave the data alone.
+W Start from the rule: for a proper prior, an unbiased Bayes estimator would have zero Bayes risk, impossible here; the flat improper prior gives δ(X) = X, which is unbiased.
+W Statement 4 holds with the flat prior, which gives δ(X) = X. The same example shows that statement 3 is false.
+W Statement 2 is false: proper prior ⇒ biased. Only one choice fits that.
 = why Every proper prior pulls toward itself, and only the flat one does not.
 # csir-est-q28
 Q Use that the two variances are equal.
@@ -160,18 +190,33 @@ B The largest value is always below θ.
 D The likelihood needs every observation.
 # csir-est-q39
 Q Find the allowed θ and a ratio without θ.
+W Start from the rule: L(θ) = θ⁻ⁿ on X₍ₙ₎/2 ≤ θ ≤ X₍₁₎, decreasing, so the MLE is X₍ₙ₎/2; X₍ₙ₎/X₍₁₎ has a θ-free law, so the pair is not complete.
+W Statement 4 is false: the likelihood decreases, so its largest value is at the left end of the interval, not at X₍₁₎.
+W Statement 1 is false: X₍ₙ₎/X₍₁₎ is ancillary. Only one choice fits that.
 = why The likelihood falls with θ, so the lower end wins, and the ratio of the extremes has no θ.
 # csir-est-q40
 Q Find the mean of a squared difference.
+W Start from the rule: E(X₂ᵢ₋₁ − X₂ᵢ)² = 2σ², while (1/n)ΣXᵢ², the divisor-n and divisor-(n − 1) variances all tend to σ².
+W Statement 3 is the law of large numbers with E(X²) = σ². Statements 2 and 4 differ from it only by X̄², which tends to 0, and by a factor that tends to 1.
+W Statement 1 is false: it tends to 2σ². Only one choice fits that.
 = why Two independent values differ with variance 2σ².
 # csir-est-q41
 Q Find the posterior of θ on (x, 1).
+W Start from the rule: posterior π(θ|x) = x/[(1 − x)θ²] on (x, 1): mean −x ln x/(1 − x); median solves (x/(1 − x))(1/x − 1/m) = ½, m = 2x/(1 + x).
+W Squared error uses the mean of the posterior, which is statement 2; absolute error uses its median, which is statement 4. Statement 3 is false: x is the lower end, not the median.
+W Statement 1 is false: the normalising 1 − x is missing. Only one choice fits that.
 = near(integ(t=>0.3/(0.7*t*t)*t,0.3,1,4000), -0.3*log(0.3)/0.7, 1e-6) && near(integ(t=>0.3/(0.7*t*t),0.3,0.6/1.3,4000), 0.5, 1e-6)
 # csir-est-q42
 Q Ask which estimate is a difference.
+W Start from the rule: σ̂²ᵤ = MS_W ≥ 0 and τ̂²ᵤ = (MS_B − MS_W)/10, which is negative whenever MS_B < MS_W; MLEs stay in σ², τ² ≥ 0.
+W Statement 1 is false: a mean square is never negative. Statements 3 and 4 are false: the MLEs are taken inside σ² ≥ 0 and τ² ≥ 0.
+W Statement 2 is true: MS_B < MS_W happens with positive probability. Only one choice fits that.
 = why A difference of two mean squares can fall below 0, while the others cannot.
 # csir-est-q43
 Q Use that a square has mean 2θ².
+W Start from the rule: E(Xᵢ) = θ and E(Xᵢ²) = θ² + θ² = 2θ²; then expand each estimator.
+W Statement 1: (θ + 2θ + 3θ)/6 = θ. Statement 3: (2θ + 2θ²)/2 = θ(1 + θ). Statement 4: θ − 2θ²/2 = θ(1 − θ).
+W Statement 2 is false: (1 + 4 + 9) × 2θ²/14 = 2θ². Only one choice fits that.
 = near((1+4+9)*2/14, 2, 1e-12) && near((2*0.7+2*0.49)/2, 0.7*1.7, 1e-12) && near(0.7-2*0.49/2, 0.7*0.3, 1e-12)
 # csir-est-q44
 Q Check both ends of the range.
@@ -202,6 +247,9 @@ Q Ask whether the number of ones can be read off.
 = why A difference of 0 can come from no ones or two ones.
 # csir-est-q52
 Q Ask which part of n is still unknown.
+W Start from the rule: the posterior of n given X = x is x + Poisson(λ(1 − p)), a shifted Poisson; at x = 0 there is no shift.
+W B: put x = 0. C: the estimate is x + λ/2, with mean n/2 + λ/2, so the bias is (λ − n)/2. D is false: X/p has the larger variance, as it multiplies X by 1/p > 1.
+W Statement A is false: shifted, so not Poisson unless x = 0. Only one choice fits that.
 = why The x seen ones are certain, and the unseen ones are Poisson with mean λ(1 − p).
 # csir-est-q53
 Q Work out the likelihood for the three values.
@@ -214,6 +262,9 @@ Q Compare the variance of each model with θ.
 = why Only the Poisson and the normal model have variance θ.
 # csir-est-q57
 Q Find the variance of each average.
+W Start from the rule: Var(Sₙ) = 1/Hₙ with Hₙ = Σ1/i → ∞, while Var(X̄ₙ) = Σi/n² = (n + 1)/(2n) → 1/2; e.g. n = 50: 1/H₅₀ ≈ 0.222 against 0.51.
+W Both estimators have mean μ, so A is true, and B follows from the two variances. D is false: a sufficient statistic must give noisy observations less weight, as ΣXᵢ/i does.
+W Statement C is false: Var(X̄ₙ) → 1/2, not 0. Only one choice fits that.
 = near(sum(1,50,i=>i)/2500, 51/100, 1e-12) && 1/sum(1,50,i=>1/i) < 0.51
 # csir-est-q58
 Q Ask where each estimate settles.
@@ -226,6 +277,9 @@ Q Ask how large a rank can be.
 = why It can never pass the number of columns.
 # csir-est-q61
 Q Find the allowed value nearest to the free peak.
+W Split the sum: Σ(Xᵢ − θ)² = Σ(Xᵢ − X̄)² + n(X̄ − θ)².
+W Only the second part contains θ, so make (X̄ − θ)² as small as possible.
+W θ must be an integer, so choose the integer closest to X̄.
 = why The likelihood falls with the distance from the sample mean.
 A This is usually not a whole number.
 C Rounding down can give the farther number.
@@ -235,9 +289,15 @@ Q Ask whether a root keeps the mean.
 = why The root of an unbiased estimator is too small on average, but the MLE carries over.
 # csir-est-q63
 Q Find the mean square distance from the centre 1.
+W Start from the rule: E(Xᵢ − 1)² = Var = θ²/3, so (3/n)Σ(Xᵢ − 1)² is unbiased for θ²; the expected range is 2θ(n − 1)/(n + 1).
+W A holds as the minimum and the maximum together are already sufficient. D is false: spread around X̄ is smaller on average, so it gives (n − 1)θ²/n.
+W Statement B is false: the range is biased downward. Only one choice fits that.
 = near(integ(x=>(x-1)**2/4,-1,3,4000), 4/3, 1e-5)
 # csir-est-q64
 Q Ask which of the two values is nearer.
+W The normal likelihood is larger for the value of θ nearer to X̄.
+W Only 1 and 2 are allowed, so choose 1 if X̄ < 1.5 and 2 if X̄ > 1.5.
+W The MLE exists, but it is always 1 or 2, so it is not X̄.
 = why It takes the values 1 and 2 only.
 A One of two values always has the larger likelihood.
 B The sample mean can be any number.
@@ -250,6 +310,9 @@ B Its variance is 2σ², above 2σ²/3.
 D Its mean is right, but its variance is 3σ²/4.
 # csir-est-q66
 Q Ask when both parts still work.
+W A series system works only if both components work, so R(t) = e^(−λt) × e^(−λt) = e^(−2λt).
+W The MLE of λ is 1/X̄.
+W By invariance, put it into the formula: e^(−2t/X̄).
 = why Both must live, so the two chances multiply.
 A This is the chance that both fail.
 B This is for parts side by side.
@@ -277,15 +340,24 @@ B This can be too small for some point.
 D This can be too small for some point.
 # csir-est-q82
 Q Find the mean of the falling product.
+W For a Poisson variable, E[X(X − 1)⋯(X − 4)] = λ⁵, so T is unbiased for λ⁵.
+W X is complete and sufficient for λ.
+W By Lehmann–Scheffé, an unbiased function of X is UMVU, so T is.
 = near(sum(5,60,k=>exp(-1.3)*pow(1.3,k)/fact(k-5)), pow(1.3,5), 1e-9)
 A Its mean is exactly λ⁵.
 B It is a function of a complete sufficient statistic, so nothing is better.
 D This one is the best.
 # csir-est-q83
 Q Ask whether counting the ones uses all data.
+W Start from the rule: 1{Xᵢ = 1} is Bernoulli(p), so f ~ Bin(n, p): f/n is unbiased with variance p(1 − p)/n; the MLE is n/ΣXᵢ.
+W B is the mean and D the variance of a binomial proportion. C is false: the MLE is n/ΣXᵢ, with n on top and not n − 1.
+W Statement A is false: the MLE uses all the data: n/ΣXᵢ. Only one choice fits that.
 = why The MLE uses the total, while the share of ones is only unbiased.
 # csir-est-q84
 Q Read the row of the observed value.
+W The observed value is X = 3, so read the row for X = 3: 8/11, 5/7, 3/4, 2/3.
+W In decimals these are 0.727, 0.714, 0.75 and 0.667.
+W The largest is 3/4, in the third column, so the MLE is (2, 1/2).
 = 3/4 > 8/11 && 3/4 > 5/7 && 3/4 > 2/3
 A Its chance is 0.727, below 0.75.
 B Its chance is 0.714, below 0.75.
@@ -298,18 +370,27 @@ Q Find the limit of the mean of Y.
 = near(log(1+1/(1/(exp(0.8)-1))), 0.8, 1e-12)
 # csir-est-q88
 Q Look at the joint density along a fixed sum.
+W The joint density is θ⁻²e^(−(x₁ + x₂)/θ), which depends only on the sum.
+W On the line x₁ + x₂ = t it has the same value everywhere.
+W So, given the sum t, X₂ is uniform on (0, t).
 = why It is the same at every point of the line.
 A The value cannot pass t, so it is not exponential.
 B The value cannot pass t, so it is not exponential.
 D θ drops out.
 # csir-est-q89
 Q Ask whether both signs appear.
+W The model has two columns: a column of ones and the column (−1)ⁱ.
+W With n ≥ 3, the second column has both signs, so the two columns are independent.
+W The least-squares solution is then unique, and with normal errors it is the MLE of a and b.
 = why With three observations both do, so two different columns are there.
 B Two different columns give one solution only.
 C With n ≥ 3 the residuals give it.
 D Their variances go to 0.
 # csir-est-q90
 Q Find the mean of 1/X and of 1 over the sum.
+W Start from the rule: this is Gamma(shape 3, rate λ): E(1/X) = λ/(3 − 1) = λ/2, and S = ΣXᵢ ~ Gamma(3n, λ) has E(1/S) = λ/(3n − 1).
+W A: 2 × λ/2 = λ. C is the law of large numbers for 1/Xᵢ. D: the average ΣXᵢ/n tends to 3/λ, so 3n/ΣXᵢ → λ.
+W Statement B is false: E(3n/S) = 3nλ/(3n − 1). Only one choice fits that.
 = near(integ(x=>pow(2,3)*x*exp(-2*x)/2,0,30,30000), 1, 1e-5)
 # csir-est-q91
 Q Ask which ones always lie in the allowed interval.
@@ -322,6 +403,9 @@ B Its mean is π(R² + σ²).
 D This takes away σ² where σ²/n is needed.
 # csir-est-q93
 Q Ask what a shift leaves alone.
+W Start from the rule: X₁ + X₂ − 2X₃ has coefficients summing to 0, so θ cancels: it is ancillary, and the sufficient extremes are not complete; X₍₁₎ → θ − 5.
+W D holds as the minimum tends to θ − 5. C is false: the maximum stays below θ − 3, so on average X₍ₙ₎ + 3 is less than θ.
+W Statement A is false: an ancillary non-constant function exists. Only one choice fits that.
 = 1+1-2 === 0
 # csir-est-q94
 Q Find the rate of the prior from its median.

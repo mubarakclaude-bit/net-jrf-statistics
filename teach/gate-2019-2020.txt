@@ -17,6 +17,9 @@ C This is the method-of-moments estimator. It can be below the largest value.
 D This is the unbiased version. The likelihood is already smaller there than at the maximum itself.
 # mle-p-04
 Q Divide the number of observations by their sum, then invert.
+W The log-likelihood is 5 ln λ − 20λ, so λ̂ = 5/20 = 0.25.
+W The mean lifetime is 1/λ.
+W By invariance its MLE is 1/0.25 = 4.
 = near(5/20, 0.25) && near(20/5, 4)
 # mle-p-05
 Q Test each statement with σ̂² = Σ(xᵢ − x̄)²/n.
@@ -29,9 +32,15 @@ B With several parameters one solves one score equation for each.
 C For a discrete law the likelihood is still smooth in θ, as for the Poisson.
 # mle-p-07
 Q Find the mean, then use invariance.
+W The MLE of a Poisson mean is x̄ = 36/12 = 3.
+W For a Poisson law, P(X = 0) = e^(−λ).
+W By invariance its MLE is e^(−3) ≈ 0.0498.
 = near(36/12, 3) && near(exp(-3), 0.0498, 0.0001)
 # mle-p-08
 Q Test each statement about the MLE.
+W Start from the rule: invariance, factorisation and the asymptotic distribution of the MLE.
+W A is invariance. B holds as θ enters the likelihood only together with a sufficient statistic. D is the large-sample result.
+W Statement C is false: an MLE can be biased, such as σ̂² in the normal. Only one choice fits that.
 = why Invariance, factorisation and the limit law hold, but an MLE can be biased, so it need not be the UMVUE.
 # mle-p-09
 Q Compare n/(n − 1) with 1 at n = 4.
@@ -98,6 +107,9 @@ W With c = ln 20 this is e^(−ln 20) = 1/20 = 0.05.
 = exp(-log(20))
 # gate-statistics-paper-2019-with-an-q024
 Q Take 1 and the number of estimated parameters from the number of classes.
+W Start with the number of classes, 10.
+W Subtract 1 because the counts add up to 100, and 2 more for the estimated mean and variance.
+W 10 − 1 − 2 = 7.
 = 10-1-2
 # gate-statistics-paper-2019-with-an-q031
 Q Set the mean of X equal to the sample mean.
@@ -224,21 +236,36 @@ B They are not independent: the intersection {3} has 1/4, but the product is 3/8
 D They are not independent: the intersection {2, 3} has 1/2, but the product is 3/8.
 # gate-statistics-paper-2019-with-an-q004
 Q Add the known first roll to the mean of the second.
+W The first roll is known to be 1.
+W The rolls are independent, so the second still has mean 3.5.
+W The expected sum is 1 + 3.5 = 4.5.
 = 1+mean([1,2,3,4,5,6])
 A ~ The mean of a fair die is 3.5, not 3.
 C ~ The second roll has mean 3.5, not 2.
 D ~ This would need a first roll of 2.
 # gate-statistics-paper-2019-with-an-q016
 Q Use that X_k has mean k.
+W X_k is exponential with mean k.
+W So E(kX_k) = k × k = k².
+W The sum of k² from 1 to 10 is 10 × 11 × 21/6 = 385.
 = sum(1, 10, k => k*k)
 # gate-statistics-paper-2019-with-an-q017
 Q Find the area of the triangle and make the total 1.
+W The region 0 < x < y < 1 is a triangle, half of the unit square.
+W Its area is 1/2, and the density has the constant height c on it.
+W The total must be 1: c × 1/2 = 1, so c = 2.
 = 1/(1/2)
 # gate-statistics-paper-2019-with-an-q018
 Q Find where the sample mean settles.
+W By the law of large numbers, the average tends to the mean, 4.
+W 4.0006 is larger than 4, even if only slightly.
+W So the probability that the average exceeds it tends to 0.
 = round((1-Phi(0.0006*sqrt(1e10)))*1e6)/1e6
 # gate-statistics-paper-2019-with-an-q027
 Q Use that a 0–1 variable does not change under powers.
+W Xₖ takes only the values 0 and 1, and neither changes when raised to a power k ≥ 1.
+W So (Xₖ)ᵏ = Xₖ, and the expression is the ordinary average of the Xₖ.
+W By the strong law it converges to p.
 = why Xₖᵏ = Xₖ, so this is the sample mean, which tends to p.
 B This is above 1, but an average of zeros and ones is at most 1.
 C This can be above 1, but an average of zeros and ones is at most 1.
@@ -251,6 +278,9 @@ C Different degrees of freedom give different tails: for 2 and 4 they are e^(−
 D One of the statements is true: more degrees of freedom give the larger tail.
 # gate-statistics-paper-2019-with-an-q033
 Q Find the limits of the two averages.
+W Divide top and bottom by n. The top is the average of the Xᵢ, which tends to θ.
+W The bottom tends to E(X²) = Var(X) + [E(X)]² = θ + θ².
+W The ratio tends to θ/(θ + θ²) = 1/(1 + θ).
 = [0.5,3].every(t => near(t/(t+t*t), 1/(1+t)))
 B The ratio is upside down in part: the limit is θ/(θ + θ²).
 C This forgets the variance: E(X²) is θ + θ², not θ².
@@ -269,12 +299,21 @@ C This integrates to 2/3 over (0, 4), not to 1.
 D This integrates to 4 over (0, 4), not to 1.
 # gate-statistics-paper-2019-with-an-q045
 Q Share the remaining trials between the other two categories.
+W Given X = 3, the other 7 − 3 = 4 trials gave one of the two remaining results.
+W Each of them counts for Y with probability 0.2/(0.2 + 0.2) = 1/2.
+W So the mean is 4 × 1/2 = 2.
 = (7-3)*0.2/(0.2+0.2)
 # gate-statistics-paper-2019-with-an-q049
 Q Use the real part of the characteristic function at 2π.
+W φ_X(2π) = 1 means E[cos(2πX)] = 1.
+W A cosine is never above 1, so its mean can be 1 only if cos(2πX) = 1 with probability 1.
+W That happens only when X is an integer, so the probability is 1.
 = why E(1 − cos 2πX) = 0 with a value that is never negative, so cos 2πX = 1 and X is an integer.
 # gate-statistics-paper-2019-with-an-q054
 Q Use that ten equal shares add to 1.
+W The ten fractions Xᵢ²/(X₁² + ⋯ + X₁₀²) add up to 1.
+W By symmetry they all have the same mean.
+W So each mean is 1/10 = 0.1.
 = 1/10
 == regression_gate_statistics_paper_2019_with_an
 # gate-statistics-paper-2019-with-an-q009
@@ -291,6 +330,9 @@ C ~ The estimates are 7/6 and 1/3, and they add to 3/2.
 D ~ The estimates are 7/6 and 1/3, and they add to 3/2.
 # gate-statistics-paper-2019-with-an-q025
 Q Divide the error variance by the spread of the xᵢ.
+W The variance of the slope is σ²/Sxx, where Sxx = Σ(xᵢ − x̄)².
+W The x values 3, 2, −4, −1 have mean 0, so Sxx = 9 + 4 + 16 + 1 = 30.
+W 3/30 = 0.1; the Y values are not needed.
 = 3/ss([3,2,-4,-1])
 # gate-statistics-paper-2019-with-an-q035 regression-t7.gls
 Q Choose the weights that give precise observations more influence.
@@ -329,6 +371,9 @@ Q Find two return times without a common divisor.
 = 3-2
 # gate-statistics-paper-2019-with-an-q048
 Q Find the mean number of arrivals in 18 minutes.
+W The time from 1:00 to 1:18 is 18 minutes = 0.3 hour.
+W The count in this time is Poisson with mean 5 × 0.3 = 1.5.
+W P(no arrival) = e^(−1.5) = 0.2231, that is 0.22.
 = exp(-5*18/60)
 == design_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q014
@@ -524,24 +569,36 @@ Q Remove the effect of X₁ from the correlation.
 == probability_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q005
 Q Read the probabilities as the coefficients of e^(kt).
+W In the mgf of a discrete variable, the number in front of e^(kt) is P(X = k).
+W So the values 0, 1, 2, 3 have probabilities 1/6, 1/3, 1/3, 1/6.
+W P(X ≤ 2) = 1 − 1/6 = 5/6.
 = 1/6+1/3+1/3
 A [1/3] This is P(X = 2) alone.
 B [1-5/6] This is P(X = 3), the complement.
 C [1/6+1/3] This is P(X ≤ 1); the value 2 also counts.
 # gate-statistics-paper-2020-with-an-q007
 Q Find the law of one term, then add twenty.
+W The density is symmetric about 2, and |X − 2| is exponential with mean 3.
+W Multiply by 2/3: the mean becomes 2, which is the χ² law with 2 df.
+W The sum of 20 independent ones is χ² with 40 df.
 = 2*20
 A Each of the 20 terms has 2 degrees of freedom, so they add to 40.
 B This gives each term 1 degree of freedom; an exponential variable with mean 2 has 2.
 C Each of the 20 terms has 2 degrees of freedom, so they add to 40.
 # gate-statistics-paper-2020-with-an-q016
 Q Recognise the characteristic function of a uniform law.
+W Since sin t cos t = (sin 2t)/2, the function is sin(2t)/(2t).
+W This is the characteristic function of the uniform law on (−2, 2).
+W P(|X| ≤ 3/2) = 3/4 = 0.75.
 = 1.5/2
 # gate-statistics-paper-2020-with-an-q019
 Q Add the chances of exactly two and of all three.
 = 12*(1/2*1/3*3/4 + 1/2*2/3*1/4 + 1/2*1/3*1/4 + 1/2*1/3*1/4)
 # gate-statistics-paper-2020-with-an-q020
 Q Merge the two categories into one binomial count.
+W Y + Z counts the trials that end in the second or the third result.
+W Each trial does so with probability 0.3 + 0.4 = 0.7, so Y + Z is Binomial(10, 0.7).
+W Its variance is 10 × 0.7 × 0.3 = 2.1.
 = 10*0.7*0.3
 # gate-statistics-paper-2020-with-an-q032
 Q Integrate out one variable, then compare with products.
@@ -570,9 +627,15 @@ Q Recognise the density of three ordered values.
 == regression_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q024
 Q Use the covariance −σ²x̄/Sxx.
+W The covariance of the two estimators is −σ²x̄/Sxx.
+W Here Σxᵢ = 0, so x̄ = 0.
+W The covariance is 0, and so is the correlation; the sums with y are not needed.
 = 0/28
 # gate-statistics-paper-2020-with-an-q036
 Q Find the degrees of freedom of one quadratic form, then add ten.
+W The matrix I₃ − J₃/3 is symmetric and idempotent, and its trace is 3 − 1 = 2.
+W So each term of the sum is χ² with 2 df.
+W Ten independent terms add up to χ² with 20 df.
 = 10*(3-1)
 A Each of the ten forms has 2 degrees of freedom, so they add to 20.
 B This gives each form 1 degree of freedom; the trace of I₃ − J₃/3 is 2.
@@ -580,6 +643,9 @@ D This gives each form 3 degrees of freedom; removing the mean leaves 2.
 == stochastic_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q011
 Q Use that one arrival, given its number, is uniform on the interval.
+W We are told that exactly one event happened in (0, 3].
+W Given this, its time is uniform on (0, 3), whatever the rate λ.
+W The mean of this uniform law is the midpoint, 3/2.
 = 3/2
 A ~ The mean of a uniform time on (0, 3) is the middle of the interval.
 C ~ The rate does not matter once N(3) = 1 is given.

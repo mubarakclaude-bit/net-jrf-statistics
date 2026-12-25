@@ -52,9 +52,9 @@
    "answer": "B",
    "explanation": "Var(β̂) = (X′X)⁻¹X′(σ²I)X(X′X)⁻¹ = σ²(X′X)⁻¹. Dropping σ² gives (X′X)⁻¹, and σ²X′X has the wrong inverse structure.",
    "work": [
-    "β̂ = (X′X)⁻¹X′y.",
-    "Var = (X′X)⁻¹X′σ²IX(X′X)⁻¹ = σ²(X′X)⁻¹.",
-    "So B."
+    "β̂ = Ay with A = (X′X)⁻¹X′.",
+    "Var(β̂) = A(σ²I)A′ = σ²(X′X)⁻¹X′X(X′X)⁻¹.",
+    "One pair cancels, leaving σ²(X′X)⁻¹."
    ],
    "concept": "regression-t2.blue",
    "asked": "Find the variance of (X′X)⁻¹X′y.",
@@ -149,9 +149,9 @@
    "answer": "B",
    "explanation": "Estimable means some c′y is unbiased, c′X = ℓ′, so ℓ′ is a combination of the rows of X. In a full-rank X every ℓ qualifies, but the condition itself is membership of the row space.",
    "work": [
-    "Estimable: some c′y has E(c′y) = ℓ′β for all β.",
-    "That needs c′X = ℓ′: ℓ′ in the row space of X.",
-    "So B."
+    "Estimable means that some c′y has mean ℓ′β for every β.",
+    "E(c′y) = c′Xβ, so we need ℓ′ = c′X.",
+    "c′X is a combination of the rows of X, so ℓ′ must be in the row space."
    ],
    "concept": "regression-t2.blue",
    "asked": "Ask when some c′y has mean ℓ′β.",
@@ -181,9 +181,9 @@
    "answer": "D",
    "explanation": "Near multicollinearity breaks no Gauss–Markov assumption, so OLS stays unbiased and BLUE. What suffers is the variance, which is inflated by 1/(1 − r²). The other three are all symptoms of that inflation.",
    "work": [
-    "Near multicollinearity breaks no Gauss–Markov assumption.",
-    "OLS stays unbiased; only variances inflate.",
-    "So D."
+    "Bias comes from E(u | X) ≠ 0, and near collinearity does not change that.",
+    "What it does change is (X′X)⁻¹, whose entries become large.",
+    "So variances and standard errors rise, but the estimates stay unbiased."
    ],
    "concept": "regression-t2.blue",
    "asked": "Separate the mean of an estimate from its spread.",
@@ -278,9 +278,9 @@
    "answer": "D",
    "explanation": "Omitting a relevant correlated variable puts part of its effect into the error and breaks E(u) = 0 for the fitted model. The bias is β₂δ. Large samples, multicollinearity and heteroscedasticity leave OLS unbiased.",
    "work": [
-    "Omitting a relevant correlated x₂ puts β₂x₂ in the error.",
-    "Then E(u | x₁) ≠ 0: bias β₂δ.",
-    "So D."
+    "OLS is unbiased as long as the error has mean 0 given the regressors.",
+    "A left-out variable goes into the error, and if it is correlated with a regressor this condition fails.",
+    "The bias is β₂δ, where δ is the slope of the omitted variable on the included one."
    ],
    "concept": "regression-t2.blue",
    "asked": "Look for errors that move with the regressor.",
@@ -394,9 +394,9 @@
    "answer": "A",
    "explanation": "(0, 1, −1) is the difference of the two row types (1,1,0) and (1,0,1), so it is in the row space. The other three are not combinations of those two rows.",
    "work": [
-    "Row types: (1, 1, 0) and (1, 0, 1).",
-    "Their difference is (0, 1, −1): τ₁ − τ₂.",
-    "So A."
+    "A function ℓ′β is estimable if ℓ′ is a combination of the rows of X.",
+    "The rows are (1, 1, 0) for group 1 and (1, 0, 1) for group 2.",
+    "Their difference is (0, 1, −1), which is τ₁ − τ₂."
    ],
    "concept": "regression-t2.blue",
    "asked": "Compare the rows of the two groups.",
@@ -459,9 +459,9 @@
    "answer": "C",
    "explanation": "E = (β + 2β)/3 = β, so it is unbiased. Its variance is 2σ²/9 ≈ 0.222σ², above the BLUE's σ²/5 = 0.2σ². No unbiased linear estimator can beat the BLUE.",
    "work": [
-    "E[(y₁ + y₂)/3] = (β + 2β)/3 = β: unbiased.",
-    "Var = 2σ²/9 ≈ 0.222σ² > σ²/5.",
-    "So C."
+    "Mean: (β + 2β)/3 = β, so it is unbiased.",
+    "Variance: (σ² + σ²)/9 = 2σ²/9 ≈ 0.222σ².",
+    "The BLUE is (y₁ + 2y₂)/5 with variance σ²/5 = 0.2σ², which is smaller."
    ],
    "concept": "regression-t2.blue",
    "asked": "Check the mean, then compare the variances.",
@@ -515,8 +515,9 @@
     }
    },
    "work": [
-    "Tool: estimable = a combination of the row types (1, 1, 0) and (1, 0, 1).",
-    "Settle statement C (false: (0, 1, 0) is not a combination of the rows): only option C is left."
+    "Start from the rule: estimable = a combination of the row types (1, 1, 0) and (1, 0, 1).",
+    "A is the first row minus the second, (0, 1, −1). B is the first row itself. D is false: (1, 0, 0) is not a combination of the rows.",
+    "Statement C is false: (0, 1, 0) is not a combination of the rows. Only one choice fits that."
    ],
    "concept": "regression-t2.blue",
    "asked": "Test each claim.",
@@ -671,9 +672,9 @@
    "answer": "B",
    "explanation": "Under normality β̂ is a function of a complete sufficient statistic and unbiased, hence the minimum-variance unbiased estimator in the whole class. It still does not beat biased estimators on mean squared error everywhere.",
    "work": [
-    "Normal errors: β̂ is an unbiased function of a complete sufficient statistic.",
-    "Lehmann–Scheffé: best among all unbiased estimators.",
-    "So B."
+    "The Gauss–Markov theorem compares only linear unbiased estimators.",
+    "With normal errors, (β̂, RSS) is a complete sufficient statistic.",
+    "By Lehmann–Scheffé, β̂ is then best among all unbiased estimators, linear or not."
    ],
    "concept": "regression-t2.blue",
    "asked": "Ask what normality adds.",

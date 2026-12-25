@@ -21,8 +21,9 @@
    "explanation": "A is symmetric and idempotent, so it satisfies all four Penrose equations itself.",
    "check": "Verify the relevant matrix identity or orthogonality condition explicitly.",
    "work": [
-    "Reciprocate non-zero diagonal entries, keep zeros.",
-    "diag(1, 0)⁺ = diag(1, 0)."
+    "For a diagonal matrix, invert each non-zero entry and leave the zeros as zeros.",
+    "Here 1 becomes 1/1 = 1 and 0 stays 0.",
+    "So A⁺ = diag(1, 0), the same as A."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Invert the non-zero entries and keep the zeros.",
@@ -116,9 +117,9 @@
    "answer": "D",
    "explanation": "The four Penrose equations select a unique matrix for every real matrix.",
    "work": [
-    "The four Penrose equations fix one matrix.",
-    "Unique for every real A.",
-    "So D."
+    "The four Penrose conditions are AGA = A, GAG = G, and both AG and GA symmetric.",
+    "Every real matrix has a G that meets them, built from its singular value decomposition.",
+    "If two matrices met all four, they would be equal, so A⁺ is unique."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Recall what the four equations fix.",
@@ -148,9 +149,9 @@
    "answer": "A",
    "explanation": "When A has full column rank, its columns are independent, so AᵀA is nonsingular. This permits the left-inverse expression (AᵀA)⁻¹Aᵀ.",
    "work": [
-    "Full column rank: AᵀA invertible.",
-    "A⁺ = (AᵀA)⁻¹Aᵀ (a left inverse).",
-    "So A."
+    "Full column rank makes AᵀA invertible.",
+    "Test G = (AᵀA)⁻¹Aᵀ: GA = (AᵀA)⁻¹AᵀA = I, so it is a left inverse.",
+    "AG = A(AᵀA)⁻¹Aᵀ is symmetric, so all four Penrose conditions hold and A⁺ = G."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Say which of AᵀA and AAᵀ has an inverse.",
@@ -180,9 +181,9 @@
    "answer": "B",
    "explanation": "When A has full row rank, its rows are independent, so AAᵀ is nonsingular. The Moore–Penrose inverse is Aᵀ(AAᵀ)⁻¹.",
    "work": [
-    "Full row rank: AAᵀ invertible.",
-    "A⁺ = Aᵀ(AAᵀ)⁻¹ (a right inverse).",
-    "So B."
+    "Full row rank makes AAᵀ invertible.",
+    "Test G = Aᵀ(AAᵀ)⁻¹: AG = AAᵀ(AAᵀ)⁻¹ = I, so it is a right inverse.",
+    "GA = Aᵀ(AAᵀ)⁻¹A is symmetric, so all four Penrose conditions hold and A⁺ = G."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Say which of AᵀA and AAᵀ has an inverse.",
@@ -245,8 +246,9 @@
    "answer": "D",
    "explanation": "AA⁺ is symmetric and idempotent, and its column space equals Col(A). Therefore it is the orthogonal projection onto the column space.",
    "work": [
-    "AA⁺ is symmetric, idempotent, with range Col(A).",
-    "Projection onto Col(A): D."
+    "P = AA⁺ is symmetric, and P² = AA⁺AA⁺ = AA⁺ = P. So P is an orthogonal projection.",
+    "Every Px = A(A⁺x) lies in Col(A).",
+    "And PA = AA⁺A = A keeps each column of A, so the projection is onto Col(A)."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Find the space where AA⁺y lies.",
@@ -276,8 +278,9 @@
    "answer": "A",
    "explanation": "A⁺A is symmetric and idempotent, and its column space is Row(A). It projects onto the row space in the domain of A.",
    "work": [
-    "A⁺A is symmetric, idempotent, with range Row(A).",
-    "Projection onto Row(A): A."
+    "P = A⁺A is symmetric, and P² = A⁺AA⁺A = A⁺A = P. So P is an orthogonal projection.",
+    "Px = 0 exactly when Ax = 0, so P removes the null space of A.",
+    "What it keeps is the perpendicular space, Row(A)."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Find the vectors that A⁺A leaves unchanged.",
@@ -307,9 +310,9 @@
    "answer": "B",
    "explanation": "Estimable linear functions correspond to row-space vectors.",
    "work": [
-    "cᵀβ estimable ⇔ cᵀ = aᵀX for some a.",
-    "⇔ c ∈ Row(X).",
-    "So B."
+    "cᵀβ is estimable if some linear function aᵀY has expectation cᵀβ for every β.",
+    "E(aᵀY) = aᵀXβ, so this needs cᵀ = aᵀX.",
+    "That says c is a combination of the rows of X, so c is in Row(X)."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Write the function as the mean of a combination of the data.",
@@ -339,9 +342,9 @@
    "answer": "C",
    "explanation": "Row(X) is the orthogonal complement of Null(X).",
    "work": [
-    "Row(X) = Null(X)^⊥.",
-    "So c ⊥ Null(X).",
-    "So C."
+    "cᵀβ is estimable exactly when c is in Row(X).",
+    "The row space is the set of vectors perpendicular to every solution of Xv = 0.",
+    "So the same condition reads: c is orthogonal to Null(X)."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Turn the row space condition round.",
@@ -404,9 +407,9 @@
    "answer": "A",
    "explanation": "The orthogonal projection onto Col(X) is unique even if coefficients are not.",
    "work": [
-    "Ŷ = projection of y onto Col(X).",
-    "A projection is unique.",
-    "So A."
+    "The fitted vector is the projection of y onto Col(X).",
+    "A projection onto a subspace gives exactly one nearest point.",
+    "So Ŷ = Xβ̂ is unique, though many vectors β̂ can produce it."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Say what is projected, and where.",
@@ -436,9 +439,9 @@
    "answer": "B",
    "explanation": "The Moore–Penrose inverse agrees with the ordinary inverse.",
    "work": [
-    "A⁻¹ satisfies all four Penrose equations.",
-    "By uniqueness A⁺ = A⁻¹.",
-    "So B."
+    "Try G = A⁻¹: then AG = GA = I.",
+    "So AGA = A, GAG = G, and AG and GA are symmetric, which are the four Penrose conditions.",
+    "The Moore–Penrose inverse is unique, so A⁺ = A⁻¹."
    ],
    "concept": "maths-t8.ginverse",
    "asked": "Check the ordinary inverse in the four equations.",

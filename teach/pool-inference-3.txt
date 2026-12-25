@@ -1,12 +1,18 @@
 == inference_t9_mastery
 # inf-t9-m-01
 Q Recall what kind of hypotheses the lemma compares.
+W The lemma's test rejects when f₁(x)/f₀(x) is large.
+W Both densities must be completely known to form this ratio.
+W So it covers a simple null against a simple alternative.
 = why Each hypothesis must give one fully specified likelihood.
 B One test need not be best against every value of a composite alternative.
 C The lemma covers only fully specified hypotheses.
 D That needs extra structure such as a monotone likelihood ratio.
 # inf-t9-m-02
 Q Say under which hypothesis the rejection probability is the size.
+W The size is a probability worked out with H₀ true.
+W The event is "reject H₀", which is then a mistake.
+W So size = P(reject H₀ | H₀ is true), the Type I error rate.
 = why The size is the type I error rate.
 A This is the power.
 C This is one minus the power, the type II error rate.
@@ -19,6 +25,9 @@ B ~ This is the size, found at μ = 10.
 C ~ This is the type II error rate, one minus the power.
 # inf-t9-m-05 inference-t9.np
 Q Test each claim about the lemma.
+W Start from the rule: the constant is fixed by the size under H₀; randomisation may be needed for exact size with discrete data.
+W A holds as tests are compared at equal size. C holds since a discrete statistic may skip over α. D is the conclusion of the lemma.
+W Statement B is false: the size condition fixes it under H₀. Only one choice fits that.
 = why The critical value is fixed by the size, so it depends only on the null distribution.
 # inf-t9-m-06
 Q Say which quantity must move in one direction with T.
@@ -28,12 +37,18 @@ C A statistic is a function of the data, not of the parameter.
 D The power is a function of θ, not of T.
 # inf-t9-m-07 inference-t17.umpu
 Q Compare the best rejection regions for each kind of alternative.
+W For μ > μ₀ the most powerful region is the upper tail.
+W For μ < μ₀ it is the lower tail.
+W One test cannot use both regions as its best, so H₁: μ ≠ μ₀ has no UMP test.
 = why Values above μ₀ need the upper tail and values below need the lower tail.
 A One-sided problems have a UMP test here, which rejects for large x̄.
 B The lemma gives the most powerful test for two simple hypotheses.
 D One-sided problems have a UMP test here, which rejects for small x̄.
 # inf-t9-m-08
 Q Test each claim about UMP tests.
+W Start from the rule: Karlin–Rubin gives UMP one-sided tests under MLR; two-sided alternatives admit none.
+W A is the Karlin–Rubin theorem. B holds because the likelihood ratio rises with the natural statistic. D uses the symmetry of the normal law.
+W Statement C is false: two-sided alternatives have no UMP test. Only one choice fits that.
 = why An exponential family has no UMP test for a two-sided alternative.
 # inf-t9-m-09
 Q Choose the direction and the null value that fixes c.
@@ -61,6 +76,9 @@ B The constant must come from the null value θ₀.
 C The normal law is only approximate here. The exact law is chi-square.
 # inf-t9-m-13
 Q Test each claim about the two error rates.
+W Start from the rule: at fixed n, α and β trade off; more data lowers β at fixed α.
+W A holds since moving the cut-off lowers one error and raises the other. C holds since rejecting at θ₀ is the type I error. D is the definition.
+W Statement B is false: larger n lowers β. Only one choice fits that.
 = why More data lowers β at a fixed α.
 # inf-t9-m-14 inference-t12.power
 Q Find the effect size from the first power, then solve for n.
@@ -88,12 +106,18 @@ Q Test each claim about what to do without a UMP test.
 = why The likelihood ratio test is a general method, but it cannot be UMP when none exists.
 # inf-t9-m-19
 Q Say over what the word uniformly ranges.
+W "Most powerful" compares tests at one chosen alternative.
+W "Uniformly" adds that the same test must win at every alternative.
+W So it is the most powerful test for all values in H₁ at once.
 = why One region must be best at every alternative value.
 A The sample size is fixed.
 B The level is fixed first.
 D The family is fixed first.
 # inf-t9-m-20
 Q Find where the rejection probability is largest within the null.
+W For a composite null, the size is the largest chance of rejection over H₀.
+W MLR makes the power function non-decreasing in θ.
+W So over θ ≤ θ₀ the largest value is at the boundary θ = θ₀.
 = why The power rises with θ, so the largest value over θ ≤ θ₀ is at θ₀.
 A Size concerns the null only.
 B The smallest value would understate the type I error.
@@ -200,6 +224,9 @@ B [1/1.5] This leaves out the power n/2.
 C [pow(1+4/9,-4.5)] This divides by n instead of n − 1.
 # inf-t10-m-19
 Q Say what the transformation gains.
+W λ lies in (0, 1], and small values of λ are evidence against H₀.
+W −2 log λ falls as λ rises, so "λ small" becomes "statistic large", on the range [0, ∞).
+W By Wilks' theorem −2 log λ has a standard χ² limit under H₀, so ordinary tables give the cut-off.
 = why It reverses the direction and gives a known limiting law.
 B λ does have a distribution, but it is seldom a tabulated one.
 C λ is always between 0 and 1.
@@ -213,24 +240,36 @@ D The law is exactly chi-square with 2 degrees of freedom.
 == inference_t11_mastery
 # inf-t11-m-01
 Q Recall what the user of an SPRT sets before sampling.
+W A test has three linked quantities: α, β and the sample size.
+W A fixed-sample test sets n and α, and β then follows.
+W The SPRT leaves the sample size random, so both α and β can be fixed in advance.
 = why α and β give both boundaries, and the sample size is left to the data.
 A In an SPRT the sample size is not fixed.
 B Power at one alternative is only half of what is set.
 C The type II error is fixed too.
 # inf-t11-m-02
 Q Say what decides when sampling stops.
+W After each observation the likelihood ratio Λₙ is compared with two limits B < A.
+W Sampling stops the first time that Λₙ leaves the interval (B, A).
+W When this happens depends on the data, so the sample size N is a random variable.
 = why It stops when the ratio leaves the band, which depends on the data.
 A That describes a fixed-sample test.
 C It is usually smaller, and it varies.
 D Nobody chooses it: the stopping rule decides.
 # inf-t11-m-03
 Q Say where the ratio must be for sampling to go on.
+W The SPRT has two stopping limits: at A or above it rejects H₀, at B or below it accepts H₀.
+W Between the limits the evidence is not strong enough either way.
+W So sampling continues while B < Λₙ < A.
 = why The band between B and A is the region of no decision.
 A At or above A the null is rejected.
 B At or below B the null is accepted.
 D The value 1 is only one point inside the band.
 # inf-t11-m-05
 Q Say what the ratio needs from each hypothesis.
+W The SPRT is built on the ratio Λₙ = L(θ₁)/L(θ₀).
+W To compute it, both densities must be fully known.
+W So each hypothesis must name one distribution: a simple null against a simple alternative.
 = why Each likelihood must be a definite number after every observation.
 A That is a chi-square goodness-of-fit problem.
 B Composite hypotheses do not give one likelihood each.
@@ -283,6 +322,9 @@ C A forced stop cannot increase the number of observations.
 D The lines stay the same up to the cut-off.
 # inf-t11-m-17
 Q Test each claim about Wald's approximate boundaries.
+W Start from the rule: Wald's constants come from inequalities; equating them ignores overshoot.
+W A and B say exactly this. D follows from α′ ≤ α/(1 − β) = 0.05/0.90 ≈ 0.056.
+W Statement C is false: α′ + β′ ≤ α + β. Only one choice fits that.
 = near(0.05/0.9, 0.0556, 0.0001)
 # inf-t11-m-18
 Q Divide the expected final log ratio by the mean step under H₁.
@@ -292,12 +334,18 @@ C [log(18)/0.19204] This assumes the test always ends at the upper boundary.
 D ~ This does not match [0.90 × 2.8904 − 0.10 × 2.2513]/0.19204.
 # inf-t11-m-19
 Q Recall what the theorem says is smallest, and where.
+W Fix the error probabilities at α and β and compare all tests that meet them.
+W The theorem says that the SPRT has the smallest E(N) when H₀ is true and also when H₁ is true.
+W It claims nothing for parameter values in between, or for the largest possible N.
 = why The claim covers the two hypothesised values only.
 B The alternative is a single value, so this does not apply.
 C The SPRT has no upper limit on its sample size.
 D Between the hypotheses a fixed-sample test can need fewer observations.
 # inf-t11-m-20
 Q Look for a condition that prevents a decision after each item.
+W The SPRT looks at each result before deciding whether to take another item.
+W That works only if a result is known before the next item arrives.
+W If measuring takes longer than the gap between items, the method cannot be used as designed.
 = why Many items arrive before the first result is known.
 A This is the setting where an SPRT helps most.
 C This is what the SPRT requires.
@@ -305,6 +353,9 @@ D Small error rates widen the band but cause no difficulty.
 == inference_t12_mastery
 # inf-t12-m-01
 Q Say which error the size measures.
+W A test can reject or not reject, and H₀ can be true or false, which gives four cases.
+W The size is about one of them: rejecting although H₀ is true, the Type I error.
+W So size = P(reject H₀ | H₀ true) = α.
 = why Rejecting a true null is a type I error.
 B This is the power.
 C This is the type II error rate.
@@ -317,6 +368,9 @@ C This is the type I error rate.
 D This is the chance of accepting a true null.
 # inf-t12-m-03
 Q Put θ₀ into the power function.
+W The power function is π(θ) = P(reject H₀ | θ).
+W Put θ = θ₀: it becomes the chance of rejecting when H₀ is true.
+W That is the definition of the size, so π(θ₀) = α.
 = why Rejecting at θ₀ is a type I error.
 A ~ A sensible test does not always reject a true null.
 B That error is defined under the alternative.
@@ -326,12 +380,18 @@ Q Put the steps in order.
 = why Both probabilities refer to the same region, so it is written first.
 # inf-t12-m-05 inference-t12.power
 Q Find the change that leaves the size fixed.
+W Raising α or widening the critical region makes rejection easier under both hypotheses, so size rises with power.
+W More data shrinks the standard error, so the null and alternative laws overlap less.
+W So a larger n raises the power while the size stays the same.
 = why A larger n narrows the sampling distribution at the same α.
 A This raises the size.
 B This lowers the power in the direction of interest.
 C This raises the size.
 # inf-t12-m-06
 Q Separate the terms level and size.
+W The size is the exact chance of rejecting when H₀ is true, here 0.031.
+W The level is any stated upper limit for that chance, and 0.031 ≤ 0.05.
+W So this is a level-0.05 test of size 0.031.
 = why The level is an upper limit, and the size is the actual rejection probability.
 A The size is the actual value 0.031.
 C A size below the level is allowed.
@@ -362,12 +422,18 @@ C [0.05] This is the size, found at μ = 50.
 D ~ The shift is 4/2 = 2 standard errors, which gives 0.6387.
 # inf-t12-m-11
 Q Find where in the null rejection is most likely.
+W H₀ contains many values of μ, and each has its own chance of rejection.
+W The size is the largest of these, so that the promise covers all of H₀.
+W The chance of rejecting for large x̄ grows with μ, so it is largest at μ = 100.
 = why Rejection becomes more likely as μ grows, so the worst case is the largest null value.
 A The rejection probability changes with μ inside the null.
 B Size concerns the null only.
 D The size is fixed before the sample is seen.
 # inf-t12-m-12
 Q Test each claim about size and power.
+W Start from the rule: size is fixed in advance under H₀; power is computed under H₁ and equals the size at θ₀.
+W A holds because α is chosen before the data. C holds because π(θ₀) is the chance of rejecting a true H₀. B is false: power is worked out under the alternative.
+W Statement D is false: correct size says nothing about power. Only one choice fits that.
 = why Power is found under the alternative, and a small sample can have the right size but low power.
 # inf-t12-m-13
 Q Solve for n and round up.
@@ -389,6 +455,9 @@ B Half of its α is spent on the other tail.
 D The order is the same for every σ.
 # inf-t12-m-16
 Q See how n enters the power formula.
+W The test rejects when Z exceeds z_α.
+W Under the alternative, Z is shifted to the right by (μ − μ₀)√n/σ.
+W The sample size enters the power only through this shift, so it acts as √n.
 = why The shift is (μ − μ₀)√n/σ.
 A The shift is in proportion to √n, not n.
 B This is how the standard error behaves, which falls.
@@ -404,6 +473,9 @@ C [Phi(-0.04)] This is close to the type II error rate.
 D [1-Phi(1.645-2)] This is the power of the one-sided test.
 # inf-t12-m-19
 Q Separate an unbiased test from an unbiased estimator.
+W Any test compares two rates: rejecting a true H₀ (at most α) and rejecting a false H₀ (the power).
+W Unbiased means that a false H₀ is never rejected less often than a true one: π(θ) ≥ α for each alternative.
+W The word has nothing to do with an unbiased estimator.
 = why The test must reject at least as often under any alternative as under the null.
 A Symmetry is not required.
 B An estimator plays no part in the definition.
@@ -423,12 +495,18 @@ C The degrees of freedom are n − 1.
 D Both the sign and the degrees of freedom are wrong.
 # inf-t13-m-02
 Q Say what must be free of the parameter.
+W A pivot is a function of the data and the parameter together.
+W Its distribution must be fully known, so it cannot depend on any unknown.
+W Then its percentiles can be read from a table and turned into limits for the parameter.
 = why The pivot contains θ, but its distribution is the same for every θ.
 A It is a function of the data.
 B It must contain the parameter, or it could not give an interval.
 D Chi-square, t and F pivots are common.
 # inf-t13-m-03
 Q Count what is lost by estimating the mean.
+W s² is built from the n deviations xᵢ − x̄.
+W These always add to 0, so only n − 1 of them are free.
+W The t pivot takes its degrees of freedom from s², which gives n − 1.
 = why s² uses n deviations that add to zero.
 A That would need μ known inside s.
 C That belongs to simple regression, where two parameters are estimated.
@@ -438,12 +516,18 @@ Q Put the steps of the pivot method in order.
 = why The pivot comes first and the rearranging last.
 # inf-t13-m-05
 Q Say where the whole of α goes.
+W At confidence 1 − α, a total chance α of missing is allowed.
+W A two-sided interval splits it as α/2 in each tail.
+W A one-sided bound can miss on only one side, so all of α goes there and the upper α point is used.
 = why Only one side can be wrong, so all of α sits in one tail.
 A This is for a two-sided interval.
 B The two-sided interval uses α/2, so the percentiles differ.
 C This would give confidence 1 − 2α.
 # inf-t13-m-06 inference-t13.ci
 Q See what happens to the percentile.
+W The interval is estimate ± (multiplier) × (standard error).
+W The data are the same, so the standard error does not change.
+W With 15 df the multiplier rises from 1.753 at 90% to 2.947 at 99%, so the interval is wider.
 = why 2.947 is larger than 1.753, so the margin grows.
 A A narrower interval would cover μ less often.
 C The percentile depends on the level.
@@ -471,12 +555,18 @@ Q Test each reading of 95% confidence.
 = why The 95% describes the method over many samples, not this interval or the observations.
 # inf-t13-m-13
 Q Choose the percentile, the standard error and the sign.
+W With σ known, (x̄ − μ)/(σ/√n) is standard normal, so a z point is used.
+W An upper bound can miss on one side only, so the point is z_α, not z_(α/2).
+W Solving for μ gives μ < x̄ + z_α σ/√n, the interval (−∞, x̄ + z_α σ/√n).
 = why Known σ gives z, one side gives α, and an upper limit adds.
 A The standard error is σ/√n, not σ/n.
 B The point α/2 is for a two-sided interval.
 D Subtracting gives the lower bound.
 # inf-t13-m-14
 Q Scale each observation to a chi-square variable and add.
+W Dividing by the mean removes θ: Xᵢ/θ is exponential with mean 1.
+W 2Xᵢ/θ is exponential with mean 2, which is the χ² law with 2 df.
+W Independent χ² variables add, so 2ΣXᵢ/θ is χ² with 2n df, free of θ.
 = near(integ(x=>x*exp(-x/2)/2,0,200), 2, 1e-4)
 A This total follows a gamma law. The factor 2 is needed for chi-square.
 C Each term gives 2 degrees of freedom, so the total has 2n.
@@ -505,6 +595,9 @@ D ~ The interval covers less often than claimed, not more often.
 == inference_t14_mastery
 # inf-t14-m-01
 Q Say which kind of number the formula needs.
+W The statistic is Σ(Oᵢ − Eᵢ)²/Eᵢ, where O and E are counts.
+W With proportions the same formula gives a value n times too small.
+W So use observed and expected frequencies, or multiply the result for proportions by n.
 = why A gap of 2% means more in a sample of 10,000 than in one of 100, and only counts show this.
 A Percentages hide the sample size.
 B Proportions leave out the factor n.
@@ -523,6 +616,9 @@ C Small values support the null.
 D The direction is fixed by the statistic, not by the alternative.
 # inf-t14-m-04
 Q Recall the usual rule.
+W Each term of χ² treats a count as roughly normal.
+W A count with a small expectation is skewed, so the approximation fails.
+W The usual working rule asks for an expected count of at least 5 in each cell.
 = why Counts with a smaller mean are too skewed for the approximation.
 A ~ This is too small for a count to be nearly normal.
 B ~ This is a rule of thumb for means, not for cells.
@@ -535,6 +631,9 @@ B [80/4] This treats the four outcomes as equally likely.
 D [80/8] This counts one arrangement. There are three.
 # inf-t14-m-06
 Q Recall where the correction belongs.
+W Counts move in whole steps, while the χ² curve is smooth.
+W The mismatch is worst when there is only 1 df, which is the 2 × 2 table.
+W Yates' correction replaces (O − E)² by (|O − E| − 0.5)² for those tables.
 = why It corrects a statistic with one degree of freedom.
 A Small expected counts call for pooling classes.
 B An estimated parameter changes the degrees of freedom.
@@ -565,12 +664,18 @@ B ~ This counts one estimated parameter instead of two.
 D ~ This takes away one too many.
 # inf-t14-m-11
 Q Say what table several proportions form.
+W Put success and failure in two rows and the c populations in c columns.
+W Equal proportions means that rows and columns are independent.
+W So use the chi-square test, with (2 − 1)(c − 1) = c − 1 df.
 = why Successes and failures in c groups make a 2 × c table.
 B That compares means.
 C That compares variances or several means.
 D That handles one proportion only.
 # inf-t14-m-12
 Q Test each convention.
+W Start from the rule: E counts total n; the 5-rule is for expected counts; pooling reduces k.
+W A holds since ΣO = ΣE = n. C holds since pooling leaves fewer cells. B is false: the rule is for expected counts, not observed ones.
+W Statement D is false: Yates is for 2 × 2 tables only. Only one choice fits that.
 = why The rule of 5 is about expected counts, and Yates is for 2 × 2 tables.
 # inf-t14-m-13
 Q Pool first, then count.
@@ -586,18 +691,27 @@ C ~ The four terms add to 13.511.
 D ~ The four terms add to 13.511.
 # inf-t14-m-15
 Q Ask what a sum over cells cannot see.
+W χ² = Σ(O − E)²/E squares each gap, so its sign is lost.
+W The sum is the same in whatever order the categories are listed.
+W So it cannot tell a steady trend from the same gaps scattered at random.
 = why Changing the order of the cells leaves the sum the same.
 B An excess adds a large term.
 C A wrong shape adds several large terms.
 D Wrong probabilities change the expected counts.
 # inf-t14-m-16
 Q Say what a tiny statistic means.
+W Every term of χ² is zero or positive.
+W A total close to 0 means that every O is close to its E.
+W The test rejects only for large values, so H₀ is not rejected.
 = why Only large values lead to rejection.
 A A very close fit may be worth a second look, but this test does not reject for it.
 B Nothing in the value shows a wrong count.
 C A small value is a valid result.
 # inf-t14-m-17
 Q Test each claim about the theory.
+W Start from the rule: each count is roughly normal; the total constraint costs one df; the terms are dependent.
+W A is the normal approximation to a count. B is where the 1 in k − 1 comes from. D is the link with the likelihood ratio test.
+W Statement C is false: the terms are not independent. Only one choice fits that.
 = why The counts add to n, so the terms are dependent.
 # inf-t14-m-18
 Q Estimate λ, pool the small classes, add the terms and count.
@@ -607,6 +721,9 @@ B There are only four classes after pooling, so 4 is not possible.
 D The estimated λ takes away one more.
 # inf-t14-m-19
 Q Look at the shape of a count with mean 1.
+W The approximation treats (O − E)/√E as roughly standard normal.
+W A count with mean 1 is 0 about 37% of the time, since e⁻¹ ≈ 0.368, and it can never go below 0.
+W Such a skewed count is not close to normal, so its square is not close to χ².
 = near(exp(-1), 0.37, 0.005)
 B A zero count causes no trouble by itself.
 C The count of degrees of freedom is not affected.
@@ -629,18 +746,27 @@ B The statistic depends on the hypotheses.
 D The table value depends on the test and the level.
 # inf-t15-m-03
 Q Say what a null hypothesis needs in order to give a distribution.
+W The test needs a known distribution for its statistic to find a cut-off.
+W Only a definite value such as θ = θ₀ gives one.
+W So H₀ is written with =, ≤ or ≥, each of which contains the equality.
 = why The equality gives one value at which probabilities can be found.
 A Strict inequalities belong to the alternative.
 B The level is chosen separately.
 C Hypotheses are about parameters, not sample values.
 # inf-t15-m-05
 Q Say when the level must be settled.
+W α is the false-alarm rate you are willing to accept.
+W If it is chosen after seeing the p-value, it can always be picked to give the wanted result.
+W So it must be fixed before looking at the data.
 = why A level chosen after the data no longer controls false alarms.
 A This lets the result decide the standard.
 B This makes the outcome certain and the test worthless.
 C Fix it before looking at the data at all.
 # inf-t15-m-06
 Q Say what a non-significant result shows.
+W The test is built to limit false rejections, not to prove H₀.
+W A small sample can fail to reject even when H₀ is false, because its power is low.
+W So "fail to reject" means only that this sample gave too little evidence against H₀.
 = why The test may simply have had low power.
 A Lack of evidence against a claim is not proof of it.
 B A test that does not reject is still valid.
@@ -659,6 +785,9 @@ B ~ This is far below 1 − 0.95²⁰ = 0.642.
 D [20*0.05] Adding the rates counts the overlaps more than once.
 # inf-t15-m-09
 Q Say which error rate grows with the number of tests.
+W Each separate test still has false-alarm rate 0.05.
+W The chance of at least one false alarm in m independent tests is 1 − 0.95ᵐ.
+W This is 0.226 for 5 tests and 0.642 for 20, so the family-wise rate passes 0.05.
 = why Each extra test is another chance of a false alarm.
 A Each test keeps its own power.
 B Repeating tests does not change the hypotheses.
@@ -671,6 +800,9 @@ B [0.05/2] This divides by 2, not by the number of tests.
 D [0.05/50] This is stricter than needed for 20 tests.
 # inf-t15-m-11
 Q List what can be known before the data.
+W The null distribution shows which values are unusual when H₀ is true.
+W The direction of H₁ says which tail, or both, counts as evidence.
+W The level α says how much of the tail to use, and the cut-off follows.
 = why The region must not depend on the observed value.
 B The observed value is compared with the region.
 C The p-value is found from the data afterwards.
@@ -680,12 +812,18 @@ Q Separate significance from importance.
 = why The test shows the effect is not zero. The interval shows how large it may be.
 # inf-t15-m-13
 Q Ask when a tiny effect can give a large statistic.
+W The test statistic is (effect)/(standard error), and the standard error falls like 1/√n.
+W With a very large n, even a tiny real effect gives a large statistic.
+W The result is then significant, though the effect is too small to matter.
 = why The standard error shrinks like 1/√n.
 A A high level makes false alarms more common. It does not make effects small.
 B The number of tails changes the p-value by a factor of 2 only.
 D Broken assumptions make the p-value unreliable, which is a different fault.
 # inf-t15-m-14
 Q Say what may justify looking in one direction only.
+W A one-tailed test puts all of α on one side, so it ignores the other direction.
+W This is fair only if subject knowledge had ruled that direction out beforehand.
+W Choosing the tail after seeing the data doubles the real false-alarm rate.
 = why The reason must exist before the data.
 A Choosing after seeing the data doubles the type I error.
 C This looks for significance instead of testing a claim.
@@ -698,6 +836,9 @@ B That is for counts in categories.
 C That compares two variances.
 # inf-t15-m-16
 Q Recall the decision rule.
+W The p-value is the chance, under H₀, of a result at least as extreme as the one seen.
+W α is the largest such chance still counted as "surprising".
+W So H₀ is rejected when the p-value is at most α.
 = why A small p means the data would be unusual under the null.
 B A large p is no evidence against the null.
 C That is what the null predicts.
@@ -713,12 +854,18 @@ C [1-Phi(2)] This is one tail only.
 D [1-Phi(0)] This uses z = 0.
 # inf-t15-m-19
 Q Ask what the correction cannot see.
+W With five tests, the chance of at least one p-value below 0.05 is 1 − 0.95⁵ ≈ 0.23.
+W The outcome that was reported was picked because it came out smallest.
+W The choice itself used the data, so a correction added afterwards does not repair the report.
 = why The data chose which result was reported.
 A Withdrawing the claim is honest, but it does not make the reported result valid.
 C One test had the right size, but the choice of the smallest p did not.
 D Bonferroni lowers the level of each test.
 # inf-t15-m-20 inference-t15.choose
 Q Weigh the sample size against the shape of the data.
+W With only 8 observations, the central limit theorem gives little help.
+W The data are strongly skewed, so the t test's normality assumption is doubtful.
+W A distribution-free test such as the sign or signed-rank test does not need normality.
 = why With 8 skewed values, the mean is not close to normal.
 A That robustness needs a moderate or large sample.
 B That is a different question, and it needs normal data even more.
@@ -726,6 +873,9 @@ D With n = 8, using s in place of σ needs the t law and normal data.
 == inference_t16_mastery
 # inf-t16-m-01
 Q Use independence to build the expected count.
+W Under independence, P(row i and column j) = P(row i) × P(column j).
+W Estimate these by Rᵢ/n and Cⱼ/n from the totals.
+W Multiply by n: E = n × (Rᵢ/n)(Cⱼ/n) = Rᵢ × Cⱼ/n.
 = why n × (Rᵢ/n) × (Cⱼ/n) = RᵢCⱼ/n.
 A Averaging the totals ignores the size of the table.
 B This assumes all cells are equally likely.
@@ -744,12 +894,18 @@ B [3+4] This adds the two dimensions.
 D [3*4-1] This removes only the grand total.
 # inf-t16-m-04
 Q State the claim being tested.
+W The expected counts are worked out as row total × column total / n.
+W That formula is true only if the cell probability is the product of its row and column probabilities.
+W So H₀ says that the two classifications are independent.
 = why Each cell probability is the product of its margins.
 A Empty cells are about the data, not the hypothesis.
 B Independence allows unequal counts.
 C The row totals may differ freely.
 # inf-t16-m-05
 Q Recall the only table it applies to.
+W The df of a table are (r − 1)(c − 1).
+W This equals 1 only when r = 2 and c = 2.
+W With 1 df the smooth χ² approximation is at its roughest, and Yates' correction is for that case.
 = why (r − 1)(c − 1) = 1 only when r = c = 2.
 A Small counts call for pooling or an exact test.
 C Larger tables are not corrected.
@@ -774,6 +930,9 @@ B ~ This is the 5% critical value for 2 degrees of freedom.
 D [2] This is the number of degrees of freedom.
 # inf-t16-m-09 inference-t16.contingency
 Q Ask which totals were fixed in advance.
+W Ask which totals were fixed before the data came in.
+W Here 150 men and 150 women were chosen by the investigator, so one margin is fixed.
+W Comparing groups of fixed size is a test of homogeneity; independence takes one sample and lets both margins vary.
 = why The group sizes were set by design, so the question is whether the groups have equal proportions.
 A For independence, one sample is taken and both attributes are left free.
 B Balanced margins do not remove the question.
@@ -795,6 +954,9 @@ Q Test each claim about a two-way table.
 = why The two designs differ, and association does not show cause.
 # inf-t16-m-13
 Q See the data as a table with two rows.
+W Success and failure make 2 rows, and the 5 populations make 5 columns.
+W The df of an r × c table are (r − 1)(c − 1).
+W Here (2 − 1)(5 − 1) = 4.
 = (2-1)*(5-1)
 B [5] One is lost to the overall proportion.
 C [2*4] This multiplies by the two rows instead of by 2 − 1.
@@ -807,18 +969,27 @@ C The value 12.592 is the critical value, not the statistic.
 D 5.339 is below 12.592, so the null is not rejected.
 # inf-t16-m-15
 Q Compare the two statistics on one table.
+W Take the pooled two-proportion statistic z and square it.
+W The algebra gives exactly the uncorrected χ² for the 2 × 2 table.
+W The 5% points agree as well: 1.96² = 3.8416, the χ² point with 1 df.
 = near(2*(25/17+25/13), pow((22-12)/30/sqrt(34/60*26/60*2/30),2), 1e-9)
 B They always agree on a 2 × 2 table.
 C The square of z is the chi-square value, not z itself.
 D The match is with the uncorrected statistic.
 # inf-t16-m-16
 Q Choose a method that needs no large counts.
+W An expected count of 2 is below 5, so the χ² approximation is doubtful.
+W A 2 × 2 table cannot be pooled any further, and Yates' correction does not cure a small expectation.
+W Fisher's exact test uses exact probabilities given the margins, so it is safe here.
 = why Fisher's test finds the exact probability of the table given its margins.
 A Pooling would leave no 2 × 2 table to test.
 C The correction does not repair an expected count of 2.
 D The four cells are needed for the comparison.
 # inf-t16-m-17
 Q Follow the count of free parameters.
+W Start from the rule: df = (free parameters unrestricted) − (free parameters under H₀).
+W A counts rc cells less one constraint. B counts the free row and column shares. D is the same subtraction for one row of categories.
+W Statement C is false: rc − 1 − (r − 1) − (c − 1) = (r − 1)(c − 1). Only one choice fits that.
 = why (rc − 1) − (r − 1) − (c − 1) = (r − 1)(c − 1), not rc − 1.
 # inf-t16-m-18
 Q See how each measure changes with the size of the table.
@@ -834,6 +1005,9 @@ B The degrees of freedom come from the table, not from n.
 C A large sample makes the approximation better.
 # inf-t16-m-20
 Q Ask what the statistic says about order.
+W χ² adds (O − E)²/E over the cells and never uses the order of the categories.
+W A significant value shows that the variables are associated in some way.
+W It cannot show that the change goes steadily in one direction, so the trend claim is not supported.
 = why Shuffling the columns leaves the statistic the same.
 A This is what a significant result means.
 C Independence fails, so some cell departs from it.
@@ -847,12 +1021,18 @@ B A one-tailed test has power below α on the other side.
 D The conflict between the sides remains for every sample size.
 # inf-t17-m-02 inference-t9.np
 Q Recall the hypotheses in the lemma.
+W The lemma ranks points by the ratio f₁(x)/f₀(x).
+W This ratio needs one fully known density under each hypothesis.
+W So it applies to a simple null against a simple alternative.
 = why Both likelihoods must be fully specified.
 A Composite hypotheses need further theory.
 B This needs a monotone likelihood ratio to extend.
 C The lemma is much narrower.
 # inf-t17-m-03
 Q Recall the definition for tests.
+W Compare the chance of rejecting under H₀, at most α, with the chance under each alternative.
+W A sensible test should reject a false H₀ at least as often as a true one.
+W That is unbiasedness: the power is at least the size at every alternative.
 = why Rejection must be at least as likely under any alternative as α.
 A Equal power everywhere would make the test useless.
 B Estimators play no part in it.
@@ -898,15 +1078,24 @@ B Its size is exactly α.
 C Its power is smallest at μ₀, so it is unbiased.
 # inf-t17-m-11
 Q Test each claim about the two-sided problem.
+W Start from the rule: two-sided problems have no UMP test, but a UMPU test exists.
+W A holds: above θ₀ the best region is one tail, below θ₀ it is the other. C holds: a one-sided test almost never rejects on the wrong side. B is false: two tails of total α are a valid size-α test.
+W Statement D is false: a UMPU test exists. Only one choice fits that.
 = why The two-tailed test is valid, and a UMP unbiased test exists.
 # inf-t17-m-12
 Q Count the unknown cut-offs and the conditions.
+W A two-sided region has two unknown cut-offs, so two equations are needed.
+W The first fixes the size at α.
+W The second makes the power lowest at θ₀, which is E[φ(T)T | θ₀] = αE[T | θ₀].
 = why Two numbers need two equations: the size and the zero slope of the power at θ₀.
 A Equal tails are right only for a symmetric null law.
 C Invariance is a different principle.
 D That gives a test aimed at one value only.
 # inf-t17-m-13
 Q Ask when equal tails also give an unbiased test.
+W Putting α/2 in each tail always gives the right size.
+W To be unbiased, the power must also be lowest exactly at θ₀.
+W Equal tails ensure this only when the null distribution of the statistic is symmetric.
 = why With symmetry the power curve is flat at θ₀.
 A For the chi-square law, equal tails give a slightly biased test.
 B For the normal and t laws, equal tails are right.
@@ -925,6 +1114,9 @@ C The chi-square point must be divided by 2.
 D The inequality is the wrong way round.
 # inf-t17-m-16
 Q Compare the classes in which each test is best.
+W UMP asks for the best test at every alternative among all tests of size α.
+W UMPU asks for the same thing, but only among unbiased tests.
+W The second is a smaller contest, so a UMPU test can exist where no UMP test does.
 = why A smaller class of rivals makes the requirement easier to meet.
 A UMP is the stronger requirement.
 B It is best only among unbiased tests.
@@ -940,12 +1132,18 @@ C ~ Under θ = 0.5 the totals are larger, so rejection is very rare.
 D [0.5] This is the value of θ, not a probability.
 # inf-t17-m-19
 Q Ask what a best unbiased test does not rule out.
+W UMPU means best among unbiased tests only.
+W A biased test is outside that contest, for example a one-sided test used on a two-sided problem.
+W On its own side such a test can have greater power, so this is possible.
 = why A biased test may do better at some alternatives.
 A That would make it UMP, which is not possible for a two-sided problem.
 B Such a test would itself be unbiased, which contradicts UMPU.
 C That would make it biased.
 # inf-t17-m-20
 Q Explain why two principles give one test.
+W Invariance asks that the test should not change when the units change.
+W Unbiasedness asks that the power never fall below α.
+W These are separate conditions, and for the normal mean both happen to select the t test.
 = why The principles differ, but here they pick the same test.
 A In other problems the two give different tests.
 C A one-sided t test beats it on one side.

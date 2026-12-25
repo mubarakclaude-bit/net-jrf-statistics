@@ -25,18 +25,27 @@ B [sqrt(1/.25)] This takes a square root.
 D ~ This belongs to a unit that is always chosen.
 # sampling-t1-m04
 Q Ask what happens to a unit that can never be chosen.
+W The HT total is Σyᵢ/πᵢ over the sample.
+W A unit with πᵢ = 0 can never be sampled, so its value can never be represented.
+W So every unit needs πᵢ > 0.
 = why Division by zero is not defined.
 A A value of 1 is allowed.
 C Pairs matter for the variance, not for the total.
 D The values may be anything.
 # sampling-t1-m05
 Q Go from a total to a mean.
+W The population mean is Ȳ = Y/N.
+W HT gives an estimate of the total Y.
+W N is known, so divide the HT total by N.
 = why The mean is the total over the population size.
 B The estimated total already stands for all N units.
 C This makes it larger, not a mean.
 D Each unit has its own probability.
 # sampling-t1-m06
 Q Ask over what the average is taken.
+W In design-based work, the population values are fixed and the sample is random.
+W The expectation is an average over all samples that the design could give.
+W Design-unbiased means that this average equals the target.
 = why It is taken over all samples the design can give.
 A Estimates change from sample to sample.
 B A single estimate can miss.
@@ -82,18 +91,27 @@ B This would be right only for independent selections.
 D The population size does not weight the pairs.
 # sampling-t1-m12
 Q Treat the total and its variance separately.
+W The HT total needs only πᵢ > 0 for each unit, and that holds. So it can be unbiased.
+W The usual variance estimator divides by πᵢⱼ for each pair.
+W For the pair (1, 2) this is a division by 0, so that estimator is not available.
 = why The total needs only πᵢ, but the variance needs πᵢⱼ.
 A The total needs only positive πᵢ.
 B The population total does not depend on the design.
 C Every unit can be selected.
 # sampling-t1-m13
 Q Separate one estimate from the average.
+W Unbiased means that the average over all possible samples equals the total.
+W A survey uses just one of those samples.
+W Its own estimate can be above or below the true total.
 = why Only the average over samples must be right.
 A That would need zero variance.
 C It can also be smaller.
 D Negative values of y can make it negative.
 # sampling-t1-m14
 Q Separate a fixed quantity from its estimate.
+W A true variance is an average of squares, so it cannot be negative.
+W An estimator of it changes from sample to sample.
+W It only has to be right on average, so for some samples it can be negative.
 = why An estimate can fall below zero while its average is right.
 A The true variance cannot be negative.
 B With unequal probabilities equal values still give variation.
@@ -124,6 +142,9 @@ C [ss([45,60,75])/2] This divides by 2, but all three samples are listed.
 D ~ This is far above the average of 225, 0 and 225.
 # sampling-t1-m19
 Q Test each claim.
+W Start from the rule: πᵢ > 0 gives an unbiased total; the variance estimator also needs every πᵢⱼ > 0.
+W A needs only the first-order chances. B holds as the variance involves pairs of units. D holds as only the average has to be right.
+W Statement C is false: first-order positivity says nothing about pairs. Only one choice fits that.
 = why A pair can still have πᵢⱼ = 0.
 # sampling-t1-m20
 Q Test each claim.
@@ -131,6 +152,9 @@ Q Test each claim.
 == sampling_t2_mastery
 # sampling-t2-m01
 Q Ask when and how the groups are made.
+W Before sampling, the population is divided into groups.
+W Each unit belongs to exactly one group, so the groups do not overlap and together cover everything.
+W Each such group is a stratum.
 = why Every unit belongs to exactly one group, fixed before sampling.
 A That is post-stratification.
 B That is a cluster.
@@ -152,6 +176,9 @@ B ~ This compares the two strata.
 C ~ This is upside down.
 # sampling-t2-m04
 Q Give each stratum its population share of the sample.
+W Proportional means that n_h is a constant times N_h.
+W The n_h must add up to n, so the constant is n/N.
+W This means that n_h = nN_h/N.
 = why n is split in the ratio of the N_h.
 B This ignores the stratum sizes.
 C This is equal allocation.
@@ -189,12 +216,18 @@ C [24*300/900] This compares with the other stratum only.
 D [24*900/1200] This is the size for the other stratum.
 # sampling-t2-m09
 Q Divide nN_h/N by N_h.
+W Proportional allocation gives n_h = nN_h/N.
+W Divide by N_h: n_h/N_h = n/N.
+W The right side is the same for every stratum, so the sampling fraction is equal.
 = why The result n/N is the same for all.
 B The spread is a fact about the population.
 C Larger strata get larger samples.
 D This does not depend on the allocation.
 # sampling-t2-m10
 Q Add the variances with squared weights.
+W ȳ_st = ΣW_hȳ_h, and the strata are sampled independently, so there are no covariances.
+W Each part has V(ȳ_h) = (1 − f_h)S_h²/n_h.
+W Constants come out squared: V(ȳ_st) = ΣW_h²(1 − f_h)S_h²/n_h.
 = why The strata are sampled independently.
 A The weights and sample sizes are missing.
 B The weight must be squared and the size must not.
@@ -207,6 +240,9 @@ C [.5*4/10+.5*16/10] The weights have not been squared.
 D [4/10+16/10] The weights are missing.
 # sampling-t2-m12
 Q Test each claim.
+W Start from the rule: ȳ_st weights by population shares W_h, not sample shares.
+W A is the definition of a partition. B is ȳ_st = ΣW_hȳ_h. D holds as the strata are sampled separately.
+W Statement C is false: the weights are W_h = N_h/N, not n_h/n. Only one choice fits that.
 = why Sample shares give the right weights only under proportional allocation.
 # sampling-t2-m13
 Q Ask which rule uses both size and spread.
@@ -219,6 +255,9 @@ B It ignores spread.
 D It is not a planned allocation.
 # sampling-t2-m14
 Q Put a sampling fraction of 1 into the variance.
+W A census of a stratum means n_h = N_h, so f_h = 1.
+W The stratum's part of the variance contains the factor 1 − f_h = 0.
+W So it contributes zero: its mean is known exactly.
 = why Nothing in the stratum is left unseen.
 A The factor 1 − f_h removes it.
 B The factor 1 − f_h removes it.
@@ -231,6 +270,9 @@ B [32/2] This is equal allocation.
 D ~ This is a share of 7/8, not 3/4.
 # sampling-t2-m16
 Q Test each claim.
+W Start from the rule: cost-adjusted Neyman, n_h ∝ N_hS_h/√c_h.
+W A is the rule. B holds as √4 = 2, so the weight is halved. C holds as the rule comes from minimising the variance for a fixed cost.
+W Statement D is false: the cost enters as √c_h, not c_h. Only one choice fits that.
 = why The cost enters through its square root, below the line.
 # sampling-t2-m17
 Q Divide each N_hS_h by the square root of its cost.
@@ -240,18 +282,27 @@ C This divides by the cost in place of its square root.
 D This matches neither rule.
 # sampling-t2-m18
 Q Ask which variation is left in the formula.
+W Under stratification, only the variation inside strata enters the variance.
+W Differences between strata cause no error, because every stratum is sampled.
+W If units in a stratum are alike, the variation within is small and precision improves.
 = why Differences between strata no longer add error.
 A Error within strata remains.
 B Sizes depend on the allocation.
 D Unbiasedness comes from the design and the weights.
 # sampling-t2-m19
 Q Scale each mean to its stratum.
+W The total of one stratum is N_h times its mean, estimated by N_hȳ_h.
+W The population total is the sum of the stratum totals.
+W So the estimator is Σ_h N_hȳ_h.
 = why The stratum totals are added.
 A This is the sample total.
 C This scales twice.
 D This is smaller than a mean.
 # sampling-t2-m20
 Q Check what can go wrong after rounding.
+W The formula for n_h usually gives fractions, so they are rounded.
+W Rounding can change the sum, so check that Σn_h = n.
+W Also check that 0 ≤ n_h ≤ N_h, since a stratum cannot give more units than it has.
 = why The sizes must add to n and fit inside each stratum.
 A The rounded sizes may not add to n.
 C Each stratum needs at least one unit, and two for a variance.
@@ -278,6 +329,9 @@ C The sign of the correction is wrong.
 D This has no correction for x.
 # sampling-t3-m03
 Q Ask when y/x stays about the same.
+W The ratio estimator is ȳ × X̄/x̄, which scales y by the same factor as x.
+W This is right when y is a constant multiple of x.
+W On a graph that is a straight line through the origin.
 = why Then a change in x scales y.
 A Then x gives no help.
 B Then x gives no help.
@@ -293,6 +347,9 @@ C That measures spread.
 D That is about y.
 # sampling-t3-m05
 Q Put equal means into the formula.
+W The ratio estimator is ȳ × X̄/x̄.
+W If X̄ = x̄, the factor X̄/x̄ is 1.
+W The estimate is just ȳ.
 = why The factor is 1.
 A This is the mean of x.
 B This is a slope.
@@ -320,6 +377,9 @@ B [20+(6-5)] The slope is missing.
 D [20*6/5] This is the ratio estimate.
 # sampling-t3-m09
 Q Ask about the mean of a ratio.
+W The estimator is ȳX̄/x̄, and both ȳ and x̄ change from sample to sample.
+W The mean of a ratio is not, in general, the ratio of the means.
+W So it is generally biased, and the bias gets small as n grows.
 = why The mean of ȳ/x̄ is not the ratio of the means.
 A The bias shrinks as n grows, but it is there.
 C It needs X̄.
@@ -341,9 +401,15 @@ B ~ This uses a factor of 1.2.
 C ~ This uses a factor of 1.6.
 # sampling-t3-m12
 Q Test each claim.
+W Start from the rule: ratio scales by X̄/x̄, regression adds b(X̄ − x̄); both use x.
+W A is ȳX̄/x̄ and B is ȳ + b(X̄ − x̄). D holds as both formulas need the known X̄.
+W Statement C is false: a ratio estimator is generally biased. Only one choice fits that.
 = why The ratio estimator has a small bias in general.
 # sampling-t3-m13
 Q Ask when the line does not pass through the origin.
+W Ratio estimation assumes a line through the origin, y = Rx.
+W Regression estimation fits a line with an intercept, y = a + bx.
+W So regression is preferred when the relation is linear but the intercept is not 0.
 = why An intercept breaks the proportional rule.
 A Then x gives no help.
 C The mean of x plays no such part.
@@ -356,12 +422,18 @@ B [50+(12-10)] The slope is missing.
 D ~ This is too large: the correction is 3.
 # sampling-t3-m15
 Q Use the variance of a mean, with residuals.
+W For large n, ȳX̄/x̄ − Ȳ is close to ȳ − Rx̄, which is the sample mean of eᵢ = yᵢ − Rxᵢ.
+W The population mean of the eᵢ is 0.
+W Under SRSWOR the variance of such a mean is (1 − f)S_e²/n.
 = why It is the usual formula with e in place of y.
 B The correction and the residuals are missing.
 C This leaves out y.
 D This is not divided by n, and 1 − f is in the wrong place.
 # sampling-t3-m16
 Q Test each claim.
+W Start from the rule: auxiliary information helps on average, not in every sample.
+W A holds as the estimator is a ratio of two random means. B holds as residuals are small when x explains y. C is b(X̄ − x̄).
+W Statement D is false: no estimator guarantees a smaller error in every sample. Only one choice fits that.
 = why One unlucky sample can still give a larger error.
 # sampling-t3-m17
 Q Multiply ȳ by the factor.
@@ -371,12 +443,18 @@ B ~ This uses a factor of 4/3.
 D ~ This uses a factor of 5/3.
 # sampling-t3-m18
 Q Compare the factor with 1.
+W The ratio estimator is ȳ × X̄/x̄.
+W Here X̄ < x̄, so the sample has x values that are too large on average, and the factor is below 1.
+W So ȳ is scaled downward.
 = why X̄/x̄ is below 1.
 B That needs X̄ above x̄.
 C That needs X̄ equal to x̄.
 D The result is still a mean of y.
 # sampling-t3-m19
 Q Put equal means into the formula.
+W The regression estimator is ȳ + b(X̄ − x̄).
+W If X̄ = x̄, the bracket is 0.
+W The adjustment vanishes and the estimate is ȳ.
 = why The gap is 0.
 A This is the slope.
 C This is the mean of x.
@@ -408,24 +486,36 @@ B That would be a second stage.
 D The mean is found from all the elements.
 # sampling-t4-m03
 Q Scale the mean cluster total to all clusters.
+W The population total is the sum of M cluster totals.
+W The average cluster total is estimated by the mean of the sampled ones, t̄_s.
+W Multiply by the number of clusters: M t̄_s.
 = why There are M clusters in the population.
 A This is the sample total.
 B This uses the element mean, which is right only for equal sizes.
 C This is only the scale factor.
 # sampling-t4-m04
 Q Compare the sampled clusters with all clusters.
+W In one-stage cluster sampling, the units drawn are whole clusters.
+W n clusters are drawn out of M.
+W So the sampling fraction is n/M.
 = why Both counts are numbers of clusters.
 B This is upside down.
 C This mixes clusters with elements.
 D This is the mean cluster size.
 # sampling-t4-m05
 Q Add the effect of the other members of the cluster.
+W For equal clusters of m elements, DEFF compares the variance with that of an SRS of the same size.
+W Each element has m − 1 others in its cluster, each with correlation ρ.
+W So DEFF ≈ 1 + (m − 1)ρ.
 = why Each element has m − 1 neighbours that resemble it.
 A The sign is wrong.
 C At ρ = 0 this is not defined, but the value should be 1.
 D The effect grows with m.
 # sampling-t4-m06
 Q Follow the sign of (m − 1)ρ.
+W DEFF ≈ 1 + (m − 1)ρ.
+W With ρ > 0 and m > 1, the added part is positive.
+W So DEFF is above 1: elements in a cluster repeat some of the same information.
 = why Similar neighbours bring less new information.
 A That needs a negative correlation.
 B Sampling still causes error.
@@ -444,6 +534,9 @@ C [20*20] This uses the first cluster only.
 D [20*30] This uses the largest cluster only.
 # sampling-t4-m09
 Q Count all elements.
+W The population has M clusters in all.
+W Each of these clusters contains m elements.
+W So N = M × m elements in all.
 = why Every cluster has m of them.
 B This adds two different counts.
 C This divides where it should multiply.
@@ -456,12 +549,18 @@ B [8*.25] This leaves out the 1 and uses m.
 C [1+6*.25] This uses m − 2.
 # sampling-t4-m11
 Q Take the variance of M times a mean.
+W The estimator is M t̄_s, where t̄_s is the mean of n cluster totals drawn by SRSWOR.
+W V(t̄_s) = (1 − f_c)S_t²/n.
+W The constant M comes out squared: M²(1 − f_c)S_t²/n.
 = why The factor M comes out squared.
 B M must be squared, and n must not.
 C The sample size is missing.
 D This treats the elements as a simple random sample.
 # sampling-t4-m12
 Q Test each claim.
+W Start from the rule: one-stage = clusters selected, then fully enumerated.
+W A is the meaning of "one-stage". B holds as clusters are what is drawn. D holds as only the chosen clusters are listed and visited.
+W Statement C is false: subsampling within clusters makes it two-stage. Only one choice fits that.
 = why Drawing elements inside a cluster is two-stage sampling.
 # sampling-t4-m13
 Q Ask what clustering costs.
@@ -486,6 +585,9 @@ B ~ This uses a mean of 17.
 D ~ This uses a mean of 20.
 # sampling-t4-m16
 Q Test each claim.
+W Start from the rule: DEFF = V_design/V_SRS; the 1 + (m − 1)ρ form assumes equal clusters.
+W A is the definition. B holds as (b − 1)ρ > 0 when ρ > 0. C lists the assumptions behind the short formula.
+W Statement D is false: the simple formula is an approximation, not universal. Only one choice fits that.
 = why The formula assumes equal sizes and one common correlation.
 # sampling-t4-m17
 Q Put the numbers into the formula.
@@ -495,18 +597,27 @@ B ~ This is too small for nine neighbours.
 D [1+10*.1] This uses m in place of m − 1.
 # sampling-t4-m18
 Q Ask what is easier in the field.
+W The chosen elements lie together in a few clusters.
+W Field staff visit fewer places, and only those places need a list of elements.
+W So fieldwork is concentrated, which saves time and cost, though precision is often lower.
 = why Interviews are close together.
 A It often raises the variance.
 B Sizes are what they are.
 C People may still refuse.
 # sampling-t4-m19
 Q Ask how large and small clusters are weighted.
+W The element mean gives every element the same weight.
+W The plain mean of cluster means gives every cluster the same weight, large or small.
+W With unequal sizes these weights differ, so the two need not be equal.
 = why Each cluster counts once, whatever its size.
 A That needs equal sizes, or means that do not vary with size.
 B It aims at the mean of cluster means.
 D That would turn it into a total of means.
 # sampling-t4-m20
 Q Put ρ = 0 into the formula.
+W The approximation is DEFF = 1 + (m − 1)ρ.
+W Put ρ = 0: the second part is 0.
+W DEFF = 1, so the design is as precise as an SRS of the same size.
 = 1+0
 A The variance does not vanish.
 C That needs ρ = 1.
@@ -532,18 +643,27 @@ C The size of the sample does not limit the start.
 D Positions are whole numbers.
 # sampling-t5-m03
 Q Count the starts that pick a given unit.
+W The random start is one of 1, 2, …, k, each with probability 1/k.
+W Each unit is chosen by exactly one of these starts.
+W So its inclusion probability is 1/k.
 = why One start out of k reaches it.
 A This is the chance for one start among N.
 B A probability cannot exceed 1.
 D A probability cannot exceed 1.
 # sampling-t5-m04
 Q Ask what a fixed step can miss.
+W The sample takes every k-th unit of the list.
+W If the list has a pattern that repeats every k units, all the chosen units fall at the same point of the pattern.
+W So the main risk is periodicity that matches the interval.
 = why Every pick may land on the same part of a cycle.
 A The start is random.
 B With N = nk all samples have the same size.
 C All units have the same chance.
 # sampling-t5-m05
 Q Count the starts.
+W The whole sample is fixed once the start is chosen.
+W The start can be 1, 2, …, k.
+W So there are only k possible samples.
 = why Each start fixes the whole sample.
 A Starts beyond k repeat a sample.
 B That is simple random sampling.
@@ -581,6 +701,9 @@ C ~ This is the chance on one draw.
 D ~ This is the chance of being left out.
 # sampling-t5-m10
 Q Ask whether one start can reach both.
+W The sample from start r contains only the units at r, r + k, r + 2k, …
+W These all have the same remainder modulo k.
+W Units with different remainders never appear together, so πᵢⱼ = 0.
 = why All picks from one start share the same remainder.
 A ~ They can never be together.
 B This is for two units with the same remainder.
@@ -596,6 +719,9 @@ B ~ This does not divide 36.
 C ~ This would need n = 3.
 # sampling-t5-m12
 Q Test each claim.
+W Start from the rule: linear systematic sampling picks one of only k samples.
+W A and B describe the procedure. D is how the interval is found.
+W Statement C is false: only k of the C(N, n) subsets are possible. Only one choice fits that.
 = why Only k subsets are possible.
 # sampling-t5-m13
 Q Average the four means.
@@ -611,9 +737,15 @@ B ~ This is the square of that gap.
 D ~ This is the mean, not the variance.
 # sampling-t5-m15
 Q Test each claim.
+W Start from the rule: one start gives one sample, so variance needs a model or replication.
+W A holds as one start gives only one cluster of units. C holds when the list is ordered by a related variable. D is the periodicity risk.
+W Statement B is false: one systematic sample has no unbiased variance estimator without assumptions. Only one choice fits that.
 = why One start gives no view of how other starts would differ.
 # sampling-t5-m16
 Q Ask when one start reaches both.
+W Two units are in the same sample only if they share the same start.
+W This happens when their positions differ by a multiple of k, that is, they are congruent modulo k.
+W That start has probability 1/k, so πᵢⱼ = 1/k.
 = why They must be a whole number of steps apart.
 B The values play no part.
 C Neighbours are one place apart, not k.
@@ -629,12 +761,18 @@ B ~ This does not divide 8.
 D ~ This is the number of units.
 # sampling-t5-m18
 Q Count the starts that pick a given unit.
+W The start can be any of the N positions, each with probability 1/N.
+W Going round the circle, a fixed unit is chosen by exactly n of these starts.
+W So its inclusion probability is n/N.
 = why n of the N starts reach it.
 A This counts one start only.
 C This turns n round.
 D This is the interval, and it is above 1.
 # sampling-t5-m19
 Q Ask what else the design decides.
+W The first-order probabilities πᵢ decide whether an estimator is unbiased.
+W The variance also depends on which units appear together, through πᵢⱼ.
+W Two designs with equal πᵢ can have different variances, so neither claim must hold.
 = why The chances for pairs are different.
 A Many pairs have chance 0 here.
 B The variance depends on the pairs.
@@ -693,6 +831,9 @@ C They agree only when n = 1.
 D The Hansen–Hurwitz estimator does this.
 # sampling-t6-m06
 Q Ask how a large unit gets a larger chance.
+W Add up the sizes one after another to get cumulative totals.
+W Each unit then owns an interval as long as its size.
+W Draw a random number between 1 and the last total: the unit whose interval contains it is chosen.
 = why Its interval on the scale is longer.
 A Responses are not known yet.
 C Variances are not known yet.
@@ -711,6 +852,9 @@ B ~ This would need p = 1/4.
 C ~ This would need p = 1/5.
 # sampling-t6-m09
 Q Ask what happens when a unit is drawn twice.
+W The HH estimator is (1/n)Σyᵢ/pᵢ, where the sum is over the n draws.
+W A unit drawn twice appears twice in the sum.
+W So it averages one contribution per draw.
 = why It counts twice.
 B That drops the repeats.
 C Sizes enter only through p.
@@ -723,12 +867,18 @@ B ~ This is for one draw.
 C [200/sqrt(4)] This divides by the square root.
 # sampling-t6-m11
 Q Weight each value by its final chance.
+W The HT estimator divides each sampled value by the chance that the unit is in the sample.
+W Without replacement, this chance is the final inclusion probability πᵢ.
+W So the estimator of the total is Σyᵢ/πᵢ.
 = why Dividing by π makes up for unequal chances.
 A This gives more weight to units that are easy to choose.
 C This is the Hansen–Hurwitz estimator.
 D This is upside down.
 # sampling-t6-m12
 Q Test each claim.
+W Start from the rule: pᵢ is per draw; πᵢ is the final inclusion probability — under PPSWOR they differ.
+W A is the meaning of PPS. B holds as HH uses the per-draw chance pᵢ. D holds as "certainty" means πᵢ = 1.
+W Statement C is false: PPSWOR πᵢ generally differ from the first-draw pᵢ. Only one choice fits that.
 = why After the first draw a unit has more chances to enter.
 # sampling-t6-m13
 Q Divide the size by the total size.
@@ -738,6 +888,9 @@ B ~ This is for the first unit.
 C ~ This is for the third unit.
 # sampling-t6-m14
 Q Ask how a large unit is accepted more often.
+W Lahiri's method picks a unit at random and a number between 1 and the largest size.
+W If the number is no greater than that unit's size, the unit is accepted; if not, both are drawn again.
+W A unit of double size is accepted twice as often, which gives PPS.
 = why A random height falls under a large size more often.
 A This would favour small units.
 B Earlier draws play no part.
@@ -750,6 +903,9 @@ B ~ This is one of the values of y/p.
 D ~ This is one of the values of y/p.
 # sampling-t6-m16
 Q Test each claim.
+W Start from the rule: HT variance needs πᵢ and πᵢⱼ; πᵢⱼ is design-specific.
+W A holds as variances involve pairs. B holds as 1 − (1 − pᵢ)ⁿ is not pᵢ. C holds as later draws depend on earlier ones.
+W Statement D is false: πᵢⱼ is generally not πᵢπⱼ. Only one choice fits that.
 = why That product is right only for independent selections.
 # sampling-t6-m17
 T In a PPSWR example, z=yᵢ/pᵢ for one draw has E(z²)=5100 and E(z)=70. Find V(z).
@@ -769,12 +925,18 @@ C Response comes after selection.
 D It is about one unit.
 # sampling-t6-m19
 Q Match the probability with its estimator.
+W Without replacement, each unit appears at most once.
+W Its chance of being in the sample is the given πᵢ.
+W The HT estimator Σyᵢ/πᵢ uses exactly this; HH is for draws with replacement.
 = why Final chances call for y/π.
 A Those chances are for one draw only.
 B This ignores the unequal chances.
 D This ignores the unequal chances.
 # sampling-t6-m20
 Q Ask when y/p hardly changes.
+W The estimator averages terms yᵢ/pᵢ, with pᵢ proportional to size.
+W If y is nearly proportional to size, these terms are almost equal and the variance is small.
+W So the size measure should be related to the study variable.
 = why Then the estimate hardly varies.
 A Then unequal chances only add noise.
 C The study variable is not known in advance.
@@ -818,6 +980,9 @@ B That is about returning units.
 D Estimators do not define the design.
 # sampling-t7-m05
 Q Ask what must happen for a unit to stay in.
+W To be in the final sample, a unit must be selected at every stage.
+W The chance at each stage is conditional on success at the earlier ones.
+W By the chain rule, multiply these conditional probabilities.
 = why It must be chosen at every stage.
 A The sum could exceed 1.
 B The later stages also remove units.
@@ -857,6 +1022,9 @@ B ~ This leaves out part of the product.
 C ~ This would need a probability of 1/25.
 # sampling-t7-m12
 Q Test each claim.
+W Start from the rule: stages select units; phases collect information on subsamples.
+W A is the meaning of two stages. B is the other name of the same design. D is the chain rule.
+W Statement C is false: two-stage and two-phase are different ideas. Only one choice fits that.
 = why Stages change the unit, and phases change what is measured.
 # sampling-t7-m13
 Q Multiply the two probabilities.
@@ -875,6 +1043,9 @@ B The costly variable waits for phase two.
 C Something is measured, or the phase has no use.
 # sampling-t7-m15
 Q Test each claim.
+W Start from the rule: overall π = product of conditional stage probabilities.
+W A and C are the chain rule for two or three stages. B holds as units are drawn only inside chosen primary units.
+W Statement D is false: they multiply; they do not add. Only one choice fits that.
 = why The probabilities are multiplied.
 # sampling-t7-m16
 Q Take the reciprocal.
@@ -887,6 +1058,9 @@ C ~ This belongs to a probability of 1/60.
 D ~ This belongs to a probability of 1/40.
 # sampling-t7-m17
 Q Count the levels.
+W Count how many times units are selected.
+W First districts, then schools inside them, then students inside the schools.
+W That is three levels of selection: a three-stage design.
 = why Districts, schools and students are three levels.
 A That stops at districts.
 B That stops at schools.
@@ -957,12 +1131,18 @@ B That is a frame error.
 C That is undercoverage.
 # sampling-t8-m05
 Q Ask which errors do not come from sampling.
+W A census observes every unit, so there is no sampling error.
+W People can still be missed, refuse, or give wrong answers, and data can be coded wrongly.
+W These are non-sampling errors, so a census can contain them.
 = why People can still be missed or answer wrongly.
 A Mistakes can still happen.
 B This is the one kind it does not have.
 D Some units may be missed.
 # sampling-t8-m06
 Q Ask at which step the mistake is made.
+W Ask when the mistake happened.
+W The answer was collected correctly, and it was changed while the data were being entered.
+W Errors made in handling the data after collection are processing errors.
 = why It is made after the answers are collected.
 A That is about the list.
 B That is made while collecting the answer.
@@ -975,6 +1155,9 @@ C ~ This does not match 100 out of 1,000.
 D ~ This is double the right value.
 # sampling-t8-m08
 Q Ask at which step the mistake is made.
+W The person was in the frame and did respond, so it is not a coverage or nonresponse error.
+W The recorded value differs from the true age because of the wording of the question.
+W So this is called measurement error.
 = why The answer itself is wrong.
 A That is about the list.
 B That is made after collection.
@@ -990,18 +1173,27 @@ B ~ This does not match 12 out of 100.
 D ~ This does not match 12 out of 100.
 # sampling-t8-m10
 Q Ask what else bias depends on.
+W Nonresponse bias depends on two things: the share who do not respond, and how different they are from those who do.
+W A low response rate with no difference gives no bias.
+W So the response rate alone does not decide the bias.
 = why It also depends on how the missing people differ.
 A The few missing people may be very different.
 C The missing people may be much like the rest.
 D It is not a variance.
 # sampling-t8-m11
 Q Ask whether the right thing is being asked.
+W The survey has a target concept, and the question should measure it.
+W Here even a perfect answer would describe something else.
+W The fault is in how the concept was specified, so it is specification error.
 = why The question does not match the concept.
 B That comes from seeing only a part.
 C The person did answer.
 D That is about the list.
 # sampling-t8-m12
 Q Test each claim.
+W Start from the rule: a census removes sampling error, not non-sampling error.
+W A is a fault of the frame. B is a chosen unit without data. D covers coding and data entry.
+W Statement C is false: a census still has coverage, response and processing errors. Only one choice fits that.
 = why A census can still miss people or record wrong answers.
 # sampling-t8-m13
 Q Divide the wrong records by all records.
@@ -1014,12 +1206,18 @@ C ~ This uses 100 records in place of 200.
 D ~ This is four times the right value.
 # sampling-t8-m14
 Q Repair the source of the problem.
+W Undercoverage means that eligible units are missing from the frame.
+W A larger sample from the same frame can never reach them.
+W So the remedy is to update and supplement the frame.
 = why Missing units must be added to the list.
 A A larger sample misses the same people.
 C That helps with processing errors.
 D More questions do not reach new people.
 # sampling-t8-m15
 Q Test each claim.
+W Start from the rule: frame → coverage; refusal → nonresponse; wrong code → processing; wrong answer → measurement.
+W A is a frame fault, B is a refusal, and D is a wrong value at collection.
+W Statement C is false: a wrong code entered later is a processing error. Only one choice fits that.
 = why A wrong code for a good answer is a processing error.
 # sampling-t8-m16
 Q Divide the missing units by the eligible units.
@@ -1032,12 +1230,18 @@ B ~ This does not match 30 out of 150.
 D ~ This is the count, not the rate.
 # sampling-t8-m17
 Q Ask whether the right thing is being asked.
+W Compare what was meant to be measured with what the question measures.
+W The two concepts are different, so even honest, exact answers miss the target.
+W That is a specification problem.
 = why The question does not match the concept.
 B That comes from seeing only a part.
 C The person did answer.
 D That is about the list.
 # sampling-t8-m18
 Q Repair the source of the problem.
+W Measurement error arises when the answer recorded is not the true value.
+W A frequent cause is a question that people misunderstand.
+W Testing the wording in advance and making it clear deals with this cause.
 = why Clear questions give correct answers.
 B More answers of the same kind keep the same mistake.
 C Training helps to reduce it.
@@ -1064,6 +1268,9 @@ D [50/200*100] This compares with those who responded.
 == sampling_t9_mastery
 # sampling-t9-m01
 Q Separate the average from one value.
+W Unbiased means that the average over all possible samples equals the true variance.
+W Some samples then give values above it, and others give values below it.
+W A value below it can even be negative.
 = why Only the average over samples must equal the variance.
 B A true variance is never negative.
 C Most samples give a positive value.
@@ -1088,18 +1295,27 @@ B The joint probability is missing.
 D The joint probability is missing.
 # sampling-t9-m04
 Q Recall the shape of each term.
+W The SYG estimator adds one term for each pair of sampled units.
+W Each term is (πᵢπⱼ − πᵢⱼ)/πᵢⱼ × (yᵢ/πᵢ − yⱼ/πⱼ)².
+W So it is a sum of squared differences with pair coefficients.
 = why Each term compares two weighted values.
 A The differences are squared.
 B It also needs the pair probabilities.
 D No medians are used.
 # sampling-t9-m05
 Q Find the sign of the coefficient.
+W Each SYG term is (πᵢπⱼ − πᵢⱼ)/πᵢⱼ times a square.
+W The square is never negative, so only the coefficient matters.
+W It is at least 0 when πᵢⱼ > 0 and πᵢⱼ ≤ πᵢπⱼ.
 = why (πᵢπⱼ − πᵢⱼ)/πᵢⱼ is then at least 0.
 A This gives negative terms.
 B This gives division by zero.
 C Then the unit can never be chosen.
 # sampling-t9-m06
 Q Ask what each term uses.
+W Des Raj's first term is y₁/p₁.
+W The second is y₁ + y₂(1 − p₁)/p₂, which uses the unit drawn first.
+W Exchanging the two draws changes the value, so the estimator depends on the order.
 = why Later terms use the units already drawn.
 A The order of the draws is kept.
 B It is made for unequal chances.
@@ -1112,6 +1328,9 @@ B [.05/.2] This divides by the product.
 D ~ This is double the right value.
 # sampling-t9-m08
 Q Look at the bottom of the coefficient.
+W In both estimators the term for a pair is divided by πᵢⱼ.
+W If πᵢⱼ = 0, this is a division by 0; such a pair is also never seen together.
+W So the standard pair term cannot be used.
 = why It would divide by zero.
 A Division by zero is not defined.
 B No value exists.
@@ -1139,6 +1358,9 @@ B ~ This does not match (50 + 42)/2.
 D [round(10/.2)] This is the first term alone.
 # sampling-t9-m12
 Q Test each claim.
+W Start from the rule: the true variance is ≥ 0; an unbiased estimate of it need not be.
+W A holds as a variance is an average of squares. B holds as only the average must be right. D separates one sample's value from the quantity it estimates.
+W Statement C is false: a negative estimate says nothing about the true variance's sign. Only one choice fits that.
 = why A negative estimate is a sampling accident, not the truth.
 # sampling-t9-m13
 T For Des Raj's estimator with n=2, p₁=0.2, y₁=10, p₂=0.3 and y₂=12, find v(Ŷ_d).
@@ -1149,12 +1371,18 @@ B ~ This does not match ¼ × 0.64 × 100.
 D [.25*100] This leaves out (1 − p₁)².
 # sampling-t9-m14
 Q Ask how the order is removed.
+W Two units can be drawn in the order (1, 2) or (2, 1), and Des Raj's estimate differs between them.
+W Murthy takes the average of the two, weighted by the probability of each order.
+W The result depends only on which units were drawn.
 = why It is an average over both orders.
 A Swapping the units changes nothing.
 B The weights are different.
 C It is built on them.
 # sampling-t9-m15
 Q Test each claim.
+W Start from the rule: unordered = invariant to the order, still using the pᵢ.
+W A uses the draws one after another. B and C say that Murthy averages over the possible orders.
+W Statement D is false: Murthy's estimator still uses the selection probabilities. Only one choice fits that.
 = why The average over orders is weighted by selection probabilities.
 # sampling-t9-m16
 Q Weight each value by one minus the other probability.
@@ -1164,18 +1392,27 @@ C ~ This is the Des Raj estimate for the given order.
 D ~ This is the first value alone.
 # sampling-t9-m17
 Q Ask what averaging over useless detail does.
+W The set of units drawn is sufficient; the order adds no information.
+W Averaging an estimator over the order, given the set, is the Rao–Blackwell step.
+W It keeps the estimator unbiased and never increases its variance.
 = why The order carries no information about the total.
 A All data are used.
 C The design is unchanged.
 D It is built on them.
 # sampling-t9-m18
 Q Look at each term.
+W Each SYG term is a coefficient times a squared difference.
+W Squares are never negative, and the coefficients are given as nonnegative.
+W A sum of nonnegative terms is nonnegative.
 = why Every term is a coefficient times a square.
 B This is about a different formula.
 C A true variance is never negative.
 D The sign has nothing to do with bias.
 # sampling-t9-m19
 Q Look at the shape of the formula.
+W Des Raj's two terms are t₁ = y₁/p₁ and t₂ = y₁ + y₂(1 − p₁)/p₂, and the estimator is their mean.
+W Its variance estimator is ¼(t₁ − t₂)² = ¼(1 − p₁)²(y₁/p₁ − y₂/p₂)².
+W This is a square, so it is never negative.
 = why It is a square times a positive number.
 A The gap is squared.
 C It is zero only when the two values agree.
@@ -1198,12 +1435,18 @@ C The planned size stays the same.
 D The population stays the same.
 # sampling-t10-m02
 Q Ask which design puts units back.
+W Without replacement, a chosen unit leaves the population, so it cannot come again.
+W With replacement, it goes back before the next draw.
+W So SRSWR allows the same unit to appear more than once.
 = why Only a returned unit can come again.
 A A drawn unit stays out.
 B Repeats depend on replacement, not on strata.
 D Each position is taken at most once.
 # sampling-t10-m03
 Q Ask when the pool stays the same.
+W Draws are independent if each one faces the same population.
+W Under SRSWR the chosen unit is returned, so nothing changes.
+W Under SRSWOR the population shrinks at each draw, so those draws are dependent.
 = why The full population is there at each draw.
 A One of them has independent draws.
 B The pool shrinks after each draw.
@@ -1219,12 +1462,18 @@ B It holds without replacement too.
 C It holds with replacement too.
 # sampling-t10-m05
 Q Ask how to turn yes or no into numbers.
+W Give each unit the value 1 if it has the characteristic and 0 if not.
+W The sum of these values is the number of units with the characteristic.
+W Dividing by n gives the proportion, so p is the mean of zero-one indicators.
 = why The mean of ones and zeros is the share of ones.
 B Ranks have no role here.
 C Weights are not the values.
 D These give a variance.
 # sampling-t10-m06
 Q Use the variance of a mean of independent draws.
+W Under SRSWR the n draws are independent, and each has variance σ²_N.
+W The variance of their sum is nσ²_N.
+W Dividing the sum by n divides the variance by n²: V(ȳ) = σ²_N/n.
 = why Each draw has variance σ²_N.
 B Averaging lowers the variance.
 C There is no correction with replacement, and n is missing.
@@ -1241,6 +1490,9 @@ C This is too large by the factor N − 1.
 D This grows with n.
 # sampling-t10-m08
 Q Turn S² into σ²_N.
+W The usual form is V(ȳ) = (1 − n/N)S²/n, with S² on divisor N − 1.
+W The two variances are linked by S² = Nσ²_N/(N − 1).
+W Substitute: [(N − n)/N] × [N/(N − 1)]σ²_N/n = [(N − n)/(N − 1)]σ²_N/n.
 = why S² = Nσ²_N/(N − 1).
 A This is for sampling with replacement.
 B The divisor N − 1 is missing.
@@ -1268,6 +1520,9 @@ B ~ This does not match 0.12 × 3/4.
 D ~ This would need a factor of 1/2.
 # sampling-t10-m12
 Q Put n = N into the variance.
+W With n = N and no replacement, every unit is in the sample.
+W So the sample mean equals the population mean every time.
+W Something that never changes has variance 0; the formula agrees, as 1 − n/N = 0.
 = why Every sample is the whole population.
 A The factor 1 − n/N is 0.
 B The factor 1 − n/N is 0.
@@ -1277,6 +1532,9 @@ Q Test each claim.
 = why Without replacement the pool changes after each draw.
 # sampling-t10-m14
 Q Count the samples.
+W The number of different sets of n units out of N is C(N, n).
+W SRSWOR gives every set the same chance.
+W So one particular set has probability 1/C(N, n).
 = why There are C(N, n), all equally likely.
 A That is for one ordered sample with replacement.
 C That is the chance for one unit.
@@ -1295,6 +1553,9 @@ C ~ This has no correction.
 D [15/19*25] This has not been divided by n.
 # sampling-t10-m17
 Q Ask what the first draw changes.
+W After a draw, the chosen unit is not put back.
+W The next draw is made from a smaller pool, which depends on what was taken.
+W So the chances at one draw depend on the earlier draws.
 = why One unit fewer is left.
 A The values are fixed.
 C The mean is unbiased.
@@ -1304,6 +1565,9 @@ Q Test each claim.
 = why Without replacement the variance is never larger.
 # sampling-t10-m19
 Q Compare the top with the bottom.
+W Compare the top N − n with the bottom N − 1.
+W Since n > 1, more is taken away on the top.
+W So N − n < N − 1, and the factor is less than one.
 = why n is above 1, so the top is smaller.
 A The top is smaller.
 B That needs n = 1.

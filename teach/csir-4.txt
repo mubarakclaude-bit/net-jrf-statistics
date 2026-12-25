@@ -25,6 +25,9 @@ Q Find the formula for R squared, then let p grow.
 = near(3*0.25/(1+2*0.5), 0.375, 1e-12) && near(1e9*0.25/(1+(1e9-1)*0.5), 0.5, 1e-6)
 # csir-mv-24
 Q Ask which values it can take, and what a new variable does.
+W A multiple correlation lies between 0 and 1, so negative values are not possible.
+W Adding X₄ can only improve the fit, so r₁.₂₃ ≤ r₁.₂₃₄.
+W The pair 0.3 and 0.7 meets both conditions.
 = 0.3 >= 0 && 0.7 >= 0.3 && 0.7 <= 1
 A It can never be negative.
 B A new variable can never lower it.
@@ -73,6 +76,9 @@ B Knowing more cannot raise the variance.
 D This is the part that the total explains.
 # csir-mv-54
 Q Turn it into a sum of squares.
+W Put Z = Σ^(−1/2)X, which is N_p(0, I).
+W Then X′Σ⁻¹X = Z₁² + ⋯ + Z_p², which is χ² with p df.
+W A χ² variable with p df has mean p and variance 2p.
 = why It is chi-square with p degrees of freedom.
 A The mean is p.
 B The mean and the variance are swapped.
@@ -85,6 +91,9 @@ B This is the correlation of the second and the fourth value.
 C This is the correlation of neighbours.
 # csir-mv-60
 Q Work out the covariance of sum and difference.
+W Cov(X + Y, X − Y) = Var(X) − Cov(X, Y) + Cov(Y, X) − Var(Y).
+W The two covariance terms cancel, whatever ρ is.
+W The variances are both 1, so the covariance is 0 for all ρ.
 = 1-1 === 0
 A It is 0 for every ρ.
 B It is 0 for every ρ.
@@ -146,6 +155,9 @@ Q Find the correlation of the two differences.
 = near(6/PI*Math.asin(0.3), 0.5819, 0.0002)
 # csir-mv-09
 Q Ask what a rising line does to the order.
+W r_p = 1 means that the points lie exactly on a rising line: y = a + bx with b > 0.
+W So the order of the yᵢ is the same as the order of the xᵢ.
+W All ranks agree, every d = 0, and r_s = 1.
 = why The order stays the same, so all ranks agree.
 A All ranks agree, so nothing is lost.
 B All ranks agree, so it is the largest value.
@@ -155,6 +167,9 @@ Q Test the claims on a small sample.
 = near(1/(4-1), 1/3, 1e-12) && near(12*30/(4*15)-3*5/3, 1, 1e-12)
 # csir-mv-20
 Q Count the orders of three values.
+W Rank correlation 1 means that X and Y order the three points in the same way.
+W X and Y are independent, so all 3! = 6 orders of the Y-ranks are equally likely.
+W Only one of them agrees with the X-ranks: 1/6.
 = near(1/fact(3), 1/6, 1e-12)
 A ~ One of the orders does agree.
 B ~ This is for two pairs.
@@ -167,6 +182,9 @@ B One far point can turn the sign of the first.
 D A rising curve gives 1 for the ranks only.
 # csir-mv-71
 Q Ask how likely a pair is to agree.
+W Take any two observations. X and Y are independent, so the pair is concordant or discordant with probability 1/2 each.
+W τ is the average of +1 for a concordant pair and −1 for a discordant pair.
+W Each has mean 0, so E(τ) = 0.
 = near((1+1/3+1/3-1/3-1/3-1)/6, 0, 1e-12)
 A By symmetry this is at most 1/2.
 B By symmetry this is at most 1/2.
@@ -210,6 +228,9 @@ Q Find the chance that the system fails.
 = near(1-0.5*(1-0.25), 5/8, 1e-12) && near(1-(1/3)*(1-4/9), 22/27, 1e-12) && near(1-0.25*(1-9/16), 57/64, 1e-12)
 # csir-prob-12
 Q Work out one question first.
+W For one question, the three students agree on one of the 4 options with probability 4 × (1/4)³ = 1/16.
+W The 30 questions are independent, so multiply: (1/16)³⁰.
+W 1/16 = 4⁻², so this is 4⁻⁶⁰.
 = near(pow(4*pow(1/4,3),30)/pow(4,-60), 1, 1e-9)
 A The base must be the 4 options.
 B The base must be the 4 options.
@@ -240,6 +261,9 @@ Q Work out one round, then start again.
 = near((1/2)/(1-1/8), 4/7, 1e-12)
 # csir-prob-18
 Q Give out the ranks, not the numbers.
+W Whatever four tickets are drawn, every way of giving them to the four persons is equally likely.
+W A gets the largest of the four with probability 1/4.
+W Then D gets the smallest of the other three with probability 1/3, so the answer is 1/4 × 1/3 = 1/12.
 = near(fact(2)/fact(4), 1/12, 1e-12)
 A ~ This is the chance for the largest alone.
 B ~ This would need four of the 24 ways.
@@ -282,6 +306,9 @@ B ~ This does not match (1/10) × (17/45).
 C ~ This leaves out the case of two bad batteries.
 # csir-prob-26
 Q Count three heads and four heads.
+W With 4 coins, more heads than tails means 3 or 4 heads.
+W C(4, 3) + C(4, 4) = 4 + 1 = 5 outcomes.
+W There are 2⁴ = 16 outcomes in all, so the probability is 5/16.
 = near((C(4,3)+C(4,4))/16, 5/16, 1e-12)
 A ~ This leaves out the chance of a tie.
 B ~ This does not match 5 of 16.
@@ -300,6 +327,9 @@ B ~ All five urns are equally likely after white.
 D ~ All five urns are equally likely after white.
 # csir-prob-30
 Q Give the primes two parts and the others one.
+W Give each non-prime face (1, 4, 6) probability q and each prime face (2, 3, 5) probability 2q.
+W The total is 3q + 6q = 9q = 1, so q = 1/9.
+W The odd faces 1, 3, 5 have q + 2q + 2q = 5q = 5/9.
 = near((1+2+2)/9, 5/9, 1e-12)
 A ~ This is the share of the numbers that are not prime.
 B ~ This is the share of the primes.
@@ -339,6 +369,9 @@ Q Add one small chance for each place.
 = 25*(1/25) === 1 && 5*(1/5) === 1
 # csir-std-10
 Q Take the mean step by step.
+W Given X and Y, Z is uniform on (Y, 1), so its mean is (Y + 1)/2.
+W Given X, Y has mean X/2, so E(Y) = E(X)/2 = 1/4.
+W E(Z) = (1/4 + 1)/2 = 5/8.
 = (1/4+1)/2
 A ~ This does not match (1/4 + 1)/2.
 B ~ This does not match (1/4 + 1)/2.
@@ -357,6 +390,9 @@ C ~ This leaves out the condition.
 D ~ This is the chance of the opposite, X ≤ Y.
 # csir-std-14
 Q Look at the chance that both are still alive.
+W The minimum exceeds t only if both variables do.
+W P(min > t) = e^(−t/4) × e^(−t/5) = e^(−9t/20).
+W This is the survival function of an exponential law with rate 9/20.
 = near(1/4+1/5, 9/20, 1e-12)
 A A sum of waiting times has no peak at 0.
 B A product does not lose its age evenly.
@@ -372,6 +408,9 @@ Q Find the chance of one split.
 = sum(0,4,k=>2**-(k+1)*2**-(4-k+1)) === 5*2**-6
 # csir-std-20
 Q Write the first variance through the mean.
+W Equal means give np = λ.
+W Var(X) = np(1 − p) = λ(1 − p), while Var(Y) = λ.
+W Since 0 < p < 1, the first is smaller.
 = why It is the mean times 1 − p, and that factor is below 1.
 A They would be equal only for p = 0.
 C It is the other way round.
@@ -381,6 +420,9 @@ Q Condition on one of the two.
 = near(integ(y=>exp(-2*y*y)*exp(-y*y/2)/sqrt(2*PI),-8,8,4000), 1/sqrt(5), 1e-6)
 # csir-std-22
 Q Find the chance of each whole number.
+W Y = k means k ≤ X < k + 1.
+W P(Y = k) = e^(−k/θ) − e^(−(k+1)/θ) = (e^(−1/θ))ᵏ(1 − e^(−1/θ)).
+W This is qᵏ(1 − q) with q = e^(−1/θ), a geometric law.
 = near((exp(-2/3)-exp(-3/3))/(exp(-1/3)-exp(-2/3)), exp(-1/3), 1e-12)
 A It takes whole numbers only.
 B It has no largest value.

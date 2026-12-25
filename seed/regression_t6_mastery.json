@@ -20,9 +20,9 @@
       "explanation": "It is dependence across observations, usually ordered in time.",
       "answer": "A",
       "work": [
-        "Autocorrelation = covariance between errors at different times.",
-        "Non-constant variance is heteroscedasticity, a different problem.",
-        "So A."
+        "\"Auto\" means with itself: the error series is compared with its own past.",
+        "It is present when Cov(uₜ, uₛ) ≠ 0 for some t ≠ s.",
+        "A variance that changes is heteroscedasticity, a different problem."
       ],
       "concept": "regression-t6.dw",
       "asked": "Ask which errors are compared.",
@@ -52,9 +52,9 @@
       "explanation": "The current disturbance depends on its previous value.",
       "answer": "A",
       "work": [
-        "AR(1) errors: today's error = ρ × yesterday's error + fresh shock.",
-        "uₜ = ρuₜ₋₁ + εₜ.",
-        "So A."
+        "\"First order\" means that only the previous error matters.",
+        "\"Autoregressive\" means that the error is regressed on itself.",
+        "So uₜ = ρuₜ₋₁ + εₜ, where εₜ is a new independent shock."
       ],
       "concept": "regression-t6.dw",
       "asked": "Look for an error that depends on the last error.",
@@ -84,9 +84,9 @@
       "answer": "A",
       "explanation": "Positive serial correlation produces persistence.",
       "work": [
-        "ρ > 0: an error tends to keep its sign next period.",
-        "That gives runs of residuals with the same sign.",
-        "So A."
+        "With ρ > 0, uₜ = ρuₜ₋₁ + εₜ tends to have the sign of uₜ₋₁.",
+        "A positive error is likely to be followed by another positive one, and the same for negative ones.",
+        "So residuals come in runs of the same sign."
       ],
       "concept": "regression-t6.dw",
       "asked": "Follow the sign from one period to the next.",
@@ -116,9 +116,9 @@
       "explanation": "The Durbin–Watson statistic is bounded between zero and four. Values near two suggest little first-order autocorrelation, while values near zero or four suggest positive or negative autocorrelation.",
       "answer": "A",
       "work": [
-        "DW ≈ 2(1 − r̂₁) and −1 ≤ r̂₁ ≤ 1.",
-        "So DW runs from 0 (r̂₁ = 1) to 4 (r̂₁ = −1).",
-        "So A."
+        "DW ≈ 2(1 − r̂₁), where r̂₁ is the lag-1 correlation of the residuals.",
+        "r̂₁ lies between −1 and 1.",
+        "So DW lies between 2(1 − 1) = 0 and 2(1 + 1) = 4."
       ],
       "concept": "regression-t6.dw",
       "asked": "Put the two extreme correlations into 2(1 − r).",
@@ -181,9 +181,9 @@
       "explanation": "Very small DW is associated with positive residual autocorrelation.",
       "answer": "B",
       "work": [
-        "DW ≈ 2(1 − r̂₁); DW near 0 means r̂₁ near 1.",
-        "That is positive first-order autocorrelation.",
-        "So B."
+        "DW ≈ 2(1 − r̂₁), where r̂₁ is the lag-1 correlation of the residuals.",
+        "DW near 0 needs r̂₁ near 1.",
+        "That is strong positive first-order autocorrelation."
       ],
       "concept": "regression-t6.dw",
       "asked": "Ask what makes neighbouring residuals almost equal.",
@@ -213,9 +213,9 @@
       "answer": "B",
       "explanation": "The numerator is squared adjacent residual differences.",
       "work": [
-        "DW = Σ(eₜ − eₜ₋₁)² ÷ Σeₜ².",
-        "Numerator: squared adjacent differences, from t = 2.",
-        "So B."
+        "The statistic compares each residual with the one before it.",
+        "The differences eₜ − eₜ₋₁ exist from t = 2 on; square and add them.",
+        "Divide by the sum of all squared residuals, Σeₜ² from t = 1."
       ],
       "concept": "regression-t6.dw",
       "asked": "Put the squared differences on top.",
@@ -245,9 +245,9 @@
       "answer": "B",
       "explanation": "This is the standard first-order approximation.",
       "work": [
-        "Expand Σ(eₜ − eₜ₋₁)² ≈ 2Σeₜ² − 2Σeₜeₜ₋₁.",
-        "Divide by Σeₜ²: DW ≈ 2(1 − r̂₁).",
-        "So B."
+        "Expand the numerator: Σ(eₜ − eₜ₋₁)² ≈ 2Σeₜ² − 2Σeₜeₜ₋₁.",
+        "Divide by Σeₜ²; the second ratio is r̂₁.",
+        "So DW ≈ 2 − 2r̂₁ = 2(1 − r̂₁)."
       ],
       "concept": "regression-t6.dw",
       "asked": "Expand the squared difference.",
@@ -335,8 +335,9 @@
       },
       "check": "A:true;B:true;C:true;D:false",
       "work": [
-        "Tool: DW ≈ 2(1 − r̂₁), between 0 and 4; it targets serial correlation only.",
-        "Settle statement D (false: DW tests serial correlation, not heteroscedasticity): only option B is left."
+        "Start from the rule: DW ≈ 2(1 − r̂₁), between 0 and 4; it targets serial correlation only.",
+        "A holds as r̂₁ lies between −1 and 1. B is r̂₁ near −1, and C is r̂₁ near 0.",
+        "Statement D is false: DW tests serial correlation, not heteroscedasticity. Only one choice fits that."
       ],
       "concept": "regression-t6.dw",
       "asked": "Test each claim.",
@@ -361,9 +362,9 @@
       "answer": "C",
       "explanation": "The lower bound is the rejection region for positive autocorrelation.",
       "work": [
-        "d < dL: inside the lower rejection region.",
-        "Reject H₀ in favour of positive autocorrelation.",
-        "So C."
+        "Positive autocorrelation makes neighbouring residuals alike, so d is small.",
+        "The bounds are: below dL reject, above dU do not reject, between them no decision.",
+        "Here d < dL, so H₀ is rejected in favour of positive autocorrelation."
       ],
       "concept": "regression-t6.dw",
       "asked": "Compare the statistic with the lower bound.",
@@ -426,9 +427,9 @@
       "answer": "C",
       "explanation": "Dynamic regressions require a different procedure or careful alternative.",
       "work": [
-        "A lagged dependent variable biases DW towards 2.",
-        "Use Durbin's h or Breusch–Godfrey instead.",
-        "So C."
+        "The tables for DW assume that the regressors are not random.",
+        "yₜ₋₁ contains the past error, so this fails and DW is pulled towards 2.",
+        "Use Durbin's h or the Breusch–Godfrey test instead."
       ],
       "concept": "regression-t6.dw",
       "asked": "Ask which regressor carries past errors.",
@@ -483,8 +484,9 @@
       },
       "check": "A:true;B:true;C:false;D:true",
       "work": [
-        "Tool: autocorrelation is across time, heteroscedasticity is across variance; both spoil the usual OLS standard errors.",
-        "Settle statement C (false: they are different assumptions): only option C is left."
+        "Start from the rule: autocorrelation is across time, heteroscedasticity is across variance; both spoil the usual OLS standard errors.",
+        "A is Cov(uₜ, uₛ) ≠ 0. B is Var(uᵢ) changing with i. D holds as the usual formula σ²(X′X)⁻¹ needs neither to be present.",
+        "Statement C is false: they are different assumptions. Only one choice fits that."
       ],
       "concept": "regression-t6.dw",
       "asked": "Test each claim.",
@@ -509,9 +511,9 @@
       "answer": "C",
       "explanation": "BG can test serial correlation through a specified order.",
       "work": [
-        "White, Breusch–Pagan and Levene are variance tests.",
-        "Breusch–Godfrey LM tests serial correlation up to order p.",
-        "So C."
+        "White, Breusch–Pagan and Levene tests look at the variance, not at serial correlation.",
+        "Durbin–Watson covers only order 1 and fails with a lagged dependent variable.",
+        "The Breusch–Godfrey LM test allows both higher orders and lagged y."
       ],
       "concept": "regression-t6.dw",
       "asked": "Look for a test of serial correlation.",
@@ -672,9 +674,9 @@
       "answer": "D",
       "explanation": "BG accommodates dynamic regressors and higher-order serial-correlation alternatives.",
       "work": [
-        "Lagged y and order 2: plain DW fails on both counts.",
-        "Breusch–Godfrey handles both.",
-        "So D."
+        "yₜ₋₁ as a regressor makes the usual Durbin–Watson test invalid.",
+        "Order 2 is also beyond that test, which looks only at lag 1.",
+        "The Breusch–Godfrey LM test handles both."
       ],
       "concept": "regression-t6.dw",
       "asked": "Ask which test allows a lagged y and two orders.",

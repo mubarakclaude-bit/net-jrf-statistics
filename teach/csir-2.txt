@@ -4,15 +4,24 @@ Q Multiply the two densities and read the exponent.
 = why The rate of the second value is twice as large, so it gets weight 2.
 # csir-est-q98
 Q Compare bias and mean squared error.
+W Start from the rule: MLE Σ(Xᵢ − X̄)²/n has mean (n − 1)σ²/n and MSE (2n − 1)σ⁴/n², below the UMVU's 2σ⁴/(n − 1).
+W B is false: the MLE has the smaller MSE. C holds as both tend to σ². D holds as shrinking an unbiased estimator slightly lowers its MSE.
+W Statement A is false: biased by −σ²/n. Only one choice fits that.
 = [2,5,20].every(n=>(2*n-1)/n**2 < 2/(n-1))
 # csir-est-q99
 Q Ask what the two extremes already tell.
 = why Only the extremes matter here, so neither the mean nor the median is best.
 # csir-est-q100
 Q Find the mean of the rounded value.
+W Start from the rule: Y is geometric with mean 1/(e^λ − 1); solving Ȳ = 1/(e^λ − 1) gives λ̂ = ln(1 + 1/Ȳ), and the likelihood equation gives the same.
+W Statement C is that solution. B is false: 1/Ȳ + 1 estimates e^λ, so the logarithm is missing. D holds as a geometric MLE also matches the mean.
+W Statement A is false: 1/Ȳ estimates e^λ − 1. Only one choice fits that.
 = near(log(1+1/(1/(exp(0.6)-1))), 0.6, 1e-12)
 # csir-est-q102
 Q Ask whether a root keeps the mean.
+W Start from the rule: E(Sₙ²) = σ² exactly, but E(Sₙ) < σ by Jensen (√ is concave); both converge, by the LLN and continuity.
+W B is the reason for the divisor n − 1. D is the law of large numbers, and C follows by taking the square root.
+W Statement A is false: Jensen. Only one choice fits that.
 = why The root of an unbiased estimator is too small on average, but it still settles at σ.
 # csir-est-q105
 Q Use that the mean is known to be 0.
@@ -25,6 +34,9 @@ Q Write what each value says about θ.
 = max(0.2+1,1.5) === 1+max(0.2,1.5-1) && max(1.5+1,0.2) === 1+max(1.5,0.2-1)
 # csir-est-q107
 Q Ask what happens when the sample mean is negative.
+W Start from the rule: X̄ is UMVU (complete sufficient, unbiased) and consistent; the MLE is max(X̄, 0), which moves X̄ closer to any μ ≥ 0.
+W B is the law of large numbers. C holds as replacing a negative estimate by 0 brings it closer to μ. D: the moment estimator is X̄, which max(X̄, 0) improves.
+W Statement A is false: they differ whenever X̄ < 0. Only one choice fits that.
 = why The MLE then becomes 0, which is nearer to every allowed μ.
 # csir-est-q109
 Q Multiply the prior by the likelihood.
@@ -37,12 +49,21 @@ Q Ask whether the total can be read off.
 = 1+4+1 === 6
 # csir-est-q116
 Q Find the means of the two extremes.
+W Start from the rule: E(X₍₁₎) = θ₁ − θ₂ + 2θ₂/(n + 1) and E(range) = 2θ₂(n − 1)/(n + 1); functions of the complete sufficient extremes are UMVU.
+W A: the mean of the uniform law is its centre θ₁. C holds by symmetry. D: multiplying the range by (n + 1)/[2(n − 1)] gives mean θ₂.
+W Statement B is false: E(X̄ − X₍₁₎) = θ₂(n − 1)/(n + 1). Only one choice fits that.
 = near((1/2)-(1/(9+1)), (9-1)/(2*(9+1)), 1e-12)
 # csir-est-q117
 Q Find the mean and variance of this curve.
+W Start from the rule: this Laplace has mean θ and variance 2θ², so E(X²) = 3θ²; S² targets 2θ², not θ².
+W A is the mean of the law, and C is the law of large numbers: Vₙ → 3θ². D is false: a combination of Uₙ² and Vₙ has mean 0 for every θ.
+W Statement B is false: S² → 2θ². Only one choice fits that.
 = near(integ(x=>(x-1.5)**2*exp(-abs(x-1.5)/1.5)/3,-60,63,60000), 2*1.5**2, 1e-3)
 # csir-est-q96
 Q Find the mean of the numbers in the box.
+W The tickets 1, 2, …, N have mean (N + 1)/2.
+W Under simple random sampling, E(X̄) equals this population mean.
+W So E(2X̄ − 1) = N + 1 − 1 = N, and 2X̄ − 1 is unbiased.
 = near(2*(100+1)/2-1, 100, 1e-12)
 B Its mean is N + 2.
 C Its mean is N + 3/2.
@@ -52,6 +73,9 @@ Q Ask which one is best.
 = why Y is complete, sufficient and unbiased, so no unbiased estimator varies less.
 # csir-est-q80
 Q Find the mean and the variance of the mixture.
+W Start from the rule: both components have mean θ, so E(X) = θ and Var(X) = 0.9σ² + 0.1: two moment equations, X̄ unbiased and consistent.
+W B and C follow from these two moments. D is false: X̄ → θ by the law of large numbers.
+W Statement A is false: two parameters specify the density. Only one choice fits that.
 = why Both parts share the mean θ, and the variance gives σ.
 # csir-est-q35
 Q Find the posterior mean of θ.
@@ -67,12 +91,18 @@ C Some of these values can be 1 or less.
 D These sums can come from different points.
 # csir-est-q19
 Q Find the mean of the absolute value.
+W For a normal variable with mean 0, E|X| = σ√(2/π).
+W So √(π/2) times the average of |Xᵢ| has mean σ, and the law of large numbers makes it consistent.
+W The square-root estimators are biased, and an estimator with only two observations is not consistent.
 = near(sqrt(PI/2)*integ(x=>abs(x)*exp(-x*x/2)/sqrt(2*PI),-9,9,9000), 1, 1e-5)
 B A root of an average is too small on average.
 C A root of an average is too small on average.
 D Two observations never settle.
 # csir-est-q31
 Q Use the two side conditions.
+W Start from the rule: with Σβᵢ = 0 and Σγⱼ = 0, β₁ = (row-1 mean) − (grand mean) and γ₁ = (column-1 mean) − (grand mean) are estimable, and sums of estimable functions are estimable.
+W Statements 1 and 2 are these two effects. Statement 3 is a difference of two row means.
+W Statement 4 is true: β₁ + γ₂ adds two estimable effects. Only one choice fits that.
 = why With the conditions, each effect is a row or column mean minus the grand mean.
 == csir_methods_regression_pyq
 # csir-meth-q01
@@ -83,6 +113,9 @@ C ~ This is the plain coefficient, without the adjustment.
 D ~ This does not match 1 − 0.145/0.5556.
 # csir-meth-q08
 Q Multiply the two slopes.
+W The two slopes multiply to r².
+W So they must have the same sign, and their product cannot exceed 1.
+W Only (−2.0, −0.4) passes: its product is 0.8, which gives r = −√0.8 ≈ −0.894.
 = -2*-0.4 <= 1 && 0.5*2.5 > 1 && -0.5*2.5 < 0 && -2*0.4 < 0
 A The signs differ, so the product is negative.
 B The product is 1.25, above 1.
@@ -110,6 +143,9 @@ B This is unbiased, but its weights fit a variance that grows like x.
 D Its mean is not β.
 # csir-meth-q13
 Q Find the smallest and the largest value it can take.
+W With an intercept, hᵢᵢ = 1/n + (xᵢ − x̄)²/Sxx, so hᵢᵢ is at least 1/n.
+W It is never above 1, so 1/50 = 0.02 ≤ hᵢᵢ ≤ 1.
+W Of the values given, only 0.1 lies in this range.
 = 0.1 >= 1/50 && 0.1 <= 1 && 0.01 < 1/50
 A ~ It is at least 1/50.
 B ~ It is at least 1/50.
@@ -128,6 +164,9 @@ Q Divide each value by its number.
 = why After division all values have the same mean and the same variance.
 # csir-meth-q75
 Q Ask how the weights differ between the values.
+W Start from the rule: every row of V⁻¹ sums to c + (n − 1)d, so the GLS weights V⁻¹1 are equal and the BLUE is Ȳ; aᵀY has zero mean exactly when Σaᵢ = 0, an (n − 1)-dimensional space.
+W A: equal weights give the ordinary mean. C: the condition Σaᵢ = 0 leaves n − 1 free directions. D is false: it counts one too few.
+W Statement B is false: both estimators are Ȳ. Only one choice fits that.
 = why All rows of the inverse have the same sum, so all weights are equal.
 # csir-meth-q101
 Q Find the sums that the four means can build.
@@ -152,6 +191,9 @@ B ~ This does not match 20 × 3/4.
 D ~ This is the total, not the part left over.
 # csir-meth-2024-jun-q80
 Q Find the limit for θ, and the mean.
+W Start from the rule: L(θ) = (3θ)⁻ⁿ on θ ≥ max{−X₍₁₎, X₍ₙ₎/2}, decreasing, so the MLE is that bound; E(X) = θ/2, so the moment estimator is 2X̄.
+W Statement 2 is the smallest θ whose interval covers all the data. Statement 4 is false: solving X̄ = θ/2 gives 2X̄, not 2X̄/3.
+W Statement 1 is false: the MLE takes the larger bound, not the smaller. Only one choice fits that.
 = near((-1+2)/2, 1/2, 1e-12)
 # csir-meth-2024-dec-q81
 Q Read Y from the size of Z.
@@ -167,6 +209,9 @@ C ~ This does not match (1 − 0.4)².
 D ~ This is a usual level, but it is not the level here.
 # csir-meth-2024-dec-q83
 Q Turn the MLE of p into one of θ.
+W Start from the rule: p(θ) = 1/(1 + e^θ) is one-to-one, so by invariance θ̂ = ln(1/p̂ − 1) = ln(10/M − 1) when 0 < M < 10; at M = 0 or 10, p̂ sits on the boundary and θ̂ runs off to ±∞.
+W Statement 2 is the boundary case, and statement 3 is the invariance formula. Statement 4 is false: M/10 estimates p, not θ.
+W Statement 1 is false: M = 0 drives θ to +∞, not 0. Only one choice fits that.
 = near(1/(1+exp(log(10/3-1))), 3/10, 1e-12)
 # csir-meth-2024-dec-q84
 Q Write both limits as limits on θ.
@@ -176,6 +221,9 @@ B These are the limits for 1 − θ, not for θ.
 D This breaks the stricter of the two limits.
 # csir-meth-2024-dec-q86
 Q Use the law of the gap between minimum and θ.
+W Start from the rule: X₍₁₎ − θ ~ Exp(rate n), so (X₍₁₎ − c, X₍₁₎) covers θ with probability 1 − e^(−nc): c = (2/n)ln 5 gives 1 − 1/25 = 0.96, c = (1/n)ln 20 gives 1 − 1/20 = 0.95.
+W Statement 2: 1 − 1/25 = 0.96. Statement 3: 1 − 1/20 = 0.95. Statement 4 is false: that interval has 0.95, not 0.96.
+W Statement 1 is false: the coverage is 0.96, not 0.97. Only one choice fits that.
 = near(1-exp(-2*log(5)), 0.96, 1e-12) && near(1-exp(-log(20)), 0.95, 1e-12)
 # csir-meth-2025-jun-q87
 Q Collect the powers of θ.
@@ -197,9 +245,15 @@ C Nothing pulls the mean away from 13.
 D Nothing pulls the mean, and nothing adds precision.
 # csir-meth-2025-jun-q90
 Q Use the law of the gap between minimum and θ.
+W Start from the rule: Y − θ ~ Exp(rate n), and (Y + a, Y + b) with a < b ≤ 0 covers θ with probability P(−b < E < −a) = e^(nb) − e^(na).
+W Statement 4: (1 − α/2) − α/2 = 1 − α. Statement 3: (1 − α/2)² − (α/2)² = 1 − α. Statement 2 is false: its coverage is 1 − √α.
+W Statement 1 is false: upper end Y − (1/n)ln(1 − α/2) > Y adds nothing; coverage is P(E < −(1/n)ln(1 − α/2)) = α/2. Only one choice fits that.
 = near((1-0.05/2)-0.05/2, 0.95, 1e-12) && near((1-0.05/2)**2-(0.05/2)**2, 0.95, 1e-12) && !near(1-sqrt(0.05), 0.95, 1e-3)
 # csir-meth-2024-dec-q85
 Q Look for a value used twice.
+W Start from the rule: E(AB) = E(A)E(B) + Cov(A, B); the sums share X₈, so Cov = θ. 1{X₁ = ⋯ = X₇ = 0} is unbiased for e^(−7θ); ΣXᵢ is sufficient, and the triple contains ΣXᵢ − X₇ and X₇.
+W Statement 2: the mean is θ, so match it with X̄. Statement 3 is false: the indicator that the first seven values are all 0 is unbiased. Statement 4: the total can be computed from the three parts.
+W Statement 1 is false: E(AB) = 48θ² + θ. Only one choice fits that.
 = why X₈ is in both sums, which adds its variance θ to the mean of the product.
 # csir-meth-2022-feb-q11
 Q Ask what each normal equation says.
@@ -212,6 +266,9 @@ B This leaves out the unknown means.
 D The denominator is that of another contrast.
 # csir-meth-2020-nov26-q16
 Q Divide X by θ to remove the unknown.
+W Start from the rule: U = X/θ has CDF u² on (0, 1); [cX, dX] covers θ with probability P(1/d ≤ U ≤ 1/c) = 1/c² − 1/d².
+W Statement 1: 1 − α. Statement 3: (2 − α)/2 − α/2 = 1 − α. Statement 4 is false: θ is always larger than X, so [0, X] never covers it.
+W Statement 2 is false: 1 − (1/2)² = 3/4. Only one choice fits that.
 = near(1-0.05, 0.95, 1e-12) && near((2-0.05)/2-0.05/2, 0.95, 1e-12) && 1-1/4 === 0.75
 # csir-meth-2019-dec-q17
 Q Work out the chance on each side of 1.
@@ -221,6 +278,9 @@ B This curve is smooth, so it cannot jump at 1.
 C To the right of 1 this still changes with x, while the true value is flat.
 # csir-meth-2019-dec-q19
 Q Find the smallest value it can take.
+W Start from the rule: hᵢᵢ = 1/n + (xᵢ − x̄)²/Sₓₓ ≥ 1/n > 0; with n = 2 the line fits both points exactly, H = I, so every hᵢᵢ = 1.
+W Statement 1 is false for the same reason: no leverage is negative. With two points every leverage is 1, which makes statements 3 and 4 possible.
+W Statement 2 is false: hᵢᵢ ≥ 1/n > 0. Only one choice fits that.
 = why It is at least 1/n, and with two points the line meets both.
 # csir-meth-2019-dec-q21
 Q Think of two groups placed far apart.
@@ -239,6 +299,9 @@ Q Work out the chance for each one.
 = near(1-pow(pow(0.05,1/7),7), 0.95, 1e-12) && near((1-0.05/2)-0.05/2, 0.95, 1e-12)
 # csir-meth-2018-jun-q27
 Q Ask what normal errors add.
+W Start from the rule: X is invertible, so β̂ = X⁻¹Y is unique; Gauss–Markov gives BLUE, and with normal errors β̂ is a function of the complete sufficient statistic, so ℓᵀβ̂ is UMVU too.
+W Three independent equations in three unknowns have one solution, which gives statement 1. Statements 2 and 3 are the two best-estimator theorems.
+W Statement 4 is false: normal errors make it UMVU as well. Only one choice fits that.
 = why They make the estimator best among all unbiased ones, not only the linear ones.
 # csir-meth-2018-jun-q28
 Q Set up the length and keep the coverage fixed.
@@ -257,6 +320,9 @@ Q Write the matrix and turn it over.
 = sum(1,5,i=>exp(2*i)) > sum(1,5,i=>exp(-2*i))
 # csir-meth-2016-jun-q36
 Q Ask which model contains the other.
+W Start from the rule: the quadratic model contains the line (set β₂ = 0), so its minimum RSS is no larger: B ≤ A; A = 0 forces B = 0, but points on a parabola give B = 0 < A.
+W Statement 1 is B ≤ A. Statement 3 is false: A = 0 leaves no room for B > 0. Statement 4: points exactly on a parabola are an example.
+W Statement 2 is false: B ≤ A, so A ≤ B fails whenever A > B. Only one choice fits that.
 = why The larger model can always do at least as well.
 # csir-meth-2016-jun-q38
 Q Count the degrees of freedom when the mean is known.

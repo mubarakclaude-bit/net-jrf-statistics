@@ -84,9 +84,9 @@
       "answer": "C",
       "explanation": "Heteroscedasticity alone does not violate exogeneity.",
       "work": [
-        "Unbiasedness needs E(u|X) = 0, not constant variance.",
-        "So OLS stays unbiased and consistent; only its standard errors suffer.",
-        "So C."
+        "β̂ = β + (X′X)⁻¹X′u.",
+        "Taking means given X, the second part is 0 because E(u | X) = 0.",
+        "The variance of u was not used, so unequal variances leave OLS unbiased."
       ],
       "concept": "regression-t7.gls",
       "asked": "Ask which condition gives unbiasedness.",
@@ -213,9 +213,9 @@
       "answer": "D",
       "explanation": "The variance function may rise or fall with a predictor. Heteroscedasticity is about non-constant variance, not a required positive direction.",
       "work": [
-        "The bias of the usual SE depends on how the variance moves with X.",
-        "It can be too large or too small.",
-        "So D."
+        "The usual formula σ²(X′X)⁻¹ assumes one common variance.",
+        "If the variance is larger where x is far from its mean, the formula gives too small a value; if it is smaller there, too large.",
+        "So the standard errors are unreliable, and the direction can vary."
       ],
       "concept": "regression-t7.gls",
       "asked": "Ask in which direction the usual formula goes wrong.",
@@ -335,8 +335,9 @@
       },
       "check": "A:true;B:false;C:true;D:false",
       "work": [
-        "Tool: heteroscedasticity leaves β̂ unbiased; it breaks the usual SE; robust SE change only the SE.",
-        "Settle statement B (false: exogeneity still holds, so OLS stays unbiased): only option A is left."
+        "Start from the rule: heteroscedasticity leaves β̂ unbiased; it breaks the usual SE; robust SE change only the SE.",
+        "A is the definition. C holds as the usual formula assumes one variance. D is false: robust methods change only the standard errors.",
+        "Statement B is false: exogeneity still holds, so OLS stays unbiased. Only one choice fits that."
       ],
       "concept": "regression-t7.gls",
       "asked": "Test each claim.",
@@ -361,9 +362,9 @@
       "answer": "D",
       "explanation": "GLS weights by the inverse disturbance covariance.",
       "work": [
-        "GLS: β̂ = (X′Ω⁻¹X)⁻¹X′Ω⁻¹y.",
-        "It weights by the inverse covariance Ω⁻¹.",
-        "So D."
+        "Multiply the model by Ω^(−1/2), which makes the errors uncorrelated with equal variance.",
+        "OLS on the new model gives β̂ = (X′Ω⁻¹X)⁻¹X′Ω⁻¹y.",
+        "So GLS weights by the inverse, Ω⁻¹."
       ],
       "concept": "regression-t7.gls",
       "asked": "Ask how noisy observations should count.",
@@ -426,9 +427,9 @@
       "answer": "D",
       "explanation": "Weighted least squares gives less weight to observations with larger error variances and more weight to observations measured more precisely.",
       "work": [
-        "WLS minimises Σ eᵢ²/σᵢ².",
-        "Weights ∝ 1/σᵢ².",
-        "So D."
+        "Divide each observation by its σᵢ, so every error has variance 1.",
+        "OLS on the divided data minimises Σ(yᵢ − xᵢ′β)²/σᵢ².",
+        "So the weight of observation i is 1/σᵢ²."
       ],
       "concept": "regression-t7.gls",
       "asked": "Say how each squared residual is scaled.",
@@ -483,8 +484,9 @@
       },
       "check": "A:true;B:true;C:true;D:false",
       "work": [
-        "Tool: plots suggest, BP and White test; no plot proves the exact variance function.",
-        "Settle statement D (false: a plot cannot prove the exact function): only option A is left."
+        "Start from the rule: plots suggest, BP and White test; no plot proves the exact variance function.",
+        "A holds as a fan shape shows changing spread. B regresses squared residuals on chosen variables. C adds squares and products, so it needs no chosen form.",
+        "Statement D is false: a plot cannot prove the exact function. Only one choice fits that."
       ],
       "concept": "regression-t7.gls",
       "asked": "Test each claim.",
@@ -509,9 +511,9 @@
       "answer": "D",
       "explanation": "FGLS substitutes an estimated covariance structure.",
       "work": [
-        "GLS needs Ω known.",
-        "FGLS first estimates Ω, then weights.",
-        "So D."
+        "GLS needs the covariance matrix Ω to be known.",
+        "In practice it is unknown, so it is first estimated from the residuals.",
+        "FGLS then uses the estimate in place of Ω."
       ],
       "concept": "regression-t7.gls",
       "asked": "Say what F stands for: feasible.",
@@ -574,9 +576,9 @@
       "answer": "B",
       "explanation": "When the common scale parameter σ² is factored out of the GLS covariance expression, the remaining matrix factor is H⁻¹.",
       "work": [
-        "Var(u) = σ²H: σ² cancels in (X′Ω⁻¹X)⁻¹X′Ω⁻¹y.",
-        "β̂ = (X′H⁻¹X)⁻¹X′H⁻¹y.",
-        "So B."
+        "GLS is (X′Ω⁻¹X)⁻¹X′Ω⁻¹y with Ω = σ²H, so Ω⁻¹ = H⁻¹/σ².",
+        "The factor 1/σ² appears once inside the inverse and once outside, so it cancels.",
+        "This gives the result β̂ = (X′H⁻¹X)⁻¹X′H⁻¹y."
       ],
       "concept": "regression-t7.gls",
       "asked": "Put the inverse of H between X′ and X.",
@@ -672,9 +674,9 @@
       "answer": "C",
       "explanation": "FGLS relies on estimated weights and is not automatically optimal in finite samples.",
       "work": [
-        "FGLS weights are estimated, so they can be wrong.",
-        "Check the variance model and how sensitive the results are.",
-        "So C."
+        "FGLS uses weights built from an assumed form of the variance.",
+        "If that form is wrong, or the sample is small, the weights are poor.",
+        "So check the variance model and see whether the results change much under other choices."
       ],
       "concept": "regression-t7.gls",
       "asked": "Ask what can go wrong with estimated weights.",

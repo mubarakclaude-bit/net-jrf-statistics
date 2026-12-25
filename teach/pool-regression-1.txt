@@ -7,6 +7,9 @@ B This gives the coefficients, not the fitted values.
 D This is a k × k matrix, so it cannot multiply y.
 # regression-t1-m-02
 Q Take the fitted values from y.
+W The residual is e = y − ŷ, and ŷ = Xβ̂ = X(X′X)⁻¹X′y.
+W So e = y − X(X′X)⁻¹X′y.
+W Take y out: e = [I − X(X′X)⁻¹X′]y = My.
 = why y − Hy = (I − H)y.
 A This gives the fitted values.
 C This gives the coefficients.
@@ -31,6 +34,9 @@ B [3*20] This uses n with no loss for fitting.
 D [3*19] This loses only one degree of freedom.
 # regression-t1-m-06
 Q Use H² = H.
+W H is a projection, so H² = H.
+W If Hv = λv, then H²v = λ²v, so λ² = λ.
+W The only solutions are λ = 0 and λ = 1; the value 1 occurs k times.
 = why λ² = λ has only two solutions.
 A The residual directions have eigenvalue 0.
 C No value between 0 and 1 is possible.
@@ -43,6 +49,9 @@ C [1/5+1/10] This is the leverage of the second point.
 D [4/10] This leaves out 1/n.
 # regression-t1-m-08
 Q Write e = Mu and find its variance.
+W MX = 0, so e = My = Mu.
+W Var(e) = M(σ²I)M′ = σ²MM′.
+W M is symmetric and idempotent, so MM′ = M and Var(e) = σ²M.
 = why M(σ²I)M′ reduces to σ²M, because M is symmetric and M² = M.
 A This is the variance of the coefficients.
 B This is the variance of the errors, not of the residuals.
@@ -52,6 +61,9 @@ Q Test each claim.
 = why The trace of H is k, the number of columns.
 # regression-t1-m-10
 Q Find the covariance of Hy and My.
+W ŷ = Hy and e = My, where M = I − H.
+W Cov(ŷ, e) = Hσ²IM′ = σ²HM.
+W HM = H − H² = 0, so the two are uncorrelated.
 = why HM = H − H² = 0.
 A Then every residual would be 0.
 C Its rank is n − k.
@@ -64,6 +76,9 @@ C [2.4/2] This divides by k.
 D [2.4] This has not been divided.
 # regression-t1-m-12
 Q Find the rank of M.
+W e = Mu, so e′e = u′Mu.
+W M is symmetric and idempotent, with rank tr(M) = n − k.
+W So e′e/σ² is a sum of n − k independent squared standard normals: χ² with n − k df.
 = why M has n − k eigenvalues equal to 1.
 A A t distribution can be negative, but a sum of squares cannot.
 B Fitting k coefficients uses up k degrees of freedom.
@@ -82,6 +97,9 @@ B [3] This is the observed value.
 D [(3+2)/2] This leaves out the first response.
 # regression-t1-m-15
 Q Take the trace of H.
+W The leverages are the diagonal entries of H, so their sum is tr(H).
+W tr[X(X′X)⁻¹X′] = tr[(X′X)⁻¹X′X] by the cyclic rule.
+W This is the trace of the k × k identity matrix, which is k.
 = why The trace of a projection is its rank, k.
 B This would need every fitted value to equal its observation.
 C This is the trace of M.
@@ -109,6 +127,9 @@ B [4-3] This uses the number of columns in place of the rank.
 D [4] This loses nothing for fitting.
 # regression-t1-m-20
 Q Ask what the extra column can do for that one point.
+W The extra column can change the fit for observation 1 without affecting any other.
+W Least squares therefore makes ŷ₁ = y₁ exactly, so e₁ = 0.
+W ŷ₁ = y₁ for every y means that h₁₁ = 1.
 = why It has its own coefficient, so the fit passes through it exactly.
 B Zero leverage would mean the point has no effect on its own fit.
 C The fitted value equals y₁, so nothing is left over.
@@ -122,6 +143,9 @@ C The theorem holds for every sample size with n > k.
 D The design is taken as fixed.
 # regression-t2-m-02
 Q Find the variance of (X′X)⁻¹X′y.
+W β̂ = Ay with A = (X′X)⁻¹X′.
+W Var(β̂) = A(σ²I)A′ = σ²(X′X)⁻¹X′X(X′X)⁻¹.
+W One pair cancels, leaving σ²(X′X)⁻¹.
 = why The two factors X′X cancel to leave one inverse.
 A More information should lower the variance, so the inverse is needed.
 C The factor σ² is missing.
@@ -140,12 +164,18 @@ B Least squares stays unbiased.
 D Each one estimates its own parameter.
 # regression-t2-m-05
 Q Ask when some c′y has mean ℓ′β.
+W Estimable means that some c′y has mean ℓ′β for every β.
+W E(c′y) = c′Xβ, so we need ℓ′ = c′X.
+W c′X is a combination of the rows of X, so ℓ′ must be in the row space.
 = why c′Xβ = ℓ′β for all β needs c′X = ℓ′.
 A The shape of X does not decide it.
 C The length of ℓ does not matter.
 D This is true only when X has full column rank.
 # regression-t2-m-06
 Q Separate the mean of an estimate from its spread.
+W Bias comes from E(u | X) ≠ 0, and near collinearity does not change that.
+W What it does change is (X′X)⁻¹, whose entries become large.
+W So variances and standard errors rise, but the estimates stay unbiased.
 = why No Gauss–Markov condition is broken.
 A Large variances allow large values.
 B The estimates are unstable.
@@ -164,6 +194,9 @@ B The mean of the errors is still 0.
 D With a well-behaved design it still closes in on β.
 # regression-t2-m-09
 Q Look for errors that move with the regressor.
+W OLS is unbiased as long as the error has mean 0 given the regressors.
+W A left-out variable goes into the error, and if it is correlated with a regressor this condition fails.
+W The bias is β₂δ, where δ is the slope of the omitted variable on the included one.
 = why The omitted part goes into the error term.
 A This changes the variance, not the mean.
 B More data does not cause bias.
@@ -179,6 +212,9 @@ Q Test each claim.
 = why High variance is not bias.
 # regression-t2-m-12
 Q Compare the rows of the two groups.
+W A function ℓ′β is estimable if ℓ′ is a combination of the rows of X.
+W The rows are (1, 1, 0) for group 1 and (1, 0, 1) for group 2.
+W Their difference is (0, 1, −1), which is τ₁ − τ₂.
 = why α cancels in the difference.
 B A constant can move between α and τ₁.
 C A constant can move between α and the two effects.
@@ -192,12 +228,18 @@ C [12/3] This divides by the number of observations.
 D [12/12] This divides by σ² itself.
 # regression-t2-m-14
 Q Check the mean, then compare the variances.
+W Mean: (β + 2β)/3 = β, so it is unbiased.
+W Variance: (σ² + σ²)/9 = 2σ²/9 ≈ 0.222σ².
+W The BLUE is (y₁ + 2y₂)/5 with variance σ²/5 = 0.2σ², which is smaller.
 = 2/9 > 1/5
 A The best weights are 1/5 and 2/5.
 B Its mean is (β + 2β)/3 = β.
 D No linear unbiased estimator beats the BLUE.
 # regression-t2-m-15
 Q Test each claim.
+W Start from the rule: estimable = a combination of the row types (1, 1, 0) and (1, 0, 1).
+W A is the first row minus the second, (0, 1, −1). B is the first row itself. D is false: (1, 0, 0) is not a combination of the rows.
+W Statement C is false: (0, 1, 0) is not a combination of the rows. Only one choice fits that.
 = why Only the group means α + τ₁ and α + τ₂, and their combinations, can be estimated.
 # regression-t2-m-16
 T In the model y₁ = β₁ + β₂ + u₁, y₂ = 2β₁ + u₂, y₃ = β₁ − β₂ + u₃ with V(uᵢ) = σ², the covariance between the BLUEs of β₁ and β₂ is:
@@ -226,6 +268,9 @@ C It is zero only when the two estimators agree.
 D Their lengths can differ.
 # regression-t2-m-20
 Q Ask what normality adds.
+W The Gauss–Markov theorem compares only linear unbiased estimators.
+W With normal errors, (β̂, RSS) is a complete sufficient statistic.
+W By Lehmann–Scheffé, β̂ is then best among all unbiased estimators, linear or not.
 = why Under normality no unbiased estimator of any form does better.
 A This already holds without normality.
 C A biased estimator such as ridge can have a smaller mean squared error.
@@ -233,12 +278,18 @@ D OLS weights depend on X.
 == regression_t3_mastery
 # regression-t3-m-01
 Q Say what share of the variation is explained.
+W With an intercept, TSS = RegSS + RSS.
+W R² is the part of the total that the regression explains.
+W So R² = RegSS/TSS = 1 − RSS/TSS.
 = why Explained variation is divided by total variation.
 A This is the unexplained share.
 B This compares explained with unexplained, and can pass 1.
 D This is the unexplained share.
 # regression-t3-m-02
 Q Divide by the residual degrees of freedom.
+W e = Mu, so E(RSS) = E(u′Mu) = σ²tr(M).
+W tr(M) = n − k.
+W So E[RSS/(n − k)] = σ², and dividing by n would give too small a value.
 = why The mean of RSS is σ²(n − k).
 B This is too small on average.
 C The total also contains the regression effect.
@@ -293,6 +344,9 @@ B Without an intercept the cross term may stay.
 D It is algebra, so no distribution is needed.
 # regression-t3-m-11
 Q Test each claim.
+W Start from the rule: E(MSE) = σ²; E(MSR) = σ² + (signal), equal to σ² only under H₀.
+W A is the split of n − 1. B holds as E(RSS) = σ²(n − k). D holds as the two sums of squares are independent χ² variables under H₀.
+W Statement C is false: MSR estimates σ² only under H₀. Only one choice fits that.
 = why The regression mean square is larger than σ² on average when a slope is not zero.
 # regression-t3-m-12
 Q Check the degrees of freedom under each share.
@@ -311,6 +365,9 @@ B [round(100*2.1213)/100] This is t itself.
 D [round(20*2.1213**2)/10] This doubles the square.
 # regression-t3-m-14
 Q Compare y with its fitted values.
+W y = ŷ + e, and ŷ and e are uncorrelated, so Cov(y, ŷ) = Var(ŷ).
+W corr(y, ŷ)² = Var(ŷ)²/[Var(y)Var(ŷ)] = Var(ŷ)/Var(y).
+W This is RegSS/TSS = R².
 = why Cov(y, ŷ) = Var(ŷ), so the squared correlation is RegSS/TSS.
 A This is the unexplained share.
 B This is r, not r², and it needs a single x.
@@ -375,6 +432,9 @@ B Positive autocorrelation often makes t values too large.
 D The model fits well.
 # regression-t4-m-05
 Q Compare the residual sum with the total.
+W With an intercept, TSS = RegSS + RSS, and all three are at least 0.
+W So RSS/TSS lies between 0 and 1.
+W R² = 1 − RSS/TSS then lies between 0 and 1 too.
 = why With an intercept, RSS is never above TSS.
 A The unexplained share cannot be negative.
 C It never falls.
@@ -411,6 +471,9 @@ B It is smaller only for n up to 7.
 D For small n it is smaller.
 # regression-t4-m-11
 Q Test each claim.
+W Start from the rule: R² never falls with more regressors; R̄² ≤ R² and can be negative; R² compares only the same y.
+W A holds as RSS cannot rise. B holds as R̄² = 1 − (1 − R²)(n − 1)/(n − k). D holds when R² is small and k is large.
+W Statement C is false: different dependent variables. Only one choice fits that.
 = why y and ln y have different totals, so their R² values do not compare.
 # regression-t4-m-12
 Q Compare the totals used in each figure.
@@ -426,6 +489,9 @@ B [round(100*(1-5344/72214))/100] This is R² with no correction.
 C ~ The corrected unexplained share is 0.088, not 0.13.
 # regression-t4-m-14
 Q Say what Cp measures.
+W Cp = RSS_p/σ̂² − n + 2p.
+W Without omitted-variable bias, E(RSS_p) = (n − p)σ².
+W So Cp is about (n − p) − n + 2p = p.
 = why With no bias its mean is about p.
 B It is about p, and p is at least 1.
 C It does not grow with n when bias is small.
@@ -478,6 +544,9 @@ C The joint effect is still well measured.
 D Points that follow the pattern are still predicted well.
 # regression-t5-m-03
 Q Say how the new variables are built.
+W The eigenvectors of X′X give new axes along which the regressors are uncorrelated.
+W The new variables, the components, are linear combinations of the old ones and are orthogonal.
+W Components with very small eigenvalues cause the unstable estimates, so they are left out.
 = why They are uncorrelated by design.
 A Only the regressors are changed.
 C That is weighted least squares.
@@ -493,12 +562,18 @@ B [1-.75] This is the tolerance.
 D [.75/(1-.75)] This is one less than the right value.
 # regression-t5-m-05
 Q Say what share of the regressor is its own.
+W Regress x_j on all the other regressors and call the result R_j².
+W Var(b_j) contains the factor 1/(1 − R_j²).
+W This factor is 1 when x_j is unrelated to the others, and it grows as R_j² → 1; it is the VIF.
 = why The variance grows as this share shrinks.
 A This is one less than the right value.
 B This falls as the problem gets worse.
 C This is the tolerance.
 # regression-t5-m-06
 Q Ask whether some vector is sent to 0.
+W An exact linear relation means Xc = 0 for some c ≠ 0.
+W Then X′Xc = 0, so X′X has no inverse: it is singular.
+W If β̂ solves the normal equations, so does β̂ + tc for every t, so the solution is not unique.
 = why The exact relation gives a non-zero vector c with Xc = 0.
 B Diagonal means there is no overlap at all.
 C That needs orthonormal columns.
@@ -520,6 +595,9 @@ C [20/2] This halves in place of taking the root.
 D ~ The square of this is only 6.25.
 # regression-t5-m-09
 Q Compare the joint test with the single tests.
+W A high R² and a significant F say that the regressors together explain y.
+W Small t values say that no single coefficient is estimated precisely.
+W Both happen when the regressors carry nearly the same information: near multicollinearity.
 = why They matter together but cannot be told apart.
 A The joint fit is good.
 B This would not make every t small while F is large.
@@ -529,6 +607,9 @@ Q Test each claim.
 = why High variance is not bias.
 # regression-t5-m-11
 Q Look for a relation among three or more variables.
+W A pairwise correlation compares only two regressors at a time.
+W Take x₃ = x₁ + x₂ + 0.1ε: the largest pairwise correlation is 0.705, but the VIF of x₃ is 201.
+W The dependence involves three variables together, so only the regression on all the others shows it.
 = why A sum of two can hide from every single pair.
 A Bias is not the problem.
 C The sign has no role here.
@@ -541,6 +622,9 @@ B [round(19/2*10)/10] This is half of the right value.
 D ~ The ratio is 1.9/0.1, not 9².
 # regression-t5-m-13
 Q Look for errors that move with the regressor.
+W OLS is unbiased as long as the error has mean 0 given the regressors.
+W An omitted variable that is correlated with a regressor breaks this, with bias β₂δ.
+W Multicollinearity, unequal variances and small samples affect precision, not the mean.
 = why The omitted part goes into the error term.
 A This changes the variance, not the mean.
 B This raises the variance, not the bias.
@@ -554,6 +638,9 @@ C [sqrt(100/4)] This uses 4 in place of 0.04.
 D [sqrt(100/.04)/2] This is half of the right value.
 # regression-t5-m-15
 Q Say what is given up and what is gained.
+W Ridge uses (X′X + λI)⁻¹X′y.
+W Adding λ keeps the matrix well away from singular, so the coefficients vary much less.
+W They are also pulled towards 0, so ridge accepts some bias in return for a smaller variance.
 = why A small number added to the diagonal steadies the inverse.
 B It adds bias.
 C The data stay the same.
@@ -588,24 +675,36 @@ D Its sign does not match the relation x₂ = 2x₁.
 == regression_t6_mastery
 # regression-t6-m-01
 Q Ask which errors are compared.
+W "Auto" means with itself: the error series is compared with its own past.
+W It is present when Cov(uₜ, uₛ) ≠ 0 for some t ≠ s.
+W A variance that changes is heteroscedasticity, a different problem.
 = why Auto means the series is compared with itself.
 B That is heteroscedasticity.
 C That is multicollinearity.
 D That is a failure of exogeneity.
 # regression-t6-m-02
 Q Look for an error that depends on the last error.
+W "First order" means that only the previous error matters.
+W "Autoregressive" means that the error is regressed on itself.
+W So uₜ = ρuₜ₋₁ + εₜ, where εₜ is a new independent shock.
 = why Today's error is a share of the last one plus a new shock.
 B This depends on a regressor.
 C This describes y, not the disturbance.
 D This is a constant plus noise.
 # regression-t6-m-03
 Q Follow the sign from one period to the next.
+W With ρ > 0, uₜ = ρuₜ₋₁ + εₜ tends to have the sign of uₜ₋₁.
+W A positive error is likely to be followed by another positive one, and the same for negative ones.
+W So residuals come in runs of the same sign.
 = why Each error tends to keep the sign of the last one.
 B That needs ρ = 0.
 C That needs a negative ρ.
 D The residuals still vary.
 # regression-t6-m-04
 Q Put the two extreme correlations into 2(1 − r).
+W DW ≈ 2(1 − r̂₁), where r̂₁ is the lag-1 correlation of the residuals.
+W r̂₁ lies between −1 and 1.
+W So DW lies between 2(1 − 1) = 0 and 2(1 + 1) = 4.
 = 2*(1-1) === 0 && 2*(1+1) === 4
 B A ratio of sums of squares cannot be negative.
 C Values above 1 are common, with 2 in the middle.
@@ -618,18 +717,27 @@ C [1-1/2] This belongs to DW = 1.
 D [1-0/2] This belongs to DW = 0.
 # regression-t6-m-06
 Q Ask what makes neighbouring residuals almost equal.
+W DW ≈ 2(1 − r̂₁), where r̂₁ is the lag-1 correlation of the residuals.
+W DW near 0 needs r̂₁ near 1.
+W That is strong positive first-order autocorrelation.
 = why Small differences mean each residual is close to the last one.
 A That gives a value near 2.
 C That gives a value near 4.
 D This statistic does not look at changing variance.
 # regression-t6-m-07
 Q Put the squared differences on top.
+W The statistic compares each residual with the one before it.
+W The differences eₜ − eₜ₋₁ exist from t = 2 on; square and add them.
+W Divide by the sum of all squared residuals, Σeₜ² from t = 1.
 = why It compares each residual with the one before.
 A This is upside down.
 C This is a covariance, not a ratio.
 D This is the unexplained share.
 # regression-t6-m-08
 Q Expand the squared difference.
+W Expand the numerator: Σ(eₜ − eₜ₋₁)² ≈ 2Σeₜ² − 2Σeₜeₜ₋₁.
+W Divide by Σeₜ²; the second ratio is r̂₁.
+W So DW ≈ 2 − 2r̂₁ = 2(1 − r̂₁).
 = why The two squares give 2 and the cross term gives −2r.
 A The sign is wrong: a positive r must lower the value.
 C The value is near 2 when r is 0.
@@ -642,9 +750,15 @@ C [1.4/2] This has not been taken from 1.
 D [-1.4/2] This leaves out the 1.
 # regression-t6-m-10
 Q Test each claim.
+W Start from the rule: DW ≈ 2(1 − r̂₁), between 0 and 4; it targets serial correlation only.
+W A holds as r̂₁ lies between −1 and 1. B is r̂₁ near −1, and C is r̂₁ near 0.
+W Statement D is false: DW tests serial correlation, not heteroscedasticity. Only one choice fits that.
 = why It looks at neighbouring residuals, not at changing variance.
 # regression-t6-m-11
 Q Compare the statistic with the lower bound.
+W Positive autocorrelation makes neighbouring residuals alike, so d is small.
+W The bounds are: below dL reject, above dU do not reject, between them no decision.
+W Here d < dL, so H₀ is rejected in favour of positive autocorrelation.
 = why A small value means positive autocorrelation.
 A That needs d above the upper bound.
 B That needs d between the bounds.
@@ -657,15 +771,24 @@ B That needs d above 1.40.
 D That needs d close to 4.
 # regression-t6-m-13
 Q Ask which regressor carries past errors.
+W The tables for DW assume that the regressors are not random.
+W yₜ₋₁ contains the past error, so this fails and DW is pulled towards 2.
+W Use Durbin's h or the Breusch–Godfrey test instead.
 = why yₜ₋₁ contains the last error, and this pulls the statistic towards 2.
 A The usual tables assume an intercept.
 B It needs an order in time.
 D It is built from the residuals.
 # regression-t6-m-14
 Q Test each claim.
+W Start from the rule: autocorrelation is across time, heteroscedasticity is across variance; both spoil the usual OLS standard errors.
+W A is Cov(uₜ, uₛ) ≠ 0. B is Var(uᵢ) changing with i. D holds as the usual formula σ²(X′X)⁻¹ needs neither to be present.
+W Statement C is false: they are different assumptions. Only one choice fits that.
 = why One is about pairs of errors and the other about their spread.
 # regression-t6-m-15
 Q Look for a test of serial correlation.
+W White, Breusch–Pagan and Levene tests look at the variance, not at serial correlation.
+W Durbin–Watson covers only order 1 and fails with a lagged dependent variable.
+W The Breusch–Godfrey LM test allows both higher orders and lagged y.
 = why It regresses the residuals on several of their own past values.
 A This tests changing variance.
 B This tests changing variance.
@@ -696,6 +819,9 @@ B ~ The squared residuals add to 6, not 4.
 C [6/6] The squared differences add to 3, not 6.
 # regression-t6-m-20
 Q Ask which test allows a lagged y and two orders.
+W yₜ₋₁ as a regressor makes the usual Durbin–Watson test invalid.
+W Order 2 is also beyond that test, which looks only at lag 1.
+W The Breusch–Godfrey LM test handles both.
 = why It keeps every regressor and adds two past residuals.
 A It checks one order, and a lagged y misleads it.
 B This tests changing variance.
@@ -721,6 +847,9 @@ C That would leave no error at all.
 D That is a relation between X and u.
 # regression-t7-m-03
 Q Ask which condition gives unbiasedness.
+W β̂ = β + (X′X)⁻¹X′u.
+W Taking means given X, the second part is 0 because E(u | X) = 0.
+W The variance of u was not used, so unequal variances leave OLS unbiased.
 = why It needs a zero mean, not equal variances.
 A The zero mean keeps it unbiased.
 B It is usually still consistent.
@@ -751,6 +880,9 @@ C The columns of X are not affected.
 D The way of sampling is a separate matter.
 # regression-t7-m-07
 Q Ask in which direction the usual formula goes wrong.
+W The usual formula σ²(X′X)⁻¹ assumes one common variance.
+W If the variance is larger where x is far from its mean, the formula gives too small a value; if it is smaller there, too large.
+W So the standard errors are unreliable, and the direction can vary.
 = why It depends on whether the variance is large where X is far from its mean.
 A They are often too small.
 B They can also be too large.
@@ -772,9 +904,15 @@ C [100*.12] This uses n = 100.
 D ~ This is off by a factor of 100.
 # regression-t7-m-10
 Q Test each claim.
+W Start from the rule: heteroscedasticity leaves β̂ unbiased; it breaks the usual SE; robust SE change only the SE.
+W A is the definition. C holds as the usual formula assumes one variance. D is false: robust methods change only the standard errors.
+W Statement B is false: exogeneity still holds, so OLS stays unbiased. Only one choice fits that.
 = why Unequal variances touch the spread, not the coefficients.
 # regression-t7-m-11
 Q Ask how noisy observations should count.
+W Multiply the model by Ω^(−1/2), which makes the errors uncorrelated with equal variance.
+W OLS on the new model gives β̂ = (X′Ω⁻¹X)⁻¹X′Ω⁻¹y.
+W So GLS weights by the inverse, Ω⁻¹.
 = why A large variance must give a small weight.
 A This would favour the noisy observations.
 B This is not a weight matrix.
@@ -787,15 +925,24 @@ B ~ This is the weight in the sum of squares.
 D ~ This makes the noisy row larger.
 # regression-t7-m-13
 Q Say how each squared residual is scaled.
+W Divide each observation by its σᵢ, so every error has variance 1.
+W OLS on the divided data minimises Σ(yᵢ − xᵢ′β)²/σᵢ².
+W So the weight of observation i is 1/σᵢ².
 = why Each one is divided by its own variance.
 A This would favour the noisy observations.
 B This is the row multiplier, before squaring.
 C This would favour the noisy observations.
 # regression-t7-m-14
 Q Test each claim.
+W Start from the rule: plots suggest, BP and White test; no plot proves the exact variance function.
+W A holds as a fan shape shows changing spread. B regresses squared residuals on chosen variables. C adds squares and products, so it needs no chosen form.
+W Statement D is false: a plot cannot prove the exact function. Only one choice fits that.
 = why A plot suggests a pattern but cannot fix its formula.
 # regression-t7-m-15
 Q Say what F stands for: feasible.
+W GLS needs the covariance matrix Ω to be known.
+W In practice it is unknown, so it is first estimated from the residuals.
+W FGLS then uses the estimate in place of Ω.
 = why The covariance is not known, so it is estimated first.
 A It uses an estimated one.
 B Normal errors are not required.
@@ -808,6 +955,9 @@ C [(2*3+4*2)/5] These are not the right weights.
 D ~ This is too close to the noisier observation.
 # regression-t7-m-17
 Q Put the inverse of H between X′ and X.
+W GLS is (X′Ω⁻¹X)⁻¹X′Ω⁻¹y with Ω = σ²H, so Ω⁻¹ = H⁻¹/σ².
+W The factor 1/σ² appears once inside the inverse and once outside, so it cancels.
+W This gives the result β̂ = (X′H⁻¹X)⁻¹X′H⁻¹y.
 = why The factor σ² cancels.
 A This would favour the noisy observations.
 C The weights must be inverse, and must appear in both parts.
@@ -826,6 +976,9 @@ B ~ The weights 0.8 and 0.2 give 2.4.
 D [(2+4)/2] This is the plain mean.
 # regression-t7-m-20
 Q Ask what can go wrong with estimated weights.
+W FGLS uses weights built from an assumed form of the variance.
+W If that form is wrong, or the sample is small, the weights are poor.
+W So check the variance model and see whether the results change much under other choices.
 = why Wrong weights can mislead.
 A The weights carry their own error.
 B The usual promise holds only for large samples.

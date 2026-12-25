@@ -116,9 +116,9 @@
    "answer": "C",
    "explanation": "P(min > t) = (e^(−λt))ⁿ = e^(−nλt), the survival function of an exponential with rate nλ and mean 1/(nλ). Option A would make the minimum slower than a single component, which is the wrong direction. Simulated at λ = 1.5: mean 0.2217 for n = 3 against the exact 0.2222.",
    "work": [
-    "P(min > t) = (e^(−λt))ⁿ = e^(−nλt).",
-    "Exponential with rate nλ.",
-    "So C."
+    "The minimum exceeds t only if every variable exceeds t.",
+    "By independence, P(min > t) = (e^(−λt))ⁿ = e^(−nλt).",
+    "This is the survival function of an exponential with rate nλ."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Find the chance that all n exceed t.",
@@ -148,9 +148,9 @@
    "answer": "B",
    "explanation": "P(T > s + t | T > s) = P(T > t) characterises the exponential uniquely, and the Gamma has it only in the special case of shape 1, which IS the exponential. The geometric is the discrete counterpart and is likewise unique.",
    "work": [
-    "P(T > s + t | T > s) = P(T > t) forces e^(−λt).",
-    "Only the exponential.",
-    "So B."
+    "Memoryless means P(T > s + t) = P(T > s) × P(T > t).",
+    "Among continuous survival functions, only G(t) = e^(−λt) turns sums into products like this.",
+    "So the exponential is the only one; the geometric is its discrete partner."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Find the law whose tail satisfies G(s + t) = G(s)G(t).",
@@ -180,9 +180,9 @@
    "answer": "D",
    "explanation": "λX ~ exponential(1) = Gamma(1, 1), and multiplying by 2 gives Gamma(shape 1, scale 2), which is exactly χ²₂. Simulated mean 1.9984 and variance 4.0045 against the χ²₂ values 2 and 4, with KS p = 0.101.",
    "work": [
-    "λX ~ exponential(1).",
-    "2λX ~ Gamma(1, scale 2) = χ²₂.",
-    "So D."
+    "Y = 2λX has P(Y > y) = P(X > y/(2λ)) = e^(−y/2).",
+    "So Y is exponential with mean 2.",
+    "The χ² law with 2 df has this same density, ½e^(−y/2)."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Rescale to mean 2.",
@@ -278,9 +278,9 @@
    "answer": "D",
    "explanation": "P(X = j | X + Y = k) = C(m,j)C(n,k−j)/C(m+n,k), which is the hypergeometric and is free of p entirely. Conditioning on the total turns the problem into drawing k items without replacement from m + n. Checked at m = 6, n = 4, k = 3: empirical 0.0327, 0.3003, 0.4991, 0.1680 against the exact 0.0333, 0.3000, 0.5000, 0.1667. This is the distribution behind Fisher's exact test.",
    "work": [
-    "P(X = j | X + Y = k) = C(m, j)C(n, k − j)/C(m + n, k).",
-    "p cancels: hypergeometric.",
-    "So D."
+    "P(X = j | X + Y = k) = P(X = j)P(Y = k − j)/P(X + Y = k).",
+    "The powers of p and 1 − p are the same above and below, so they cancel.",
+    "What is left is C(m, j)C(n, k − j)/C(m + n, k), the hypergeometric law."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Divide by the probability of the total.",
@@ -311,9 +311,9 @@
    "explanation": "By memorylessness the elapsed 4 minutes are forgotten: P(T > 6 | T > 4) = P(T > 2) = e^(−2×2) = e^(−4) = 0.018316. The exponent is the rate times the REMAINING time, which is 2 × 2, not 2 × 6 and not 2 × 1.",
    "check": "Confirmed by simulating the shifted variable over four million draws: 0.018388 against the exact 0.018316. Conditioning a plain simulation on T > 4 keeps only about 200 of 600,000 draws and gives useless precision.",
    "work": [
-    "Memoryless: P(T > 6 | T > 4) = P(T > 2).",
-    "= e^(−2 × 2) = e^(−4).",
-    "So C."
+    "The waiting time T is exponential with rate 2.",
+    "It is memoryless, so the 4 minutes already waited do not matter: P(T > 6 | T > 4) = P(T > 2).",
+    "P(T > 2) = e^(−2 × 2) = e^(−4)."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Use the memoryless property.",
@@ -460,9 +460,9 @@
    "answer": "C",
    "explanation": "This is the same fact as the lesson's main result: the waiting time to the event and the waiting time from it to the end are the two exponential pieces, and conditioning on their total makes the split uniform. Given k events, the positions behave like k independent uniforms, sorted — the order statistics of lesson 1.1.",
    "work": [
-    "One event in an interval: the wait to it and from it are exponential pieces.",
-    "Conditioning on the total makes the split uniform.",
-    "So C."
+    "For 0 < s < t, P(event in (0, s) | one event in (0, t)) = P(one in (0, s))P(none in (s, t))/P(one in (0, t)).",
+    "= λse^(−λs) × e^(−λ(t − s))/(λte^(−λt)) = s/t.",
+    "A chance proportional to length is the uniform distribution."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Ask whether any position is favoured.",
@@ -525,9 +525,9 @@
    "answer": "D",
    "explanation": "The conditional probability is a ratio in which the parameter appears to the same power above and below. Structurally, the total is a sufficient statistic for the rate, so conditioning on it removes the rate entirely. What survives is the RATIO of the two rates — here 1/3 for rates λ and 2λ. The same device makes Fisher's exact test free of the unknown success probability.",
    "work": [
-    "The total is sufficient for the rate.",
-    "Conditioning on it leaves nothing for the rate to govern.",
-    "So D."
+    "The joint probability is e^(−2λ)λ^(x + y)/(x!y!), which depends on λ only through the total x + y.",
+    "The probability of the total contains the same power of λ and the same exponential.",
+    "In the ratio they cancel, so the rate has nothing left to influence."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Say what the rate still controls once the total is known.",
@@ -608,9 +608,9 @@
    "answer": "C",
    "explanation": "The transformation theorem requires a one-to-one map. Splitting into x > 0 and x < 0 and adding gives f_Y(y) = [f_X(√y) + f_X(−√y)]/(2√y), which for a standard normal is the chi-square with one degree of freedom. Forgetting the second branch halves the answer, and this is the commonest way the method is misapplied.",
    "work": [
-    "The theorem needs a one-to-one map.",
-    "x = ±√y: add both branches.",
-    "So C."
+    "The Jacobian formula needs a one-to-one map.",
+    "For y > 0, both x = √y and x = −√y give the same y.",
+    "So each branch adds its own part: f_Y(y) = [f(√y) + f(−√y)]/(2√y)."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Ask how many x values give one y.",
@@ -641,9 +641,9 @@
    "explanation": "The conditional distribution is Uniform(0, s), with λ cancelled from both numerator and denominator of the ratio. All three others depend on λ: the sum is Gamma(2, λ), the minimum is exponential(2λ), and E(X) = 1/λ.",
    "check": "Checking which quantities contain the rate is a quick way to eliminate options on a conditioning question, since a correct conditional-given-the-total answer never does.",
    "work": [
-    "Conditional on the total, λ cancels: Uniform(0, s).",
-    "The sum, the minimum and E(X) all carry λ.",
-    "So B."
+    "The joint density is λ²e^(−λ(x + y)), which depends only on x + y = s.",
+    "Given the sum s, every split of s is equally likely, so X is Uniform(0, s).",
+    "λ has cancelled, while the sum, the minimum and E(X) all depend on λ."
    ],
    "concept": "probability-t10.jacobian",
    "asked": "Look for λ in each law.",

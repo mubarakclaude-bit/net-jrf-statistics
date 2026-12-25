@@ -150,9 +150,9 @@
    "answer": "D",
    "explanation": "The MA polynomial is 1 − θz, whose root 1/θ lies outside the unit circle exactly when |θ| < 1. This is the same condition on θ that stationarity imposes on φ for an AR(1) — the invertibility region mirrors the stationarity region.",
    "work": [
-    "Root of 1 − θz is 1/θ.",
-    "Outside the unit circle ⇔ |θ| < 1.",
-    "So D."
+    "The MA polynomial is 1 − θz, and its root is 1/θ.",
+    "Invertibility needs the root outside the unit circle: |1/θ| > 1.",
+    "This is the same as |θ| < 1."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Ask when powers of θ die out.",
@@ -344,8 +344,9 @@
    "answer": "C",
    "explanation": "A finite MA is a weighted sum of finitely many shocks, so its variance is finite and its autocovariances depend only on the lag — stationarity is automatic. The |θ| < 1 condition is for INVERTIBILITY, not stationarity, and conflating the two is the trap this question sets.",
    "work": [
-    "Finite MA: finite variance, lag-only covariances.",
-    "Always stationary: C."
+    "A finite MA is a weighted sum of a fixed number of shocks.",
+    "Its variance is finite, and its covariances depend only on the lag, whatever the weights are.",
+    "So it is always stationary; |θ| < 1 is the condition for invertibility."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Ask how many shocks enter.",
@@ -399,8 +400,9 @@
     }
    },
    "work": [
-    "Tool: a unit root is the boundary case — variance grows linearly, not geometrically.",
-    "Settle statement C (false: explosive needs a root inside the unit circle; a unit root is on it): only option A is left."
+    "Start from the rule: a unit root is the boundary case — variance grows linearly, not geometrically.",
+    "A: a random walk has variance tσ². B: the correlations change with t, so there is no function of the lag alone. D is the well-known spurious regression.",
+    "Statement C is false: explosive needs a root inside the unit circle; a unit root is on it. Only one choice fits that."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Test each claim.",
@@ -457,9 +459,9 @@
    "answer": "B",
    "explanation": "The null is the unit root, so a large p-value means insufficient evidence against non-stationarity, and the appropriate action is to difference. It does not PROVE a unit root — the test has low power against a φ near 1 — but differencing is the conservative and conventional response.",
    "work": [
-    "H₀ is the unit root; p = 0.31 cannot reject it.",
-    "Treat as non-stationary and difference.",
-    "So B."
+    "The null hypothesis of the Dickey–Fuller test is that there is a unit root.",
+    "The p-value of 0.31 is large, so the null is not rejected.",
+    "So treat the series as non-stationary and difference it, though this does not prove a unit root."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Compare the p-value with 0.05.",
@@ -489,9 +491,9 @@
    "answer": "A",
    "explanation": "Differencing a stationary series multiplies its model by (1 − B), which puts a unit root in the MA part — detectable as artificially strong negative autocorrelation at lag 1 and an inflated variance. It is why the rule is to difference as few times as makes the series stationary and no more.",
    "work": [
-    "Differencing a stationary series multiplies by (1 − B).",
-    "That puts a unit root in the MA part.",
-    "So A."
+    "Differencing multiplies the model by (1 − B).",
+    "For a stationary series this factor has nothing to cancel with, so it stays on the MA side.",
+    "Its root is B = 1, so the MA part now has a unit root."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Ask what the extra 1 − B does.",
@@ -578,8 +580,9 @@
     }
    },
    "work": [
-    "Tool: DF critical values are more negative than t values, because the regressor is non-stationary.",
-    "Settle statement C (false: the t table rejects too easily, not too rarely): only option A is left."
+    "Start from the rule: DF critical values are more negative than t values, because the regressor is non-stationary.",
+    "A is the reason for the special tables. B: about −2.9 at 5% with a constant, against about −1.65. D holds as KPSS takes stationarity as its null.",
+    "Statement C is false: the t table rejects too easily, not too rarely. Only one choice fits that."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Test each claim.",
@@ -604,9 +607,9 @@
    "answer": "A",
    "explanation": "The polynomials factor as (1 − B)(1 + 0.4B) and (1 − B)(1 − 0.2B) respectively, so the differenced series satisfy Δyₜ = −0.4Δyₜ₋₁ + εₜ and Δyₜ = +0.2Δyₜ₋₁ + εₜ. Both are ARIMA(1, 1, 0) and the surviving coefficients have opposite signs — the sign comes from the factorisation, never from the original equation, which is what the third option wrongly assumes.",
    "work": [
-    "(1 − B)(1 + 0.4B) and (1 − B)(1 − 0.2B).",
-    "Δyₜ = −0.4Δyₜ₋₁ + εₜ and Δyₜ = +0.2Δyₜ₋₁ + εₜ.",
-    "So A."
+    "Factor out the unit root: 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B), and 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
+    "(1 − B)yₜ is the differenced series Δyₜ.",
+    "So Δyₜ = −0.4Δyₜ₋₁ + εₜ in the first case and Δyₜ = 0.2Δyₜ₋₁ + εₜ in the second."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Take out the factor 1 − B from each.",
@@ -636,9 +639,9 @@
    "answer": "D",
    "explanation": "Using an MA model means recovering the unobserved shocks from the observed series, which requires inverting the MA operator — and that inversion converges only under the invertibility condition. The identification point is just as important: the MA(1) with θ = 1.5 has exactly the same ACF as the one with θ = 1/1.5, so without invertibility the parameter is not determined by the data.",
    "work": [
-    "Recovering εₜ from the data needs the MA inverted.",
-    "And θ, 1/θ give the same ACF: invertibility picks one.",
-    "So D."
+    "To forecast with an MA model, the shocks must be found from the observed data.",
+    "That needs the MA part to be inverted, and the sum settles only if |θ| < 1.",
+    "Also, θ and 1/θ give the same ACF, so invertibility chooses one of the two."
    ],
    "concept": "timeseries-t5.arima",
    "asked": "Ask what a finite variance leaves open.",

@@ -52,9 +52,9 @@
    "answer": "B",
    "explanation": "The shocks have mean zero so the mean stays at 0, but their variances still accumulate to tσ². A constant mean with a growing variance is still non-stationary — only one of the three conditions has to fail. Simulated at t = 20 with σ = 2: mean −0.0102 and variance 79.89 against 0 and 80.",
    "work": [
-    "No drift: mean 0.",
-    "Variance tσ².",
-    "So B."
+    "With no drift, yₜ = ε₁ + ε₂ + ⋯ + εₜ, starting from 0.",
+    "Each shock has mean 0, so E(yₜ) = 0.",
+    "The shocks are uncorrelated with variance σ², so the variances add to tσ²."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Put μ = 0.",
@@ -116,8 +116,9 @@
    "answer": "D",
    "explanation": "Δyₜ = yₜ − yₜ₋₁ = μ + εₜ, which is white noise plus a constant and therefore stationary. Differencing twice would over-difference, introducing a non-invertible moving-average component.",
    "work": [
-    "Δyₜ = μ + εₜ, white noise plus a constant.",
-    "One differencing: D."
+    "Take the first difference: Δyₜ = yₜ − yₜ₋₁ = μ + εₜ.",
+    "This is a constant plus white noise.",
+    "Its mean and variance do not change with t, so one differencing is enough."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Take yₜ₋₁ from both sides.",
@@ -147,8 +148,9 @@
    "answer": "B",
    "explanation": "The coefficient on yₜ₋₁ is exactly 1, so a shock is carried forward undiminished: its impact k periods later is 1ᵏ = 1. Geometric decay at rate φᵏ is what happens in a STATIONARY AR(1) with |φ| < 1, which is the contrast worth holding.",
    "work": [
-    "Coefficient 1: a shock is carried forward undiminished.",
-    "Permanent: B."
+    "In yₜ = yₜ₋₁ + εₜ, the coefficient of the past value is 1.",
+    "So a shock is carried forward in full: after k periods its effect is 1ᵏ = 1.",
+    "The effect is permanent; in a stationary AR(1) it would fade as φᵏ."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Follow one shock forward.",
@@ -307,9 +309,9 @@
    "answer": "D",
    "explanation": "Differencing white noise gives Δyₜ = εₜ − εₜ₋₁, an MA(1) with θ = 1 — exactly on the invertibility boundary |θ| < 1. The variance doubles to 2σ² and a lag-1 autocorrelation of −0.5 appears. Simulated: variance 2.0102 against 2, and ρ₁ = −0.4998 against −0.5.",
    "work": [
-    "Δεₜ = εₜ − εₜ₋₁: MA(1) with θ = 1.",
-    "On the invertibility boundary.",
-    "So D."
+    "Take the simplest stationary series, white noise εₜ.",
+    "Its difference is εₜ − εₜ₋₁, an MA(1) with θ = 1.",
+    "Invertibility needs |θ| < 1, so this MA part is not invertible."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Difference white noise and look.",
@@ -339,8 +341,9 @@
    "answer": "B",
    "explanation": "A Gaussian process is completely determined by its mean function and its autocovariance function, so if both are shift-invariant then every joint distribution is too. For a non-Gaussian process weak stationarity implies nothing further — the skewness, for instance, could still change with t.",
    "work": [
-    "A Gaussian process is fixed by its mean and covariances.",
-    "Weak ⇒ strict stationarity: B."
+    "Weak stationarity means that the mean and the covariances do not change with time.",
+    "A Gaussian process is completely described by its means and covariances.",
+    "So all its joint distributions stay the same too, which is strict stationarity."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Ask what fixes a Gaussian process.",
@@ -422,8 +425,9 @@
    "explanation": "E(y₁₀) = tμ = 10 × 0.3 = 3 and Var(y₁₀) = tσ² = 10 × 4 = 40. Both are t times the one-step quantity, so the standard deviation at t = 10 is √40 ≈ 6.32.",
    "check": "Both moments must be exactly ten times their one-step values, which rules out any option holding one of them fixed.",
    "work": [
-    "Mean tμ = 10 × 0.3 = 3.",
-    "Variance tσ² = 10 × 4 = 40."
+    "Starting from 0, y₁₀ is the sum of 10 steps, each with mean 0.3 and variance 4.",
+    "The mean is 10 × 0.3 = 3.",
+    "The variance is 10 × 4 = 40."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Multiply both by the time.",
@@ -454,6 +458,7 @@
    "explanation": "√(100/101) = 0.9950 and √(100/120) = 0.9129. Option B is a stationary AR(1) with φ = 0.9, whose lag-20 autocorrelation is 0.9²⁰ = 0.122 — the contrast that makes a slowly decaying sample ACF the practical signal of a unit root.",
    "check": "At lag 50 the value would be √(100/150) = 0.816, still high — the decay is extremely slow by design.",
    "work": [
+    "For a driftless random walk, Corr(yₜ, yₜ₊ₖ) = √(t/(t + k)).",
     "Lag 1: √(100/101) ≈ 0.995.",
     "Lag 20: √(100/120) ≈ 0.913."
    ],
@@ -485,9 +490,9 @@
    "answer": "B",
    "explanation": "Both have a mean rising at 0.2 per period, but the first is trend-stationary with constant variance σ² and reverts to its line, while the second is a random walk with drift, variance tσ², which never reverts. De-trend the first and difference the second; each wrong choice leaves its own characteristic damage.",
    "work": [
-    "Both means rise 0.2 per period.",
-    "Trend-stationary → de-trend; random walk with drift → difference.",
-    "So B."
+    "Look at the means: 5 + 0.2t rises by 0.2 per period, and so does a random walk with drift 0.2.",
+    "The first has constant variance around a line, so remove the trend.",
+    "The second has variance tσ², so take differences."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Find two series whose means rise alike.",
@@ -634,9 +639,9 @@
    "answer": "B",
    "explanation": "The k-step error is the sum of the next k shocks, so its variance is kσ² and the interval widens like √k forever. For a stationary process the forecast error variance rises to a ceiling, namely the process variance σ²/(1 − φ²). That contrast is the practical cost of a unit root: long-horizon forecasts from a random walk carry no useful precision.",
    "work": [
-    "k-step error = sum of the next k shocks.",
-    "Variance kσ², unbounded.",
-    "So B."
+    "The k-step forecast of a random walk is the current value.",
+    "The error is the sum of the next k shocks, which are uncorrelated.",
+    "So its variance is kσ², which grows without limit as k grows."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Count the shocks still to come.",
@@ -666,9 +671,9 @@
    "answer": "C",
    "explanation": "Those two figures are the fingerprint of over-differencing: differencing a stationary series doubles its variance and produces an MA(1) with θ = 1 and ρ₁ = −0.5. The remedy is to undo the differencing, not to add terms. Note the contrast with under-differencing, which leaves a slowly decaying ACF and a near-unit AR root — so the two errors are distinguishable.",
    "work": [
-    "ρ₁ ≈ −0.5 and θ ≈ 1: the over-differencing fingerprint.",
-    "Undo the differencing.",
-    "So C."
+    "Difference white noise: εₜ − εₜ₋₁ is an MA(1) with θ = 1.",
+    "Its lag-1 autocorrelation is −θ/(1 + θ²) = −1/2.",
+    "The model shows both signs, so the series was already stationary and should not have been differenced."
    ],
    "concept": "timeseries-t6.walk",
    "asked": "Ask what differencing white noise gives.",

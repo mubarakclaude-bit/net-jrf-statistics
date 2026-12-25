@@ -52,9 +52,9 @@
    "answer": "A",
    "explanation": "That is the definition of being dominated. Non-constant risk is irrelevant to admissibility, and having a larger worst case than another rule only means you are not minimax — a rule can lose on the worst case and still be admissible, because the other rule may be worse elsewhere.",
    "work": [
-    "Inadmissible = dominated: another rule has risk ≤ everywhere and < somewhere.",
-    "Screen: non-constant risk and a worse worst-case are irrelevant.",
-    "So A."
+    "Compare rules through their risks R(θ, δ) at every θ.",
+    "One rule dominates another if its risk is never larger and is smaller for at least one θ.",
+    "A rule is inadmissible when some other rule dominates it."
    ],
    "concept": "inference-t8.decision",
    "asked": "Recall when one rule dominates another.",
@@ -84,9 +84,9 @@
    "answer": "C",
    "explanation": "Risk under squared error is the mean squared error, which decomposes as variance + bias². It reduces to the variance alone only when the estimator is unbiased — which is why the risk of the sample proportion is just p(1−p)/n.",
    "work": [
-    "Squared-error risk is the MSE.",
-    "MSE = variance + bias².",
-    "So C."
+    "The risk is the expected loss, here E[(T − θ)²], the mean squared error.",
+    "Write T − θ = (T − E[T]) + (E[T] − θ) and square; the cross term has mean 0.",
+    "What remains is Var(T) + bias²."
    ],
    "concept": "inference-t8.decision",
    "asked": "Split the mean squared error.",
@@ -116,9 +116,9 @@
    "answer": "D",
    "explanation": "Minimax minimises sup_θ R(θ, δ) — the worst case. Minimising the average risk over a prior gives the Bayes rule, and 'the risk at the true parameter value' is not a usable criterion, since the true value is unknown — that impossibility is the reason the two collapses of the risk curve exist at all.",
    "work": [
-    "Minimax minimises sup_θ R(θ, δ).",
-    "Screen: A is Bayes; B needs the unknown θ.",
-    "So D."
+    "Each rule has a risk that changes with θ.",
+    "Take its worst value, sup_θ R(θ, δ).",
+    "The minimax rule has the smallest worst value, so it minimises the maximum risk."
    ],
    "concept": "inference-t8.decision",
    "asked": "Say which feature of the risk curve is made small.",
@@ -302,8 +302,9 @@
     }
    },
    "work": [
-    "Tool: a unique Bayes rule is admissible; a Bayes rule with constant risk is minimax.",
-    "Settle statement B (false: a minimax rule need not be admissible): only option C is left."
+    "Start from the rule: a unique Bayes rule is admissible; a Bayes rule with constant risk is minimax.",
+    "A holds since a dominating rule would also be Bayes, against uniqueness. D is the usual way to find a minimax rule. C is false: most Bayes rules do not have constant risk.",
+    "Statement B is false: a minimax rule need not be admissible. Only one choice fits that."
    ],
    "concept": "inference-t8.decision",
    "asked": "Test each implication between the three properties.",
@@ -473,9 +474,9 @@
    "answer": "C",
    "explanation": "With 0–1 loss the expected loss is the probability of taking the wrong action: the probability of a type I error for θ in H₀, and of a type II error for θ in H₁. Size is the supremum of the first over H₀ and power is one minus the second, so both are features of that risk function rather than the risk itself.",
    "work": [
-    "0–1 loss: expected loss = probability of the wrong action.",
-    "Under H₀ that is a type I error; under H₁ a type II error.",
-    "So C."
+    "The risk is the expected loss.",
+    "0–1 loss is 1 for a wrong decision and 0 for a right one, so its mean is the chance of a wrong decision.",
+    "At a given θ that is the probability of an error: type I under H₀, type II under H₁."
    ],
    "concept": "inference-t8.decision",
    "asked": "Work out the expected value of a loss that is 0 or 1.",
@@ -529,8 +530,9 @@
     }
    },
    "work": [
-    "Tool: admissibility means not dominated; it neither needs data nor implies minimaxity.",
-    "Settle statement B (false: the normal mean vector MLE is inadmissible in 3+ dimensions): only option C is left."
+    "Start from the rule: admissibility means not dominated; it neither needs data nor implies minimaxity.",
+    "A holds: \"always say 3\" has zero risk at θ = 3, so nothing beats it there. C holds as unbiasedness says little about risk. D holds as a rule can be admissible and still have a large worst case.",
+    "Statement B is false: the normal mean vector MLE is inadmissible in 3+ dimensions. Only one choice fits that."
    ],
    "concept": "inference-t8.decision",
    "asked": "Test each claim about admissible rules.",
@@ -620,9 +622,9 @@
    "answer": "B",
    "explanation": "The relation has two conditions: a BAYES rule with constant risk is minimax. 'Always report x₁' has constant risk σ², is flat as anything, and is dominated by x̄ for every n > 1 — so flatness alone proves nothing. The third option is not a theorem, because 'small' is not a defined condition, and boundedness of the loss is not required.",
    "work": [
-    "The rule needs two conditions: Bayes AND constant risk.",
-    "Example: 'report x₁' has constant risk σ² but is dominated by x̄.",
-    "So B."
+    "The theorem has two conditions: the rule is Bayes, and its risk is constant.",
+    "Constant risk alone is not enough.",
+    "For example, \"report x₁\" always has risk σ², but x̄ has the smaller risk σ²/n for n > 1."
    ],
    "concept": "inference-t8.decision",
    "asked": "Find the condition missing from the constant-risk argument.",
@@ -685,9 +687,9 @@
    "answer": "D",
    "explanation": "Domination requires risk no larger everywhere AND strictly smaller somewhere; identical risk fails the second condition in both directions, so neither dominates. They need not be the same rule — two different rules can be risk-equivalent — and whether either is minimax depends on whether that common risk has the smallest achievable supremum, which identical risk alone does not establish.",
    "work": [
-    "Domination needs ≤ everywhere and < somewhere.",
-    "Equal risk fails the strict part both ways, so neither dominates.",
-    "So D."
+    "To dominate, a rule must never have larger risk and must have smaller risk for some θ.",
+    "With equal risks the second part fails both ways, so neither dominates.",
+    "Whether one of them is admissible depends on comparing it with other rules."
    ],
    "concept": "inference-t8.decision",
    "asked": "Apply the definition of domination to equal risks.",

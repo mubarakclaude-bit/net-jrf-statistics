@@ -1274,7 +1274,7 @@ p10 = 1 - Phi(1.645 - 2)
 check("inf-t12-m-10", abs(p10 - 0.6387) < 5e-4)
 add("inf-t12-m-10", ["Standard error: 10/5 = 2; region x̄ > 50 + 1.645 × 2 = 53.29.",
                      "At μ = 54: P(Z > (53.29 − 54)/2) = P(Z > −0.355).",
-                     f"= {dec(p10, 4)}. Trap: 0.3612 is β."], L="D")
+                     f"= {dec(p10, 4)}. Trap: 0.3612 is β."], L="A")
 
 add("inf-t12-m-11", ["Composite null: size = sup of the power over H₀.",
                      "The power rises with μ, so the sup is at μ = 100.",
@@ -4439,7 +4439,7 @@ M("ts-t3-m-12", "Tool: φ₂ has the sign of ρ₂ − ρ₁²; the AR(2) triang
   {"A": "φ₂ = (ρ₂ − ρ₁²)/(1 − ρ₁²), and the denominator is positive",
    "B": "ρ₁ = φ₁/(1 − φ₂), equal to φ₁ only if φ₂ = 0",
    "D": "(1.2, −0.4) is stationary with φ₁ > 1"})
-add("ts-t3-m-13", ["AR(p) PACF cuts off at lag p.", "Non-zero at 1 and 2, zero after: B."], L="B")
+add("ts-t3-m-13", ["AR(p) PACF cuts off at lag p.", "Non-zero at 1 and 2, zero after: A."], L="A")
 add("ts-t3-m-14", ["z = 1: 1 − φ₁ − φ₂ = 0.", "A unit root, not stationary: B."], L="B")
 add("ts-t3-m-15", ["Coefficients sum to 1: 1 − 0.6B − 0.4B² = (1 − B)(1 + 0.4B).",
                    "Δyₜ = −0.4Δyₜ₋₁ + εₜ.", "ACF (−0.4)ᵏ."], L="C")

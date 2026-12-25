@@ -1,6 +1,9 @@
 == rprog_t1_mastery
 # rprog-t1-m-01
 Q Ask for the values in rising order.
+W sort() returns the values themselves, not positions.
+W The default order is increasing.
+W The values 3, 1, 2 become c(1,2,3).
 = why The function gives back the values themselves.
 B These are positions.
 C These are the values as they came.
@@ -40,24 +43,36 @@ C ~ This is the place of 5.
 D ~ This is the place of 3.
 # rprog-t1-m-07
 Q Ask where the smallest value stands, then the next.
+W order(x) gives the positions that would sort x.
+W The smallest value 1 is at position 4, then 3 at position 2, 6 at position 3 and 8 at position 1.
+W This means that order(x) is c(4,2,3,1).
 = [8,3,6,1].map((v,i)=>[v,i+1]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join() === "4,2,3,1"
 A These are the places as they came.
 B The smallest value stands in place 4.
 D The value in place 2 is smaller than the one in place 3.
 # rprog-t1-m-08
 Q Ask what a TRUE keeps.
+W x > 0 is tested for each value: TRUE, FALSE, TRUE, FALSE.
+W Square brackets keep the values where the test is TRUE.
+W These are 2 and 4, so the result is c(2,4).
 = [2,-1,4,-6].filter(v=>v>0).join() === "2,4"
 A These are positions.
 B This is the condition itself.
 C These are the values that fail.
 # rprog-t1-m-09
 Q Let equal values share their places.
+W The two 5s would take ranks 1 and 2.
+W By default tied values share the average rank, (1 + 2)/2 = 1.5.
+W The 8 takes rank 3, so the result is c(1.5,1.5,3).
 = (1+2)/2 === 1.5
 B This is another way to treat ties.
 C This is another way to treat ties.
 D The largest value gets the highest rank.
 # rprog-t1-m-10
 Q Ask for one number: largest minus smallest.
+W The statistical range is maximum − minimum, a single number.
+W range(x) returns the two values c(min, max).
+W diff() subtracts the first from the second, so diff(range(x)) is the range.
 = why The first function gives two numbers, and the second takes their difference.
 A This gives two numbers.
 C This gives all the values.
@@ -70,6 +85,9 @@ B The two equal values must get equal ranks.
 D The ranks are too high for the two 7s.
 # rprog-t1-m-12
 Q Ask what the numbers point to.
+W order(x) does not return the sorted values; sort(x) does.
+W It returns the original positions, in the order that would sort x.
+W Each position appears once, so the result is a permutation.
 = why They point to places in the vector as it came.
 A Another function does that.
 B Another function does that.
@@ -109,12 +127,21 @@ B ~ This is the second element.
 C ~ This value is not in the vector.
 # rprog-t1-m-17
 Q Work out each one.
+W Start from the rule: sort → values; order → positions; rank → ranks in place.
+W A sorts the values. B holds as 1, 2, 3 stand at positions 2, 3, 1. C holds as indexing by order(x) sorts x.
+W Statement D is false: rank(c(3,1,2)) is c(3,1,2). Only one choice fits that.
 = why The ranks are 3, 1, 2.
 # rprog-t1-m-18
 Q Tell positions from values.
+W Start from the rule: which → positions of TRUE; x[cond] → values.
+W A is what which() does. C gives one position, the first maximum. D holds as NA is not TRUE.
+W Statement B is false: x[x>0] returns values, not positions. Only one choice fits that.
 = why Square brackets give values, not positions.
 # rprog-t1-m-19
 Q Let equal values share their places.
+W In sorted order the two 4s take ranks 1 and 2, and 9 takes rank 3.
+W By default tied values share the average of their ranks.
+W (1 + 2)/2 = 1.5 for each 4.
 = (1+2)/2
 A ~ This is the lower place.
 B ~ This is the higher place.
@@ -167,6 +194,9 @@ C That has two numbers.
 D An empty vector is not NULL.
 # rprog-t2-m-06
 Q Ask whether the body can run zero times.
+W A while loop has the form while(condition){body}.
+W R tests the condition first and runs the body only if it is TRUE.
+W This happens before each iteration, so the body may never run at all.
 = why It can, so the test comes first.
 A Then the body would always run once.
 C It is tested every time.
@@ -182,6 +212,9 @@ B ~ This stops one step early.
 D ~ This is n squared.
 # rprog-t2-m-08
 Q Ask what comes last.
+W The body has two expressions: x+1 and x*2.
+W x+1 gives 4, but this value is not stored or returned.
+W A function returns its last expression, 3 × 2 = 6.
 = 3*2
 A ~ This is the first line, and it is not kept.
 B ~ This is not worked out anywhere.
@@ -194,18 +227,27 @@ C ~ This does not match 1 + 3 + 4.
 D ~ This does not match 1 + 3 + 4.
 # rprog-t2-m-10
 Q Ask how a loop without a test can end.
+W repeat has no condition in its header, so by itself it never ends.
+W Inside the body, test the condition with if.
+W When it is met, break leaves the loop.
 = why It must be told to stop.
 A That goes on with the loop.
 C That makes a sequence.
 D That is not an R word.
 # rprog-t2-m-11
 Q Ask how far it jumps.
+W return() does two things: it sets the value and ends the call.
+W Any lines after it in the function are not run.
+W So return(9) leaves the function with the value 9.
 = why It leaves the whole function at once.
 A Another word does that.
 B Another word does that.
 D Nothing is printed by it, and nothing follows.
 # rprog-t2-m-12
 Q Write out 1:0.
+W The colon operator counts up or down, so 1:0 is c(1,0).
+W The loop would therefore run twice, with i = 1 and i = 0.
+W seq_len(0) is empty, so for(i in seq_len(n)) is safe.
 = why The colon can count downwards.
 A It gives two numbers.
 B The code is valid.
@@ -248,6 +290,9 @@ Q Test each claim.
 = why return leaves the whole function.
 # rprog-t2-m-18
 Q Test each claim.
+W Start from the rule: the value of the last evaluated expression is returned unless return() runs first.
+W A is the normal rule. B is what return() is for. D is the usual way to add up a total.
+W Statement C is false: earlier expressions are evaluated and discarded. Only one choice fits that.
 = why Without return, the last value counts, not the first.
 # rprog-t2-m-19
 Q Follow x for n = 4.
@@ -261,6 +306,9 @@ C ~ This leaves out nothing.
 == rprog_t3_mastery
 # rprog-t3-m-01
 Q Ask what is nearest.
+W R looks for a name where the code is being evaluated.
+W If it is not found there, R goes to the parent environment, and so on.
+W So the search starts in the current evaluation environment.
 = why The search goes from the inside to the outside.
 B That comes later.
 C That is the very end.
@@ -276,6 +324,9 @@ C That holds only for functions made there.
 D The place of the call does not matter.
 # rprog-t3-m-03
 Q Ask what happens to the outer one.
+W The same name can exist in two environments on the search path.
+W R stops at the first one it finds, which is the nearer one.
+W The farther one is hidden, and this is called masking.
 = why It stays, but it is not seen.
 A Nothing is removed.
 B Only one is used, and none is changed.
@@ -324,6 +375,9 @@ B ~ Nothing is added.
 C The last line has a value.
 # rprog-t3-m-09
 Q Ask where the search ends.
+W <<- looks for an existing binding in the enclosing environments, one after another.
+W If one is found, it is changed there.
+W If none is found, R creates the name in .GlobalEnv.
 = why It ends in the global environment and makes the name there.
 B Nothing can be stored there.
 C The place of the call is not searched.
@@ -339,12 +393,18 @@ C Nothing is copied.
 D The place of the call does not matter.
 # rprog-t3-m-11
 Q Ask where this arrow starts.
+W <- assigns in the current environment, but <<- skips it.
+W The search begins one level out.
+W That is the parent of inner's evaluation environment.
 = why It skips its own level.
 A That comes later.
 B The place of the call does not matter.
 D That is the very end.
 # rprog-t3-m-12
 Q Ask which one is nearest.
+W R searches the local environment first.
+W x is found there, so the search stops.
+W The global x is masked, and the local value is used.
 = why The search stops at the first match.
 A That one is hidden.
 B Nothing is added.
@@ -372,6 +432,9 @@ B ~ This is the fifth result.
 D ~ It does not start again.
 # rprog-t3-m-16
 Q Find the first level outside the function.
+W x <<- 4 skips the function's own environment and looks outside.
+W There it finds the global x, which is 10.
+W It changes that binding, so global x is 4 after the call.
 = why The global x is found and changed.
 A ~ It has been changed.
 B ~ Nothing is added.
@@ -381,6 +444,9 @@ Q Test each claim.
 = why The search begins inside and reaches the global level later.
 # rprog-t3-m-18
 Q Test each claim.
+W Start from the rule: <<- walks outward, updates the first match, else assigns in .GlobalEnv.
+W A and B describe the search and where it stops. D is what happens when nothing is found.
+W Statement C is false: <<- skips the local environment and searches outward. Only one choice fits that.
 = why It never touches its own level first.
 # rprog-t3-m-19
 Q Test each claim.
@@ -394,72 +460,108 @@ C An x is found.
 == rprog_t4_mastery
 # rprog-t4-m-01
 Q Fill the columns first.
+W matrix() fills down the columns unless byrow=TRUE is given.
+W With 2 rows, the columns are (1,2), (3,4) and (5,6).
+W The first row takes the top value of each: 1, 3, 5.
 = [1,2,3,4,5,6].filter((v,i)=>i%2===0).join() === "1,3,5"
 B This fills the rows first.
 C This is the second row.
 D The order is not reversed.
 # rprog-t4-m-02
 Q Ask which number comes first.
+W dim() returns two numbers: the number of rows, then the number of columns.
+W Here there are 3 rows and 4 columns.
+W This means that dim(A) is c(3,4).
 = why Rows come first.
 A The two are swapped.
 C This is the number of entries.
 D This adds the two.
 # rprog-t4-m-03
 Q Ask which one adds up products.
+W R has two kinds of product for matrices.
+W * multiplies matching entries one by one.
+W %*% multiplies rows by columns, which is matrix multiplication.
 = why It multiplies rows by columns.
 A That one works entry by entry.
 B That one divides entry by entry.
 D That one takes powers entry by entry.
 # rprog-t4-m-04
 Q Read the letter t.
+W t is short for transpose.
+W Rows become columns, so entry [i,j] moves to [j,i].
+W For the inverse R uses solve(A), and for the determinant det(A).
 = why Rows become columns.
 A Another function does that.
 B Another function does that.
 C The power sign does that.
 # rprog-t4-m-05
 Q Multiply across and take away.
+W For a 2 × 2 matrix, multiply along the two diagonals.
+W The main diagonal gives ad and the other gives bc.
+W The determinant is the difference, ad − bc.
 = 1*4-2*3 === det([[1,2],[3,4]])
 B These are products along the rows.
 C These are products down the columns.
 D That is the trace.
 # rprog-t4-m-06
 Q Ask which index comes first.
+W The form is A[row, column].
+W 2 comes first, so it is the row; 3 is the column.
+W A[2,3] is the entry in row 2, column 3.
 = why The row comes first.
 A The row index must then be empty.
 C The column index must then be empty.
 D Both indices must then be empty.
 # rprog-t4-m-07
 Q Keep the outer numbers.
+W A product needs the inner dimensions to agree: (2×3)(3×5) has 3 and 3.
+W The result takes the outer dimensions.
+W This means that A%*%B is 2×5.
 = why The inner 3s match and vanish.
 A These are the inner numbers.
 B This is the size of A.
 D The two are swapped.
 # rprog-t4-m-08
 Q Add along each row.
+W rowSums adds across each row.
+W The first row gives 1 + 2 = 3.
+W The second row gives 3 + 4 = 7, so the result is c(3,7).
 = 1+2 === 3 && 3+4 === 7
 A These are the column sums.
 B This is the diagonal.
 C This does not match the rows.
 # rprog-t4-m-09
 Q Add down each column.
+W colSums adds down each column.
+W The first column gives 1 + 3 = 4.
+W The second column gives 2 + 4 = 6, so the result is c(4,6).
 = 1+3 === 4 && 2+4 === 6
 B These are the row sums.
 C This is the diagonal.
 D These are the other two entries.
 # rprog-t4-m-10
 Q Fill the columns first, then read the diagonal.
+W matrix() fills by column, so the columns are (1,3) and (2,4).
+W So the matrix is [[1,2],[3,4]].
+W diag() of a matrix returns its diagonal entries: c(1,4).
 = why The columns are (1, 3) and (2, 4).
 A This is the first row.
 C These are the other two entries.
 D This is the second column.
 # rprog-t4-m-11
 Q Ask what a zero determinant forbids.
+W The inverse of a matrix contains the factor 1/det(A).
+W With det(A) = 0 this cannot be formed, so A has no inverse.
+W Such a matrix is called singular.
 = why No inverse exists.
 A Its determinant is 1.
 B Its determinant is 1 or −1.
 D A diagonal matrix can have any determinant.
 # rprog-t4-m-12
 Q Swap the two numbers.
+W t(A) turns rows into columns.
+W A has 4 rows and 2 columns, so t(A) has 2 rows and 4 columns.
+W So the value of dim(t(A)) is c(2,4).
 = why Rows become columns.
 A Nothing has changed.
 B This is the number of entries.
@@ -548,6 +650,9 @@ B Only one of them runs.
 D One of them runs.
 # rprog-t5-m-04
 Q Ask what an arrow does.
+W x <- 5 stores 5 under the name x.
+W An assignment gives its value invisibly, so nothing is shown.
+W To see it, write print(x) or call x at the console.
 = why It stores, and it shows nothing.
 A Storing is silent.
 B Storing is silent there too.
@@ -572,6 +677,9 @@ C They do not run.
 D They do not change.
 # rprog-t5-m-07
 Q Test the condition first.
+W x starts at 1, and the test 1 > 0 is TRUE.
+W So the first branch runs: x = 1 + 4 = 5.
+W The else part is skipped, and the last line returns 5.
 = 1+4
 A ~ This is the other branch.
 B ~ x has changed.
@@ -587,18 +695,27 @@ B ~ This does not match 1 × 2 × 3.
 C ~ x has changed.
 # rprog-t5-m-09
 Q Ask what showing does.
+W print(x) shows the value of x on the screen.
+W It contains no assignment, so x keeps its value.
+W It also returns x invisibly, so nothing new is created.
 = why It leaves the value alone.
 B Nothing is stored.
 C Nothing is removed.
 D It shows the x that is found first.
 # rprog-t5-m-10
 Q Ask whether y follows x.
+W y <- x gives y the value that x has at that moment, 4.
+W Later x <- 7 changes only x.
+W So y is still 4.
 = why It took the value once.
 A ~ y does not follow.
 C ~ Nothing is added.
 D ~ y has a value.
 # rprog-t5-m-11
 Q Ask whether the body can run zero times.
+W A while loop has the form while(condition){body}.
+W R tests the condition, and only if it is TRUE does it run the body.
+W This test is made before each iteration.
 = why It can, so the test comes first.
 A Then the body would always run once.
 B It is tested every time.
@@ -632,6 +749,9 @@ C ~ This stops one step early.
 D ~ This does not match 1 + 2 + 3 + 4.
 # rprog-t5-m-15
 Q Test the condition first.
+W x is 2, so x==2 is TRUE.
+W The if part runs and sets x to 8.
+W Then x+1 = 8 + 1 = 9.
 = 8+1
 A ~ x has changed.
 B ~ The 1 is not added.
@@ -647,6 +767,9 @@ Q Test each claim.
 = why Storing is silent.
 # rprog-t5-m-18
 Q Test each claim.
+W Start from the rule: next skips one pass; break leaves the loop.
+W A chooses between two pieces of code. C is how while works. D is what break is for.
+W Statement B is false: next skips only the current iteration. Only one choice fits that.
 = why next stays in the loop.
 # rprog-t5-m-19
 Q Leave out i = 3.
@@ -693,18 +816,27 @@ B ~ This counts only the missing one.
 D A length is always known.
 # rprog-t6-m-04
 Q Answer the question for each value.
+W is.na() tests each entry on its own.
+W 2 is not missing, NA is missing and 4 is not missing.
+W So the result is FALSE, TRUE, FALSE.
 = why Only the second one is missing.
 A This answers the opposite question.
 B ~ This is the place, not the answer.
 C The answer is always known.
 # rprog-t6-m-05
 Q Ask how many numbers come back.
+W range() returns two numbers: the smallest and the largest.
+W Here these are 2 and 9.
+W The result is c(2,9); the difference 7 would need diff(range(x)).
 = min(2,5,9) === 2 && max(2,5,9) === 9
 B ~ This is the distance between the two.
 C ~ This is only the largest.
 D 5 is not the smallest.
 # rprog-t6-m-06
 Q Turn each value into TRUE or FALSE, then add.
+W is.na(x) gives TRUE for each missing value.
+W When added, TRUE counts as 1 and FALSE as 0.
+W So sum(is.na(x)) is the number of missing values.
 = why Each TRUE counts as 1.
 A This counts all places.
 C This counts the known ones.
@@ -738,12 +870,18 @@ C ~ This counts all places.
 D The count is always known.
 # rprog-t6-m-10
 Q Ask whether x changes.
+W Without it, mean(c(1,NA,3)) is NA.
+W na.rm=TRUE tells the function to leave out the missing values first.
+W This affects only that calculation; x itself is not changed.
 = why It does not, as this is only an option of one call.
 A The vector stays as it is.
 C Inf is not missing.
 D Nothing is filled in.
 # rprog-t6-m-11
 Q Ask whether it counts as missing.
+W NaN means "not a number", for example 0/0.
+W is.na() returns TRUE for both NA and NaN.
+W is.nan() is the one that tells them apart.
 = why This function answers yes for both kinds.
 A It does count.
 B The answer is always known.
@@ -810,6 +948,9 @@ B ~ This does not match 13/3.
 D ~ This does not match 13/3.
 # rprog-t6-m-20
 Q Move the largest value far away.
+W The mean, the range and the standard deviation all use the size of every value.
+W The median uses only the middle of the ordered values.
+W Making the largest value even larger does not move the middle, so the median is less sensitive.
 = why The middle value stays where it is.
 A It moves with every value.
 B It moves with every value.
@@ -826,6 +967,9 @@ C That makes a grid of one kind.
 D That makes a table.
 # rprog-t7-m-02
 Q Ask whether the box is kept.
+W Single brackets keep the type of the object.
+W Taken from a list, the result is still a list.
+W So x[1] is a list with one element; x[[1]] would give the element itself.
 = why Single brackets keep the box.
 A Double brackets do that.
 C Another function does that.
@@ -859,12 +1003,18 @@ C That gives both ends.
 D That puts values in order.
 # rprog-t7-m-06
 Q Ask what is made for reading.
+W format() prepares values for display, for example with fixed decimals.
+W The result is text in quotation marks.
+W So it is character output, and arithmetic on it does not work.
 = why Text is.
 A The result can no longer be added.
 C It makes no categories.
 D It makes no grid.
 # rprog-t7-m-07
 Q Ask whether the box is kept.
+W Double brackets take out the element itself.
+W The first element of the list is a, with the value 12.
+W So x[[1]] is the number 12, not a list.
 = why It is not, so the content comes out.
 A Single brackets give that.
 B That is the second part.
@@ -880,6 +1030,9 @@ B ~ More than one is given.
 C The count is always known.
 # rprog-t7-m-09
 Q Find the place of each value in the list of names.
+W A factor stores each value as the position of its level.
+W The levels are low, medium, high, so the codes are 1, 2, 3.
+W The data are low and high, so the result is c(1,3).
 = ["low","high"].map(v=>["low","medium","high"].indexOf(v)+1).join() === "1,3"
 B The unused one takes place 2.
 C The first name has place 1.
@@ -983,6 +1136,9 @@ C That makes categories.
 D That makes a box of parts.
 # rprog-t8-m-02
 Q Ask which index comes first.
+W A data frame is indexed like a matrix: [rows, columns].
+W i comes before the comma, so it selects rows.
+W j comes after the comma, so it selects columns.
 = why The first place is for rows.
 A That is the second place.
 C Names can be used in both places.
@@ -1025,12 +1181,18 @@ C That is the other axis.
 D That is the kind of plot.
 # rprog-t8-m-07
 Q Ask which number comes first.
+W dim() returns the number of rows, then the number of columns.
+W Each variable has 3 values, so there are 3 rows.
+W There are two variables, id and score, so the result is c(3,2).
 = why Rows come first.
 A The two are swapped.
 B There are two columns.
 D This is the number of entries.
 # rprog-t8-m-08
 Q Put the test in the row place.
+W df$score>50 gives TRUE or FALSE for each row.
+W To select rows, put this before the comma.
+W Leave the part after the comma empty to keep all columns: df[df$score>50,].
 = why The empty place after the comma keeps all columns.
 A This gives only TRUE and FALSE.
 B This picks columns.
@@ -1046,6 +1208,9 @@ C Those stay.
 D The order stays.
 # rprog-t8-m-10
 Q Ask for two variables at once.
+W Each unit gives two numbers, x and y.
+W To see how they vary together, draw one point for each pair.
+W This is a scatter plot, made by plot(x,y).
 = why Each pair becomes a point.
 A That shows one variable.
 C That shows one variable.
@@ -1185,6 +1350,9 @@ C That counts words.
 D That changes the view.
 # rprog-t9-m-07
 Q Ask what must be ready before the text starts.
+W A LaTeX file has a preamble, before \begin{document}, and a body after it.
+W Packages change how the whole document is processed, so they must be loaded first.
+W So \usepackage lines go in the preamble.
 = why Packages must be loaded first.
 A Nothing is read there.
 B They are loaded once.

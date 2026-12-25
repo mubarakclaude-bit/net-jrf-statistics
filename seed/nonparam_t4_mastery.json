@@ -21,9 +21,9 @@
    "explanation": "d is the difference of the two ranks for each observation. Option B uses Σd, which is always zero and would make ρ equal 1 for every data set. The 6 comes from the variance of the ranks, (n² − 1)/12.",
    "check": "At Σd² = 0 the formula must give ρ = 1, and at reversed ranks, where Σd² = n(n² − 1)/3, it must give −1. Both hold.",
    "work": [
-    "ρ = 1 − 6Σd²/[n(n² − 1)].",
-    "So C.",
-    "Trap: Σd is always 0."
+    "Spearman's ρ is Pearson's r worked out on ranks.",
+    "Without ties, the mean and variance of ranks 1 to n are fixed, so r depends only on d = the rank difference.",
+    "It simplifies to ρ = 1 − 6Σd²/[n(n² − 1)]. The plain sum Σd is always 0."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Check the value for equal rankings.",
@@ -86,8 +86,9 @@
    "answer": "D",
    "explanation": "Reversal is the furthest apart two rankings can be, so ρ attains its lower bound. The corresponding Σd² is its maximum, n(n² − 1)/3 — verified as 40, 70 and 330 at n = 5, 6 and 10 — and substituting gives 1 − 2 = −1 for every n.",
    "work": [
-    "Reversed ranks: Σd² = n(n² − 1)/3.",
-    "ρ = 1 − 2 = −1."
+    "For exactly reversed ranks, Σd² takes its largest value, n(n² − 1)/3.",
+    "Put it into ρ = 1 − 6Σd²/[n(n² − 1)]: the fraction becomes 6/3 = 2.",
+    "So ρ = 1 − 2 = −1."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Work out a small case.",
@@ -181,8 +182,9 @@
    "answer": "D",
    "explanation": "τ = (C − D)/[n(n − 1)/2], where a pair is concordant if both variables order it the same way and discordant if they order it oppositely. That makes τ a difference of probabilities — P(concordant) − P(discordant) — which is a more direct reading than ρ offers. Option B describes Spearman's ρ.",
    "work": [
-    "τ = (C − D)/[n(n − 1)/2].",
-    "Concordant and discordant pairs: D."
+    "Take any two observations. They are concordant if x and y order them the same way, and discordant if not.",
+    "Let C and D be the two counts.",
+    "τ = (C − D)/[n(n − 1)/2], so it is defined by these pairs."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Ask what is counted.",
@@ -246,8 +248,9 @@
    "explanation": "The maximum occurs at reversed ranks and equals n(n² − 1)/3 = 10(99)/3 = 330. Option C, 165, is half of it — the value that makes ρ exactly zero. Option D is n(n² − 1) itself, the formula's denominator.",
    "check": "Substituting 330 must give ρ = −1: 1 − 6(330)/990 = 1 − 2 = −1 ✓.",
    "work": [
-    "Max Σd² = n(n² − 1)/3.",
-    "= 10 × 99/3 = 330."
+    "Σd² is largest when one ranking is the exact reverse of the other.",
+    "The maximum is n(n² − 1)/3.",
+    "For n = 10: 10 × 99/3 = 330."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Use the value for reversed ranks.",
@@ -427,8 +430,9 @@
    "answer": "D",
    "explanation": "r measures closeness to a STRAIGHT LINE and is built from distances, so a consistently monotone but curved relationship understates and a single extreme pair over-contributes. Ranks keep only the ordering, which removes both problems. Option C is when r is at its most reliable, not least.",
    "work": [
-    "Monotone but curved, or leverage points.",
-    "Ranks fix both: D."
+    "Pearson's r measures how close points are to a straight line, using actual distances.",
+    "A steady but curved relation, or one extreme point, can therefore mislead it.",
+    "Ranks keep only the order, so they handle both cases better."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Ask what ranks keep and what they remove.",
@@ -459,8 +463,9 @@
    "explanation": "At n=10, Var(ρ_s)=1/(10−1)=0.111111. Option A is the null variance of Kendall's τ, 2(25)/[9×10×9]=0.061728. It is smaller for n>2 and equal to Spearman's variance at n=2 (both 1). Option D is the variance of the ranks themselves.",
    "check": "At n=2 both null variances equal 1; for n>2 Kendall's null variance is smaller.",
    "work": [
-    "Var(ρ) under H₀ = 1/(n − 1).",
-    "So C. (A is Kendall's.)"
+    "Under independence, every pairing of the ranks is equally likely.",
+    "The variance of the correlation over all pairings is 1/(n − 1).",
+    "This holds for ρ; Kendall's τ has a different null variance, 2(2n + 5)/[9n(n − 1)]."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Tell the two rank measures apart.",
@@ -490,8 +495,9 @@
    "answer": "B",
    "explanation": "The null distribution is discrete and its smallest tail is 1/n!, so no result on three items can reach 5%. The minimum usable sample is n = 4, where perfect agreement gives 1/24 = 0.0417; at n = 5 it is 1/120 = 0.0083. The coefficient's value is irrelevant — the floor is set by the number of permutations.",
    "work": [
-    "Smallest tail = 1/3! = 1/6 ≈ 0.167.",
-    "Never below 5% at n = 3: B."
+    "Under H₀, each of the 3! = 6 orderings is equally likely.",
+    "Only one of them agrees perfectly, so P(ρ = 1) = 1/6 ≈ 0.167.",
+    "This is above 0.05, so even perfect agreement is not significant with three items."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Count the possible orders.",
@@ -639,8 +645,9 @@
    "answer": "B",
    "explanation": "Obtaining the coefficient and establishing that it means something are separate steps, and only the first is being tested. A one-sided probability of 0.165 means Σd² ≤ 108 arises in about one in six random pairings of ten ranks, so the value sits comfortably within what unrelated rankings produce. Ten annual observations is simply a small sample.",
    "work": [
-    "p ≈ 0.165: not significant.",
-    "Compute, but no relationship shown: B."
+    "The p-value is the chance of a ρ this large if there is no relationship.",
+    "0.165 means about one random pairing in six, which is not unusual, and it is above 0.05.",
+    "So ρ can be computed correctly, but the data do not show a relationship."
    ],
    "concept": "nonparam-t4.rankcorr",
    "asked": "Compare the p-value with 0.05.",

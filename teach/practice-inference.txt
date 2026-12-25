@@ -2,6 +2,9 @@
 == inference_concept_1
 # w1c1
 Q Say what sufficiency means.
+W Fix the value of T and look at what can still vary in the sample.
+W If its law does not contain θ, the rest of the sample says nothing more about θ.
+W T has then kept all the information, which is what sufficient means.
 = why By definition the sample given a sufficient T has a distribution without θ.
 B Unbiased means that the average equals θ. A sufficient statistic can be biased, like X₍ₙ₎ for U(0, θ).
 C Small variance describes an estimator. Sufficiency says how much information T keeps.
@@ -62,6 +65,9 @@ C p is the mean, not the factor of x in the exponent.
 D 1 − p is the factor in front, not the factor of x in the exponent.
 # w1c11
 Q Say what completeness rules out.
+W Take any function g with E[g(T)] = 0 for every θ.
+W T is complete if the only such function is zero itself.
+W In symbols: E[g(T)] = 0 for all θ implies g(T) = 0 almost surely.
 = why Complete means that only the zero function of T has mean 0 for every θ.
 A Minimal is a different property: some minimal sufficient statistics are not complete.
 B Zero variance would make T a constant.
@@ -80,12 +86,18 @@ C The range minus its mean has mean 0 for every θ but is not 0.
 D The range is a length between 0 and 1; it does not estimate the position θ.
 # w1c14
 Q Say what completeness adds to sufficiency.
+W Bahadur's theorem says that a complete sufficient statistic is minimal sufficient.
+W So it is the shortest summary that keeps all the information.
+W The converse fails: in U(θ, θ + 1) the minimal sufficient statistic is not complete.
 = why Bahadur's theorem: complete and sufficient implies minimal sufficient.
 A An ancillary statistic carries no information on θ; a sufficient one carries all of it.
 C ΣXᵢ is complete and sufficient for a Poisson mean, but its expectation is nλ.
 D Efficiency describes an estimator and its variance, not a sufficient statistic.
 # w1c15
 Q Name the two kinds of statistic in Basu's theorem.
+W A complete sufficient statistic holds all the information about θ.
+W An ancillary statistic has a law free of θ, so it holds none on its own.
+W Basu's theorem says that these two statistics are independent.
 = why Basu: a complete sufficient statistic is independent of every ancillary statistic.
 A Two sufficient statistics carry the same information, so they are far from independent.
 B Both estimate the centre and move together.
@@ -152,6 +164,9 @@ C The variance 1/[nI(θ)] goes to 0 as n grows, so it is consistent.
 D They often agree, but the property that follows at once is the least variance.
 # w1c26
 Q Find the expectation of E(h | T).
+W The new estimator is E(h | T).
+W By the tower property its mean is E[E(h | T)] = E(h).
+W h is unbiased for τ(θ), so the new estimator is too; only the variance can fall.
 = why E[E(h | T)] = E(h) = τ(θ), by the tower property.
 A Conditioning does not invert the target.
 C The expectation is fixed: it is that of h.
@@ -170,6 +185,9 @@ B This has the divisor n − 1, which makes it unbiased but not the maximum.
 C This is S² written out, with divisor n − 1.
 # w1c29
 Q Find the property that comes from the form of the likelihood.
+W By factorisation, L(θ) = g(T, θ)h(x), so θ enters only together with T.
+W The value of θ that maximises L therefore depends on the data only through T.
+W The other claims fail: MLEs can be biased, can be non-unique, and are efficient only for large samples.
 = why The likelihood depends on the data only through T, so a unique maximum does too.
 B The MLE of σ² in a normal sample has mean (n − 1)σ²/n.
 C For U(θ, θ + 1) a whole interval of values maximises the likelihood.
@@ -177,6 +195,9 @@ D Efficiency holds in the limit; in a finite sample the MLE can even be biased.
 E The likelihood depends on the data only through any sufficient statistic, so its maximiser, when there is only one, is a function of it. MLEs can be biased (σ̂²), need not be unique (U(θ, θ + 1)), and are efficient only asymptotically.
 # w1c30
 Q Say what happens to the estimate when the parameter is transformed.
+W Calling the parameter g(θ) instead of θ gives the same models new names.
+W The likelihood of each model does not change, so the best model is the same one.
+W It was θ̂ before, so now it is g(θ̂).
 = why Relabelling θ as g(θ) does not change the likelihood values, so the maximum moves to g(θ̂).
 A Invariance uses the estimate itself, not an expectation.
 C Invariance uses the estimate itself, not its mean.
@@ -201,12 +222,18 @@ C The fraction is upside down; the mean is above θ, not below.
 D This would go to 0 as n grows, but the MLE is consistent.
 # w1c34
 Q Use invariance to go from the rate to the mean.
+W For an exponential law with rate θ, the MLE is θ̂ = 1/X̄.
+W By invariance, the MLE of 1/θ is 1/θ̂.
+W This gives the result 1/(1/X̄) = X̄.
 = why The MLE of θ is 1/X̄, so the MLE of 1/θ is X̄.
 A This is the MLE of the rate θ.
 C This equals 1/X̄, the MLE of the rate θ.
 D The total must be divided by n.
 # w1c35
 Q Set the population mean equal to the sample mean.
+W The mean of U(0, θ) is the midpoint, θ/2.
+W The method of moments sets this equal to the sample mean: θ/2 = X̄.
+W Solve for θ: θ̃ = 2X̄.
 = near(2*integ(x => x, 0, 1), 1)
 A This is the MLE.
 B The mean of U(0, θ) is θ/2, so X̄ estimates half of θ.
@@ -225,6 +252,9 @@ C This is the mean of the score, which is 0.
 D This is the variance of the estimator. It is about the inverse of the information.
 # w1c38
 Q Add the information of n independent observations.
+W For independent observations, the likelihoods multiply, so the log-likelihoods add.
+W Each observation then adds the same information I(θ).
+W The n independent observations together give nI(θ).
 = why The log-likelihoods add, so their second derivatives add: n times I(θ).
 A The information grows in proportion to n, not to n².
 C This is the information in one observation.
@@ -237,6 +267,9 @@ B This is one of two parts; add 1/(1 − p).
 D The information in one observation has no n, and the part for x = 0 is missing.
 # w1c40
 Q Say what allows an unbiased estimator to go below the bound.
+W Under the regularity conditions, no unbiased estimator has a variance below the bound.
+W So if one does, the conditions must fail.
+W The usual reason is a support that depends on θ, as in U(0, θ).
 = why The bound is proved under regularity conditions, so going below it means that one of them fails.
 A It can really happen: the corrected maximum for U(0, θ) has variance θ²/[n(n + 2)].
 B The estimator is unbiased, as the question says.
@@ -278,6 +311,9 @@ Q Put p = 0.25 into 1/[p(1 − p)].
 = near(1/(0.25*0.75), 5.333, 0.001)
 # w1n12
 Q Divide the variance of one observation by n.
+W For one Bernoulli observation, I(p) = 1/[p(1 − p)].
+W The bound for n observations is 1/[nI(p)] = p(1 − p)/n.
+W = (0.25 × 0.75)/20 = 0.1875/20 = 0.009375.
 = near(0.25*0.75/20, 0.009375)
 # w1n13
 Q Compare σ²/n with the variance of X̄.
@@ -308,12 +344,18 @@ Q Estimate the rate, then put it into e^(−2θ).
 = near(6/15, 0.4) && near(exp(-0.8), 0.449, 0.001)
 # w1n22
 Q Put n and the total into ((n − 1)/n)^Σxᵢ.
+W The indicator of X₁ = 0 is unbiased for e^(−λ).
+W Given ΣXᵢ = t, X₁ ~ Bin(t, 1/n), so its conditional mean is ((n − 1)/n)ᵗ, the UMVUE.
+W With n = 4 and t = 6: (3/4)⁶ = 729/4096 ≈ 0.178.
 = near((3/4)**6, 0.178, 0.001)
 # w1n23
 Q Work out the three estimates from the largest value and the mean.
 = near(5/4*10, 12.5) && near(2*5.5, 11)
 # w1n24
 Q Add the information 1/λ over 20 observations, then invert it.
+W For one Poisson observation, I(λ) = 1/λ = 1/4.
+W For 20 observations the information is 20 × 1/4 = 5.
+W The bound is 1/5 = 0.2, which is also λ/n = 4/20.
 = near(20/4, 5) && near(4/20, 0.2)
 # w1n25
 Q Notice that θ is the mean, so the rate is 1/θ.
@@ -441,6 +483,9 @@ B The number still working is n − r, not r − 1.
 C This counts n − 1 items as still working; r of the n have failed, so n − r are.
 # j26-q57
 Q Find the mean, the variance and the law of the minimum.
+W Start from the rule: X = θ + E with E ~ Exponential(1), so E(X) = θ + 1 and V(X) = 1.
+W A: X̄ₙ → E(X) = θ + 1 by the law of large numbers. B: P(Y > y) = e^(−n(y − θ)), an exponential law with rate n.
+W Statements C and D are false: V(X̄ₙ) = 1/n, and the limit is θ + 1, not θ.
 = near(integ(x => x*exp(-(x-2)), 2, 42), 3, 1e-6) && near(integ(x => (x-3)**2*exp(-(x-2)), 2, 42), 1, 1e-6)
 # j26-q61
 Q Decide what conditioning on a sufficient statistic guarantees.

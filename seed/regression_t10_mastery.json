@@ -181,9 +181,9 @@
       "answer": "B",
       "explanation": "With one endogenous regressor and one valid excluded instrument, 2SLS reduces to the reduced-form/first-stage ratio.",
       "work": [
-        "One instrument, one endogenous regressor.",
-        "2SLS = the IV/Wald ratio.",
-        "So B."
+        "With one instrument and one endogenous regressor, X′Z and Z′Z are single numbers.",
+        "2SLS is (X′P_ZX)⁻¹X′P_ZY, and the common factors cancel.",
+        "What remains is Z′Y/Z′X, the reduced form over the first stage: the IV or Wald ratio."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Put one instrument into the formula.",
@@ -213,9 +213,9 @@
       "answer": "C",
       "explanation": "The projection matrix P_Z replaces the ordinary OLS projection in the cross-products.",
       "work": [
-        "Replace X by P_ZX in OLS.",
-        "β̂ = (X′P_ZX)⁻¹X′P_ZY.",
-        "So C."
+        "Stage one replaces X by its fitted values P_ZX.",
+        "Stage two is OLS of Y on P_ZX, which gives (X′P_Z′P_ZX)⁻¹X′P_Z′Y.",
+        "P_Z is symmetric and idempotent, so this is (X′P_ZX)⁻¹X′P_ZY."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Put the fitted regressors into least squares.",
@@ -278,9 +278,9 @@
       "answer": "A",
       "explanation": "All included exogenous regressors belong in Z, even though they are not excluded instruments.",
       "work": [
-        "Included controls instrument themselves.",
-        "Keep W in Z.",
-        "So A."
+        "W is exogenous, so it is a valid instrument for itself.",
+        "Leaving it out would give fitted values that are still correlated with the part of W left in the error.",
+        "So Z contains W together with the excluded instruments."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask what to do with a clean control.",
@@ -310,9 +310,9 @@
       "answer": "B",
       "explanation": "The first-stage projection retains the instrument-predicted component of the endogenous regressor.",
       "work": [
-        "X̂ keeps only the part of X driven by Z.",
-        "That part is clean of u.",
-        "So B."
+        "X is made of a part explained by Z and a part linked to the error u.",
+        "The first-stage fitted value keeps only the part explained by Z.",
+        "Z is exogenous, so this part is not correlated with u and can be used in stage two."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask which part of the regressor is kept.",
@@ -375,9 +375,9 @@
       "answer": "D",
       "explanation": "The second-stage fitted regressors are generated; the covariance calculation must use the 2SLS formula.",
       "work": [
-        "Stage-2 residuals use X̂, not X.",
-        "So the naive SE are wrong; use the 2SLS formula.",
-        "So D."
+        "The error variance must come from the residuals y − Xβ̂, with the original X.",
+        "Running OLS in stage two uses y − X̂β̂ instead.",
+        "So the printed standard errors are generally wrong, and the 2SLS formula is needed."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Ask which residuals are used.",
@@ -463,8 +463,9 @@
         }
       },
       "work": [
-        "Tool: Z holds controls plus excluded instruments; stage 2 uses fitted values.",
-        "Settle statement B (false: included controls also belong in Z): only option B is left."
+        "Start from the rule: Z holds controls plus excluded instruments; stage 2 uses fitted values.",
+        "A holds as an exogenous control is its own instrument. C is the definition of stage two. D is false: those residuals use X̂ instead of X.",
+        "Statement B is false: included controls also belong in Z. Only one choice fits that."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Test each claim.",
@@ -611,8 +612,9 @@
         }
       },
       "work": [
-        "Tool: P_Z is symmetric and idempotent; it projects onto col(Z).",
-        "Settle statement B (false: P_Z P_Z = P_Z, so it is idempotent): only option B is left."
+        "Start from the rule: P_Z is symmetric and idempotent; it projects onto col(Z).",
+        "A and C hold since P_Z = Z(Z′Z)⁻¹Z′ is a projection. D is false: the projection is onto the columns of Z.",
+        "Statement B is false: P_Z P_Z = P_Z, so it is idempotent. Only one choice fits that."
       ],
       "concept": "regression-t10.tsls",
       "asked": "Test each claim.",

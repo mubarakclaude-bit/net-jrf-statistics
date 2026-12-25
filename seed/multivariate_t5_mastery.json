@@ -20,8 +20,9 @@
    "answer": "A",
    "explanation": "The outer product of a p×1 vector and its 1×p transpose is a p×p matrix.",
    "work": [
-    "(p×1)(1×p).",
-    "= p×p: A."
+    "Z is a column with p rows and 1 column.",
+    "Z′ is a row with 1 row and p columns.",
+    "(p × 1)(1 × p) gives a p × p matrix."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Multiply a column by a row.",
@@ -83,8 +84,9 @@
    "answer": "C",
    "explanation": "Each independent normal vector contributes one outer product, so the degrees of freedom equal n.",
    "work": [
-    "W = Σ₁ⁿ ZᵢZᵢ′.",
-    "df = n terms: C."
+    "The definition is W = Z₁Z₁′ + … + ZₙZₙ′.",
+    "Each independent vector adds one term, like one squared normal in a χ².",
+    "So the degrees of freedom are the number of vectors, n."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Count the terms in the sum.",
@@ -114,8 +116,9 @@
    "answer": "D",
    "explanation": "Each outer product ZZ′ is symmetric, and sums of symmetric matrices are symmetric.",
    "work": [
-    "Each ZZ′ is symmetric.",
-    "A sum of symmetric matrices is symmetric: D."
+    "Transpose one term: (ZZ′)′ = ZZ′, so it is symmetric.",
+    "A sum of symmetric matrices is symmetric.",
+    "So W is always symmetric."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Swap rows and columns of ZZ′.",
@@ -146,8 +149,9 @@
    "explanation": "The degrees of freedom equal the number of independent vectors, which is five.",
    "check": "n=5.",
    "work": [
-    "df = number of vectors.",
-    "= 5. (3 is the dimension.)"
+    "The degrees of freedom count the independent vectors added.",
+    "Here there are 5 of them.",
+    "The 3 is the length of each vector, which sets the order of the matrix, not its df."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Count the vectors.",
@@ -177,8 +181,9 @@
    "answer": "B",
    "explanation": "The expected outer product of each zero-mean vector is Σ, so n terms have expectation nΣ.",
    "work": [
-    "E(ZZ′) = Σ for each term.",
-    "n terms: nΣ."
+    "Each Zᵢ has mean 0, so E(ZᵢZᵢ′) = Cov(Zᵢ) = Σ.",
+    "W adds n such terms.",
+    "This means that E(W) = nΣ."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Average each term, then add.",
@@ -209,8 +214,9 @@
    "explanation": "The matrices are independent and share scale Σ, so their degrees of freedom add to seven.",
    "check": "3+4=7.",
    "work": [
-    "Independent, same Σ: df add.",
-    "3 + 4 = 7."
+    "The first matrix is a sum of 3 outer products and the second a sum of 4.",
+    "They are independent and share the same Σ, so together they are one sum of outer products.",
+    "Its df are 3 + 4 = 7."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Add the two counts of vectors.",
@@ -240,8 +246,9 @@
    "answer": "D",
    "explanation": "The transformed covariance is Σ⁻¹/²ΣΣ⁻¹/²=Iₚ, so the vector is whitened.",
    "work": [
-    "Cov = Σ⁻¹ᐟ²ΣΣ⁻¹ᐟ².",
-    "= Iₚ: D."
+    "For a linear map A, Cov(AZ) = AΣA′.",
+    "Take A = Σ⁻¹ᐟ², which is symmetric.",
+    "Cov = Σ⁻¹ᐟ²ΣΣ⁻¹ᐟ² = Iₚ."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Multiply Σ by its root inverse on both sides.",
@@ -271,8 +278,9 @@
    "answer": "A",
    "explanation": "Estimating the sample mean uses one degree of freedom, leaving n−1 for the sample covariance matrix.",
    "work": [
-    "One df spent on x̄.",
-    "(n − 1)S ~ Wₚ(n − 1, Σ): A."
+    "(n − 1)S = Σ(xᵢ − x̄)(xᵢ − x̄)′.",
+    "The n deviations add to 0, so they carry only n − 1 independent vectors.",
+    "So (n − 1)S ~ Wₚ(n − 1, Σ)."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Ask how many deviations are free.",
@@ -391,8 +399,9 @@
     }
    },
    "work": [
-    "Tool: Wₚ(n, Σ) — p the order, n the count, Σ the scale.",
-    "Settle statement D (false: the order is p; n counts vectors, and they need not match): only option D is left."
+    "Start from the rule: Wₚ(n, Σ) — p the order, n the count, Σ the scale.",
+    "A holds as each ZZ′ is symmetric. B and C are read from the definition W = ΣZᵢZᵢ′ with Zᵢ ~ Nₚ(0, Σ).",
+    "Statement D is false: the order is p; n counts vectors, and they need not match. Only one choice fits that."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Test each claim.",
@@ -599,8 +608,9 @@
    "explanation": "Whitening by the inverse square root of Σ changes the Wishart scale from Σ to I₄, while the degrees of freedom remain nine.",
    "check": "Σ⁻¹/²ΣΣ⁻¹/²=I₄; dimension 4 and degrees of freedom 9 are unchanged.",
    "work": [
-    "Whitening: Σ → I₄.",
-    "Order 4 and df 9 unchanged: W₄(9, I₄)."
+    "W = ΣZᵢZᵢ′ with 9 vectors Zᵢ ~ N₄(0, Σ).",
+    "Σ⁻¹ᐟ²WΣ⁻¹ᐟ² is the same sum for Yᵢ = Σ⁻¹ᐟ²Zᵢ, and Yᵢ ~ N₄(0, I₄).",
+    "There are still 9 vectors of length 4, so the law is W₄(9, I₄)."
    ],
    "concept": "multivariate-t5.wishart",
    "asked": "Ask what whitening changes.",

@@ -37,6 +37,9 @@ B This is the cdf of the smallest observation.
 C This is the same as 1 − e^(−7x), the cdf of the smallest.
 # pr-t1-m-07
 Q Find the chance that all n observations exceed x.
+W The minimum exceeds x only if all n values exceed x.
+W P(X₍₁₎ > x) = (e^(−x/θ))ⁿ = e^(−nx/θ).
+W This is an exponential law whose mean is θ/n.
 = why The rates add, so the smallest has rate n/θ.
 B This is the mean of one observation. The smallest is lower on average.
 C The smallest cannot be larger on average than one observation.
@@ -55,6 +58,9 @@ B This is the mean of the largest value alone.
 D This is close for large n, but the exact divisor is n + 1.
 # pr-t1-m-10
 Q Count how many samples give the same sorted values.
+W Take any increasing set x₁ < … < xₙ.
+W The n labelled observations can give it in n! orders, each with density f(x₁)⋯f(xₙ).
+W Add them: n! f(x₁)⋯f(xₙ) for x₁ < ⋯ < xₙ, and 0 elsewhere.
 = why Each sorted vector comes from n! orderings.
 A This is not a density for the sorted sample: the cdf power does not belong.
 B Sorted values cannot appear in every order, and the factor n! is missing.
@@ -82,6 +88,9 @@ B The smallest value is held close to 0.
 C The largest value is held close to 1.
 # pr-t1-m-15
 Q Count the ways to place r − 1 below, one at x and n − r above.
+W For X₍ᵣ₎ to be at x, r − 1 values lie below x, one is at x and n − r lie above.
+W Count the ways to give the n observations these places.
+W This is n!/[(r − 1)! 1! (n − r)!] = n!/((r − 1)!(n − r)!).
 = why This is the multinomial count with groups of size r − 1, 1 and n − r.
 A This is the binomial count, which has no observation fixed at x.
 C The number above x is n − r, not n − r + 1.
@@ -103,6 +112,9 @@ C ~ This is much smaller than 0.8647 to the power 7.
 D [1-pow(1-exp(-2),7)] This is the probability that the largest exceeds 2.
 # pr-t1-m-19
 Q Compare the uniform scale with the original scale.
+W On the uniform scale, Var(U₍ᵣ₎) = r(n − r + 1)/[(n + 1)²(n + 2)], which is largest in the middle.
+W Going back to X multiplies distances by about 1/f(x).
+W In the tails of a normal f(x) is tiny, so the extremes are stretched most and become the more variable ones.
 = why A small step in F is a large step in x where the density is small.
 A Order statistics are dependent for every population.
 B A larger variance would stretch all of them equally.
@@ -128,12 +140,18 @@ B The density is constant in y, not curved.
 D The range of y is bounded by x.
 # pr-t2-m-04
 Q Take the midpoint of the interval.
+W Once X = x is given, treat x as a fixed number.
+W Y is then uniform on (0, x), and a uniform law has its mean at the midpoint.
+W (0 + x)/2 = x/2.
 = why A uniform law balances at the middle of (0, x).
 A This is the upper end of the interval.
 B This is the midpoint of (x, 1).
 C This is ∫ y dy over (0, x), before dividing by x.
 # pr-t2-m-06
 Q Take the midpoint of (y, 1).
+W Once Y = y is given, treat y as a fixed number.
+W X is then uniform on (y, 1), and a uniform law has its mean at the midpoint.
+W The mean is (1 + y)/2.
 = why A uniform law balances at the middle.
 A This is the midpoint of (0, y).
 C This is the length of the interval.
@@ -146,6 +164,9 @@ B Independence is stronger than zero correlation.
 D X and Y may have different laws.
 # pr-t2-m-08
 Q Say how much variance remains after Y is known.
+W For a bivariate normal pair, X given Y = y is normal with mean μ_X + ρ(σ_X/σ_Y)(y − μ_Y).
+W The share ρ² of the variance of X is explained by Y.
+W What remains is σ_X²(1 − ρ²), the same for every y.
 = why Knowing Y removes the share ρ² of the variance.
 A The share removed is ρ², not ρ.
 B This is the part explained by Y.
@@ -158,18 +179,27 @@ C Two normal variables can both take any values.
 D That needs ρ = 1 or −1.
 # pr-t2-m-10
 Q Divide the joint probability by that of the given event.
+W Conditional probability: P(A | B) = P(A and B)/P(B).
+W Take A as X = x and B as Y = y.
+W So p(x | y) = p(x, y)/p_Y(y).
 = why The condition is Y = y.
 A This is p(y | x), with X given.
 C This equals the joint probability only under independence.
 D The fraction is upside down.
 # pr-t2-m-11
 Q Say what every density must integrate to.
+W f(x | y) = f(x, y)/f_Y(y).
+W Integrate over x: the numerator becomes f_Y(y).
+W f_Y(y)/f_Y(y) = 1, as for any probability law.
 = why Total probability is 1 whatever is given.
 A ~ A total of zero would leave no probability.
 B This is the divisor used to build it.
 D This is the marginal density of X.
 # pr-t2-m-12
 Q Use the variance of a uniform law of length x.
+W Given X = x, Y is uniform on an interval of length x.
+W A uniform law on a length L has variance L²/12.
+W Put L = x: the variance is x²/12.
 = why Length²/12 with length x.
 A This is E(Y² | x), before subtracting the squared mean.
 B This is the mean.
@@ -212,19 +242,31 @@ C This is the height alone.
 D The variable y has been held fixed.
 # pr-t2-m-19
 Q Test each claim about the triangle.
+W Start from the rule: fix one variable and read the slice of the triangle 0 < y < x < 1.
+W A: at fixed x, y runs from 0 to x, so f_X(x) = 2x. B: 2/(2x) = 1/x is constant in y. D: the midpoint of (y, 1) is (1 + y)/2.
+W Statement C is false: at fixed y, x runs from y to 1. Only one choice fits that.
 = why Given Y = y, X lies between y and 1.
 # pr-t2-m-20
 Q Test each claim about a normal pair.
+W Start from the rule: bivariate normal conditionals are normal, with linear mean and constant variance σ_X²(1 − ρ²).
+W A, B and D are the standard facts; with ρ = 0 the joint density splits into two factors.
+W Statement C is false: σ_X²(1 − ρ²) is free of y. Only one choice fits that.
 = why The conditional variance σ²(1 − ρ²) does not involve y.
 == probability_t3_mastery
 # pr-t3-m-01
 Q Say what kind of object E(Y | X) is.
+W For a fixed x, E(Y | X = x) is a number, say g(x).
+W E(Y | X) means g(X), the same rule applied to the random X.
+W A function of a random variable is itself a random variable.
 = why Its value changes with the random X.
 A Its mean is E(Y), but it is not equal to E(Y) in general.
 B It is constant only in special cases, such as independence.
 D It is most useful when they are dependent.
 # pr-t3-m-02
 Q Name the within and between parts.
+W Y can vary for two reasons: it varies within each value of X, and the level changes with X.
+W The first is the average conditional variance, E[Var(Y | X)].
+W The second is the variance of the conditional mean, Var[E(Y | X)], and the two add.
 = why Variation comes from inside each group and from the group means.
 A The parts are added, not multiplied.
 B This is the within part only.
@@ -246,12 +288,18 @@ B This is the reciprocal of the variance.
 C This is the rate.
 # pr-t3-m-05
 Q Say what X tells about Y.
+W Independence means that the law of Y is the same for every value of X.
+W So its mean, given X = x, is the same for every x.
+W That constant is equal to E(Y).
 = why Knowing X changes nothing about Y.
 A ~ Zero would need E(Y) = 0.
 B That holds when Y is a function of X.
 D This is the mean of the wrong variable.
 # pr-t3-m-06
 Q Recall what a random Poisson rate produces.
+W Multiply the Poisson probability e^(−λ)λ^y/y! by the Gamma density of λ.
+W Integrate over λ; the integral is again of Gamma form.
+W The result is C(y + α − 1, y)p^α(1 − p)^y, a negative binomial.
 = why The extra spread makes the variance larger than the mean.
 A A random rate breaks mean = variance.
 C That comes from a binomial with a beta probability.
@@ -264,6 +312,9 @@ B This is upside down.
 C The division by λ² is missing.
 # pr-t3-m-08
 Q Add the variance of the rate to the mean.
+W Given X, Y is Poisson, so its mean and its variance are both X.
+W Var(Y) = E(X) + Var(X), while E(Y) = E(X).
+W So the variance is larger than the mean unless Var(X) = 0, which means that X is constant.
 = why Var(Y) = E(X) + Var(X).
 A This holds only for a constant rate.
 B The mean is one of its two parts.
@@ -282,6 +333,9 @@ B ~ The part from the random mean is missing.
 D Variances add. This could even be negative.
 # pr-t3-m-11
 Q Name a binomial whose probability follows a beta law.
+W Given X = x, P(Y = y) = C(n, y)x^y(1 − x)^(n − y).
+W Average this over the Beta(a, b) density of x.
+W The result is C(n, y)B(a + y, b + n − y)/B(a, b), the beta-binomial law.
 = why Integrating out the beta variable gives this family.
 B A random probability adds spread beyond the binomial.
 C That comes from a Poisson with a gamma rate.
@@ -297,6 +351,9 @@ C This ignores the spread of X.
 D The mean is E(X) = 3.
 # pr-t3-m-14
 Q Say what varies when the group changes.
+W Let X be the group. Then E(Y | X) is the mean level of that group.
+W Its variance says how much the group means differ from one another.
+W That is the between-group component; E[Var(Y | X)] is the within-group one.
 = why E(Y | X) is the mean of the group.
 A That is E[Var(Y | X)].
 C That is the variation left inside the groups.
@@ -309,6 +366,9 @@ C [2**2] This is the squared mean of X.
 D [1+9] This adds the two variances without averaging or adding the between part.
 # pr-t3-m-16
 Q Compare how averaging acts on Y and on Y².
+W Averages can be taken in stages: E[E(Y | X)] = E(Y), because expectation is linear.
+W Variance uses squares, and the mean of squares is not the square of the mean.
+W The difference is Var[E(Y | X)], which has to be added as a second term.
 = why E(E(Y | X)²) is not [E(Y)]².
 A A variance can be smaller than a mean.
 B It is often the larger part.
@@ -324,12 +384,18 @@ C [4] This is the ignored component itself.
 D [1+1/4] This has the two parts upside down.
 # pr-t3-m-19
 Q Say which prediction has the smallest mean squared error.
+W For a fixed x, the number c that minimises E[(Y − c)² | X = x] is the mean E(Y | X = x).
+W Doing this for each x gives the best function g(x).
+W So E(Y | X) is the function of X that minimises E[(Y − g(X))²].
 = why Any other function adds E[(E(Y | X) − g(X))²].
 B Correlation is unchanged by scaling, so it does not single it out.
 C Restricting to straight lines gives linear regression.
 D Absolute error leads to the conditional median.
 # pr-t3-m-20
 Q Ask what a single average rate leaves out.
+W Let X be a policyholder's own rate. Then E(Y) = E(X), so the average rate gives the right mean.
+W Var(Y) = E(X) + Var(X), which is larger than one Poisson rate allows.
+W Using a single rate sets Var(X) to 0, so bad years look rarer than they are.
 = why The spread of rates adds to the variance but not to the mean.
 A The mean was found to be accurate.
 B More data would show the same excess.
@@ -337,6 +403,9 @@ C The model has too little spread because rates differ between policies.
 == probability_t4_mastery
 # pr-t4-m-01
 Q Differentiate E(e^(tX)) once and set t = 0.
+W Start from the formula M(t) = E(e^(tX)).
+W Differentiate once inside the mean: M′(t) = E(Xe^(tX)).
+W Put t = 0: M′(0) = E(X).
 = why The derivative is E(Xe^(tX)).
 B The variance needs the second derivative as well.
 C This is the second derivative at 0.
@@ -349,18 +418,27 @@ C This is the central moment, which is the variance.
 D This is the variance, from the log of the MGF.
 # pr-t4-m-03
 Q Take the logarithm of the Poisson MGF.
+W The cumulant generating function is K(t) = log M(t).
+W For a Poisson law, M(t) = exp(λ(eᵗ − 1)).
+W Taking the log leaves K(t) = λ(eᵗ − 1).
 = why log exp(λ(eᵗ − 1)) = λ(eᵗ − 1).
 A This is the MGF of the constant λ.
 B This is the form for a normal law with mean zero.
 D This is a log of the gamma type.
 # pr-t4-m-04
 Q Differentiate λ(eᵗ − 1) three times at 0.
+W For a Poisson law, K(t) = λ(eᵗ − 1).
+W κ₃ is the third derivative of K at t = 0, and each derivative is λeᵗ.
+W At 0 this is λ, so κ₃ = 3.
 = 3
 A [1] This would need λ = 1.
 B [3**2] This squares λ.
 C [2*3] This doubles λ.
 # pr-t4-m-05
 Q Split the expectation of a product.
+W M_{X+Y}(t) = E(e^(t(X + Y))) = E(e^(tX) × e^(tY)).
+W X and Y are independent, so the mean of the product is the product of the means.
+W This gives M_X(t) × M_Y(t).
 = why e^(t(X+Y)) = e^(tX)e^(tY), and independence splits the mean.
 B The logs of the MGFs add, not the MGFs.
 C Division would suit removing a part from a sum.
@@ -376,12 +454,18 @@ C [5] This is n.
 D [5*.8] This is the mean number of failures.
 # pr-t4-m-07
 Q Multiply np by 1 − p.
+W One Bernoulli trial has variance p(1 − p) = 0.2 × 0.8 = 0.16.
+W The binomial is the sum of 5 independent trials, so variances add.
+W 5 × 0.16 = 0.8.
 = round(10*5*.2*.8)/10
 A [5*.2] This is the mean.
 B [.2] This is p.
 D [5*.8] This is n(1 − p).
 # pr-t4-m-08
 Q Integrate 2e^(−2x)e^(tx).
+W M(t) = ∫₀^∞ e^(tx) × 2e^(−2x) dx = 2∫₀^∞ e^(−(2 − t)x) dx.
+W The integral is finite only if 2 − t > 0, and then it equals 1/(2 − t).
+W So M(t) = 2/(2 − t) for t < 2.
 = near(integ(x=>2*exp(-2*x+.5*x),0,40), 2/1.5, 1e-3)
 A The sign of t is wrong.
 B This is the MGF for mean 2, which is rate 1/2.
@@ -406,6 +490,9 @@ C [2] This is the rate.
 D [4] This is the rate squared.
 # pr-t4-m-11
 Q Recall the first few cumulants.
+W K(t) = log M(t), so K′ = M′/M and K″ = M″/M − (M′/M)².
+W At t = 0, M = 1, M′ = E(X) and M″ = E(X²).
+W κ₂ = E(X²) − [E(X)]², which is the variance.
 = why The second derivative of log M at 0 is E(X²) − [E(X)]².
 A This is M″(0), not the derivative of the log.
 B This is κ₃.
@@ -418,6 +505,9 @@ B [.8*.3] The factor 1 − 2p is 0.6, not 0.3.
 C [5*.2] This is the mean.
 # pr-t4-m-13
 Q Multiply the two MGFs.
+W The MGF of Poisson(λ) is e^(λ(eᵗ − 1)).
+W For independent variables MGFs multiply, so the exponents add: 2 + 3 = 5.
+W The result is the MGF of Poisson(5).
 = why The exponents add to 5(eᵗ − 1).
 B The means add. They are not multiplied.
 C The sum can exceed 5.
@@ -430,6 +520,9 @@ C This is the derivative of the log MGF.
 D This is the MGF of an exponential law with mean 1.
 # pr-t4-m-15
 Q Take away what a normal law would give.
+W The first three cumulants are the mean, the variance and the third central moment.
+W From the fourth on they are no longer central moments: κ₄ = μ₄ − 3σ⁴.
+W Check with a normal law: μ₄ = 3σ⁴, so κ₄ = 0, as it should be.
 = why The normal law has μ₄ = 3σ⁴ and κ₄ = 0.
 A This is the fourth central moment.
 B The normal value is 3σ⁴, not σ⁴.
@@ -454,9 +547,15 @@ C 3σ⁴ is the fourth central moment.
 D The variance is κ₂.
 # pr-t4-m-19
 Q Test each claim about the Poisson law.
+W Start from the rule: K(t) = λ(eᵗ − 1), so every cumulant is λ; but κ₄ = μ₄ − 3σ⁴.
+W A is the log of the MGF. B holds as every derivative of λeᵗ at 0 is λ. D is κ₂ = λ.
+W Statement C is false: κ₄ = μ₄ − 3σ⁴ ≠ μ₄. Only one choice fits that.
 = 2+3*4 === 14
 # pr-t4-m-20
 Q Test each rule.
+W Start from the rule: independence multiplies MGFs and adds cumulant generating functions.
+W A is the product rule, and B is its logarithm. D holds as K_{aX}(t) = K_X(at), so the third derivative brings out a³.
+W Statement C is false: a shift changes κ₁ only. Only one choice fits that.
 = why Adding a constant moves only the first cumulant.
 == probability_t5_mastery
 # pr-t5-m-01
@@ -464,30 +563,45 @@ Q Ask for each: what is fixed and what is counted?
 = why Fixed trials give the binomial, waiting gives the geometric and negative binomial, rare events the Poisson.
 # pr-t5-m-02
 Q Look for a waiting law that forgets the past.
+W Let G(n) = P(X > n). Memoryless means G(m + n) = G(m)G(n).
+W Then G(2) = G(1)², G(3) = G(1)³, and so on, so G(n) = qⁿ.
+W This is the geometric distribution, and no other discrete law fits.
 = why P(X > m + n | X > m) = qⁿ = P(X > n).
 A Counts in one interval have no such rule.
 C Waiting for several successes depends on how many are already seen.
 D A fixed number of trials runs out.
 # pr-t5-m-03
 Q Compare the two for a Poisson law.
+W For a Poisson law, E(X) = λ.
+W E[X(X − 1)] = λ², so Var(X) = λ² + λ − λ² = λ.
+W The mean and the variance are therefore equal.
 = why Both are λ.
 A This describes a binomial.
 B This describes a negative binomial.
 D They are always equal.
 # pr-t5-m-04
 Q Divide npq by np.
+W The mean is np and the variance is npq.
+W Their ratio is npq/np = q.
+W q = 1 − p is less than 1, so the variance is less than the mean.
 = why The ratio is q, which is below 1.
 A This describes a negative binomial.
 B This describes a Poisson law.
 C The variance is at most n/4.
 # pr-t5-m-05
 Q Put r = 1.
+W The negative binomial waits for the r-th success.
+W With r = 1 it waits for the first success.
+W That waiting time is the geometric distribution.
 = why Waiting for one success is the geometric law.
 A The probabilities fall with each trial.
 C No number of trials is fixed.
 D A Poisson law counts events in an interval.
 # pr-t5-m-06
 Q Recall the limit for many trials and a rare success.
+W P(X = 0) = (1 − λ/n)ⁿ → e^(−λ).
+W The ratio P(X = x + 1)/P(X = x) = (n − x)p/[(x + 1)(1 − p)] → λ/(x + 1).
+W These are the starting value and the ratio of a Poisson(λ) law.
 = why C(n, x)pˣqⁿ⁻ˣ tends to e^(−λ)λˣ/x! when np = λ is fixed.
 A The normal limit needs the mean np to grow.
 B This is a waiting law.
@@ -500,12 +614,18 @@ B This is the probability of success.
 C This counts failures before the success.
 # pr-t5-m-08
 Q Add the two means.
+W The MGF of Poisson(λ) is e^(λ(eᵗ − 1)).
+W For independent variables MGFs multiply, so the rates add.
+W 2 + 3 = 5, so the sum is Poisson(5).
 = why The MGFs multiply, so the exponents add to 5.
 A The means are multiplied here.
 C Independent Poisson counts always add to a Poisson count.
 D This is the average of the two means.
 # pr-t5-m-09
 Q Notice that the draws are not independent.
+W Without replacement, each draw changes what is left, so the draws are not independent.
+W The binomial needs independent draws, so it does not fit.
+W Counting samples directly gives C(K, x)C(N − K, n − x)/C(N, n), the hypergeometric law.
 = why Each draw changes what is left.
 A This needs replacement, or an unlimited population.
 B This counts trials up to a success.
@@ -518,6 +638,9 @@ B This is the geometric MGF.
 C The variable t should appear in eᵗ, and the power is n.
 # pr-t5-m-11
 Q Divide the variance by the mean.
+W Counting failures, the mean is rq/p and the variance is rq/p².
+W So their ratio is equal to 1/p.
+W p is less than 1, so 1/p > 1 and the variance is larger than the mean.
 = why The ratio is 1/p, which is above 1.
 A This describes a binomial.
 C This describes a Poisson law.
@@ -577,6 +700,9 @@ D They differ whenever the sample is a large part of the population.
 == probability_t6_mastery
 # pr-t6-m-01
 Q Find the balance point of a flat density.
+W The density is constant on (a, b).
+W So it balances at the middle of the interval.
+W E(X) = (a + b)/2.
 = why It is the middle of the interval.
 B This is the length.
 C This is half the length, not measured from zero.
@@ -601,6 +727,9 @@ B [4**2] This is the squared rate.
 D [1/2] This is the mean for rate 2.
 # pr-t6-m-04
 Q Use the survival function.
+W P(X > x) = ∫ₓ^∞ λe^(−λt) dt = e^(−λx).
+W Here λ = 2 and x = 1.
+W P(X > 1) = e^(−2 × 1) = e^(−2).
 = near(integ(x=>2*exp(-2*x),1,30), exp(-2), 1e-4)
 A This is the probability of a value below 1.
 B The exponent is rate times x = 2.
@@ -640,6 +769,9 @@ B ~ The formula gives 6/150, half of this.
 C ~ The formula gives 6/150, twice this.
 # pr-t6-m-09
 Q Read the second number as a variance.
+W In the notation N(μ, σ²), the second number is the variance.
+W So the mean is 10 and σ² = 4.
+W The standard deviation is √4 = 2.
 = sqrt(4)
 B [4] This is the variance.
 C [10] This is the mean.
@@ -679,12 +811,18 @@ C [4] This is the shape.
 D [2/4] This is upside down.
 # pr-t6-m-14
 Q Use the survival function with λx = 2.
+W For an exponential law with rate λ, P(X > x) = e^(−λx).
+W Here λx = 4 × 0.5 = 2.
+W So the probability is e^(−2).
 = near(integ(x=>4*exp(-4*x),.5,20), exp(-2), 1e-4)
 A The rate has been left out of the exponent.
 C This is the probability of a value below 0.5.
 D This is the density at 0.5.
 # pr-t6-m-15
 Q Put both parameters equal to 1.
+W The Beta(a, b) density is x^(a − 1)(1 − x)^(b − 1)/B(a, b).
+W With a = b = 1, both powers are 0 and B(1, 1) = 1.
+W The density is 1 on (0, 1), which is Uniform(0, 1).
 = why The density is constant on (0, 1).
 A The values are limited to (0, 1).
 B This is the exponential law with rate 1.
@@ -700,6 +838,9 @@ B [5+10] This adds the two.
 C [10/5] This divides the two.
 # pr-t6-m-17
 Q Divide a standard normal by an estimated standard deviation.
+W Start with Z ~ N(0, 1) and an independent U ~ χ² with ν df.
+W U/ν estimates a variance, so its square root is on the scale of Z.
+W The ratio Z/√(U/ν) has the t law with ν df.
 = why √(U/ν) estimates a standard deviation of 1.
 B The square root is missing.
 C The two variables have changed places.
@@ -715,6 +856,9 @@ C [2**2] This is the squared rate.
 D [1/4] This is the variance.
 # pr-t6-m-19
 Q Test each parameter rule.
+W Start from the rule: in the rate form the mean is a reciprocal; Gamma(shape α, rate λ) has mean α/λ.
+W A is that reciprocal. B uses θ = 1/λ. D holds as the Gamma density with α = 1 is λe^(−λx).
+W Statement C is false: the mean is α/λ. Only one choice fits that.
 = why With a rate the gamma mean is α/λ.
 # pr-t6-m-20
 Q Test each general fact.
@@ -758,12 +902,18 @@ B [1/2] This is 1/k.
 C [1/8] This halves the bound, which is not allowed in general.
 # pr-t7-m-07
 Q Find the shape of the log curve.
+W The second derivative of log x is −1/x², which is negative, so log is concave.
+W For a concave g, Jensen's inequality says E[g(X)] ≤ g(E[X]).
+W This gives E(log X) ≤ log E(X).
 = why Its second derivative −1/x² is negative.
 A An increasing function can bend either way.
 B Convexity would reverse the inequality.
 D The logarithm has no bounds.
 # pr-t7-m-08
 Q Find the function that gives E(X²) ≥ [E(X)]².
+W Take g(x) = x². Its second derivative is 2 > 0, so g is convex.
+W Jensen's inequality gives E(X²) ≥ [E(X)]².
+W Move the right side over: E(X²) − [E(X)]² = Var(X) ≥ 0.
 = why x² is convex.
 A This gives a statement about E(log X).
 C This gives a statement about E(1/X).
@@ -803,6 +953,9 @@ B Its tails are far below the bound.
 D The three-point law reaches it.
 # pr-t7-m-15
 Q Ask which laws the bound must cover.
+W Chebyshev's bound uses only the mean and the variance, so it must hold for every law that has them.
+W One such law, with three points, reaches the bound exactly, so it cannot be made smaller.
+W A normal law has much less in its tails: for k = 2 the truth is about 0.0455 and the bound is 0.25.
 = why It must hold for the worst law, which is not normal.
 A The normal variance is finite.
 C It holds for all laws with a finite variance.

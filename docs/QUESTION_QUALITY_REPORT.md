@@ -4,14 +4,17 @@ Figures come from `node tools/question-audit.js` and `node tools/lesson-coverage
 `reports/question_audit.csv`. "Checked" means the answer was worked out again or argued for in writing. It does not mean that the
 original exam paper was read again.
 
+The figures below are for the 5,548 questions that had been worked on. The intake added 320 more on 25 December (182 in Statistics, 138 in
+Physical Education). They have no steps, notes or concept card yet, so the bank now holds 5,868 questions with a mean score of 89.2.
+
 ## A. Audit
 
 | | Start (4,906 questions) | Now (5,548 questions) |
 |---|---|---|
-| Mean score out of 100 | 45.9 | 90.9 |
+| Mean score out of 100 | 45.9 | 92.8 |
 | Questions at 80 or more | 0 | 5,079 |
 | Answers checked with notes | 0 | 5,548 |
-| Marked complete | 0 | 3,910 |
+| Marked complete | 0 | 4,844 |
 | Answer in doubt | 0 | 0 |
 | Without a concept card | 4,906 | 0 |
 | Without notes on wrong options, where the format has them | 4,155 | 0 |
@@ -32,11 +35,17 @@ original exam paper was read again.
 | Linked to a lesson | 5,078 | 0 |
 | Lesson covers all that the concept needs | 5,004 | 74 |
 | At least two solution steps | 5,078 | 0 |
-| At least three solution steps | 3,348 | 1,730 |
+| At least three solution steps | 5,078 | 0 |
+| At least three steps that are all full sentences (five words or more) | 4,378 | 700 |
 | Its own chart or statement table | 987 | 4,091 |
 | "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
 
 The original paper was compared only for the June 2026 key and 173 CSIR questions.
+
+**A key that the earlier checks missed.** `ts-t3-m-13` had the wrong key: its explanation gave the right answer, but the key and the
+steps both pointed to another choice. It is corrected. After that, a script compared the key of all 5,396 questions with four choices
+with the wording of their own explanation and steps, and the 608 statement questions with their own true/false reasons. The doubtful
+cases were read, except for a few at the end of the weakest list. No other wrong key was found. "Checked" is strong evidence, not proof.
 
 ## B. Mathematical quality
 
@@ -79,7 +88,8 @@ under "About the printed answer key".
 
 **Not done.**
 
-- 1,638 questions have thin steps by the audit's measure: 1,169 in Statistics and 469 in Physical Education.
+- 704 questions have thin steps by the audit's measure: 235 in Statistics and 469 in Physical Education. All Statistics questions have
+  three steps or more, but in 700 of them at least one of the three is only a short formula or remark.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
@@ -89,5 +99,5 @@ under "About the printed answer key".
 
 ## F. Delivery
 
-Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above) and 263, and the pull request that
-gave 572 more Statistics questions full steps.
+Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above), 263 and 266, and the pull request that
+gave the last 1,730 two-step Statistics questions a third step and corrected `ts-t3-m-13`.

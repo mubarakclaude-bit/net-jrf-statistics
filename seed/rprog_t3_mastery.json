@@ -20,8 +20,9 @@
    "answer": "A",
    "explanation": "Lookup begins in the current evaluation environment and follows parent links when needed.",
    "work": [
-    "Lookup starts in the current environment.",
-    "Then parent links: A."
+    "R looks for a name where the code is being evaluated.",
+    "If it is not found there, R goes to the parent environment, and so on.",
+    "So the search starts in the current evaluation environment."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask what is nearest.",
@@ -83,8 +84,9 @@
    "answer": "C",
    "explanation": "Lookup stops at the first matching binding, so a nearer binding masks the parent one.",
    "work": [
-    "Lookup stops at the first match.",
-    "A nearer binding hides the outer one: C."
+    "The same name can exist in two environments on the search path.",
+    "R stops at the first one it finds, which is the nearer one.",
+    "The farther one is hidden, and this is called masking."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask what happens to the outer one.",
@@ -274,8 +276,9 @@
    "answer": "A",
    "explanation": "The documented fallback for superassignment is assignment in the global environment.",
    "work": [
-    "<<- finds no binding on the chain.",
-    "It assigns in .GlobalEnv: A."
+    "<<- looks for an existing binding in the enclosing environments, one after another.",
+    "If one is found, it is changed there.",
+    "If none is found, R creates the name in .GlobalEnv."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask where the search ends.",
@@ -337,8 +340,9 @@
    "answer": "C",
    "explanation": "Superassignment searches outward, beginning with the enclosing environment.",
    "work": [
-    "<<- starts one level up.",
-    "The parent of inner's evaluation environment: C."
+    "<- assigns in the current environment, but <<- skips it.",
+    "The search begins one level out.",
+    "That is the parent of inner's evaluation environment."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask where this arrow starts.",
@@ -368,8 +372,9 @@
    "answer": "D",
    "explanation": "The first matching binding is local, so it masks the global binding.",
    "work": [
-    "Local is found first.",
-    "Local value: D."
+    "R searches the local environment first.",
+    "x is found there, so the search stops.",
+    "The global x is masked, and the local value is used."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Ask which one is nearest.",
@@ -499,8 +504,9 @@
    "explanation": "The enclosing chain contains global x=10, so <<- updates that binding to 4.",
    "check": "4",
    "work": [
-    "Enclosing chain reaches global x.",
-    "<<- sets it to 4."
+    "x <<- 4 skips the function's own environment and looks outside.",
+    "There it finds the global x, which is 10.",
+    "It changes that binding, so global x is 4 after the call."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Find the first level outside the function.",
@@ -605,8 +611,9 @@
     }
    },
    "work": [
-    "Tool: <<- walks outward, updates the first match, else assigns in .GlobalEnv.",
-    "Settle statement C (false: <<- skips the local environment and searches outward): only option B is left."
+    "Start from the rule: <<- walks outward, updates the first match, else assigns in .GlobalEnv.",
+    "A and B describe the search and where it stops. D is what happens when nothing is found.",
+    "Statement C is false: <<- skips the local environment and searches outward. Only one choice fits that."
    ],
    "concept": "rprog-t3.scope",
    "asked": "Test each claim.",

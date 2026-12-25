@@ -20,9 +20,9 @@
    "answer": "C",
    "explanation": "Stationarity requires |B| > 1 for every root of φ(B) = 0. For an AR(1) the root is 1/φ, so the condition becomes |φ| < 1 — but option A fails in general, since (1.2, −0.4) is stationary with φ₁ > 1. Some texts state the condition for reciprocal roots, where it reads 'inside'.",
    "work": [
-    "Stationary ⇔ every root of φ(B) = 0 lies outside the unit circle.",
-    "|φᵢ| < 1 is not the test: (1.2, −0.4) is stationary.",
-    "So C."
+    "Write the model as φ(B)yₜ = εₜ.",
+    "To express yₜ by past shocks, 1/φ(B) must have a convergent expansion.",
+    "This needs every root of φ(B) = 0 to have |B| > 1, that is, to lie outside the unit circle."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask where the roots must lie.",
@@ -53,9 +53,9 @@
    "explanation": "The root of 1 − φB = 0 is B = 1/φ, and |1/φ| > 1 is exactly |φ| < 1. Option A admits φ = −2, which is explosive; option D admits φ = 1, which is the random walk and non-stationary.",
    "check": "At φ = 1 the variance σ²/(1 − φ²) is undefined, so the inequality must be strict.",
    "work": [
-    "Root of 1 − φB is B = 1/φ.",
-    "|1/φ| > 1 ⇔ |φ| < 1 (strict).",
-    "So B."
+    "The AR polynomial is 1 − φB, and its root is B = 1/φ.",
+    "Stationarity needs the root outside the unit circle: |1/φ| > 1.",
+    "This is the same as |φ| < 1."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask when powers of φ die out.",
@@ -85,9 +85,9 @@
    "answer": "D",
    "explanation": "All three are required, and together they describe a triangle with vertices (2, −1), (−2, −1) and (0, 1). Option A is insufficient: (0.6, 0.4) has both coefficients below 1 in modulus yet sums to exactly 1 and has a unit root.",
    "work": [
-    "φ₁ + φ₂ < 1, φ₂ − φ₁ < 1, |φ₂| < 1.",
-    "Both |φᵢ| < 1 is not enough: (0.6, 0.4) has a unit root.",
-    "So D."
+    "The roots of 1 − φ₁B − φ₂B² must lie outside the unit circle.",
+    "For order 2 this becomes three inequalities: φ₁ + φ₂ < 1, φ₂ − φ₁ < 1 and |φ₂| < 1.",
+    "All three are needed: (0.6, 0.4) has small coefficients, but its sum is 1, which gives a unit root."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Test the AR polynomial at 1 and −1, and its root product.",
@@ -117,9 +117,9 @@
    "answer": "C",
    "explanation": "yₜ = εₜ − θ₁εₜ₋₁ − ⋯ − θ_qεₜ₋q has mean 0 and finite constant variance σ²(1 + Σθᵢ²) for any coefficients, with autocovariances vanishing beyond lag q. So stationarity is automatic and only invertibility can fail.",
    "work": [
-    "Finite MA: mean 0, variance σ²(1 + Σθᵢ²), always finite.",
-    "Always stationary; only invertibility can fail.",
-    "So C."
+    "yₜ is a weighted sum of a fixed number of shocks.",
+    "So its mean is 0 and its variance σ²(1 + Σθᵢ²) is finite and constant; the covariances depend only on the lag.",
+    "This is true for any coefficients, so a finite MA is always stationary."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask how many shocks enter.",
@@ -182,8 +182,9 @@
    "answer": "D",
    "explanation": "Invertibility constrains the MA polynomial, and a pure AR process has none — equivalently θ(B) = 1, which has no roots. So the question of invertibility does not arise, and a pure AR question is always about stationarity.",
    "work": [
-    "Pure AR: θ(B) = 1 has no roots.",
-    "Always invertible: D."
+    "Invertibility is a condition on the roots of the MA polynomial θ(B).",
+    "A pure AR process has θ(B) = 1, which has no roots.",
+    "Nothing can go wrong, so it is always invertible."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask whether shocks can be read from the data.",
@@ -491,9 +492,9 @@
    "answer": "B",
    "explanation": "Two independent checks: |0.3| < 1 so the AR side is stationary, while |1.5| > 1 so the MA side is not invertible. The equivalent invertible coefficient is 1/1.5 = 0.667, which gives the same autocorrelations and is what should be reported.",
    "work": [
-    "AR side |0.3| < 1: stationary.",
-    "MA side |1.5| > 1: not invertible.",
-    "So B."
+    "Check the AR side: |φ| = 0.3 < 1, so the process is stationary.",
+    "Check the MA side: |θ| = 1.5 > 1, so it is not invertible.",
+    "The two checks are separate: stationary but not invertible."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Test the two sides one by one.",
@@ -639,9 +640,9 @@
    "answer": "B",
    "explanation": "θ = 1 is the edge of the invertible region, and a standard error comes from the curvature of the log-likelihood at its maximum — nearly zero on a flat boundary. The commonest cause is over-differencing, which manufactures an MA(1) with θ exactly 1 and ρ₁ = −0.5, so the first thing to check is whether the differencing was necessary rather than adding terms.",
    "work": [
-    "θ = 1 is the invertibility edge; the likelihood is flat there.",
-    "Huge SE follows. Typical cause: over-differencing.",
-    "So B."
+    "θ = 1 is the edge of the invertible region.",
+    "The likelihood is nearly flat there, and a flat top gives a very large standard error.",
+    "Differencing a series once too often puts such a unit root in the MA part, so check for over-differencing."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Ask what sits at θ = 1.",
@@ -671,9 +672,9 @@
    "answer": "D",
    "explanation": "ρ₁ = −θ/(1+θ²) is invariant under θ ↦ 1/θ and higher autocorrelations are zero either way, so the two imply exactly the same autocovariance structure and the same likelihood — the parameter is unidentified without a restriction. The two differ only in how they split the observed variance between θ and σ². Confining θ to |θ| < 1 selects one member of each pair, and it is the representation in which the shock is recoverable from the past.",
    "work": [
-    "θ and 1/θ give the same ρ₁ and the same likelihood.",
-    "Report the invertible one, θ = 0.5.",
-    "So D."
+    "For an MA(1), ρ₁ = −θ/(1 + θ²).",
+    "θ = 0.5 gives −0.4, and θ = 2 gives −2/5 = −0.4, so the data cannot tell them apart.",
+    "Only |θ| < 1 is invertible, so report θ = 0.5."
    ],
    "concept": "timeseries-t1.stationarity",
    "asked": "Compare θ with 1/θ.",

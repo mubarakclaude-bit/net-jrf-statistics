@@ -31,6 +31,9 @@ B Independence would need a positive overlap.
 D The two need not cover the whole space.
 # pr-t8-m-06
 Q Name the upper limit that needs no assumption.
+W Adding the P(Aᵢ) counts every outcome in the union at least once.
+W Outcomes in several events are counted more than once.
+W So the sum is at least as large as P(∪Aᵢ), and no assumption about dependence is needed.
 = why Overlaps are counted more than once, so the sum is never too small.
 A ~ This is always true, but it uses none of the probabilities.
 B The product can be far below the true value.
@@ -82,6 +85,9 @@ B [.05] This is the rate for one test.
 D [pow(.95,20)] This is the probability of no false positive.
 # pr-t8-m-15
 Q Count the terms each method needs.
+W Inclusion–exclusion adds a term for every non-empty group of events: 2ⁿ − 1 terms.
+W For 7 events this is 2⁷ − 1 = 127 terms.
+W The complement needs only n factors, though it uses independence of the events.
 = 2**7-1 === 127
 A It is built to handle overlaps.
 B It is exact when all terms are kept.
@@ -116,42 +122,63 @@ D That probability is 0.2⁷, which is tiny.
 == probability_t9_mastery
 # pr-t9-m-01
 Q Go one step down the ladder of convergence.
+W Almost sure convergence means that, with probability 1, Xₙ gets close to X and stays close.
+W So for each ε, the chance that |Xₙ − X| > ε must go to 0.
+W That is convergence in probability.
 = why If the path settles, large gaps become unlikely.
 B Rare large values can keep the mean square large.
 C Uniform convergence is a different idea.
 D Convergence says nothing about independence.
 # pr-t9-m-02
 Q Say what must become unlikely.
+W Fix any distance ε > 0.
+W Look at the chance that Xₙ is further than ε from X.
+W Convergence in probability means that this chance tends to 0: P(|Xₙ − X| > ε) → 0.
 = why Gaps larger than any fixed ε must have probability tending to 0.
 A This is convergence in distribution.
 C Equal means do not make the values close.
 D A small variance about the wrong centre is not enough.
 # pr-t9-m-03
 Q Say which points may be left out.
+W Take Xₙ = 1/n, which should converge to 0.
+W At x = 0, Fₙ(0) = 0 for every n, but the limit has F(0) = 1.
+W This happens only at a jump of F, so jumps are left out: convergence is needed at continuity points.
 = why At a jump of the limit the values of Fₙ may settle elsewhere.
 A For Xₙ = 1/n the cdf at 0 does not converge, yet the limit is right.
 B The whole curve matters.
 D The mean is one number, not the curve.
 # pr-t9-m-04
 Q Divide the variance of the sum by n².
+W The variables are independent, so Var(ΣXᵢ) = nσ².
+W X̄ is the sum divided by n, and constants come out squared.
+W Var(X̄) = nσ²/n² = σ²/n.
 = why nσ²/n² = σ²/n.
 A The variance falls as n grows.
 B The sum has variance nσ², not σ².
 C This is the variance of the sum.
 # pr-t9-m-05
 Q Recall the kind of convergence in the weak law.
+W There are two laws of large numbers with the same limit μ.
+W The strong law gives almost sure convergence.
+W The weak law gives P(|X̄ₙ − μ| > ε) → 0, which is convergence in probability.
 = why Large gaps from μ become unlikely.
 B That is the strong law, which has its own conditions.
 C Convergence in probability says more than this.
 D Mean square needs a finite variance.
 # pr-t9-m-06
 Q Recall the kind of convergence in the strong law.
+W The strong law says that P(X̄ₙ → μ) = 1.
+W An event with probability 1 is said to happen almost surely.
+W So the convergence is almost sure, which is stronger than in the weak law.
 = why The whole path settles at μ with probability 1.
 A This is much weaker.
 C The strong law is about paths, not means only.
 D That is the weak law.
 # pr-t9-m-07
 Q Divide the gap by its standard error.
+W X̄ has mean μ and standard deviation σ/√n.
+W To standardise, subtract the mean and divide by the standard deviation.
+W (X̄ − μ)/(σ/√n) = √n(X̄ − μ)/σ.
 = why The standard error is σ/√n.
 A The factor is √n, not n.
 B This divides by the variance of one observation and leaves out n.
@@ -173,12 +200,18 @@ C [Phi(0)] This is half the total probability.
 D [round(1e4*(2*Phi(3)-1))/1e4] This uses three standard errors.
 # pr-t9-m-10
 Q Apply Chebyshev to the mean.
+W Chebyshev's inequality: P(|Y − E(Y)| ≥ ε) ≤ Var(Y)/ε².
+W Take Y = X̄, with variance σ²/n.
+W So the bound is σ²/(nε²).
 = why Var(X̄) = σ²/n, divided by ε².
 A The variance and ε must be squared.
 C The variance of the mean has n below, not above.
 D This is upside down.
 # pr-t9-m-11
 Q Find σ, then divide by √n.
+W The standard error of the mean is σ/√n.
+W σ = √36 = 6 and √144 = 12.
+W SE = 6/12 = 0.5.
 = 6/12
 A [6] This is σ.
 B [36/144] This is the variance of the mean.
@@ -191,39 +224,60 @@ C [5/10] This is the standard error.
 D [25/10] This divides by √n.
 # pr-t9-m-14
 Q Say which quantity becomes normal.
+W One observation keeps its own law however large n is.
+W What becomes normal is the sum or mean, after subtracting its mean and dividing by its standard deviation.
+W So the CLT is about the scaled sum or mean.
 = why Only the scaled total or mean has a normal limit.
 A Each observation keeps its own law.
 C Without scaling the mean settles at a constant.
 D It is a statement about distributions.
 # pr-t9-m-15
 Q Check the law of Xₙ, then the gap from X.
+W −X has the same N(0, 1) law as X, so every Xₙ has the law of X: convergence in distribution holds.
+W For odd n, |Xₙ − X| = 2|X|.
+W This does not get small, so there is no convergence in probability.
 = why Every Xₙ is N(0, 1), but for odd n the gap is 2|X|.
 A For odd n the values are −X.
 B The gap does not become small.
 D The law is the same for every n, so it has a limit.
 # pr-t9-m-16
 Q State what the weak law gives.
+W The variables are iid with a finite mean, which is all the weak law needs.
+W It says that P(|X̄ₙ − μ| > ε) → 0 for every ε > 0.
+W That is X̄ₙ → μ in probability.
 = why The mean is close to μ with probability near 1.
 A Normality comes from the central limit theorem, and only in the limit.
 B Single observations keep varying.
 C The variance is σ²/n, which is positive.
 # pr-t9-m-17
 Q Order the three kinds from strong to weak.
+W Staying close with probability 1 makes large gaps unlikely, so almost sure ⇒ in probability.
+W Unlikely gaps make the two CDFs close, so in probability ⇒ in distribution.
+W The reverse steps fail in general.
 = why Each one gives the next.
 B This order is reversed.
 C Moving bumps on (0, 1) converge in probability but at no point.
 D Convergence in distribution is the weakest.
 # pr-t9-m-18
 Q Say what a limit theorem promises at finite n.
+W The CLT describes the limit as n → ∞.
+W At n = 10 the law of the mean is only near normal, and how near depends on the parent law.
+W So the result is approximate; it is exact only when the parent is normal.
 = why The limit is reached only as n grows.
 A It is exact only when the observations are normal.
 C It is a statement about distributions.
 D It gives no error bound by itself.
 # pr-t9-m-19
 Q Test each implication.
+W Start from the rule: the ladder runs almost sure ⇒ probability ⇒ distribution, one way only.
+W A and B are the two steps of that ladder. D is the strong law: P(X̄ₙ → μ) = 1.
+W Statement C is false: the reverse fails in general. Only one choice fits that.
 = why −X has the same law as a standard normal X, but is not close to it.
 # pr-t9-m-20
 Q Test each claim.
+W Start from the rule: the CLT is about the scaled mean, asymptotically.
+W A is the theorem. B is √(σ²/n). D holds as the theorem is about n → ∞.
+W Statement C is false: it is about the mean, not each observation. Only one choice fits that.
 = why The observations keep their own law.
 == probability_t10_mastery
 # pr-t10-m-01
@@ -246,18 +300,27 @@ B This is the law of the smallest.
 C This is only an approximation for large n.
 # pr-t10-m-04
 Q Find the chance that all n exceed t.
+W The minimum exceeds t only if every variable exceeds t.
+W By independence, P(min > t) = (e^(−λt))ⁿ = e^(−nλt).
+W This is the survival function of an exponential with rate nλ.
 = why The rates add to nλ.
 A The rate is multiplied by n, not divided.
 B This is the law of the total.
 D The smallest has no upper limit.
 # pr-t10-m-05
 Q Find the law whose tail satisfies G(s + t) = G(s)G(t).
+W Memoryless means P(T > s + t) = P(T > s) × P(T > t).
+W Among continuous survival functions, only G(t) = e^(−λt) turns sums into products like this.
+W So the exponential is the only one; the geometric is its discrete partner.
 = why Only e^(−λt) does this.
 A A normal tail falls faster and faster.
 C On a bounded interval the time left runs out.
 D This holds only when the shape is 1.
 # pr-t10-m-06
 Q Rescale to mean 2.
+W Y = 2λX has P(Y > y) = P(X > y/(2λ)) = e^(−y/2).
+W So Y is exponential with mean 2.
+W The χ² law with 2 df has this same density, ½e^(−y/2).
 = near(integ(x=>exp(-x/2)/2,0,3), 1-exp(-1.5), 1e-6)
 A That has mean 1, but 2λX has mean 2.
 B The mean is 2, so the rate is 1/2.
@@ -276,12 +339,18 @@ C [pow(2/3,3)] This leaves out the factor 4/3.
 D [pow(2/3,4)] This is the probability that N₁ = 0.
 # pr-t10-m-09
 Q Divide by the probability of the total.
+W P(X = j | X + Y = k) = P(X = j)P(Y = k − j)/P(X + Y = k).
+W The powers of p and 1 − p are the same above and below, so they cancel.
+W What is left is C(m, j)C(n, k − j)/C(m + n, k), the hypergeometric law.
 = why The powers of p cancel and leave a ratio of counts.
 A No waiting is involved.
 B Given the total, the draws are not independent.
 C The count cannot exceed k.
 # pr-t10-m-10
 Q Use the memoryless property.
+W The waiting time T is exponential with rate 2.
+W It is memoryless, so the 4 minutes already waited do not matter: P(T > 6 | T > 4) = P(T > 2).
+W P(T > 2) = e^(−2 × 2) = e^(−4).
 = why The extra wait is 2 minutes at rate 2.
 A The exponent is 2 × 2 = 4.
 B This does not multiply the extra time by the rate.
@@ -303,6 +372,9 @@ B [1/2] This is the mean of one component.
 C [5/2] This is the mean of the total lifetime.
 # pr-t10-m-14
 Q Ask whether any position is favoured.
+W For 0 < s < t, P(event in (0, s) | one event in (0, t)) = P(one in (0, s))P(none in (s, t))/P(one in (0, t)).
+W = λse^(−λs) × e^(−λ(t − s))/(λte^(−λt)) = s/t.
+W A chance proportional to length is the uniform distribution.
 = why The conditional density is the same at every point.
 A Knowing that one event occurred removes the decay.
 B The position varies.
@@ -315,6 +387,9 @@ C It falls like 1/√n.
 D ~ This is the value for n = 1.
 # pr-t10-m-16
 Q Say what the rate still controls once the total is known.
+W The joint probability is e^(−2λ)λ^(x + y)/(x!y!), which depends on λ only through the total x + y.
+W The probability of the total contains the same power of λ and the same exponential.
+W In the ratio they cancel, so the rate has nothing left to influence.
 = why The total carries all the information about the rate.
 A The rate does cancel.
 B This property is not what makes it cancel.
@@ -324,12 +399,18 @@ Q Test each claim about the change of variables.
 = why The determinant is s.
 # pr-t10-m-18
 Q Ask how many x values give one y.
+W The Jacobian formula needs a one-to-one map.
+W For y > 0, both x = √y and x = −√y give the same y.
+W So each branch adds its own part: f_Y(y) = [f(√y) + f(−√y)]/(2√y).
 = why Both x = √y and x = −√y contribute.
 A It has the chi-square density with 1 degree of freedom.
 B The derivative is zero only at x = 0.
 D The normal law is continuous.
 # pr-t10-m-19
 Q Look for λ in each law.
+W The joint density is λ²e^(−λ(x + y)), which depends only on x + y = s.
+W Given the sum s, every split of s is equally likely, so X is Uniform(0, s).
+W λ has cancelled, while the sum, the minimum and E(X) all depend on λ.
 = why Given the total, the law is uniform on (0, s).
 A The total is Gamma(2, λ).
 C The smallest is exponential with rate 2λ.
@@ -358,12 +439,18 @@ C [-1] The mean of the constant 1 cannot be negative.
 D The value is real.
 # pr-t11-m-03
 Q Use the size of e^(itx).
+W For real t, e^(itx) = cos(tx) + i sin(tx), and its modulus is √(cos² + sin²) = 1.
+W The modulus of a mean is at most the mean of the modulus.
+W So |φ(t)| ≤ E|e^(itX)| = 1.
 = 1
 A [0] The value at t = 0 is already 1.
 B The limit does not depend on t.
 D [1+1] This is true but not the best limit.
 # pr-t11-m-04
 Q Add the two terms.
+W φ(t) = Σe^(itx)P(X = x).
+W X = 0 has probability 0.7 and X = 1 has probability 0.3.
+W φ(t) = 0.7e⁰ + 0.3e^(it) = 0.7 + 0.3e^(it).
 = why X = 0 gives 0.7 and X = 1 gives 0.3e^(it).
 A The two probabilities are swapped.
 B This has no i, and it is the form for a constant.
@@ -379,6 +466,9 @@ C At t = 0 this gives λ, not 1.
 D This belongs to an exponential law with mean 1.
 # pr-t11-m-06
 Q Replace t by it in the MGF.
+W The normal MGF is exp(μt + σ²t²/2).
+W Replace t by it: the first term becomes iμt.
+W (it)² = −t², so the second becomes −σ²t²/2: φ(t) = exp(iμt − σ²t²/2).
 = why (it)² = −t².
 A This is the MGF.
 C The sign of the quadratic term is wrong, and the size would exceed 1.
@@ -403,24 +493,36 @@ B A shift multiplies the function.
 C At t = 0 this gives a + b, not 1.
 # pr-t11-m-09
 Q Differentiate once and set t = 0.
+W Start from the formula φ(t) = E(e^(itX)).
+W Differentiate once inside the mean: φ′(t) = E(iXe^(itX)).
+W Put t = 0: φ′(0) = iE(X).
 = why Differentiating brings down iX.
 B The factor i is missing.
 C This is the second derivative at 0.
 D The variance needs the second derivative.
 # pr-t11-m-10
 Q Differentiate twice and set t = 0.
+W Differentiate φ(t) = E(e^(itX)) twice: φ″(t) = E((iX)²e^(itX)).
+W Put t = 0: φ″(0) = i²E(X²) = −E(X²).
+W This means that −φ″(0) = E(X²).
 = why i² = −1 gives −E(X²).
 A Subtract the squared mean to get this.
 C The first derivative gives the mean.
 D The first derivative gives the mean, up to a factor i.
 # pr-t11-m-11
 Q Multiply the two functions.
+W A Poisson(λ) CF is exp{λ(e^(it) − 1)}.
+W For independent variables the CFs multiply, so the exponents add.
+W The sum has exp{5(e^(it) − 1)}, which is Poisson(5).
 = why The exponents add to 5(e^(it) − 1).
 A The means add. They are not multiplied.
 B The sum can exceed 5.
 D This is only an approximation for large means.
 # pr-t11-m-12
 Q Integrate e^(itx)/(2π) over the interval.
+W The density is 1/(2π) on (−π, π).
+W φ(t) = (1/2π)∫e^(itx)dx = (e^(iπt) − e^(−iπt))/(2πit).
+W Since e^(ia) − e^(−ia) = 2i sin a, this is sin(πt)/(πt).
 = near(integ(x=>cos(2.3*x)/(2*PI),-PI,PI), sin(2.3*PI)/(2.3*PI), 1e-4)
 A This is the function for the two values −π and π, each with probability 1/2.
 B This is not close to 1 near t = 0.
@@ -436,12 +538,18 @@ C At t = 0 this gives c, not 1.
 D This belongs to an exponential law with mean c.
 # pr-t11-m-14
 Q Name what fixes the whole law.
+W The CF exists for every distribution.
+W The uniqueness theorem says that two laws with the same CF are equal.
+W The mean, the variance or even all the moments do not always fix the law.
 = why Two laws with the same function are equal.
 A Many laws share one mean.
 C Many laws share one variance.
 D A normal and a Poisson law can share both.
 # pr-t11-m-15
 Q Change the sign of t.
+W φ(−t) = E(e^(−itX)) = E[cos(tX) − i sin(tX)].
+W X is real, so this is the conjugate of E[cos(tX) + i sin(tX)].
+W So φ(−t) is the conjugate of φ(t).
 = why Changing t to −t changes i to −i.
 A At t = 0 this happens to hold, but not in general.
 B At t = 0 this gives −1.
@@ -457,25 +565,40 @@ B [.3*.7] This is the variance.
 C [.3+.7] This is the total probability.
 # pr-t11-m-17
 Q Multiply p by 1 − p.
+W X is 0 or 1, so X² = X and E(X²) = E(X) = 0.3.
+W Var(X) = E(X²) − [E(X)]² = 0.3 − 0.09.
+W = 0.21, the same as p(1 − p).
 = .3*.7
 B [.3] This is the mean.
 C [1-.3] This is 1 − p.
 D [.3**2] This is the squared mean.
 # pr-t11-m-18
 Q Find why the mean of e^(itX) is always finite.
+W An MGF needs the mean of e^(tX), which can be infinite if the tails are heavy.
+W A CF needs the mean of e^(itX), and |e^(itX)| = 1.
+W The mean of a bounded quantity is always finite, so the CF always exists.
 = why A quantity of size 1 always has a finite mean.
 A Heavy-tailed laws may have infinite variance.
 C Symmetry is not needed.
 D The mean may not even exist.
 # pr-t11-m-19
 Q Test each property.
+W Start from the rule: φ(0) = 1, |φ| ≤ 1, φ(−t) = conj φ(t); a shifted law has a complex CF.
+W A is E(1) = 1. B follows from |e^(itX)| = 1. C holds as X is real.
+W Statement D is false: a shifted law has a complex CF. Only one choice fits that.
 = why The function is real only for a law symmetric about 0.
 # pr-t11-m-20
 Q Test each statement.
+W Start from the rule: CFs factor over independent sums and determine the law uniquely.
+W A is the product rule for independent variables. B comes from e^(it(aX + b)) = e^(itb)e^(i(at)X). C holds as |e^(itX)| = 1.
+W Statement D is false: equal CFs mean equal laws. Only one choice fits that.
 = why The function fixes the law.
 == probability_t13_mastery
 # pr-t13-m-01
 Q Recall the statistic and its degrees of freedom.
+W The correlation test is the same as testing for zero slope in the regression of y on x.
+W That slope test has a t statistic with n − 2 df, since two coefficients are fitted.
+W Written with r, it is t = r√(n − 2)/√(1 − r²).
 = why Two fitted constants leave n − 2 degrees of freedom.
 A This is a large-sample version, not the exact one.
 B The degrees of freedom are n − 2.
@@ -488,30 +611,45 @@ B This is the case n = 3.
 C It is only close to normal for large n.
 # pr-t13-m-03
 Q Put n = 3 into the null density.
+W Under ρ = 0 the density of r is proportional to (1 − r²)^((n − 4)/2).
+W For n = 3 the exponent is −1/2.
+W The density is 1/(π√(1 − r²)): lowest at 0 and very high near ±1, the U-shaped arcsine law.
 = why The power is −1/2, so the density is high at both ends.
 A This is the case n = 4.
 C This is the case n = 5.
 D With 3 points the law is far from normal.
 # pr-t13-m-04
 Q Recall the transformation.
+W r lives in (−1, 1), and its variance depends on ρ.
+W Fisher stretches it to the whole line by z = ½ ln((1 + r)/(1 − r)).
+W This is arctanh(r), so r = 0 gives z = 0 and r near 1 gives a large z.
 = near(.5*log(1.6/.4), .6931, 1e-4)
 A This has the sign reversed.
 B The factor ½ is missing.
 D This is a different transformation.
 # pr-t13-m-05
 Q Recall the number taken from n.
+W The variance of r itself depends on the unknown ρ.
+W After z = ½ ln((1 + r)/(1 − r)), the variance is close to 1/(n − 3) for every ρ.
+W For example n = 12 gives 1/9 ≈ 0.111.
 = why The variance is about 1/(n − 3), whatever ρ is.
 A This number belongs to the t test.
 B This is the variance of r when ρ = 0.
 C This is close only for large n.
 # pr-t13-m-06
 Q Ask where the points lie.
+W ρ = 1 means that Y is an exact increasing linear function of X.
+W So the points of every sample lie on one line, and r = 1 each time.
+W A law with all its probability at one value is degenerate.
 = why All points lie on one rising line.
 A The value cannot vary.
 C That is for n = 3 with ρ = 0, on (−1, 1).
 D A normal law would allow values above 1.
 # pr-t13-m-07
 Q Test each claim about r.
+W Start from the rule: null density ∝ (1 − r²)^((n−4)/2); at ρ = ±1 the law is a point mass.
+W A holds as r cannot go above 1. C is the exponent −1/2 for n = 3. D is the exponent 0 for n = 4, a constant density.
+W Statement B is false: degenerate at ρ = ±1. Only one choice fits that.
 = why At ρ = 1 or −1 the law is degenerate, so the second claim fails.
 # pr-t13-m-08
 Q Find t, then its degrees of freedom.
@@ -527,6 +665,9 @@ C ~ This is the critical value for n = 5.
 D ~ This is the critical value for n = 30.
 # pr-t13-m-10
 Q Ask how much room is left above ρ.
+W r can never be larger than 1.
+W When ρ is near 1, r is usually near 1, with no room above and plenty of room below.
+W So the values pile up near 1 with a long tail to the left: strongly skewed.
 = why Values cannot pass 1, so the tail points down.
 A That is the case n = 3 with ρ = 0.
 B The law moves further from normal.
@@ -539,6 +680,9 @@ B A sum of slopes depends on the units.
 D The average depends on the units. The geometric mean does not.
 # pr-t13-m-12
 Q Ask when the t test cannot be used.
+W The exact t test uses the law of r at ρ = 0, which contains no unknown.
+W For ρ₀ ≠ 0, or for a confidence interval, the law of r is skewed and depends on ρ.
+W Fisher's z is nearly normal with variance 1/(n − 3) for every ρ, so it is used there.
 = why Its null law is known only for ρ = 0.
 A The exact t test is better there.
 C Both methods assume bivariate normal data.
@@ -551,12 +695,18 @@ C The upper limit has not been transformed back. A correlation cannot exceed 1.
 D This is symmetric about r, but the correct interval is not.
 # pr-t13-m-14
 Q Say what a zero correlation rules out.
+W r measures how close the points are to a straight line.
+W For x = −1, 0, 1 and y = x² = 1, 0, 1, r = 0 although y is fixed by x.
+W So r = 0 rules out only a linear relationship in the sample.
 = why It measures straight-line association only.
 A The slope is zero, not the intercept.
 B Y = X² can give r = 0.
 C A curved relation can still be present.
 # pr-t13-m-15
 Q Check the candidates with n = 4.
+W Under ρ = 0, r² has a beta law with mean 1/(n − 1).
+W E(r) = 0, so Var(r) = E(r²) = 1/(n − 1).
+W Check n = 4: r is Uniform(−1, 1), with variance 4/12 = 1/3.
 = near(integ(x=>x*x/2,-1,1), 1/3, 1e-6)
 A This is the variance of Fisher's z.
 B For n = 4 this gives 1/2, not 1/3.
@@ -584,6 +734,9 @@ B Squaring does not measure the evidence.
 C The bias of r is small and towards zero.
 # pr-t13-m-20
 Q Compare the null laws at 0 and at 0.5.
+W A test needs a null distribution without unknown quantities.
+W At ρ = 0 the law of r is symmetric and depends only on n, and it turns exactly into a t law.
+W At ρ = 0.5 the law is skewed, so this exact change to t no longer works.
 = why At 0.5 the law is skewed and no t form is exact.
 A The alternative is not the difficulty.
 C The sample size is the same.
