@@ -3,6 +3,7 @@
  *   1. no character of any paragraph, theory block, refresher or scenario is added, lost or moved by the layout
  *   2. an authored line break is never run into the line before it
  *   3. a long paragraph is shown as short ones; only a single long sentence may stay long
+ *   4. every entry of Ways to remember is shown, whether it is a string or {hook, why}
  * Run: node tests/learn-text.test.js   (exit 1 on any failure). No browser and no build needed. */
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
@@ -33,6 +34,19 @@ for (const [id, t] of texts) {
 check("layout keeps every character (" + texts.length + " texts)", texts.length > 5000 && !lost.length, lost.length + ": " + lost.slice(0, 5).join(", "));
 check("every authored line break is shown", !ran.length, ran.slice(0, 5).join(", "));
 check("long paragraphs are broken between sentences", !long.length, long.length + ": " + long.slice(0, 4).join(" | "));
+// Ways to remember: an entry is a plain string (the current standard) or {hook, why} (the older shape)
+const tFrom = learn.indexOf("function tricksHTML("), tTo = learn.indexOf("\nfunction ", tFrom + 1);
+const aids = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\nconst askBox=()=>'',reqBox=()=>'',examName=()=>'';\n" + learn.slice(tFrom, tTo) + "\nreturn {tricksHTML, richText};")();
+const blank = [], shapes = { string: 0, object: 0 };
+for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f))) {
+  const les = JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")), h = aids.tricksHTML(les, null);
+  for (const x of les.revision.tricks) {
+    shapes[typeof x]++;
+    const inner = typeof x === "string" ? "<b>" + aids.richText(x) + "</b>" : "<b>" + aids.richText(x.hook) + "</b><span>" + aids.richText(x.why) + "</span>";
+    if (!h.includes('<div class="trick">' + inner + "</div>")) blank.push(f + ": " + (x.hook || x));
+  }
+}
+check("every way to remember is shown (" + shapes.string + " strings, " + shapes.object + " with a reason)", shapes.string > 400 && shapes.object > 50 && !blank.length, blank.length + ": " + blank.slice(0, 3).join(" | "));
 check("an initial does not end a sentence", api.teachParts("The design is due to J. Neyman. " + "Words fill this sentence up. ".repeat(14).trim())[0].startsWith("The design is due to J. Neyman."), "split after J.");
 check("a chain breaks at relations, not inside brackets", api.chainLines("Var(aX₁ + (1 − a)X₂) = a²σ² + (1 − a)²σ² = σ²[a² + (1 − a)²]").length === 2, "wrong lines");
 check("aT₁ + (1 − a)T₂ stays in one formula", /<span class="dm">aT₁ \+/.test(api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows.")), api.teachHTML("They differ by this. aT₁ + (1 − a)T₂ = T₂ + a(T₁ − T₂), and more follows."));
