@@ -76,5 +76,5 @@ VIS["s14"] = [compare("zero-of-thirty", "Zero successes in thirty trials: what e
      ("Clopper–Pearson", "ac", ["(0, %s)" % r(cp_hi, 3), "Exact: inverts the binomial test", "Conservative, never too short"])],
     at=4, caption="Thirty failures cannot show that p is exactly zero. Only the first interval says they can.")]
 
-write("seed/lesson_t13.json", VIS, "1.12",
+write("seed/lesson_t13.json", VIS, "1.13",
       "visuals added (visuals_t13.py) — the trap-and-rearrange anatomy, one- versus two-sided bounds, the readings of 95%, the uniform pivot played over n, the expected length of a variance interval over tail splits, and the intervals for zero of thirty. Asserts P(U > α^(1/n)) = 1 − α, coverage 0.95 at every split, equal tails not shortest, and the Wilson and Clopper–Pearson upper ends.")

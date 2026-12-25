@@ -71,5 +71,5 @@ VIS["s14"] = [chart("variance-flip", "bar", "Which order statistic is the most v
     xlab="r, the position in the sorted sample (n = 5)", ylab="variance ÷ population variance",
     caption="On the uniform scale the middle is the most variable. Stretching by 1/f(x) multiplies the extremes of a normal enormously, which reverses the order.")]
 
-write("seed/lesson_pr1.json", VIS, "1.7",
+write("seed/lesson_pr1.json", VIS, "1.8",
       "visuals added (visuals_pr1.py): the expected maximum against the mean, the cdfs of the extremes, the expected range, the range's variance with and without the covariance, and the variance of each order statistic for the uniform and the normal. Asserts n/(n+1) at 5, 10, 50, (n-1)/(n+1) at 2, 5, 10, 20, Var(R) = 1/18 and 1/20 and the Beta(n-1, 2) variance, and that the uniform's middle and the normal's extreme are the most variable.")

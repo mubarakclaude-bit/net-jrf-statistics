@@ -46,4 +46,4 @@ VIS["s6"].append(steps("interior-singularity", "Interior singularity: ∫₋₁�
      ("Test each half", "∫₀¹ x⁻² dx has p = 2 ≥ 1, so it diverges; so does the other half by symmetry.", None),
      ("Do not plug in blindly", "Using F(x) = −1/x straight through gives F(1) − F(−1) = %d, a negative answer for a positive integrand, which is impossible." % naive, None)],
     at=2))
-write("seed/lesson_ma7.json", VIS, "1.3", "visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy.")
+write("seed/lesson_ma7.json", VIS, "1.4", "visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy.")

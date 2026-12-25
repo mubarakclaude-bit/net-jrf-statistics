@@ -207,13 +207,24 @@ listSeeds().lessons.filter(l => l.data && (l.data.scenes || []).some(s => s.visu
   const phone = R.visChartSVG(bars, -1).svg;
   ok(box(phone) === "380" && /min-width:0/.test(phone), "a phone chart is drawn narrow with no minimum width");
   ok((phone.match(/<rect/g) || []).length === 5 && !BADOUT.test(phone), "a phone chart draws every bar");
-  ok(box(R.visChartSVG(named, -1).svg) === "620", "bars with long names keep the wide canvas");
+  const wrapped = R.visChartSVG(named, -1).svg;
+  ok(box(wrapped) === "380" && !BADOUT.test(wrapped), "long names under bars wrap, so the chart stays narrow");
+  const endless = Object.assign({}, named, { xlabels: named.xlabels.map(() => "x".repeat(60)) });
+  ok(box(R.visChartSVG(endless, -1).svg) === "620", "names that cannot wrap keep the wide canvas");
+  const wide4 = { kind: "flow", title: "t", alt: ALT, nodes: [0, 1, 2, 3].map(c => ({ id: "n" + c, r: c ? 1 : 0, c: c, label: "a name of several words", kind: "step" })), edges: [1, 2, 3].map(c => ({ from: "n0", to: "n" + c, label: "when it is so" })) };
+  const f4 = R.visualHTML(wide4, "k");
+  ok(+f4.match(/class="flow" viewBox="0 0 ([\d.]+)/)[1] <= 380 && /min-width:0px/.test(f4) && !BADOUT.test(f4), "a four-column diagram is laid out again to fit a phone");
   const L = [...phone.matchAll(/class="vt vl" x="([0-9.]+)" y="([0-9.]+)"/g)];
   ok(L.length === 2 && L[0][2] !== L[1][2], "labels that would touch go on two lines");
   ok(+L[0][1] - "a long label at the edge".length * 2.8 >= 0, "a label at the edge stays inside the drawing");
   delete R.window;
   const two = R.visualHTML({ kind: "flow", title: "t", alt: ALT, nodes: [{ id: "a", r: 0, c: 0, label: "a", kind: "decision" }, { id: "b", r: 1, c: 1, label: "b", kind: "end" }], edges: [{ from: "a", to: "b" }] }, "k");
   ok(+two.match(/min-width:(\d+)px/)[1] <= 300, "a two-column diagram fits a phone");
+  // an arrow back up leaves and enters from the side; it never runs through the boxes between
+  const loop = R.visualHTML({ kind: "flow", title: "t", alt: ALT, nodes: ["a", "b", "c"].map((id, r) => ({ id, r, c: 0, label: id, kind: "step" })), edges: [{ from: "a", to: "b" }, { from: "b", to: "c" }, { from: "c", to: "a", label: "again" }] }, "k");
+  const W = +loop.match(/viewBox="0 0 ([\d.]+)/)[1], right = Math.max(...[...loop.matchAll(/<rect[^>]* x="([\d.]+)"[^>]* width="([\d.]+)"/g)].map(m => +m[1] + +m[2]));
+  const xs = [...loop.matchAll(/<path d="M([^"]+)" class="fe"/g)].map(m => m[1]).pop().split(" L").map(p => +p.split(" ")[0]);
+  ok(Math.max(...xs) > right && Math.max(...xs) < W && xs.every(x => x >= right), "a loop runs beside the boxes, inside the drawing");
 }
 
 console.log((fail ? "FAIL" : "PASS") + " visuals: " + pass + " checks, " + fail + " failed");

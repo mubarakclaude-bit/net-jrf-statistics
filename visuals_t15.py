@@ -64,5 +64,5 @@ VIS["s14"] = [chart("variance-test-size", "bar", "Real size of a nominal 5% test
     caption="The statistic's spread depends on the fourth moment. With κ = 6 the test rejects a true H₀ about 20% of the time, four times the 5% claimed. A test on a mean has no such problem for moderate n.")]
 assert [round(x, 3) for x in real] == [0.05, 0.09, 0.122, 0.149, 0.205]
 
-write("seed/lesson_t15.json", VIS, "1.6",
+write("seed/lesson_t15.json", VIS, "1.7",
       "visuals added (visuals_t15.py) — power against n for a fifth of a standard deviation, assumptions by test, the reject-equivalence anatomy, family-wise error against m, paired against two-sample and the real size of a variance test under heavy tails. Asserts powers 0.11, 0.20, 0.35, 0.71, family-wise 0.226, 0.401, 0.642, and a large-n real size of 0.05 to 0.205 across kurtosis 0 to 6.")

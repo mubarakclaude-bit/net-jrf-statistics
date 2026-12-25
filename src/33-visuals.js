@@ -49,10 +49,18 @@ function visRange(v,all){
 // On a phone a chart is drawn on a narrower canvas, so all of it fits the screen with its text still readable; a wide drawing
 // would have to scroll sideways and hide its right-hand side. Bars whose names need more room keep the wide drawing.
 const VIS_NARROW=380,visTextW=t=>String(t==null?"":t).length*5.6;
+// the names under bars: numbers stay on one line (some are skipped when they would touch), words wrap onto several lines
+const visNumeric=v=>v.xlabels.every(t=>/^[-−+]?[\d.,/]+$/.test(String(t)));
+function visWrap(t,room){
+  const out=[];let line="";
+  String(t).split(/\s+/).forEach(w=>(visTextW(w)>room?w.split(/(?<=[-–/,])/):[w]).forEach((x,i)=>{
+    const j=line+(i||!line?"":" ")+x;if(line&&visTextW(j)>room){out.push(line);line=x}else line=j}));
+  if(line)out.push(line);return out;
+}
 function visBase(v){
-  if(typeof window==="undefined"||!(window.innerWidth<620))return VIS_W;
+  if(!tightRoom())return VIS_W;
   if(v.type==="bar"&&v.xlabels){const slot=(VIS_NARROW-VIS_P.l-VIS_P.r)/(v.xlabels.length||1);
-    if(v.xlabels.some(t=>visTextW(t)>slot))return VIS_W}
+    if(!visNumeric(v)&&v.xlabels.some(t=>visWrap(t,slot-2).some(q=>visTextW(q)>slot+4)))return VIS_W}
   return VIS_NARROW;
 }
 function visChartSVG(v,frame){
@@ -72,6 +80,8 @@ function visChartSVG(v,frame){
       x1=v.type==="bar"?x[x.length-1]+0.5*(x[1]-x[0]||1):(v.xmax!==undefined?v.xmax:Math.max(...fx));
   const VB=visBase(v),narrow=VB<VIS_W;
   let W=VB-VIS_P.l-VIS_P.r,VW=VB,H=VIS_H-VIS_P.t-VIS_P.b;
+  const names=v.type==="bar"&&v.xlabels&&!visNumeric(v)?v.xlabels.map(t=>narrow?visWrap(t,W/v.xlabels.length-2):[String(t)]):null;
+  const PB=VIS_P.b+(names?(Math.max(...names.map(t=>t.length))-1)*11:0);   // room under the axis for wrapped names
   if(v.equal&&v.type!=="bar"){
     // one unit is the same length on both axes, so a circle is drawn round. The plot may grow to
     // 300 tall; taller data narrows it, flatter data stretches the y-range.
@@ -79,17 +89,19 @@ function visChartSVG(v,frame){
     if(W*r<=HMAX){H=Math.max(W*r,H);if(H>W*r){const c=(y0+y1)/2,h=H/W*(x1-x0)/2;y0=c-h;y1=c+h}}
     else{H=HMAX;W=Math.max(H/r,60);VW=VIS_P.l+VIS_P.r+W}
   }
-  const VH=VIS_P.t+VIS_P.b+H;
+  const VH=VIS_P.t+PB+H;
   const X=t=>VIS_P.l+W*(t-x0)/((x1-x0)||1),Y=t=>VIS_P.t+H*(1-(t-y0)/(y1-y0));
-  const base=VH-VIS_P.b;
+  const base=VH-PB;
   let s='<line x1="'+VIS_P.l+'" y1="'+base+'" x2="'+(VW-VIS_P.r)+'" y2="'+base+'" stroke="var(--line2)"/>'+
         '<line x1="'+VIS_P.l+'" y1="'+VIS_P.t+'" x2="'+VIS_P.l+'" y2="'+base+'" stroke="var(--line2)"/>';
   let xt=v.type==="bar"?(x.length<=16?x:visTicks(Math.min(...x),Math.max(...x),6)):visTicks(x0,x1,narrow?4:6);
   // numbers under neighbouring bars never touch: when they would, every second (third, ...) one is printed
   if(v.type==="bar"&&x.length<=16&&!v.xlabels){const k=Math.ceil((Math.max(...x.map(t=>visTextW(visFmt(t))))+3)/(W/x.length));if(k>1)xt=x.filter((t,i)=>i%k===0)}
-  xt.forEach(t=>{const px=X(t).toFixed(1);
+  if(narrow&&v.type==="bar"&&v.xlabels&&visNumeric(v)){const k=Math.max(1,Math.ceil((Math.max(...v.xlabels.map(visTextW))+3)/(W/x.length)));xt=x.filter((t,i)=>i%k===0)}
+  xt.forEach(t=>{const px=X(t).toFixed(1),nm=names&&names[x.indexOf(t)];
     s+='<line x1="'+px+'" y1="'+base+'" x2="'+px+'" y2="'+(base+4)+'" stroke="var(--line2)"/>'+
-       '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?svgText(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>'});
+       (nm&&nm.length>1?nm.map((q,i)=>'<text x="'+px+'" y="'+(base+15+i*11)+'" text-anchor="middle" class="vt">'+svgText(q)+'</text>').join(""):
+       '<text x="'+px+'" y="'+(base+16)+'" text-anchor="middle" class="vt">'+(v.xlabels&&x.indexOf(t)>=0?svgText(v.xlabels[x.indexOf(t)]):visFmt(t))+'</text>')});
   visTicks(y0,y1,4).forEach(t=>{const py=Y(t).toFixed(1);
     s+='<line x1="'+(VIS_P.l-4)+'" y1="'+py+'" x2="'+VIS_P.l+'" y2="'+py+'" stroke="var(--line2)"/>'+
        '<text x="'+(VIS_P.l-7)+'" y="'+py+'" text-anchor="end" dominant-baseline="middle" class="vt">'+visFmt(t)+'</text>'});
@@ -98,7 +110,7 @@ function visChartSVG(v,frame){
   // labels are placed last, on top of every line: kept inside the drawing, and moved down a line when they would touch another
   const put=[];let labels="";
   const label=(cls,text,px,py,anchor,dy)=>{
-    const w=visTextW(text),left=anchor==="end"?px-w:px-w/2,l=Math.max(2,Math.min(VW-2-w,left));let y=py;
+    const w=visTextW(text),left=anchor==="end"?px-w:px-w/2,l=Math.max(anchor==="end"?2:VIS_P.l+2,Math.min(VW-2-w,left));let y=py;
     for(let k=0;k<4&&put.some(q=>l<q.r+3&&l+w>q.l-3&&Math.abs(y-q.y)<11);k++)y+=dy;
     put.push({l:l,r:l+w,y:y});
     labels+='<text class="'+cls+'" x="'+(anchor==="end"?l+w:l+w/2).toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anchor+'">'+svgText(text)+'</text>'};
@@ -181,24 +193,28 @@ function visTree(v){
   const root={label:v.root||"",children:JSON.parse(JSON.stringify(v.branches||[])),_root:1};
   visTreeLeaves(root.children,1,[]);
   place([root],0,null);
-  const leafW=v.leaf==="product"?110:0,colW=150,rowH=40;
-  const W=24+depth*colW+90+leafW,H=Math.max(1,leafN)*rowH+20;
+  // boxes are as wide as the longest name; on a phone names wrap and the columns close up, so the tree fits the screen
+  const phone=tightRoom();
+  cols.forEach(n=>{n._t=n._root?[]:phone?visWrap(n.label,62):[String(n.label)]});
+  const nw=Math.max(phone?52:70,...cols.map(n=>Math.max(0,...n._t.map(t=>t.length*6.7+12))));
+  const leafW=v.leaf==="product"?(phone?58:110):0,colW=phone?nw+(depth>2?34:44):nw+80,rowH=40;
+  const W=24+depth*colW+nw+(phone?6:20)+leafW,H=Math.max(1,leafN)*rowH+20;
   const PX=n=>20+n._d*colW,PY=n=>16+n._y*rowH+rowH/2;
   let s="";
   rows.forEach(([a,b])=>{
-    const x1=PX(a)+(a._root?14:70),y1=PY(a),x2=PX(b),y2=PY(b);
-    s+='<path class="fe" d="M'+x1+' '+y1+' C'+(x1+40)+' '+y1+' '+(x2-40)+' '+y2+' '+x2+' '+y2+'"/>';
+    const x1=PX(a)+(a._root?14:nw),y1=PY(a),x2=PX(b),y2=PY(b);
+    s+='<path class="fe" d="M'+x1+' '+y1+' C'+(x1+(phone?16:40))+' '+y1+' '+(x2-(phone?16:40))+' '+y2+' '+x2+' '+y2+'"/>';
     if(b.p!==undefined)s+='<text class="vt vistp" x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-5)+'" text-anchor="middle">'+svgText(b.pl||visFmt(b.p))+'</text>';
   });
   cols.forEach(n=>{
     if(n._root){s+='<circle class="visroot" cx="'+(PX(n)+7)+'" cy="'+PY(n)+'" r="6"/>'+
       (n.label?'<text class="vt" x="'+PX(n)+'" y="'+(PY(n)-12)+'">'+svgText(n.label)+'</text>':"");return}
-    s+='<rect class="fn f-'+(n.children&&n.children.length?"step":"end")+(n.tone?" vist-"+n.tone:"")+'" x="'+PX(n)+'" y="'+(PY(n)-13)+'" width="70" height="26" rx="7"/>'+
-       '<text class="fnt" x="'+(PX(n)+35)+'" y="'+PY(n)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(n.label)+'</text>';
+    s+='<rect class="fn f-'+(n.children&&n.children.length?"step":"end")+(n.tone?" vist-"+n.tone:"")+'" x="'+PX(n)+'" y="'+(PY(n)-(n._t.length>1?17:13))+'" width="'+nw+'" height="'+(n._t.length>1?34:26)+'" rx="7"/>'+
+       n._t.map((t,i)=>'<text class="fnt" x="'+(PX(n)+nw/2)+'" y="'+(PY(n)+(i-(n._t.length-1)/2)*13)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(t)+'</text>').join("");
     if(n._leaf&&v.leaf==="product"&&isFinite(n._leaf.p))
-      s+='<text class="vt visleaf" x="'+(PX(n)+80)+'" y="'+PY(n)+'" dominant-baseline="middle">= '+visFmt(n._leaf.p)+'</text>';
+      s+='<text class="vt visleaf" x="'+(PX(n)+nw+(phone?6:10))+'" y="'+PY(n)+'" dominant-baseline="middle">= '+visFmt(n._leaf.p)+'</text>';
   });
-  return'<div class="flowscroll"><svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+flowMin(W)+'px" role="img" aria-label="'+esc(v.alt||v.title||"probability tree")+'">'+s+'</svg></div>';
+  return'<div class="flowscroll"><svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+(phone?0:flowMin(W))+'px" role="img" aria-label="'+esc(v.alt||v.title||"probability tree")+'">'+s+'</svg></div>';
 }
 function visAnatomy(v){
   return'<div class="visanat">'+(v.parts||[]).map(p=>
@@ -215,7 +231,9 @@ function visCompare(v){
    layout "circle" (default) puts the states round a circle; "row" puts them in a line, the natural picture
    of a birth-death chain or a random walk, with rightward arcs above the row and leftward arcs below. */
 function visStates(v,key){
-  const N=v.nodes||[],E=v.edges||[],row=v.layout==="row"||N.length<3,W=620,idx={};
+  const N=v.nodes||[],E=v.edges||[],row=v.layout==="row"||N.length<3,idx={};
+  // on a phone the canvas is only as wide as the diagram needs, so it fits the screen with its text still readable
+  const phone=tightRoom(),W=!phone?620:row?Math.max(360,64*N.length+26):380;
   N.forEach((n,i)=>idx[n.id]=i);
   const rad=n=>Math.max(19,7+String(n.label||n.id).length*3.7);
   const und=v.undirected===true,has=(a,b)=>!und&&E.some(e=>e.from===a&&e.to===b);   // undirected: one plain line per pair
@@ -258,7 +276,7 @@ function visStates(v,key){
   N.forEach((n,i)=>{s+='<circle class="vsnode'+(n.tone?" t-"+n.tone:"")+'" cx="'+f(P[i][0])+'" cy="'+f(P[i][1])+'" r="'+rad(n)+'"/>'+
     '<text class="vt vsname" x="'+f(P[i][0])+'" y="'+f(P[i][1])+'" text-anchor="middle" dominant-baseline="central">'+svgText(String(n.label||n.id))+'</text>'});
   const legend=(v.key||[]).map(k=>'<span class="vislg vskey'+(k.tone?" t-"+k.tone:"")+'"><i></i>'+richText(k.label||"")+'</span>').join("");
-  return'<div class="vissvg"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.alt||v.title||"state diagram")+'">'+s+labels+'</svg></div>'+
+  return'<div class="vissvg"><svg viewBox="0 0 '+W+' '+H+'"'+(phone?' style="min-width:'+(W>420?Math.round(W*0.8):0)+'px"':"")+' role="img" aria-label="'+esc(v.alt||v.title||"state diagram")+'">'+s+labels+'</svg></div>'+
     (legend?'<div class="vislegend">'+legend+'</div>':"");
 }
 /* A grid of plots or cells: a Latin square, an RBD or BIBD layout, an incidence table, confounded blocks.

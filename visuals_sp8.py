@@ -33,4 +33,4 @@ VIS["s7"].append(chart("nr-bias", "line", "Nonresponse bias depends on the gap, 
     at=2, xlab="response rate", ylab="bias of the respondent mean", ymin=-0.5, ymax=9,
     caption="At a 50%% response rate and no gap there is no bias at all. At 90%% with a gap of 10 the bias is %.0f. A low response rate is a warning; the bias is the nonresponse share times the respondent–nonrespondent difference." % ((1 - 0.9) * 10)))
 assert abs((1 - 0.9) * 10 - 1) < 1e-9
-write("seed/lesson_sampling_t8.json", VIS, "1.6", "visuals added: sampling vs non-sampling compare, total error floor, nonresponse bias lines; computed from the stated formulas")
+write("seed/lesson_sampling_t8.json", VIS, "1.7", "visuals added: sampling vs non-sampling compare, total error floor, nonresponse bias lines; computed from the stated formulas")

@@ -48,4 +48,14 @@ VIS["s7"].append(chart("alt-zigzag", "line", "Alternating harmonic series: parti
     "Partial sums of the alternating harmonic series for N from 1 to 30 alternate above and below ln 2 = 0.693, with swings shrinking: 1, 0.5, 0.833, 0.583 and so on.",
     M, [series("partial sum", zz)], at=1, xlab="N", ylab="partial sum", hline=[{"y": log(2), "label": "ln 2 = 0.6931"}], ymin=0.4, ymax=1.05,
     caption="Odd partial sums sit above ln 2, even ones below, and the gap shrinks with the terms. That is why the alternating series test works."))
-write("seed/lesson_ma4.json", VIS, "1.7", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")
+xa = np.linspace(0, 1, 41)
+def part(n): return [sum((-1)**(k + 1) * v**k / k for k in range(1, n + 1)) for v in xa]
+p3, p10 = part(3), part(10)
+assert abs(p10[-1] - 0.6456) < 1e-4 and abs(p3[-1] - 5 / 6) < 1e-9 and abs(part(2000)[-1] - log(2)) < 3e-4 and abs(p10[20] - log(1.5)) < 1e-4
+VIS["s14"] = [chart("abel-endpoint", "line", "Σ(−1)ⁿ⁺¹xⁿ/n against ln(1 + x), up to the endpoint x = 1",
+    "The curve ln(1 + x) from x = 0 to 1 with the partial sums of 3 and 10 terms. All three agree near 0. At x = 1 the curve is 0.693, 3 terms give 0.833 and 10 terms give 0.646.",
+    [round(float(v), 4) for v in xa], [series("ln(1 + x)", [log(1 + v) for v in xa]), series("3 terms", p3, "alt"), series("10 terms", p10, "aux")],
+    at=2, xlab="x", ylab="value", ymin=0, ymax=0.9, hline=[{"y": log(2), "label": "ln 2"}],
+    caption="At x = 0.5 ten terms are already correct to four decimals. At x = 1 the partial sums still close in on ln 2, but slowly. Abel's theorem says the curve reaches the same value there.")]
+
+write("seed/lesson_ma4.json", VIS, "1.8", "visuals added: geometric partial sums (animated), radius ratios, endpoint outcomes, reference series, alternating zig-zag; computed with numpy.")

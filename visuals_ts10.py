@@ -98,7 +98,7 @@ VIS["s14"] = [chart("common-factor", "bar", "ARMA(1,1) weights with φ = 0.6, as
     js, [series("ψⱼ", frames[0]["series"][0]["y"])], at=3, xlab="j", ylab="weight", ymin=-0.4, ymax=1.05, frames=frames, ms=2200,
     caption="Watch the bars shrink as θ approaches φ, vanish at θ = φ, and change sign beyond it. At θ = φ the model is white noise, and the likelihood cannot tell φ from θ.")]
 
-write("seed/lesson_ts10.json", VIS, "1.6",
+write("seed/lesson_ts10.json", VIS, "1.7",
       "visuals added (visuals_ts10.py) — animated impulse responses with running totals for four models, the overlap picture of gamma_k, a comparison of the Wold "
       "parts, the decomposition anatomy, a seeded ARCH(1) autocorrelation chart and the ARMA(1,1) weights collapsing at theta = phi. "
       "Asserts the weights 1, 0.7, 0.49, 0.343, MA(1) total 0.5, the totals 3.33 and 20, ARMA(1,1) total 2, gamma_k = phi^k/(1 - phi^2) against a 4000-term sum "

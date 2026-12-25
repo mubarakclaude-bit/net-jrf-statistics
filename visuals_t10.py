@@ -64,5 +64,5 @@ VIS["s14"] = [chart("true-size", "line", "The cut-off for 1 degree of freedom, u
     marks=[{"x": 3.841, "label": "x = 3.841"}], hline=[{"y": 0.05, "label": "α = 0.05"}],
     caption="At the naive 5% cut-off the true curve is at 0.147, about three times the size you thought you had.")]
 
-write("seed/lesson_t10.json", VIS, "1.9",
+write("seed/lesson_t10.json", VIS, "1.10",
       "visuals added (visuals_t10.py) — the cost of a restriction on a log-likelihood, the λ anatomy, the Q30 true-and-false list, the −2 log λ map, Neyman–Pearson against LR and the true size of a wrong chi-square cut-off. Asserts a gap of 3.645 (−2 log λ = 7.29 > 3.841), λ = 0.1465 at the 5% point, χ²₂ tail e^(−x/2), and sizes 0.05 and 0.147.")

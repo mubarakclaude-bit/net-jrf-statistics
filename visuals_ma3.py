@@ -50,4 +50,4 @@ VIS["s1"].append(chart("level-sets", "line", "The curve Q = 1: an ellipse for a 
            series("x² − 4y² = 1 (indefinite)", hy, "alt", x=hx), series("its other branch", hy, "alt", x=-hx)],
     at=1, equal=True, xlab="x", ylab="y", xmin=-2.2, xmax=2.2, ymin=-1.1, ymax=1.1,
     caption="A positive definite Q reaches 1 in every direction, so Q = 1 closes round the origin. Its half-axes are 1/√λ: %.3f and %.3f for λ = %g and %g. The indefinite form is negative along the y-axis and never reaches 1 there, so its curve stays open." % (1 / np.sqrt(ev[1]), 1 / np.sqrt(ev[0]), ev[1], ev[0])))
-write("seed/lesson_ma3.json", VIS, "1.4", "visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy.")
+write("seed/lesson_ma3.json", VIS, "1.5", "visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy.")
