@@ -64,7 +64,8 @@ const server = http.createServer((q, r) => {
           const ls = a.lessons(); out.lessons = ls.length; out.expectLessons = Object.keys(S.lessonIdx.topics).length;
           out.shape = ls.length > 0 && ls.every(l => l.topicId && l.title && l.moduleId);
           const t0 = ls[0].title; ls[0].title = "changed by a feature"; out.lessonsCopy = a.lessons()[0].title === t0 && S.lessonIdx.topics[ls[0].topicId].title === t0;
-          const lp = a.learnProgress(); out.lp = lp.withLesson === out.expectLessons; lp.withLesson = -1; out.lpCopy = a.learnProgress().withLesson === out.expectLessons;
+          const mine = ls.filter(l => modById(l.moduleId)).length; out.inSubject = mine;   // progress counts the chosen subject only
+          const lp = a.learnProgress(); out.lp = lp.withLesson === mine; lp.withLesson = -1; out.lpCopy = a.learnProgress().withLesson === mine; out.lp = out.lp && mine > 0;
           const g = a.settings.get(); g.exam = "mutated"; out.getCopy = a.settings.get().exam === cfg0.exam;
           try { a.navigate("no-such-route"); out.navBad = "accepted"; } catch (e) { out.navBad = String(e.message); }
           a.navigate("learn"); out.navOk = location.hash === "#learn";

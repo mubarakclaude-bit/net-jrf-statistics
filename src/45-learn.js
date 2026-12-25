@@ -801,7 +801,7 @@ function scenarioHTML(sc){
     '<div class="scenbody">'+paras(sn.body)+
       (sn.flow?flowBlock(sn.flow):"")+
       (sn.q?'<div class="scenq"><b>Have a go at this:</b> '+richText(sn.q)+'</div>':"")+
-      (sn.answer?'<div class="expl ok"><h4>What the statistics tells us</h4>'+richText(sn.answer)+'</div>':"")+
+      (sn.answer?'<div class="expl ok"><h4>'+(S.subject===DEFAULT_SUBJECT?"What the statistics tells us":"What this shows")+'</h4>'+richText(sn.answer)+'</div>':"")+
       (sn.link?'<p class="note">'+richText(sn.link)+'</p>':"")+
       '<div class="row" style="margin-top:12px"><button class="btn" data-scen="'+sc.id+'">‹ Back to the lesson</button></div>'+
     '</div></div>';
