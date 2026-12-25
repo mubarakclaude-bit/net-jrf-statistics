@@ -6,15 +6,16 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.6",
+  "version": "4.7",
   "status": "approved",
-  "estMin": 104,
+  "estMin": 108,
   "objectives": [
     "Explain complete and partial confounding of factorial effects with blocks.",
     "Identify which factorial effect is confounded with blocks in a specified layout.",
     "Explain split-plot randomisation, whole plots and subplots.",
     "Use the correct whole-plot and subplot error strata for tests.",
-    "Distinguish PBIBD from BIBD using associate classes and concurrence numbers."
+    "Distinguish PBIBD from BIBD using associate classes and concurrence numbers.",
+    "Write the split-plot and strip-plot ANOVA tables and choose the error for each test."
   ],
   "prereq": [
     {
@@ -167,7 +168,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -1300,6 +1301,68 @@
       "title": "Unseen mastery test",
       "objective": "Demonstrate that you can reconstruct and apply the design methods without hints.",
       "setId": "design_t6_mastery"
+    },
+    {
+      "kind": "theory",
+      "id": "s15",
+      "mins": 8,
+      "title": "Split-plot ANOVA with whole plots in a CRD",
+      "objective": "Write the ANOVA table, df and the order of tests.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Model and strata",
+          "body": "y = μ + whole-plot effect + ε(1) + split-plot effect + interaction + ε(2). ε(1) is whole-plot error, ε(2) is split-plot error.\nWith t whole-plot treatments, r replicates and s split-plot treatments the table has: whole-plot t−1; error (1) t(r−1); split-plot s−1; interaction (t−1)(s−1); error (2) t(s−1)(r−1).\nFor t = 4, r = 3, s = 3 these are 3, 8, 2, 6, 16, adding to 35 = trs − 1."
+        },
+        {
+          "t": "step",
+          "h": "What to test against what",
+          "body": "Whole-plot treatments are tested against error (1). Split-plot treatments and the interaction are tested against error (2). Test the interaction first: if it is significant, main effects cannot be read alone."
+        },
+        {
+          "t": "formula",
+          "h": "Standard errors",
+          "body": "A split-plot contrast uses error (2) only, with t(s−1)(r−1) df: Var = 2σ₂²/(rt) for two split-plot treatments averaged over the whole plots.\nA whole-plot contrast has variance 2(σ₂² + sσ₁²)/(rs). With σ₁² = 4, σ₂² = 2, s = 3, r = 3 that is 28/9.\nA contrast mixing both kinds needs a weighted combination of the two mean squares, with an approximate (Satterthwaite) df."
+        },
+        {
+          "t": "assume",
+          "h": "If error (2) exceeds error (1)",
+          "body": "Normally the whole plots are more variable. When MSE(2) is larger than MSE(1), do not trust the whole-plot test as it stands: either use MSE(2) for the whole-plot test or pool the two errors."
+        }
+      ],
+      "ask": {
+        "q": "With t = 5, r = 4, s = 2, what is the df of error (2)?",
+        "nudge": "t(s−1)(r−1)."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s16",
+      "mins": 8,
+      "title": "Strip-plot designs: three error strata",
+      "objective": "Identify the three errors of a strip-plot.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "The layout",
+          "body": "In a strip-plot (strip-block) design one factor A is applied in strips across the field and the other factor B in strips at right angles to them, each randomised separately. Each A × B intersection is a small plot. Neither factor is applied to a whole plot of the other, so there are three error strata."
+        },
+        {
+          "t": "formula",
+          "h": "ANOVA with r replicates, a levels of A and b levels of B",
+          "body": "Replicates r−1; A a−1; error (a) (r−1)(a−1); B b−1; error (b) (r−1)(b−1); A×B (a−1)(b−1); error (ab) (r−1)(a−1)(b−1).\nFor r = 3, a = 4, b = 3: 2, 3, 6, 2, 4, 6, 12, which add to 35 = rab − 1.\nA is tested on error (a), B on error (b), A×B on error (ab)."
+        },
+        {
+          "t": "step",
+          "h": "Precision",
+          "body": "The interaction is measured at the smallest scale, so it gets the most information, while the main effects pay for the strips. Choose the design when the interaction matters most or when machinery makes whole-field strips practical."
+        }
+      ],
+      "ask": {
+        "q": "Which error is used to test the A × B interaction in a strip-plot?",
+        "nudge": "The one with the smallest unit."
+      },
+      "ext": true
     }
   ]
 }
