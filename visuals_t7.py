@@ -18,7 +18,7 @@ assert w(4, 10) == F(2, 7) and round(float(w(4, 10)), 3) == 0.286           # th
 assert all(w(s, ns[i]) > w(s, ns[i + 1]) for s, _ in strengths for i in range(len(ns) - 1))
 VIS["s1"] = [chart("prior-weight", "line", "The prior's share of the pooled sample, (α + β)/(α + β + n)",
     "Line chart of the prior weight against n from 0 to 100 for three priors worth 4, 10 and 40 pretend observations. Each starts at 1 and falls. At n = 10 the weight is 0.286, 0.5 and 0.8.",
-    ns, [series(lab, [w(s, n) for n in ns], st) for (s, lab), st in zip(strengths, ("main", "alt", "aux"))], at=3, xlab="n, the real trials", ylab="weight on the prior",
+    ns, [series(lab, [w(s, n) for n in ns], st) for (s, lab), st in zip(strengths, ("main", "alt", "aux"))], at=2, xlab="n, the real trials", ylab="weight on the prior",
     ymin=0, ymax=1,
     caption="No derivation: it is a count of pretend against real observations. At n = 10 the weak prior holds 4/14 = 0.286 of the evidence. The strong one still holds 0.8. All three fade, none vanish.")]
 assert [float(w(s, 10)) for s, _ in strengths] == [2 / 7, 0.5, 0.8]
@@ -88,5 +88,5 @@ VIS["s7"].append(chart("jeffreys", "line", "Jeffreys' prior for a probability, B
     caption="Jeffreys' prior puts more mass near 0 and 1 than the uniform does, and less in the middle. 'Non-informative' does not mean 'pulls towards ½'."))
 assert abs(min(jef) - 2 / pi) < 1e-9 and round(2 / pi, 2) == 0.64
 
-write("seed/lesson_t7.json", VIS, "1.12",
+write("seed/lesson_t7.json", VIS, "1.13",
       "visuals added (visuals_t7.py) — the prior's share against n, the Gamma slots for Poisson and exponential data, a normal–normal update played over n, the mode, median and mean of a skewed posterior, HPD against equal tails and Jeffreys' prior against the uniform. Asserts prior weight 4/14 = 0.286 at n = 10, μₙ = 2n/(n + 1), mode < median < mean for Beta(2, 8), an HPD shorter than the equal-tail interval with coverage 0.95, and the Jeffreys minimum 2/π.")

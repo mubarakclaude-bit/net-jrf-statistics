@@ -216,7 +216,9 @@ function mathRender(nodes) {
       const inner = mathRender(n.kids);
       // brackets whose only job was to delimit a fraction can go; after a symbol they are its argument, as in Φ(1/√α)
       const arg = nodes[i - 1] && /^(id|sub|sup)$/.test(nodes[i - 1].t);
-      return (!arg && n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
+      // (1/2)(1/3) is a product: without the brackets it reads as two loose fractions
+      const times = [nodes[i - 1], nodes[i + 1]].some(m => m && m.t === "grp" && m.open === "(");
+      return (!arg && !times && n.kids.length === 1 && n.kids[0].t === "frac" && !raisedNext(nodes[i + 1]) && !n.pow)
         ? inner : mesc(n.open) + inner + mesc(n.close);
     }
     if (n.t === "app") return mathRender(n.kids);

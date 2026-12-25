@@ -56,4 +56,17 @@ for (const [id, sc] of guided) {
   if ((shown.match(/class="wy"/g) || []).length !== why.length || why.some(s => !shown.includes(api.partsHTML(s.why))) || /class="wy"/.test(closed)) hidden.push(id);
 }
 check("a guided solution shows the reason of every step (" + reasons + "), only once it is opened", reasons > 400 && !hidden.length, hidden.length + ": " + hidden.slice(0, 4).join(", "));
+check("a product of bracketed fractions keeps its brackets; a lone one drops them", /\(<span class="frac">/.test(api.teachHTML("It is (1/2)(1/3) here.")) && !/\(<span class="frac">/.test(api.teachHTML("It is (1/2) here.")), "brackets");
+// vcheck.js: an explore scene is about its own subject, and a drawing sits where the app shows it
+{
+  const cp = require("child_process"), os = require("os"), F = require("fs"), P = require("path"), ROOT = P.join(__dirname, "..");
+  const run = edit => { const L = JSON.parse(F.readFileSync(P.join(ROOT, "seed/lesson_rg1.json"), "utf8")); edit(L);
+    const f = P.join(F.mkdtempSync(P.join(os.tmpdir(), "vc-")), "lesson_rg1.json"); F.writeFileSync(f, JSON.stringify(L));
+    const r = cp.spawnSync("node", ["vcheck.js", f], { cwd: ROOT, encoding: "utf8" }); return r.stdout + r.stderr; };
+  const ex = L => L.scenes.find(s => s.kind === "explore");
+  check("an explore scene may carry its own playable drawing", !/\(explore\)/.test(run(() => {})), "refused");
+  check("a slider from another subject is refused", /belongs to another subject/.test(run(L => { ex(L).viz = { type: "rank-null" }; })), "accepted");
+  check("an explore scene with nothing to change is refused", /nothing to change/.test(run(L => { ex(L).visuals.forEach(v => { delete v.frames; }); })), "accepted");
+  check("a drawing placed after a paragraph that is never shown is refused", /shows no paragraphs/.test(run(L => { L.scenes.find(s => s.kind === "guided").visuals = [Object.assign({}, ex(L).visuals[0], { id: "x", at: 0 })]; })), "accepted");
+}
 process.exit(failed ? 1 : 0);

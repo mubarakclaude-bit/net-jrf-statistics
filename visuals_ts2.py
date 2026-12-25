@@ -22,7 +22,7 @@ assert cov(w["yₜ"], w["yₜ"]) == 1 + th * th
 VIS["s1"] = [chart("ma-windows", "bar", "Which shocks each value is built from, for an MA(1) with θ = 0.5",
     "Bar chart with the four shocks from epsilon t minus 3 to epsilon t on the horizontal axis. Y t uses the last two, y t minus 1 the middle two, y t minus 2 the first two. Y t and y t minus 1 share one shock, y t and y t minus 2 share none.",
     [1, 2, 3, 4], [series("weights in yₜ", w["yₜ"]), series("weights in yₜ₋₁", w["yₜ₋₁"], "alt"), series("weights in yₜ₋₂", w["yₜ₋₂"], "aux")],
-    at=0, xlabels=["εₜ₋₃", "εₜ₋₂", "εₜ₋₁", "εₜ"], xlab="shock", ylab="weight in the value", ymin=-1, ymax=1.2,
+    at=1, xlabels=["εₜ₋₃", "εₜ₋₂", "εₜ₋₁", "εₜ"], xlab="shock", ylab="weight in the value", ymin=-1, ymax=1.2,
     caption="yₜ and yₜ₋₁ both use εₜ₋₁, so they are correlated: γ₁ = −θσ². yₜ and yₜ₋₂ have no shock in common, so γ₂ is exactly 0. "
             "That is why an MA(q) ACF stops at lag q.")]
 
@@ -90,7 +90,7 @@ VIS["s14"] = [steps("durbin-levinson", "Durbin–Levinson on an AR(2) with φ = 
      ("Read the result", "At the cut-off lag the last PACF value is the last coefficient.", "(φ₂₁, φ₂₂) = (0.5, 0.3) = (φ₁, φ₂)")],
     at=1, caption="Each order reuses the one before, so the whole PACF comes from one pass. For an AR(2) the second step returns φ₂ exactly.")]
 
-write("seed/lesson_ts2.json", VIS, "1.10",
+write("seed/lesson_ts2.json", VIS, "1.11",
       "visuals added (visuals_ts2.py) — MA(1) shock windows, an animated ACF and PACF of four models, the |rho1| <= 0.5 curve, the 1.96/sqrt(n) band and a "
       "Durbin–Levinson worked step list. Exact asserts: gamma1 = -theta, gamma2 = 0 for the windows; PACF cut-offs and the MA(1) closed form "
       "-0.4, -0.1905, -0.0941, -0.0469 (all negative); rho = 0.7143, 0.6571, 0.5429 and PACF 0.7143, 0.3 for (0.5, 0.3); max |rho1| = 1/2 at theta = +-1; bands 0.196 and 0.098.")

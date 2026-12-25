@@ -53,4 +53,4 @@ VIS["s7"].append(chart("neff-m", "line", "Interview 200 people: how many are the
     mm, [series("effective sample size, ρ = 0.1", neff)], at=2, xlab="interviews per cluster, m", ylab="effective sample size", ymin=0, ymax=210,
     caption="With ρ = 0.1 and 200 interviews, the effective sample size is 200 when m = 1 and drops to about 41 when 40 people are interviewed in each cluster. More people per cluster buys less and less."))
 
-write("seed/lesson_sampling_t4.json", VIS, "1.6", "visuals added: cluster vs SRS exact enumeration, estimator steps, design-effect curves; verified by listing all samples")
+write("seed/lesson_sampling_t4.json", VIS, "1.7", "visuals added: cluster vs SRS exact enumeration, estimator steps, design-effect curves; verified by listing all samples")

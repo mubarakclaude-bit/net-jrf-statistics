@@ -34,7 +34,8 @@ S.append({"kind":"intuition","id":"s1","mins":7,"title":"<...>","objective":"<..
              "q":"<...>","answer":"<...>"},
  "ask":{"q":"<...>","nudge":"<...>"}})
 
-# 3 ── explore. Needs a viz whose type is in VIZ_OK (SPEC.md section 5 lists all 18). PREFER REUSE.
+# 3 ── explore. Something to change, about THIS topic. Either a viz whose type is in VIZ_OK (SPEC.md section 5 lists all 18)
+#      and whose subject is this one, or no "viz" and a visual with frames or steps in "visuals" (docs/VISUALS.md).
 S.append({"kind":"explore","id":"s2","mins":7,"title":"<...>","objective":"<...>",
  "viz":{"type":"<one of VIZ_OK>","caption":"<what to notice>"},
  "body":["<walk them through two or three settings and what each shows>"],

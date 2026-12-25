@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.5 Multicollinearity",
  "engine": "B",
  "engineName": "Diagnose near-linear dependence among regressors and reason about what it changes in OLS.",
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
  "estMin": 90,
  "objectives": [
@@ -76,7 +76,7 @@
    "why": "Classical econometric discussion of collinearity."
   }
  ],
- "provenance": "v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -233,10 +233,6 @@
     "Near multicollinearity means the relationship is very strong but not exact. X can retain full column rank, so ordinary OLS coefficients exist, but the inverse (X′X)⁻¹ can contain large values in sensitive directions.",
     "Do not confuse the two cases: perfect collinearity prevents unique separate coefficient estimation by the usual inverse formula; near collinearity makes estimates imprecise and unstable."
    ],
-   "viz": {
-    "type": "rank-null",
-    "caption": "Exact dependence reduces rank; near dependence keeps rank but makes the design poorly conditioned."
-   },
    "ask": {
     "q": "Which case makes X′X singular?",
     "nudge": "Look for exact linear dependence, not merely a high correlation."
@@ -960,10 +956,6 @@
     "q": "Can pairwise correlations alone rule out multicollinearity?",
     "nudge": "One predictor may be explained by a linear combination of several others."
    },
-   "viz": {
-    "type": "rank-null",
-    "caption": "VIF increases as the auxiliary regression R-squared approaches one."
-   },
    "visuals": [
     {
      "id": "vif-curve",
@@ -1099,6 +1091,98 @@
       }
      ],
      "caption": "VIF is flat while Rⱼ² is small and then climbs very fast. The line at 10 is a convention, not a theorem."
+    },
+    {
+     "id": "play-vif",
+     "kind": "chart",
+     "title": "Raise the auxiliary R² and watch the standard error",
+     "alt": "Two bars: the variance inflation factor and its square root, the factor on the standard error. As R² goes 0, 0.5, 0.75, 0.9, 0.95 the VIF goes 1, 2, 4, 10, 20 and the standard error factor 1, 1.41, 2, 3.16, 4.47.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "factor",
+       "y": [
+        1.0,
+        1.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "frames": [
+      {
+       "label": "Rⱼ² = 0",
+       "series": [
+        {
+         "y": [
+          1.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "VIF = 1/(1 − 0) = 1. No overlap: nothing is inflated."
+      },
+      {
+       "label": "Rⱼ² = 0.5",
+       "series": [
+        {
+         "y": [
+          2.0,
+          1.414214
+         ]
+        }
+       ],
+       "note": "VIF = 1/(1 − 0.5) = 2. The standard error is 1.41 times as large as with no overlap."
+      },
+      {
+       "label": "Rⱼ² = 0.75",
+       "series": [
+        {
+         "y": [
+          4.0,
+          2.0
+         ]
+        }
+       ],
+       "note": "VIF = 1/(1 − 0.75) = 4. The standard error is 2 times as large as with no overlap."
+      },
+      {
+       "label": "Rⱼ² = 0.9",
+       "series": [
+        {
+         "y": [
+          10.0,
+          3.162278
+         ]
+        }
+       ],
+       "note": "VIF = 1/(1 − 0.9) = 10. The standard error is 3.16 times as large as with no overlap."
+      },
+      {
+       "label": "Rⱼ² = 0.95",
+       "series": [
+        {
+         "y": [
+          20.0,
+          4.472136
+         ]
+        }
+       ],
+       "note": "VIF = 1/(1 − 0.95) = 20. The standard error is 4.47 times as large as with no overlap."
+      }
+     ],
+     "xlabels": [
+      "variance (VIF)",
+      "standard error"
+     ],
+     "ylab": "times as large",
+     "ymin": 0,
+     "ymax": 21,
+     "caption": "The error variance and the spread of xⱼ are held fixed. A VIF of 4 doubles the standard error. It does not multiply it by 4."
     }
    ]
   },

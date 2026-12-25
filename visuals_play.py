@@ -55,7 +55,7 @@ play("10a3", "s2", 2, "bar", "Mahalanobis distance: the same two points as the c
 W = (.2, .3, .4, .5, .6)
 idx = lambda w: w * 110 + (1 - w) * 104
 near(idx(.5), 107); near(idx(.2), 105.2); near(idx(.6), 107.6)
-play("10a4", "s1", 4, "bar", "The survey sets the weight, and the weight moves the index",
+play("10a4", "s1", 1, "bar", "The survey sets the weight, and the weight moves the index",
     "Three bars: a food price index of 110, a non-food index of 104 and the combined index. As the food weight goes from 0.2 to 0.6 the combined index goes from 105.2 to 107.6.",
     [1, 2, 3], [("index, base 100", "main")], [("food weight " + g(w, 1), [[110, 104, idx(w)]], "Combined index = %s × 110 + %s × 104 = %s." % (g(w, 1), g(1 - w, 1), g(idx(w), 1))) for w in W],
     "Invented prices. No price changed between the frames, only the share of spending on food that the survey found.", xlabels=["food", "non-food", "combined"], ylab="price index", ymin=100, ymax=112)

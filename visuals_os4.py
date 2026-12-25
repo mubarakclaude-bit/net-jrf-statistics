@@ -113,4 +113,4 @@ VIS["s7"] = [compare("linking-direction", "Linking factors: the CPI multiplies, 
      ("Cautions", "bad", ["a linked series is a convenience, not a continuation", "IIP growth rates across the two series are not strictly comparable", "CPI sub-indices cannot be linked where classifications do not align"])],
     at=2, caption="Always read the definition first: the same word, linking factor, runs in opposite directions for the two indices.")]
 
-write(SEED, VIS, "1.10", "visuals added: food-share bars, MPCE gap steps, PLFS before-and-after compare, IIP sector weights, three-index revision table, linking-direction compare; every fact quote-checked against the lesson text and every derived number computed.")
+write(SEED, VIS, "1.11", "visuals added: food-share bars, MPCE gap steps, PLFS before-and-after compare, IIP sector weights, three-index revision table, linking-direction compare; every fact quote-checked against the lesson text and every derived number computed.")
