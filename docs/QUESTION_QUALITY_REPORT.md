@@ -47,7 +47,7 @@ under "About the printed answer key".
 |---|---|
 | `j26-id114512` | Density (1/4)(1 + cy) is now (1/4)(1 + xy); key unchanged. |
 | `j26-id114593` | P. V. Sukhatme is now Des Raj; key unchanged. |
-| `j26-id114598` | The keyed choice is now the general answer (q², pq, p²)/(q² + pq + p²). |
+| `j26-id114598` | The keyed choice is now the general answer (q²/s, pq/s, p²/s), s = q² + pq + p². |
 | `j26-id114604` | The keyed choice is now 1.49 − 1.4cos(2πω), which fits the printed model. |
 | `jamprob-q13` | The garbled last line is reworded; key unchanged. |
 | `probability-assignment-315-q078` | Key changed from 1/6 to 1/3. |

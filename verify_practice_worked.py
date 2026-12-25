@@ -1276,7 +1276,7 @@ for p in (F(1, 2), F(1, 3)):
 V("j26-id114598", "D", "Balance between neighbours: pπ₁ = qπ₂ and pπ₂ = qπ₃.",
   "So π₂ = (p/q)π₁ and π₃ = (p/q)²π₁: π ∝ (1, p/q, p²/q²).",
   "Multiply by q²: π ∝ (q², pq, p²).",
-  "The values must add to 1, so divide by q² + pq + p².",
+  "The values must add to 1, so divide by s = q² + pq + p².",
   "Check at p = q = 1/2: each value is (1/4)/(3/4) = 1/3.")
 
 use("timeseries_pyq_j26_rs")

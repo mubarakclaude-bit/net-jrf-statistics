@@ -84,7 +84,7 @@ for p in (F(1, 3), F(2, 5), F(1, 2)):
     f115 = q ** 4 * p; assert f115 == P[0][0] ** 4 * P[0][1]                               # 55125114599
     assert P[1][1] == 0 and P[2][0] == 0                                                   # 55125114600: f11(3) = 0
 assert opt("55125114601") == "p⁻¹" and opt("55125114600") == "0" and opt("55125114599") == "q⁴p"
-assert opt("55125114598") == "(q², pq, p²)/(q² + pq + p²)" and "keyNote" in by["55125114598"]
+assert opt("55125114598") == "(q²/s, pq/s, p²/s), s = q² + pq + p²" and "keyNote" in by["55125114598"]
 assert "Des Raj" in by["55125114593"]["stem"] and "Sukhatme" in by["55125114593"]["keyNote"]
 # r23.1 is not in this set; BIBD |NN'| = rk(r-lambda)^(v-1), checked on the (7,3,1) Fano plane
 blocks = [(0,1,2),(0,3,4),(0,5,6),(1,3,5),(1,4,6),(2,3,6),(2,4,5)]
