@@ -256,7 +256,7 @@ function srcKeyOf(q){
 /* The lessons that teach a question, most specific first: a lesson anchored to this past-paper question; else the lesson
    ids its topic names ("inference-t2 · inference-t3 · ..."); else, for a variant of a past question known only by its
    official ID (srcQid), the lessons of that source question. */
-function topicLessons(t,T){return String(t||"").split(/\s+·\s+/).filter(x=>/^[a-z]+-t\d+$/.test(x)&&T[x])}
+function topicLessons(t,T){return String(t||"").split(/\s+·\s+/).filter(x=>/^[a-z0-9]+-t\d+$/.test(x)&&T[x])}
 function lessonsFor(q){
   const T=(S.lessonIdx&&S.lessonIdx.topics)||{};
   if(!q)return [];

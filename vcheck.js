@@ -122,8 +122,9 @@ else { console.log("FAILURES (" + all.length + "):"); all.forEach(e => console.l
       if ((keys[k] || 0) > Math.ceil(items.length * 0.4))
         e.push("answer " + k + " used " + keys[k] + " times, over the 40% cap");
     });
-    if ((fmt.numeric || 0) < 4) e.push("fewer than 4 numeric items");
-    if ((fmt.multi || 0) < 2) e.push("fewer than 2 multi items");
+    // the format floors follow the subject: a paper without calculations asks for none (tools/pool-rules.js)
+    const cat = JSON.parse(fs2.readFileSync("seed/catalog.json", "utf8"));
+    require("./tools/pool-rules").formatProblems(cat, L.moduleId, items).forEach(x => e.push(x));
     items.forEach(q => {
       const at = q.id;
       if (!q.stem || !q.answer || (q.options || []).length !== 4) e.push(at + " malformed");

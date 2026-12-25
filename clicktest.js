@@ -29,6 +29,9 @@ const { chromium } = require('playwright');
   let fails = 0; const bad = m => { fails++; console.log('   FAIL ' + m); };
 
   for (const tid of topics) {
+    // the tree shows one subject at a time: leave the last lesson (reading hides the header) and choose the subject there
+    const subject = await p.evaluate(t => (S.fullCatalog.modules.find(m => m.id === S.lessonIdx.topics[t].moduleId) || {}).subject || '', tid);
+    if (subject && await p.locator('#subjSel').count() && await p.inputValue('#subjSel') !== subject) { await p.evaluate(() => { resetLearn(null); render(); }); await p.waitForTimeout(150); await p.selectOption('#subjSel', subject); await p.waitForTimeout(300); }
     // open every module so the row is clickable, then click the row itself
     // leave any open lesson and show the path tree, so the row is on screen
     await p.evaluate(() => { S.navOpen = true; S.catalog.modules.forEach(m => S.open[m.id] = true);

@@ -70,7 +70,7 @@ function examCounts(seeds) {
   const out = {};
   for (const s of seeds.qsets) {
     const e = /pyq_variants/.test(s.stem) ? null : EXAM_SETS.find(x => x[1].test(s.stem)); if (!e) continue;
-    for (const q of s.data.items) for (const t of new Set(String(q.topic || "").split(/\s+·\s+/).filter(x => /^[a-z]+-t\d+$/.test(x)))) {
+    for (const q of s.data.items) for (const t of new Set(String(q.topic || "").split(/\s+·\s+/).filter(x => /^[a-z0-9]+-t\d+$/.test(x)))) {
       const c = out[t] = out[t] || {}; c[e[0]] = (c[e[0]] || 0) + 1; }
   }
   return out;
