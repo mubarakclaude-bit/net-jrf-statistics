@@ -127,7 +127,7 @@ const corruptEnv={...env,ARTIFACT_BUCKET:{get:async key=>{const v=corruptedArtif
 const integrityPayload={...duplicatePayload,job_id:"12345678-1234-1234-1234-123456789abc"};
 // The ledger is already completed in the fixture, so duplicate behavior takes precedence;
 // use a separate state fixture in the integrity test to exercise hash verification.
-const integrityDb=new DB();integrityDb.job.status="processing";
+const integrityDb=new DB();integrityDb.job.status="processing";integrityDb.job.active_attempt_id=duplicatePayload.attempt_id;
 const integrityEnv={...corruptEnv,JOBS_DB:integrityDb};
 const integrity=await worker.fetch(new Request("https://intake/internal/processor-result",{method:"POST",headers:{authorization:"Bearer callback","content-type":"application/json"},body:JSON.stringify({...duplicatePayload,job_id:integrityDb.job.id})}),integrityEnv);
 assert.equal(integrity.status,422,"tampered artifact bytes must fail manifest integrity validation");
