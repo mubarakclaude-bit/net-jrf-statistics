@@ -52,7 +52,7 @@ async function main() {
   };
 
   const form = new FormData();
-  form.append("file", new Blob(["safe test text"], { type: "text/plain" }), "xray2026\\u0001 source\\u007f.txt");
+  form.append("file", new Blob(["safe test text"], { type: "text/plain" }), "xray2026\u0001 source\u007f.txt");
   const response = await worker.fetch(
     new Request("https://intake/upload", {
       method: "POST",
