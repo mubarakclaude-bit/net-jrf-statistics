@@ -27,6 +27,10 @@ const { chromium } = require('playwright');
   }
   if (+process.env.CLICKTEST_LIMIT > 0) { topics = topics.slice(0, +process.env.CLICKTEST_LIMIT); console.log('smoke run: first ' + topics.length + ' lesson(s)'); }
   let fails = 0; const bad = m => { fails++; console.log('   FAIL ' + m); };
+  // the app rebuilds its lesson list when it starts; the past-question counts and the anchors must survive that
+  await p.waitForFunction(() => !!S.index, null, { timeout: 60000 }).catch(() => {});
+  const kept = await p.evaluate(() => { const t = S.lessonIdx.topics['probability-t1'] || {}; return !!(t.exams && t.anchors && t.anchors.length); });
+  if (!kept) bad('the lesson list lost its past-question counts or anchors at start');
 
   for (const tid of topics) {
     // the tree shows one subject at a time: leave the last lesson (reading hides the header) and choose the subject there

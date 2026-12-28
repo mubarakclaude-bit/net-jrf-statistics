@@ -385,6 +385,9 @@ function wireAll(){
     S.learn.hints[id]=(S.learn.hints[id]||0)+1;captureText();render()});
   on("[data-sol]",e=>{captureText();S.learn.solShown=S.learn.solShown||{};S.learn.solShown[e.dataset.sol]=1;render()});
   on("[data-nudge]",e=>{captureText();S.learn.nudge=S.learn.nudge||{};S.learn.nudge[e.dataset.nudge]=1;render()});
+  V.querySelectorAll("[data-ovf]").forEach(d=>{d.ontoggle=()=>{(S.learn.ovo=S.learn.ovo||{})[d.dataset.ovf]=d.open}});
+  on("[data-ovbank]",e=>{const tid=e.dataset.ovbank,m=mods().find(x=>x.topics.some(t=>t.id===tid));if(!m)return;
+    S.drill=null;S.mock=null;S.filt={mod:m.id,topic:tid,fmt:"",src:"",st:"",paper:""};go("bank");window.scrollTo(0,0)});
   on("[data-startquiz]",()=>{const les=S.lessons[S.learn.topicId];if(les)startQuiz(les)});
   // completion blanks
   on("[data-bchk]",e=>{const p=e.dataset.bchk.split("|"),les=S.lessons[S.learn.topicId];

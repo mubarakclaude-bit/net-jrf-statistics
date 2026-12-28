@@ -479,6 +479,7 @@ function scenePane(){
     askPane(sc)+
     suggestAskHTML(sc)+
     scenarioHTML(sc)+
+    stopHere(les,L.i)+
     '<div class="scnav">'+
       (L.i>0?'<button class="btn" data-sc="'+(L.i-1)+'">‹ Back</button>':'<button class="btn" data-sc="-99">‹ Overview</button>')+
       '<span class="sp"></span>'+
@@ -487,89 +488,137 @@ function scenePane(){
     '</div>'+
   '</div>';
 }
+/* A lesson's own page answers five questions in order: what is this, why does it matter, how hard is it, where do I start, and
+   what will I be able to do. The words come from les.overview (contracts/lesson.schema.json); a lesson without one falls back to
+   what every lesson has. Everything a learner needs only once in a while is folded away, and stays open once opened. */
+const LEVELS={1:"Gentle",2:"Moderate",3:"Demanding"};
+const SITMIN=22;
+/* A sitting is a run of core sections of about SITMIN minutes, so there is always a sensible place to stop. The mastery test and the
+   optional sections stand outside the sittings. */
+function sittings(les){
+  const core=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.kind!=="quiz"&&!o.x.ext),
+        total=core.reduce((a,o)=>a+(o.x.mins||0),0),n=Math.max(1,Math.round(total/SITMIN)),out=[];
+  let at=0;
+  core.forEach(o=>{
+    const m=o.x.mins||0,g=Math.min(n-1,Math.floor((at+m/2)*n/(total||1)));
+    if(!out[g])out[g]={mins:0,list:[]};
+    out[g].mins+=m;out[g].list.push(o);at+=m});
+  return out.filter(Boolean);
+}
+function nextUnread(les){return les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.kind!=="quiz"&&!o.x.ext&&!L_seen(o.x.id))[0]}
+function fold(key,title,note,body,open){
+  const o=(S.learn.ovo||{})[key];
+  return '<details class="ovf" data-ovf="'+key+'"'+((o===undefined?open:o)?" open":"")+'><summary><b>'+title+'</b>'+(note?'<span class="note">'+note+'</span>':"")+'</summary>'+
+    '<div class="ovfb">'+body+'</div></details>';
+}
+function lookHTML(look){
+  if(!look)return"";
+  return '<figure class="ovlook"><figcaption class="lbl">A first look</figcaption>'+look.rows.map(r=>
+    '<div class="lkr"><span class="ovl">'+richText(r[0])+'</span><span class="ovc">'+r[1].map(c=>
+      Array.isArray(c)?'<span class="ovx on"><b>'+richText(c[0])+'</b><i>'+richText(c[1])+'</i></span>':'<span class="ovx"><b>'+richText(c)+'</b></span>').join("")+'</span></div>').join("")+
+    '<p>'+richText(look.note)+'</p></figure>';
+}
+function sceneRow(les,o){
+  const x=o.x,k=o.k,tid=les.topicId,seen=!!L_seen(x.id);
+  return '<div class="scrow'+(seen?" seen":"")+'">'+
+    '<button class="sctick" data-seen="'+tid+'|'+x.id+'" aria-pressed="'+seen+'" title="'+(seen?"Mark unread":"Mark read")+'">'+(seen?"✓":(k+1))+'</button>'+
+    '<button class="scopen" data-sc="'+k+'"><span class="sck">'+SCENEKIND[x.kind].i+'</span>'+
+      '<span class="sct"><b>'+esc(x.title)+'</b><span class="note">'+SCENEKIND[x.kind].n+(x.mins?" · "+x.mins+" min":"")+
+        (x.exam?' · <b class="xw">'+IMP[x.exam].s+'</b>':'')+'</span></span></button></div>';
+}
+/* Which part of the lesson has been opened, by what it asks of the learner. Reading is never shown as mastery. */
+function milestones(les,r){
+  const G=[["Ideas",["foundation","intuition","explore","theory"]],["Examples",["worked"]],["Practice",["completion","guided","trapcheck"]],["Recall",["recall","summary"]]];
+  return '<div class="ovms">'+G.map(g=>{
+    const l=les.scenes.filter(x=>!x.ext&&g[1].indexOf(x.kind)>=0),c=l.filter(x=>L_seen(x.id)).length;
+    return l.length?'<div class="'+(c===l.length?"ok":"")+'"><span>'+g[0]+'</span><b class="num">'+(c===l.length?"✓ ":"")+c+' of '+l.length+'</b></div>':""}).join("")+
+    '<div class="'+((r.best||0)>=les.mastery.pass?"ok":"")+'"><span>Mastery test</span><b class="num">'+(r.best!=null?r.best+"%":"not taken")+'</b></div></div>'+
+    '<p class="note">The first counts show what you have opened. Only the mastery test shows what you know.</p>';
+}
+function examCard(les){
+  const tid=les.topicId,t=topicOf(tid)||{},imp=IMP[t.imp||2],an=(les.anchors||[]).filter(a=>a.paper==="j26").map(a=>"Q"+a.q),
+        T=((S.lessonIdx&&S.lessonIdx.topics)||{})[tid],ex=(T&&T.exams)||{},ek=["UGC NET","CSIR NET","GATE"].filter(k=>ex[k]),
+        ext=les.scenes.filter(x=>x.ext),tr=les.traps||[],li=a=>a.map(x=>'<li>'+richText(x)+'</li>').join("");
+  return '<div class="card ovexam"><h2>In the exam</h2>'+
+    '<div class="row tight"><span class="chip '+imp.c+'" title="Our own judgement of its weight, explained below">'+imp.s+' '+imp.n+'</span>'+
+      (an.length?'<span class="chip och">June 2026: '+an.join(", ")+'</span>':"")+'</div>'+
+    '<p style="margin:10px 0 0">'+(ek.length?"The question bank holds past questions on this topic: "+ek.map(k=>'<b>'+ex[k]+'</b> from '+esc(k)).join(", ")+".":"The question bank holds no past question on this topic yet.")+
+      (an.length?" This lesson works from "+(an.length>1?"the June 2026 questions":"the June 2026 question")+" named above.":"")+'</p>'+
+    (tr.length?'<h3>Where marks are lost</h3><ul class="ovtraps">'+li(tr.slice(0,3))+'</ul>'+
+      (tr.length>3?fold("traps",(tr.length-3)+" more to avoid","",'<ul class="ovtraps">'+li(tr.slice(3))+'</ul>'):""):"")+
+    (ext.length?'<h3>For a JRF rank</h3><ul class="ovtraps jrf">'+ext.map(x=>'<li>'+richText(x.title)+'</li>').join("")+'</ul>':"")+
+    '<div class="row tight" style="margin-top:12px"><button class="btn sm" data-ovbank="'+tid+'">Practise questions on this topic</button></div>'+
+    fold("weight","How the importance is judged","",weightNote(tid))+'</div>';
+}
 function overviewPane(les){
-  const tid=les.topicId,r=mrec(tid),st=S.topics[tid]||{};
-  const seen=(st.seen||[]).length,tot=les.scenes.length;
-  const pol=les.mastery;
-  return '<div class="pane">'+
-    '<div class="row tight" style="margin-bottom:10px">'+
+  const tid=les.topicId,r=mrec(tid),pol=les.mastery,O=les.overview||{};
+  const core=les.scenes.filter(x=>x.kind!=="quiz"&&!x.ext),ext=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.ext),qz=les.scenes.length-1;
+  const sum=a=>a.reduce((n,x)=>n+(x.mins||0),0),sits=sittings(les),nx=nextUnread(les);
+  const plural=(n,w)=>n+" "+w+(n===1?"":"s"),idx=id=>les.scenes.findIndex(x=>x.id===id);
+  return '<div class="pane ovw">'+
+    '<div class="row tight ovbar">'+
       '<button class="btn sm" data-nav-toggle="1">'+(S.navOpen?"‹ hide path":"☰ path")+'</button>'+
-      unitTag(les.moduleId)+'<span class="chip dim">'+esc(les.breadcrumb)+'</span>'+
+      unitTag(les.moduleId)+
       '<span class="chip '+MSTATE[r.state].c+'">'+MSTATE[r.state].n+'</span>'+
       '<span class="sp"></span>'+
       '<button class="btn sm" data-askopen="1" title="Ask Claude about this topic">✦ Ask Claude</button>'+
       '<button class="btn sm" data-reqopen="1" title="Request more written content">+ Ask for more</button></div>'+
-    '<h1>'+nTag(topNo(tid),"h")+esc(les.title)+'</h1>'+
-    '<p class="lead">'+tot+' sections, about '+les.estMin+' minutes. '+esc(les.engineName)+'.</p>'+
-    extNote(les)+
-    (les.howto?'<div class="expl"><h4>How to use this lesson</h4>'+richText(les.howto)+'</div>':"")+
-    // the start action sits above everything else on the page — it is what the page is for
-    startBlock(les,tid,seen,tot)+
-    '<div class="grid g2" style="margin:14px 0">'+
-      '<div class="card flat"><div class="lbl">Progress A — self-marked</div>'+
-        '<div class="kv" style="margin-top:4px"><span>sections read</span><b>'+seen+' / '+tot+'</b></div>'+bar(pc(seen,tot),isDone(tid)?"ok":"och",true)+
-        '<p class="note" style="margin-top:6px">What you have been through. Useful for planning, and no evidence of anything.</p>'+
-        '</div>'+
-      '<div class="card flat"><div class="lbl">Progress B — verified</div>'+
-        '<div class="kv" style="margin-top:4px"><span>best mastery score</span><b>'+(r.best!=null?r.best+"%":"—")+'</b></div>'+
-        bar(r.best||0,(r.best||0)>=pol.pass?"ok":"bad",true)+
-        '<p class="note" style="margin-top:6px">Unseen questions, no hints. This is the number that counts.</p></div>'+
-    '</div>'+
-    weightCard(tid)+
-    '<div class="card" style="margin-bottom:12px"><div class="lbl">What you will be able to do</div>'+
-      '<ol class="obj">'+les.objectives.map(o=>'<li>'+richText(o)+'</li>').join("")+'</ol></div>'+
-    '<div class="grid g2" style="margin-bottom:12px">'+
-      '<div class="card"><div class="lbl">Before you start</div>'+
+    '<h1>'+nTag(topNo(tid),"h")+esc(les.title.replace(/^\d+[A-Z]?\.\d+\s*[—–-]\s*/,""))+'</h1>'+
+    '<p class="lead ovidea">'+richText(O.idea||les.engineName+".")+'</p>'+
+    lookHTML(O.look)+
+    startBlock(les,tid)+
+    '<dl class="ovfacts">'+
+      (O.why?'<div><dt>Why it matters</dt><dd>'+richText(O.why)+'</dd></div>':"")+
+      (O.level?'<div><dt>How hard it is</dt><dd><b>'+LEVELS[O.level]+'.</b> '+richText(O.levelWhy)+'</dd></div>':"")+
+      '<div><dt>How long it takes</dt><dd><b>'+plural(core.length,"section")+', about '+sum(core)+' minutes.</b> '+
+        (sits.length>1?'Split into '+sits.length+' sittings of about '+Math.round(sum(core)/sits.length)+' minutes.':"")+'</dd></div>'+
+      (ext.length?'<div><dt>Optional, for JRF</dt><dd><b>'+plural(ext.length,"section")+', about '+sum(ext.map(o=>o.x))+' minutes.</b> You can finish the topic without '+(ext.length>1?"them":"it")+'.</dd></div>':"")+
+    '</dl>'+
+    '<div class="card"><h2>What you will be able to do</h2><ul class="obj ovobj">'+les.objectives.map(o=>'<li>'+richText(o)+'</li>').join("")+'</ul></div>'+
+    (O.route?'<div class="card"><h2>What to study, in order</h2><ol class="ovroute">'+O.route.map(s=>{const k=idx(s[0]);
+        return k<0?"":'<li class="'+(L_seen(s[0])?"done":"")+'"><button data-sc="'+k+'"><b>'+richText(s[1])+'</b><span class="note">Section '+(k+1)+(les.scenes[k].mins?" · "+les.scenes[k].mins+" min":"")+'</span></button></li>'}).join("")+
+        '<li><button data-sc="'+qz+'"><b>Take the mastery test</b><span class="note">'+pol.minQ+' new questions</span></button></li></ol></div>':"")+
+    examCard(les)+
+    '<div class="card"><h2>Your progress</h2>'+milestones(les,r)+'</div>'+
+    '<div class="card"><h2>All sections</h2>'+
+      sits.map((g,i)=>{const c=g.list.filter(o=>L_seen(o.x.id)).length;
+        return fold("sit"+i,sits.length>1?"Sitting "+(i+1):"The lesson",g.mins+" min · "+(c===g.list.length?"✓ all read":c+" of "+g.list.length+" read"),
+          '<div class="scenelist">'+g.list.map(o=>sceneRow(les,o)).join("")+'</div>',nx?g.list.some(o=>o.k===nx.k):i===0)}).join("")+
+      (ext.length?fold("ext","Optional, for JRF",sum(ext.map(o=>o.x))+" min",'<div class="scenelist">'+ext.map(o=>sceneRow(les,o)).join("")+'</div>'):"")+
+      '<div class="scenelist">'+sceneRow(les,{x:les.scenes[qz],k:qz})+'</div></div>'+
+    '<div class="card ovmore"><h2>More about this lesson</h2>'+
+      fold("pre","Before you start",plural(les.prereq.length,"idea")+" to know",
         les.prereq.map(p=>'<div class="trow"><div class="tn"><b>'+esc(p.name)+'</b><div class="note">'+richText(p.why)+'</div></div></div>').join("")+
-        '<p class="note" style="margin-top:8px">If any of these is shaky the lesson will be twice as slow. Scene 1 does not assume them, but scene 7 does.</p></div>'+
-      '<div class="card"><div class="lbl">Passing this topic</div>'+
+        '<p class="note" style="margin-top:8px">If one of these feels unsure, the first section has a short refresher.</p>')+
+      fold("pass","Passing the mastery test",pol.pass+"% overall",
         '<div class="trow"><div class="tn">'+pol.minQ+' unseen questions, '+pol.pass+'% overall</div></div>'+
         Object.keys(pol.fmtMin).map(f=>'<div class="trow"><div class="tn">'+esc(FMT[f]?FMT[f].n:f)+' at least '+pol.fmtMin[f]+'%</div></div>').join("")+
         '<div class="trow"><div class="tn">No hints during the test</div></div>'+
         '<div class="trow"><div class="tn">Retention retest after '+pol.retestDays+' days</div></div>'+
-        '<p class="note" style="margin-top:8px">'+esc(pol.note)+'</p></div>'+
-    '</div>'+
-    '<div class="card" style="margin-bottom:12px"><div class="lbl">The route through</div>'+
-      '<div class="scenelist">'+les.scenes.map((x,k)=>
-        '<div class="scrow'+(L_seen(x.id)?" seen":"")+'">'+
-          '<button class="sctick" data-seen="'+tid+'|'+x.id+'" aria-pressed="'+!!L_seen(x.id)+'" '+
-            'title="'+(L_seen(x.id)?"Mark unread":"Mark read")+'">'+(L_seen(x.id)?"✓":(k+1))+'</button>'+
-          '<button class="scopen" data-sc="'+k+'">'+
-            '<span class="sck">'+SCENEKIND[x.kind].i+'</span>'+
-            '<span class="sct"><b>'+esc(x.title)+(x.ext?' <span class="chip ext sm2">✦ optional</span>':'')+'</b>'+
-              '<span class="note">'+SCENEKIND[x.kind].n+(x.mins?" · "+x.mins+" min":"")+
-              (x.exam?' · <b class="xw">'+IMP[x.exam].s+'</b>':'')+'</span></span></button>'+
-        '</div>').join("")+'</div></div>'+
+        '<p class="note" style="margin-top:8px">'+esc(pol.note)+'</p>')+
+      (les.howto?fold("howto","The author’s advice on this lesson","",teachHTML(les.howto)):"")+
+      fold("refs","Sources and version history",plural(les.refs.length,"source"),
+        les.refs.map(r=>'<div class="refrow">'+
+          (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener"><b>'+esc(r.title)+'</b></a>'
+               :'<b>'+esc(r.title)+'</b>')+
+          '<div class="note">'+esc(r.site)+' · '+esc(r.where)+' · '+esc(r.type)+(r.free?" · free":"")+
+            (r.url?' · link checked '+esc(r.checked):(r.isbn?' · ISBN '+esc(r.isbn):''))+'</div>'+
+          '<div class="note" style="color:var(--fg2)">'+richText(r.why)+'</div></div>').join("")+
+        '<p class="note" style="margin-top:8px">'+richText(les.provenance)+'</p>')+'</div>'+
     '<div class="row" style="margin-bottom:14px">'+
       '<button class="btn" data-revsheet="1">Revision sheet</button>'+
       '<button class="btn gh" data-resettopic="'+tid+'">Reset my ticks</button></div>'+
     (S.learn.showRev?revSheetHTML(les):"")+
-    '<div class="card"><div class="lbl">Verified sources for this topic</div>'+
-      les.refs.map(r=>'<div class="refrow">'+
-        (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener"><b>'+esc(r.title)+'</b></a>'
-             :'<b>'+esc(r.title)+'</b>')+
-        '<div class="note">'+esc(r.site)+' · '+esc(r.where)+' · '+esc(r.type)+(r.free?" · free":"")+
-          (r.url?' · link checked '+esc(r.checked):(r.isbn?' · ISBN '+esc(r.isbn):''))+'</div>'+
-        '<div class="note" style="color:var(--fg2)">'+richText(r.why)+'</div></div>').join("")+
-      '<p class="note" style="margin-top:8px">'+richText(les.provenance)+'</p></div>'+
   '</div>';
 }
-function L_seen(id){return (S.learn.seen||{})[id]}
-/* The core path, stated before the learner commits to the whole thing. A topic counts as
-   finished without its extensions, and saying so up front is the point of marking them. */
-function extNote(les){
-  const ex=les.scenes.filter(x=>x.ext);
-  if(!ex.length)return"";
-  const core=les.scenes.filter(x=>!x.ext),
-        cmin=core.reduce((a,x)=>a+(x.mins||0),0),
-        xmin=ex.reduce((a,x)=>a+(x.mins||0),0);
-  return '<div class="expl och" style="margin-bottom:10px"><h4>A core path, and '+ex.length+
-    ' optional section'+(ex.length>1?'s':'')+'</h4>'+
-    'The core is '+core.length+' sections, about '+cmin+' minutes, and finishing it completes the '+
-    'topic. '+ex.length+' section'+(ex.length>1?'s are':' is')+' marked ✦ JRF extension ('+xmin+
-    ' minutes): harder theory that a pass does not need and a JRF rank often does. Do the core '+
-    'first and come back.</div>';
+/* At the end of a sitting, inside a lesson: say that this is a good place to stop, and what comes next. */
+function stopHere(les,i){
+  const G=sittings(les),g=G.findIndex(x=>x.list[x.list.length-1].k===i);
+  if(g<0||g===G.length-1)return"";
+  const n=G[g+1];
+  return '<div class="stophere"><b>A good place to stop.</b> That was sitting '+(g+1)+' of '+G.length+'. Next time: sections '+(n.list[0].k+1)+' to '+(n.list[n.list.length-1].k+1)+', about '+n.mins+' minutes.</div>';
 }
+function L_seen(id){return (S.learn.seen||{})[id]}
 /* --- the learner's own notes, per section --- */
 function noteKey(tid,sid){return tid+"|"+(sid||"_topic")}
 function noteOf(tid,sid){return (S.notes||{})[noteKey(tid,sid)]}
@@ -600,43 +649,28 @@ function notePane(les,sc){
           (n.ts?'<span class="note num">saved '+dayStr(n.ts)+'</span>':"")+'</div>'
       : '<button class="btn sm" data-noteopen="'+esc(noteKey(tid,sid))+'" style="margin-top:7px">+ Add a note on this section</button>');
 }
-/* The one thing this page is for. Always the first block, always a way in. */
-function startBlock(les,tid,seen,tot){
-  const teach=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.kind!=="quiz");
-  const next=teach.filter(o=>!L_seen(o.x.id))[0];
-  const qz=les.scenes.length-1,done=isDone(tid),r=mrec(tid);
-  const first=!seen;
-  const primary=first?{sc:0,t:"Start the lesson",s:"Begin at section 1 — "+les.scenes[0].title}
-    :next?{sc:next.k,t:"Resume at section "+(next.k+1),s:esc(next.x.title)}
-    :{sc:qz,t:"Take the mastery test",s:"You have read every section. "+(r.best!=null?"Your best is "+r.best+"%.":"Ten unseen questions.")};
+/* The one thing this page is for: one way in, right under the first look. */
+function startBlock(les,tid){
+  const next=nextUnread(les),qz=les.scenes.length-1,done=isDone(tid),r=mrec(tid),first=!les.scenes.some(x=>L_seen(x.id));
+  const p=first?{sc:0,t:"Start the lesson",s:"Section 1: "+esc(les.scenes[0].title)}
+    :next?{sc:next.k,t:"Continue where you left off",s:"Section "+(next.k+1)+": "+esc(next.x.title)}
+    :{sc:qz,t:"Take the mastery test",s:"You have read every core section. "+(r.best!=null?"Your best is "+r.best+"%.":les.mastery.minQ+" new questions, no hints.")};
   return '<div class="startblk">'+
-    '<div class="sbmain">'+
-      '<button class="btn p lg" data-sc="'+primary.sc+'">'+primary.t+' ›</button>'+
-      '<span class="sbnote">'+primary.s+'</span>'+
-    '</div>'+
+    '<div class="sbmain"><button class="btn p lg" data-sc="'+p.sc+'">'+p.t+' ›</button><span class="sbnote">'+p.s+'</span></div>'+
     '<div class="sbrow">'+
-      (first?"":'<button class="btn sm" data-sc="0">Start from section 1</button>')+
-      (next?'<button class="btn sm" data-sc="'+qz+'">Skip to the mastery test</button>':"")+
+      (first?"":'<button class="btn sm gh" data-sc="0">Start from section 1</button>')+
+      (next?'<button class="btn sm gh" data-sc="'+qz+'">Skip to the mastery test</button>':"")+
       '<span class="sp"></span>'+
-      '<button class="btn sm'+(done?" g":"")+'" data-done="'+tid+'" data-on="'+(done?0:1)+'">'+
-        (done?"✓ Marked done":"Mark done")+'</button>'+
-    '</div>'+
-  '</div>';
+      '<button class="btn sm gh'+(done?" g":"")+'" data-done="'+tid+'" data-on="'+(done?0:1)+'">'+(done?"✓ Marked done":"Mark done")+'</button>'+
+    '</div></div>';
 }
-function weightCard(tid){
+function weightNote(tid){
   const t=topicOf(tid);if(!t)return"";
   const m=mods().filter(x=>x.topics.some(y=>y.id===tid))[0]||{};
-  const imp=IMP[t.imp||2];
-  return '<div class="card" style="margin-bottom:12px"><div class="lbl">Weight in the exam</div>'+
-    '<div class="row tight" style="margin:6px 0 8px">'+
-      '<span class="chip '+imp.c+'">'+imp.s+' '+imp.n+'</span>'+
-      (t.qs?'<span class="chip dim num">~'+t.qs+' questions</span><span class="chip dim num">~'+t.marks+' marks</span>':"")+
-      '<span class="chip dim">'+esc(m.name||"")+': '+(m.marks||0)+' marks</span></div>'+
-    '<p class="note">'+esc(imp.d)+'. '+
-      (m.wReviewed
-        ? esc(m.wBasis||"")+' The module total is the real paper structure; the split across topics inside it is an editorial judgement and the admin can revise it.'
-        : 'This module has not been reviewed topic by topic yet, so its '+(m.marks||0)+' marks are split evenly across its '+((m.topics||[]).length)+' topics. Treat the per-topic figure as a placeholder.')+
-    '</p></div>';
+  return '<p class="note">The stars are our own judgement of the topic’s weight, not a count from past papers. '+esc(m.name||"This module")+' carries about '+(m.marks||0)+' marks'+(t.qs?', and this topic about '+t.marks+' of them (~'+t.qs+' questions)':"")+'. '+
+    (m.wReviewed
+      ? esc(m.wBasis||"")+' The module total is the real paper structure. The split across topics is an editorial judgement.'
+      : 'The marks are split evenly across the module’s '+((m.topics||[]).length)+' topics, because this module has not been reviewed topic by topic. Treat the figure for one topic as a placeholder.')+'</p>';
 }
 function mixBar(counts,total){
   const o=["easy","moderate","hard"];
@@ -874,6 +908,32 @@ function scRecall(sc){
             :'<button class="btn sm" data-rev="'+sc.id+'|'+k+'">Reveal</button>')+
       '</div>').join("");
 }
+/* What a wrong typed answer most likely got wrong. Only slips that can be read off the two numbers are named; for anything else it
+   says what to check, and never gives the answer away. */
+function plainNum(t){
+  const s=String(t||"").trim().replace(/^[a-zA-Zα-ωΑ-Ω][\wα-ω₀-₉̂]*\s*[=≈]\s*/,"").replace(/[\s,₹]/g,"").replace(/[−–—]/g,"-");
+  const m=/^(-?\d*\.?\d+)(?:\/(\d*\.?\d+))?(%)?$/.exec(s);
+  if(!m)return null;
+  const v=(+m[1])/(m[2]?+m[2]:1);
+  return isFinite(v)?(m[3]?v/100:v):null;
+}
+function whyMissed(given,b){
+  if(!String(given||"").trim())return "Nothing was typed yet.";
+  const g=plainNum(given),near=(x,y,t)=>Math.abs(x-y)<=t*Math.max(Math.abs(y),1e-9);
+  const a=[b.answer].concat(b.accept||[]).map(plainNum).filter(x=>x!==null)[0];
+  if(g===null&&a!==undefined)return "The answer here is a number. Work the expression out and type its value.";
+  if(g!==null&&a===undefined)return "The answer here is not a single number. Read what the step asks for again.";
+  if(g!==null&&a!==0){
+    if(near(g,-a,.001))return "The size is right and the sign is not. Check which quantity is subtracted from which.";
+    if(g!==0&&!near(a*a,1,.02)&&near(1/g,a,.005))return "This is the answer upside down. Check what is divided by what.";
+    if(near(g,a*100,.001)||near(g,a/100,.001))return "The digits are right and the scale is not. Check percent against proportion.";
+    if(a>0&&!near(a,1,.02)&&near(g,a*a,.005))return "This is the square of the answer. A square root is missing.";
+    if(a>0&&!near(a,1,.02)&&near(g*g,a,.005))return "This is the square root of the answer. Check whether the step asks for the variance or the standard deviation.";
+    if(near(g,a,.05))return "Very close. Keep more decimal places until the last step, then round.";
+    return "Check which numbers go into the formula, then the order of the operations.";
+  }
+  return "Check the signs, the brackets and what is divided by what.";
+}
 function scCompletion(sc){
   const L=S.learn,bl=(L.blanks||{})[sc.id]||{};
   return '<div class="prob">'+partsHTML(sc.problem)+'</div>'+
@@ -888,7 +948,7 @@ function scCompletion(sc){
               '<button class="btn sm" data-bhint="'+sc.id+'|'+k+'">Hint</button>'+
               '<button class="btn sm" data-bshow="'+sc.id+'|'+k+'">Show me</button></div>'+
               (v.hint?'<p class="note" style="margin-top:6px;color:var(--ochre)">'+richText(b.hint)+'</p>':"")+
-              (v.wrong?'<p class="note" style="margin-top:6px;color:var(--bad)">Not a match. Check the signs and the brackets, then try once more — or take the hint.</p>':"")+
+              (v.wrong?'<p class="note bmiss"><b>Not a match.</b> '+richText(whyMissed(v.val,b))+(v.tries>1&&!v.hint?" The hint names the step to use.":"")+'</p>':"")+
               '</div>'
             :'<div class="fm'+(v.ok?" ok":"")+'">'+richText(b.answer)+'</div>'+
              '<div class="note">'+(v.ok?"✓ you had it":"shown — count this as assisted")+'</div>')
@@ -1051,7 +1111,7 @@ function quizResult(Q,les){
             (Q.repeat?Q.repeat+' of these appeared on your last attempt; the other '+(Q.list.length-Q.repeat)+' were new.'
                      :'Every question here was new since your last attempt.')+'</p>':""):"")+
         (Q.pass?'<p class="note" style="margin-top:8px">Marked mastered. A retention retest falls due in '+pol.retestDays+' days — passing once is not the same as still knowing it next week.</p>'
-               :'<p class="note" style="margin-top:8px">'+(Q.fails.length?"The overall score is not the problem — a format floor is.":"Below the overall threshold.")+' The scenes below cover what you missed.</p>')+
+               :'<p class="note" style="margin-top:8px">'+(Q.fails.length?"The overall score is not the problem — a format floor is.":"Below the overall threshold.")+' The sections below cover what you missed.</p>')+
       '</div>'+
       '<div class="card"><div class="lbl">Confidence against correctness</div>'+
         [["certain",2],["fairly sure",1],["guessing",0]].map(([n,i])=>cal[i][1]?
@@ -1101,7 +1161,7 @@ function remediation(missed,les){
   return scored.map(x=>'<button class="scrow" data-sc="'+x.k+'">'+
     '<span class="scn">'+(x.k+1)+'</span><span class="sck">'+SCENEKIND[x.sc.kind].i+'</span>'+
     '<span class="sct"><b>'+richText(x.sc.title)+'</b><span class="note">'+richText(x.sc.objective||SCENEKIND[x.sc.kind].n)+'</span></span></button>').join("")+
-    '<p class="note" style="margin-top:8px">Chosen by overlap between what you missed and what each scene teaches — a keyword match, not a diagnosis. Trust your own reading of the explanations above it.</p>';
+    '<p class="note" style="margin-top:8px">Chosen by overlap between what you missed and what each section teaches — a keyword match, not a diagnosis. Trust your own reading of the explanations above it.</p>';
 }
 
 function diagBanner(tid){
