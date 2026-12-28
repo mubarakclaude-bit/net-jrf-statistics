@@ -6,9 +6,70 @@
  "breadcrumb": "Time series → Theory → The universal shape of a stationary process",
  "engine": "B",
  "engineName": "Time series — every stationary process is an infinite moving average",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 100,
+ "overview": {
+  "idea": "Any stationary series can be written as a weighted sum of past shocks.",
+  "why": "It is the common form behind AR, MA and ARMA models, and behind forecasting.",
+  "level": 3,
+  "levelWhy": "A theorem with fine print; the calculations are short.",
+  "look": {
+   "rows": [
+    [
+     "AR(1), φ = 0.5, weights",
+     [
+      "1",
+      "0.5",
+      "0.25",
+      "0.125",
+      "…"
+     ]
+    ],
+    [
+     "Sum of squares",
+     [
+      "1/(1 − 0.25)",
+      "1.333"
+     ]
+    ],
+    [
+     "Variance, σ² = 3",
+     [
+      "3 × 1.333",
+      "4"
+     ]
+    ]
+   ],
+   "note": "Once you know the weights, every variance and autocovariance follows."
+  },
+  "route": [
+   [
+    "s1",
+    "Read the weights as a response"
+   ],
+   [
+    "s2",
+    "Link weights and ACF"
+   ],
+   [
+    "s3",
+    "Learn Wold's theorem"
+   ],
+   [
+    "s4",
+    "Compute autocovariances"
+   ],
+   [
+    "s6",
+    "Work five parts"
+   ],
+   [
+    "s7",
+    "Read the fine print"
+   ]
+  ]
+ },
  "objectives": [
   "Write the general linear process with ψ₀ = 1 and Σψⱼ² < ∞ and justify both conditions.",
   "Compute γₖ as the overlap σ²Σψⱼψⱼ₊ₖ for AR, MA and ARMA processes.",
@@ -147,7 +208,7 @@
    "Existence, not construction."
   ]
  },
- "howto": "Section 1 gives the reading that makes the rest concrete: the ψ weights are the impulse response, the path the process traces after a single unit shock, so the whole apparatus is about how loudly past shocks still sound. Section 3 states the process, the overlap formula for the autocovariances, and the Wold theorem, and section 4 then computes γ₀ and γ₁ for an AR(1) by the overlap route and checks them against topic 7.4's model-equation route — two independent derivations agreeing to six decimals, which is the lesson's main verification. Section 7 is the fine print and is the part most likely to be examined conceptually: the shocks are uncorrelated and not independent, so the theorem is about linear structure alone, and it is an existence result that does not construct the weights. Those two qualifications explain both why volatility clustering is consistent with Wold and why finite ARMA models remain necessary. Section 6 and section 10 drill the weight computations, including the two different sums Σψⱼ² and Σψⱼ, which are easily conflated. If short of time, sections 1, 3 and 7 are the lesson. This topic deliberately does not repeat topic 7.4's derivations or topic 7.1's case-by-case duality, though it generalises the latter. The optional section expands (1 − θB)/(1 − φB) to get the ARMA weights and shows the common-factor trap, where φ = θ makes the process white noise.",
+ "howto": "Section 2 gives the reading that makes the rest concrete: the ψ weights are the impulse response, the path the process traces after a single unit shock, so the whole apparatus is about how loudly past shocks still sound. Section 4 states the process, the overlap formula for the autocovariances, and the Wold theorem, and section 5 then computes γ₀ and γ₁ for an AR(1) by the overlap route and checks them against topic 7.4's model-equation route — two independent derivations agreeing to six decimals, which is the lesson's main verification. Section 8 is the fine print and is the part most likely to be examined conceptually: the shocks are uncorrelated and not independent, so the theorem is about linear structure alone, and it is an existence result that does not construct the weights. Those two qualifications explain both why volatility clustering is consistent with Wold and why finite ARMA models remain necessary. Section 7 and section 11 drill the weight computations, including the two different sums Σψⱼ² and Σψⱼ, which are easily conflated. If short of time, sections 2, 4 and 8 are the lesson. This topic deliberately does not repeat topic 7.4's derivations or topic 7.1's case-by-case duality, though it generalises the latter. The optional section expands (1 − θB)/(1 − φB) to get the ARMA weights and shows the common-factor trap, where φ = θ makes the process white noise.",
  "refs": [
   {
    "title": "Time Series Analysis",
@@ -207,7 +268,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: a drawing for the text-only s11 (visuals_text.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.1, November 2026: visuals added (visuals_ts10.py) — animated impulse responses with running totals for four models, the overlap picture of gamma_k, a comparison of the Wold parts, the decomposition anatomy, a seeded ARCH(1) autocorrelation chart and the ARMA(1,1) weights collapsing at theta = phi. Asserts the weights 1, 0.7, 0.49, 0.343, MA(1) total 0.5, the totals 3.33 and 20, ARMA(1,1) total 2, gamma_k = phi^k/(1 - phi^2) against a 4000-term sum (1.9608, 1.3725), psi_j = 0 for j >= 1 at theta = phi, and for 20000 simulated ARCH(1) values |acf of y| < 0.05 with acf of y^2 at lag 1 above 0.25. Authored November 2026, the tenth lesson of the time-series module. No PYQ anchor of its own; it is the theoretical keystone, the theorem that says the MA(∞) form is not one modelling choice among several but the general shape of every stationary process. Scope was set against the lessons already built: topic 7.1 owns the admissible regions and the AR(1) expansion for that one case, which this lesson generalises; 7.4 owns the autocovariance computed from the model equation, where this lesson computes it from the weights instead; 7.7 owns the spectrum and 7.11 forecasting, both cross-referenced as consequences. The overlap formula γₖ = σ²Σψⱼψⱼ₊ₖ was verified by computing the sums directly over four thousand terms and comparing with the closed form σ²φᵏ/(1−φ²): at φ = 0.5 the values 1.333333, 0.666667, 0.333333 and 0.166667 at lags 0 to 3; at φ = 0.7, 1.960784, 1.372549, 0.960784 and 0.672549; at φ = 0.8, 2.777778, 2.222222, 1.777778 and 1.422222 — every figure agreeing to six decimal places. That agreement is the lesson's central check, since it confirms that the weight-overlap route and topic 7.4's model-equation route describe one process. Square-summability was confirmed as Σψⱼ² = 1/(1−φ²), giving 10.2564 at φ = 0.95 and 50.2513 at φ = 0.99 — large but finite, against the random walk's ψⱼ = 1 where the sum diverges. The lesson keeps Σψⱼ² and Σψⱼ carefully apart throughout, since both are sums over the weights and conflating them is the natural error: at φ = 0.8 they are 2.78 and 5, at φ = 0.95 they are 10.26 and 20. Two qualifications to the theorem are given their own section rather than being mentioned in passing, because both are conceptually examinable and both are commonly misremembered: the shocks are uncorrelated and need NOT be independent, so a Wold representation captures linear dependence and can leave volatility clustering entirely unmodelled; and the theorem is an existence result that does not construct the weights, which is precisely why finite ARMA families remain necessary rather than being superseded. The optional section derives the ARMA(1,1) weights by expanding (1 − θB)/(1 − φB) and ends with the common-factor trap, where φ = θ cancels and the process is white noise with both coefficients unidentified. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: a drawing for the text-only s11 (visuals_text.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.1, November 2026: visuals added (visuals_ts10.py) — animated impulse responses with running totals for four models, the overlap picture of gamma_k, a comparison of the Wold parts, the decomposition anatomy, a seeded ARCH(1) autocorrelation chart and the ARMA(1,1) weights collapsing at theta = phi. Asserts the weights 1, 0.7, 0.49, 0.343, MA(1) total 0.5, the totals 3.33 and 20, ARMA(1,1) total 2, gamma_k = phi^k/(1 - phi^2) against a 4000-term sum (1.9608, 1.3725), psi_j = 0 for j >= 1 at theta = phi, and for 20000 simulated ARCH(1) values |acf of y| < 0.05 with acf of y^2 at lag 1 above 0.25. Authored November 2026, the tenth lesson of the time-series module. No PYQ anchor of its own; it is the theoretical keystone, the theorem that says the MA(∞) form is not one modelling choice among several but the general shape of every stationary process. Scope was set against the lessons already built: topic 7.1 owns the admissible regions and the AR(1) expansion for that one case, which this lesson generalises; 7.4 owns the autocovariance computed from the model equation, where this lesson computes it from the weights instead; 7.7 owns the spectrum and 7.11 forecasting, both cross-referenced as consequences. The overlap formula γₖ = σ²Σψⱼψⱼ₊ₖ was verified by computing the sums directly over four thousand terms and comparing with the closed form σ²φᵏ/(1−φ²): at φ = 0.5 the values 1.333333, 0.666667, 0.333333 and 0.166667 at lags 0 to 3; at φ = 0.7, 1.960784, 1.372549, 0.960784 and 0.672549; at φ = 0.8, 2.777778, 2.222222, 1.777778 and 1.422222 — every figure agreeing to six decimal places. That agreement is the lesson's central check, since it confirms that the weight-overlap route and topic 7.4's model-equation route describe one process. Square-summability was confirmed as Σψⱼ² = 1/(1−φ²), giving 10.2564 at φ = 0.95 and 50.2513 at φ = 0.99 — large but finite, against the random walk's ψⱼ = 1 where the sum diverges. The lesson keeps Σψⱼ² and Σψⱼ carefully apart throughout, since both are sums over the weights and conflating them is the natural error: at φ = 0.8 they are 2.78 and 5, at φ = 0.95 they are 10.26 and 20. Two qualifications to the theorem are given their own section rather than being mentioned in passing, because both are conceptually examinable and both are commonly misremembered: the shocks are uncorrelated and need NOT be independent, so a Wold representation captures linear dependence and can leave volatility clustering entirely unmodelled; and the theorem is an existence result that does not construct the weights, which is precisely why finite ARMA families remain necessary rather than being superseded. The optional section derives the ARMA(1,1) weights by expanding (1 − θB)/(1 − φB) and ends with the common-factor trap, where φ = θ cancels and the process is white noise with both coefficients unidentified. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -232,7 +293,7 @@
      "refresh": [
       "The ψⱼ are the WEIGHTS, and the normalisation ψ₀ = 1 is a convention that fixes the scale — otherwise ψ and σ² could be traded against each other, exactly the non-identifiability of topic 7.1.",
       "The sum is ONE-SIDED: it runs over past and present shocks only, never future ones. That is what makes the representation causal and usable for forecasting.",
-      "The εₜ are uncorrelated with mean zero and constant variance σ². Note UNCORRELATED, not necessarily independent — a distinction that matters in the theorem and is discussed in section 7."
+      "The εₜ are uncorrelated with mean zero and constant variance σ². Note UNCORRELATED, not necessarily independent — a distinction that matters in the theorem and is discussed in section 8."
      ]
     },
     {
@@ -250,7 +311,7 @@
      "refresh": [
       "In the ψ language this is the weight sequence ψ₀ = 1, ψ₁ = −θ, and zero thereafter — a finite sequence.",
       "So a finite MA is the general linear process with finitely many non-zero weights, and the cut-off in its ACF is the cut-off in its weights.",
-      "This gives the pattern: γₖ depends on the OVERLAP between the weight sequence and its own shift by k, which is the formula in section 3."
+      "This gives the pattern: γₖ depends on the OVERLAP between the weight sequence and its own shift by k, which is the formula in section 4."
      ]
     },
     {
@@ -1313,7 +1374,7 @@
     {
      "say": "(d) Why ψ₀ = 1.",
      "math": "replacing (ψⱼ, σ) by (cψⱼ, σ/c) leaves every γₖ = σ²Σψⱼψⱼ₊ₖ unchanged\n⟹ the pair is not identified without a normalisation",
-     "why": "Exactly the non-identifiability of topic 7.1, in general form. Fixing ψ₀ = 1 picks one representative, making the weights and the shock variance separately meaningful. It also makes ψⱼ an impulse response to a UNIT shock, which is the interpretation of section 1."
+     "why": "Exactly the non-identifiability of topic 7.1, in general form. Fixing ψ₀ = 1 picks one representative, making the weights and the shock variance separately meaningful. It also makes ψⱼ an impulse response to a UNIT shock, which is the interpretation of section 2."
     }
    ]
   },
@@ -1662,7 +1723,7 @@
     {
      "t": "step",
      "h": "Why the weights decay geometrically",
-     "body": "Beyond ψ₁ every weight is the previous one times φ, so the impulse response is a single exponential scaled by (φ − θ).\nThat means an ARMA(1,1) and an AR(1) have the same SHAPE of response and differ only in its initial size — which is why they can be hard to distinguish in a short sample and why the long-run multipliers can nonetheless differ substantially, as section 1's scenario showed."
+     "body": "Beyond ψ₁ every weight is the previous one times φ, so the impulse response is a single exponential scaled by (φ − θ).\nThat means an ARMA(1,1) and an AR(1) have the same SHAPE of response and differ only in its initial size — which is why they can be hard to distinguish in a short sample and why the long-run multipliers can nonetheless differ substantially, as section 2's scenario showed."
     }
    ],
    "ask": {

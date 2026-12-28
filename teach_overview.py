@@ -12,7 +12,7 @@ Running it again changes nothing: every value is worked out from the text at BAS
 import collections, glob, io, json, re, subprocess, sys
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "cd106c3"
+BASE = "2bc23bb"
 NOTE = "an overview that opens with the idea, a small worked picture and a study route%s (teach_overview.py)."
 RX = re.compile(r"\b([Ss]ections?|[Ss]cenes?)\s+(\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[–-]\s*)\d+)*)(?![\d(A-Z]|\.\d)")
 REFS = {  # stem: (step, {position: number(s) shown})
