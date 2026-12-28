@@ -548,7 +548,7 @@ I.append(q(7, "numeric", "moderate",
  "A coin is tossed 5 times to test H₀: p = 1/2 against H₁: p = 3/4, and H₀ is rejected if more than 3 heads are obtained. The size of the test is:",
  ["0.1875", "0.5000", "0.0313", "0.3125"],
  "A",
- "More than 3 heads means X = 4 or 5. Under p = 1/2, P(X ≥ 4) = [C(5,4) + C(5,5)]/32 = 6/32 = 0.1875. Option B is P(X ≥ 3), the answer to 'at least 3'; option C is P(X = 5) alone; option D is P(X = 4) alone.",
+ "More than 3 heads means X = 4 or 5. Under p = 1/2, P(X ≥ 4) = [C(5,4) + C(5,5)]/32 = 6/32 = 0.1875. Option B is P(X ≥ 3), the answer to 'at least 3'; option C is P(X = 5) alone; option D is P(X = 3) alone.",
  check="The size uses p = 1/2 and the values 4 and 5 only. If the number 3 entered the count, the inequality in the stem was read as 'at least'."))
 
 I.append(q(8, "numeric", "moderate",
@@ -622,7 +622,7 @@ I.append(q(15, "single", "moderate",
  "The one-sided test spends its whole 5% on the relevant side, so its cut-off is at 1.645 standard errors instead of 1.96 and it rejects more readily against a departure in that direction. The two-sided test pays for its ability to detect departures either way. The ordering holds for every σ and every n."))
 
 I.append(q(16, "single", "moderate",
- "In the one-sided normal test with σ known, the power at a fixed alternative increases with:",
+ "In the one-sided normal test with σ known, the shift of the test statistic that sets the power at a fixed alternative is proportional to:",
  ["n", "√n", "n²", "1/√n"],
  "B",
  "The power is P(Z > z_α − (μ − μ₀)√n/σ), and n enters only as √n. This is why quadrupling the sample size halves the gap detectable at a given power, and why sample-size answers are larger than intuition suggests."))

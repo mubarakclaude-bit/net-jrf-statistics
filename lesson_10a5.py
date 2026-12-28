@@ -133,7 +133,7 @@ SC.append(dict(
           "since Independence. Phase I, Houselisting and Housing Census, was notified for 1 April to 30 September "
           "2026. Population Enumeration (Phase II) is governed by later area-specific Gazette notifications: do not "
           "memorise 'February 2027' as one uniform window for every State and Union Territory."),
-   dict(t="formula", h="The later schedule for four election-bound States / areas",
+   dict(t="formula", h="The earlier schedule for four election-bound States / areas",
      body="ORGI's 5 September 2026 notification schedules Goa, Uttar Pradesh, Punjab and non-snow-bound Uttarakhand "
           "for self-enumeration 16-30 November 2026, Population Enumeration 1 December 2026 to 4 January 2027, and "
           "revisional round 5-9 January 2027. The ORGI Census 2027 website confirms these dates. Other regions follow "
@@ -275,7 +275,7 @@ SC.append(dict(
      blank=dict(prompt="CBR and CDR for 2024?", answer="CBR 18.3, CDR 6.4",
        accept=["18.3 and 6.4", "CBR 18.3 CDR 6.4", "birth rate 18.3, death rate 6.4",
                "18.3 per 1000 and 6.4 per 1000"],
-       hint="Their difference is the natural growth rate, a round number."),
+       hint="Their difference is the natural growth rate, just under 12 per 1,000."),
      why="These two numbers generate the natural growth rate and anchor every other figure in the topic."),
    dict(say="Maternal mortality is reported for a three-year period, on its own scale.",
      blank=dict(prompt="Which MMR, for which period, per what?",
@@ -479,7 +479,7 @@ SC.append(dict(
             "forward from 2011.",
      math="denominator → projected from Census 2011"),
    dict(say="So the weakest link is the denominator, not the numerator. Registration completeness is now high and "
-            "measurable; a district population projected sixteen years beyond its census, in a district that may have "
+            "measurable; a district population projected well over a decade beyond its census, in a district that may have "
             "gained or lost migrants, is not. Any district-level rate computed this way inherits that error.",
      math="rate = CRS count / projected population → error dominated by the projection"),
    dict(say="A secondary point worth stating: CRS completeness varies sharply by state, so in some states the "

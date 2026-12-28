@@ -982,12 +982,12 @@ add("inf-t9-m-03", ["Standard error: σ/√n = 6/4 = 1.5.",
                     "Trap: the alternative 13 never enters the cut-off."], L="C")
 
 pw4 = 1 - Phi((12.47 - 13) / 1.5)
-check("inf-t9-m-04", abs(pw4 - 0.639) < 0.0015)
+check("inf-t9-m-04", abs(pw4 - 0.638) < 0.0005)
 add("inf-t9-m-04", ["Power = P(X̄ > 12.47 | μ = 13).",
                     f"Standardise: z = (12.47 − 13)/1.5 = {dec((12.47 - 13) / 1.5, 3)}.",
-                    f"P(Z > −0.353) = {dec(pw4, 3)}. Trap: 0.361 is β."], L="D")
+                    f"P(Z > −0.353) = {dec(pw4, 3)}. Trap: 0.362 is β."], L="D")
 
-M("inf-t9-m-05", "Tool: the constant is fixed by the size under H₀; randomisation may be needed for exact size with discrete data.",
+M("inf-t9-m-05", "Tool: the cut-off for x̄ is fixed by the size under H₀; randomisation may be needed for exact size with discrete data.",
   {"B": "the size condition fixes it under H₀"})
 
 add("inf-t9-m-06", ["MLR: for every θ₂ > θ₁, f(x; θ₂)/f(x; θ₁) is non-decreasing in T(x).",
