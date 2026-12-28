@@ -319,7 +319,7 @@ mastery=[
     "maximising the likelihood subject to the first k moments being correct",
     "minimising the sum of squared deviations of the observations from their mean",
     "equating the sample median and quartiles to their population counterparts"],
-   "A","The method matches moments, nothing more. Option B describes a constrained likelihood method, not this one; C is least squares applied to a location problem; D is a quantile-matching method, which exists but is not the method of moments."),
+   "A","The method matches moments, nothing more. Option B describes a constrained likelihood method, not this one; B is least squares applied to a location problem; D is a quantile-matching method, which exists but is not the method of moments."),
  m(2,"numeric","X₁,…,Xₙ are iid Gamma(α, β) with E[X] = αβ and Var(X) = αβ². A sample gives x̄ = 10 and m₂ = 5. Give the method of moments estimates of α and β.",
    ["α̃ = 20, β̃ = 0.5","α̃ = 0.5, β̃ = 20",
     "α̃ = 2, β̃ = 5","α̃ = 20, β̃ = 2"],
