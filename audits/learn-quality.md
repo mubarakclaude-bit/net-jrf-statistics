@@ -3,16 +3,16 @@
 Written by `node tools/learn-quality.js` from the lessons themselves. Do not edit by hand.
 
 - Lessons: 130; with an overview: 130
-- Pictures and charts: 920; lessons with an interactive chart: 35
+- Pictures and charts: 922; lessons with an interactive chart: 35
 - Lessons with a formula taken apart piece by piece: 51; **still without one: 79**
-- Stored paragraphs over 75 words: 288 (the app shows these as shorter ones, split between sentences)
+- Stored paragraphs over 75 words: 294 (the app shows these as shorter ones, split between sentences)
 
 | Lesson | Title | Version | Sections | Overview | Pictures | Interactive | Formula breakdowns | Long paragraphs | Cases in steps |
 |---|---|---|---|---|---|---|---|---|---|
 | design-t1 | ANOVA Tables and Degrees of Freedom in Experimental Designs | 4.11 | 16 | yes | 9 | 0 | 0 | 0 | 2/2 |
-| design-t2 | CRD, Randomised Block Design and Latin Square Design | 4.14 | 18 | yes | 8 | 0 | 0 | 3 | 2/2 |
+| design-t2 | CRD, Randomised Block Design and Latin Square Design | 4.15 | 18 | yes | 8 | 0 | 0 | 5 | 2/2 |
 | design-t3 | Factorial Experiments: Main Effects and Interactions | 4.9 | 16 | yes | 8 | 0 | 0 | 1 | 2/2 |
-| design-t4 | Balanced Incomplete Block Designs and Incidence Matrices | 4.9 | 18 | yes | 8 | 0 | 0 | 2 | 2/2 |
+| design-t4 | Balanced Incomplete Block Designs and Incidence Matrices | 4.10 | 18 | yes | 8 | 0 | 0 | 4 | 2/2 |
 | design-t5 | Principles of Experimental Design | 4.9 | 15 | yes | 8 | 0 | 0 | 0 | 2/2 |
 | design-t6 | Confounding, Split-Plot Designs and PBIBD | 4.9 | 17 | yes | 8 | 0 | 0 | 0 | 3/3 |
 | design-t7 | Missing Plot Technique in Block Designs | 4.11 | 15 | yes | 6 | 0 | 0 | 2 | 2/2 |
@@ -37,7 +37,7 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | maths-t1 | Rank, Nullity, Sylvester and Frobenius | 1.12 | 15 | yes | 7 | 0 | 0 | 6 | 2/2 |
 | maths-t2 | Eigenvalues, Eigenvectors, Diagonalisation and Cayley–Hamilton | 1.9 | 17 | yes | 9 | 0 | 1 | 0 | 2/2 |
 | maths-t3 | Quadratic Forms, Definiteness, Canonical Reduction and Inertia | 1.9 | 16 | yes | 8 | 0 | 1 | 0 | 2/2 |
-| maths-t4 | Sequences, Series and Power Series | 1.12 | 17 | yes | 8 | 1 | 0 | 6 | 2/2 |
+| maths-t4 | Sequences, Series and Power Series | 1.13 | 18 | yes | 9 | 1 | 0 | 7 | 2/2 |
 | maths-t5 | Continuity, Differentiability, Rolle's Theorem and Mean Value Theorems | 1.8 | 16 | yes | 7 | 0 | 0 | 0 | 2/2 |
 | maths-t6 | Maxima, Minima and Local Extrema | 1.7 | 16 | yes | 6 | 0 | 0 | 0 | 2/2 |
 | maths-t7 | Riemann Integration and Improper Integrals | 1.6 | 16 | yes | 6 | 0 | 0 | 0 | 2/2 |
@@ -75,7 +75,7 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | probability-t1 | Order Statistics | 1.11 | 16 | yes | 7 | 1 | 0 | 4 | 2/2 |
 | probability-t2 | Conditional Distributions | 1.5 | 13 | yes | 4 | 0 | 0 | 0 | 2/2 |
 | probability-t3 | Conditional Expectation, Total Variance and Mixtures | 1.12 | 16 | yes | 7 | 0 | 1 | 4 | 2/2 |
-| probability-t4 | MGFs, Cumulants and Central Moments | 1.5 | 13 | yes | 6 | 0 | 0 | 0 | 2/2 |
+| probability-t4 | MGFs, Cumulants and Central Moments | 1.6 | 15 | yes | 7 | 0 | 0 | 1 | 2/2 |
 | probability-t5 | Standard Discrete Distributions | 1.14 | 17 | yes | 9 | 1 | 0 | 5 | 2/2 |
 | probability-t6 | Standard Continuous Distributions | 1.8 | 16 | yes | 7 | 0 | 0 | 0 | 2/2 |
 | probability-t7 | Jensen, Markov, Chebyshev and Cauchy–Schwarz | 1.12 | 16 | yes | 8 | 1 | 0 | 4 | 2/2 |

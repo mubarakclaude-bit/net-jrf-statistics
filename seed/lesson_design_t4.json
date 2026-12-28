@@ -6,9 +6,9 @@
   "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.9",
+  "version": "4.10",
   "status": "approved",
-  "estMin": 109,
+  "estMin": 112,
   "overview": {
     "idea": "A balanced plan for when a block is too small to hold every treatment.",
     "why": "Tasting panels and small plots rarely have room for all treatments at once.",
@@ -87,7 +87,8 @@
     "Verify NN′=(r−λ)I+λJ and pair concurrence.",
     "Distinguish necessary parameter conditions from existence.",
     "Compute adjusted treatment totals Q_j and the ANOVA of a BIBD.",
-    "Find the efficiency factor λv/(rk) and recognise symmetric and resolvable designs."
+    "Find the efficiency factor λv/(rk) and recognise symmetric and resolvable designs.",
+    "Use Fisher's inequality b ≥ v to rule out parameters."
   ],
   "prereq": [
     {
@@ -175,7 +176,8 @@
       "N is v×b: treatments in rows, blocks in columns.",
       "Row sums r; column sums k.",
       "NN′=(r−λ)I_v+λJ_v.",
-      "Necessary identities do not prove existence."
+      "Necessary identities do not prove existence.",
+      "Fisher: b ≥ v, equivalently r ≥ k. r = k only in a symmetric design."
     ],
     "cards": [
       [
@@ -240,7 +242,7 @@
       "Assuming equations guarantee existence."
     ]
   },
-  "provenance": "v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
+  "provenance": "v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: added Fisher's inequality, its reason and a set of parameters that fails it, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
   "anchors": [],
   "scenes": [
     {
@@ -1174,7 +1176,7 @@
     {
       "kind": "theory",
       "id": "s9",
-      "mins": 6,
+      "mins": 9,
       "title": "Necessary conditions are not existence proofs",
       "objective": "Distinguish feasibility from construction.",
       "blocks": [
@@ -1187,6 +1189,16 @@
           "t": "assume",
           "h": "Do not overclaim",
           "body": "Passing them proves nothing about existence. Take v = b = 43, r = k = 7, λ = 1. Both identities hold: 43 × 7 = 43 × 7, and 1 × 42 = 7 × 6.\nYet it is a proved theorem that no such design exists.\nIn an exam, say the parameters are feasible. Say the design exists only if you can construct it or cite a theorem."
+        },
+        {
+          "t": "formula",
+          "h": "Fisher's inequality: b ≥ v",
+          "body": "Every BIBD with k < v has at least as many blocks as treatments. Since bk = vr, this is the same as r ≥ k.\nThe reason is in the matrix N, which has v rows and b columns:\n    |NN′| = rk(r − λ)^(v−1)\nThe second identity gives r > λ whenever k < v, so this determinant is not zero. Then N has rank v, and a matrix with b columns can have rank v only if b ≥ v."
+        },
+        {
+          "t": "step",
+          "h": "Parameters that fail only here",
+          "body": "Take v = 16 and b = 8 with r = 3, k = 6 and λ = 1. Both identities hold:\n    bk = 8 × 6 = 48\n    vr = 16 × 3 = 48\n    λ(v − 1) = 1 × 15 = 15\n    r(k − 1) = 3 × 5 = 15\nBut b = 8 is less than v = 16, so no such design exists.\nSo a BIBD must pass both identities and b ≥ v. The relation r = k is not general: it holds only when b = v, the symmetric case."
         }
       ],
       "ask": {
