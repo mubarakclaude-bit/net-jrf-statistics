@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Basic layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.12",
+  "version": "4.13",
   "status": "approved",
   "estMin": 112,
   "objectives": [
@@ -176,7 +176,7 @@
       "Assuming a Latin square estimates treatment-by-row and treatment-by-column interactions with one observation per cell."
     ]
   },
-  "provenance": "v4.12, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.11, December 2026: 2×2 cross-over designs (washout, carry-over, tests on subject totals, period differences, parametrisations) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 265-306; the worked example is recomputed and cross-checked with scipy in verify_design_shalabh2.py. v4.10, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
+  "provenance": "v4.13, December 2026: multiple comparisons (Tukey, SNK, Duncan), T- and S-intervals and Greco-Latin squares added to s14 and s6 (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 89-110, 218-219). v4.12, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.11, December 2026: 2×2 cross-over designs (washout, carry-over, tests on subject totals, period differences, parametrisations) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 265-306; the worked example is recomputed and cross-checked with scipy in verify_design_shalabh2.py. v4.10, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v4.7, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.4, December 2026: teaching rewrite (teach_de1.py): the two worked ANOVAs told as one move per step with a reason for each, guided solutions given their algebra, and the gain from blocking computed (F = 45 with operators blocked, 2.59 without). v4.3, December 2026: visuals added: CRD, RBD and Latin-square field layouts, a failing Latin square, df comparison table; verified every row and column of the 4x4 square, treatment counts, the failing square, and df sums to 15 for each design. Original GPT-authored lesson for repository catalog topic design-t2. No official PYQ is claimed. Examples are independently checked with exact arithmetic in verify_design_t2.py. The lesson covers standard balanced CRD, complete RBD and p×p Latin square designs; factorial, incomplete block and split-plot designs are outside this topic. Extended on 29 November 2026 after intake of 'basic statistics book.pdf' (pp. 172, 178, 180): added scene s14 on the critical difference, in fresh prose; figures computed in verify_intake_basic_statistics.py.",
   "anchors": [],
   "scenes": [
     {
@@ -740,9 +740,9 @@
     {
       "kind": "theory",
       "id": "s14",
-      "mins": 7,
-      "title": "After F rejects: the critical difference between two treatment means",
-      "objective": "Compute the critical (least significant) difference and use it to compare pairs of treatment means.",
+      "mins": 12,
+      "title": "After F rejects: critical difference and multiple comparisons",
+      "objective": "Compare pairs of means with the CD, Tukey, SNK and Duncan, and build T- and S-intervals for contrasts.",
       "blocks": [
         {
           "t": "step",
@@ -768,6 +768,51 @@
           "t": "assume",
           "h": "Use it with care",
           "body": "The CD uses the error mean square and assumes the same ANOVA model. It is a per-comparison test: with many treatments there are many pairs, and the chance of at least one false difference rises above α.\nUsing it only after F rejects (the protected form) limits this, but with more than three treatments it does not control the familywise error rate for every configuration of true means. A multiple-comparison procedure such as Tukey's is designed for that."
+        },
+        {
+          "t": "step",
+          "h": "Multiple comparisons: Why the CD is not enough",
+          "body": "With a treatments there are a(a − 1)/2 pairs. Each pair tested at α = 0.05 has a 5% chance of a false alarm, so the chance of at least one false alarm somewhere (the per-experiment error rate) grows quickly: with 6 independent pairs it would be 1 − 0.95⁶ = 26%. The CD controls only the per-comparison error."
+        },
+        {
+          "t": "def",
+          "h": "Multiple comparisons: Studentized range",
+          "body": "For a treatment means ȳ with standard error √(EMS/r) each, the Studentized range is q = (largest mean − smallest mean)/√(EMS/r). Its percentage points q(α; p, error df) depend on the number of means p and on the error df. For p = 2, q = √2 × t, so the two-mean range test reproduces the CD."
+        },
+        {
+          "t": "formula",
+          "h": "Multiple comparisons: The procedures",
+          "body": "Tukey HSD: one yardstick for every pair, HSD = q(α; a, df) × √(EMS/r). It holds the per-experiment error at α.\nStudent–Newman–Keuls: compare ranked means step-down; two means that are p steps apart need a gap above q(α; p, df)·√(EMS/r), so the yardstick grows with the span. Stop declaring differences inside any group already declared homogeneous.\nDuncan: the same step-down shape but each span of p means is tested at a protection level 1 − (1 − α)^(p−1), so it rejects more readily than SNK.\nUnequal replication (Tukey–Kramer): use (q/√2)·√(EMS(1/nᵢ + 1/nⱼ)) for each pair."
+        },
+        {
+          "t": "step",
+          "h": "Multiple comparisons: Numbers: a = 4, r = 5, error df 16, EMS = 2.5",
+          "body": "√(EMS/r) = 0.7071. Table values: q(0.05; 2, 16) = 2.998, q(0.05; 3, 16) = 3.649, q(0.05; 4, 16) = 4.046.\nLSD/CD = 2.12; SNK yardsticks 2.12, 2.58, 2.86 for spans 2, 3, 4; Tukey HSD = 4.046 × 0.7071 = 2.86 for every pair.\nDuncan's protection levels for spans 2, 3, 4 are 0.05, 0.0975, 0.1426.\nWith unequal sizes 4 and 6 (harmonic mean 4.8) the Tukey–Kramer yardstick for that pair is 2.92."
+        },
+        {
+          "t": "assume",
+          "h": "Multiple comparisons: Reading the order",
+          "body": "Per-comparison error: LSD is the most liberal. Per-experiment error: Tukey HSD is the most conservative of these, SNK lies between, and Duncan is closer to LSD. Choose Tukey when a false claim of difference is costly."
+        },
+        {
+          "t": "def",
+          "h": "Contrasts: Contrast",
+          "body": "A contrast is Σ cᵢτᵢ with Σ cᵢ = 0, estimated by Σ cᵢȳᵢ with variance σ²Σcᵢ²/r. Two contrasts are orthogonal when Σ cᵢdᵢ = 0 (equal r). A contrast is zero exactly when its confidence interval contains zero, so the interval and the test say the same thing."
+        },
+        {
+          "t": "formula",
+          "h": "Contrasts: The two families",
+          "body": "T-method (all pairwise contrasts; equal r): Σ cᵢȳᵢ ± q(α; a, df) √(EMS/r) × ½Σ|cᵢ|.\nS-method (all contrasts at once): Σ cᵢȳᵢ ± √((a − 1) F(α; a − 1, df)) × √(EMS Σcᵢ²/r).\nBoth keep the joint coverage at 1 − α, whatever number of contrasts is examined."
+        },
+        {
+          "t": "step",
+          "h": "Contrasts: Numbers: a = 4, r = 5, df 16, EMS = 2.5",
+          "body": "q(0.05; 4, 16) = 4.046 and F(0.05; 3, 16) = 3.239, so √(3 × 3.239) = 3.117.\nPairwise contrast (1, −1, 0, 0): T half-width 2.861, S half-width 3.117, so T is shorter.\nContrast (1, 1, −1, −1): T half-width 5.722, S half-width 4.408, so S is shorter.\nT wins when the contrasts are pairwise comparisons; S wins when complicated contrasts are in the family."
+        },
+        {
+          "t": "assume",
+          "h": "Contrasts: Choosing",
+          "body": "Use T when only pairwise comparisons matter and replication is equal (it is then the shortest of the two for them). Use S when contrasts are chosen after seeing the data, when many are not pairwise, or for unequal replication; If F is not significant, no S interval for a contrast excludes zero."
         }
       ],
       "ask": {
@@ -819,7 +864,7 @@
     {
       "kind": "theory",
       "id": "s6",
-      "mins": 9,
+      "mins": 11,
       "title": "Latin square: block rows and columns simultaneously",
       "objective": "Construct the Latin square layout and state its ANOVA decomposition.",
       "blocks": [
@@ -847,6 +892,21 @@
           "t": "assume",
           "h": "Restrictions and assumptions",
           "body": "The number of treatments, rows and columns must be equal. The standard model assumes additivity. With one observation per cell, treatment-by-row and treatment-by-column interactions cannot be separately estimated from error."
+        },
+        {
+          "t": "def",
+          "h": "Greco-Latin: Orthogonal squares",
+          "body": "Two p × p Latin squares are orthogonal when superimposing them gives every one of the p² ordered pairs (Latin letter, Greek letter) exactly once. The superimposed layout is a Greco-Latin square. It can carry four factors (rows, columns, Latin letters, Greek letters) in p² runs."
+        },
+        {
+          "t": "formula",
+          "h": "Greco-Latin: Counting",
+          "body": "At most p − 1 Latin squares of order p can be mutually orthogonal, and p − 1 is reached when p is a prime or a prime power (p = 3: 2 squares, p = 4: 3, p = 5: 4). For p = 6 no orthogonal pair exists.\nTotal df p² − 1; rows, columns, Latin and Greek letters take p − 1 each, so error has p² − 1 − 4(p − 1) = (p − 1)(p − 3) df. For p = 3 that is 0, so use p ≥ 4 (error df 3 for p = 4)."
+        },
+        {
+          "t": "assume",
+          "h": "Greco-Latin: Cost",
+          "body": "The extra factor comes with the assumption of no interactions among the four factors, and it removes error df, so the design is used only when a fourth nuisance factor must be controlled."
         }
       ],
       "ask": {
