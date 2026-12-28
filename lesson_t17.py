@@ -585,7 +585,7 @@ I.append(q(7, "single", "moderate",
  ["Σxᵢ ≤ χ²(1−α, 2n)/(2θ₀)", "Σxᵢ ≥ χ²(α, 2n)/(2θ₀)",
   "χ²(1−α, 2n)/(2θ₀) ≤ Σxᵢ ≤ χ²(α, 2n)/(2θ₀)", "no UMP test exists"],
  "D",
- "This is June 2026 Q14. The alternative is two-sided, and the most powerful regions against the two sides are disjoint, so no UMP test exists. The first option is the UMP region for the one-sided H₁: θ > θ₀ and was the most-marked wrong answer; the second is the region for θ < θ₀; the third is the two-tailed test, which is valid and useful but not UMP."))
+ "This is June 2026 Q14. The alternative is two-sided, and the most powerful regions against the two sides are disjoint, so no UMP test exists. The first option is the UMP region for the one-sided H₁: θ > θ₀ and was the most-marked wrong answer; the second is the region for θ < θ₀; the third is where a two-tailed test accepts H₀, not where it rejects."))
 
 I.append(q(8, "numeric", "moderate",
  "X₁,…,X₅ are iid with f(x; θ) = θe^(−θx). For H₀: θ = 1 against H₁: θ > 1 at α = 0.05, with χ²(0.95, 10) = 3.9403 and χ²(0.05, 10) = 18.3070, the UMP test rejects when Σxᵢ is:",
@@ -619,7 +619,7 @@ I.append(q(11, "multi", "moderate",
   (True, "True. One is a lower tail of the sufficient statistic and the other an upper tail, with no outcome in common — which is exactly why no single region can win against both."),
   (False, "False. The two-tailed region has size α and is the test one would actually use. It simply is not uniformly most powerful among all tests."),
   (True, "True. Its power falls below α at alternatives on the far side — 0.003 against a size of 0.05 in the standard worked case."),
-  (False, "False. Restricting to unbiased tests yields a UMPU test, and restricting to invariant tests yields a UMP invariant test. Optimality is available; it is just relative to a class."))))
+  (False, "False. Restricting to unbiased tests yields a UMPU test. Optimality is available; it is just relative to a class."))))
 
 I.append(q(12, "single", "moderate",
  "The cut-offs of a two-sided UMPU test are determined by:",
@@ -642,7 +642,7 @@ I.append(q(14, "single", "moderate",
  ["scale changes xᵢ → cxᵢ with c > 0", "location shifts xᵢ → xᵢ + a",
   "all one-to-one transformations of the data", "permutations of the observations"],
  "A",
- "Multiplying every observation by a positive constant sends μ to cμ and σ to cσ, so μ = 0 if and only if cμ = 0 and the problem maps onto itself. The t statistic is unchanged by that transformation and is the maximal invariant. A location shift would move μ away from 0 and change the hypothesis, so it is not a symmetry of this problem."))
+ "Multiplying every observation by a non-zero constant c sends μ to cμ and σ to |c|σ, so μ = 0 if and only if cμ = 0 and the problem maps onto itself. The value |t| is unchanged by that transformation, and after reducing to x̄ and s it is the maximal invariant. The sign flip c = −1 matters: with c > 0 only, t keeps its sign, and a one-sided t test would also be invariant and better on its own side. A location shift would move μ away from 0 and change the hypothesis, so it is not a symmetry of this problem."))
 
 I.append(q(15, "numeric", "moderate",
  "X₁,…,X₅ are iid with f(x; θ) = θe^(−θx). For H₀: θ = 1 against H₁: θ < 1 at α = 0.05, with χ²(0.05, 10) = 18.3070, the UMP test rejects when Σxᵢ is:",
@@ -684,7 +684,7 @@ I.append(q(18, "numeric", "hard",
  check="Power below the size of 0.05 is the expected answer here — that is what biased means. A value above 0.05 means the power was evaluated on the wrong side of θ₀."))
 
 I.append(q(19, "single", "hard",
- "A test is UMPU of size α. Which of the following is possible?",
+ "A test is UMPU of size α in a two-sided problem where no UMP test exists. Which of the following is possible?",
  ["Another size-α test has greater power at some alternative",
   "Another size-α test has greater power at every alternative",
   "Its power is below α at some alternative",

@@ -633,18 +633,18 @@ I.append(q(11, "single", "moderate",
  "All three ingredients are settled before the data are seen, which is precisely what makes the stated error rate meaningful. A critical region that depended on the observed value would be a decision rule chosen after the fact, with an unknown real size."))
 
 I.append(q(12, "multi", "moderate",
- "A study reports p = 0.001 for a difference of 0.02 units, from a sample of n = 10000 with σ = 1. Which statements are correct?",
+ "A study reports p = 0.001 for a difference of 0.033 units, from a sample of n = 10000 with σ = 1. Which statements are correct?",
  ["A and C only", "A, B and C only", "B and D only", "C and D only"],
  "A",
- "A is true — the difference is real and a correct test detected it. B is false: significance concerns consistency with the null, not magnitude, and 0.02 of a standard deviation is negligible by any convention. C is true, and it is the standard remedy. D is false — the test is working exactly as designed; what is inadequate is reporting the p-value alone.",
+ "A is true — the difference is real and a correct test detected it. B is false: significance concerns consistency with the null, not magnitude, and 0.033 of a standard deviation is negligible by any convention. C is true, and it is the standard remedy. D is false — the test is working exactly as designed; what is inadequate is reporting the p-value alone.",
  statements=["The result is statistically significant at any conventional level.",
              "The result shows the difference is large enough to act on.",
              "Reporting a confidence interval would settle whether the difference matters.",
              "The test is invalid because the sample is too large."],
  verdicts=verd(
-  (True, "True. With a standard error of 0.01 the difference is two standard errors or more, so the data are inconsistent with the null."),
-  (False, "False. Significance says the departure is real, not that it is big. An effect of 0.02 standard deviations is about a tenth of what is conventionally called small."),
-  (True, "True. The interval (0.0004, 0.0396) excludes zero, which is the significance, and bounds the effect below 0.04, which is the importance — both facts in one line."),
+  (True, "True. With a standard error of 0.01 the difference is 3.3 standard errors, so the data are inconsistent with the null."),
+  (False, "False. Significance says the departure is real, not that it is big. An effect of 0.033 standard deviations is about a sixth of what is conventionally called small, 0.2."),
+  (True, "True. The 95% interval (0.0134, 0.0526) excludes zero, which is the significance, and bounds the effect below 0.053, which is the importance — both facts in one line."),
   (False, "False. A large sample makes a test more sensitive, not invalid. The problem is in the reporting, not in the test."))))
 
 I.append(q(13, "single", "moderate",
@@ -695,7 +695,7 @@ I.append(q(18, "numeric", "hard",
  "A sample of n = 10000 from a population with σ = 1 gives a sample mean exceeding μ₀ by 0.02. The two-sided p-value for H₀: μ = μ₀ is approximately:",
  ["0.0455", "0.3173", "0.0228", "0.5000"],
  "A",
- "The standard error is 1/√10000 = 0.01, so z = 0.02/0.01 = 2.00 and the two-sided p-value is 2 P(Z > 2.00) = 0.0455. Option C is the one-sided value, and option B uses z = 1 by dividing by σ rather than by the standard error. The effect is 0.02 standard deviations — significant and negligible at the same time.",
+ "The standard error is 1/√10000 = 0.01, so z = 0.02/0.01 = 2.00 and the two-sided p-value is 2 P(Z > 2.00) = 0.0455. Option C is the one-sided value, and option B is the two-sided value for z = 1. The effect is 0.02 standard deviations — significant and negligible at the same time.",
  check="The standard error is σ/√n = 0.01, not σ = 1. A two-sided p-value is twice the one-sided tail."))
 
 I.append(q(19, "single", "hard",
@@ -705,15 +705,15 @@ I.append(q(19, "single", "hard",
   "be unnecessary, since each test had the correct size",
   "require the level to be raised rather than lowered"],
  "B",
- "An error rate is a property of a decision rule, and the rule has to be fixed before the data for the rate to be computable. The procedure actually run was 'report the smallest p-value among five', and no adjustment applied after the fact describes that procedure. The correction is useful only when planned in advance; the honest alternative here is to treat the finding as a hypothesis for a future sample."))
+ "An error rate is a property of a decision rule, and the rule has to be fixed before the data for the rate to be computable. The procedure actually run was 'report the smallest p-value among five and hide the rest'. Bonferroni compares that p-value with 0.05/5 = 0.01, so 0.03 is not significant, and the reader still does not know that four other outcomes were tested. The honest course is to report all five and treat the finding as a hypothesis for a future sample."))
 
 I.append(q(20, "single", "hard",
- "A question gives eight observations that are clearly skewed and asks for a test on the population mean. The most defensible choice is:",
+ "A question gives eight observations that are clearly skewed and asks for a test of the centre of the population. The most defensible choice is:",
  ["the one-sample t test, since it is robust to non-normality",
-  "a distribution-free test such as the sign or Wilcoxon signed-rank test",
+  "a distribution-free test such as the sign test for the median",
   "the chi-square test on the variance", "the z test, since σ can be estimated by s"],
  "B",
- "The t test's robustness comes from the central limit theorem acting on x̄, and with eight observations and visible skew there is not enough sample for that protection. A distribution-free test makes no normality assumption and is the standard answer to 'small sample, clearly non-normal'. The variance test would be testing the wrong parameter and is the most normality-sensitive test available, and substituting s into a z test is simply the t test with the wrong reference distribution."))
+ "The t test's robustness comes from the central limit theorem acting on x̄, and with eight observations and visible skew there is not enough sample for that protection. A distribution-free test makes no normality assumption and is the standard answer to 'small sample, clearly non-normal'. The sign test needs no symmetry; the Wilcoxon signed-rank test does, so skewed data rule it out too. The variance test would be testing the wrong parameter and is the most normality-sensitive test available, and substituting s into a z test is simply the t test with the wrong reference distribution."))
 
 # A pool whose keys pile onto one letter rewards a guesser, and the validator caps any
 # letter at 40%. Swapping positions i and j is its own inverse, so an "option X" mention

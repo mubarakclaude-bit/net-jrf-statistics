@@ -601,7 +601,7 @@ I.append(q(10, "numeric", "moderate",
  "A sample of n = 10 from N(μ, σ²) gives Σ(xᵢ − x̄)² = 36. Using the upper 0.025 point of chi-square with 9 df = 19.023 and the upper 0.975 point = 2.700, the 95% confidence interval for σ² is:",
  ["(1.892, 13.331)", "(13.331, 1.892)", "(1.703, 11.998)", "(0.473, 3.333)"],
  "A",
- "The limits are 36/19.023 = 1.892 and 36/2.700 = 13.331. Taking reciprocals reverses the inequalities, so the LARGER chi-square point gives the LOWER limit. Option C divides by 10 rather than using the sum of squares directly, and option D divides the sum of squares by n before applying the percentiles.",
+ "The limits are 36/19.023 = 1.892 and 36/2.700 = 13.331. Taking reciprocals reverses the inequalities, so the LARGER chi-square point gives the LOWER limit. Option C is the correct interval multiplied by 9/10, and option D divides n − 1 = 9, not the sum of squares 36, by the percentiles.",
  check="The interval must straddle s² = 36/9 = 4, and must be asymmetric about it. A lower limit above 4, or a symmetric interval, means the construction is wrong."))
 
 I.append(q(11, "numeric", "moderate",
