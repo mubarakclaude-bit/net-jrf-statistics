@@ -94,8 +94,8 @@ def q17():
 
 
 def q19():
-    defs = {"absolute volume": "total time of a group in a session/phase", "absolute intensity": "work per unit time",
-            "relative volume": "fraction of time for a component", "relative intensity": "percent of maximum"}
+    defs = {"absolute volume": "work of one athlete per unit of time", "absolute intensity": "work per unit time",
+            "relative volume": "total time of a group in a session/phase", "relative intensity": "percent of maximum"}
     opts = {"A": "absolute volume", "B": "absolute intensity", "C": "relative volume", "D": "relative intensity"}
     return [k for k, v in opts.items() if defs[v].startswith("total time")][0]
 
