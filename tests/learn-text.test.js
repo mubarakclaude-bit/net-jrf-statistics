@@ -35,6 +35,21 @@ for (const [id, t] of texts) {
 check("layout keeps every character (" + texts.length + " texts)", texts.length > 5000 && !lost.length, lost.length + ": " + lost.slice(0, 5).join(", "));
 check("every authored line break is shown", !ran.length, ran.slice(0, 5).join(", "));
 check("long paragraphs are broken between sentences", !long.length, long.length + ": " + long.slice(0, 4).join(" | "));
+// A typed blank: the accepted texts always pass; a part that says something else never does (25 Dec 2026)
+const bFrom = learn.indexOf("const BLANKNEG="), bTo = learn.indexOf("const TEACHMAX");
+const blankOK = Function(learn.slice(bFrom, bTo) + "\nreturn blankOK;")(), refused = [], taken = []; let nBlanks = 0;
+for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f)))
+  for (const sc of JSON.parse(fs.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) (sc.steps || []).forEach((st, i) => {
+    if (!st.blank) return; nBlanks++; const all = [st.blank.answer].concat(st.blank.accept || []);
+    all.forEach(a => { if (!blankOK(a, all)) refused.push(f + " " + i + ": " + a); });
+  });
+check("every accepted answer to a blank is accepted (" + nBlanks + " blanks)", nBlanks > 400 && !refused.length, refused.slice(0, 3).join(" | "));
+for (const [typed, a, want] of [["alpha/2", "alpha not alpha/2", false], ["alpha", "alpha not alpha/2", false], ["admissible", "it is inadmissible, by the James-Stein estimator", false],
+  ["invertible", "stationary but not invertible", false], ["not invertible", "θ₁ + θ₂ = 1.0, not < 1 — NOT invertible", false], ["NOT INVERTIBLE", "1.0 — not invertible", true], ["x/λ²", "−x/λ²", false], ["5.03", "55.03", false],
+  ["s/√n", "(−∞, x̄ + t(α, n − 1) s/√n)", false], ["n - 1)", "t(α, n − 1)", false], ["55.03", "(−∞, 55.03)", true], ["the test continues", "S₅ = 4, and since the boundary is 4.541 the test continues", true],
+  ["= 0.75", "p = 0.75", true], ["0.75", "p(1 − p) = 0.75", true], ["constant risk", "yes, because it has constant risk", true], ["", "x", false], ["can't", "cannot attain it", false], ["is unknown", "it is unknown", true]])
+  if (blankOK(typed, [a]) !== want) taken.push(JSON.stringify(typed) + " for " + JSON.stringify(a) + " should be " + want);
+check("a part of an answer passes only if it says the same thing", !taken.length, taken.join(" | "));
 // Ways to remember: an entry is a plain string (the current standard) or {hook, why} (the older shape)
 const tFrom = learn.indexOf("function tricksHTML("), tTo = learn.indexOf("\nfunction ", tFrom + 1);
 const aids = Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\nconst askBox=()=>'',reqBox=()=>'',examName=()=>'';\n" + learn.slice(tFrom, tTo) + "\nreturn {tricksHTML, richText};")();

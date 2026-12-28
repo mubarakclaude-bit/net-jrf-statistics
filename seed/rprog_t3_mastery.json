@@ -403,7 +403,7 @@
    ],
    "answer": "A",
    "explanation": "The local score is 25, so the final expression returns 25+5=30.",
-   "check": "30",
+   "check": "The local score hides the global one inside f, so 85 would mean reading the wrong score.",
    "work": [
     "Inside f, score = 25 creates a local variable.",
     "The next line uses the local value, not the global 80.",
@@ -436,7 +436,7 @@
    ],
    "answer": "B",
    "explanation": "inner's enclosing environment is outer's evaluation environment, where level=2; <<- updates it to 9.",
-   "check": "9",
+   "check": "<<- starts looking in the environment outside inner, which is outer's. The global level stays 1.",
    "work": [
     "inner's parent: outer's environment, level = 2.",
     "<<- sets that to 9.",
@@ -469,7 +469,7 @@
    ],
    "answer": "C",
    "explanation": "The retained counter increments once per call, giving 1, 2, 3 and then 4.",
-   "check": "4",
+   "check": "n starts at 0 and is not reset between calls, so the kth call returns k.",
    "work": [
     "The operator <<- changes n in the enclosing environment, so n keeps its value between calls.",
     "Starting from n = 0, each call adds 1, so the results are 1, 2, 3, 4.",
@@ -502,7 +502,7 @@
    ],
    "answer": "D",
    "explanation": "The enclosing chain contains global x=10, so <<- updates that binding to 4.",
-   "check": "4",
+   "check": "f has no local x: <<- skips the function's own environment. With <- the global value would have stayed 10.",
    "work": [
     "x <<- 4 skips the function's own environment and looks outside.",
     "There it finds the global x, which is 10.",
@@ -688,7 +688,7 @@
    ],
    "answer": "D",
    "explanation": "g is created after the local x binding exists, so g's enclosing environment is f's evaluation environment and it finds x=3.",
-   "check": "3",
+   "check": "Look where g was written, not where it is used. It was written inside f, so the local x comes before the global 10.",
    "work": [
     "R looks for a free variable first in the environment where the function was created.",
     "Here g is created inside f, so its enclosing environment is the one where x = 3.",
