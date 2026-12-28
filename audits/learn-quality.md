@@ -18,21 +18,21 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | design-t7 | Missing Plot Technique in Block Designs | 4.12 | 15 | yes | 7 | 0 | 1 | 2 | 2/2 |
 | design-t8 | Connectedness and Orthogonality of Block Designs | 4.9 | 15 | yes | 9 | 0 | 1 | 0 | 2/2 |
 | inference-t1 | Sufficiency, Factorisation and Minimal Sufficiency | 4.14 | 17 | yes | 10 | 2 | 3 | 19 | 2/2 |
-| inference-t2 | Completeness, Exponential Families, Ancillarity and Basu | 1.13 | 14 | yes | 9 | 2 | 1 | 1 | 2/2 |
-| inference-t3 | Rao–Blackwell and Lehmann–Scheffé | 1.14 | 15 | yes | 8 | 2 | 1 | 2 | 2/2 |
+| inference-t2 | Completeness, Exponential Families, Ancillarity and Basu | 1.14 | 14 | yes | 9 | 2 | 1 | 1 | 2/2 |
+| inference-t3 | Rao–Blackwell and Lehmann–Scheffé | 1.15 | 15 | yes | 8 | 2 | 1 | 2 | 2/2 |
 | inference-t4 | Maximum Likelihood Estimation | 1.18 | 16 | yes | 9 | 3 | 1 | 7 | 2/2 |
-| inference-t5 | Method of Moments, Minimum Chi-square and Least Squares | 1.21 | 16 | yes | 8 | 2 | 1 | 4 | 2/2 |
+| inference-t5 | Method of Moments, Minimum Chi-square and Least Squares | 1.22 | 16 | yes | 8 | 2 | 1 | 4 | 2/2 |
 | inference-t6 | The Cramér–Rao Bound and Fisher Information | 1.14 | 14 | yes | 7 | 2 | 1 | 0 | 2/2 |
 | inference-t7 | Bayesian Estimation and Conjugate Priors | 1.16 | 16 | yes | 10 | 2 | 1 | 15 | 2/2 |
-| inference-t8 | Decision Theory: Loss, Risk, Admissibility and Minimax | 1.13 | 14 | yes | 7 | 2 | 1 | 12 | 2/2 |
+| inference-t8 | Decision Theory: Loss, Risk, Admissibility and Minimax | 1.14 | 14 | yes | 7 | 2 | 1 | 12 | 2/2 |
 | inference-t9 | Neyman–Pearson, Monotone Likelihood Ratio and UMP Tests | 1.13 | 14 | yes | 8 | 2 | 1 | 1 | 2/2 |
-| inference-t10 | The Likelihood Ratio Test and Wilks' Theorem | 1.12 | 18 | yes | 8 | 1 | 1 | 11 | 2/2 |
-| inference-t11 | The Sequential Probability Ratio Test | 1.11 | 16 | yes | 9 | 1 | 1 | 9 | 2/2 |
+| inference-t10 | The Likelihood Ratio Test and Wilks' Theorem | 1.13 | 18 | yes | 8 | 1 | 1 | 11 | 2/2 |
+| inference-t11 | The Sequential Probability Ratio Test | 1.12 | 16 | yes | 9 | 1 | 1 | 9 | 2/2 |
 | inference-t12 | Size and Power of a Test | 1.12 | 16 | yes | 8 | 1 | 1 | 5 | 2/2 |
-| inference-t13 | Confidence Intervals and Pivotal Quantities | 1.17 | 18 | yes | 8 | 1 | 1 | 9 | 2/2 |
-| inference-t14 | Chi-square Goodness of Fit | 1.12 | 16 | yes | 9 | 1 | 2 | 7 | 2/2 |
-| inference-t15 | Choosing the Right Test | 1.10 | 16 | yes | 8 | 1 | 1 | 3 | 2/2 |
-| inference-t16 | Contingency Tables: Independence and Homogeneity | 1.11 | 16 | yes | 8 | 1 | 1 | 6 | 2/2 |
+| inference-t13 | Confidence Intervals and Pivotal Quantities | 1.18 | 18 | yes | 8 | 1 | 1 | 9 | 2/2 |
+| inference-t14 | Chi-square Goodness of Fit | 1.13 | 16 | yes | 9 | 1 | 2 | 7 | 2/2 |
+| inference-t15 | Choosing the Right Test | 1.11 | 16 | yes | 8 | 1 | 1 | 3 | 2/2 |
+| inference-t16 | Contingency Tables: Independence and Homogeneity | 1.12 | 16 | yes | 8 | 1 | 1 | 6 | 2/2 |
 | inference-t17 | UMP Unbiased and UMP Invariant Tests | 1.12 | 16 | yes | 8 | 1 | 1 | 6 | 2/2 |
 | maths-t1 | Rank, Nullity, Sylvester and Frobenius | 1.13 | 15 | yes | 8 | 0 | 1 | 6 | 2/2 |
 | maths-t2 | Eigenvalues, Eigenvectors, Diagonalisation and Cayley–Hamilton | 1.9 | 17 | yes | 9 | 0 | 1 | 0 | 2/2 |
@@ -67,14 +67,14 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | nonparam-t6 | Kolmogorov–Smirnov and runs tests | 1.7 | 15 | yes | 7 | 0 | 1 | 0 | 2/2 |
 | nonparam-t7 | Empirical distribution function and properties | 1.8 | 16 | yes | 6 | 0 | 1 | 0 | 2/2 |
 | nonparam-t8 | Linear rank tests for location and scale | 1.6 | 15 | yes | 5 | 0 | 1 | 0 | 2/2 |
-| official-t1 | The Indian Statistical System: MoSPI, NSO and the NSC | 1.10 | 13 | yes | 9 | 0 | 1 | 1 | 2/2 |
-| official-t2 | Commissions and Committees of the Indian Statistical System | 1.11 | 13 | yes | 8 | 0 | 0 | 2 | 2/2 |
-| official-t3 | Indian Statisticians and Their Contributions | 1.10 | 13 | yes | 7 | 0 | 0 | 3 | 2/2 |
+| official-t1 | The Indian Statistical System: MoSPI, NSO and the NSC | 1.11 | 13 | yes | 9 | 0 | 1 | 1 | 2/2 |
+| official-t2 | Commissions and Committees of the Indian Statistical System | 1.12 | 13 | yes | 8 | 0 | 0 | 2 | 2/2 |
+| official-t3 | Indian Statisticians and Their Contributions | 1.11 | 13 | yes | 7 | 0 | 0 | 3 | 2/2 |
 | official-t4 | Major Surveys and Indices | 1.15 | 13 | yes | 9 | 0 | 1 | 13 | 2/2 |
-| official-t5 | Census and Vital Statistics | 1.15 | 13 | yes | 9 | 0 | 1 | 12 | 2/2 |
+| official-t5 | Census and Vital Statistics | 1.16 | 13 | yes | 9 | 0 | 1 | 12 | 2/2 |
 | probability-t1 | Order Statistics | 1.12 | 16 | yes | 8 | 1 | 1 | 4 | 2/2 |
 | probability-t2 | Conditional Distributions | 1.6 | 13 | yes | 5 | 0 | 1 | 0 | 2/2 |
-| probability-t3 | Conditional Expectation, Total Variance and Mixtures | 1.12 | 16 | yes | 7 | 0 | 1 | 4 | 2/2 |
+| probability-t3 | Conditional Expectation, Total Variance and Mixtures | 1.13 | 16 | yes | 7 | 0 | 1 | 4 | 2/2 |
 | probability-t4 | MGFs, Cumulants and Central Moments | 1.7 | 15 | yes | 8 | 0 | 1 | 1 | 2/2 |
 | probability-t5 | Standard Discrete Distributions | 1.15 | 17 | yes | 10 | 1 | 1 | 5 | 2/2 |
 | probability-t6 | Standard Continuous Distributions | 1.9 | 16 | yes | 8 | 0 | 1 | 0 | 2/2 |
@@ -88,12 +88,12 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | regression-t1 | 6.1 — Hat Matrix, Residual Maker and Quadratic Forms | 1.8 | 16 | yes | 8 | 0 | 1 | 0 | 2/2 |
 | regression-t2 | 6.2 — Gauss–Markov, BLUE and Estimability | 4.11 | 17 | yes | 9 | 0 | 1 | 1 | 2/2 |
 | regression-t3 | 6.3 — ANOVA Decomposition and the Overall F Test | 1.8 | 16 | yes | 9 | 0 | 2 | 0 | 2/2 |
-| regression-t4 | 6.4 — R², Adjusted R² and Model Comparison | 1.7 | 16 | yes | 9 | 0 | 2 | 0 | 2/2 |
+| regression-t4 | 6.4 — R², Adjusted R² and Model Comparison | 1.8 | 16 | yes | 9 | 0 | 2 | 0 | 2/2 |
 | regression-t5 | 6.5 — Multicollinearity | 1.10 | 16 | yes | 7 | 0 | 1 | 1 | 2/2 |
 | regression-t6 | 6.7 — Autocorrelation and the Durbin–Watson Test | 4.8 | 16 | yes | 8 | 0 | 1 | 0 | 2/2 |
 | regression-t7 | 6.6 — Heteroscedasticity and Generalized Least Squares (GLS) | 4.8 | 16 | yes | 7 | 0 | 1 | 0 | 2/2 |
 | regression-t8 | 6.8 — Endogeneity and Instrumental Variables | 1.7 | 15 | yes | 6 | 0 | 1 | 0 | 2/2 |
-| regression-t9 | 6.9 — Identification in Simultaneous Equation Models | 1.6 | 15 | yes | 6 | 0 | 1 | 0 | 2/2 |
+| regression-t9 | 6.9 — Identification in Simultaneous Equation Models | 1.7 | 15 | yes | 6 | 0 | 1 | 0 | 2/2 |
 | regression-t10 | 6.10 — Two-Stage Least Squares (2SLS) | 1.7 | 15 | yes | 8 | 0 | 1 | 0 | 2/2 |
 | regression-t11 | 6.11 — Dummy Variables and Qualitative Regressors | 1.6 | 15 | yes | 6 | 0 | 1 | 0 | 2/2 |
 | regression-t12 | 6.12 — Logistic Regression for Binary Responses | 1.5 | 15 | yes | 7 | 0 | 1 | 0 | 2/2 |
@@ -130,7 +130,7 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | stochastic-t9 | Renewal Processes and Long-Run Reward | 4.9 | 15 | yes | 6 | 0 | 1 | 0 | 3/3 |
 | timeseries-t1 | Stationarity and Invertibility | 1.12 | 18 | yes | 10 | 1 | 1 | 9 | 2/2 |
 | timeseries-t2 | ACF and PACF Identification | 1.14 | 18 | yes | 11 | 1 | 1 | 2 | 2/2 |
-| timeseries-t3 | The Yule–Walker Equations | 1.13 | 18 | yes | 9 | 1 | 2 | 5 | 2/2 |
+| timeseries-t3 | The Yule–Walker Equations | 1.14 | 18 | yes | 9 | 1 | 2 | 5 | 2/2 |
 | timeseries-t4 | Autocovariance of AR Processes | 1.9 | 16 | yes | 6 | 1 | 1 | 1 | 2/2 |
 | timeseries-t5 | Unit Roots, Differencing and ARIMA | 1.14 | 18 | yes | 12 | 1 | 1 | 11 | 2/2 |
 | timeseries-t6 | Random Walk With and Without Drift | 1.10 | 16 | yes | 10 | 1 | 1 | 5 | 2/2 |
