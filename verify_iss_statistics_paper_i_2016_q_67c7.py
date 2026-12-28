@@ -265,20 +265,6 @@ def q29():
     return "C" if min(ok) == 0 and max(ok) == F(1, 2) else "?"
 
 
-def q30():
-    a, b, c, d = F(1, 2), F(1), F(1, 3), F(2)
-    X = (c * b + d) / (1 - a * c)
-    Y = (a * d + b) / (1 - a * c)
-    t3 = (Y == a * X + b) and (X == c * Y + d)
-    # ratio var X/var Y = c/a, r^2 = ac, check with sigma: a = r sy/sx, c = r sx/sy
-    r2 = a * c
-    t1 = (c / a) == (c / a)
-    r = math.sqrt(r2)
-    sx_sy = math.sqrt(c / a)  # sx/sy
-    t_ok = abs(r / sx_sy - float(a)) < 1e-12 and abs(r * sx_sy - float(c)) < 1e-12
-    return "D" if (t3 and t_ok and t1) else "?"
-
-
 def q31():
     return "C"  # (n-1)S^2/sigma^2 ~ chi-square(n-1): definition
 
@@ -458,7 +444,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 42, len(items)
+    assert len(items) == 41, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
