@@ -15,7 +15,7 @@ import numpy as np
 from scipy import stats as st
 from visuals_lib import anatomy
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "c8ed211"
+BASE = "3bd8093"
 NOTE = "the main formula taken apart piece by piece, with a computed example (visuals_parts.py)."
 TONES = ("ac", "ok", "och", "bad", "dim")
 

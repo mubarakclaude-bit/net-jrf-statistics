@@ -6,9 +6,9 @@
  "breadcrumb": "Probability → MGFs, cumulants and central moments",
  "engine": "B",
  "engineName": "Probability — moments and generating functions",
- "version": "1.6",
+ "version": "1.7",
  "status": "approved",
- "estMin": 100,
+ "estMin": 115,
  "overview": {
   "idea": "One function that stores every moment of a distribution, and its logarithm, which stores them more neatly.",
   "why": "It gives means and variances by differentiation and handles independent sums at once.",
@@ -64,6 +64,10 @@
     "Convert between moments"
    ],
    [
+    "s13",
+    "Summarise a small data set"
+   ],
+   [
     "s7",
     "Do the exponential alone"
    ]
@@ -74,7 +78,8 @@
   "Obtain raw moments by differentiating the MGF at zero.",
   "Use products and substitutions for independent sums and affine transformations.",
   "Derive cumulants from the log-MGF and use additivity.",
-  "Convert raw moments, central moments and cumulants correctly."
+  "Convert raw moments, central moments and cumulants correctly.",
+  "Compute the mean, median and spread of a data set and use the inequalities between them."
  ],
  "prereq": [
   {
@@ -110,7 +115,8 @@
    "κ₁=μ; κ₂=σ²; κ₃=μ₃; κ₄=μ₄−3σ⁴.",
    "μ₄=κ₄+3κ₂².",
    "M_{aX+b}(t)=e^{bt}M_X(at).",
-   "Poisson cumulants all equal λ."
+   "Poisson cumulants all equal λ.",
+   "Data (divisor n): variance = mean of squares − square of mean; |mean − median| ≤ s ≤ R/2."
   ],
   "cards": [
    [
@@ -203,7 +209,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
+ "provenance": "v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: added the mean, median and spread of a data set, with an exercise, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1115,6 +1121,127 @@
      "ymin": 0,
      "ymax": 6.4,
      "caption": "Cumulants of a sum of independent terms add. After standardising, κ₃ shrinks like 1/√n and κ₄ like 1/n, and only the normal's zeros are left."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 8,
+   "title": "Mean, median and spread of a data set",
+   "objective": "Compute the summaries of a small data set and use the inequalities that connect them.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The same moments, for data",
+     "body": "Give each of n observations the weight 1/n. Then the mean and variance of the data are moments of that distribution.\nFor 2, 3, 3, 5, 7:\n    mean = 20/5 = 4\n    median = 3, the middle value in order\n    mode = 3, the value seen most often"
+    },
+    {
+     "t": "formula",
+     "h": "Variance from the mean of the squares",
+     "body": "variance = (mean of the squares) − (square of the mean)\nFor these data the squares add to 4 + 9 + 9 + 25 + 49 = 96, so\n    variance = 96/5 − 4² = 3.2\n    standard deviation = √3.2 = 1.789\nThis uses the divisor n. With the divisor n − 1 the variance is 16/4 = 4. Check which divisor a question means."
+    },
+    {
+     "t": "step",
+     "h": "Shift and scale",
+     "body": "If every value x becomes a·x + c, then\n    mean and median become a·(old) + c\n    standard deviation becomes |a|·(old)\nAdding a constant moves the centre and leaves the spread alone."
+    },
+    {
+     "t": "formula",
+     "h": "Five quantities that are always in this order",
+     "body": "With standard deviation s (divisor n) and range R:\n    |mean − median| ≤ average |x − median| ≤ average |x − mean| ≤ s ≤ R/2\nFor the data above: 1 ≤ 1.4 ≤ 1.6 ≤ 1.789 ≤ 2.5.\nSo the median is never more than one standard deviation from the mean."
+    },
+    {
+     "t": "step",
+     "h": "Why the order holds",
+     "body": "First step: mean − median is the average of (x − median), and an average is never larger in size than the average of the sizes.\nSecond: the median is the point with the smallest average distance.\nThird: a mean of absolute values is at most the root of the mean of the squares.\nFourth: every value lies within R/2 of the middle of the range, and the mean is the point with the smallest mean square distance."
+    },
+    {
+     "t": "step",
+     "h": "Data with only two values",
+     "body": "Let a proportion p of the values be x + r and the rest x, with r > 0:\n    mean = x + p·r,   variance = r²·p(1 − p)\nThe variance is 0 only when p = 0 or p = 1. If n is odd there is no tie, so the median and the mode are both the commoner value."
+    }
+   ],
+   "ask": {
+    "q": "A data set has mean 40 and standard deviation 3. Can its median be 44?",
+    "nudge": "How far from the mean can the median be?"
+   },
+   "visuals": [
+    {
+     "id": "order-bars",
+     "kind": "chart",
+     "title": "The five quantities for 2, 3, 3, 5, 7",
+     "alt": "Bar chart rising from left to right: distance between mean and median 1, average distance from the median 1.4, average distance from the mean 1.6, standard deviation 1.79 and half the range 2.5.",
+     "at": 3,
+     "type": "bar",
+     "series": [
+      {
+       "label": "size",
+       "y": [
+        1,
+        1.4,
+        1.6,
+        1.788854,
+        2.5
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "xlabels": [
+      "mean−med",
+      "avg to med",
+      "avg to mean",
+      "s",
+      "R/2"
+     ],
+     "ylab": "size",
+     "ymin": 0,
+     "ymax": 3,
+     "caption": "The bars never change their order, whatever the data."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s14",
+   "mins": 7,
+   "title": "On your own: four small data sets",
+   "objective": "Use the summaries without the full data.",
+   "problem": "(a) Ten values have Σx = 50 and Σx² = 290. Find the mean and the standard deviation (divisor n). (b) A data set has mean 2.5 and standard deviation 0.5. Between which limits must its median lie? (c) Marks have mean 20 and standard deviation 4. Each mark x is changed to 3x − 5. Find the new mean and standard deviation. (d) Of 25 observations, 10 equal 10 and 15 equal 5. Find the mean, the median and the variance (divisor n).",
+   "hints": [
+    "For (a), use the mean of the squares.",
+    "For (b), the median is within one standard deviation of the mean.",
+    "For (d), the 13th value in order is the median."
+   ],
+   "answer": "(a) mean 5, standard deviation 2. (b) from 2 to 3. (c) mean 55, standard deviation 12. (d) mean 7, median 5, variance 6.",
+   "check": "In (c) the −5 changes the mean and not the standard deviation. In (d) the mean 7 is not a value in the data, but the median is.",
+   "solution": [
+    {
+     "say": "(a) Mean of the squares, less the square of the mean.",
+     "math": "mean = 50/10 = 5\nvariance = 290/10 − 5² = 29 − 25 = 4\nstandard deviation = 2",
+     "why": "The two sums are all you need."
+    },
+    {
+     "say": "(b) One standard deviation each way.",
+     "math": "2.5 − 0.5 = 2\n2.5 + 0.5 = 3",
+     "why": "|mean − median| ≤ s holds for every data set."
+    },
+    {
+     "say": "(c) Scale both, shift only the mean.",
+     "math": "mean = 3 × 20 − 5 = 55\nstandard deviation = 3 × 4 = 12",
+     "why": "Subtracting 5 from every mark leaves the distances between marks alone."
+    },
+    {
+     "say": "(d) Two values with p = 10/25 = 0.4.",
+     "math": "mean = 5 + 0.4 × 5 = 7\nvariance = 5² × 0.4 × 0.6 = 6\nmedian = 5",
+     "why": "In order, the first 15 values are 5, so the 13th is 5."
     }
    ]
   },

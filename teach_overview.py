@@ -12,11 +12,11 @@ Running it again changes nothing: every value is worked out from the text at BAS
 import collections, glob, io, json, re, subprocess, sys
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "2bc23bb"
+BASE = "493df94"
 NOTE = "an overview that opens with the idea, a small worked picture and a study route%s (teach_overview.py)."
 RX = re.compile(r"\b([Ss]ections?|[Ss]cenes?)\s+(\d+(?:(?:,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[–-]\s*)\d+)*)(?![\d(A-Z]|\.\d)")
 REFS = {  # stem: (step, {position: number(s) shown})
- "ma1": (0, {2: "7", 3: "8", 4: "3, 4, 6 and 7", 6: "7"}), "ma4": (1, {}), "mle": (1, {}), "np4": (1, {}), "pr1": (1, {7: "4", 8: "2"}),
+ "ma1": (0, {2: "7", 3: "8", 4: "3, 4, 6 and 7", 6: "7"}), "ma4": (2, {}), "mle": (1, {}), "np4": (1, {}), "pr1": (1, {7: "4", 8: "2"}),
  "pr10": (0, {2: "8"}), "pr13": (1, {5: "5", 6: "8", 8: "9", 9: "9", 12: "2"}), "pr3": (0, {2: "8 and 10"}), "pr5": (0, {3: "11", 5: "7"}),
  "pr7": (1, {}), "pr8": (2, {}), "t1": (1, {0: "2"}), "t10": (1, {1: "5, 8 and 9", 5: "11"}), "t11": (1, {4: "9", 5: "11"}), "t12": (0, {}),
  "t13": (1, {0: "5, 7 and 9", 1: "8", 2: "8"}), "t14": (1, {5: "8", 6: "8"}), "t15": (1, {}), "t16": (1, {}), "t17": (1, {3: "4", 4: "15", 5: "4"}),
