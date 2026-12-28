@@ -31,6 +31,10 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => !!S.index, null, { timeout: 60000 }).catch(() => {});
   const kept = await p.evaluate(() => { const t = S.lessonIdx.topics['probability-t1'] || {}; return !!(t.exams && t.anchors && t.anchors.length); });
   if (!kept) bad('the lesson list lost its past-question counts or anchors at start');
+  // a bar or a hat is drawn over its letter: that needs .ovr to be the box the mark is placed in
+  const marks = await p.evaluate(() => { const d = document.createElement('p'); d.innerHTML = richText('x\u0304 and \u03b8\u0302'); document.body.appendChild(d);
+    const e = [...d.querySelectorAll('.ovr')], ok = e.length === 2 && e.every(x => getComputedStyle(x).position === 'relative' && getComputedStyle(x).display === 'inline'); d.remove(); return ok; });
+  if (!marks) bad('the bar over x or the hat over θ is not placed over its letter');
 
   for (const tid of topics) {
     // the tree shows one subject at a time: leave the last lesson (reading hides the header) and choose the subject there
