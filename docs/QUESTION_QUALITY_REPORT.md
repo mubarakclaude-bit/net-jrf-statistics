@@ -4,8 +4,9 @@ Figures come from `node tools/question-audit.js` and `node tools/lesson-coverage
 `reports/question_audit.csv`. "Checked" means the answer was worked out again or argued for in writing. It does not mean that the
 original exam paper was read again.
 
-The figures below are for the 5,548 questions that had been worked on. The intake added 320 more on 25 December (182 in Statistics, 138 in
-Physical Education). They have no steps, notes or concept card yet, so the bank now holds 5,868 questions with a mean score of 91.1.
+Update, 28 December 2026: the 320 questions that the intake added on 25 December (182 Statistics, 138 Physical Education) now have steps,
+notes and concept cards too. The bank holds 5,868 questions, all with notes; the mean score is 94.7. Section G describes this batch. The
+tables in sections A to E describe the 5,548 questions before it.
 
 ## A. Audit
 
@@ -92,7 +93,6 @@ under "About the printed answer key".
 
 **Not done.**
 
-- The 320 questions added on 25 December need steps, notes and a concept card.
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
@@ -105,3 +105,17 @@ under "About the printed answer key".
 Pull requests 209, 210, 212, 219, 221, 223, 227, 230, 240, 251, 256, 260, 261 (the nine corrections above), 263 and 266, and the pull request that
 gave the last 1,730 two-step Statistics questions a third step and corrected `ts-t3-m-13` (271). After it, one more wrote full steps for
 700 Statistics and 469 Physical Education questions.
+
+## G. The 320 questions of 25 December 2026
+
+Sources: BHU PhD 2019 (37), UPPSC GDC 2017 (88), UP Higher Education 2026 (57), UGC NET Physical Education September 2013 papers 2 and 3
+(31 and 46) and September 2020 (61). Every question was solved again before its key was trusted.
+
+- **Checked against a printed key: BHU PhD 2019 only.** The paper marks its answers. 34 of 37 agree with ours. In the other three the paper's
+  mark is wrong (Q57, Q76, Q78); the learner sees this under "About the printed answer key". The other papers print no key.
+- **One key corrected:** `ugc-net-pe-sep-2013-paper-3-q019`. The total training time of a group is relative volume, not absolute volume.
+- **Marked as doubtful (3):** `uppsc-gdc-2017-q119` (a second choice is also a true inequality), `ugc-net-pe-sep-2013-paper-3-q038` (Whitehead as
+  an idealist holds only by elimination), `ugc-net-pe-sep-2013-paper-2-q043` (two list entries mean the same).
+- 150 answers have a computed check. The rest, mostly facts and definitions, have a written reason. Many Physical Education facts come from
+  general knowledge and were not looked up.
+- 18 new concept cards cover Physical Education topics that had none. Units 1 and 4 to 10 still have no lessons.

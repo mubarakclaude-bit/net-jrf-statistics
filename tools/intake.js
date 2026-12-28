@@ -610,7 +610,7 @@ function loadRegister() {
 function classify(f, register, seen) {
   const name = f.name, text = f.text || "";
   // an entry marked "partial" is a paper that was closed too early: it goes back in the queue, and build makes it "banked"
-  const banked = register.find(s => s.status !== "partial" && ((s.sha256 || []).includes(f.sha256) || (s.files || []).some(n => n.toLowerCase() === name.toLowerCase())));
+  const banked = register.find(s => s.status !== "partial" && ((s.sha256 || []).includes(f.sha256) || (!(s.sha256 || []).length && (s.files || []).some(n => n.toLowerCase() === name.toLowerCase()))));
   if (banked) return { decision: "skip", why: "already in the app: " + banked.title + " → " + (banked.outputs || []).join(", ") };
   if (seen[f.sha256]) return { decision: "skip", why: "duplicate of " + seen[f.sha256] };
   if (f.bundled) return { decision: "skip", why: "assessed; waits in the next bundled PR (.cache/intake/bundle/)" };
@@ -850,6 +850,8 @@ function explainStatus(sheet, verifySrc, batch) {
   /* A function left over for a question later marked repeat or left out is harmless: the build keeps only the kept
      questions' functions (keptDefs). On 29 Nov 2026 two quiz worksheets were set aside for exactly that, because `put`
      can add a function but not remove one. A function for a number that is not in the worksheet at all is still an error. */
+  const stated = new Set(statedOnly(verifySrc)), flat = kept.filter(q => q.format === "numeric" && stated.has(q.n)).map(q => q.n);
+  if (flat.length) problems.push("q" + flat.join("(), q") + "() in " + VERIFY_WORK + " only state a number: a numeric answer must be computed");
   const extra = [...fns].filter(n => !(sheet.items || []).some(q => q.n === n));
   if (extra.length) problems.push("q" + extra.join("(), q") + "() in " + VERIFY_WORK + " match no question in the worksheet");
   return { kept: kept.length, done: done.map(q => q.n), next: todo.slice(0, batch || 30).map(q => q.n), left: todo.length, problems };
@@ -1003,6 +1005,23 @@ function keyAgrees(q) {
   return places > 0 && Math.abs(Math.round(x * Math.pow(10, places)) - Math.round(y * Math.pow(10, places))) === 0;
 }
 /* verify_work.py with only the functions of the given question numbers, for the shipped verification script */
+/* A q<n>() that only states its answer (`return "B"`) recomputes nothing. A question of definition or history has nothing
+   to compute, so it is allowed there, but it is named in the pull request, it stops the merge without a reader, and for a
+   numeric answer it is an error. (Found in Gemini's review, 25 Dec 2026: 59 published answers rested on one.) */
+function statedOnly(src) {
+  const out = [];
+  for (const [n, lines] of splitVerify(src).defs) {
+    const body = lines.join("\n").replace(/^def [^\n]*?:[ \t]*(#[^\n]*)?/, "").replace(/^\s*("{3}[^]*?"{3}|'{3}[^]*?'{3}|"[^"\n]*"|'[^'\n]*')\s*$/m, "")
+      .split("\n").map(l => l.replace(/^\s*#.*$/, "").trim()).filter(Boolean);
+    if (body.length === 1 && /^return\s+\(?\s*("[^"]*"|'[^']*'|-?[\d.]+(\s*\/\s*[\d.]+)?)\s*\)?\s*(#.*)?$/.test(body[0])) out.push(n);
+  }
+  return out.sort((x, y) => x - y);
+}
+/* An answer that differs from the printed key is said so where the learner reads the working, not only in the pull request. */
+function withKeyNote(q) {
+  if (q.printedKey == null || keyAgrees(q) || !isStr(q.keyNote) || /\b(printed|official|answer|given|provisional)\s+key\b/i.test(q.explanation)) return q.explanation;
+  return q.explanation.trim() + " (The printed key gives " + (q.format === "multi" ? [...String(q.printedKey)].join(", ") : q.printedKey) + "; the working here does not agree with it.)";
+}
 function keptDefs(src, keep) {
   const v = splitVerify(src);
   return [v.head, ...[...v.defs.keys()].filter(n => keep.has(n)).sort((x, y) => x - y).map(n => v.defs.get(n).join("\n").trimEnd())].filter(Boolean).join("\n\n\n") + "\n";
@@ -1089,7 +1108,7 @@ function build(id, opts, S) {
   const outs = {};
   kept.forEach(q => { const m = S.topics[q.topic].module; outs[m] = "seed/" + m + "_" + name + ".json"; });
   const data = kept.map(q => {
-    const d = { n: q.n, format: q.format, module: S.topics[q.topic].module, topic: q.topic, stem: q.stem, answer: String(q.answer), explanation: q.explanation };
+    const d = { n: q.n, format: q.format, module: S.topics[q.topic].module, topic: q.topic, stem: q.stem, answer: String(q.answer), explanation: withKeyNote(q) };
     if (["single", "match", "order"].includes(q.format)) d.options = q.options;
     if (q.items) d.items = q.items;
     if (q.format === "match") d.pairs = q.pairs;
@@ -1123,9 +1142,9 @@ function build(id, opts, S) {
     "                   **{k: q[k] for k in (\"items\", \"pairs\") if k in q})",
     "            it[\"item\"][\"format\"] = q[\"format\"]",
     "        elif q[\"format\"] == \"multi\":",
-    "            it = M(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"statements\"], q[\"answer\"], q[\"whys\"], \"ABCD\"[(q[\"n\"] - 1) % 4], q[\"explanation\"])",
+    "            it = M(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"statements\"], q[\"answer\"], q[\"whys\"], \"ABCD\"[(q[\"n\"] - 1) % 4], q[\"explanation\"], year=YEAR)",
     "        else:",
-    "            it = N(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"answer\"], q[\"explanation\"], q[\"check\"])",
+    "            it = N(iid, q[\"module\"], q[\"topic\"], ref, q[\"stem\"], q[\"answer\"], q[\"explanation\"], q[\"check\"], year=YEAR)",
     "        out[q[\"module\"]].append(it[\"item\"])",
     "    return {m: {\"moduleId\": m, \"source\": \"pyq\" if YEAR else \"variant\", \"label\": LABEL, \"count\": len(items), \"items\": items} for m, items in out.items()}",
     "",
@@ -1192,16 +1211,17 @@ function build(id, opts, S) {
   const v = runPython(verifyPy, ROOT);
   if (!v.ok) throw new Error(verifyPy + " failed:\n" + v.out.slice(-1500));
   // register the source in a file of its own (see loadRegister), so open content PRs never touch the same file
-  const regRel = "tools/intake-sources/" + id + ".json";
+  const regRel = "tools/intake-sources/" + id + ".json", stated = statedOnly(vkept);
   fs.mkdirSync(REGISTER_DIR, { recursive: true });
   writeJSON(path.join(ROOT, regRel), { title, kind: "questions", status: "banked", outputs: Object.values(outs), sha256: [src.sha256], files: [src.file],
-    keyAgreed: kept.length > 0 && kept.every(keyAgrees), ...draftedBy(id) });
+    keyAgreed: kept.length > 0 && kept.every(keyAgrees) && !stated.length, ...draftedBy(id) });
   // a PR description the run can use as it is
   const byTopic = {}; kept.forEach(q => { const t = S.topics[q.topic]; byTopic[t.name] = (byTopic[t.name] || 0) + 1; });
   const notes = sheet.items.filter(q => q.keyNote || q.decision !== "keep");
   const body = ["Adds " + kept.length + " questions from **" + title + "** (" + src.pages + " pages, Q" + sheet.covers.from + "-Q" + sheet.covers.to + ").", "",
     "**By topic:** " + Object.entries(byTopic).sort((a, b) => b[1] - a[1]).map(([t, k]) => t + " " + k).join(", ") + ".", "",
-    "**Verification:** " + v.out.split("\n").pop() + ". Every answer was recomputed by its own route while solving (`" + verifyPy + "`).", "",
+    "**Verification:** " + v.out.split("\n").pop() + ". " + (stated.length ? (kept.length - stated.length) + " of " + kept.length + " answers were recomputed by code (`" + verifyPy + "`); Q" + stated.join(", Q") + " only state the answer, so read those." :
+      "Every answer was recomputed by its own route while solving (`" + verifyPy + "`)."), "",
     "**Answers that differ from the printed key, repeats and left-out questions (" + notes.length + "):**", "",
     ...notes.map(q => "- Q" + q.n + " (" + (q.decision === "keep" ? "kept, answer " + q.answer + ", key " + q.printedKey : q.decision) + "): " + String(q.keyNote || q.note).replace(/\s+/g, " ")), ""].join("\n");
   fs.writeFileSync(path.join(wsDir(id), "pr-body.md"), body);
@@ -1349,4 +1369,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

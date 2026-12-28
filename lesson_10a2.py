@@ -46,7 +46,7 @@ SC.append(dict(
       "and a reformed Collection of Statistics Act.",
       "What actually happened: the professional statistician post was created, the Act was reformed in 2008, and the "
       "statutory body never arrived — the National Statistical Commission exists, but by resolution and without statutory "
-      "backing. Regular audits were not instituted.",
+      "backing. Statistical audit was added to the Commission's mandate in 2019.",
       "So a question asking 'which of the following did the Rangarajan Commission recommend' and one asking 'which was "
       "implemented' have different answers, and the paper knows it.")),
    dict(ask="What is a poverty line, and why does fixing one need a committee?",
@@ -220,8 +220,8 @@ SC.append(dict(
      blank=dict(prompt="Which committee, in which year, under whom?", answer="National Income Committee, 1949, Mahalanobis",
        accept=["National Income Committee 1949 Mahalanobis","National Income Committee, 1949, P C Mahalanobis",
                "National Income Committee 1949, Mahalanobis","NIC 1949 Mahalanobis"],
-       hint="Two years before the office that still compiles the national accounts was created."),
-     why="The CSO of 1951 is the direct output of this committee, which is why the two years sit together."),
+       hint="Two years before the Central Statistical Organisation was created."),
+     why="The CSO followed two years later, in 1951. The committee contributed to it but was not its only cause."),
    dict(say="The commission that reviewed the whole statistical system at the turn of the century.",
      blank=dict(prompt="Which commission, reporting in which year?", answer="Rangarajan Commission, 2001",
        accept=["Rangarajan Commission 2001","Rangarajan, 2001","Rangarajan Commission, September 2001",

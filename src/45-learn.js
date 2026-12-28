@@ -691,6 +691,31 @@ function revSheetHTML(les){
 /* Teaching text. An author's line break starts a new line, an indented or all-formula line is set as a formula, a formula
    inside a sentence gets its own line when it is long enough to be read on its own, and a paragraph over TEACHMAX words is
    shown as shorter ones, broken only between sentences. Layout only: no character is added or lost (tests/learn-text.test.js). */
+/* Does a typed answer fit a blank? The same text always does. A shorter part of an accepted answer does too ("test
+   continues"), but never a part that says something else:
+   - a different leading sign: "x/λ²" for "−x/λ²"
+   - without its "not": "alpha/2" for "alpha not alpha/2", "invertible" for "stationary but not invertible"
+   - part of a word or a number: "admissible" for "inadmissible", "5.03" for "55.03"
+   - a loose piece of a formula: "s/√n" or "n−1)" for the whole bound */
+const BLANKNEG=/(^|[^a-z])(not|no|never|cannot|non|nor|neither|without)(?![a-z])|n['’]t(?![a-z])/g;
+function blankNorm(t){
+  let s="",glued=[],prev="";
+  for(const c0 of String(t||"").toLowerCase()){const c=/[−–—]/.test(c0)?"-":c0;
+    if(/[\s,*]/.test(c)){prev="";continue}
+    for(let i=0;i<c.length;i++)glued.push(/[a-z]/.test(c)&&/[a-z]/.test(prev)||/\d/.test(c)&&/[\d.]/.test(prev)||c==="."&&/[1-9]/.test(prev));
+    s+=c;prev=c}
+  return {s,glued,neg:(String(t||"").toLowerCase().match(BLANKNEG)||[]).length};
+}
+function blankOK(typed,accepted){
+  const g=blankNorm(typed);if(!g.s)return false;
+  return accepted.some(a=>{const A=blankNorm(a);if(A.s===g.s)return true;
+    if(g.s.length<4||(A.s[0]==="-")!==(g.s[0]==="-")||A.neg!==g.neg)return false;
+    if(g.s.split("(").length!==g.s.split(")").length)return false;
+    for(let i=A.s.indexOf(g.s);i>=0;i=A.s.indexOf(g.s,i+1)){const e=i+g.s.length;
+      if(A.glued[i]||(A.glued[e]&&/[a-z]/.test(A.s[e])))continue;
+      if(/[a-z]{3}/.test(g.s)||i===0||/[=≈]/.test(A.s[i-1])||g.s.length*2>=A.s.length)return true}
+    return false});
+}
 const TEACHMAX=60,TEACHPART=42;
 const wordsIn=t=>(String(t).match(/\S+/g)||[]).length;
 function teachParts(s){

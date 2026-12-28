@@ -227,7 +227,7 @@ S.append({
              "accept": ["centre -3 radius 2, (-5,-1)", "(-5,-1)", "-5 < x < -1 open"],
              "hint": "It is Σ((x+3)/2)ⁿ, a geometric series. What happens when the ratio has modulus 1?"},
    "why": "Geometric in (x+3)/2, so it converges exactly when |x + 3| < 2, giving −5 < x < −1. At both endpoints the ratio has modulus 1 and the terms are ±1, which fails the nᵗʰ-term test, so BOTH ends diverge and the interval is open. Confirmed numerically: at x = −4.9 the sum is 0.5128 and at x = −1.1 it is 20.0, while at x = ±endpoint it does not settle."}],
- "after": "Three patterns to carry. Factorials in the denominator give infinite radius and in the numerator give zero. A geometric coefficient rⁿ gives radius 1/r with both endpoints divergent. And rational coefficients give radius 1, with the endpoints needing a p-series or alternating-series test — which is the case the exam asked about."})
+ "after": "Three patterns to carry. Factorials in the denominator give infinite radius and in the numerator give zero. A geometric coefficient rⁿ (r ≠ 0) gives radius 1/|r| with both endpoints divergent. And rational coefficients give radius 1, with the endpoints needing a p-series or alternating-series test — which is the case the exam asked about."})
 
 S.append({
  "kind": "theory", "id": "s7", "mins": 7,
@@ -344,9 +344,9 @@ S.append({
  "objective": "Recognise the topic beyond the pure-maths questions.",
  "blocks": [
   {"t": "step", "h": "Generating functions",
-   "body": "A probability generating function, a moment generating function and a characteristic function are all power series, and each carries a radius. The geometric distribution's mgf peᵗ/(1 − qeᵗ) converges only for t < −ln q, which is why a naive numerical check of it near that boundary disagrees with the formula — the series is barely convergent there. Topic 1.11 is this material applied."},
+   "body": "A probability generating function is a power series with radius at least 1. A moment generating function equals a power series wherever it exists around 0. A characteristic function exists for every t, but need not be a power series. The geometric distribution's mgf peᵗ/(1 − qeᵗ) converges only for t < −ln q, which is why a naive numerical check of it near that boundary disagrees with the formula — the series is barely convergent there. Topic 1.11 is this material applied."},
   {"t": "step", "h": "Taylor expansions in inference",
-   "body": "The delta method expands a function of an estimator about the parameter; the asymptotic theory of maximum likelihood expands the score about the true value; Wilks' theorem (topic 4.10) is a second-order expansion of the log-likelihood. Every one of these is valid in a neighbourhood, and the neighbourhood is a radius of convergence in disguise."},
+   "body": "The delta method expands a function of an estimator about the parameter; the asymptotic theory of maximum likelihood expands the score about the true value; Wilks' theorem (topic 4.10) is a second-order expansion of the log-likelihood. Every one of these is valid only near the point of expansion. They use a few Taylor terms and a remainder, so they need enough derivatives, not a convergent infinite series."},
   {"t": "step", "h": "Infinite discrete distributions",
    "body": "A pmf on 0, 1, 2, … must sum to 1, so every such distribution IS a convergent series. The Poisson's normalisation is the exponential series Σλᵏ/k! = e^λ, and the geometric's is Σqᵏ = 1/(1−q). Checking that a proposed pmf sums to 1 is a series computation, usually geometric or exponential."},
   {"t": "step", "h": "The p-series as a counterexample machine",
@@ -355,7 +355,7 @@ S.append({
    "body": "Wherever a statistical method expands something in powers, there is a radius, and the method is valid only inside it. The pure-maths question 'find the interval of convergence' and the applied question 'when is this approximation valid' are the same question."}],
  "ask": {
   "q": "A distribution has tail probabilities behaving like 1/n². Which moments exist, and which p-series decides it?",
-  "nudge": "A mean exists when Σ n·P(X = n) converges. Substitute the tail behaviour and read off p."}})
+  "nudge": "A mean exists when Σ P(X > n) converges. Substitute the tail behaviour and read off p."}})
 
 S.append({
  "kind": "recall", "id": "s12", "mins": 2,
@@ -401,7 +401,7 @@ S.append({
   {"t": "def", "h": "Abel's theorem: what the endpoint gives you",
    "body": "If Σaₙ(x−c)ⁿ converges at an endpoint, then the sum function is continuous up to that endpoint from inside. So the endpoint value is the limit of the inside values, which is how series identities are extended to their boundary. The standard use: Σ(−1)ⁿ⁺¹xⁿ/n = ln(1+x) holds for |x| < 1 by differentiation, and Abel's theorem lets you set x = 1 to conclude Σ(−1)ⁿ⁺¹/n = ln 2 — which is where that value comes from."},
   {"t": "step", "h": "Why absolute convergence fails exactly at the boundary",
-   "body": "Inside the radius, |aₙ(x−c)ⁿ| is dominated by a convergent geometric series, so convergence is absolute. At |x − c| = R that domination is lost — there is no geometric factor left to spare — so the absolute series sits on the knife edge. Whether the signed series still converges then depends entirely on cancellation, which is why alternation can rescue one endpoint while the other fails. The three bracket patterns are the three possible outcomes of that one question."},
+   "body": "Inside the radius, |aₙ(x−c)ⁿ| is dominated by a convergent geometric series, so convergence is absolute. At |x − c| = R that domination is lost — there is no geometric factor left to spare — so the absolute series sits on the knife edge. The series may still converge absolutely there, as Σ xⁿ/n² does. If it does not, only cancellation can save it, which is why alternation can rescue one endpoint while the other fails. The three bracket patterns are the three possible outcomes of that one question."},
   {"t": "step", "h": "A closing caution about the exam",
    "body": "June 2026's options gave (4, 6) for a series that in fact converges on [4, 6]. The phrase 'interval of convergence' is used loosely in some sources to mean the open interval the radius defines, and strictly elsewhere to mean the full set of convergence. Where the options force a choice, pick the one with the correct centre and radius — but know the difference, because a question that offers both (4, 6) and [4, 6] is testing exactly it."}],
  "ask": {

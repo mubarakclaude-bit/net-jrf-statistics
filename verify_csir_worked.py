@@ -1282,7 +1282,7 @@ add("csir-est-q01", ["Transform: Yᵢ = −ln Xᵢ is exponential with rate θ, 
 
 add("csir-est-q02", ["Expand the exponent: Σ(Yᵢ − iα − i²α²)² = ΣYᵢ² − 2αΣiYᵢ − 2α²Σi²Yᵢ + (terms in α only).",
                      "Factorisation: the data enter only through (ΣYᵢ², ΣiYᵢ, Σi²Yᵢ): sufficient.",
-                     "Minimal: the means trace a curve, not a line, so no coordinate can be dropped; B and C square the wrong sums, D drops ΣYᵢ² needed for σ²."], L="A")
+                     "Minimal (for n ≥ 3): the means trace a curve, not a line, so no coordinate can be dropped; B and C square the wrong sums, D drops ΣYᵢ² needed for σ²."], L="A")
 
 add("csir-est-q03", ["Tool: L(θ) = exp(nθ − ΣXᵢ) for θ ≤ X₍₁₎, increasing in θ, so the MLE is X₍₁₎; X₍₁₎ − θ ~ Exp(rate n) has mean 1/n."]
     + elim("csir-est-q03", [("A", "E(X) = θ + 1, so the moment estimator is X̄ − 1")]), L="C")
@@ -1387,7 +1387,7 @@ add("csir-est-q25", ["Tool: E t^X = e^(λ(t−1)); t = −1 gives E(−1)^X = e^
 add("csir-est-q26", ["Tool: by factorisation S = ΣXᵢ² is sufficient; any statistic from which S can be computed is sufficient too."]
     + elim("csir-est-q26", [("D", "add the two parts"), ("A", "the whole sample")]), L="D")
 
-add("csir-est-q27", ["Tool: X̄ is UMVU for θ exactly when E(X) = θ and ΣXᵢ is complete sufficient; check each mean."]
+add("csir-est-q27", ["Tool: X̄ is UMVU for θ if E(X) = θ and ΣXᵢ is complete sufficient, and it cannot be if E(X) ≠ θ; check each mean."]
     + elim("csir-est-q27", [("A", "the Exp(rate θ) mean is 1/θ")]), L="B")
 
 add("csir-est-q29", ["Tool: X̄ is complete sufficient, X̄ − X₍₁₎ is location-free (ancillary), so by Basu they are independent."]
@@ -1717,7 +1717,7 @@ add("csir-meth-q14", ["Tool: Var(β̂₁) = σ²/Σ(Xᵢ − X̄)² and Var(β̂
 
 add("csir-meth-q03", ["Weight: Var(εᵢ) = xᵢ²σ², so divide by xᵢ: Yᵢ/xᵢ = β + εᵢ/xᵢ, with equal variances σ².",
                       "Estimate: the transformed model is a common mean β, so the BLUE is the average (1/n)Σ(Yᵢ/xᵢ).",
-                      "Trap: A is OLS, best only when the variances are equal; B weights by xᵢ instead of 1/xᵢ². D divides by xᵢ once too often: its mean is β × (1/n)Σ(1/xᵢ), not β."], L="C")
+                      "Trap: A is OLS, best only when the variances are equal; B uses the weights 1/xᵢ instead of 1/xᵢ². D divides by xᵢ once too often: its mean is β × (1/n)Σ(1/xᵢ), not β."], L="C")
 
 check("meth-q13 bounds", F(1, 50) == F(2, 100))
 add("csir-meth-q13", ["Bounds: hᵢᵢ = 1/n + (xᵢ − x̄)²/Sxx, so 1/n = 0.02 ≤ hᵢᵢ ≤ 1.",
@@ -1735,7 +1735,7 @@ w77 = [F(i, i) for i in (1, 2, 3)]  # xᵢ/Var(εᵢ) = i/(iσ²)
 check("meth-q77", w77 == [1, 1, 1] and sum(F(i * i, i) for i in (1, 2, 3)) == 6)
 add("csir-meth-q77", ["Tool: GLS through the origin: β̂ = Σ[xᵢYᵢ/vᵢ]/Σ[xᵢ²/vᵢ] with xᵢ = i, vᵢ = iσ².",
                       "Weights: xᵢ/vᵢ = 1/σ² for every i, and Σxᵢ²/vᵢ = (1 + 2 + 3)/σ² = 6/σ².",
-                      "So β̂ = (Y₁ + Y₂ + Y₃)/6. Trap: A is OLS, which ignores the unequal variances."], L="C")
+                      "So β̂ = (Y₁ + Y₂ + Y₃)/6. Trap: OLS ignores the unequal variances and gives (Y₁ + 2Y₂ + 3Y₃)/14. Option A has that numerator but the wrong divisor."], L="C")
 
 add("csir-meth-q85", ["Tool: Zᵢ = Yᵢ/i has mean θ and variance σ², uncorrelated: T₁ = Z̄ is the BLUE with variance σ²/n, and OLS gives ΣiYᵢ/Σi² with Σi² = n(n + 1)(2n + 1)/6."]
     + elim("csir-meth-q85", [("B", "OLS is ΣiYᵢ/Σi² = T₂"), ("D", "it is the sample variance of the Zᵢ")]), L="D")

@@ -80,7 +80,7 @@ S.append({
   "A matrix is usually standing in for a system: a design matrix of predictors, a set of equations, a transformation. Its rank says how many independent directions that system actually distinguishes.",
   "If a design matrix has fewer independent columns than columns, some combination of the predictors is exactly reproducible from the others, and no amount of data will separate their effects. The computation does not fail politely — it fails by having infinitely many equally good answers, and software may return any one of them.",
   "That is the practical meaning of nullity: the number of directions in which the parameters can be changed without changing the fit at all. Nullity zero means a unique answer; nullity 3 means a three-dimensional family of answers, all fitting identically.",
-  "Rank deficiency is also usually structural rather than accidental. A column of ones plus a full set of dummy variables for every category; a total column alongside its parts; two predictors recorded in different units. None of these are data problems; they are specification problems, and the rank is what reveals them."],
+  "Rank deficiency is also usually structural rather than accidental. A column of ones plus a full set of dummy variables for every category; a total column alongside its parts; the same predictor recorded twice in different units. None of these are data problems; they are specification problems, and the rank is what reveals them."],
  "scenario": {
   "teaser": "A regression returns coefficients that change completely when the data are reordered.",
   "title": "The dummy variable trap, seen as a rank deficiency",
@@ -170,7 +170,7 @@ S.append({
   {"say": "And the nullity, by rank–nullity.",
    "math": "υ = (number of columns) − rank = 4 − 2 = 2",
    "why": "One of the practice variants asks exactly this. Note it is the column count, which happens to equal the row count here only because the matrix is square."}],
- "after": "The transferable move is differencing successive rows before anything else. It costs three subtractions and it either reveals an arithmetic progression — capping the rank at 2 however large the matrix — or it costs you nothing. Answering the question above: no, the entries of d are irrelevant; what matters is that a SINGLE fixed d works for every step."})
+ "after": "The transferable move is differencing successive rows before anything else. It costs three subtractions and it either reveals an arithmetic progression — capping the rank at 2 however large the matrix — or it costs you nothing. Answering the question above: no, the rank stays at 2; what matters is that a SINGLE fixed d works for every step. The rank falls to 1 only when d is a multiple of R1."})
 
 S.append({
  "kind": "recall", "id": "s4", "mins": 2,

@@ -93,6 +93,7 @@ expect("Claude's 'hit your limit · resets 3pm' pauses until 3pm local", new Dat
 expect("Claude's 'usage limit reached|<unix time>' pauses until that time", W.usageLimit(res("Claude AI usage limit reached|4102444800"), now0).until === 4102444800 * 1000);
 expect("a weekday reset is the next such day", new Date(W.resetTime("Mon 9am", now0)).getDay() === 1 && W.resetTime("Mon 9am", now0) > now0);
 expect("a signed-out Claude pauses for an hour and says so", (() => { const u = W.usageLimit(res("Not logged in · Please run /login"), now0); return u && u.login && u.until === now0 + 3600 * 1000; })());
+expect("a Claude sign-in that has run out is a sign-in to renew, not a failed run", (() => { const u = W.usageLimit(res("Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again"), now0); return u && u.login && u.until === now0 + 3600 * 1000; })());
 expect("limit words quoted in a tool's output do not pause a run whose result is fine", W.usageLimit("cat tools/intake-watch.js: usage limit reached\n" + JSON.stringify({ type: "result", result: "Done." }), now0) === null);
 expect("a run's cost is read from Claude's result line or Codex's footer",
   W.runUsage(JSON.stringify({ num_turns: 40, duration_ms: 540000, total_cost_usd: 2.5, usage: { input_tokens: 900, cache_read_input_tokens: 812000, cache_creation_input_tokens: 64000, output_tokens: 31000 }, type: "result" })) ===

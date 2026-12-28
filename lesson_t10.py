@@ -578,7 +578,7 @@ I.append(q(7, "numeric", "moderate",
  "X₁,…,X₁₆ are iid N(μ, 16) with σ² = 16 known, and x̄ = 11. For H₀: μ = 10 against H₁: μ ≠ 10, the value of −2 log λ is:",
  ["1.00", "0.25", "4.00", "16.00"],
  "A",
- "For the normal mean with known variance, −2 log λ = n(x̄ − μ₀)²/σ² = 16(11 − 10)²/16 = 1.00. Compared with χ²(0.05, 1) = 3.841 this gives no evidence against H₀. The value 0.25 divides by σ⁴ in effect, and 4.00 uses σ rather than σ².",
+ "For the normal mean with known variance, −2 log λ = n(x̄ − μ₀)²/σ² = 16(11 − 10)²/16 = 1.00. Compared with χ²(0.05, 1) = 3.841 this gives no evidence against H₀. The value 0.25 uses √n = 4 in place of n, and 4.00 uses σ rather than σ².",
  check="−2 log λ here must equal Z², and Z = (11 − 10)/(4/4) = 1, so the statistic is 1. If your answer is not a perfect square of the z value, the standard error was computed wrongly."))
 
 I.append(q(8, "single", "moderate",
@@ -660,7 +660,7 @@ I.append(q(17, "multi", "hard",
  "Consider the conditions required for −2 log λ to have an asymptotic chi-square distribution.",
  ["A and C only", "B and D only", "A, B and C only", "A and D only"],
  "A",
- "A is true — a support that moves with θ breaks the regularity machinery, which is why the uniform family is the standard counterexample. B is false: the number of restrictions must stay FIXED as n grows; results for a growing number of restrictions are a different and harder theory. C is true, and it is the other condition the uniform family violates. D is false — the statistic is a ratio of maximised likelihoods and no normality of the data is required; the chi-square limit arises from the asymptotics of the likelihood itself.",
+ "A is true — a support that moves with θ breaks the regularity machinery, which is why the uniform family is the standard counterexample. B is false: the number of restrictions must stay FIXED as n grows; results for a growing number of restrictions are a different and harder theory. C is true: testing μ = 0 when only μ ≥ 0 is allowed puts the true value on the boundary, and the limit is then not a plain chi-square. D is false — the statistic is a ratio of maximised likelihoods and no normality of the data is required; the chi-square limit arises from the asymptotics of the likelihood itself.",
  statements=["The support of the density must not depend on the parameter.",
              "The number of restrictions r may grow with the sample size n.",
              "The true parameter must lie in the interior of the parameter space, not on its boundary.",
@@ -668,7 +668,7 @@ I.append(q(17, "multi", "hard",
  verdicts=verd(
   (True, "True. If the support moves with θ, differentiating under the integral sign is invalid and the usual regularity conditions fail — the uniform family on (0, θ) is the standard example."),
   (False, "False. The theorem requires r to be fixed as n grows. A number of restrictions that increases with n needs different theory."),
-  (True, "True. The expansion behind the theorem is around an interior stationary point; a maximum attained at the boundary breaks it, as happens for the uniform family."),
+  (True, "True. The expansion behind the theorem is around an interior stationary point; a true value on the boundary breaks it, as when μ = 0 is tested and only μ ≥ 0 is allowed."),
   (False, "False. No normality of the data is needed. The chi-square limit comes from the local behaviour of the log-likelihood, which holds for regular families generally."))))
 
 I.append(q(18, "numeric", "hard",

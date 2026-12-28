@@ -393,13 +393,7 @@ function wireAll(){
   on("[data-bchk]",e=>{const p=e.dataset.bchk.split("|"),les=S.lessons[S.learn.topicId];
     const sc=les.scenes.filter(x=>x.id===p[0])[0],b=sc.steps[+p[1]].blank;
     const inp=V.querySelector('[data-bk="'+e.dataset.bchk+'"]');
-    const norm=s=>String(s||"").toLowerCase().replace(/[\s,]/g,"").replace(/[−–—]/g,"-").replace(/\*/g,"");
-    const got=norm(inp.value);
-    // a shorter form may match as a substring, but only if it agrees on the leading sign:
-    // "x/λ²" must not be accepted for "−x/λ²".
-    const sign=s=>s.charAt(0)==="-"?"-":"+";
-    const ok=got.length>0&&[b.answer].concat(b.accept||[]).some(a=>{const A=norm(a);
-      return A===got||(got.length>3&&A.indexOf(got)>=0&&sign(A)===sign(got))});
+    const ok=blankOK(inp.value,[b.answer].concat(b.accept||[]));
     S.learn.blanks=S.learn.blanks||{};const bag=S.learn.blanks[p[0]]=S.learn.blanks[p[0]]||{};
     const cur=bag[p[1]]||{};
     if(ok)bag[p[1]]={ok:true,val:inp.value};
