@@ -867,7 +867,7 @@ function explainStatus(sheet, verifySrc, batch) {
 /* Agreement between a recomputed value and the worksheet's answer: letters exactly (multi as a set), numbers to 1e-9. */
 function sameAnswer(q, got) {
   const a = String(q.answer == null ? "" : q.answer).trim(), b = String(got == null ? "" : got).trim();
-  if (q.format === "multi") return [...a.toUpperCase()].sort().join("") === [...b.toUpperCase()].sort().join("");
+  if (q.format === "multi") { const set = x => [...x.toUpperCase().replace(/[\s,;&'"\[\]{}()]/g, "")].sort().join(""); return set(a) === set(b); }   // a q<n>() may return "AC", "A,C" or a list
   if (q.format === "numeric") {
     const num = x => { const f = x.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return f ? +f[1] / +f[2] : (x === "" ? NaN : Number(x)); };
     const x = num(a), y = num(b);
@@ -1187,7 +1187,7 @@ function build(id, opts, S) {
     "    import fractions",
     "    want, got = str(want).strip(), str(got).strip()",
     "    if fmt == \"multi\":",
-    "        return sorted(want.upper()) == sorted(got.upper())",
+    "        return sorted(want.upper()) == sorted(c for c in got.upper() if c not in \" ,;&'\\\"[]{}()\")",
     "    if fmt == \"numeric\":",
     "        try:",
     "            return abs(float(fractions.Fraction(want)) - float(fractions.Fraction(got))) <= 1e-9 * max(1.0, abs(float(fractions.Fraction(want))))",

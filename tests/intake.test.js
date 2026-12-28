@@ -391,7 +391,7 @@ r = run("next", id5);
 expect("next on an empty worksheet prints the field reference and the topics command, so the docs need not be read",
   /Batch file shape/.test(r.out) && /printedKey/.test(r.out) && /topics <word>/.test(r.out) && /Do not read seed\/catalog\.json/.test(r.out), r.out);
 expect("numeric answers compare as numbers, multi answers as sets",
-  T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
+  T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && T.sameAnswer({ format: "multi", answer: "AC" }, "A,C") && T.sameAnswer({ format: "multi", answer: "AC" }, "['C', 'A']") && !T.sameAnswer({ format: "multi", answer: "AC" }, "A,B") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
 
 // found in Gemini's review, 25 Dec 2026
 expect("a function that only states its answer is found; one that computes is not", JSON.stringify(T.statedOnly("import math\n\ndef q1():\n    return \"B\"\n\ndef q2():\n    # by definition\n    return 'AC'  # known\n\ndef q3():\n    x = 2\n    return 'A' if x == 2 else 'B'\n\ndef q4():\n    \"\"\"doc\"\"\"\n    return 3/4\n\ndef q5():\n    return math.comb(5, 2)\n\ndef q6(): return 'D'\n")) === "[1,2,4,6]");
