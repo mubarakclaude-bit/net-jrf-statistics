@@ -481,7 +481,15 @@ function openWorkspace(id) {
   const f = path.join(wsDir(id), "source.json");
   if (!fs.existsSync(f)) throw new Error("No workspace " + id + " in " + DIR + ". `list` shows the ones there are.");
   const src = readJSON(f), sheetFile = path.join(wsDir(id), KINDS[src.kind]);
-  return { src, sheetFile, sheet: fs.existsSync(sheetFile) ? readJSON(sheetFile) : null };
+  const sheet = fs.existsSync(sheetFile) ? readJSON(sheetFile) : null;
+  if (sheet && Array.isArray(sheet.items)) sheet.items.forEach(q => { if (q && q.format === "multi") for (const k of ["answer", "printedKey"]) if (q[k] != null) q[k] = letterSet(q[k]); });
+  return { src, sheetFile, sheet };
+}
+/* The true letters of a multiple-correct question as "AC", however they were saved: ["A","C"], "A, C", "A;C", "A and C".
+   A list reached the build as "A,C" and stopped it (GATE 2024, 28 Dec 2026). Anything else is left for `check` to report. */
+function letterSet(v) {
+  const t = Array.isArray(v) ? v.join(",") : v;
+  return typeof t === "string" && /^\s*[A-D](?:\s*(?:[,;&]|\band\b)?\s*[A-D])*\s*$/.test(t) ? t.replace(/and|[^A-D]/g, "") : v;
 }
 
 /* pdftotext drops glyphs it cannot map (maths fonts): they come out as U+FFFD, or as empty brackets where P(A) or f(x) was.
@@ -1369,4 +1377,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { letterSet, statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
