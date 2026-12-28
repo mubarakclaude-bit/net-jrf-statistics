@@ -590,9 +590,9 @@ I.append(q(8, "numeric", "moderate",
  check="The slope must lie strictly between p₀ and p₁. A value equal to either hypothesis means the formula was not applied."))
 
 I.append(q(9, "single", "moderate",
- "In the boundary lines Sₙ = a + sn and Sₙ = −b + sn, the quantities a and b depend on:",
- ["the two hypotheses only", "the two error rates only",
-  "the sample size", "neither the hypotheses nor the error rates"],
+ "Once the two hypotheses are fixed, the quantities a and b in the boundary lines Sₙ = a + sn and Sₙ = −b + sn are set by:",
+ ["the two hypotheses only", "the two error rates",
+  "the sample size", "the observed number of successes"],
  "B",
  "The intercepts are a = log A/k and b = −log B/k, and A and B are built from α and β alone — the k in the denominator is common to the slope too. So changing α shifts one line without tilting it, while changing a hypothesis tilts both. That separation is the structural fact this topic tests."))
 
@@ -673,7 +673,7 @@ I.append(q(18, "numeric", "hard",
  "For the Bernoulli SPRT with p₀ = 0.3, p₁ = 0.6, α = 0.05, β = 0.10, where E₁[Z] = 0.19204, the average sample number under H₁ is approximately:",
  ["10.85", "12.37", "15.05", "11.61"],
  "B",
- "E(N|H₁) ≈ [(1 − β) log A + β log B]/E₁[Z] = [0.90(2.8904) + 0.10(−2.2513)]/0.19204 = 2.3762/0.19204 = 12.37. Option A is the ASN under H₀; note that the ASN is slightly larger under H₁ here, because the failure step is smaller in magnitude than the success step.",
+ "E(N|H₁) ≈ [(1 − β) log A + β log B]/E₁[Z] = [0.90(2.8904) + 0.10(−2.2513)]/0.19204 = 2.3762/0.19204 = 12.37. Option A is the ASN under H₀; note that the ASN is slightly larger under H₁ here, because α < β puts the upper boundary farther away: log A = 2.8904 against |log B| = 2.2513.",
  check="Under H₁ both the numerator and E₁[Z] are positive. The weights on log A and log B are 1 − β and β, not α and 1 − α."))
 
 I.append(q(19, "single", "hard",

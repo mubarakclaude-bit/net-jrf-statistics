@@ -283,7 +283,7 @@ add(G19 + "q046", [f"Design: x̄ = {dec(xs46.mean())}, Sxx = 1 + 4 + 9 + 4 = {de
 
 a50, b50 = F(1, 2) / 2, F(11, 2) / 6
 add(G19 + "q050", ["Size: under θ = 2, X ~ U(2, 4), so α = P(X > 3.5) = 0.5/2 = 1/4.",
-                   "Power: under θ = 3, X ~ U(3, 9), so 1 − β = 5.5/6 = 11/12.",
+                   "Power: under θ = 3, X ~ U(3, 9), so β = 5.5/6 = 11/12.",
                    f"Sum: 1/4 + 11/12 = {fr(a50 + b50)} = {num(G19 + 'q050', a50 + b50)}."], L=None)
 
 add(G20 + "q006", ["df: 18 observations, 1 + 1 + 2 = 4 free mean parameters, so SSE/σ² ~ χ²₁₄.",

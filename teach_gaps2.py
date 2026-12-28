@@ -7,7 +7,7 @@ changes. Every number is asserted in verify_lesson_gaps2.py. Running it twice gi
 import datetime, io, json, re, sys
 sys.path.insert(0, "tools")
 from teach_lib import next_version, step, sync_visual_scripts
-BASE = "d24ebad"
+BASE = "2bc23bb"
 
 def b(t, h, body): return {"t": t, "h": h, "body": body}
 

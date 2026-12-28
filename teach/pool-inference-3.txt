@@ -19,13 +19,13 @@ C This is one minus the power, the type II error rate.
 D This is the type II error rate β.
 # inf-t9-m-04
 Q Find the rejection probability when μ = 13.
-= round(1000*(1-Phi((12.47-13)/1.5)))/1000 >= 0.638 && near(1-Phi((12.47-13)/1.5), 0.639, 0.0015)
+= 1-Phi((12.47-13)/1.5)
 A ~ This does not match the z value −0.353, which gives 0.638.
 B ~ This is the size, found at μ = 10.
 C ~ This is the type II error rate, one minus the power.
 # inf-t9-m-05 inference-t9.np
 Q Test each claim about the lemma.
-W Start from the rule: the constant is fixed by the size under H₀; randomisation may be needed for exact size with discrete data.
+W Start from the rule: the cut-off for x̄ is fixed by the size under H₀; randomisation may be needed for exact size with discrete data.
 W A holds as tests are compared at equal size. C holds since a discrete statistic may skip over α. D is the conclusion of the lemma.
 W Statement B is false: the size condition fixes it under H₀. Only one choice fits that.
 = why The critical value is fixed by the size, so it depends only on the null distribution.
@@ -148,7 +148,7 @@ Q Put the steps of a likelihood ratio test in order.
 Q Recall Wilks' theorem.
 = why The degrees of freedom are dim Θ − dim Θ₀.
 A The statistic is never negative, so it cannot be normal.
-B That is the chi-square law with 2 degrees of freedom only.
+B The chi-square law with 2 degrees of freedom is exponential with mean 2, not 1.
 C The sample size does not set the degrees of freedom.
 # inf-t10-m-06
 Q Count the restrictions.
@@ -292,10 +292,10 @@ D [(0.3+0.6)/2] This is the midpoint of p₀ and p₁, which is only close to th
 # inf-t11-m-09 inference-t11.sprt
 Q Write each intercept and list what it contains.
 = why a = log A/k and b = −log B/k. The error rates enter through A and B, and k comes only from the hypotheses.
-E The boundary lines are Sₙ = a + sn and Sₙ = −b + sn. The slope s depends only on the two hypotheses. The intercepts are a = log A/k and b = −log B/k, where A = (1 − β)/α and B = β/(1 − α). So α and β decide the intercepts once the hypotheses are given. The hypotheses only supply the scale k. Among the options offered, the two error rates are the intended answer.
-A The hypotheses fix the slope and the scale k, but A and B need the error rates.
+E The boundary lines are Sₙ = a + sn and Sₙ = −b + sn. The slope s depends only on the two hypotheses. The intercepts are a = log A/k and b = −log B/k, where A = (1 − β)/α and B = β/(1 − α). So α and β decide the intercepts once the hypotheses are given. The hypotheses, already fixed, only supply the scale k.
+A The slope comes from the hypotheses alone. The intercepts also need A and B, which come from the error rates.
 C The sample size enters only through the term sn.
-D A and B are built from α and β.
+D The data move the point Sₙ. The lines are drawn before any data are seen.
 # inf-t11-m-10
 Q Try the most extreme samples for each n.
 = why At n = 5, all successes give 5 ≥ 4.541 and no successes give 0 ≤ 0.436. At n = 4 the limits are 4.094 and −0.010.
@@ -549,7 +549,7 @@ Q Divide the sum of squares by each chi-square point.
 = near(36/19.023, 1.892, 0.001) && near(36/2.7, 13.331, 0.003)
 B The larger chi-square point gives the smaller limit.
 C ~ This is the interval multiplied by 9/10.
-D This divides s² = 4 by the points close to it, leaving out most of the factor n − 1 = 9.
+D This divides n − 1 = 9 by the two points and leaves out the factor s² = 4.
 # inf-t13-m-11
 Q Use how the width depends on n.
 W At a fixed confidence level, the width of the interval for μ is proportional to 1/√n.
@@ -881,7 +881,7 @@ Q Find z, then double the tail.
 = round(1e4*2*(1-Phi(2)))/1e4
 B [2*(1-Phi(1))] This uses z = 1.
 C [1-Phi(2)] This is one tail only.
-D [1-Phi(0)] This uses z = 0.
+D [1-Phi(0)] This is one tail at z = 0. The two-sided value there would be 1.
 # inf-t15-m-19
 Q Ask what the correction cannot see.
 W With five tests, the chance of at least one p-value below 0.05 is 1 − 0.95⁵ ≈ 0.23.
@@ -895,7 +895,7 @@ D Bonferroni lowers the level of each test.
 Q Weigh the sample size against the shape of the data.
 W With only 8 observations, the central limit theorem gives little help.
 W The data are strongly skewed, so the t test's normality assumption is doubtful.
-W A distribution-free test such as the sign or signed-rank test does not need normality.
+W The sign test for the median needs neither normality nor symmetry. The signed-rank test would need symmetry.
 = why With 8 skewed values, the mean is not close to normal.
 A That robustness needs a moderate or large sample.
 B That is a different question, and it needs normal data even more.
@@ -1151,7 +1151,7 @@ D Discreteness is not the condition.
 # inf-t17-m-14
 Q Find the changes that keep μ = 0 true.
 W An invariant test needs a group of changes that leaves the hypotheses the same.
-W The change xᵢ → cxᵢ with c > 0 sends μ to cμ, so μ = 0 stays true or false as before, and the t statistic keeps its value.
+W The change xᵢ → cxᵢ with c ≠ 0 sends μ to cμ, so μ = 0 stays true or false as before, and |t| keeps its value.
 W A location shift would move μ away from 0, so the correct group is the scale changes.
 = why Scaling keeps a zero mean at zero and leaves t unchanged.
 B A shift moves the mean away from zero.
