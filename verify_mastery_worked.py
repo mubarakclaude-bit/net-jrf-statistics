@@ -425,7 +425,7 @@ add("inf-t2-m-15", ["Statement: a complete sufficient statistic is independent o
 
 add("inf-t2-m-16", ["Check 1: with σ² known, X̄ is complete sufficient for μ.",
                     "Check 2: S² is unchanged by a shift of all observations, so its law is free of μ (ancillary).",
-                    "Basu: X̄ and S² are independent. Trap: with σ² unknown, S² is no longer ancillary."], L="D")
+                    "Basu: X̄ and S² are independent. Trap: with σ² unknown, first fix σ² at any value, then apply Basu for μ."], L="D")
 
 M("inf-t2-m-17", "Tool: complete sufficient T gives Lehmann–Scheffé (unique UMVUE) and Basu (independence from ancillaries).",
   {"A": "Lehmann–Scheffé", "C": "completeness forces uniqueness", "D": "attaining the bound needs the score to factorise"})

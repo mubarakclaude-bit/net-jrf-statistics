@@ -57,7 +57,7 @@ S.append({
    "refresh": [
     "The interval moves from sample to sample; the parameter stays still. The probability statement is about where the moving interval lands relative to the fixed target.",
     "That is why the statement is made BEFORE the sample is drawn. Once you have numbers — 49.2 and 55.6 — nothing is random any more, and μ is either in that fixed interval or it is not.",
-    "Getting this straight is what section 8 is about, and it is the one conceptual question this topic reliably asks."]}]})
+    "Getting this straight is what section 7 is about, and it is the one conceptual question this topic reliably asks."]}]})
 
 S.append({
  "kind": "intuition", "id": "s1", "mins": 7,
@@ -91,7 +91,7 @@ S.append({
   "This shows a stated confidence level against what the procedure actually achieves. The method on display is the ordinary interval for a proportion — estimate plus or minus 1.96 standard errors — and the curve is its true coverage, computed exactly from the binomial distribution rather than simulated.",
   "Start at n = 30, stated level 95%, and read the coverage at p = 0.2. It comes to 0.946, which is close enough to the promise to be reassuring.",
   "Now slide p down towards 0.05. The coverage collapses — at p = 0.05 with n = 30 it is 0.782. A procedure advertising 95% is delivering 78%. Nothing is wrong with the arithmetic; the normal approximation behind the 1.96 simply does not hold when the counts are small.",
-  "Raise n to 100 and read p = 0.05 again: 0.878. Better, and still not 95%. This is why sample-size rules of thumb for proportions exist.",
+  "Raise n to 100 and read p = 0.05 again: 0.877. Better, and still not 95%. This is why sample-size rules of thumb for proportions exist.",
   "Now set p back to 0.5 and vary n. Coverage hovers near the promise but wobbles, and the wobble is the discreteness of the binomial — with a finite number of possible outcomes there is no way to hit 95% exactly.",
   "Two conclusions worth carrying. First, 'confidence' is a property of the method averaged over samples, not a guarantee attached to the interval in front of you. Second, the normal-mean intervals in the rest of this lesson do NOT have this defect: they are exact for every n because the t and chi-square distributions used are exact, not approximations. The optional section at the end comes back to the proportion case."],
  "ask": {
@@ -269,7 +269,7 @@ S.append({
    "math": "1/19.023  <  σ²/36  <  1/2.700",
    "why": "This is the step the whole exercise is about. Reciprocals of positive numbers reverse order, so the 19.023 moves to the left-hand end."},
   {"say": "Multiply through by the sum of squares.",
-   "math": "36/19.023  <  σ²  <  36/2.700\n1.892  <  σ²  <  13.331",
+   "math": "36/19.023  <  σ²  <  36/2.7004\n1.892  <  σ²  <  13.331",
    "why": "The larger chi-square point gives the lower limit, as the reversal demands."},
   {"say": "State it, and note the shape.",
    "math": "95% CI for σ²:  (1.892, 13.331),  with s² = 4\nfor σ:  (1.375, 3.651)",
@@ -384,7 +384,7 @@ S.append({
   {"t": "step", "h": "The interval in question",
    "body": "For a binomial proportion the textbook interval is p̂ ± z(α/2) √(p̂(1 − p̂)/n), called the Wald interval. It comes from treating (p̂ − p)/√(p̂(1 − p̂)/n) as an approximate pivot with a standard normal distribution. Both steps are approximations: the normal limit, and using p̂ in place of p in the standard error."},
   {"t": "formula", "h": "What it actually delivers",
-   "body": "Exact coverage of the nominal 95% Wald interval, computed from the binomial:\n    n = 30,  p = 0.50  →  0.957\n    n = 30,  p = 0.20  →  0.946\n    n = 30,  p = 0.10  →  0.809\n    n = 30,  p = 0.05  →  0.782\n    n = 100, p = 0.05  →  0.878"},
+   "body": "Exact coverage of the nominal 95% Wald interval, computed from the binomial:\n    n = 30,  p = 0.50  →  0.957\n    n = 30,  p = 0.20  →  0.946\n    n = 30,  p = 0.10  →  0.809\n    n = 30,  p = 0.05  →  0.782\n    n = 100, p = 0.05  →  0.877"},
   {"t": "step", "h": "Reading those numbers",
    "body": "At p = 0.05 with thirty observations a procedure advertising 95% delivers 78%. That is not a rounding problem; it is a procedure that does not do what it says. And the failure does not vanish with a respectable sample size — a hundred observations at p = 0.05 still leaves it at 88%. The reason is that the normal approximation to the binomial needs np and n(1 − p) both reasonably large, and np = 5 is not."},
   {"t": "step", "h": "The degenerate case",
