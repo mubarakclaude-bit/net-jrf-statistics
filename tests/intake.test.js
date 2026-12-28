@@ -113,7 +113,8 @@ const reg = [{ title: "Known compilation", outputs: ["seed/x.json"], sha256: ["a
 const fact = (name, o) => Object.assign({ name, sha256: name + "-hash", pages: 20, text: "", textChars: 2000, inProgress: null }, o || {});
 const dec = (f, seen) => T.classify(f, reg, seen || {});
 expect("a registered hash is skipped as already in the app", /already in the app: Known compilation/.test(dec(fact("other name.pdf", { sha256: "aaa" })).why));
-expect("a registered file name is skipped even when the copy's hash differs", dec(fact("known copy.pdf")).decision === "skip");
+expect("a new file that only shares a registered file's name is read, not skipped", dec(fact("known copy.pdf")).decision !== "skip");
+expect("a source registered with no hash is still known by its file name", T.classify(fact("known copy.pdf"), [{ title: "Old", outputs: [], files: ["Known Copy.pdf"] }], {}).decision === "skip");
 expect("a second copy of the same file is a duplicate", /duplicate of first\.pdf/.test(dec(fact("second.pdf", { sha256: "s" }), { s: "first.pdf" }).why));
 expect("a receipt is personal and never processed", /personal/.test(dec(fact("Online Application Receipt.pdf")).why));
 expect("a first page with a roll number is personal", /personal/.test(dec(fact("scan 01.pdf", { text: "Roll No: 1234  Date of Birth: 01-01-2000" })).why));
@@ -186,7 +187,7 @@ expect("build needs a bank name", r.code === 2 && /--name must be/.test(r.out), 
 r = run("build", id, "--name", "made_up_quiz");
 const built = (() => { try { return JSON.parse(fs.readFileSync(path.join(tmp, "seed", "alpha_made_up_quiz.json"), "utf8")); } catch (e) { return null; } })();
 expect("build writes and runs both scripts, and the bank holds every kept question", r.code === 0 && built && built.count === 3 &&
-  built.items.map(i => i.id).join() === "made-up-quiz-q001,made-up-quiz-q002,made-up-quiz-q004" && built.items[0].answer === "B" && built.items[0].explanation === "e", r.out);
+  built.items.map(i => i.id).join() === "made-up-quiz-q001,made-up-quiz-q002,made-up-quiz-q004" && built.items[0].answer === "B" && /^e \(The printed key gives [A-D]; the working here does not agree with it\.\)$/.test(built.items[0].explanation), r.out);
 expect("the generated verifier passes and says what it checked", /Verified 3 answers independently/.test(r.out), r.out);
 const reg2 = JSON.parse(fs.readFileSync(path.join(tmp, "tools", "intake-sources", id + ".json"), "utf8"));
 expect("build registers the source in a file of its own (no shared file for open PRs to conflict on)",
@@ -382,6 +383,12 @@ expect("next on an empty worksheet prints the field reference and the topics com
 expect("numeric answers compare as numbers, multi answers as sets",
   T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
 
+// found in Gemini's review, 25 Dec 2026
+expect("a function that only states its answer is found; one that computes is not", JSON.stringify(T.statedOnly("import math\n\ndef q1():\n    return \"B\"\n\ndef q2():\n    # by definition\n    return 'AC'  # known\n\ndef q3():\n    x = 2\n    return 'A' if x == 2 else 'B'\n\ndef q4():\n    \"\"\"doc\"\"\"\n    return 3/4\n\ndef q5():\n    return math.comb(5, 2)\n\ndef q6(): return 'D'\n")) === "[1,2,4,6]");
+{ const sh = { items: [{ n: 1, decision: "keep", format: "numeric", answer: "3", explanation: "x", check: "y" }, { n: 2, decision: "keep", format: "single", answer: "A", explanation: "x" }] };
+  expect("a numeric answer may not simply be stated; a definition may", T.explainStatus(sh, "def q1():\n    return 3\n\ndef q2():\n    return 'A'\n", 30).problems.length === 1 && !T.explainStatus(sh, "def q1():\n    return 1 + 2\n\ndef q2():\n    return 'A'\n", 30).problems.length); }
+expect("an answer that differs from the printed key is said so in the explanation, once", /printed key gives C/.test(T.withKeyNote({ format: "single", answer: "B", printedKey: "C", keyNote: "n", explanation: "So B." })) &&
+  T.withKeyNote({ format: "single", answer: "B", printedKey: "B", explanation: "So B." }) === "So B." && T.withKeyNote({ format: "single", answer: "B", printedKey: "C", keyNote: "n", explanation: "The printed key says C, but B." }) === "The printed key says C, but B.");
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log((total - failed) + "/" + total + " intake checks passed");
 process.exit(failed ? 1 : 0);

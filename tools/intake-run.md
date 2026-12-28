@@ -99,7 +99,8 @@ Do not re-run a command to see output you already have, and do not open page ima
      check;
    - write `def q<n>():` that recomputes the answer by code, by a route of its own (enumeration, exact fractions, a
      different formula), and returns the option letter (the true letters for multi, the value for numeric). Standard
-     library only; never read the worksheet or copy its answers;
+     library only; never read the worksheet or copy its answers. A function that only says `return "B"` checks nothing:
+     it is refused for a numeric answer, and used only where there is nothing to compute (a definition, a date);
    - set `answer` to what you computed, with a `keyNote` wherever it differs from the printed key;
    - **check the question itself is sound** before keeping it: a given density or probability function must be
      non-negative and total 1, an MGF must expand to non-negative probabilities, and the data must determine the
