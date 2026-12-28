@@ -18,7 +18,25 @@
       ],
       "answer": "B",
       "explanation": "For the Cauchy location family the Fisher information per observation is 1/2, so I_n = n/2 and the bound is 1/I_n = 2/n.",
-      "ref": "uppsc gdc 2017, Q38"
+      "ref": "uppsc gdc 2017, Q38",
+      "concept": "inference-t6.crlb",
+      "asked": "Find the Fisher information of the Cauchy location density, then invert it for n observations.",
+      "work": [
+        "The Cramér–Rao bound for an unbiased estimator of θ is 1/(n I(θ)), where I(θ) is the information in one observation.",
+        "The derivative of log f with respect to θ is 2(x − θ)/{1 + (x − θ)²}.",
+        "The mean of the square of this derivative is I(θ) = 1/2.",
+        "The bound is 1/(n × 1/2) = 2/n."
+      ],
+      "optNotes": {
+        "A": "This takes the information as 1, which is true for N(θ, 1).",
+        "C": "Information adds over n observations, so the bound falls like 1/n, not 1/n².",
+        "D": "The factor 2 is right, but the bound falls like 1/n, not 1/n²."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q039",
@@ -33,8 +51,26 @@
         "(1 ± 1.96/√n)(1/x̄)"
       ],
       "answer": "D",
-      "explanation": "The MLE is θ̂ = 1/x̄ and I(θ) = 1/θ², so its large-sample standard error is θ̂/√n. The interval θ̂ ± 1.96 θ̂/√n equals (1 ± 1.96/√n)(1/x̄).",
-      "ref": "uppsc gdc 2017, Q39"
+      "explanation": "The mean and the standard deviation of X are both 1/θ. For large n the quantity √n(θx̄ − 1) is therefore close to N(0, 1). Putting it between −1.96 and 1.96 and solving for θ gives (1 ± 1.96/√n)(1/x̄).",
+      "ref": "uppsc gdc 2017, Q39",
+      "concept": "inference-t13.ci",
+      "asked": "Here θ is a rate, so the interval must be centred at 1/x̄.",
+      "work": [
+        "For this exponential density, the mean and the standard deviation are both 1/θ.",
+        "By the central limit theorem, √n(x̄ − 1/θ)/(1/θ) = √n(θx̄ − 1) is close to N(0, 1) for large n.",
+        "With probability 0.95 it lies between −1.96 and 1.96, so θx̄ lies between 1 − 1.96/√n and 1 + 1.96/√n.",
+        "Dividing by x̄ gives the interval (1 ± 1.96/√n)(1/x̄) for θ."
+      ],
+      "optNotes": {
+        "A": "This is an interval for the mean 1/θ, not for θ.",
+        "B": "The centre x̄ estimates 1/θ, so the interval is in the wrong place.",
+        "C": "The centre x̄√n grows with n and does not estimate θ."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q040",
@@ -50,7 +86,25 @@
       ],
       "answer": "A",
       "explanation": "T=ΣXᵢ is Binomial(n,p), a complete exponential family, so 1 and 2 hold. Since Xᵢ² = Xᵢ, ΣXᵢ² = T has mean np, which is not p² in general, so 3 fails.",
-      "ref": "uppsc gdc 2017, Q40"
+      "ref": "uppsc gdc 2017, Q40",
+      "concept": "inference-t2.complete",
+      "asked": "Check the three claims about the sum of Bernoulli variables one at a time.",
+      "work": [
+        "Statement 1 is true, because the joint probability p^T (1 − p)^(n − T) contains the data only through T = ΣXᵢ.",
+        "Statement 2 is true, because T is Binomial(n, p) with 0 < p < 1, and this family is complete.",
+        "Statement 3 is false, because Xᵢ² = Xᵢ for values 0 and 1, so ΣXᵢ² has mean np, not p².",
+        "The correct statements are 1 and 2 only."
+      ],
+      "optNotes": {
+        "B": "Statement 3 is false, and statement 1 is true but missing here.",
+        "C": "Statement 3 is false, because the sum of squares has mean np.",
+        "D": "Statement 2 is also true, because the binomial family is complete."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q041",
@@ -65,8 +119,26 @@
         "neither sufficient nor complete"
       ],
       "answer": "C",
-      "explanation": "The joint density depends on the data only through (ΣX, ΣX²), so T is sufficient. It is not complete: E[2(ΣX)² − (n+1)ΣX²] = 2n(n+1)θ² − 2n(n+1)θ² = 0 for all θ although the function is not zero. Here one parameter θ sets both the mean and the variance, and that link is what the function uses.",
-      "ref": "uppsc gdc 2017, Q41"
+      "explanation": "The joint density contains the data only through (ΣXᵢ, ΣXᵢ²), so T is sufficient. It is not complete, because 2(ΣXᵢ)² − (n + 1)ΣXᵢ² has mean 2n(n + 1)θ² − 2n(n + 1)θ² = 0 for every θ, although this function of T is not always zero.",
+      "ref": "uppsc gdc 2017, Q41",
+      "concept": "inference-t2.complete",
+      "asked": "One parameter controls both the mean and the variance, so test sufficiency and completeness separately.",
+      "work": [
+        "The exponent of the joint density is −ΣXᵢ²/(2θ²) + ΣXᵢ/θ − n/2, so T is sufficient by factorisation.",
+        "The two means needed are E[(ΣXᵢ)²] = nθ² + n²θ² = n(n + 1)θ² and E[ΣXᵢ²] = 2nθ².",
+        "So 2(ΣXᵢ)² − (n + 1)ΣXᵢ² has mean 0 for every θ, but it is not always 0.",
+        "A complete statistic allows no such function, so T is only sufficient but not complete."
+      ],
+      "optNotes": {
+        "A": "Completeness fails, because a non-zero function of T has mean 0 for every θ.",
+        "B": "This reverses the facts: T is sufficient, and completeness is what fails.",
+        "D": "The factorisation theorem shows that T is sufficient, so this is too negative."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q044",
@@ -82,7 +154,25 @@
       ],
       "answer": "D",
       "explanation": "E(X) = ∫₀¹ x(θ+1)x^θ dx = (θ+1)/(θ+2), and E(X̄) = E(X).",
-      "ref": "uppsc gdc 2017, Q44"
+      "ref": "uppsc gdc 2017, Q44",
+      "concept": "inference-t3.unbiased",
+      "asked": "The sample mean is unbiased for the population mean, so compute E(X).",
+      "work": [
+        "The sample mean always has the same expected value as one observation, E(X).",
+        "Here E(X) is the integral of x(θ + 1)x^θ from 0 to 1, which is (θ + 1) times the integral of x^(θ + 1).",
+        "The integral of x^(θ + 1) from 0 to 1 is 1/(θ + 2).",
+        "The sample mean is therefore unbiased for (θ + 1)/(θ + 2)."
+      ],
+      "optNotes": {
+        "A": "This is the constant in the density, not the mean of X.",
+        "B": "This leaves out the constant θ + 1 of the density.",
+        "C": "This is the parameter itself, but the mean of X is a function of it."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q045",
@@ -98,7 +188,25 @@
       ],
       "answer": "C",
       "explanation": "X₍ₙ₎ is complete sufficient and E X₍ₙ₎ = nθ/(n+1). So ((n+1)/n)X₍ₙ₎ is unbiased and a function of the complete sufficient statistic, hence the UMVUE by Lehmann–Scheffé.",
-      "ref": "uppsc gdc 2017, Q45"
+      "ref": "uppsc gdc 2017, Q45",
+      "concept": "inference-t3.umvue",
+      "asked": "Start from the complete sufficient statistic and correct its bias.",
+      "work": [
+        "For U(0, θ), the maximum X₍ₙ₎ is a complete sufficient statistic.",
+        "Its density is n x^(n − 1)/θⁿ on (0, θ), so E(X₍ₙ₎) = nθ/(n + 1), which is less than θ.",
+        "Multiplying by (n + 1)/n removes the bias, so ((n + 1)/n)X₍ₙ₎ is unbiased for θ.",
+        "An unbiased function of a complete sufficient statistic is the UMVUE, by the Lehmann–Scheffé theorem."
+      ],
+      "optNotes": {
+        "A": "The minimum is not sufficient, and its mean is only θ/(n + 1).",
+        "B": "This is the maximum likelihood estimator, but its mean is below θ.",
+        "D": "This uses the correction factor upside down and makes the bias larger."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q046",
@@ -114,7 +222,25 @@
       ],
       "answer": "B",
       "explanation": "α = P(x > 1/2 | θ=1) = 1/2. β = P(x ≤ 1/2 | θ=2) = (1/2)/2 = 1/4.",
-      "ref": "uppsc gdc 2017, Q46"
+      "ref": "uppsc gdc 2017, Q46",
+      "concept": "inference-t12.power",
+      "asked": "Find the chance of rejecting when θ = 1 and of not rejecting when θ = 2.",
+      "work": [
+        "The value α is the probability of x > 1/2 when θ = 1.",
+        "Under θ = 1 the density is 1 on (0, 1), so α = 1 − 1/2 = 0.50.",
+        "The value β is the probability of x ≤ 1/2 when θ = 2.",
+        "Under θ = 2 the density is 1/2 on (0, 2), so β = 1/2 × 1/2 = 0.25."
+      ],
+      "optNotes": {
+        "A": "The value of β is right, but α must be the upper half of (0, 1).",
+        "C": "This writes the power as α and the size as β.",
+        "D": "The second value is the power 1 − β, not β."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q050",
@@ -130,7 +256,24 @@
       ],
       "answer": "C",
       "explanation": "The fourth central moment of a normal is μ₄ = 3σ⁴. By invariance of the MLE, its MLE is 3(S²)² = 3S⁴.",
-      "ref": "uppsc gdc 2017, Q50"
+      "ref": "uppsc gdc 2017, Q50",
+      "concept": "inference-t4.mle",
+      "asked": "Write the fourth central moment in terms of σ², then use invariance.",
+      "work": [
+        "For a normal distribution the fourth central moment is μ₄ = 3σ⁴ = 3(σ²)².",
+        "The MLE of a function of a parameter is the same function of the MLE, by invariance.",
+        "Replacing σ² by S² gives 3(S²)² = 3S⁴ as the MLE of μ₄."
+      ],
+      "optNotes": {
+        "A": "This forgets the factor 3 in the normal fourth moment.",
+        "B": "The value 2σ⁴ is the variance of (X − μ)², not its second moment.",
+        "D": "This does not square σ², so its power is wrong."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q051",
@@ -145,8 +288,27 @@
         "Both (A) and (B)"
       ],
       "answer": "A",
-      "explanation": "Read as the logistic density g(x+θ). The logistic location family has MLR: for θ₂>θ₁, g(x+θ₂)/g(x+θ₁) is decreasing in x, i.e. increasing in −x. The logistic location family is not an exponential family (in the log-density, ln(1 + e^(−x−θ)) cannot be split into products of a function of θ and a function of x). So only (A) holds.",
-      "ref": "uppsc gdc 2017, Q51"
+      "explanation": "This is a logistic density with location −θ. For θ₂ > θ₁ the ratio f(x, θ₂)/f(x, θ₁) decreases as x increases, so it increases in −x and the family has MLR in −x. The term log(1 + e^(−x − θ)) cannot be split into a function of θ times a function of x, so the family is not an exponential family.",
+      "ref": "uppsc gdc 2017, Q51",
+      "concept": "inference-t9.np",
+      "asked": "Check how the ratio of two densities changes with x, then test the exponential family form.",
+      "work": [
+        "A family has MLR in T(x) when f(x, θ₂)/f(x, θ₁) is non-decreasing in T(x) for every θ₂ > θ₁.",
+        "Here the ratio is a constant times {(1 + e^(−x − θ₁))/(1 + e^(−x − θ₂))}², and it decreases as x increases.",
+        "So the ratio increases in −x, and the family has MLR in −x.",
+        "The term log(1 + e^(−x − θ)) does not split into η(θ)T(x), so this is not an exponential family.",
+        "Only the statement about MLR in −x is true."
+      ],
+      "optNotes": {
+        "B": "The logarithm of 1 + e^(−x − θ) cannot be split into the needed product form.",
+        "C": "The density ratio is monotone in −x, so one of the statements is true.",
+        "D": "MLR holds, but MLR alone does not make an exponential family."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q052",
@@ -162,7 +324,24 @@
       ],
       "answer": "A",
       "explanation": "V(T) = λ²σ² + 2(1−λ)²σ². Setting the derivative to 0: 2λ − 4(1−λ) = 0, so λ = 2/3.",
-      "ref": "uppsc gdc 2017, Q52"
+      "ref": "uppsc gdc 2017, Q52",
+      "concept": "inference-t3.unbiased",
+      "asked": "Write the variance of the weighted average and minimise it over λ.",
+      "work": [
+        "Because T₁ and T₂ are independent, V(T) = λ²σ² + 2(1 − λ)²σ².",
+        "Setting the derivative to zero gives 2λ − 4(1 − λ) = 0, so 6λ = 4.",
+        "The variance is smallest at λ = 2/3, which gives more weight to the more precise T₁."
+      ],
+      "optNotes": {
+        "B": "Equal weights are best only when the two variances are equal.",
+        "C": "This is the weight of T₂, the less precise estimator.",
+        "D": "This gives most of the weight to the less precise estimator."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q054",
@@ -178,7 +357,24 @@
       ],
       "answer": "C",
       "explanation": "Log-likelihood = −20 ln λ − ΣX/λ − ΣY/(2λ) + const. Setting the derivative to zero gives λ̂ = (ΣX + ΣY/2)/20 = (2X̄ + Ȳ)/4.",
-      "ref": "uppsc gdc 2017, Q54"
+      "ref": "uppsc gdc 2017, Q54",
+      "concept": "inference-t4.mle",
+      "asked": "Which value of λ makes both samples together most likely, when Y has mean 2λ?",
+      "work": [
+        "The log-likelihood of all 20 values is −20 ln λ − ΣX/λ − ΣY/(2λ) + a constant.",
+        "Set its derivative to zero: −20/λ + (ΣX + ΣY/2)/λ² = 0, so λ̂ = (ΣX + ΣY/2)/20.",
+        "Put ΣX = 10X̄ and ΣY = 10Ȳ, which gives λ̂ = (10X̄ + 5Ȳ)/20 = (2X̄ + Ȳ)/4."
+      ],
+      "optNotes": {
+        "A": "This treats Y as if its mean were λ, but its mean is 2λ.",
+        "B": "This adds the two means, and its expected value is 3λ, not λ.",
+        "D": "This is the least squares estimate, unbiased but not the maximum of the likelihood."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q058",
@@ -194,7 +390,25 @@
       ],
       "answer": "C",
       "explanation": "Under H₀ f = 1, under H₁ f = 2x, so the likelihood ratio 2x is increasing in x and the MP region is x > k. Size under H₀ is 1 − k = 0.2, so k = 4/5.",
-      "ref": "uppsc gdc 2017, Q58"
+      "ref": "uppsc gdc 2017, Q58",
+      "concept": "inference-t9.np",
+      "asked": "For which values of x is H₁ much more likely than H₀, with size 0.2?",
+      "work": [
+        "By the Neyman–Pearson lemma, reject H₀ where the ratio f(x, 1)/f(x, 0) is large.",
+        "Here f(x, 0) = 1 and f(x, 1) = 2x, so the ratio 2x grows with x and we reject for x > k.",
+        "Under H₀, X is uniform on (0, 1), so P(X > k) = 1 − k = 0.2.",
+        "This gives k = 0.8, so the critical region is x > 4/5."
+      ],
+      "optNotes": {
+        "A": "This rejects for small x, where the density under H₁ is low.",
+        "B": "This is the cut-off for the ratio 2x, not for x itself.",
+        "D": "The lemma does give a region of size 0.2, and it is listed."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q060",
@@ -210,7 +424,24 @@
       ],
       "answer": "C",
       "explanation": "Half-width is 1.96·σ/√n = 1.96·4/√n = 0.98, so √n = 8 and n = 64.",
-      "ref": "uppsc gdc 2017, Q60"
+      "ref": "uppsc gdc 2017, Q60",
+      "concept": "inference-t13.ci",
+      "asked": "Which sample size makes the half-width of the interval equal to 0.98?",
+      "work": [
+        "The 95% interval for a normal mean with known σ is X̄ ± 1.96σ/√n.",
+        "The variance is 16, so σ = 4 and 1.96 × 4/√n = 0.98.",
+        "Then √n = 7.84/0.98 = 8, so n = 64."
+      ],
+      "optNotes": {
+        "A": "No usual slip in the half-width formula leads to this number.",
+        "B": "This uses the full width 1.96 as if it were the half-width.",
+        "D": "The half-width equation has an exact solution, and it is listed."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q062",
@@ -226,7 +457,25 @@
       ],
       "answer": "A",
       "explanation": "U is the sample mean: unbiased, variance σ²/n → 0, consistent. V's weights sum to 1/8 + 3/4 + 1/8 = 1, so it is unbiased, but Var(V) = σ²(1/32 + 9/(16(n−2))) → σ²/32 ≠ 0, so it is not consistent.",
-      "ref": "uppsc gdc 2017, Q62"
+      "ref": "uppsc gdc 2017, Q62",
+      "concept": "inference-t3.unbiased",
+      "asked": "Check two things for each estimator: is its mean μ, and does its variance go to zero?",
+      "work": [
+        "U is the sample mean, so E(U) = μ and Var(U) = σ²/n → 0; statement I is true.",
+        "The weights of V add to 1/8 + 3/4 + 1/8 = 1, so V is also unbiased.",
+        "Var(V) = σ²[1/32 + 9/(16(n − 2))] tends to σ²/32, because X₁ and Xₙ always keep weight 1/8.",
+        "V stays spread out around μ however large n is, so V is not consistent; statement II is false and only I is true."
+      ],
+      "optNotes": {
+        "B": "V is unbiased but not consistent, while U has both properties.",
+        "C": "This assumes that every unbiased estimator is consistent, but Var(V) does not vanish.",
+        "D": "The sample mean U is both unbiased and consistent when σ² is finite."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q065",
@@ -242,7 +491,25 @@
       ],
       "answer": "D",
       "explanation": "The best test for θ > 4 rejects for large x̄ and for θ < 4 rejects for small x̄, so no single region is most powerful against every θ ≠ 4. No UMP test exists for a two-sided alternative.",
-      "ref": "uppsc gdc 2017, Q65"
+      "ref": "uppsc gdc 2017, Q65",
+      "concept": "inference-t9.np",
+      "asked": "Can one region be the most powerful against means on both sides of 4?",
+      "work": [
+        "A UMP test must be the most powerful test against every value of θ in H₁.",
+        "For θ > 4 the best region is x̄ ≥ K, and for θ < 4 the best region is x̄ ≤ K.",
+        "These two regions are different, so no single region is best for all θ ≠ 4.",
+        "No UMP region exists for this two-sided H₁, so none of the listed regions is correct."
+      ],
+      "optNotes": {
+        "A": "This is UMP only for the one-sided alternative θ > 4.",
+        "B": "This is UMP only for the one-sided alternative θ < 4.",
+        "C": "This is centred at 0, not 4; even |x̄ − 4| ≥ K is only UMP unbiased."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q066",
@@ -258,7 +525,24 @@
       ],
       "answer": "B",
       "explanation": "Parameters of a linear function (regression line) are most commonly estimated by minimising the sum of squared deviations: the method of least squares.",
-      "ref": "uppsc gdc 2017, Q66"
+      "ref": "uppsc gdc 2017, Q66",
+      "concept": "inference-t5.moments",
+      "asked": "Which method do we normally use to fit a straight line or linear model?",
+      "work": [
+        "Fitting a linear function means choosing coefficients that bring the line close to the data.",
+        "The usual way is to minimise the sum of squared differences between observed and fitted values.",
+        "For a linear function this gives linear normal equations, and the method is called the least square method."
+      ],
+      "optNotes": {
+        "A": "This needs an assumed distribution; with normal errors it gives the same coefficients.",
+        "C": "This is used for grouped counts, where observed and expected frequencies are compared.",
+        "D": "This equates sample moments to population moments, mostly for parameters of a distribution."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q068",
@@ -274,7 +558,24 @@
       ],
       "answer": "B",
       "explanation": "P(X > 10) = e^(−10θ). The MLE of θ is 1/X̄, and by invariance the MLE of e^(−10θ) is exp(−10/X̄).",
-      "ref": "uppsc gdc 2017, Q68"
+      "ref": "uppsc gdc 2017, Q68",
+      "concept": "inference-t4.mle",
+      "asked": "First write P(X > 10) as a function of θ, then put in the MLE of θ.",
+      "work": [
+        "For this density, P(X > 10) = e^(−10θ), and the MLE of θ is 1/X̄.",
+        "By the invariance property, the MLE of a function of θ is that function of the MLE.",
+        "Replace θ by 1/X̄ in e^(−10θ), which gives exp(−10/X̄)."
+      ],
+      "optNotes": {
+        "A": "This is the MLE of the rate θ, not of the probability.",
+        "C": "This is the MLE of the mean 1/θ, not of the probability.",
+        "D": "Invariance gives the MLE directly, and that expression is listed."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q069",
@@ -290,7 +591,24 @@
       ],
       "answer": "D",
       "explanation": "E(T) = (2 + 1 + λ + 1 + 3)μ/10 = (7 + λ)μ/10 = μ requires λ = 3.",
-      "ref": "uppsc gdc 2017, Q69"
+      "ref": "uppsc gdc 2017, Q69",
+      "concept": "inference-t3.unbiased",
+      "asked": "What must the coefficients add up to, so that the mean of T is μ?",
+      "work": [
+        "A linear estimator of μ is unbiased when its weights add to 1.",
+        "Here E(T) = (2 + 1 + λ + 1 + 3)μ/10 = (7 + λ)μ/10.",
+        "Setting 7 + λ = 10 gives λ = 3."
+      ],
+      "optNotes": {
+        "A": "Dropping X₃ leaves weights that do not add to 1.",
+        "B": "With this value the weights still do not add to 1.",
+        "C": "With this value the weights still do not add to 1."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q070",
@@ -306,7 +624,25 @@
       ],
       "answer": "B",
       "explanation": "The test rejects when x̄ > θ₀ + z_α/√n. Halving α raises z_α, so the critical value rises: C₁ < C₂.",
-      "ref": "uppsc gdc 2017, Q70"
+      "ref": "uppsc gdc 2017, Q70",
+      "concept": "inference-t12.power",
+      "asked": "Does the cut-off move up or down when the allowed type I error becomes smaller?",
+      "work": [
+        "For H₁: θ > θ₀, we reject when x̄ is above θ₀ + z_α/√n.",
+        "Halving α leaves a smaller area in the right tail, so z_α must be larger.",
+        "For example, z is 1.645 for α = 0.05 but 1.96 for α = 0.025.",
+        "The critical value therefore moves up, and C₁ < C₂."
+      ],
+      "optNotes": {
+        "A": "This would be true for the left-tailed test, where the cut-off moves down.",
+        "C": "The cut-off depends on α, so it cannot stay the same.",
+        "D": "The normal tail area always falls as the cut-off rises, so the direction is certain."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q071",
@@ -322,7 +658,24 @@
       ],
       "answer": "C",
       "explanation": "The log-likelihood is −n log 2 − Σ|xᵢ − θ|, maximised by minimising Σ|xᵢ − θ|, which happens at the sample median.",
-      "ref": "uppsc gdc 2017, Q71"
+      "ref": "uppsc gdc 2017, Q71",
+      "concept": "inference-t4.boundary",
+      "asked": "Which centre makes the sum of absolute distances from the data smallest?",
+      "work": [
+        "The log-likelihood is −n ln 2 − Σ|xᵢ − θ|, so we must minimise Σ|xᵢ − θ|.",
+        "Moving θ towards the side with more observations always makes this sum smaller.",
+        "The sum is smallest when equal numbers lie on both sides, so the MLE is the median of the sample."
+      ],
+      "optNotes": {
+        "A": "The mean minimises the sum of squared distances, which is the normal case.",
+        "B": "Values from a continuous distribution do not normally repeat, so the sample mode is not useful.",
+        "D": "Half the range measures spread, not the centre θ."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q074",
@@ -338,7 +691,25 @@
       ],
       "answer": "D",
       "explanation": "E[T] = (√n + nθ)/(n + √n). Bias = (√n + nθ − nθ − θ√n)/(n + √n) = √n(1 − θ)/(√n(√n + 1)) = (1 − θ)/(√n + 1).",
-      "ref": "uppsc gdc 2017, Q74"
+      "ref": "uppsc gdc 2017, Q74",
+      "concept": "inference-t3.unbiased",
+      "asked": "Find the mean of the estimator and subtract θ from it.",
+      "work": [
+        "Bias means E(T) − θ, and for a Poisson sample E(ΣXᵢ) = nθ.",
+        "So the bias is (√n + nθ)/(n + √n) − θ = (√n − θ√n)/(n + √n).",
+        "Write n + √n = √n(√n + 1) and cancel √n.",
+        "The bias is (1/(√n + 1))(1 − θ)."
+      ],
+      "optNotes": {
+        "A": "The sign is reversed, and 1/2 should be 1.",
+        "B": "The factor √n is not cancelled, and 1/2 should be 1.",
+        "C": "This subtracts θ correctly, but its expression for E(T) is wrong."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q075",
@@ -354,7 +725,25 @@
       ],
       "answer": "B",
       "explanation": "Test 1: α₁ = P(Z > 1.5) = 0.0668, β₁ = P(X₁ ≤ 4 | θ=4) = 0.5. Test 2: X̄ ~ N(θ, 1/9), α₂ = P(Z > 0.5·3) = 0.0668, β₂ = P(Z ≤ −3) = 0.00135. So α₁ = α₂ and β₁ > β₂.",
-      "ref": "uppsc gdc 2017, Q75"
+      "ref": "uppsc gdc 2017, Q75",
+      "concept": "inference-t12.power",
+      "asked": "Compute both error probabilities for each test, using the standard deviation of its statistic.",
+      "work": [
+        "X₁ has standard deviation 1, while X̄ of 9 values has standard deviation 1/3.",
+        "Type I errors: α₁ = P(Z > 1.5) and α₂ = P(Z > 0.5 × 3) = P(Z > 1.5), so both are 0.0668.",
+        "Type II errors: β₁ = P(X₁ ≤ 4 | θ = 4) = 0.5 and β₂ = P(X̄ ≤ 3 | θ = 4) = P(Z ≤ −3) = 0.0013.",
+        "The two tests have equal size, but β₁ > β₂."
+      ],
+      "optNotes": {
+        "A": "The type I errors are equal, not the type II errors.",
+        "C": "α₁ is only about 0.07, and the type II errors differ.",
+        "D": "The second part is true, but α₁ and α₂ are equal."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     },
     {
       "id": "uppsc-gdc-2017-q089",
@@ -369,8 +758,25 @@
         "(1+ρ)σ²/2"
       ],
       "answer": "D",
-      "explanation": "Var = (σ² + σ² + 2ρσ²)/4 = (1+ρ)σ²/2. (Strictly, two unbiased estimators of the same parameter that both have the smallest variance must be equal, so ρ = 1 and this is σ². The question asks for the general formula.)",
-      "ref": "uppsc gdc 2017, Q89"
+      "explanation": "Var = (σ² + σ² + 2ρσ²)/4 = (1+ρ)σ²/2.",
+      "ref": "uppsc gdc 2017, Q89",
+      "concept": "inference-t3.unbiased",
+      "asked": "What is the variance of the average of two correlated variables?",
+      "work": [
+        "Var((T₁ + T₂)/2) = [Var(T₁) + Var(T₂) + 2Cov(T₁, T₂)]/4.",
+        "Both variances are σ², and the covariance is ρσ².",
+        "So the variance is (2σ² + 2ρσ²)/4 = (1 + ρ)σ²/2."
+      ],
+      "optNotes": {
+        "A": "This is the covariance of T₁ and T₂, not the variance of their average.",
+        "B": "The general formula gives this only in the special case ρ = 1.",
+        "C": "This loses a factor 2: there are two variances and a doubled covariance."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-28"
+      }
     }
   ]
 }
