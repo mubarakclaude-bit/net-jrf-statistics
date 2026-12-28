@@ -238,10 +238,10 @@ S.append({
    "why": "ρ = 0.8. Its exact one-sided probability at n = 5 is 0.066667, that is 8 of the 120 orderings — so even 0.8 is not significant at the 5% level on five pairs."},
   {"say": "n = 6 with Σd² = 35.",
    "blank": {"prompt": "Give ρ.",
-             "answer": "1 − 6(35)/(6 × 35) = 1 − 1 = 0",
+             "answer": "1 − 6(84)/(8 × 63) = 1 − 1 = 0",
              "accept": ["0", "0.0", "zero"],
-             "hint": "n(n² − 1) = 6(35) = 210, and 6 × 35 = 210."},
-   "why": "Exactly zero, and not a coincidence: max Σd² = 6(35)/3 = 70 and 35 is precisely half, so ρ = 1 − 2(35/70) = 0. Any Σd² at half its maximum gives zero."},
+             "hint": "n(n² − 1) = 8(63) = 504, and 6 × 84 = 504."},
+   "why": "Exactly zero, and not a coincidence: max Σd² = 8(63)/3 = 168 and 84 is precisely half, so ρ = 1 − 2(84/168) = 0. Any Σd² at half its maximum gives zero."},
   {"say": "Ranks exactly reversed.",
    "blank": {"prompt": "Give ρ, and Σd² for n = 10.",
              "answer": "ρ = −1, with Σd² = 330",
@@ -307,7 +307,7 @@ S.append({
  "solution": [
   {"say": "(a) The n = 8 bounds.",
    "math": "max Σd² = n(n² − 1)/3 = 8(63)/3 = 168\nρ = 0 at half: Σd² = 84",
-   "why": "From ρ = 1 − 2(Σd²/max), zero occurs at exactly half the maximum. The pattern holds at every n: 20 at n = 5, 35 at n = 6, 165 at n = 10."},
+   "why": "From ρ = 1 − 2(Σd²/max), zero occurs at exactly half the maximum. For example, 20 at n = 5 and 84 at n = 8. At n = 6 or n = 10 half the maximum is odd, and without ties Σd² is always even, so ρ can come close to 0 there but not equal it."},
   {"say": "(b) n = 7 with Σd² = 20.",
    "math": "n(n² − 1) = 7(49 − 1) = 7(48) = 336\nρ = 1 − 6(20)/336 = 1 − 120/336 = 1 − 0.357143 = 0.642857",
    "why": "Check against the other form: max = 336/3 = 112, and 1 − 2(20/112) = 1 − 0.357143 ✓. Its exact one-sided probability is 0.069444."},
@@ -341,7 +341,7 @@ S.append({
    "why": "False. With 3! = 6 orderings the smallest achievable probability is 1/6 = 0.1667, so no result on three items can be significant at 5%. The minimum is n = 4, where perfect agreement gives 1/24 = 0.0417. The null distribution's coarseness sets a floor the data cannot get under."},
   {"claim": "Kendall's τ is usually larger in magnitude than Spearman's ρ on the same data.",
    "tf": False,
-   "why": "False — usually SMALLER. On the exam's data τ = 0.288889 against ρ = 0.345455. Under bivariate normality E(τ) = (2/π)arcsin(r) and E(ρ) = (6/π)arcsin(r/2), which at r = 0.5 give 0.333 and 0.483. The rough rule ρ ≈ 3τ/2 reflects this, though it fails badly for strong association."}]})
+   "why": "False — usually SMALLER. On the exam's data τ = 0.288889 against ρ = 0.345455. Under bivariate normality the population values are τ = (2/π)arcsin(r) and ρ = (6/π)arcsin(r/2), which at r = 0.5 give 0.333 and 0.483. The rough rule ρ ≈ 3τ/2 reflects this, though it fails badly for strong association."}]})
 
 S.append({
  "kind": "guided", "id": "s10", "mins": 8,
@@ -349,14 +349,14 @@ S.append({
  "objective": "Compute at exam speed.",
  "problem": "(a) n = 10, Σd² = 0: ρ. (b) n = 10, Σd² = 165: ρ. (c) n = 6, Σd² = 70: ρ. (d) n = 8 with 20 concordant and 8 discordant pairs: τ. (e) n = 12: Var(ρ) under the null. (f) A bivariate normal with r = 0.5: E(ρ) and E(τ).",
  "hints": [
-  "For (b), 165 is half of 330.",
+  "For (b), 120 is half of 9(80)/3 = 240.",
   "For (d), there are 28 pairs at n = 8.",
   "For (f), (6/π)arcsin(r/2) and (2/π)arcsin(r)."],
  "answer": "(a) 1. (b) 0. (c) −1. (d) (20 − 8)/28 = 0.428571. (e) 1/11 = 0.090909. (f) 0.482584 and 0.333333.",
  "check": "Part (d) is worth a second look: C + D = 28, which equals the total number of pairs, so there are no tied pairs. Had C + D fallen short of 28, the difference would be ties and the formula would need the tie-corrected version. Part (f) shows how far both coefficients sit below the underlying r = 0.5 — ρ at 0.483 and τ at only 0.333 — which is why they should never be compared with a Pearson correlation as though they were on the same scale.",
  "solution": [
   {"say": "(a), (b) and (c): the three landmarks.",
-   "math": "Σd² = 0        → ρ = 1\nΣd² = 165 = 330/2 → ρ = 1 − 2(0.5) = 0\nΣd² = 70 = max at n = 6 → ρ = −1",
+   "math": "Σd² = 0        → ρ = 1\nΣd² = 120 = 240/2 → ρ = 1 − 2(0.5) = 0\nΣd² = 70 = max at n = 6 → ρ = −1",
    "why": "The three reference points of the scale. Knowing max = n(n²−1)/3 lets any Σd² be placed on that scale in one step, which is the quickest guard against an arithmetic slip."},
   {"say": "(d) and (e): τ and the null variance.",
    "math": "pairs = 8(7)/2 = 28\nτ = (20 − 8)/28 = 12/28 = 0.428571\nVar(ρ) = 1/(n − 1) = 1/11 = 0.090909",
@@ -486,7 +486,7 @@ LES = {
    "Σd = 0 ALWAYS (both columns sum to n(n+1)/2). Useless as confirmation, useful as an error check.",
    "max Σd² = n(n² − 1)/3, at REVERSED ranks, giving ρ = −1. It is 40, 70, 112, 168, 330 at n = 5, 6, 7, 8, 10.",
    "Equivalently ρ = 1 − 2(Σd²/max), so Σd² at HALF its maximum gives ρ = 0 exactly.",
-   "  n=6: half of 70 is 35, and Σd² = 35 gives ρ = 0. n=10: half of 330 is 165.",
+   "  n=8: half of 168 is 84, and Σd² = 84 gives ρ = 0. Without ties Σd² is always even.",
    "JUNE 2026 Q35 (answered wrongly, key B, marked C): 10 years of crude oil and gasoline prices.",
    "  crude ranks 5,7,8,4,1,6,2,3,9,10 ; gasoline ranks 3,2,4,1,5,8,7,6,9,10",
    "  d = 2,5,4,3,−4,−2,−5,−3,0,0 ; Σd = 0 ✓ ; Σd² = 108",

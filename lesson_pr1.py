@@ -99,7 +99,7 @@ S.append({
   "Now step r from 1 to 5 and watch the mean move: 0.167, 0.333, 0.500, 0.667, 0.833. Those are 1/6, 2/6, 3/6, 4/6, 5/6 — equally spaced, 1/(n+1) apart. The n order statistics divide the interval into n + 1 equal expected gaps, and that is true for every n.",
   "Now watch the SPREAD as r moves, because it does something most people guess backwards. The variance is largest in the middle — 0.0357 at r = 3 — and smallest at the ends, 0.0198 at r = 1 and r = 5. The extremes of a uniform sample are the most stable order statistics, not the least, because the boundaries at 0 and 1 pin them down while the middle is free to move.",
   "That is a property of the uniform, not a general law. A normal population has unbounded tails, and there the ordering reverses: its extremes are the most variable. The lesson is to read the spread off the population's shape rather than from intuition about 'extremes are wild'.",
-  "Finally push n to 30. The curves narrow and crowd together, every mean at r/31, and the shape of each approaches a normal — which is why large-sample results about sample quantiles exist at all."],
+  "Finally push n to 30. The curves narrow and crowd together, every mean at r/31. The middle ones approach a normal shape, which is why large-sample results about sample quantiles exist at all. The smallest and the largest stay skewed, however large n is."],
  "ask": {
   "q": "The variance r(n−r+1)/((n+1)²(n+2)) is unchanged if r is replaced by n − r + 1. What does that symmetry say about X₍₁₎ and X₍ₙ₎?",
   "nudge": "Which two values of r swap into each other? And what does the uniform look like reflected about 1/2?"}})
@@ -174,7 +174,7 @@ S.append({
   {"say": "And the variances, from r(n−r+1)/((n+1)²(n+2)).",
    "math": "denominator (n+1)²(n+2) = 36 × 7 = 252\nVar(X₍₁₎) = 1×5/252 = 0.01984    Var(X₍₄₎) = 4×2/252 = 0.03175\nVar(X₍₂₎) = 2×4/252 = 0.03175    Var(X₍₅₎) = 5×1/252 = 0.01984\nVar(X₍₃₎) = 3×3/252 = 0.03571",
    "why": "Largest in the middle, smallest at the ends — the opposite of the usual intuition, because the boundaries at 0 and 1 hold the extremes in place. The numerator r(n−r+1) is symmetric in r, so the variances mirror about the median."}],
- "after": "Three things to keep. The median of five from U[0,1] has mean 1/2 and you can see it from symmetry alone. The means are at r/(n+1), equally spaced. And for a uniform population the middle order statistics are the MOST variable — a fact worth remembering precisely because it contradicts the natural guess, and which reverses for a population with unbounded tails."})
+ "after": "Three things to keep. The median of five from U[0,1] has mean 1/2 and you can see it from symmetry alone. The means are at r/(n+1), equally spaced. And for a uniform population the middle order statistics are the MOST variable — a fact worth remembering precisely because it contradicts the natural guess, and which reverses for the normal."})
 
 S.append({
  "kind": "recall", "id": "s5", "mins": 2,
@@ -234,7 +234,7 @@ S.append({
   {"t": "def", "h": "The sample median",
    "body": "For odd n = 2m + 1 the median is X₍ₘ₊₁₎; for even n it is the average of X₍ₙ/₂₎ and X₍ₙ/₂₊₁₎. For U(0,1) with odd n it is Beta(m+1, m+1), symmetric about 1/2, with mean 1/2 and variance (m+1)²/((n+1)²(n+2)). At n = 3 that is Beta(2,2) with variance 4/(16×5) = 1/20 = 0.05 — one of the practice variants."},
   {"t": "formula", "h": "Symmetry: the shortcut worth having",
-   "body": "If the population is symmetric about μ, then for every r\n    E(X₍ᵣ₎) + E(X₍ₙ₋ᵣ₊₁₎) = 2μ,\nand in particular the sample median of an odd sample has expectation μ. So the sample median is unbiased for the centre of ANY symmetric population — normal, uniform, Cauchy, t — which is why it is the standard robust estimator of location. For a skewed population it is not unbiased for the mean, and does not claim to be."},
+   "body": "If the population is symmetric about μ and has a mean, then for every r\n    E(X₍ᵣ₎) + E(X₍ₙ₋ᵣ₊₁₎) = 2μ,\nand in particular the sample median of an odd sample has expectation μ. So the sample median is unbiased for the centre of ANY symmetric population with a mean, such as the normal, the uniform and t with more than 1 degree of freedom. For the Cauchy, which has no mean, it is still unbiased from n = 3 on, and that is one reason it is a standard robust estimator of location. For a skewed population it is not unbiased for the mean, and does not claim to be."},
   {"t": "formula", "h": "The sample range",
    "body": "R = X₍ₙ₎ − X₍₁₎. Expectation is just the difference of two expectations, since expectation is linear whether or not the two are independent:\n    E(R) = E(X₍ₙ₎) − E(X₍₁₎).\nFor U(0,1) that is n/(n+1) − 1/(n+1) = (n − 1)/(n + 1) — one of the practice variants. It gives 1/3 at n = 2, 2/3 at n = 5, 0.818 at n = 10 and 0.905 at n = 20: the range creeps towards the full interval, never reaching it."},
   {"t": "step", "h": "Why the range needs the joint density and the mean does not",
@@ -302,7 +302,7 @@ S.append({
    "why": "True. The n! counts the orderings of the original labelled sample that sort to the same vector, and the density is zero outside the increasing region."},
   {"claim": "For a uniform population the extreme order statistics have larger variance than the middle ones.",
    "tf": False,
-   "why": "False for the uniform — the reverse holds. At n = 5 the median's variance is 0.0357 against 0.0198 at either end, because the boundaries at 0 and 1 pin the extremes down. The claim IS true for a population with unbounded tails, such as the normal, so it is the population's shape that decides."},
+   "why": "False for the uniform — the reverse holds. At n = 5 the median's variance is 0.0357 against 0.0198 at either end, because the boundaries at 0 and 1 pin the extremes down. The claim IS true for a normal population, so it is the population's shape that decides."},
   {"claim": "The sample median is unbiased for the population mean.",
    "tf": False,
    "why": "False in general; true only when the population is symmetric. For an exponential with mean θ the population median is θ ln 2 ≈ 0.693θ, so the sample median estimates something about 31% below the mean."}]})
