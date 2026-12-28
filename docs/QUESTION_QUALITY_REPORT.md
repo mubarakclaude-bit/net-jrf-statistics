@@ -95,8 +95,7 @@ under "About the printed answer key".
 
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
-- 34 concept cards belong to Physical Education units that have no lesson. Four cards have a lesson that covers them partly:
-  `design-t2.basic`, `design-t4.bibd`, `maths-t4.countable`, `probability-t4.data`.
+- 52 concept cards belong to Physical Education units that have no lesson.
 - State SET syllabuses are not mapped.
 - 54 questions repeat another one. Their answers agree.
 
@@ -119,3 +118,15 @@ Sources: BHU PhD 2019 (37), UPPSC GDC 2017 (88), UP Higher Education 2026 (57), 
 - 150 answers have a computed check. The rest, mostly facts and definitions, have a written reason. Many Physical Education facts come from
   general knowledge and were not looked up.
 - 18 new concept cards cover Physical Education topics that had none. Units 1 and 4 to 10 still have no lessons.
+
+## H. The last partly covered lessons, 28 December 2026
+
+Four Statistics lessons lacked an idea that their questions need. Each now teaches it, and `tools/lesson-coverage.js` finds no partly
+covered card: all 176 cards that have a lesson are covered. The tool looks for the needed ideas; it does not judge how well they are explained.
+
+- Randomised blocks and Latin squares (`design-t2`): relative efficiency and the replications it saves.
+- Balanced incomplete blocks (`design-t4`): Fisher's inequality b ≥ v, with parameters that fail only that test.
+- Sequences and series (`maths-t4`): countable and dense sets, as an optional scene.
+- Moments (`probability-t4`): mean, median and spread of a data set, with an exercise.
+
+Every number is computed again in `verify_lesson_gaps2.py`.
