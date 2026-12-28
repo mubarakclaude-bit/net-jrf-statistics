@@ -49,6 +49,11 @@ const { chromium } = require('playwright');
       .catch(() => {});
     await p.waitForTimeout(400);
 
+    // the page lists every section once, and what it calls the mastery test is the mastery test
+    const listed = await p.evaluate(t => { const L = S.lessons[t], at = q => [...document.querySelectorAll('.ovw ' + q)].map(x => +x.dataset.sc);
+      const rows = at('.scrow [data-sc]'), quiz = at('.ovroute li:last-child [data-sc]').concat(at('.scrow:last-child [data-sc]').slice(-1));
+      return rows.length === L.scenes.length && new Set(rows).size === rows.length && quiz.every(k => L.scenes[k].kind === 'quiz'); }, tid);
+    if (!listed) bad(tid + ': the overview does not list every section once, or its test button opens something else');
     const start = p.locator('.startblk .sbmain button');
     if (!await start.count()) { bad(tid + ': no start button on the overview'); continue; }
     const label = ((await start.first().textContent()) || '').trim();

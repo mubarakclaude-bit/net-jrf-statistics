@@ -505,6 +505,7 @@ function sittings(les){
     out[g].mins+=m;out[g].list.push(o);at+=m});
   return out.filter(Boolean);
 }
+function quizAt(les){return les.scenes.findIndex(x=>x.kind==="quiz")}   // optional sections may stand after the test
 function nextUnread(les){return les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.kind!=="quiz"&&!o.x.ext&&!L_seen(o.x.id))[0]}
 function fold(key,title,note,body,open){
   const o=(S.learn.ovo||{})[key];
@@ -552,7 +553,7 @@ function examCard(les){
 }
 function overviewPane(les){
   const tid=les.topicId,r=mrec(tid),pol=les.mastery,O=les.overview||{};
-  const core=les.scenes.filter(x=>x.kind!=="quiz"&&!x.ext),ext=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.ext),qz=les.scenes.length-1;
+  const core=les.scenes.filter(x=>x.kind!=="quiz"&&!x.ext),ext=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.ext),qz=quizAt(les);
   const sum=a=>a.reduce((n,x)=>n+(x.mins||0),0),sits=sittings(les),nx=nextUnread(les);
   const plural=(n,w)=>n+" "+w+(n===1?"":"s"),idx=id=>les.scenes.findIndex(x=>x.id===id);
   return '<div class="pane ovw">'+
@@ -651,7 +652,7 @@ function notePane(les,sc){
 }
 /* The one thing this page is for: one way in, right under the first look. */
 function startBlock(les,tid){
-  const next=nextUnread(les),qz=les.scenes.length-1,done=isDone(tid),r=mrec(tid),first=!les.scenes.some(x=>L_seen(x.id));
+  const next=nextUnread(les),qz=quizAt(les),done=isDone(tid),r=mrec(tid),first=!les.scenes.some(x=>L_seen(x.id));
   const p=first?{sc:0,t:"Start the lesson",s:"Section 1: "+esc(les.scenes[0].title)}
     :next?{sc:next.k,t:"Continue where you left off",s:"Section "+(next.k+1)+": "+esc(next.x.title)}
     :{sc:qz,t:"Take the mastery test",s:"You have read every core section. "+(r.best!=null?"Your best is "+r.best+"%.":les.mastery.minQ+" new questions, no hints.")};
