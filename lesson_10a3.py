@@ -27,7 +27,7 @@ SC.append(dict(
      recall="The Cramér–Rao bound, the Rao–Blackwell theorem, Basu's theorem and the Bhattacharyya bound. All four are "
             "taught in the estimation unit without their biography; this topic supplies the people.",
      refresh=P(
-      "The Cramér–Rao inequality gives the lowest variance an unbiased estimator can have, and C. R. Rao derived it "
+      "The Cramér–Rao inequality gives a floor that the variance of an unbiased estimator cannot go below (it is not always reached), and C. R. Rao derived it "
       "independently of Harald Cramér. The Rao–Blackwell theorem says conditioning an unbiased estimator on a sufficient "
       "statistic cannot increase its variance.",
       "Basu's theorem — a complete sufficient statistic is independent of any ancillary statistic — is D. Basu's, and the "
@@ -118,7 +118,7 @@ SC.append(dict(
           "sample between independent teams to compare their results — is his, and it is the direct ancestor of modern "
           "quality checks on field work."),
    dict(t="note", h="The Second Five Year Plan",
-     body="His two-sector model, a variant of Leontief's input–output framework, underlay the Second Five Year Plan "
+     body="His two-sector growth model, often called the Feldman–Mahalanobis model, underlay the Second Five Year Plan "
           "(1956–61) and its emphasis on heavy industry. The Mahalanobis model is economics rather than statistics, but "
           "it is asked, because it is the clearest case of a statistician setting national policy."),
    dict(t="trap", h="National Statistics Day",
@@ -317,7 +317,7 @@ SC.append(dict(
           "contributions each. For the rest, the result and the name is enough: Basu's theorem, the Bhattacharyya bound, "
           "Shrikhande and the Euler disproof.")],
   scenario=dict(
-    teaser="A 177-year-old conjecture by Euler, broken in 1959 by three men working on agricultural field trials.",
+    teaser="A 177-year-old conjecture by Euler, broken in 1959 by three mathematicians, two of them working on the design of experiments.",
     title="Euler's spoilers and the Graeco-Latin square of order 10",
     body=P(
       "In 1782 Leonhard Euler asked whether 36 officers of six ranks and six regiments could be arranged in a 6 × 6 "

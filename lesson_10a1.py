@@ -301,7 +301,7 @@ SC.append(dict(
      body="MoSPI compiles the CPI; the 4% target with a ±2% tolerance band is the monetary policy framework operated by "
           "the Reserve Bank. Compiling the measure and targeting it are two different institutions' jobs.")],
   scenario=dict(
-    teaser="In February 2026 three headline series changed their base year in the same fortnight.",
+    teaser="In 2026 three headline series changed their base year, two of them in the same month.",
     title="Why a base year revision is a national event",
     body=P(
       "On 12 February 2026 the consumer price index moved to a 2024 base, and on 27 February the national accounts moved to "
