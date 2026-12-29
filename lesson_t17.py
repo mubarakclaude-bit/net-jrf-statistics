@@ -45,7 +45,7 @@ S.append({
   {"ask": "State the Karlin–Rubin theorem, and say what it needs.",
    "recall": "If the family has monotone likelihood ratio in a statistic T, then for H₀: θ ≤ θ₀ against H₁: θ > θ₀ the test rejecting for large T is UMP of its size.",
    "refresh": [
-    "Monotone likelihood ratio means that for θ₂ > θ₁ the ratio L(θ₂)/L(θ₁) is a monotone function of T. Every one-parameter exponential family has this property in its natural statistic.",
+    "Monotone likelihood ratio means that for θ₂ > θ₁ the ratio L(θ₂)/L(θ₁) is a non-decreasing function of T. (If it falls as T grows, use −T.) Every one-parameter exponential family has this property in its natural statistic.",
     "Notice the shape of the conclusion: a ONE-SIDED alternative, and a ONE-SIDED region. The theorem says nothing about θ ≠ θ₀, and that silence is not an oversight.",
     "This is the only general tool that delivers a UMP test, which is why 'is the alternative one-sided?' is the first question to ask of any UMP problem."]},
   {"ask": "For an iid sample from the exponential density f(x; θ) = θe^(−θx), what is the distribution of 2θΣxᵢ?",
@@ -307,23 +307,23 @@ S.append({
  "kind": "guided", "id": "s10", "mins": 7,
  "title": "On your own — UMP invariant tests",
  "objective": "Meet the second repair, and see which familiar test it picks out.",
- "problem": "X₁,…,Xₙ are iid N(μ, σ²) with BOTH parameters unknown. Test H₀: μ = 0 against H₁: μ ≠ 0. (a) Why does a change of measurement units leave the problem unchanged? (b) Which statistic is unchanged by that change? (c) What is the UMP invariant test? (d) Name one other optimality property the same test has.",
+ "problem": "X₁,…,Xₙ are iid N(μ, σ²) with BOTH parameters unknown. Test H₀: μ = 0 against H₁: μ ≠ 0. (a) Why does a change of measurement units, or a change of sign, leave the problem unchanged? (b) Which statistic is unchanged by that change? (c) What is the UMP invariant test? (d) Name one other optimality property the same test has.",
  "hints": [
-  "For (a), consider replacing every xᵢ by cxᵢ for a positive constant c. What happens to μ, to σ, and to the hypothesis μ = 0?",
+  "For (a), consider replacing every xᵢ by cxᵢ for a non-zero constant c. What happens to μ, to σ, and to the hypothesis μ = 0?",
   "For (b), check what the transformation does to x̄, to s, and then to their ratio.",
   "For (c), once attention is restricted to tests built from that invariant statistic, there is one best test and it is one you already know."],
- "answer": "(a) Scaling by c > 0 maps the problem to itself, since μ = 0 if and only if cμ = 0. (b) The t statistic x̄/(s/√n). (c) The two-sided t test. (d) It is also UMPU.",
+ "answer": "(a) Scaling by any c ≠ 0 maps the problem to itself, since μ = 0 if and only if cμ = 0. (b) |t|, the size of the t statistic x̄/(s/√n). (c) The two-sided t test. (d) It is also UMPU.",
  "check": "Two things to be precise about. The invariance here is to SCALE, not to location: adding a constant would move μ away from 0 and change the hypothesis, so it is not a symmetry of this problem. And 'UMP invariant' is a statement about a restricted class, exactly like UMPU — the t test is not UMP among all tests, because the alternative is two-sided and section 4's argument applies here too. That the two restrictions pick out the same test is a convenience of the normal family, not a general theorem.",
  "solution": [
   {"say": "(a) Check that scaling is a symmetry of the problem.",
-   "math": "xᵢ → c xᵢ  (c > 0)  sends  μ → cμ,  σ → cσ\nμ = 0  ⟺  cμ = 0",
+   "math": "xᵢ → c xᵢ  (c ≠ 0)  sends  μ → cμ,  σ → |c|σ\nμ = 0  ⟺  cμ = 0",
    "why": "The family of distributions is mapped onto itself and the null hypothesis is mapped onto itself. So the problem looks identical in the new units, and a sensible test ought to reach the same verdict — that is the invariance requirement."},
   {"say": "(b) Find what survives the transformation.",
-   "math": "x̄ → c x̄,  s → c s\nso  x̄/(s/√n)  →  c x̄/(c s/√n)  =  x̄/(s/√n)",
-   "why": "The constant cancels. The t statistic is a maximal invariant: any test that gives the same answer in every system of units must be a function of it."},
+   "math": "x̄ → c x̄,  s → c s\nso  |x̄|/(s/√n)  →  |c||x̄|/(|c| s/√n)  =  |x̄|/(s/√n)",
+   "why": "The constant cancels. |t| is a maximal invariant: any test that gives the same answer for every unit and either sign must be a function of it. The sign change matters. With c > 0 only, a one-sided t test would also be allowed, and it beats the two-sided one on its own side."},
   {"say": "(c) Find the best test among those built from it.",
    "math": "reject when |t| > t(α/2, n − 1)",
-   "why": "Restricting to invariant tests reduces the problem to one built on t alone, and within that class the two-sided t test is UMP. So the ordinary t test is the UMP invariant test — a second route to the test topic 4.13 and topic 4.10 both arrived at from other directions."},
+   "why": "Restricting to invariant tests reduces the problem to one built on |t| alone, and within that class the two-sided t test is UMP. So the ordinary t test is the UMP invariant test — a second route to the test topic 4.13 and topic 4.10 both arrived at from other directions."},
   {"say": "(d) Note the other property.",
    "math": "the same two-sided t test is also UMPU",
    "why": "Two different restrictions, the same answer. For the normal family the standard tests tend to be optimal in several of these restricted senses at once, which is a large part of why they are standard."}]})
@@ -358,7 +358,7 @@ S.append({
   {"q": "When is the equal-tail two-sided test UMPU?",
    "a": "Only when the null distribution of the statistic is symmetric — as for the normal mean. For a skewed law such as the chi-square it is not."},
   {"q": "Which test is UMP invariant for a normal mean with σ² unknown, and under what group?",
-   "a": "The two-sided t test, under scale changes xᵢ → cxᵢ with c > 0. The t statistic is the maximal invariant."},
+   "a": "The two-sided t test, under scale changes xᵢ → cxᵢ with c ≠ 0. The maximal invariant is |t|."},
   {"q": "For f(x; θ) = θe^(−θx) and H₁: θ ≠ θ₀, what is the answer to 'find the UMP region'?",
    "a": "No UMP test exists. The two-tailed region is a valid test but not a UMP one."}]})
 
@@ -454,7 +454,7 @@ LES = {
    "Equal tails (α/2 each side) always has the right size, but is UMPU only when the null law is symmetric.",
    "The two-sided z test for a normal mean, σ² known, IS UMPU. So is the two-sided t test with σ² unknown.",
    "The equal-tail exponential test is NOT UMPU: at n = 5 its unbiasedness condition evaluates to 0.0649, not 0.0500.",
-   "UMP invariant: most powerful among tests respecting a symmetry. For a normal mean with σ² unknown, the group is scale changes xᵢ → cxᵢ, the maximal invariant is the t statistic, and the two-sided t test is UMP invariant — and also UMPU.",
+   "UMP invariant: most powerful among tests respecting a symmetry. For a normal mean with σ² unknown, the group is scale changes xᵢ → cxᵢ with c ≠ 0, the maximal invariant is |t|, and the two-sided t test is UMP invariant — and also UMPU.",
    "Hierarchy: most powerful (one alternative) → UMP (all, one-sided only) → UMPU or UMP invariant (all, within a restricted class)."],
   "cards": [
    ["Why no two-sided UMP test", "The most powerful regions against the two sides are disjoint tails, so no single region wins against all alternatives"],

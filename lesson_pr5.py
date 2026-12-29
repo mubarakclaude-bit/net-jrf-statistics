@@ -76,7 +76,7 @@ S.append({
   "Almost nothing in this topic requires arithmetic. A question describes a situation, and the work is to recognise which family it describes — after which the mean, the variance and the probabilities follow from memory.",
   "That makes the failure mode distinctive. Getting such a question wrong is rarely a calculation slip; it is reading 'failures preceding the rᵗʰ success' and reaching for the binomial because the words 'success' and 'trials' appeared. The defence is to ask, every time: which quantity was fixed in advance, and which one is random?",
   "Fixed trials, random successes — binomial. Fixed successes, random trials or failures — geometric or negative binomial. Neither fixed, with a rate over a period — Poisson. A finite population sampled without replacement — hypergeometric.",
-  "The second defence is arithmetic after all, but of the cheapest kind: compute the variance-to-mean ratio. Below 1 the family is binomial or hypergeometric; exactly 1 and it is Poisson; above 1 and it is negative binomial, or geometric with p below a half. Two independent routes to the same answer is what turns a guess into a mark."],
+  "The second defence is arithmetic after all, but of the cheapest kind: compute the variance-to-mean ratio. Below 1 points to binomial or hypergeometric, exactly 1 to Poisson, above 1 to negative binomial. The geometric, counted in trials, has ratio q/p, so it can fall on either side. Two independent routes to the same answer is what turns a guess into a mark."],
  "scenario": {
   "teaser": "A lot of 50 is inspected by sampling 10, and the acceptance probability is computed from the wrong family.",
   "title": "Sampling without replacement is not binomial",
@@ -365,7 +365,7 @@ S.append({
    "body": "These five families are the vocabulary of discrete modelling, and almost every question about them is identification followed by recall. Learning them by what they COUNT, with the variance-to-mean ratio as a check, covers both the matching questions and the computational ones."}],
  "ask": {
   "q": "The negative binomial arises both as a waiting time and as a Gamma mixture of Poissons. Does the variance-to-mean ratio agree across the two derivations?",
-  "nudge": "Lesson 1.3 gave the mixture variance as E(X) + Var(X). Compare its ratio with 1/p."}})
+  "nudge": "Lesson 1.3 gave the variance of a Poisson count with a random rate Λ as E(Λ) + Var(Λ), and its mean is E(Λ). Compare the ratio of the two with 1/p."}})
 
 S.append({
  "kind": "recall", "id": "s12", "mins": 2,

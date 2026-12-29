@@ -240,7 +240,7 @@ S.append({
   "For (a), use P(A) + P(B) − P(A)P(B).",
   "For (b), work with the survival probability and raise it to the seventh power.",
   "For (d), you are not told they are independent. Which route survives that?"],
- "answer": "(a) 0.58. (b) 1 − 0.8⁷ = 0.7903. (c) 7 × 0.2 = 1.4, a true but vacuous bound. (d) P(at least one) ≤ 0.012 by Bonferroni, and that bound is tight to within about 0.6%.",
+ "answer": "(a) 0.58. (b) 1 − 0.8⁷ = 0.7903. (c) 7 × 0.2 = 1.4, a true but vacuous bound. (d) P(at least one) ≤ 0.012 by Bonferroni, whatever the dependence. If the events were independent the value would be 0.011934, within about 0.6% of the bound.",
  "check": "Part (c) is the instructive one: the bound 1.4 is perfectly valid — Bonferroni never fails — and perfectly useless, because any probability is at most 1. The bound is only informative when the individual probabilities are small enough that overlaps are negligible, which is exactly part (d): there ΣP = 0.012 against an exact independent value of 1 − 0.999¹² = 0.011934, a relative error of 0.55%. So the same inequality is worthless at p = 0.2 and excellent at p = 0.001, and the deciding quantity is how much the events overlap.",
  "scenario": {
   "teaser": "A study tests twenty hypotheses at the 5% level and reports one significant result as a discovery.",
@@ -252,12 +252,12 @@ S.append({
    "The standard repair is the Bonferroni correction, which is this inequality run backwards: to hold the family-wise error rate at α across m tests, test each at α/m. Here that means 0.05/20 = 0.0025 per test. The exact independent calculation would allow slightly more — 1 − (1 − α)^(1/m) = 0.00256 — so Bonferroni is marginally conservative, which is the price of needing no independence assumption.",
    "The reason Bonferroni is the standard tool rather than the exact calculation is precisely that it does not need independence. Hypotheses in a real study are usually correlated — overlapping outcomes, shared covariates — and then the exact product is unavailable while the bound still holds.",
    "The honest reporting is to state how many tests were run. One significant result in twenty and one in one are entirely different claims, and the difference is the whole content of this topic."],
-  "q": "Why is Bonferroni preferred to the exact 1 − (1 − α)^m calculation in practice, when the exact version is less conservative?",
+  "q": "Why is Bonferroni's α/m preferred to the exact level 1 − (1 − α)^(1/m) per test in practice, when the exact version is less conservative?",
   "answer": "Because the exact calculation requires the tests to be independent, and in a real study they rarely are — hypotheses typically share outcomes, covariates or subjects, which makes the product rule unavailable. Bonferroni's bound P(∪Aᵢ) ≤ ΣP(Aᵢ) follows from inclusion–exclusion alone and holds whatever the dependence, so it is always applicable. The cost is being slightly conservative: at α = 0.05 and m = 20 it gives 0.0025 per test against the exact 0.00256, a difference of about 2%. That is a small price for a guarantee that does not rest on an assumption the data would not support."},
  "solution": [
   {"say": "(a) Two independent events.",
    "math": "P(A ∪ B) = P(A) + P(B) − P(A)P(B)\n         = 0.3 + 0.4 − 0.12 = 0.58",
-   "why": "The subtraction removes the double-counted overlap of 0.12. Answering 0.7 forgets it, and 0.42 reports the overlap's complement by mistake."},
+   "why": "The subtraction removes the double-counted overlap of 0.12. Answering 0.7 forgets it, and 0.42 is the probability that neither happens, 1 − 0.58."},
   {"say": "(b) Seven components, complement route.",
    "math": "each survives with probability 0.8\nP(all survive) = 0.8⁷ = 0.209715\nP(at least one fails) = 1 − 0.209715 = 0.790285",
    "why": "One exponentiation. Inclusion–exclusion here would need 2⁷ − 1 = 127 terms."},
@@ -389,7 +389,7 @@ S.append({
   {"t": "def", "h": "Why the first-order bound dominates practice",
    "body": "Higher-order bounds need the joint probabilities of pairs, triples and so on, which in a real multiple-testing problem are unknown — that is precisely the dependence structure one does not have. The first-order bound needs only the marginal probabilities, which are always available, and that is why it is the one that became a standard procedure."},
   {"t": "step", "h": "A note on the complement route's hidden assumption",
-   "body": "1 − ∏P(Aᵢᶜ) is exact under independence and can fail in either direction otherwise. With positively dependent events, failures cluster and P(none) is LARGER than the product, so the product route understates the union; with negative dependence it overstates it. So the complement route is not a conservative approximation to be used when independence is doubtful — it is simply wrong, and Bonferroni is the tool for that case."}],
+   "body": "1 − ∏P(Aᵢᶜ) is exact under independence and can fail in either direction otherwise. With positively dependent events, failures cluster and P(none) is LARGER than the product, so the product route overstates the union; with negative dependence it understates it. So the complement route is not a conservative approximation to be used when independence is doubtful — it is simply wrong, and Bonferroni is the tool for that case."}],
  "ask": {
   "q": "The second-order Bonferroni bound needs pairwise joint probabilities. In a multiple-testing problem, why is that usually the thing you do not have?",
   "nudge": "What would you need to know about two hypotheses to say how often they fire together?"}})
