@@ -113,7 +113,7 @@ S.append({
   {"t": "def", "h": "ARIMA(p, d, q)",
    "body": "A process is ARIMA(p, d, q) if differencing it d times yields a stationary ARMA(p, q). The three numbers are the AR order, the number of differences, and the MA order. So an ARIMA(2, 1, 0) needs ONE differencing and is then a pure AR(2); an ARIMA(0, 1, 0) is the random walk; and an ARIMA(1, 1, 0) is what both of this lesson's worked examples turn out to be. The 'I' stands for integrated, meaning the series is a cumulative sum of a stationary process."},
   {"t": "step", "h": "How many differences",
-   "body": "Almost always one. Economic levels usually need d = 1; a series whose GROWTH also trends may need d = 2; d beyond 2 is essentially never justified. Over-differencing is a real error with a visible signature — it introduces artificial negative autocorrelation at lag 1 and inflates the variance — so the rule is to difference as few times as makes the series stationary and no more. Section 7's test is how that judgement is made formally rather than by eye."}],
+   "body": "Almost always one. Economic levels usually need d = 1; a series whose GROWTH also trends may need d = 2; d beyond 2 is essentially never justified. Over-differencing is a real error with a visible signature — it puts a unit root into the MA part, and for white noise it doubles the variance and makes the lag-1 autocorrelation −1/2 — so the rule is to difference as few times as makes the series stationary and no more. Section 7's test is how that judgement is made formally rather than by eye."}],
  "table": {
   "caption": "The ARIMA naming, with the examples used in this lesson and in topic 7.3.",
   "head": ["Process", "ARIMA", "After differencing d times", "Where it appears"],
@@ -334,13 +334,13 @@ S.append({
  "objective": "See how identification, estimation and checking fit together, which is how the overview questions are framed.",
  "blocks": [
   {"t": "step", "h": "The three stages",
-   "body": "IDENTIFICATION: decide d by testing for unit roots and inspecting the sample ACF, then decide p and q from the ACF and PACF of the differenced series. ESTIMATION: fit the chosen ARIMA(p, d, q), by Yule–Walker as a starting point and then maximum likelihood. DIAGNOSTIC CHECKING: examine the residuals; if they are not white noise, the model is wrong and the cycle repeats."},
+   "body": "IDENTIFICATION: decide d by testing for unit roots and inspecting the sample ACF, then decide p and q from the ACF and PACF of the differenced series. ESTIMATION: fit the chosen ARIMA(p, d, q) by maximum likelihood, starting from a quick estimate (Yule–Walker when there are no MA terms). DIAGNOSTIC CHECKING: examine the residuals; if they are not white noise, the model is wrong and the cycle repeats."},
   {"t": "def", "h": "What each topic of this module contributes",
    "body": "Stationarity and invertibility set the admissible region. Unit roots and differencing, this topic, fix d. The ACF and PACF patterns fix p and q. Yule–Walker, topic 7.3, converts between coefficients and autocorrelations and provides the first estimates. Forecasting uses the fitted model. The module is one procedure taught in pieces."},
   {"t": "step", "h": "The order of operations matters",
    "body": "Determine d FIRST. The ACF and PACF of a non-stationary series are uninformative about p and q — the slow decay swamps everything — so trying to read an order off an undifferenced unit-root series produces nonsense. This is the practical reason unit roots come before identification, and why a question that describes a slowly decaying ACF is asking about differencing rather than about model order."},
   {"t": "step", "h": "The principle of parsimony",
-   "body": "Among models that fit the data comparably, prefer the one with fewest parameters. Box and Jenkins made this explicit, and it has a specific consequence here: do not difference twice when once suffices, and do not add an MA term to patch a model whose d is wrong. Over-differencing and over-parameterising both improve the in-sample fit and both worsen forecasts."}],
+   "body": "Among models that fit the data comparably, prefer the one with fewest parameters. Box and Jenkins made this explicit, and it has a specific consequence here: do not difference twice when once suffices, and do not add an MA term to patch a model whose d is wrong. Extra parameters improve the in-sample fit and worsen forecasts. Differencing too often worsens forecasts without even improving the fit."}],
  "ask": {
   "q": "Why is it useless to read p and q off the ACF and PACF of a series that has a unit root?",
   "nudge": "Look at the random walk's ACF from section 4 — 0.995, 0.976, 0.953, 0.913. What order would that pattern suggest?"}})
@@ -387,7 +387,7 @@ S.append({
   {"t": "formula", "h": "What a unit-root regressor does instead",
    "body": "In Δyₜ = δyₜ₋₁ + εₜ, the regressor under H₀ is a random walk, with Var(yₜ) = tσ²ε. So\n    Σ yₜ₋₁²  grows like n² rather than like n,\nand the usual normalisation by n gives something that diverges. The standard limit theorems simply do not apply to it."},
   {"t": "step", "h": "What the correct limit looks like",
-   "body": "Normalising by n² instead of n produces a limit, but it is not normal: it is expressed in terms of integrals of Brownian motion. The resulting distribution of the test statistic is skewed to the left and has no closed form, which is why Dickey and Fuller obtained its percentiles by simulation and published them as tables. Those tables are the reason the test carries their names rather than being called 'the t test for a unit root'."},
+   "body": "Normalising by n² instead of n produces a limit, but it is not normal: it is expressed in terms of integrals of Brownian motion. The resulting distribution of the test statistic is shifted to the left of zero and has no closed form, which is why Dickey and Fuller obtained its percentiles by simulation and published them as tables. Those tables are the reason the test carries their names rather than being called 'the t test for a unit root'."},
   {"t": "def", "h": "The practical consequence",
    "body": "The critical values are substantially MORE NEGATIVE than the ordinary t values — around −2.9 at the 5% level for a regression with a constant, against about −1.65 from the t distribution. So a statistic of −2.2 would be significant on a t table and is not significant on the correct one. Using the wrong table systematically declares stationarity that the data do not support, which is the more damaging direction of error, since it leads to modelling an undifferenced unit-root series."},
   {"t": "step", "h": "Extensions worth recognising by name",
@@ -456,7 +456,7 @@ LES = {
   "The Dickey–Fuller NULL is the unit root, so failing to reject means difference the series.",
   "Dickey–Fuller critical values are more negative than t values; a t table rejects too readily.",
   "A finite MA process is always stationary — only invertibility can fail.",
-  "Over-differencing introduces an MA unit root and negative lag-1 autocorrelation."],
+  "Over-differencing introduces an MA unit root; on white noise it makes the lag-1 autocorrelation −1/2."],
  "revision": {
   "sheet": [
    "Δ = 1 − B, so Δyₜ = yₜ − yₜ₋₁ and Δ²yₜ = yₜ − 2yₜ₋₁ + yₜ₋₂.",

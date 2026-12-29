@@ -356,7 +356,7 @@ S.append({
   {"t": "step", "h": "Deterministic trend versus unit root (topic 7.6)",
    "body": "The classical decomposition treats the trend as a deterministic function to be estimated and removed. Topic 7.6's distinction is between that view and the stochastic one, where the 'trend' is an accumulation of shocks. Removing a deterministic trend from a difference-stationary series leaves a non-stationary residual, and differencing a trend-stationary series over-differences it — the two mistakes are symmetric and both are common."},
   {"t": "step", "h": "Filters as MA processes (topic 7.2)",
-   "body": "Every filter in this lesson is a moving-average operation, so applying one to white noise produces a genuine MA process of known order with a triangular ACF. That is why a smoothed series has structure in exactly the sense topic 7.2 identifies, and why identification must be done on the raw series."},
+   "body": "An equal-weight average of k terms, applied to white noise, produces a genuine MA(k − 1) process with a triangular ACF. The other filters here also create correlation: a centred 2×k average gives an MA(k), and exponential smoothing gives an AR(1). That is why a smoothed series has structure in exactly the sense topic 7.2 identifies, and why identification must be done on the raw series."},
   {"t": "step", "h": "Smoothing as an ARIMA model (topic 7.5)",
    "body": "SES is ARIMA(0,1,1) with θ = 1 − α; Holt's method is ARIMA(0,2,2). So the classical forecasting methods are special cases of the ARIMA family, with their differencing orders fixed in advance rather than chosen by a test. Topic 7.5's unit-root testing is how one would check whether that fixed choice is right."},
   {"t": "step", "h": "The frequency view (topic 7.7)",
