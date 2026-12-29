@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Calculus → Multivariable differentiation",
  "engine": "B",
  "engineName": "Mathematics — partial changes, gradients and paths",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 105,
+ "estMin": 114,
  "overview": {
   "idea": "How a function of two variables changes when one or both variables move.",
   "why": "Likelihoods with two parameters and Jacobians both need partial derivatives.",
@@ -82,7 +82,8 @@
   "Apply equality of mixed partials under continuity conditions.",
   "Use total differentials and the multivariable chain rule.",
   "Compute gradients and directional derivatives.",
-  "Interpret gradient magnitude and direction geometrically."
+  "Interpret gradient magnitude and direction geometrically.",
+  "Decide whether a function of two variables has a limit and is continuous at a point."
  ],
  "prereq": [
   {
@@ -120,7 +121,8 @@
    "Directional derivative: Dᵤf=∇f·u for ‖u‖=1.",
    "Maximum directional derivative equals ‖∇f‖.",
    "Gradient is normal to a level curve.",
-   "Partial derivatives existing at a point do not alone imply differentiability."
+   "Partial derivatives existing at a point do not alone imply differentiability.",
+   "Two paths with different values: no limit. To prove a limit, bound |f − L|. Partial derivatives can exist without continuity."
   ],
   "cards": [
    [
@@ -224,7 +226,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy. GPT-authored draft, 12 November 2026. Exact polynomial derivatives, chain-rule path and directional derivative anchors are verified algebraically. Not production-approved.",
+ "provenance": "v1.10, December 2026: added limits and continuity in two variables, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: slices, total differential, chain rule run, directional derivative; computed with numpy. GPT-authored draft, 12 November 2026. Exact polynomial derivatives, chain-rule path and directional derivative anchors are verified algebraically. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -437,6 +439,122 @@
       }
      ],
      "caption": "A partial derivative is the slope of one slice, with the other variable frozen. The two slices at the same point generally have different slopes."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "limits2",
+   "mins": 9,
+   "title": "Limits and continuity in two variables",
+   "objective": "Decide whether a limit exists at a point, and whether the function is continuous there.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The limit must be the same along every path",
+     "body": "On a line you can approach a point from two sides. In the plane there are endlessly many paths: straight lines, curves, spirals.\nThe limit of f(x, y) at (a, b) is L if f(x, y) is as close to L as you like at ALL points close enough to (a, b), whichever way they lie."
+    },
+    {
+     "t": "step",
+     "h": "Two paths can prove that there is no limit",
+     "body": "Take f(x, y) = xy/(x² + y²) at (0, 0). Along the line y = mx,\n    f = mx²/(x² + m²x²) = m/(1 + m²).\nOn the x-axis (m = 0) this is 0. On y = x (m = 1) it is 1/2. Two paths give two values, so the limit does not exist."
+    },
+    {
+     "t": "step",
+     "h": "Checking all straight lines is not enough",
+     "body": "Take g(x, y) = x²y/(x⁴ + y²). Along y = mx it becomes mx/(x² + m²), which goes to 0 for every m. But along the parabola y = x²,\n    g = x⁴/(x⁴ + x⁴) = 1/2.\nSo g has no limit at (0, 0), although every line gives 0."
+    },
+    {
+     "t": "step",
+     "h": "To prove a limit, bound the function",
+     "body": "Take h(x, y) = x²y/(x² + y²). Since x² ≤ x² + y²,\n    |h(x, y)| ≤ |y|.\nWhen (x, y) goes to (0, 0), |y| goes to 0, so h goes to 0 on every path at once. Polar form shows the same: h = r cos²θ sin θ, and |h| ≤ r."
+    },
+    {
+     "t": "def",
+     "h": "Continuity",
+     "body": "f is continuous at (a, b) if the limit there exists and equals f(a, b).\nSet h(0, 0) = 0 and h is continuous everywhere. No value given to f(0, 0) can make xy/(x² + y²) continuous, because it has no limit."
+    },
+    {
+     "t": "assume",
+     "h": "Partial derivatives do not give continuity",
+     "body": "Set f(0, 0) = 0 for f = xy/(x² + y²). On both axes f is 0, so fₓ(0, 0) = fᵧ(0, 0) = 0. Both exist, yet f is not continuous there.\nWhat does hold:\n    continuous partial derivatives ⇒ differentiable ⇒ continuous.\nNeither arrow can be reversed."
+    }
+   ],
+   "ask": {
+    "q": "Does (x³ + y³)/(x² + y²) have a limit at (0, 0)?",
+    "nudge": "Write x = r cos θ and y = r sin θ. One factor r is left, so the limit is 0."
+   },
+   "visuals": [
+    {
+     "id": "path-values",
+     "kind": "chart",
+     "title": "The value of xy/(x² + y²) on each line through the origin",
+     "alt": "A curve of the value against the direction of approach from 0 to 180 degrees. It is 0 at 0 degrees, 0.5 at 45, 0 at 90, −0.5 at 135 and 0 at 180.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      130,
+      140,
+      150,
+      160,
+      170,
+      180
+     ],
+     "series": [
+      {
+       "label": "value along the line",
+       "y": [
+        0.0,
+        0.171,
+        0.3214,
+        0.433,
+        0.4924,
+        0.4924,
+        0.433,
+        0.3214,
+        0.171,
+        0.0,
+        -0.171,
+        -0.3214,
+        -0.433,
+        -0.4924,
+        -0.4924,
+        -0.433,
+        -0.3214,
+        -0.171,
+        -0.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "direction of the line (degrees)",
+     "ylab": "value of f",
+     "ymin": -0.6,
+     "ymax": 0.6,
+     "marks": [
+      {
+       "x": 45,
+       "label": "y = x"
+      },
+      {
+       "x": 135,
+       "label": "y = −x"
+      }
+     ],
+     "caption": "The value depends on the direction, however close you are to the origin. A limit would need a flat line."
     }
    ]
   },

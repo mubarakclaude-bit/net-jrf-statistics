@@ -6,9 +6,9 @@
   "breadcrumb": "Unit VIII · Multivariate Analysis · Partial and Multiple Correlation",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.8",
+  "version": "1.9",
   "status": "review",
-  "estMin": 90,
+  "estMin": 91,
   "overview": {
     "idea": "How strongly two variables are related once a third is held fixed, and how well several predict one.",
     "why": "A plain correlation can come entirely from a third variable.",
@@ -69,7 +69,8 @@
     "Calculate a first-order partial correlation by controlling one variable.",
     "Interpret partial correlation as correlation between residualised variables.",
     "Calculate the multiple correlation coefficient using the inverse predictor-correlation matrix.",
-    "Relate partial correlations to the precision matrix and identify common exam traps."
+    "Relate partial correlations to the precision matrix and identify common exam traps.",
+    "Test a partial or a multiple correlation with the right degrees of freedom."
   ],
   "prereq": [
     {
@@ -104,7 +105,8 @@
       "For one predictor, R²=r² and R=|r|. For several predictors, 0≤R≤1.",
       "For a non-singular multivariate normal vector, partial correlations are related to the precision matrix K=Σ⁻¹: ρij·rest=−Kij/√(KiiKjj).",
       "The two-predictor formula requires |r₁₂|<1; perfect predictor correlation makes the predictor matrix singular.",
-      "For Gaussian variables, a zero precision-matrix off-diagonal entry corresponds to conditional independence given the remaining coordinates."
+      "For Gaussian variables, a zero precision-matrix off-diagonal entry corresponds to conditional independence given the remaining coordinates.",
+      "Zero tests: partial r uses t with n − 2 − k df; multiple R uses F with p and n − p − 1 df."
     ],
     "cards": [
       [
@@ -208,7 +210,7 @@
       "q": 24
     }
   ],
-  "provenance": "v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py Authored 11 November 2026. No direct official June 2026 PYQ is claimed as an anchor for this topic. The lesson teaches the standard first-order partial-correlation formula, residual interpretation and general multiple-correlation matrix formula; practice questions are original exam-style items.",
+  "provenance": "v1.9, December 2026: added tests for partial and multiple correlation, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py Authored 11 November 2026. No direct official June 2026 PYQ is claimed as an anchor for this topic. The lesson teaches the standard first-order partial-correlation formula, residual interpretation and general multiple-correlation matrix formula; practice questions are original exam-style items.",
   "scenes": [
     {
       "kind": "foundation",
@@ -2135,7 +2137,8 @@
         "q": "Why does the formula simplify to a sum of squared correlations?",
         "nudge": "The predictor correlation r12 is zero."
       },
-      "after": "When predictors are uncorrelated, their individual squared correlations add in R²."
+      "after": "When predictors are uncorrelated, their individual squared correlations add in R².",
+      "ext": true
     },
     {
       "kind": "theory",
@@ -2339,6 +2342,80 @@
           ],
           "caption": "Partial is about one pair. Multiple is about one response and a whole set.",
           "at": 1
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "rtests",
+      "mins": 8,
+      "title": "Tests for partial and multiple correlation",
+      "objective": "Choose the statistic and the degrees of freedom for each kind of correlation.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Partial correlation: a t test",
+          "body": "The data are n observations from a multivariate normal distribution. To test that a partial correlation is 0 with k variables held fixed, use\n    t = r√(n − 2 − k)/√(1 − r²)\nwith n − 2 − k degrees of freedom. With k = 0 this is the test for a simple correlation. In words: each variable held fixed costs one degree of freedom."
+        },
+        {
+          "t": "step",
+          "h": "Example",
+          "body": "With n = 28 and one variable held fixed, r₁₂.₃ = 0.5. Then df = 25 and\n    t = 0.5 × 5/√0.75 = 2.887.\nThe 5% two-sided point of t with 25 df is 2.060, so the partial correlation is significant."
+        },
+        {
+          "t": "formula",
+          "h": "Multiple correlation: an F test",
+          "body": "Let R be the multiple correlation of one variable with p others. To test that the population value is 0, use\n    F = (n − p − 1)R²/(p(1 − R²))\nwith p and n − p − 1 degrees of freedom. This is the overall F test of the regression on the p variables. With 28 observations, 2 other variables and R² = 0.36,\n    F = (25 × 0.36)/(2 × 0.64) = 7.03,\nabove the 5% point 3.385."
+        },
+        {
+          "t": "def",
+          "h": "The distributions behind the tests",
+          "body": "When the population values are 0,\n    r² ~ Beta(1/2, (n − 2)/2)\n    R² ~ Beta(p/2, (n − p − 1)/2).\nSo E(R²) = p/(n − 1), which is not 0. A large R² from few observations proves little."
+        },
+        {
+          "t": "step",
+          "h": "When the population value is not 0",
+          "body": "The t test works only for the value 0. For another value of ρ, or an interval, use Fisher's transformation\n    z = ½ ln((1 + r)/(1 − r)).\nIt is nearly normal with standard deviation 1/√(n − 3), or 1/√(n − k − 3) for a partial correlation. In the example z = 0.549 with standard deviation 1/√24 = 0.204."
+        }
+      ],
+      "ask": {
+        "q": "You have n = 20 and hold two variables fixed. How many degrees of freedom does the t test for the partial correlation have?",
+        "nudge": "Start from n − 2 and take off one for each variable held fixed: 16."
+      },
+      "visuals": [
+        {
+          "id": "which-r-test",
+          "kind": "compare",
+          "title": "Three correlations, three tests of zero",
+          "alt": "Three columns. Simple correlation: t with n − 2 df. Partial correlation with k variables fixed: t with n − 2 − k df. Multiple correlation with p variables: F with p and n − p − 1 df.",
+          "at": 2,
+          "cols": [
+            {
+              "h": "Simple",
+              "tone": "ac",
+              "items": [
+                "One pair",
+                "t, df n − 2"
+              ]
+            },
+            {
+              "h": "Partial",
+              "tone": "ok",
+              "items": [
+                "One pair, k held fixed",
+                "t, df n − 2 − k"
+              ]
+            },
+            {
+              "h": "Multiple",
+              "tone": "och",
+              "items": [
+                "One against p together",
+                "F, df p and n − p − 1"
+              ]
+            }
+          ],
+          "caption": "A multiple correlation is never negative, so its test is an F test with one tail."
         }
       ]
     },

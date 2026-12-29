@@ -6,9 +6,9 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · MLE of mean vector and covariance",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.9",
+ "version": "1.10",
  "status": "review",
- "estMin": 102,
+ "estMin": 109,
  "overview": {
   "idea": "The maximum likelihood estimates of a mean vector and a covariance matrix.",
   "why": "The divisor, n or n − 1, decides whether the estimate is unbiased.",
@@ -84,7 +84,8 @@
   "Obtain the mean vector MLE as the sample mean vector.",
   "Obtain the covariance MLE using divisor n.",
   "Distinguish the MLE from unbiased sample covariance using n−1.",
-  "Compute both estimators and recognise rank constraints."
+  "Compute both estimators and recognise rank constraints.",
+  "Use the distribution of the sample mean vector."
  ],
  "prereq": [
   {
@@ -120,7 +121,8 @@
    "Relation: Σ̂=((n−1)/n)S.",
    "Each outer product is p×p; the estimate is symmetric positive semidefinite.",
    "June 2026 Q37: centred sum [[6,3],[3,2]], MLE [[2,1],[1,2/3]], option D.",
-   "rank(Σ̂)≤min(p,n−1); if n≤p, it is singular."
+   "rank(Σ̂)≤min(p,n−1); if n≤p, it is singular.",
+   "x̄ ~ N_p(μ, Σ/n), independent of S. Known Σ: n(x̄ − μ₀)′Σ⁻¹(x̄ − μ₀) ~ χ² with p df."
   ],
   "cards": [
    [
@@ -219,7 +221,7 @@
    "q": 37
   }
  ],
- "provenance": "v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: symbols set as they are written on paper (teach_notation.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: MLE vs unbiased ellipse, variance profile likelihood, bias factor; every number computed in visuals_mv7.py Authored 11 November 2026. June 2026 Paper 2 Q37: observations (1,2)', (4,4)', (4,3)'; x̄=(3,3)' and centred outer-product sum [[6,3],[3,2]]. Divide by n=3 to obtain [[2,1],[1,2/3]], official option D. The unbiased covariance divides by n−1=2.",
+ "provenance": "v1.10, December 2026: added the distribution of the sample mean vector, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: symbols set as they are written on paper (teach_notation.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: MLE vs unbiased ellipse, variance profile likelihood, bias factor; every number computed in visuals_mv7.py Authored 11 November 2026. June 2026 Paper 2 Q37: observations (1,2)', (4,4)', (4,3)'; x̄=(3,3)' and centred outer-product sum [[6,3],[3,2]]. Divide by n=3 to obtain [[2,1],[1,2/3]], official option D. The unbiased covariance divides by n−1=2.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1796,6 +1798,69 @@
       }
      ],
      "caption": "The shortfall is Σ/n: 33 percent for n = 3, 10 percent for n = 10. Simulation of 20,000 samples agrees with (n − 1)/n at n = 3 and n = 10."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "xbar",
+   "mins": 7,
+   "title": "The distribution of the sample mean vector",
+   "objective": "State the distribution of the sample mean vector and use it for tests and linear combinations.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The result",
+     "body": "If X₁, …, Xₙ are independent N_p(μ, Σ), then\n    x̄ ~ N_p(μ, Σ/n).\nIn words: the mean vector is right on average, and every variance and covariance is divided by n. The correlations do not change."
+    },
+    {
+     "t": "step",
+     "h": "Why",
+     "body": "x̄ is a linear combination of independent normal vectors, so it is normal. Its mean is (1/n)·nμ = μ. Its covariance matrix is (1/n²)·nΣ = Σ/n.\nx̄ is also independent of the sample covariance matrix S. If the data are not normal, the central limit theorem still makes √n(x̄ − μ) nearly N_p(0, Σ) for large n."
+    },
+    {
+     "t": "step",
+     "h": "One linear combination",
+     "body": "For a fixed vector a, a′x̄ ~ N(a′μ, a′Σa/n).\nLet Σ have rows (2, 1) and (1, 2), and n = 12. For the sum of the two means, a = (1, 1) and a′Σa = 2 + 2 + 2 × 1 = 6. The variance is 6/12 = 0.5."
+    },
+    {
+     "t": "formula",
+     "h": "Testing a mean vector when Σ is known",
+     "body": "Under H₀: μ = μ₀,\n    n(x̄ − μ₀)′Σ⁻¹(x̄ − μ₀) ~ χ² with p df.\nWith the same Σ, n = 12 and x̄ − μ₀ = (1, 0), Σ⁻¹ has first diagonal entry 2/3. The statistic is 12 × 2/3 = 8, above the 5% point 5.991, so H₀ is rejected.\nIf Σ is unknown, S replaces it and the statistic is Hotelling's T²."
+    }
+   ],
+   "ask": {
+    "q": "The sample size is multiplied by 4. What happens to the covariance matrix of x̄, and to the correlations between its components?",
+    "nudge": "Every entry of Σ/n is divided by the same number."
+   },
+   "visuals": [
+    {
+     "id": "known-unknown",
+     "kind": "compare",
+     "title": "Testing μ = μ₀: is Σ known?",
+     "alt": "Two columns. Σ known: n(x̄ − μ₀)′Σ⁻¹(x̄ − μ₀), chi-square with p df. Σ unknown: use S in place of Σ, Hotelling's T², referred to F with p and n − p df.",
+     "at": 3,
+     "cols": [
+      {
+       "h": "Σ known",
+       "tone": "ok",
+       "items": [
+        "Use Σ⁻¹",
+        "χ² with p df",
+        "Any n"
+       ]
+      },
+      {
+       "h": "Σ unknown",
+       "tone": "och",
+       "items": [
+        "Use S⁻¹: Hotelling's T²",
+        "(n − p)T²/(p(n − 1)) is F with p and n − p df",
+        "Needs n > p"
+       ]
+      }
+     ],
+     "caption": "The same pair as the z test and the t test for one variable."
     }
    ]
   },
