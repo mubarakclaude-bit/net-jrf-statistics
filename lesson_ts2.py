@@ -104,7 +104,7 @@ S.append({
          "caption": "The ACF and PACF of an AR(2). Setting φ₂ = 0 makes it an AR(1), where the PACF should show exactly one non-zero stem."},
  "body": [
   "Start at φ₁ = 0.7, φ₂ = 0. This is an AR(1). The ACF decays geometrically as 0.7ᵏ — 0.700, 0.490, 0.343, 0.240 — while the PACF shows a single stem at lag 1 and nothing after. That single stem is the identification signal: PACF cut-off at lag 1 means AR(1). Simulated values at φ = 0.7 were 0.7001, 0.4903, 0.3433 and 0.1686 at lags 1, 2, 3 and 5, matching φᵏ to three decimals.",
-  "Now set φ₂ = 0.3. The PACF gains a second stem and cuts off at lag 2 — AR(2). The ACF still decays, but no longer as a simple geometric: ρ₁ = φ₁/(1 − φ₂) = 0.5/0.7 = 0.7143 and ρ₂ = 0.6571, which decay more slowly than 0.7143² would.",
+  "Now set φ₁ = 0.5 and φ₂ = 0.3. The PACF gains a second stem and cuts off at lag 2 — AR(2). The ACF still decays, but no longer as a simple geometric: ρ₁ = φ₁/(1 − φ₂) = 0.5/0.7 = 0.7143 and ρ₂ = 0.6571, which decay more slowly than 0.7143² would.",
   "Try φ₁ = −0.7, φ₂ = 0. The ACF alternates in sign — −0.7, +0.49, −0.343 — while the PACF still has exactly one stem, now negative. The SIGN pattern tells you about the coefficient; the CUT-OFF tells you about the order. Keep the two readings separate.",
   "Now try φ₁ = 0.3, φ₂ = −0.7. Both roots are complex, and the ACF becomes a damped sine wave that crosses zero repeatedly. This is still an AR(2) and the PACF still cuts off at lag 2 — an oscillating ACF is not a sign of an MA component.",
   "The thing to carry away is that the PACF's cut-off point is stable and readable across all of these, while the ACF's shape changes a great deal. For an AR, the PACF is the function that answers the question."],
@@ -392,7 +392,7 @@ S.append({
   "State the identification rule for AR, MA and ARMA without hesitating over which function is which.",
   "Explain why the ACF of an MA cuts off exactly, from the disjoint shock windows.",
   "Explain why the PACF of an AR cuts off, from the regression interpretation.",
-  "Compute the bands as ±2/√n and apply them pointwise rather than lag by lag.",
+  "Compute the bands as ±2/√n and apply them pointwise: each lag is judged on its own, so over twenty lags one or two will fall outside by chance.",
   "Recover φ from an AR(1) ACF and the invertible θ from an MA(1) ρ₁.",
   "Use φₚₚ = φₚ to read the last coefficient off the PACF.",
   "Recognise the |ρ₁| ≤ 0.5 bound for an MA(1) and use it to rule a model out.",

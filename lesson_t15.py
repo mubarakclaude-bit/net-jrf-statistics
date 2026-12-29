@@ -159,7 +159,7 @@ S.append({
   {"say": "State the answer.",
    "math": "C, A, B, D, E  →  option (D)",
    "why": "Hypothesis, assumptions, calculation, comparison, inference. The official answer is D; the response sheet shows A was marked, which is the A-before-C error specifically."}],
- "after": "Worth noticing how this question was built. One option has an impossible order (comparing before computing) and is there to be discarded quickly. Two options share the A-before-C error, which is the real discriminator. Reasoning from 'what would I be checking, and against what?' settles it in one line, whereas trying to recall a memorised sequence under time pressure is exactly how the wrong option gets picked."})
+ "after": "Worth noticing how this question was built. Options B and C have an impossible order, comparing before computing, and can be discarded quickly. Options A and C share the A-before-C error, which is the real discriminator. Reasoning from 'what would I be checking, and against what?' settles it in one line, whereas trying to recall a memorised sequence under time pressure is exactly how the wrong option gets picked."})
 
 S.append({
  "kind": "recall", "id": "s5", "mins": 2,
@@ -266,7 +266,7 @@ S.append({
  "solution": [
   {"say": "(a) Compute from the complement.",
    "math": "P(at least one rejection) = 1 − (1 − 0.05)^m\nm = 1:   1 − 0.95    = 0.050\nm = 5:   1 − 0.95⁵   = 0.226\nm = 10:  1 − 0.95¹⁰  = 0.401\nm = 20:  1 − 0.95²⁰  = 0.642",
-   "why": "Independence lets the probabilities of not rejecting multiply. Note how fast it grows: by ten tests it is already more likely than not that nothing has gone wrong except chance."},
+   "why": "Independence lets the probabilities of not rejecting multiply. Note how fast it grows: with ten tests the chance of at least one false rejection is already 40%, and with fourteen it passes one half."},
   {"say": "(b) Name it.",
    "math": "the family-wise error rate (FWER)",
    "why": "'Family' means the whole collection of tests being considered together. The per-test rate stays at 0.05 throughout; it is the rate for the family that has moved."},

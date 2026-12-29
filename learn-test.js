@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       ' prereq=' + (ov.match(/Before you start/) ? 'yes' : 'no') +
       ' sceneRows=' + await page.locator('.scrow').count() +
       ' refs=' + await page.locator('.refrow').count() +
-      ' twoProgressBars=' + (/Progress A/.test(ov) && /Progress B/.test(ov)));
+      ' readingApartFromMastery=' + (/All sections/.test(ov) && /Only the mastery test shows what you know/.test(ov)));
 
   // ---- walk every scene
   await page.click('.scrow'); await page.waitForTimeout(350);

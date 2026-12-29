@@ -6,9 +6,70 @@
   "breadcrumb": "Module 9 · R Programming · Lists, factors and formatting",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.7",
+  "version": "1.10",
   "status": "review",
   "estMin": 65,
+  "overview": {
+    "idea": "How R stores mixed objects and categories, and how it displays them.",
+    "why": "Extraction brackets and factor codes decide what the output looks like.",
+    "level": 1,
+    "levelWhy": "Learn three brackets and one factor rule.",
+    "look": {
+      "rows": [
+        [
+          "L",
+          [
+            "list(a = 5, b = \"x\")"
+          ]
+        ],
+        [
+          "L[\"a\"]",
+          [
+            [
+              "a list",
+              "still boxed"
+            ]
+          ]
+        ],
+        [
+          "L[[\"a\"]]",
+          [
+            [
+              "5",
+              "the value itself"
+            ]
+          ]
+        ]
+      ],
+      "note": "Single brackets keep the box. Double brackets open it."
+    },
+    "route": [
+      [
+        "s1",
+        "Picture a container"
+      ],
+      [
+        "s2",
+        "Learn the extraction operators"
+      ],
+      [
+        "s3",
+        "Open a nested list"
+      ],
+      [
+        "s5",
+        "Learn factors"
+      ],
+      [
+        "s6",
+        "Read factor codes"
+      ],
+      [
+        "s7",
+        "Separate display from data"
+      ]
+    ]
+  },
   "objectives": [
     "Create and index lists, including nested elements.",
     "Distinguish [ ], [[ ]] and $ extraction.",
@@ -164,7 +225,7 @@
     "note": "Platform mastery settings; not an NTA rule."
   },
   "anchors": [],
-  "provenance": "v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: added 4 visuals (extraction types, nested extraction chain, levels and codes, display versus number); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t7: Lists, factors, display and formatting. Content aligned to official base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated list-extraction solution attached to the formatting guided question.",
+  "provenance": "v1.10, December 2026: statements corrected after a second reading of every lesson. v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.2, December 2026: added 4 visuals (extraction types, nested extraction chain, levels and codes, display versus number); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t7: Lists, factors, display and formatting. Content aligned to official base R documentation; no unsupported PYQ anchor is claimed. Independent audit 2026-11-14 replaced the unrelated list-extraction solution attached to the formatting guided question.",
   "scenes": [
     {
       "kind": "foundation",
@@ -459,6 +520,36 @@
             }
           ],
           "caption": "Each [[ ]] or $ removes one layer. Only after the list layers are gone can [2] pick a number. x$p$q and x[[\"p\"]][[\"q\"]] are two ways of writing the same walk."
+        },
+        {
+          "id": "parts-1",
+          "kind": "anatomy",
+          "title": "One bracket or two",
+          "alt": "The formula L [[ \"a\" ]]. L: a list; [[: open the box; \"a\": which element; ]]: you get the element itself.",
+          "at": 1,
+          "parts": [
+            {
+              "text": "L",
+              "label": "a list",
+              "tone": "dim"
+            },
+            {
+              "text": "[[",
+              "label": "open the box",
+              "tone": "ac"
+            },
+            {
+              "text": "\"a\"",
+              "label": "which element",
+              "tone": "och"
+            },
+            {
+              "text": "]]",
+              "label": "you get the element itself",
+              "tone": "ok"
+            }
+          ],
+          "caption": "L[\"a\"] keeps the box: the result is still a list, of length 1. For L = list(a = 1:3), length(L[[\"a\"]]) is 3 and length(L[\"a\"]) is 1."
         }
       ]
     },
@@ -774,9 +865,9 @@
       },
       "solution": [
         {
-          "say": "Apply format() with two decimal places.",
-          "math": "y=format(12.3456,nsmall=2) gives the character string \"12.35\".",
-          "why": "format() creates a character representation suitable for display."
+          "say": "Apply format() with nsmall=2.",
+          "math": "y=format(12.3456,nsmall=2) gives the character string \"12.3456\".",
+          "why": "format() returns text. nsmall=2 asks for at least two decimal places: it turns 12 into \"12.00\", but it does not shorten 12.3456. For \"12.35\", use format(round(x,2),nsmall=2)."
         },
         {
           "say": "Check the types of both objects.",

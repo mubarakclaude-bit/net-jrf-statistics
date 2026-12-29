@@ -218,7 +218,7 @@ S.append({
    "why": "A Poisson has infinitely many possible values, so the categories must be closed off with an open class. Giving it the remainder guarantees ΣEᵢ = 100 exactly, which is the check from section 4."},
   {"say": "Check the expected counts against the adequacy rule, and act on what you find.",
    "blank": {"prompt": "Which categories fail the minimum-expected-count rule, and what do you do?",
-             "answer": "3, 4 and '5 or more' are below 5 (5.289 is borderline), so pool them into a single '3 or more' class",
+             "answer": "4 and '5 or more' are below 5, and still are when joined (1.501), so pool them with 3 into a single '3 or more' class",
              "accept": ["4 and 5+ are too small, pool 3,4,5+ into '3 or more'",
                         "pool the last three into 3 or more",
                         "merge 3, 4 and 5+ since 1.23 and 0.27 are below 5"],
@@ -251,7 +251,7 @@ S.append({
   {"t": "step", "h": "Pooling, and the discipline it requires",
    "body": "When a category's expected count is too small, merge it with an adjacent category and recompute. Two rules govern it. Merge by adjacency and by subject-matter sense — the open tail class of a Poisson, the extreme categories of an ordered variable — and never by which merge would change the verdict. And recount k afterwards: the degrees of freedom use the number of categories you actually tested, which is what section 6 did when 6 classes became 4."},
   {"t": "def", "h": "Yates' correction",
-   "body": "For a 2 by 2 contingency table only, Yates' continuity correction replaces the statistic by Σ(|Oᵢ − Eᵢ| − 0.5)²/Eᵢ. It compensates for the discreteness of counts in the smallest possible table, where the approximation is worst, and it always makes the statistic smaller — so it is conservative. It applies to 2 by 2 tables and to nothing else: not to goodness of fit, not to larger tables. A question asking where Yates' correction applies is asking exactly this."},
+   "body": "For a 2 by 2 contingency table only, Yates' continuity correction replaces the statistic by Σ(|Oᵢ − Eᵢ| − 0.5)²/Eᵢ. It compensates for the discreteness of counts in the smallest possible table, where the approximation is worst, and it makes the statistic smaller, so it is conservative. (When |Oᵢ − Eᵢ| is under 0.5, the corrected difference is taken as 0.) It applies to 2 by 2 tables and to nothing else: not to goodness of fit, not to larger tables. A question asking where Yates' correction applies is asking exactly this."},
   {"t": "step", "h": "When the approximation cannot be rescued",
    "body": "If pooling would destroy the categories that the question is about, or the total sample is simply small, the honest route is an exact test — Fisher's exact test for a 2 by 2 table, or an exact multinomial calculation. The approximation is a convenience, and when its condition fails the answer is a different test rather than a bolder use of this one."}],
  "ask": {
@@ -288,7 +288,7 @@ S.append({
    "why": "Both totals agree, so the expected counts are consistent and Σ(O − E) = 0 as it must be."},
   {"say": "Compute the four terms.",
    "math": "(100 − 90)²/90 = 100/90 = 1.111\n(18 − 30)²/30  = 144/30 = 4.800\n(24 − 30)²/30  = 36/30  = 1.200\n(18 − 10)²/10  = 64/10  = 6.400",
-   "why": "Laid out one per line, as in section 4. The fourth term is the largest despite having the smallest absolute discrepancy of the four — 8 against 12 for the second term — because its denominator is the smallest."},
+   "why": "Laid out one per line, as in section 4. The fourth term is the largest although its absolute discrepancy is not: 8, against 12 for the second term and 10 for the first. Its denominator is the smallest."},
   {"say": "Add, count the degrees of freedom, and conclude.",
    "math": "χ² = 1.111 + 4.800 + 1.200 + 6.400 = 13.511\ndf = k − 1 − m = 4 − 1 − 0 = 3\nχ²(0.05, 3) = 7.815,  13.511 > 7.815 ⟹ reject",
    "why": "Nothing was estimated, so m = 0. The 9:3:3:1 ratio is rejected at the 5% level, and the dominant term identifies the double-recessive category as the source."}]})

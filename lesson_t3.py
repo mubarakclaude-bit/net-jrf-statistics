@@ -240,7 +240,7 @@ scene(kind="guided", title="Transfer — the UMVUE of θ², and why it is not th
   {"say":"Apply Lehmann–Scheffé.","math":"UMVUE of θ²  =  (n+2)/n · X₍ₙ₎²"},
   {"say":"Now square the UMVUE of θ and compare.","math":"[ (n+1)/n · X₍ₙ₎ ]² = (n+1)²/n² · X₍ₙ₎²   versus   (n+2)/n · X₍ₙ₎² = n(n+2)/n² · X₍ₙ₎²"},
   {"say":"They differ.","math":"(n+1)² = n² + 2n + 1   and   n(n+2) = n² + 2n.   The squared estimator is larger by X₍ₙ₎²/n², so it is biased upward for θ²."}),
- answer="The UMVUE of θ² is (n+2)/n · X₍ₙ₎². Squaring the UMVUE of θ gives (n+1)²/n² · X₍ₙ₎², which overstates θ² by X₍ₙ₎²/n² on average and is therefore not the UMVUE.",
+ answer="The UMVUE of θ² is (n+2)/n · X₍ₙ₎². Squaring the UMVUE of θ gives (n+1)²/n² · X₍ₙ₎², which is larger than the UMVUE by X₍ₙ₎²/n², so on average it overstates θ² and is not the UMVUE.",
  check="The comparison was part of the question, not a flourish — answering with the formula alone leaves marks on the table. And notice what this kills: the habit, built up in the MLE topic, of transforming an estimator and keeping the label. The MLE is invariant; the UMVUE is not. If a question asks for the UMVUE of a function of θ, you must derive it from scratch.")
 
 scene(kind="summary", title="What you should now be able to do unaided", mins=3,
