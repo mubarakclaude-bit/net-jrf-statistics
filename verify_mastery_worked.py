@@ -2175,7 +2175,7 @@ add("pr-t5-m-12", ["Ratio: 15/6 = 2.5 > 1, so overdispersed: negative binomial."
                    "1/p = 2.5 gives p = 0.4.",
                    "Then rq/p = 1.5r = 6, so r = 4."], L="C")
 
-M("pr-t5-m-13", "Tool: variance/mean is q (binomial), 1/p (negative binomial), q/p (geometric), 1 (Poisson).",
+M("pr-t5-m-13", "Tool: variance/mean is q (binomial), 1/p (negative binomial, failures), q/p (geometric, trials), 1 (Poisson).",
   {"B": "1/p > 1 for every p", "D": "a geometric with p = 0.5 also has ratio 1"})
 
 v14 = 10 * 0.4 * 0.6 * F(40, 49)
@@ -2248,7 +2248,7 @@ add("pr-t6-m-09", ["N(μ, σ²): the second parameter is the variance.",
 
 add("pr-t6-m-10", ["Standardise: (12 − 10)/2 = 1.",
                    "P(X ≤ 12) = Φ(1).",
-                   "Trap: Φ(2) divides by the variance."], L="B")
+                   "Trap: Φ(.5) divides by the variance."], L="B")
 
 add("pr-t6-m-11", ["χ²_ν has mean ν.",
                    "= 6.",

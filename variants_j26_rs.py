@@ -759,7 +759,7 @@ def g_ident():           # 55125114562
         def say(own, other, nm):
             exc = [x for x in allx if x not in own]
             return "(%s) excludes %s" % (nm, ", ".join("x%s" % "₀₁₂₃"[x] for x in exc) if exc else "no exogenous variable")
-        why = ("With G = 2 equations, an equation is identified when it excludes at least G − 1 = 1 exogenous variable that appears elsewhere in the system "
+        why = ("Each equation here has one endogenous variable on its right side, so it is identified when it excludes at least one exogenous variable that appears elsewhere in the system "
                "(order condition; with two equations and non-zero coefficients this also satisfies the rank condition). %s and %s, so: %s. "
                "Trap: including more exogenous variables in an equation makes it harder, not easier, to identify.") % (
                say(e1, e2, "i"), say(e2, e1, "ii"), corr.lower())
@@ -984,7 +984,7 @@ def g_bias():            # 55125114556
         dis = [x for x in dict.fromkeys(v2(cv) for cv in cands) if x != v2(bias)][:3]
         stem = ("In the regression model y = Xβ + u with two regressors, X′X = %s and E(X′u) = δ = %s (X fixed). If b = (X′X)⁻¹X′y is the OLS estimator, "
                 "then E(b − β) is") % (mat(XX), v2(d))
-        why = ("b − β = (X′X)⁻¹X′u, so E(b − β) = (X′X)⁻¹E(X′u) = (X′X)⁻¹δ. Here (X′X)⁻¹ = %s (determinant %s), and multiplying by δ gives %s. "
+        why = ("b − β = (X′X)⁻¹X′u, so E(b − β) = (X′X)⁻¹E(X′u) = (X′X)⁻¹δ. Here (X′X)⁻¹ = %s (det(X′X) = %s), and multiplying by δ gives %s. "
                "OLS is unbiased only when E(X′u) = 0. Trap: (X′X)δ multiplies instead of solving, and δ alone forgets (X′X)⁻¹.") % (mat(inv), ff(det), v2(bias))
         out.append((stem, v2(bias), dis, why))
     for b1, b2, s11, s12, s22 in [(2, 3, 10, 4, 8), (1, -2, 5, 2, 6), (F(1,2), 4, 8, -2, 5), (3, 1, 20, 10, 9)]:

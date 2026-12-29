@@ -649,7 +649,7 @@ I.append(q(17, "multi", "hard",
  "Consider Bonferroni's inequality and the complement route.",
  ["A, B and C only", "A and C only", "B and D only", "A, B, C and D"],
  "A",
- "A is true — Bonferroni follows from inclusion–exclusion alone. B is true, and it is why Bonferroni is the standard multiple-testing tool. C is true: at p = 0.2 with seven events the bound is 1.4. D is false — under positive dependence the product route understates the union, so it errs in a specific direction, not conservatively.",
+ "A is true — Bonferroni follows from inclusion–exclusion alone. B is true, and it is why Bonferroni is the standard multiple-testing tool. C is true: at p = 0.2 with seven events the bound is 1.4. D is false — under negative dependence the product route understates the union, so it is not a safe bound.",
  statements=["Bonferroni's bound P(∪Aᵢ) ≤ ΣP(Aᵢ) holds with no assumption about dependence.",
              "The exact value 1 − ∏P(Aᵢᶜ) requires independence, which is why Bonferroni is preferred for correlated tests.",
              "Bonferroni's bound can exceed 1 and so be vacuous.",
@@ -658,7 +658,7 @@ I.append(q(17, "multi", "hard",
   (True, "True. It is inclusion–exclusion truncated after the first sum; the discarded overlap terms are non-negative, so the truncation over-estimates whatever the dependence."),
   (True, "True. Hypotheses in a real study share outcomes, covariates or subjects, so the product rule is unavailable while the bound still holds. The cost is slight conservatism: 0.0025 per test against the exact 0.00256 at α = 0.05, m = 20."),
   (True, "True. Seven events at probability 0.2 give a bound of 1.4 against an exact 0.7903 — valid and useless. The bound is only informative when overlaps are small."),
-  (False, "False, and the error is directional rather than safe. With positively dependent events failures cluster, so P(none) EXCEEDS the product and the route understates the union; with negative dependence it overstates. It is simply wrong without independence, not conservative."))))
+  (False, "False, and the error is directional rather than safe. With positively dependent events, P(none) EXCEEDS the product and the route overstates the union; with negative dependence it understates. It is simply wrong without independence, not conservative."))))
 
 I.append(q(18, "numeric", "hard",
  "Two fair coins are tossed. A = 'first is heads', B = 'second is heads', C = 'the coins agree'. Then P(A ∩ B ∩ C) and P(A)P(B)P(C) are:",

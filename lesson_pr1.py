@@ -584,7 +584,7 @@ I.append(q(7, "single", "moderate",
  "P(X₍₁₎ > x) = [1 − F(x)]ⁿ = (e^(−x/θ))ⁿ = e^(−nx/θ), which is the survival function of an exponential with mean θ/n. So the minimum of n exponentials is exponential again with the rate multiplied by n — a consequence of the memoryless property, and why a series system of many components fails early."))
 
 I.append(q(8, "single", "moderate",
- "For a sample from any distribution symmetric about μ, the sample median has expectation:",
+ "For a sample from any distribution that is symmetric about μ and has a finite mean, the sample median has expectation:",
  ["μ, for every sample size", "μ only as n → ∞",
   "the population mean only if the population is normal", "μ only for odd n"],
  "A",
@@ -626,7 +626,7 @@ I.append(q(12, "multi", "moderate",
   (True, "True. The maximum is at most x exactly when all n observations are, and independence of the sample makes that a product."),
   (False, "False. Order statistics are never independent: X₍₁₎ ≤ X₍ₙ₎ always holds, which no pair of independent continuous variables satisfies."),
   (True, "True. Expectation is linear, so the mean of a difference is the difference of the means whatever the dependence. Only the VARIANCE of the range needs the covariance."),
-  (False, "False. That expression is P(not all observations exceed x), a different event. The minimum's cdf is 1 − [1 − F(x)]ⁿ."))))
+  (False, "False. That expression is P(not all observations are at most x) = P(X₍ₙ₎ > x), a different event. The minimum's cdf is 1 − [1 − F(x)]ⁿ."))))
 
 I.append(q(13, "numeric", "moderate",
  "Ten independent components each have exponential lifetime with mean 500 hours. The expected time to the FIRST failure is:",
