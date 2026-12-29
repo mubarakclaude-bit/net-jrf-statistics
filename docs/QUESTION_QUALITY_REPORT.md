@@ -182,3 +182,11 @@ answer as in section M. Charts marked "Drawn for ..." use example numbers, becau
 
 One fault was found on the way: the function that keeps labels inside a drawing read the size of an arrowhead instead of the size of the drawing, so all state
 diagrams in the bank, 78 of them already live, had lost their labels. It is corrected, and `tests/explain.test.js` now checks every state diagram for it.
+
+## O. Order statistics, intervals, observed counts and bounds, 29 December 2026
+
+190 more Statistics questions have a chart, so 1,004 of the 6,376 questions have one. No answer, step or note changed. The area chart (`area`) has eleven more
+densities, among them beta, t, F, Laplace, Weibull, Cauchy and the largest of n exponential values. It now covers order statistics, sampling
+distributions, and the pivot behind a confidence interval. New drawings: a distribution function with its jumps (`cdf`), observed beside expected counts with
+the chi-square value (`counts`), and the bounds of Markov and Chebyshev (`bound`). Each chart is held against the keyed answer as in section M, and
+`tests/explain.test.js` also checks every density against its distribution function, mean and spread. The captions were read once and are not checked by machine.
