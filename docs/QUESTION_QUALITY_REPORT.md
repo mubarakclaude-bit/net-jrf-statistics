@@ -164,3 +164,11 @@ score 94.7). Each question was solved again and every answer in the bank stayed 
 on our own working alone. 215 answers have a computed check and 57 have a written reason. The facts on official statistics (12 questions) come from
 general knowledge and were not looked up again. In two questions of Paper II 2016 (Q12 and Q13) the printed choice differs a little from the exact
 value; the explanation says so.
+
+## M. Charts at the question's own numbers, 29 December 2026
+
+190 more Statistics questions have a chart, so 638 of the 6,376 questions have one. No answer, step or note changed. The new charts cover binomial, waiting-time,
+Poisson and without-replacement counts (`pmf`), shaded areas under a density and the size and power of a test (`area`), total probability and Bayes' theorem
+(`causes`), and two dice (`dice2`). They are listed in `teach/question-charts.json`. `tools/question-charts.js` refuses a chart whose own numbers do not lead to
+the keyed answer, and `tests/explain.test.js` repeats that check on the built bank. The check covers the numbers, not the wording of the captions, which was read once.
+Most of the other questions still have only the drawing in the lesson they link to; many of them ask for a fact or a proof, where a chart would add little.

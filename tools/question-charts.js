@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/* Charts for bank questions, drawn at the question's own numbers.
+ *
+ *   node tools/question-charts.js apply    check every chart in teach/question-charts.json, then write them into the seeds
+ *   node tools/question-charts.js check    the same check, and that the seeds hold exactly these charts (CI: tests/explain.test.js)
+ *
+ * One entry per question: { id, viz, is }. "is" ties the picture to the answer: an expression that must give the keyed
+ * option's number (or true), as in teach/. Besides the arithmetic of tools/teach.js it may use
+ *   v("label") or v(0)   a number the chart itself shows        f(k)   the height of the bar at k (chart "pmf")
+ *   post(i)              the share of cause i (chart "causes")
+ * so a chart with a wrong parameter cannot be written. */
+const fs = require("fs"), path = require("path"), { ROOT, SEED } = require("./seed-docs"), teach = require("./teach");
+const FILE = path.join(ROOT, "teach", "question-charts.json"), read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
+
+function library() {
+  return Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\nreturn {VIZ, VDIST};")();
+}
+function check(entries, find, L = library()) {
+  const errs = [], seen = new Set();
+  for (const e of entries) {
+    const bad = m => errs.push(e.id + ": " + m), q = find(e.id), C = L.VIZ[e.viz.type];
+    if (seen.has(e.id)) bad("listed twice"); seen.add(e.id);
+    if (!q) { bad("no such question"); continue; }
+    if (!C) { bad("no chart " + e.viz.type); continue; }
+    let st, rd; try { st = C.init(e.viz); rd = C.draw(st).read; } catch (x) { bad("does not draw: " + x.message); continue; }
+    if (!e.viz.cap || e.viz.cap.length < 30) bad("say what the picture shows (cap)");
+    for (const l of [].concat(e.viz.show || [])) if (!rd.some(r => r[0] === l)) bad("no readout " + l + " among " + rd.map(r => r[0]).join(", "));
+    const num = r => r[2] !== undefined ? r[2] : +String(r[1]).replace("−", "-");
+    const v = l => { const r = typeof l === "number" ? rd[l] : rd.find(x => x[0] === l); if (!r) throw Error("no readout " + l); return num(r); };
+    const f = k => L.VDIST[st.d].f(k, st.a), post = i => st.pr[i] * st.l[i] / st.pr.reduce((s, p, j) => s + p * st.l[j], 0);
+    if (st.pr && Math.abs(st.pr.reduce((a, b) => a + b, 0) - 1) > 1e-9) bad("the causes' probabilities do not add to 1");
+    const k = "ABCD".indexOf(q.answer), key = q.options && q.options.length && k >= 0 && q.answer.length === 1 ? q.options[k] : q.answer;
+    try { const got = teach.calc(e.is, { v, f, post }); if (!teach.matches(got, key)) bad("the check gives " + JSON.stringify(got) + " but the keyed answer is " + key); } catch (x) { bad(e.is + ": " + x.message); }
+  }
+  return errs;
+}
+module.exports = { check, library, FILE };
+if (require.main === module) {
+  const cmd = process.argv[2], entries = JSON.parse(fs.readFileSync(FILE, "utf8")), at = {}, sets = {};
+  for (const s of fs.readdirSync(SEED).filter(f => f.endsWith(".json"))) { const d = JSON.parse(fs.readFileSync(path.join(SEED, s), "utf8")); if (Array.isArray(d.items)) { sets[s] = d; for (const q of d.items) if (q && q.id) at[q.id] = [s, q]; } }
+  const errs = check(entries, id => at[id] && at[id][1]);
+  if (cmd === "check") for (const e of entries) if (at[e.id] && JSON.stringify(at[e.id][1].viz) !== JSON.stringify(e.viz)) errs.push(e.id + ": the seed holds another chart; run apply");
+  if (errs.length || !["apply", "check"].includes(cmd)) { console.log(errs.length ? "FAILED (nothing written)\n  " + errs.join("\n  ") : "usage: question-charts.js apply | check"); process.exit(1); }
+  if (cmd === "apply") for (const s of new Set(entries.map(e => at[e.id][0]))) {
+    for (const e of entries) if (at[e.id][0] === s) at[e.id][1].viz = e.viz;
+    teach.save(s.replace(/\.json$/, ""), sets[s]);
+  }
+  console.log((cmd === "apply" ? "applied " : "checked ") + entries.length + " charts against their questions");
+}

@@ -41,7 +41,7 @@ M.Phi = z => 0.5 + M.integ(x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), 0
 M.det = A => A.length === 1 ? A[0][0] : A[0].reduce((s, x, j) => s + (j % 2 ? -1 : 1) * x * M.det(A.slice(1).map(r => r.filter((_, k) => k !== j))), 0);
 M.mul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
 M.near = (a, b, t = 1e-6) => Array.isArray(a) ? a.length === b.length && a.every((x, i) => M.near(x, b[i], t)) : Math.abs(a - b) <= t;
-const calc = e => Function(...Object.keys(M), '"use strict";return (' + e + ")")(...Object.values(M));
+const calc = (e, more = {}) => { const all = { ...M, ...more }; return Function(...Object.keys(all), '"use strict";return (' + e + ")")(...Object.values(all)); };
 
 /* the numbers an option prints, each with the rounding it was printed to */
 const SUP = { "⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
@@ -160,7 +160,8 @@ function cards(known) {
   return 0;
 }
 
-module.exports = { parse, check, calc, numbers, matches, DIR };
+const save = (s, d) => { cache[s] = d; write(s); };   // for tools/question-charts.js
+module.exports = { parse, check, calc, numbers, matches, save, DIR };
 if (require.main === module) {
   const [cmd, ...files] = process.argv.slice(2), known = new Map(readConcepts().map(c => [c.id, c]));
   const list = cmd === "check" ? fs.readdirSync(DIR).filter(f => f.endsWith(".txt")).map(f => path.join(DIR, f)) : files;
