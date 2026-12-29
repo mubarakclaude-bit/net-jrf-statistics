@@ -1543,3 +1543,118 @@ VIZ["scatter-fit"]={
      dots(st.x,st.y,"var(--accent)")+dots(st.x2,st.y2,"var(--ok)")+'</svg>',
      read:two?[["slope in set 1",vdec4(f1.b)],["slope in set 2",vdec4(f2.b)],["slope of all points together",vdec4(q.b)]]:[["slope",vdec4(q.b)],["height at x = 0",vdec4(q.a)]],note:""};
  }};
+
+/* ---- charts for probability questions: a count, a density, and causes with an observed event ----
+   Each readout row has a third entry, the plain number, so that tests/explain.test.js can hold it against the keyed answer.
+   Numbers may be written as fractions in the seed ("1/3"). */
+function vnum(x){if(typeof x==="number")return x;const m=String(x).split("/");return m.length===2?+m[0]/+m[1]:+x}
+function vval(x){const f=vfrac(x);return f.indexOf("/")<0?f:f.length>9?String(+x.toFixed(4)):f+" = "+(+x.toFixed(4))}
+const VDIST={
+ // n, p: the number of successes in n trials
+ binom:{name:"binomial",par:[["n","number of trials n",1,40,1],["p","chance of success p",0.02,0.98,0.01]],lo:()=>0,hi:a=>a[0],f:(k,a)=>binpmf(k,a[0],a[1]),mean:a=>a[0]*a[1],vari:a=>a[0]*a[1]*(1-a[1])},
+ pois:{name:"Poisson",par:[["l","mean λ",0.1,12,0.1]],lo:()=>0,hi:a=>Math.ceil(a[0]+5*Math.sqrt(a[0])+3),open:1,f:(k,a)=>Math.exp(-a[0]+k*Math.log(a[0])-lgamma(k+1)),mean:a=>a[0],vari:a=>a[0]},
+ // trials up to and including the r-th success
+ nbin:{name:"trials to the r-th success",par:[["r","successes wanted r",1,8,1],["p","chance of success p",0.05,0.95,0.01]],lo:a=>a[0],hi:a=>Math.ceil(a[0]/a[1]+4.5*Math.sqrt(a[0]*(1-a[1]))/a[1])+2,open:1,f:(k,a)=>k<a[0]?0:Math.exp(lchoose(k-1,a[0]-1)+a[0]*Math.log(a[1])+(k-a[0])*Math.log(1-a[1])),mean:a=>a[0]/a[1],vari:a=>a[0]*(1-a[1])/a[1]/a[1]},
+ // failures before the r-th success
+ fails:{name:"failures before the r-th success",par:[["r","successes wanted r",1,8,1],["p","chance of success p",0.05,0.95,0.01]],lo:()=>0,hi:a=>Math.ceil(a[0]*(1-a[1])/a[1]+4.5*Math.sqrt(a[0]*(1-a[1]))/a[1])+2,open:1,f:(k,a)=>Math.exp(lchoose(k+a[0]-1,k)+a[0]*Math.log(a[1])+k*Math.log(1-a[1])),mean:a=>a[0]*(1-a[1])/a[1],vari:a=>a[0]*(1-a[1])/a[1]/a[1]},
+ // n drawn without replacement from N of which K are special
+ hyper:{name:"hypergeometric",par:[],lo:a=>Math.max(0,a[2]-a[0]+a[1]),hi:a=>Math.min(a[1],a[2]),f:(k,a)=>Math.exp(lchoose(a[1],k)+lchoose(a[0]-a[1],a[2]-k)-lchoose(a[0],a[2])),mean:a=>a[2]*a[1]/a[0],vari:a=>a[2]*a[1]/a[0]*(1-a[1]/a[0])*(a[0]-a[2])/(a[0]-1)}
+};
+/* cfg: d, a (parameters), hi ([from, to], to null for no upper end; or "odd"/"even"; or {s:[values]}), x (the count's letter), xl (axis title) */
+VIZ["pmf"]={
+ title:"A counting distribution, with the asked values highlighted",
+ init:c=>({d:c.d||"binom",a:(c.a||[4,0.5]).map(vnum),hi:c.hi===undefined?null:c.hi,x:c.x||"X",xl:c.xl||"value"}),
+ controls:st=>{const P=VDIST[st.d].par;return P.map((p,i)=>({k:"a"+i,label:p[1],min:p[2],max:Math.max(p[3],st["a"+i]===undefined?st.a[i]:p[3]),step:p[4],val:st["a"+i]===undefined?st.a[i]:st["a"+i],fmt:v=>+v.toFixed(3)})).reverse()},
+ draw(st){
+   const D=VDIST[st.d],a=st.a.map((v,i)=>st["a"+i]===undefined?v:st["a"+i]),lo=D.lo(a),top=D.hi(a),h=st.hi,X=st.x;
+   const on=k=>h===null?false:h==="odd"?k%2===1:h==="even"?k%2===0:h.s?h.s.indexOf(k)>=0:k>=h[0]&&(h[1]===null||k<=h[1]);
+   const pr=[];for(let k=lo;k<=top;k++)pr.push([k,D.f(k,a)]);
+   let P=0,out=0;pr.forEach(r=>{if(on(r[0]))P+=r[1];else out+=r[1]});
+   if(D.open&&h&&h[1]===null)P=1-out;                                        // the part of the tail past the drawing
+   if(D.open&&(h==="odd"||h==="even"))for(let k=top+1;k<=top+600;k++)if(on(k))P+=D.f(k,a);
+   const lab=h===null?"":h==="odd"||h==="even"?"P("+X+" is "+h+")":h.s?"P("+X+" = "+h.s.join(" or ")+")":h[1]===null?"P("+X+" ≥ "+h[0]+")":h[0]===h[1]?"P("+X+" = "+h[0]+")":h[0]<=lo?"P("+X+" ≤ "+h[1]+")":"P("+h[0]+" ≤ "+X+" ≤ "+h[1]+")";
+   const W=VW-VP.l-VP.r,H=VH-VP.t-VP.b,n=pr.length,ym=Math.max(...pr.map(r=>r[1]))*1.15,step=n>45?10:n>26?5:n>13?2:1;
+   const px=i=>VP.l+W*(i+0.5)/n,Y=y=>VP.t+H*(1-y/ym),w=Math.min(46,W/n*0.68);let s="";
+   pr.forEach((r,i)=>{const hi=on(r[0]);
+     s+='<rect x="'+(px(i)-w/2).toFixed(1)+'" y="'+Y(r[1]).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(r[1])).toFixed(1)+'" fill="'+(hi||h===null?"var(--accent)":"var(--line2)")+'"/>'+
+       ((r[0]-(step>1?0:lo))%step===0?'<text x="'+px(i).toFixed(1)+'" y="'+(Y(0)+18)+'" text-anchor="middle" class="vt">'+r[0]+'</text>':"")});
+   const m=D.mean(a),v=D.vari(a);
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Bars for the probability of each value, '+D.name+(lab?', with the values in '+svgText(lab)+' highlighted':'')+'">'+
+     '<line x1="'+VP.l+'" y1="'+Y(0)+'" x2="'+(VP.l+W)+'" y2="'+Y(0)+'" stroke="var(--line2)"/>'+s+
+     '<text x="'+(VP.l+W/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+svgText(st.xl)+'</text></svg>',
+     read:(lab?[[lab,vval(P),P],["all other values",vval(1-P),1-P]]:[]).concat([["mean",vval(m),m],["variance",vval(v),v],["standard deviation",vval(Math.sqrt(v)),Math.sqrt(v)]]),note:""};
+ }};
+
+function v4(x){return (x<0?"−":"")+String(+Math.abs(x).toFixed(4))}
+/* round numbers for an axis, about five of them inside [a, b] */
+function niceTicks(a,b){const w=(b-a)/5,e=Math.pow(10,Math.floor(Math.log10(w))),k=[1,2,2.5,5,10].map(m=>m*e).find(m=>m>=w*0.8),o=[];
+  for(let i=Math.ceil(a/k-1e-9);i*k<b-(b-a)*0.02;i++)o.push(+(i*k).toPrecision(6));return o}
+const VDENS={
+ norm:{f:(x,a)=>Math.exp(-(x-a[0])*(x-a[0])/2/a[1]/a[1])/a[1]/Math.sqrt(2*Math.PI),F:(x,a)=>nphi((x-a[0])/a[1]),span:a=>[a[0]-3.7*a[1],a[0]+3.7*a[1]],mean:a=>a[0],sd:a=>a[1]},
+ exp:{f:(x,a)=>x<0?0:a[0]*Math.exp(-a[0]*x),F:(x,a)=>x<0?0:1-Math.exp(-a[0]*x),span:a=>[0,4.6/a[0]],mean:a=>1/a[0],sd:a=>1/a[0]},
+ // shape, rate
+ gamma:{f:(x,a)=>x<=0?0:Math.exp(a[0]*Math.log(a[1])+(a[0]-1)*Math.log(x)-a[1]*x-lgamma(a[0])),F:(x,a)=>x<=0?0:gammap(a[0],a[1]*x),span:a=>[0,(a[0]+4*Math.sqrt(a[0]))/a[1]],mean:a=>a[0]/a[1],sd:a=>Math.sqrt(a[0])/a[1]},
+ unif:{f:(x,a)=>x<a[0]||x>a[1]?0:1/(a[1]-a[0]),F:(x,a)=>Math.min(1,Math.max(0,(x-a[0])/(a[1]-a[0]))),span:a=>[a[0]-(a[1]-a[0])*0.12,a[1]+(a[1]-a[0])*0.12],mean:a=>(a[0]+a[1])/2,sd:a=>(a[1]-a[0])/Math.sqrt(12)},
+ // the largest of n values from U(0, b)
+ umax:{f:(x,a)=>x<0||x>a[1]?0:a[0]*Math.pow(x/a[1],a[0]-1)/a[1],F:(x,a)=>x<=0?0:x>=a[1]?1:Math.pow(x/a[1],a[0]),span:a=>[-a[1]*0.05,a[1]*1.12],mean:a=>a[0]*a[1]/(a[0]+1),sd:a=>a[1]*Math.sqrt(a[0]/(a[0]+2))/(a[0]+1)}
+};
+/* cfg: d, a (parameters under H₀, or of the only density), b (parameters under H₁, optional), r ([from, to], null for no end), x, xl */
+VIZ["area"]={
+ title:"A probability as the shaded area under a density",
+ init:c=>({d:c.d||"norm",a:(c.a||[0,1]).map(vnum),b:c.b?c.b.map(vnum):null,r:(c.r||[1,null]).map(v=>v===null?null:vnum(v)),out:!!c.out,x:c.x||"X",xl:c.xl||"x"}),
+ controls:st=>{const D=VDENS[st.d],s=D.span(st.a),t=st.b?D.span(st.b):s,lo=Math.min(s[0],t[0]),hi=Math.max(s[1],t[1]),i=st.r[0]===null?1:0,k="c"+i;
+   return [{k:k,label:"boundary of the shaded part",min:+lo.toFixed(2),max:+hi.toFixed(2),step:+((hi-lo)/200).toPrecision(1),val:st[k]===undefined?st.r[i]:st[k],fmt:v=>+v.toFixed(3)}]},
+ draw(st){
+   const D=VDENS[st.d],s=D.span(st.a),t=st.b?D.span(st.b):s,x0=Math.min(s[0],t[0]),x1=Math.max(s[1],t[1]);
+   const r=[st.c0===undefined?st.r[0]:st.c0,st.c1===undefined?st.r[1]:st.c1];if(r[0]!==null&&r[1]!==null&&r[0]>r[1])r[0]=r[1];
+   const f0=x=>D.f(x,st.a),f1=x=>D.f(x,st.b),N=240,top=f=>{let m=0;for(let i=0;i<=N;i++)m=Math.max(m,f(x0+(x1-x0)*i/N));return m};
+   const ym=Math.max(top(f0),st.b?top(f1):0)*1.12,p=plot(f0,x0,x1,{ymin:0,ymax:ym}),q=st.b?plot(f1,x0,x1,{ymin:0,ymax:ym}):null;
+   const parts=st.out?[[null,r[0]],[r[1],null]]:[r],u=v=>Math.min(x1,Math.max(x0,v));
+   const fill=(f,c)=>parts.map(w=>{const A=u(w[0]===null?x0:w[0]),B=u(w[1]===null?x1:w[1]);let d="M"+p.X(A).toFixed(1)+" "+p.Y(0).toFixed(1);
+     for(let i=0;i<=120;i++){const x=A+(B-A)*i/120;d+=" L"+p.X(x).toFixed(1)+" "+p.Y(f(x)).toFixed(1)}
+     return '<path d="'+d+" L"+p.X(B).toFixed(1)+" "+p.Y(0).toFixed(1)+' Z" fill="'+c+'" fill-opacity=".28"/>'}).join("");
+   const pr=a=>parts.reduce((z,w)=>z+(w[1]===null?1:D.F(w[1],a))-(w[0]===null?0:D.F(w[0],a)),0),e=v=>String(+v.toFixed(3)).replace("-","−"),X=st.x;
+   const lab=st.out?"P("+X+" < "+e(r[0])+" or "+X+" > "+e(r[1])+")":r[1]===null?"P("+X+" > "+e(r[0])+")":r[0]===null?"P("+X+" < "+e(r[1])+")":"P("+e(r[0])+" < "+X+" < "+e(r[1])+")";
+   const P0=pr(st.a),P1=st.b?pr(st.b):0;
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="'+(st.b?"Densities under the null and the alternative hypothesis with the rejection region shaded":"Density with the area for "+svgText(lab)+" shaded")+'">'+
+       fill(f0,"var(--accent)")+(st.b?fill(f1,"var(--ok)"):"")+axes(p,st.xl+(st.b?" (solid: H₀, dashed: H₁)":""),"density",niceTicks(x0,x1))+'<path d="'+p.d+'" class="vcurve"/>'+(q?'<path d="'+q.d+'" class="vcurve alt"/>':"")+
+       r.map(v=>v===null?"":vline(p,v,"vmark","")).join("")+'</svg>',
+     read:st.b?[["rejection region",lab.slice(2,-1)],["size: area under H₀",v4(P0),P0],["power: area under H₁",v4(P1),P1],["type II error β",v4(1-P1),1-P1]]
+       :[[lab,v4(P0),P0],["the rest",v4(1-P0),1-P0],["mean",v4(D.mean(st.a)),D.mean(st.a)],["variance",v4(D.sd(st.a)*D.sd(st.a)),D.sd(st.a)*D.sd(st.a)]],note:""};
+ }};
+
+/* cfg: g (names of the causes), pr (their probabilities), l (chance of the event under each), e (the event's name), t (index asked about) */
+VIZ["causes"]={
+ title:"How each cause contributes to the event",
+ init:c=>({g:c.g||["A","B"],pr:(c.pr||[0.5,0.5]).map(vnum),l:(c.l||[0.5,0.2]).map(vnum),e:c.e||"event",t:c.t===undefined?0:c.t}),
+ controls:st=>[{k:"p",label:"P("+st.g[st.t]+") before the event",min:0.01,max:0.99,step:0.01,val:st.p===undefined?st.pr[st.t]:st.p,fmt:v=>+v.toFixed(3)}],
+ draw(st){
+   const q=st.pr[st.t],pr=st.pr.map((v,i)=>st.p===undefined?v:i===st.t?st.p:v*(1-st.p)/(1-q)),J=pr.map((v,i)=>v*st.l[i]),T=J.reduce((a,b)=>a+b,0);
+   const L=16,R=604,M=Math.max(...pr),W=R-L,h=58,HH=st.g.length*h+34;let s="";
+   st.g.forEach((g,i)=>{const y=22+i*h,c=i===st.t?"var(--accent)":"var(--ochre)";
+     s+='<text x="'+L+'" y="'+y+'" class="vt">'+svgText(g)+'</text>'+
+       '<rect x="'+L+'" y="'+(y+6)+'" width="'+(W*pr[i]/M).toFixed(1)+'" height="22" fill="var(--line2)" fill-opacity=".55"/>'+
+       '<rect x="'+L+'" y="'+(y+6)+'" width="'+(W*J[i]/M).toFixed(1)+'" height="22" fill="'+c+'"/>'});
+   s+='<text x="310" y="'+(HH-8)+'" text-anchor="middle" class="vt">whole bar: cause; coloured part: '+svgText(st.e)+' too</text>';
+   const g=st.g[st.t],e=st.e;
+   return {svg:'<svg viewBox="0 0 620 '+HH+'" class="viz" role="img" aria-label="One bar for each cause, as long as its probability, with the part where the event also happens coloured">'+s+'</svg>',
+     read:[["P("+e+")",vval(T),T],["P("+g+" and "+e+")",vval(J[st.t]),J[st.t]],["P("+g+" | "+e+")",vval(J[st.t]/T),J[st.t]/T],["P("+g+" | not "+e+")",vval((pr[st.t]-J[st.t])/(1-T)),(pr[st.t]-J[st.t])/(1-T)]],note:""};
+ }};
+
+/* cfg: rule — "sum" with v (the totals wanted), or "any" (at least one die shows v[0]), "same", "less" (first below second), "upto" (first not above second) */
+VIZ["dice2"]={
+ title:"The 36 equally likely results of two dice",
+ init:c=>({rule:c.rule||"sum",v:c.v||[7]}),
+ controls:()=>[],
+ draw(st){
+   const ok=(i,j)=>st.rule==="sum"?st.v.indexOf(i+j)>=0:st.rule==="any"?i===st.v[0]||j===st.v[0]:st.rule==="same"?i===j:st.rule==="less"?i<j:i<=j;
+   const L=96,T=34,cw=84,ch=33,HH=T+6*ch+34;let s="",n=0;
+   for(let i=1;i<=6;i++){
+     s+='<text x="'+(L-14)+'" y="'+(T+(i-0.5)*ch+6)+'" text-anchor="end" class="vt">'+i+'</text><text x="'+(L+(i-0.5)*cw)+'" y="'+(T-10)+'" text-anchor="middle" class="vt">'+i+'</text>';
+     for(let j=1;j<=6;j++){const h=ok(i,j);if(h)n++;
+       s+='<rect x="'+(L+(j-1)*cw+2)+'" y="'+(T+(i-1)*ch+2)+'" width="'+(cw-4)+'" height="'+(ch-4)+'" rx="3" fill="'+(h?"var(--accent)":"var(--line2)")+'" fill-opacity="'+(h?".32":".28")+'"'+(h?' stroke="var(--accent)" stroke-width="1.5"':"")+'/>'+
+         '<text x="'+(L+(j-0.5)*cw)+'" y="'+(T+(i-0.5)*ch+6)+'" text-anchor="middle" class="vt">'+(st.rule==="sum"?i+j:i+", "+j)+'</text>'}}
+   s+='<text x="'+(L+3*cw)+'" y="'+(HH-8)+'" text-anchor="middle" class="vt">row: first die, column: second die'+(st.rule==="sum"?"; cell: the total":"")+'</text>';
+   return {svg:'<svg viewBox="0 0 620 '+HH+'" class="viz" role="img" aria-label="Grid of the 36 results of two dice with the '+n+' favourable ones highlighted">'+s+'</svg>',
+     read:[["favourable cells",String(n),n],["all cells","36",36],["probability",vval(n/36),n/36]],note:""};
+ }};

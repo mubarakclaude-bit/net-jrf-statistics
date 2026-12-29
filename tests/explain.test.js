@@ -246,6 +246,12 @@ const sliderBad = [];
 for (const q of worked.filter(q => q.viz)) { const C = api.VIZ[q.viz.type]; for (const c of (C.controls ? C.controls(C.init(q.viz)) : [])) for (const v of [c.min, (c.min + c.max) / 2, c.max]) {
   const st = C.init(q.viz); st[c.k] = c.step >= 1 ? Math.round(v) : v; let o; try { o = C.draw(st); } catch (e) { o = { svg: "NaN" }; } if (/NaN|undefined|Infinity/.test(o.svg)) sliderBad.push(q.id + " " + c.k + "=" + st[c.k]); } }
 check("every question chart still draws at both ends of each slider", !sliderBad.length, sliderBad.slice(0, 6).join("; "));
+// teach/question-charts.json: each chart's own numbers give the keyed answer, and the bank holds exactly these charts
+const QC = require("../tools/question-charts"), charts = JSON.parse(fs.readFileSync(QC.FILE, "utf8")), bankQ = Object.fromEntries(Object.values(S.bank).flat().map(q => [q.id, q]));
+const chartBad = QC.check(charts, id => bankQ[id]).concat(charts.filter(e => bankQ[e.id] && JSON.stringify(bankQ[e.id].viz) !== JSON.stringify(e.viz)).map(e => e.id + ": the bank holds another chart"));
+check("each listed question chart agrees with the keyed answer (" + charts.length + " charts)", charts.length > 0 && !chartBad.length, chartBad.slice(0, 5).join("; "));
+const wrongP = charts.filter(e => e.viz.type === "causes").map(e => ({ ...e, viz: { ...e.viz, l: e.viz.l.map(() => 0.123) } }));
+check("a chart with wrong numbers is refused", QC.check(wrongP, id => bankQ[id]).length >= wrongP.length, String(QC.check(wrongP, id => bankQ[id]).length));
 
 /* The teaching layer: concept cards, option notes, the reminder before the options */
 S.concepts = Object.fromEntries(docs["meta/concepts"].concepts.map(c => [c.id, c]));
