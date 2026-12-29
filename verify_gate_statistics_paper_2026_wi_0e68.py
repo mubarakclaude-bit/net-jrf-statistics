@@ -303,6 +303,12 @@ def q30():
     return round(s, 2)
 
 
+def q31():
+    # Cov(B(s), B(t)) = min(s, t); expand both sums over all pairs of times
+    cov = lambda a, b: sum(min(x, y) for x in a for y in b)
+    return round(10 * cov((1, 2), (2, 3)) / math.sqrt(cov((1, 2), (1, 2)) * cov((2, 3), (2, 3))), 2)
+
+
 def q32():
     # solve alpha/lam = 2, alpha(alpha+1)/lam^2 = 5 by scanning alpha
     for a in range(1, 50):
@@ -847,7 +853,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 53, len(items)
+    assert len(items) == 54, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
