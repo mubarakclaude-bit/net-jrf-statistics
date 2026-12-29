@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Bayes theorem and conditional probability",
  "engine": "B",
  "engineName": "Probability — conditioning, partitions and posterior updating",
- "version": "1.5",
+ "version": "1.6",
  "status": "approved",
  "estMin": 95,
  "overview": {
@@ -83,7 +83,8 @@
   "Use partitions and the law of total probability.",
   "Apply Bayes theorem to reverse conditional probabilities.",
   "Interpret prevalence, sensitivity, specificity, PPV and NPV.",
-  "Recognise independence and avoid base-rate neglect in diagnostic problems."
+  "Recognise independence and avoid base-rate neglect in diagnostic problems.",
+  "Decide whether a function is a random variable with respect to a given σ-field."
  ],
  "prereq": [
   {
@@ -119,7 +120,8 @@
    "Sensitivity=P(+|D).",
    "Specificity=P(−|Dᶜ).",
    "False-positive rate=1−specificity.",
-   "PPV=P(D|+); NPV=P(Dᶜ|−)."
+   "PPV=P(D|+); NPV=P(Dᶜ|−).",
+   "X is a random variable for G when {X ≤ x} is in G for every x; for a G made of parts, X must be constant on each part."
   ],
   "cards": [
    [
@@ -216,7 +218,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
+ "provenance": "v1.6, December 2026: added σ-fields and random variables as an optional scene, which two GATE 2023 questions need (teach_gaps3.py; numbers asserted in verify_lesson_gaps3.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1732,6 +1734,86 @@
       }
      ],
      "caption": "1% are ill, the test catches 90% of them, and 5% of the healthy test positive. Then P(ill | positive) = 0.009/0.0585 = 0.154."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "sigma",
+   "mins": 7,
+   "ext": true,
+   "title": "Events, σ-fields and random variables",
+   "objective": "Decide which sets have a probability, and which functions are random variables.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Which sets are events?",
+     "body": "A probability is given only to the sets in a chosen list G, called a σ-field. The list must satisfy three rules:\n    it contains Ω\n    if it contains A, it contains the complement of A\n    if it contains A₁, A₂, …, it contains their union\nA set in G is called an event."
+    },
+    {
+     "t": "step",
+     "h": "A small example",
+     "body": "Let Ω = {1, 2, 3, 4}, split into the parts {1}, {2, 3} and {4}. All unions of these parts form a σ-field with 2³ = 8 sets, including the empty set.\nSuppose P({1}) = 0.2 and P({1, 2, 3}) = 0.7. Then\n    P({4}) = 1 − 0.7 = 0.3\n    P({2, 3}) = 0.7 − 0.2 = 0.5\n    P({1, 4}) = 0.2 + 0.3 = 0.5\nThe set {2} is not in this G, so it has no probability here."
+    },
+    {
+     "t": "def",
+     "h": "Random variable",
+     "body": "A function X on Ω is a random variable with respect to G if the set {ω: X(ω) ≤ x} is in G for every number x.\nWithout this, P(X ≤ x) would have no meaning for some x."
+    },
+    {
+     "t": "step",
+     "h": "Testing two functions",
+     "body": "Keep the parts {1}, {2, 3} and {4}.\nLet X take the values 5, 6, 6, 8 at 1, 2, 3, 4. The sets {X ≤ x} are ∅, {1}, {1, 2, 3} and Ω. All are in G, so X is a random variable.\nLet Y take the values 5, 6, 7, 8. Then {Y ≤ 6} = {1, 2}, which is not in G, so Y is not a random variable with respect to G."
+    },
+    {
+     "t": "step",
+     "h": "The short test, and two extremes",
+     "body": "When G is made from a few parts, a function is a random variable exactly when it is constant on each part.\nIf G contains every subset of Ω, every function is a random variable.\nIf G contains only ∅ and Ω, only constant functions are."
+    }
+   ],
+   "ask": {
+    "q": "Ω = {1, 2, 3, 4} and G = {∅, Ω, {1, 2}, {3, 4}}. Let X(ω) be 1 for odd ω and 0 for even ω. Is X a random variable with respect to G?",
+    "nudge": "Which ω have X ≤ 0? Is that set in G?"
+   },
+   "visuals": [
+    {
+     "id": "sigma-parts",
+     "kind": "grid",
+     "title": "Two functions on the parts {1}, {2, 3}, {4}",
+     "alt": "A table with the outcomes 1, 2, 3, 4 as columns. The part row shows a, b, b, c. X is 5, 6, 6, 8, constant on each part. Y is 5, 6, 7, 8, which differs inside part b.",
+     "at": 3,
+     "colh": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "rowh": [
+      "part",
+      "X",
+      "Y"
+     ],
+     "rows": [
+      [
+       "a",
+       "b",
+       "b",
+       "c"
+      ],
+      [
+       "5",
+       "6",
+       "6",
+       "8"
+      ],
+      [
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     ],
+     "caption": "X has one value inside part b. Y has two, so Y splits a part that G cannot split."
     }
    ]
   },
