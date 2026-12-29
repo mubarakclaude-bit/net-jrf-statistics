@@ -11,7 +11,7 @@ VIS = {}
 VIS["s3"] = [compare("mme-promises", "What the method of moments guarantees, and what it does not",
     "Two columns: the method of moments guarantees consistency and asymptotic normality, but not unbiasedness, efficiency, uniqueness or an answer inside the parameter space.",
     [("Guaranteed", "ok", ["Consistent: sample moments converge, and θ̃ is a continuous function of them", "Asymptotically normal: large-sample intervals exist"]),
-     ("Not guaranteed", "bad", ["Unbiased (σ̃² and the exponential rate are both biased)", "Efficient: only k moments are used", "Unique: other moments give other estimators", "Inside the parameter space (scene 8)"])],
+     ("Not guaranteed", "bad", ["Unbiased (σ̃² and the exponential rate are both biased)", "Efficient: only k moments are used", "Unique: other moments give other estimators", "Inside the parameter space (section 9)"])],
     at=6, caption="Use the method to get an estimator. Then ask the four questions in the right column before calling it good.")]
 
 VIS["s7"] = [anatomy("chisq-anatomy", "The minimum chi-square criterion, piece by piece",
@@ -61,5 +61,5 @@ VIS["s11c"] = [chart("mean-vs-quantile", "line", "Two consistent estimators of �
     ns, [series("sample mean: 1/(3n)", vmean), series("sample 75th percentile − ½: 3/(4n)", vq, "alt")], at=3, xlab="n", ylab="asymptotic variance",
     caption="Both curves go to zero, so both estimators are consistent. The quantile estimator's curve is 9/4 times higher everywhere, so it needs 2.25 times the data for the same precision.")]
 
-write("seed/lesson_t5.json", VIS, "1.19",
+write("seed/lesson_t5.json", VIS, "1.22",
       "visuals added (visuals_t5.py) — what the method of moments does and does not guarantee, the chi-square criterion anatomy and the modified version, a least-squares fit, an estimability comparison and the mean-versus-quantile variance chart. Asserts S_xx = 10, S_xy = 6, the fit 2.2 + 0.6x, residuals orthogonal to 1 and x, c′v = 0 for (1,1) and not for (1,0), and the 9/4 variance ratio.")

@@ -17,8 +17,25 @@
         "2√Ȳ is a method of moments estimator of λ"
       ],
       "answer": "A",
-      "explanation": "Here X ~ Exponential with scale λ, so E(X) = λ and Var(X) = λ². Therefore E(Yᵢ) = E(X²) = Var(X) + [E(X)]² = 2λ². Equating the first sample moment to the population moment gives Ȳ = 2λ̂², so λ̂ = √(Ȳ/2). Hence (A).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q22"
+      "explanation": "Here X ~ Exponential with scale λ, so E(X) = λ and Var(X) = λ². Therefore E(Yᵢ) = E(X²) = Var(X) + [E(X)]² = 2λ². Equating the first sample moment to the population moment gives Ȳ = 2λ̂², so λ̂ = √(Ȳ/2).",
+      "ref": "GATE Statistics paper 2023 with answer key, Q22",
+      "concept": "inference-t5.moments",
+      "asked": "Find E(X²) and set it equal to the sample mean of the Y values.",
+      "work": [
+        "For an exponential variable with mean λ, E(X) = λ and Var(X) = λ².",
+        "Since Y has the distribution of X², E(Y) = Var(X) + [E(X)]² = 2λ².",
+        "The method of moments sets Ȳ = 2λ², which gives λ = √(Ȳ/2)."
+      ],
+      "optNotes": {
+        "B": "This takes E(X²) as λ², but it is 2λ².",
+        "C": "This would need E(X²) = 4λ², but it is 2λ².",
+        "D": "This would need E(X²) = λ²/4, but it is 2λ²."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q023",
@@ -33,8 +50,25 @@
         "(1/(n−1)) Σ_{i=1}^n logₑ Xᵢ is the maximum likelihood estimator of θ"
       ],
       "answer": "A",
-      "explanation": "Substituting t = −logₑ x gives ∫₀¹ f(x; θ) dx = ∫₀^∞ (2t/θ) e^(−t²/θ) dt = 1, so f is a valid PDF. The log-likelihood is ℓ(θ) = c − n logₑ θ − (1/θ) Σ_{i=1}^n (logₑ Xᵢ)², where c does not depend on θ. Setting dℓ/dθ = −n/θ + (1/θ²) Σ_{i=1}^n (logₑ Xᵢ)² = 0 yields θ̂ = (1/n) Σ_{i=1}^n (logₑ Xᵢ)², which is the unique maximiser since ℓ''(θ̂) = −n/θ̂² < 0. Hence (A).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q23"
+      "explanation": "Substituting t = −logₑ x gives ∫₀¹ f(x; θ) dx = ∫₀^∞ (2t/θ) e^(−t²/θ) dt = 1, so f is a valid PDF. The log-likelihood is ℓ(θ) = c − n logₑ θ − (1/θ) Σ_{i=1}^n (logₑ Xᵢ)², where c does not depend on θ. Setting dℓ/dθ = −n/θ + (1/θ²) Σ_{i=1}^n (logₑ Xᵢ)² = 0 yields θ̂ = (1/n) Σ_{i=1}^n (logₑ Xᵢ)², which is the unique maximiser since ℓ''(θ̂) = −n/θ̂² < 0.",
+      "ref": "GATE Statistics paper 2023 with answer key, Q23",
+      "concept": "inference-t4.mle",
+      "asked": "Write the log-likelihood in θ and find where its derivative is zero.",
+      "work": [
+        "Only −n logₑ θ − (1/θ) Σ(logₑ xᵢ)² in the log-likelihood depends on θ.",
+        "Its derivative is −n/θ + (1/θ²) Σ(logₑ xᵢ)², and this is zero when θ = (1/n) Σ(logₑ xᵢ)².",
+        "The derivative is positive below this value and negative above it, so this point is the maximum."
+      ],
+      "optNotes": {
+        "B": "The likelihood has n equal factors, so the divisor is n, not n − 1.",
+        "C": "The density contains (logₑ x)², and the sum of logₑ xᵢ is negative while θ > 0.",
+        "D": "This drops the square and also changes the divisor."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q026",
@@ -49,8 +83,26 @@
         "The least squares estimator of α₁ exists, but it is not unique"
       ],
       "answer": "C",
-      "explanation": "The least squares criterion Σₖ₌₁ⁿ (yₖ − α₀ − α₁ xₖ)² with xₖ = logₑ k has design matrix X with columns 1 and (logₑ k)ₖ₌₁ⁿ. Since logₑ k is not constant for n ≥ 2 (for instance x₁ = 0 ≠ logₑ 2 = x₂), the columns are linearly independent and XᵀX is positive definite. Hence the ordinary least squares estimators of both α₀ and α₁ exist and are unique, so (C) is true and (D) is false. Meanwhile, maximizing the Laplace likelihood is equivalent to minimizing the continuous coercive convex function Σₖ |yₖ − α₀ − α₁ logₑ k|, which attains its global minimum on ℝ², so MLEs of both α₀ and α₁ exist (making (A) and (B) false). Hence (C).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q26"
+      "explanation": "Put xₖ = logₑ k. For n ≥ 2 the values xₖ are not all equal, so the least squares line exists and is unique, whatever the error distribution is. With Laplace errors, maximum likelihood minimises Σ|yₖ − α₀ − α₁xₖ|. This sum is continuous and grows without limit as the coefficients move away, so it has a minimum. The maximum likelihood estimators therefore exist, though they need not be unique.",
+      "ref": "GATE Statistics paper 2023 with answer key, Q26",
+      "concept": "regression-t2.blue",
+      "asked": "Ask when a straight line in logₑ k has one and only one least squares fit.",
+      "work": [
+        "The regressor xₖ = logₑ k takes different values for k = 1 and k = 2, so Σ(xₖ − x̄)² > 0.",
+        "Then the normal equations have exactly one solution, so both least squares estimators exist and are unique.",
+        "For Laplace errors, maximum likelihood minimises Σ|yₖ − α₀ − α₁xₖ|, and this sum always reaches a minimum.",
+        "So the least squares estimator of α₀ exists and is unique, and the maximum likelihood estimators also exist."
+      ],
+      "optNotes": {
+        "A": "Least absolute deviations always has a solution, so this estimator exists.",
+        "B": "Least absolute deviations always has a solution for the slope too.",
+        "D": "The values logₑ k are not all equal, so the slope is unique."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q028",
@@ -65,15 +117,33 @@
         "The most powerful test rejects H₀ if ||x| − 1| < c for some c > 0"
       ],
       "answer": "C",
-      "explanation": "By the Neyman–Pearson lemma, the most powerful test rejects H₀ for large values of the likelihood ratio Λ(x) = f₁(x)/f₀(x) = √(π/2) exp(x²/2 − |x|). Taking logs and completing the square gives x²/2 − |x| = (1/2)(|x| − 1)² − 1/2. This is strictly increasing in ||x| − 1|, so Λ(x) > k is equivalent to ||x| − 1| > c for some c > 0. Hence (C).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q28"
+      "explanation": "By the Neyman–Pearson lemma, the most powerful test rejects H₀ when f₁(x)/f₀(x) is large. The ratio is √(π/2) exp(x²/2 − |x|), and x²/2 − |x| = (|x| − 1)²/2 − 1/2. So the ratio grows with the distance of |x| from 1, and the test rejects when ||x| − 1| > c.",
+      "ref": "GATE Statistics paper 2023 with answer key, Q28",
+      "concept": "inference-t9.np",
+      "asked": "Form the ratio of the two densities and see for which x it is large.",
+      "work": [
+        "The Neyman–Pearson lemma rejects H₀ when the ratio f₁(x)/f₀(x) is large.",
+        "Here the ratio is √(π/2) exp(x²/2 − |x|), and x²/2 − |x| = (|x| − 1)²/2 − 1/2.",
+        "The ratio is smallest at |x| = 1 and grows as |x| moves away from 1 in either direction.",
+        "So the most powerful test rejects H₀ when ||x| − 1| > c."
+      ],
+      "optNotes": {
+        "A": "The Laplace density is also relatively high near 0, so small |x| can reject too.",
+        "B": "Large |x| gives the strongest evidence for the heavier Laplace tails.",
+        "D": "The ratio is smallest near |x| = 1, so these values support H₀."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q039",
       "format": "single",
       "topic": "inference-t4",
       "diff": "moderate",
-      "stem": "Let X₁, X₂, ..., Xₙ be a random sample of size n from a population having probability density function\n\nf(x; μ) = { e^(−(x−μ)),  if μ ≤ x < ∞;  0,  otherwise,\n\nwhere μ ∈ ℝ is an unknown parameter. If M̂ is the maximum likelihood estimator of the median of X₁, then which one of the following statements is true?",
+      "stem": "Let X₁, X₂, ..., Xₙ be a random sample of size n from a population having probability density function f(x; μ) = e^(−(x − μ)) if μ ≤ x < ∞, and 0 otherwise, where μ ∈ ℝ is an unknown parameter. If M̂ is the maximum likelihood estimator of the median of X₁, then which one of the following statements is true?",
       "options": [
         "P(M̂ ≤ 2) = 1 − e^(−n(1 − logₑ 2)) if μ = 1",
         "P(M̂ ≤ 1) = 1 − e^(−n logₑ 2) if μ = 1",
@@ -81,8 +151,26 @@
         "P(M̂ ≤ 4) = 1 − e^(−n(2 logₑ 2 − 1)) if μ = 1"
       ],
       "answer": "A",
-      "explanation": "The likelihood L(μ) = e^(−Σᵢ(xᵢ − μ)) I(μ ≤ X₍₁₎) is strictly increasing in μ up to X₍₁₎ = minᵢ Xᵢ, so the MLE of μ is μ̂ = X₍₁₎. The median M solves P(X₁ ≤ M) = 1 − e^(−(M − μ)) = 1/2, giving M = μ + logₑ 2. By invariance of MLE, M̂ = X₍₁₎ + logₑ 2. For μ = 1 and any x ≥ 1 + logₑ 2, P(M̂ ≤ x) = P(X₍₁₎ ≤ x − logₑ 2) = 1 − [P(X₁ > x − logₑ 2)]ⁿ = 1 − e^(−n(x − logₑ 2 − 1)). Setting x = 2 yields P(M̂ ≤ 2) = 1 − e^(−n(1 − logₑ 2)). Hence (A).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q39"
+      "explanation": "The likelihood is positive only when μ is at most the smallest observation X₍₁₎, and it grows with μ, so μ̂ = X₍₁₎. The median of X₁ is μ + logₑ 2, so its maximum likelihood estimator is M̂ = X₍₁₎ + logₑ 2. When μ = 1, P(X₍₁₎ ≤ t) = 1 − e^(−n(t − 1)) for t ≥ 1. With t = 2 − logₑ 2 this gives P(M̂ ≤ 2) = 1 − e^(−n(1 − logₑ 2)).",
+      "ref": "GATE Statistics paper 2023 with answer key, Q39",
+      "concept": "inference-t4.boundary",
+      "asked": "Find the median in terms of μ, then use the smallest observation.",
+      "work": [
+        "The likelihood grows with μ until μ reaches the smallest observation, so μ̂ = X₍₁₎.",
+        "The median m solves 1 − e^(−(m − μ)) = 1/2, so m = μ + logₑ 2 and M̂ = X₍₁₎ + logₑ 2.",
+        "With μ = 1, P(X₍₁₎ > t) = e^(−n(t − 1)) for t ≥ 1.",
+        "Then P(M̂ ≤ 2) = P(X₍₁₎ ≤ 2 − logₑ 2) = 1 − e^(−n(1 − logₑ 2))."
+      ],
+      "optNotes": {
+        "B": "M̂ is never below 1 + logₑ 2, so this probability is 0.",
+        "C": "This is the value for M̂ ≤ 2; for 3 the exponent is −n(2 − logₑ 2).",
+        "D": "For 4 the exponent is −n(3 − logₑ 2)."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q040",
@@ -97,8 +185,25 @@
         "1/2"
       ],
       "answer": "A",
-      "explanation": "The mean square error is MSE(cT) = E[(cT − θ²)²] = c² E(T²) − 2c θ² E(T) + θ⁴, which is minimized at c₀ = θ² E(T) / E(T²). Since Q = 10T/θ² = Σᵢ₌₁¹⁰ (Xᵢ/θ)² ~ χ²₁₀, we have E(Q) = 10 and Var(Q) = 20, so E(Q²) = 20 + 10² = 120. Thus E(T) = θ² and E(T²) = (120/100) θ⁴ = (6/5) θ⁴, giving c₀ = 1/(6/5) = 5/6. Hence (A).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q40"
+      "explanation": "The mean square error is MSE(cT) = E[(cT − θ²)²] = c² E(T²) − 2c θ² E(T) + θ⁴, which is minimized at c₀ = θ² E(T) / E(T²). Since Q = 10T/θ² = Σᵢ₌₁¹⁰ (Xᵢ/θ)² ~ χ²₁₀, we have E(Q) = 10 and Var(Q) = 20, so E(Q²) = 20 + 10² = 120. Thus E(T) = θ² and E(T²) = (120/100) θ⁴ = (6/5) θ⁴, giving c₀ = 1/(6/5) = 5/6.",
+      "ref": "GATE Statistics paper 2023 with answer key, Q40",
+      "concept": "inference-t8.decision",
+      "asked": "Write the mean square error as a quadratic in c and minimise it.",
+      "work": [
+        "The mean square error is E(cT − θ²)² = c²E(T²) − 2cθ²E(T) + θ⁴, which is smallest at c₀ = θ²E(T)/E(T²).",
+        "Since 10T/θ² is chi-square with 10 degrees of freedom, E(T) = θ² and Var(T) = 2θ⁴/10 = θ⁴/5.",
+        "Then E(T²) = θ⁴/5 + θ⁴ = 6θ⁴/5, so c₀ = 1/(6/5) = 5/6."
+      ],
+      "optNotes": {
+        "B": "This is the value for a sample of size 4.",
+        "C": "This is not reached by a usual slip.",
+        "D": "This is the value for a sample of size 2."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q042",
@@ -113,8 +218,26 @@
         "The likelihood ratio test rejects H₀ if m < c₁ or m > c₂ for some c₁ and c₂"
       ],
       "answer": "A",
-      "explanation": "The joint likelihood of the sample is L(θ) = θᵐ (1/2 − θ)^{n−m}. For H₁: θ = 1/3 against H₀: θ = 1/4, the likelihood ratio is L(1/3)/L(1/4) = [(1/3)/(1/4)]ᵐ [(1/6)/(1/4)]^{n−m} = (4/3)ᵐ (2/3)^{n−m} = (2/3)ⁿ · 2ᵐ. Since this is strictly increasing in m, the likelihood ratio test rejects H₀ for large values of m, i.e., if m > c for some c. Hence (A).",
-      "ref": "GATE Statistics paper 2023 with answer key, Q42"
+      "explanation": "The joint likelihood of the sample is L(θ) = θᵐ (1/2 − θ)^{n−m}. For H₁: θ = 1/3 against H₀: θ = 1/4, the likelihood ratio is L(1/3)/L(1/4) = [(1/3)/(1/4)]ᵐ [(1/6)/(1/4)]^{n−m} = (4/3)ᵐ (2/3)^{n−m} = (2/3)ⁿ · 2ᵐ. Since this is strictly increasing in m, the likelihood ratio test rejects H₀ for large values of m, i.e., if m > c for some c.",
+      "ref": "GATE Statistics paper 2023 with answer key, Q42",
+      "concept": "inference-t9.np",
+      "asked": "Find how the ratio of the likelihoods changes as m grows.",
+      "work": [
+        "Each pair with Xᵢ = Yᵢ has probability θ, and each other pair has probability 1/2 − θ.",
+        "So the likelihood is θᵐ(1/2 − θ)ⁿ⁻ᵐ.",
+        "The ratio of its values at 1/3 and 1/4 is (4/3)ᵐ(2/3)ⁿ⁻ᵐ = (2/3)ⁿ 2ᵐ.",
+        "This ratio grows with m, so the test rejects H₀ when m > c."
+      ],
+      "optNotes": {
+        "B": "Small m gives a small ratio, which supports H₀.",
+        "C": "The ratio rises all the way with m, so there is no middle region.",
+        "D": "A two-sided region would suit an alternative on both sides of 1/4."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q063",
@@ -126,7 +249,19 @@
       "answer": "2.75",
       "explanation": "For a random sample X₁, ..., Xₙ from N(μ, σ²) with known μ = 1/2, the unique unbiased estimator of σ² attaining the Cramér–Rao lower bound is T = (1/n)∑_{i=1}^n (Xᵢ − 1/2)². For the sample {−1, −1/2, 1, 5/2, 3}, the deviations from 1/2 are −3/2, −1, 1/2, 2, 5/2, whose squares are 9/4, 1, 1/4, 4, 25/4. Their sum is (9 + 4 + 1 + 16 + 25)/4 = 55/4 = 13.75. Dividing by n = 5 gives T = 11/4 = 2.75.",
       "check": "13.75 / 5 = 2.75 lies inside the printed range 2.60 to 2.90.",
-      "ref": "GATE Statistics paper 2023 with answer key, Q63"
+      "ref": "GATE Statistics paper 2023 with answer key, Q63",
+      "concept": "inference-t6.crlb",
+      "asked": "Use the known mean 1/2, so no degree of freedom is lost.",
+      "work": [
+        "When μ is known, T = (1/n) Σ(Xᵢ − μ)² is unbiased for σ² and has variance 2σ⁴/n, which is the Cramér–Rao bound.",
+        "The deviations from 1/2 are −1.5, −1, 0.5, 2 and 2.5, and their squares add to 13.75.",
+        "Dividing by n = 5 gives T = 13.75/5 = 2.75."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2023-wi-ab6e-q064",
@@ -138,7 +273,20 @@
       "answer": "1.25",
       "explanation": "The level (size) of the test is α = P_{θ=1}(X < 0.5) = F₁(0.5) = 1 − (1 − 0.5)¹ = 0.5. The power under H₁: θ = 2 is β = P_{θ=2}(X < 0.5) = F₂(0.5) = 1 − (1 − 0.5)² = 0.75. Therefore α + β = 0.5 + 0.75 = 1.25.",
       "check": "Both α = 0.5 and β = 0.75 lie in [0, 1], with β > α as expected; their sum 1.25 is inside 1.20 to 1.30.",
-      "ref": "GATE Statistics paper 2023 with answer key, Q64"
+      "ref": "GATE Statistics paper 2023 with answer key, Q64",
+      "concept": "inference-t12.power",
+      "asked": "Find the chance of the critical region under each value of θ.",
+      "work": [
+        "The chance of rejecting H₀ is P(X < 0.5) = 1 − (0.5)^θ.",
+        "Under H₀, θ = 1, so the level is α = 1 − 0.5 = 0.5.",
+        "Under H₁, θ = 2, so the power is β = 1 − 0.25 = 0.75.",
+        "The sum is α + β = 0.5 + 0.75 = 1.25."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }

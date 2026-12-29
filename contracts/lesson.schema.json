@@ -18,6 +18,29 @@
     "version": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)+$" },
     "status": { "enum": ["draft", "review", "approved"], "$comment": "only 'approved' lessons are indexed for learners" },
     "howto": { "type": "string" },
+    "overview": {
+      "$comment": "optional. What the lesson's own page opens with. level: 1 gentle, 2 moderate, 3 demanding, an editorial judgement with its reason. look: one to four rows, each [label, cells]; a cell is a string, or [cell, tag] to mark it. route: the study order as [scene id, what to do]; scene ids, so an inserted scene cannot shift it. tests/lesson-overview.test.js checks the lengths and that every route step exists.",
+      "type": "object",
+      "required": ["idea", "why", "level", "levelWhy", "look", "route"],
+      "additionalProperties": false,
+      "properties": {
+        "idea": { "type": "string", "minLength": 1 },
+        "why": { "type": "string", "minLength": 1 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "levelWhy": { "type": "string", "minLength": 1 },
+        "look": {
+          "type": "object",
+          "required": ["rows", "note"],
+          "additionalProperties": false,
+          "properties": {
+            "rows": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "array", "minItems": 2, "maxItems": 2 } },
+            "note": { "type": "string", "minLength": 1 }
+          }
+        },
+        "route": { "type": "array", "minItems": 4, "maxItems": 7,
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 } } }
+      }
+    },
     "anchors": {
       "type": "array",
       "items": { "type": "object", "required": ["paper", "q"], "additionalProperties": false,

@@ -248,11 +248,11 @@ SC.append(dict(
   problem="Fill in each blank. The arithmetic is small; what is tested is which definition applies.",
   steps=[
    dict(say="Estimating a normal mean with known σ², the rule δ(x) = x̄ has risk σ²/n at every θ.",
-     blank=dict(prompt="Is it minimax, and why in one clause?", answer="yes, because its risk is constant",
+     blank=dict(prompt="Is it minimax, and why in one clause?", answer="yes: its risk is constant, and it is a limit of Bayes rules",
        accept=["yes - constant risk", "minimax, constant risk", "yes, constant risk so worst case = risk everywhere",
                "yes because the risk does not depend on theta"],
        hint="Its worst case equals its everywhere-case, and no rule can do better in the worst case."),
-     why="The flat-risk argument is the one relation in this topic that does real work."),
+     why="Flat risk is half of the argument: 'always report x₁' has flat risk too and is not minimax. The other half is that σ²/n is also the limit of the Bayes risks as the normal prior gets wider, so no rule can have a smaller worst case."),
    dict(say="The rule 'ignore the data and always answer 3' has risk (θ − 3)², which is 0 at θ = 3.",
      blank=dict(prompt="Is it admissible, and is it minimax?",
        answer="admissible but not minimax",
@@ -379,7 +379,7 @@ SC.append(dict(
    "problem solves the minimax problem too. Note the direction of the argument: you do not verify minimaxity by "
    "checking every rule. You produce one rule, show its risk is constant, show it is Bayes for some prior, and the "
    "relation does the rest.",
-   "One caution the picture makes obvious. Flat risk is sufficient for minimaxity only alongside being a Bayes rule. "
+   "One caution the picture makes obvious. Flat risk proves minimaxity only for a Bayes rule or a limit of Bayes rules. "
    "A rule can have constant risk and be poor — 'always answer the first observation' has constant risk σ², flat as "
    "anything, and is dominated by x̄ for every n > 1."),
   ask=dict(q="'Always report x₁' has constant risk σ², which is flat. Why does that not make it minimax?",
@@ -523,7 +523,7 @@ SC.append(dict(
    "strictly smaller somewhere; a rule nothing dominates is admissible. A minimax rule minimises sup_θ R(θ, δ).",
    "The relations. A Bayes rule with constant risk is minimax, and the prior achieving it is the least favourable "
    "prior. A unique Bayes rule is admissible. A unique minimax rule is admissible. Nothing else holds: admissible does "
-   "not imply minimax, minimax does not imply admissible, and a Bayes rule is not minimax unless its risk is constant.",
+   "not imply minimax, minimax does not imply admissible, and a Bayes rule need not be minimax. Constant risk is the usual way to show that it is.",
    "The computation. Under squared-error loss, risk = variance + bias². That identity does all the arithmetic in this "
    "topic. For an unbiased rule the risk is just the variance, so the MLE of a binomial p has risk p(1−p)/n with worst "
    "case 1/(4n).",
@@ -537,7 +537,7 @@ SC.append(dict(
    "The translations. Testing is a decision problem with 0–1 loss, where risk is the probability of error — type I on "
    "H₀ and type II on H₁. Neyman–Pearson constrains one error and minimises the other rather than minimising the "
    "maximum, which is why it is not a minimax criterion. Unbiasedness and invariance are restrictions imposed so that "
-   "a best rule exists within a class. Bayes rules form a complete class, which is why they appear in every search for "
+   "a best rule exists within a class. Bayes rules and their limits form a complete class, which is why they appear in every search for "
    "admissible and minimax rules.",
    "The counterexamples worth keeping. A constant rule is admissible — so admissibility is weak. The MLE for a normal "
    "mean vector in dimension three or more is inadmissible, by James–Stein. And 'always report x₁' has perfectly "
@@ -661,7 +661,7 @@ LES = dict(
       "The MLE of a normal mean vector is INADMISSIBLE for dimension ≥ 3 — James–Stein.",
       "Testing as a decision problem: 0–1 loss, risk = P(type I) on H₀ and P(type II) on H₁.",
       "Neyman–Pearson constrains size and maximises power; it does not minimise the maximum error, so it is not minimax.",
-      "Bayes rules form a complete class: every admissible rule is a Bayes rule or a limit of them.",
+      "Bayes rules and their limits form a complete class: every admissible rule is one of these.",
       "Randomisation is needed for exact size with discrete statistics; it never helps estimation under convex loss."],
     cards=[
       ["Risk versus Bayes risk", "Risk is a function of θ; Bayes risk averages it over a prior to one number"],
@@ -713,7 +713,7 @@ LES = dict(
   traps=[
     "Risk is a function of θ; Bayes risk and the minimax value are the numbers derived from it.",
     "Admissible does not imply minimax, and minimax does not imply admissible without uniqueness.",
-    "A Bayes rule is minimax only if its risk is constant — and constant risk alone is not sufficient either.",
+    "A Bayes rule need not be minimax. Constant risk makes it so, but constant risk alone, without Bayes or a limit of Bayes rules, does not.",
     "A rule that ignores the data entirely is admissible, which is what makes admissibility weak.",
     "The MLE of a normal mean vector is inadmissible for dimension three or more, by James–Stein.",
     "Neyman–Pearson constrains the size and maximises power; it does not minimise the maximum error probability.",

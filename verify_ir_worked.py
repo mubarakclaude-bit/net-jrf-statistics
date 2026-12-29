@@ -497,7 +497,7 @@ def ident(q):
     check(q["id"] + " identification matches key", keyed(q) == IDENT[idf])
     xs = lambda s: ", ".join("x" + "₀₁₂₃₄"[int(i)] for i in s) if s else "none"
     cnt = lambda s: "exactly " if len(s) == 1 else "over-"
-    return ["Rule (order condition): with G = 2 equations, an equation is identified only if it excludes at least G − 1 = 1 exogenous variable that appears elsewhere in the system.",
+    return ["Rule (order condition): an equation must leave out at least as many exogenous variables as it has endogenous variables on its right side. Here that is 1 for each equation.",
             f"List: the exogenous variables in the system are {xs(sorted(allx))}.",
             f"(i) excludes {xs(ex1)}: " + (f"{cnt(ex1)}identified." if ex1 else "not identified."),
             f"(ii) excludes {xs(ex2)}: " + (f"{cnt(ex2)}identified." if ex2 else "not identified."),

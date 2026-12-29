@@ -624,7 +624,7 @@ I.append(q(12, "multi", "moderate",
  verdicts=verd(
   (True, "True. Convergence forces the terms to vanish, which is why a series whose terms do not tend to zero diverges immediately — the quickest way to dispose of a geometric endpoint."),
   (True, "True. Σ(−1)ⁿ⁺¹/n converges to ln 2 while Σ1/n diverges, so the series is conditionally but not absolutely convergent."),
-  (True, "True, and it is the definition of the radius rather than a defect: the ratio limit equals exactly 1 there, so the test returns no verdict and a different test must be used."),
+  (True, "True. Whenever the ratio of the terms has a limit there, that limit is exactly 1, so the test returns no verdict and a different test must be used."),
   (False, "False, and it is the most expensive error in the topic. The harmonic series has terms tending to zero and still diverges. The nᵗʰ-term test runs one way only."))))
 
 I.append(q(13, "single", "moderate",
@@ -679,7 +679,7 @@ I.append(q(18, "single", "hard",
   "because the ratio test gives different limits at each end",
   "they cannot — both endpoints always behave the same way"],
  "A",
- "Inside the radius the terms are dominated by a convergent geometric series, so convergence is absolute and signs are irrelevant. At |x − c| = R that domination is lost and the absolute series sits exactly on the boundary, so only cancellation can rescue it. Substituting x = c − R gives alternating signs and x = c + R gives constant ones, which is why Σ(x−2)ⁿ/n converges at 1 and diverges at 3."))
+ "Inside the radius the terms are dominated by a convergent geometric series, so convergence is absolute and signs are irrelevant. At |x − c| = R that domination is lost and the absolute series sits exactly on the boundary, so only cancellation can rescue it. When the coefficients are all positive, x = c − R gives alternating signs and x = c + R gives constant ones, which is why Σ(x−2)ⁿ/n converges at 1 and diverges at 3."))
 
 I.append(q(19, "numeric", "hard",
  "Σ(−1)ⁿ⁺¹/n equals:",

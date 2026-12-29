@@ -1,0 +1,111 @@
+@@ multivariate_t9
+title: The factor model for covariance
+f: Σ ^covariance of the observed variables^ac ¦ = ¦ ΛΛ′ ^shared through common factors^ok ¦ + ¦ Ψ ^unique to each variable, diagonal^och
+cap: This is the orthogonal-factor form. A standardised variable with loadings 0.8 and 0.3 has communality {.64+.09:.2f} and uniqueness {1-.73:.2f}.
+@@ nonparam_t1
+title: The Mann–Whitney U, piece by piece
+f: U₁ ^pairs where group 1 is larger^ac ¦ = ¦ R₁ ^rank sum of group 1^ok ¦ − ¦ n₁(n₁ + 1)/2 ^smallest rank sum it could have^och
+cap: Ties count one half. With ranks 2, 4 and 5 in group 1, U₁ = 11 − 6 = {11-6}. Out of 3 × n₂ pairs, group 1 wins 5.
+@@ nonparam_t2
+title: Standardise the signed-rank sum
+f: Z ^distance from no effect^ac ¦ = [ ¦ W⁺ ^sum of the positive ranks^ok ¦ − ¦ m(m + 1)/4 ^half of all ranks^och ¦ ] ÷ ¦ √[m(m + 1)(2m + 1)/24] ^its standard deviation under H₀
+cap: Here m counts nonzero differences, with no ties. With m = 10 and W⁺ = 45, Z = (45 − 27.5) ÷ {math.sqrt(10*11*21/24):.2f} = {(45-27.5)/math.sqrt(10*11*21/24):.2f}.
+@@ nonparam_t3
+title: The Kruskal–Wallis H, piece by piece
+f: H ^how far the groups' ranks separate^ac ¦ = ¦ 12/[N(N + 1)] ^scales to chi-square^dim ¦ Σ ¦ Rⱼ²/nⱼ ^large when rank sums are uneven^ok ¦ − ¦ 3(N + 1) ^its value when groups are equal^och
+cap: Compare with χ² on k − 1 df, adjusting for ties. For two groups of 2 with rank sums 3 and 7, H = (12/20)(4.5 + 24.5) − 15 = {12/20*(4.5+24.5)-15:.1f}.
+@@ nonparam_t7
+title: The empirical distribution function
+f: Fₙ(x) ^share of the sample up to x^ac ¦ = ¦ (1/n) ^each value carries equal weight^och ¦ Σ ^count over the sample ¦ I(Xᵢ ≤ x) ^1 if at most x, else 0^ok
+cap: The count is Binomial(n, F(x)), so the variance is F(1 − F)/n. For data 2, 5, 5, 9, Fₙ(5) = 3 ÷ 4 = {3/4:.2f}.
+@@ np4
+title: Spearman's ρ, piece by piece
+f: ρ ^agreement of two rankings^ac ¦ = 1 − ¦ 6 ^makes full reversal equal −1^dim ¦ Σd² ^total squared disagreement in rank^ok ¦ / ¦ n(n² − 1) ^grows with the number of ranks^och
+cap: The short form assumes no ties. With n = 5 and Σd² = 8, ρ = 1 − 48 ÷ 120 = {1-6*8/120:.1f}.
+@@ pr1
+title: The density of the rth order statistic
+f: f₍ᵣ₎(x) ^chance density of the rth value^ac ¦ = ¦ n!/[(r − 1)!(n − r)!] ^ways to choose who goes where ¦ F(x)^(r−1) ^r − 1 values below x^ok ¦ [1 − F(x)]^(n−r) ^n − r values above x^och ¦ f(x) ^one value at x
+cap: It needs an iid continuous sample. For n = 5, r = 3 from U(0, 1) at x = 0.5, the density is 30 × 0.25 × 0.25 = {30*.25*.25:.3f}.
+@@ pr10
+title: Change of variables, piece by piece
+f: g(u, v) ^density of the new pair^ac ¦ = ¦ f(x(u, v), y(u, v)) ^old density, rewritten in u and v^ok ¦ |J| ^how areas stretch^och
+cap: J = ∂(x, y)/∂(u, v), with old variables on top. The support must be rewritten too. For u = x + y and v = x − y, |J| = {abs(np.linalg.det(np.array([[.5,.5],[.5,-.5]]))):.1f}.
+@@ pr11
+title: The characteristic function of aX + b
+f: φ(t) of aX + b ^the new transform^ac ¦ = ¦ e^(itb) ^a shift only turns the phase^och ¦ φ_X(at) ^a scale change moves t^ok
+cap: For X ~ N(0, 1), φ_X(t) = e^(−t²/2). So 2X + 3 has size e^(−2t²), which is {math.exp(-2*.25):.3f} at t = 0.5; the shift by 3 does not change the size.
+@@ pr13
+title: The t variable, piece by piece
+f: t ^with k degrees of freedom^ac ¦ = ¦ Z ^standard normal numerator^ok ¦ / √( ¦ V ^independent chi-square^och ¦ / ¦ k ^its degrees of freedom ¦ )
+cap: Z and V must be independent. The random denominator makes the tails heavier: the two-sided 5% point is {st.t.ppf(.975,5):.2f} for k = 5, against {st.norm.ppf(.975):.2f} for the normal.
+@@ pr2
+title: The conditional density, piece by piece
+f: f(x | y) ^density of X once Y = y is known^ac ¦ = ¦ f(x, y) ^slice of the joint density^ok ¦ / ¦ f_Y(y) ^area of that slice^och
+cap: Dividing makes the slice integrate to 1, wherever f_Y(y) > 0. For f(x, y) = 2 on 0 < x < y < 1, f_Y(0.5) = 1, so X given Y = 0.5 has density {2/1:.0f} on (0, 0.5).
+@@ pr4
+title: From fourth cumulant to fourth central moment
+f: μ₄ ^fourth central moment^ac ¦ = ¦ κ₄ ^excess over the normal^ok ¦ + ¦ 3κ₂² ^what a normal would have^och
+cap: κ₂ is the variance. A normal has κ₄ = 0. For Poisson(2) every cumulant is 2, so μ₄ = 2 + 3 × 4 = {2+3*4}.
+@@ pr5
+title: The negative binomial probability
+f: P(X = k) ^rth success on trial k^ac ¦ = ¦ C(k − 1, r − 1) ^places for the earlier successes ¦ pʳ ^all r successes^ok ¦ q^(k−r) ^the failures^och
+cap: The last trial must be a success, so only k − 1 places are free. With p = 0.5, r = 2 and k = 4, it is 3 × 0.0625 = {3*.5**4:.4f}.
+@@ pr6
+title: The F variable, piece by piece
+f: F ^ratio of two variance estimates^ac ¦ = ¦ (U₁/ν₁) ^chi-square per degree of freedom^ok ¦ / ¦ (U₂/ν₂) ^an independent one^och
+cap: The numerator's degrees of freedom come first. The square of t with ν df is F(1, ν): {st.t.ppf(.975,10):.3f}² = {st.t.ppf(.975,10)**2:.2f}, the upper 5% point of F(1, 10).
+@@ pr7
+title: Chebyshev's inequality, piece by piece
+f: P( ¦ |X − μ| ^distance from the mean^ok ¦ ≥ kσ ^at least k standard deviations^och ¦ ) ≤ ¦ 1/k² ^largest possible chance^ac
+cap: It needs only a finite variance, so it is often loose. At k = 2 the bound is {1/4:.2f}, while a normal gives {2*st.norm.sf(2):.3f}.
+@@ pr8
+title: At least one, by its complement
+f: P(at least one) ^what you want^ac ¦ = 1 − ¦ ∏ ^multiply, because the events are independent^och ¦ [1 − P(Aᵢ)] ^this event does not happen^ok
+cap: With three independent events of chance 0.2, 0.3 and 0.5, it is 1 − 0.8 × 0.7 × 0.5 = {1-.8*.7*.5:.2f}.
+@@ pr9
+title: The standardised mean in the CLT
+f: Zₙ ^tends to N(0, 1)^ac ¦ = ¦ √n ^magnifies the shrinking error ¦ (X̄ₙ − μ) ^error of the average^ok ¦ / ¦ σ ^spread of one observation^och
+cap: It needs iid data with finite variance. Without √n the error goes to 0. For σ = 10, n = 100 and an error of 1.5, Z = {10*1.5/10:.1f}.
+@@ rg14
+title: The reliability ratio, piece by piece
+f: λ ^factor that shrinks the slope^ac ¦ = ¦ Var(X) ^variation of the true value^ok ¦ / [ ¦ Var(X) + Var(v) ^variation of what you recorded^och ¦ ]
+cap: Here v is classical measurement error, independent of X and of the regression error. With Var(X) = 9 and Var(v) = 3, λ = {9/12:.2f}, so a true slope of 2 is estimated near {2*.75:.1f}.
+@@ rg2
+at: s3 3
+title: The variance of the least-squares estimator
+f: Var(β̂ | X) ^precision of the estimates^ac ¦ = ¦ σ² ^noise in the response^och ¦ (X′X)⁻¹ ^small when the x values are spread out^ok
+cap: For one slope it becomes σ²/Σ(x − x̄)². With σ² = 4 and x = 1, 2, 3, 4, 5, the slope has variance 4 ÷ 10 = {4/10:.1f}.
+@@ rprog_t1
+title: Read x[order(x)] from the inside out
+f: x[ ¦ order(x) ^positions, smallest value first^ok ¦ ] ^picks x in that order: the sorted values^ac
+cap: For x = c(3, 1, 2), order(x) is {' '.join(str(int(i)+1) for i in np.argsort([3,1,2]))}, so x[order(x)] is 1 2 3. This equals sort(x) when nothing is missing.
+@@ rprog_t2
+at: s2 2
+title: A loop that accumulates
+f: result ^the new value^ac ¦ <- ¦ result ^the value from the last turn^ok ¦ * ¦ i ^changes on every turn^och
+cap: The right side is worked out first, then stored. Starting at 1 with i in 1:4, result becomes 1, 2, 6, {1*2*3*4}. Starting at 0, it would stay 0.
+@@ rprog_t3
+title: Which copy does the arrow change?
+f: x ^the name being set^ac ¦ <<- ^looks in the enclosing environments^och ¦ x + 1 ^worked out first, from the x in view^ok
+cap: With <- instead, R makes or changes a local x and leaves the outer one alone. If x is 5 outside a function that runs x <<- x + 1, it is {5+1} afterwards.
+@@ rprog_t4
+title: Matrix product or cell-by-cell product
+f: A ^rows of A^ok ¦ %*% ^row times column, then add^ac ¦ B ^columns of B^och
+cap: ncol(A) must equal nrow(B). Plain * multiplies matching cells. For A and B both equal to matrix(1:4, 2), the top-left entry is {(np.array([[1,3],[2,4]])@np.array([[1,3],[2,4]]))[0,0]} with %*% and {1*1} with *.
+@@ rprog_t5
+title: What one assignment does
+f: x ^3. the name now points here^ac ¦ <- ^2. store^och ¦ x * 2 ^1. work this out with the old x^ok
+cap: Read the right side first, always. If x is 3, then after x <- x * 2 it is 6, and after running the same line again it is {3*2*2}.
+@@ rprog_t6
+title: The mean without the missing values
+f: mean( ¦ x ^may hold NA^och ¦ , ¦ na.rm = TRUE ^drop NA first^ok ¦ ) ^sum and count of what is left^ac
+cap: For x = c(4, NA, 8) it divides 12 by 2, not by 3, and gives {12/2:.0f}. Without na.rm = TRUE the answer is NA.
+@@ rprog_t7
+at: s2 1
+title: One bracket or two
+f: L ^a list^dim ¦ [[ ^open the box^ac ¦ "a" ^which element^och ¦ ]] ^you get the element itself^ok
+cap: L["a"] keeps the box: the result is still a list, of length 1. For L = list(a = 1:3), length(L[["a"]]) is {3} and length(L["a"]) is {1}.
+@@ rprog_t8
+title: Rows first, then columns
+f: df[ ¦ df$score > 50 ^rows to keep^ok ¦ , ^the comma separates rows from columns^ac ¦ "name" ^columns to show^och ¦ ]
+cap: An empty place means all of them. For scores 40, 60 and 90, the condition is FALSE TRUE TRUE, so {2} names are shown.

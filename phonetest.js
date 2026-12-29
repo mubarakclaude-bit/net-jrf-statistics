@@ -17,7 +17,7 @@ const txt = async p => (await p.innerText('.wscanvas')).trim().replace(/\n+/g,' 
   await p.waitForTimeout(1000);
   console.log('B. tapped a ready-to-learn button → ' + (await txt(p)).slice(0,72));
   let start = await p.evaluate(() => Array.from(document.querySelectorAll('.wscanvas button'))
-    .filter(x=>/Start the lesson|Resume at scene/.test(x.textContent)).length);
+    .filter(x=>/Start the lesson|Continue where you left off/.test(x.textContent)).length);
   console.log('   start button present: ' + (start>0));
 
   // route 2 — via the drawer, exactly what the screenshot showed
@@ -33,7 +33,7 @@ const txt = async p => (await p.innerText('.wscanvas')).trim().replace(/\n+/g,' 
   // can we actually reach and press start
   const pressed = await p.evaluate(() => {
     const btn = Array.from(document.querySelectorAll('.wscanvas button'))
-      .find(x=>/Start the lesson|Resume at scene/.test(x.textContent));
+      .find(x=>/Start the lesson|Continue where you left off/.test(x.textContent));
     if (!btn) return 'NO BUTTON';
     btn.click(); return btn.textContent.trim();
   });

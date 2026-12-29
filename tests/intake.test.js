@@ -206,6 +206,16 @@ sheet([keep(1, { answer: "B", keyNote: "k", explanation: "e" }), keep(2, { expla
   { n: 3, page: 2, decision: "repeat", note: "Same as Q2" }, keep(4, { topic: "alpha-t2", explanation: "e" })]);
 r = run("build", id, "--name", "made_up_quiz");
 expect("a multiple-correct question needs a reason per statement before build", r.code === 2 && /explain is not finished: 1 kept/.test(r.out), r.out);
+expect("the letters of a multiple-correct answer are read however they were saved",
+  [["A", "C"], "A, C", "A;C", "A and C", "AC"].every(v => T.letterSet(v) === "AC") && T.letterSet("A or C") === "A or C" && T.letterSet(["x"])[0] === "x");
+{
+  const ow = JSON.parse(fs.readFileSync(path.join(ws, "questions.json"), "utf8")), q2 = ow.items.find(q => q.n === 2), was = JSON.stringify(ow); const reg = path.join(tmp, "tools", "intake-sources", id + ".json"), regWas = fs.readFileSync(reg, "utf8");
+  Object.assign(q2, { answer: ["A"], printedKey: "A", whys: ["w1", "w2", "w3", "w4"] }); w("ws/" + id + "/questions.json", ow);
+  const rb = run("build", id, "--name", "listed_quiz");
+  expect("an answer saved as a list builds", rb.code === 0 && fs.existsSync(path.join(tmp, "listed_quiz_bank.py")), rb.out);
+  for (const f of ["listed_quiz_bank.py", "verify_listed_quiz.py", "seed/alpha_listed_quiz.json"]) fs.rmSync(path.join(tmp, f), { force: true });
+  fs.writeFileSync(path.join(ws, "questions.json"), was); fs.writeFileSync(reg, regWas);
+}
 // put on a learning worksheet: concepts keyed by name
 const id3 = "fedcba987654";
 w("ws/" + id3 + "/source.json", { schema: 1, id: id3, sha256: id3 + "2".repeat(52), file: "notes.pdf", pages: 9, kind: "learning", title: "Notes", imagePages: [] });
@@ -381,7 +391,7 @@ r = run("next", id5);
 expect("next on an empty worksheet prints the field reference and the topics command, so the docs need not be read",
   /Batch file shape/.test(r.out) && /printedKey/.test(r.out) && /topics <word>/.test(r.out) && /Do not read seed\/catalog\.json/.test(r.out), r.out);
 expect("numeric answers compare as numbers, multi answers as sets",
-  T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
+  T.sameAnswer({ format: "numeric", answer: "1/4" }, "0.25") && T.sameAnswer({ format: "multi", answer: "AC" }, "CA") && T.sameAnswer({ format: "multi", answer: "AC" }, "A,C") && T.sameAnswer({ format: "multi", answer: "AC" }, "['C', 'A']") && !T.sameAnswer({ format: "multi", answer: "AC" }, "A,B") && !T.sameAnswer({ format: "single", answer: "A" }, "a"));
 
 // found in Gemini's review, 25 Dec 2026
 expect("a function that only states its answer is found; one that computes is not", JSON.stringify(T.statedOnly("import math\n\ndef q1():\n    return \"B\"\n\ndef q2():\n    # by definition\n    return 'AC'  # known\n\ndef q3():\n    x = 2\n    return 'A' if x == 2 else 'B'\n\ndef q4():\n    \"\"\"doc\"\"\"\n    return 3/4\n\ndef q5():\n    return math.comb(5, 2)\n\ndef q6(): return 'D'\n")) === "[1,2,4,6]");

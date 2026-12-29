@@ -803,7 +803,7 @@ add("j26-q35", [f"Rank crude oil (1 = cheapest): {' '.join(map(str, rc))}.",
 add("j26v-q35-05", ["Formula: ρ = 1 − 6Σd²/(n(n² − 1)).", "Substitute: 1 − 24/(5 × 24) = 1 − 0.2 = 0.8."], key="0.8")
 add("j26v-q35-11", ["Maximum: Σd² is largest when the ranks are exactly reversed, giving ρ = −1.",
                     "Solve: −1 = 1 − 6Σd²/(n(n² − 1)) gives Σd² = n(n² − 1)/3 = 10 × 99/3 = 330."], key="330")
-add("j26v-q35-13", ["Formula: ρ = 1 − 6Σd²/(n(n² − 1)).", "Substitute: 1 − 210/(6 × 35) = 1 − 1 = 0."], key="0")
+add("j26v-q35-13", ["Formula: ρ = 1 − 6Σd²/(n(n² − 1)).", "Substitute: 1 − 504/(8 × 63) = 1 − 1 = 0."], key="0")
 
 
 # ===================== Q37: MLEs of μ and Σ =====================

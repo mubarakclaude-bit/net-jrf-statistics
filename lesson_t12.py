@@ -317,7 +317,7 @@ S.append({
   {"t": "formula", "h": "Power of the one-sided normal test, in one line",
    "body": "For H₀: μ = μ₀ against μ > μ₀ with σ known, rejecting when x̄ > μ₀ + z_α σ/√n, the power at μ is\n    π(μ) = P(Z > z_α − (μ − μ₀)√n/σ).\nEverything in the four levers above is visible in that one expression: n and σ and the gap sit together in the term (μ − μ₀)√n/σ, and α sits in z_α."},
   {"t": "def", "h": "What the power curve looks like",
-   "body": "For the one-sided normal test, π(μ) rises smoothly from near 0 for μ well below μ₀, passes through exactly α at μ = μ₀, and climbs toward 1 as μ grows. For the two-sided test it is a U turned upside down — a valley with its lowest point α at μ₀, rising to 1 in both directions. Recognising which of these two shapes a graph shows is enough to answer a whole class of question."},
+   "body": "For the one-sided normal test, π(μ) rises smoothly from near 0 for μ well below μ₀, passes through exactly α at μ = μ₀, and climbs toward 1 as μ grows. For the two-sided test it is a U — a valley with its lowest point α at μ₀, rising to 1 in both directions. Recognising which of these two shapes a graph shows is enough to answer a whole class of question."},
   {"t": "step", "h": "Consistency, in the only sense NET asks about",
    "body": "A test is consistent if its power at every fixed alternative goes to 1 as n grows without limit. The normal one-sided test is consistent, and you can see it in the formula: the term (μ − μ₀)√n/σ grows without limit for any fixed μ > μ₀, so the argument of P(Z > ·) goes to −∞ and the probability goes to 1. Any test that fails this is throwing data away."},
   {"t": "step", "h": "The 'more data' answer, stated carefully",

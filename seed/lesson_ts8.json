@@ -6,9 +6,73 @@
  "breadcrumb": "Time series → Classical methods → Decomposition and smoothing",
  "engine": "B",
  "engineName": "Time series — the classical half, and what filters do to data",
- "version": "1.13",
+ "version": "1.16",
  "status": "approved",
  "estMin": 100,
+ "overview": {
+  "idea": "Separate a series into trend, season and noise by averaging.",
+  "why": "Seasonal adjustment and quick forecasts still work this way.",
+  "level": 1,
+  "levelWhy": "Arithmetic with weights; read the wording closely.",
+  "look": {
+   "rows": [
+    [
+     "Quarterly sales",
+     [
+      "10",
+      "20",
+      "30",
+      "40",
+      "14"
+     ]
+    ],
+    [
+     "Two 4-quarter means",
+     [
+      "25",
+      "26"
+     ]
+    ],
+    [
+     "Centred average",
+     [
+      "(25 + 26)/2",
+      [
+       "25.5",
+       "at quarter 3"
+      ]
+     ]
+    ]
+   ],
+   "note": "Averaging over a full year removes the season and leaves the trend."
+  },
+  "route": [
+   [
+    "s1",
+    "See smoothing create cycles"
+   ],
+   [
+    "s3",
+    "Learn the three methods"
+   ],
+   [
+    "s4",
+    "Work the weights"
+   ],
+   [
+    "s6",
+    "Do five computations"
+   ],
+   [
+    "s7",
+    "Know when smoothing works"
+   ],
+   [
+    "s8",
+    "Decompose a series"
+   ]
+  ]
+ },
  "objectives": [
   "Name the four classical components and distinguish seasonal from cyclical.",
   "Choose between additive and multiplicative decomposition from the data's behaviour.",
@@ -146,7 +210,7 @@
    "Normalise the seasonal figures."
   ]
  },
- "howto": "Section 1 comes before any technique on purpose: the Slutsky–Yule effect is the one idea in this topic that changes how you read results, and meeting it first stops the methods from being learned as recipes. Section 3 then gives all three methods with their formulas, and section 4 works the two computations questions actually ask for — the exponential weights with their half-life and average age, and the centred moving-average weights. Section 6 and section 10 drill those plus the seasonal normalisation, which is the step most often skipped and most often worth marks. Section 7 explains exponential smoothing as discounted least squares and in error-correction form, which is what makes the Holt and Holt–Winters extensions follow naturally. The ARIMA equivalences in sections 3 and 8 are the link between the classical and modern halves of the syllabus and are directly examinable. If short of time, sections 1, 3 and 4 are the lesson. This topic deliberately does not repeat topic 7.6's trend- versus difference-stationarity, topic 7.5's unit-root testing, or topic 7.2's identification rule, though section 11 shows how each connects. The optional section derives the 2×k weights and shows why a filter of length k removes a season of period k exactly.",
+ "howto": "Section 2 comes before any technique on purpose: the Slutsky–Yule effect is the one idea in this topic that changes how you read results, and meeting it first stops the methods from being learned as recipes. Section 4 then gives all three methods with their formulas, and section 5 works the two computations questions actually ask for — the exponential weights with their half-life and average age, and the centred moving-average weights. Section 7 and section 11 drill those plus the seasonal normalisation, which is the step most often skipped and most often worth marks. Section 8 explains exponential smoothing as discounted least squares and in error-correction form, which is what makes the Holt and Holt–Winters extensions follow naturally. The ARIMA equivalences in sections 4 and 9 are the link between the classical and modern halves of the syllabus and are directly examinable. If short of time, sections 2, 4 and 5 are the lesson. This topic deliberately does not repeat topic 7.6's trend- versus difference-stationarity, topic 7.5's unit-root testing, or topic 7.2's identification rule, though section 12 shows how each connects. The optional section derives the 2×k weights and shows why a filter of length k removes a season of period k exactly.",
  "refs": [
   {
    "title": "Forecasting: Principles and Practice, 3rd edition",
@@ -206,7 +270,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.13, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.12, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v1.11, December 2026: a summary table for the text-only s11 (visuals_text.py). v1.10, December 2026: long answers, problems and explanations cut into short paragraphs, and wording corrected (teach_scenario_sums.py). v1.9, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.8, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). Corrected: 0.25(0.75)¹¹ = 0.01056 and 0.25(0.75)¹² = 0.00792; ten inner weights sum to 11/12. v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_ts8.py) — a seeded white-noise path against its 5-term average, an animated triangular ACF of moving averages, additive against multiplicative seasonality, centred filter weights, exponential smoothing weights with half-lives, a seeded SES animation and the 12-term transfer function. Asserts rho1 = 2/3, 4/5, 11/12 and the triangle, filter weights summing to exactly 1 with 13 and 5 terms, half-lives 6.579, 1.943, 1.0 and average ages 9, 2.333, 1, the error-correction form of SES at every step, constant additive swing against growing multiplicative swing, and gain zero at 2 pi j/12. Authored November 2026, the eighth lesson of the time-series module. No PYQ anchor of its own, but this is the classical pre-Box-Jenkins half of the syllabus topic and NET sets it regularly as seasonal-index and smoothing-weight computations. Scope was set against the lessons already built: topic 7.5 owns differencing and ARIMA orders, 7.6 owns trend- versus difference-stationarity, 7.2 owns identification, and this lesson owns the classical decomposition — the four components, the additive/multiplicative choice, moving-average trend estimation with the centring problem, seasonal indices, and exponential smoothing. Every figure was verified. The exponential weights α(1−α)ʲ sum to 1 to eight decimal places at α = 0.1, 0.3 and 0.5; the half-life ln(0.5)/ln(1−α) is 6.579, 1.943 and 1.000 at those values, and the average age (1−α)/α is 9.000, 2.333 and 1.000. The 2×4 centred moving average has weights (1/8, 1/4, 1/4, 1/4, 1/8) summing to 1, and the 2×12 filter has end weights 1/24 = 0.041667 and inner weights 1/12 = 0.083333 across thirteen terms. The Slutsky–Yule result was computed directly: a simple k-term moving average applied to white noise reduces the variance to σ²/k but induces ρ₁ = (k−1)/k, giving 0.6667 at k = 3, 0.8000 at k = 5 and 0.9167 at k = 12, with the output being an equal-weight MA(k−1) whose ACF is triangular, ρⱼ = (k−j)/k. That effect is placed first in the lesson rather than as a footnote, because it is the one idea here that changes how a reader interprets any smoothed series — and the lesson gives two concrete tests for an apparent cycle, filtering simulated noise and inspecting the raw ACF. The ARIMA equivalences are stated with the correct parameterisation, θ = 1 − α for simple exponential smoothing and ARIMA(0,2,2) for Holt's method; the sign of that relation is a deliberate trap in the pool, since θ = α is the natural wrong answer. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 4, 21-24 and 27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
+ "provenance": "v1.16, December 2026: statements corrected after a second reading of every lesson. v1.15, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.14, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.13, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.12, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v1.11, December 2026: a summary table for the text-only s11 (visuals_text.py). v1.10, December 2026: long answers, problems and explanations cut into short paragraphs, and wording corrected (teach_scenario_sums.py). v1.9, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.8, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). Corrected: 0.25(0.75)¹¹ = 0.01056 and 0.25(0.75)¹² = 0.00792; ten inner weights sum to 11/12. v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, November 2026: visuals added (visuals_ts8.py) — a seeded white-noise path against its 5-term average, an animated triangular ACF of moving averages, additive against multiplicative seasonality, centred filter weights, exponential smoothing weights with half-lives, a seeded SES animation and the 12-term transfer function. Asserts rho1 = 2/3, 4/5, 11/12 and the triangle, filter weights summing to exactly 1 with 13 and 5 terms, half-lives 6.579, 1.943, 1.0 and average ages 9, 2.333, 1, the error-correction form of SES at every step, constant additive swing against growing multiplicative swing, and gain zero at 2 pi j/12. Authored November 2026, the eighth lesson of the time-series module. No PYQ anchor of its own, but this is the classical pre-Box-Jenkins half of the syllabus topic and NET sets it regularly as seasonal-index and smoothing-weight computations. Scope was set against the lessons already built: topic 7.5 owns differencing and ARIMA orders, 7.6 owns trend- versus difference-stationarity, 7.2 owns identification, and this lesson owns the classical decomposition — the four components, the additive/multiplicative choice, moving-average trend estimation with the centring problem, seasonal indices, and exponential smoothing. Every figure was verified. The exponential weights α(1−α)ʲ sum to 1 to eight decimal places at α = 0.1, 0.3 and 0.5; the half-life ln(0.5)/ln(1−α) is 6.579, 1.943 and 1.000 at those values, and the average age (1−α)/α is 9.000, 2.333 and 1.000. The 2×4 centred moving average has weights (1/8, 1/4, 1/4, 1/4, 1/8) summing to 1, and the 2×12 filter has end weights 1/24 = 0.041667 and inner weights 1/12 = 0.083333 across thirteen terms. The Slutsky–Yule result was computed directly: a simple k-term moving average applied to white noise reduces the variance to σ²/k but induces ρ₁ = (k−1)/k, giving 0.6667 at k = 3, 0.8000 at k = 5 and 0.9167 at k = 12, with the output being an equal-weight MA(k−1) whose ACF is triangular, ρⱼ = (k−j)/k. That effect is placed first in the lesson rather than as a footnote, because it is the one idea here that changes how a reader interprets any smoothed series — and the lesson gives two concrete tests for an apparent cycle, filtering simulated noise and inspecting the raw ACF. The ARIMA equivalences are stated with the correct parameterisation, θ = 1 − α for simple exponential smoothing and ARIMA(0,2,2) for Holt's method; the sign of that relation is a deliberate trap in the pool, since θ = α is the natural wrong answer. Previous-year questions are stored separately and carry their exam cycle. Extended on 30 November 2026 with optional scenes (s16, s17) on topics found missing when the notes 'Time Series.pdf' (pages 4, 21-24 and 27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1254,7 +1318,7 @@
     "Now apply a simple three-term moving average to it:\n    zₜ = (εₜ + εₜ₋₁ + εₜ₋₂)/3\nThis is a moving-average process of order 2 with equal weights. Its variance is σ²/3.\nIts autocorrelations are ρ₁ = 2/3 and ρ₂ = 1/3, and zero beyond. The first agrees with the 0.6667 found at k = 3.",
     "That is an exact statement, and it connects this lesson to topic 7.2: a smoothing filter of length k turns white noise into an MA(k−1), so the smoothed series has an ACF cutting off at lag k−1. The apparent 'structure' in a smoothed series is MA structure with a known order, put there by the filter.",
     "The general formula is ρⱼ = (k − j)/k for j < k and zero beyond, so for k = 5 the autocorrelations are 0.8, 0.6, 0.4, 0.2, then zero. A triangular decay, which looks convincingly like a real decaying ACF.",
-    "Set the chart to φ₁ = 0.8, φ₂ = 0 for comparison. The AR(1) ACF is 0.8, 0.64, 0.51, 0.41 — geometric, not triangular. So the two are distinguishable if you look carefully, but on a noisy sample of 100 observations they are not easy to tell apart, which is why the simulation check of section 1 matters."
+    "Set the chart to φ₁ = 0.8, φ₂ = 0 for comparison. The AR(1) ACF is 0.8, 0.64, 0.51, 0.41 — geometric, not triangular. So the two are distinguishable if you look carefully, but on a noisy sample of 100 observations they are not easy to tell apart, which is why the simulation check of section 2 matters."
    ],
    "ask": {
     "q": "A five-term moving average of white noise gives autocorrelations 0.8, 0.6, 0.4, 0.2, 0. Which model class is that exactly?",
@@ -2243,6 +2307,37 @@
      ],
      "ms": 2200,
      "caption": "Small α spreads weight over many past values and is slow to react. Large α puts almost all of it on the latest few. The weights sum to 1 in the limit."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "Simple exponential smoothing",
+     "alt": "The formula Ŝₜ = α yₜ + (1 − α) Ŝₜ₋₁. Ŝₜ: the new level; α yₜ: share given to today's value; (1 − α) Ŝₜ₋₁: share kept from the old level.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "Ŝₜ",
+       "label": "the new level",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "α yₜ",
+       "label": "share given to today's value",
+       "tone": "ok"
+      },
+      {
+       "text": "+"
+      },
+      {
+       "text": "(1 − α) Ŝₜ₋₁",
+       "label": "share kept from the old level",
+       "tone": "och"
+      }
+     ],
+     "caption": "Older values keep fading by the factor 1 − α. With α = 0.3, an old level of 50 and a new value of 60, the level becomes 53."
     }
    ]
   },
@@ -3330,7 +3425,7 @@
     {
      "t": "step",
      "h": "Filters as MA processes (topic 7.2)",
-     "body": "Every filter in this lesson is a moving-average operation, so applying one to white noise produces a genuine MA process of known order with a triangular ACF. That is why a smoothed series has structure in exactly the sense topic 7.2 identifies, and why identification must be done on the raw series."
+     "body": "An equal-weight average of k terms, applied to white noise, produces a genuine MA(k − 1) process with a triangular ACF. The other filters here also create correlation: a centred 2×k average gives an MA(k), and exponential smoothing gives an AR(1). That is why a smoothed series has structure in exactly the sense topic 7.2 identifies, and why identification must be done on the raw series."
     },
     {
      "t": "step",
