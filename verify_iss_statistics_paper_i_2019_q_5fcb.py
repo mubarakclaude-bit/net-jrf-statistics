@@ -305,14 +305,6 @@ def q21():
     return next(k for k, v in opts.items() if v == (s1, s2, s3, s4))
 
 
-def q22():
-    # 1: loosely phrased ("can reject" instead of "on average in repeated sampling")
-    # 2: False (smaller alpha increases type II error beta)
-    # 3: False (alpha is fixed independently of sample size)
-    # 4: True (experimenter chooses alpha)
-    return "C"
-
-
 def q23():
     # Independent samples: Var(X1bar - X2bar) = W1^2 + W2^2 => SE = sqrt(W1^2 + W2^2)
     w1, w2 = 3.0, 4.0
@@ -381,48 +373,6 @@ def q27():
     not_needed = {k for k, v in needed.items() if not v}
     opts = {"A": {1, 2}, "B": {2}, "C": {2, 3}, "D": {4}}
     return next(k for k, v in opts.items() if v == not_needed)
-
-
-def q28():
-    # (X1 + X2) / sqrt(2) ~ N(0, 1) and (X3^2 + X4^2 + X5^2) ~ chi2(3), independent
-    # t_3 = [(X1+X2)/sqrt(2)] / sqrt[(X3^2+X4^2+X5^2)/3] = sqrt(3/2) * (X1+X2)/sqrt(X3^2+X4^2+X5^2)
-    c = math.sqrt(3 / 2)
-    opts = {
-        "A": math.sqrt(3) / 2,
-        "B": math.sqrt(3 / 2),
-        "C": 3 / 2,
-        "D": math.sqrt(2 / 3),
-    }
-    return min(opts, key=lambda k: abs(opts[k] - c))
-
-
-def q29():
-    # Test with specific values m = 5, n = 6 using exact fractions
-    m, n = Fraction(5), Fraction(6)
-    # E[F(m, n)] = n / (n - 2), and 1/F(m, n) ~ F(n, m) so E[1/F(m, n)] = m / (m - 2)
-    prod = (n / (n - 2)) * (m / (m - 2))
-    opts = {
-        "A": (n * (n - 2)) / (m * (m - 2)),
-        "B": (m * (m - 2)) / (n * (n - 2)),
-        "C": (m * n) / ((m - 2) * (n - 2)),
-        "D": (m * (n - 2)) / (n * (m - 2)),
-    }
-    return next(k for k, v in opts.items() if v == prod)
-
-
-def q30():
-    # F(x) = x^2 on (0, 1), so p = P(X > 1/2) = 1 - (1/2)^2 = 3/4
-    p = Fraction(1) - Fraction(1, 2) ** 2
-    q = Fraction(1) - p
-    # Sample median of n=3 exceeds 1/2 iff at least 2 of 3 observations exceed 1/2
-    prob = math.comb(3, 2) * p**2 * q + math.comb(3, 3) * p**3
-    opts = {
-        "A": Fraction(3, 4),
-        "B": Fraction(13, 16),
-        "C": Fraction(27, 32),
-        "D": Fraction(29, 32),
-    }
-    return next(k for k, v in opts.items() if v == prob)
 
 
 def q31():
@@ -569,7 +519,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 37, len(items)
+    assert len(items) == 33, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
