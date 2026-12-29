@@ -31,6 +31,11 @@ X = lambda a, b, n=80: list(np.linspace(a, b, n + 1))
 f4 = lambda v, k=3: ("%.*f" % (k, v)).rstrip("0").rstrip(".").replace("-", "−")
 
 # ---------------------------------------------------------------- design
+sv = [2.5, 18.3, 2.5]; sp = 4 * sum(sv) / 12; assert abs(sp - 7.767) < 1e-3
+bB = (12 * math.log(sp) - sum(4 * math.log(z) for z in sv)) / (1 + (3 / 4 - 1 / 12) / 6); assert abs(bB - 5.08) < .006 and bB < st.chi2.ppf(.95, 2)
+cht("design_t1", "s16", 2, "bar", "Three variances that look unequal", "Bars of the three sample variances 2.5, 18.3 and 2.5, with a dashed line at the pooled variance 7.77.", [1, 2, 3], [series("sample variance", sv, "main")],
+    xlabels=["Group 1", "Group 2", "Group 3"], ylab="variance", hline=[{"y": round(sp, 3), "label": "pooled 7.77"}],
+    cap="One variance is over seven times the others, yet B = %s is below the 5%% point %s. Five values in a group say little about a variance." % (f4(bB, 2), f4(st.chi2.ppf(.95, 2), 3)))
 grd("design_t2", "s15", 1, "The 2×2 cross-over layout", "Two sequence groups by three stages. Group AB takes A, then washout, then B. Group BA takes B, then washout, then A.",
     [["A", "washout", "B"], ["B", "washout", "A"]], rowh=["Group AB", "Group BA"], colh=["Period 1", "Gap", "Period 2"], tones={"A": "ac", "B": "ok"},
     cap="Each subject meets both treatments, so A and B are compared inside the same person.")
@@ -55,6 +60,14 @@ ks = [3, 4, 5]; xs = list(range(5, 16))
 cht("design_t4", "s17", 1, "line", "Efficiency falls as treatments outgrow the block", "Efficiency factor against the number of treatments v for block sizes 3, 4 and 5. Each curve falls slowly and larger blocks are higher.", xs,
     [series("k = %d" % k, [(1 - 1 / k) / (1 - 1 / v) for v in xs], s) for k, s in zip(ks, ["main", "alt", "aux"])], xlab="treatments v", ylab="efficiency E", marks=[{"x": 7, "label": "v = 7"}],
     cap="At v = 7 and k = 3, E = 7/9 ≈ %s. Larger blocks lose less. The curve shows the formula; a BIBD need not exist for every v." % f4((1 - 1 / 3) / (1 - 1 / 7)))
+par = lambda t, w: len(set(t) & set(w)) % 2
+blk = {}
+for r in range(6):
+    for t in itertools.combinations("abcde", r): blk.setdefault((par(t, "abc"), par(t, "cde")), []).append("".join(t) or "(1)")
+assert set(blk[0, 0]) == set("(1) ab de acd ace bcd bce abde".split()) and set(blk[1, 0]) == set("a b ade bde cd ce abcd abce".split()) and all(len(z) == 8 for z in blk.values())
+grd("design_t6", "s18", 1, "A 2⁵ in four blocks, sorted by two contrasts", "Four blocks of eight runs. Block 1 has an even overlap with ABC and with CDE; the others differ in one parity or both.",
+    [blk[k] for k in ((0, 0), (1, 0), (0, 1), (1, 1))], rowh=["even, even", "odd, even", "even, odd", "odd, odd"],
+    cap="Each row is one block. Its name says whether a run shares an even or odd number of letters with ABC, then with CDE. The first row is the principal block.")
 cmp("design_t5", "s1", 0, "Three worries, three answers", [("Replication", ["Worry: is it luck?", "Repeat each treatment", "Gives a measure of error"]), ("Randomisation", ["Worry: was it biased?", "Let chance allocate", "Protects against the unknown"]),
     ("Local control", ["Worry: do plots differ?", "Group similar units", "Removes the known variation"])], "Each principle does a job the other two cannot do.")
 grd("design_t5", "s5", 0, "Every treatment inside every block", "Three blocks as rows, from rich soil to poor soil, each holding treatments A, B, C and D once in a random order.", [["B", "D", "A", "C"], ["A", "C", "D", "B"], ["D", "A", "B", "C"]],

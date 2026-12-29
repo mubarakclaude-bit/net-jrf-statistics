@@ -66,8 +66,8 @@ function vizTidy(svg,fs){
       const turned=/rotate\(-90/.test(at);
       if(turned){
         const room=Math.min(2*y-8,190),n=len(h);
-        if(/<tspan/.test(h))return m;
-        if(n*cw<=room){const px=Math.max(x,fs*0.8).toFixed(1);return m.replace(/(\sx="|^<text x=")[-\d.]+/,"$1"+px).replace(/rotate\(-90 [-\d.]+/,"rotate(-90 "+px)}   // the tops of the letters stay in the drawing
+        if(n*cw<=room||/<tspan/.test(h)){                                                   // the tops of the letters stay in the drawing
+          const f=Math.min(fs,room/(n*0.54)),px=Math.max(x,f*0.8).toFixed(1);return m.replace(/^<text /,f<fs?'<text style="font-size:'+f.toFixed(1)+'px" ':"<text ").replace(/(\sx="|^<text x=")[-\d.]+/,"$1"+px).replace(/rotate\(-90 [-\d.]+/,"rotate(-90 "+px)}
         const words=h.split(" "),lines=["",""];
         words.forEach(w=>{const j=lines[1]||(len(lines[0])&&len(lines[0]+" "+w)>Math.ceil(n/2)+1)?1:0;lines[j]+=(lines[j]?" ":"")+w});
         const L=fs>12?lines.filter(Boolean):[h],f=Math.min(fs,room/(Math.max(...L.map(len))*0.54));

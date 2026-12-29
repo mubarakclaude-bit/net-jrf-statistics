@@ -29,6 +29,7 @@ ONE = {
     "t5": [("s3.blocks.1.body", "For r = 1, …, k, set the model's rth moment equal to the sample's:\n    μ_r'(θ) = m_r'\nThe model side is μ_r'(θ) = E[X^r]. The sample side is m_r' = (1/n) Σ xᵢ^r.\nIn words: The left side is a formula in θ and the right side a number from the data. Use as many equations as there are parameters.")],
     "np4": [("s2.body.1", ("ρ = 1 − 2(Σd²/max Σd²)", "ρ = 1 − 2Σd²/(max Σd²)"))],
     "ts2": [("s3.blocks.0.body", "AR(p): the ACF decays and never reaches zero. The PACF CUTS OFF after lag p.\nMA(q): the ACF CUTS OFF after lag q. The PACF decays and never reaches zero.\nARMA(p,q): both decay.\nThe letters are crossed: the ACF reads MA order, the PACF reads AR order. For an ARMA neither cuts off, which is the diagnostic for a mixed model.")],
+    "design_t1": [("s16.blocks.1.body", (" / C,   C = 1", " / C\nThe correction is\nC = 1"))],
     "rg5": [("s3.blocks.4.body", ("tolerance of xⱼ = 1 − Rⱼ² = 1/VIFⱼ", "The tolerance of a regressor xⱼ is\n    1 − Rⱼ² = 1/VIFⱼ"))],
     "rg9": [("s13.visuals.0.cols.0.items", ["[[1, 2], [3, 1]]", "determinant −5, rank 2"]), ("s13.visuals.0.cols.1.items", ["[[1, 2], [2, 4]]", "determinant 0, rank 1"])],
     "10a4": [("s7.visuals.1.title", None)],
