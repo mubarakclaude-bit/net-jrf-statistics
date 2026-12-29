@@ -153,5 +153,5 @@ These 126 questions (53, 41 and 32) have steps, notes and a concept card, so all
 Each question was solved again and every answer in the bank stayed as it was. For GATE 2026, 52 answers agree with the printed key. Q51 does not:
 the key gives B and D, but the surface contains whole lines, so statement B is false and only D is true; its key note says so. The two ISS papers
 print no key, so their answers rest on our own working alone. 111 answers have a computed check and 15 have a written reason.
-Two GATE 2026 questions are not in the bank: Q19, where two options are right, and Q31 on Brownian motion, which was left out before the
-lesson had a scene on it. A new concept card on the variance and covariance of combinations (`multivariate-t3.covariance`) serves seven questions.
+One GATE 2026 question is not in the bank: Q19, where two options are right. Q31 on Brownian motion was added afterwards, once the
+lesson had a scene on it: the answer 8.94 agrees with the printed key, and the bank has 6,104 questions, all with notes. A new concept card on the variance and covariance of combinations (`multivariate-t3.covariance`) serves seven questions.
