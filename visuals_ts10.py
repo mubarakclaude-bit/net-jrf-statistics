@@ -21,7 +21,7 @@ assert a[:4] == [1, F(7, 10), F(49, 100), F(343, 1000)] and r(a[3], 3) == 0.343
 assert m == [1, F(-1, 2)] + [0] * 9 and sum(m) == F(1, 2)
 assert am[:3] == [1, F(2, 5), F(3, 5) * F(2, 5)] and am[1] == F(3, 5) - F(1, 5)
 assert [r(1 / (1 - p), 2) for p in (F(7, 10), F(19, 20))] == [3.33, 20.0] and F(1 - F(1, 5)) / (1 - F(3, 5)) == 2
-notes = ["AR(1) with φ = 0.7: the weights are 1, 0.7, 0.49, 0.343. The total heads for 1/(1 − φ) = 3.33 (3.2 after eleven terms).",
+notes = ["AR(1) with φ = 0.7: the weights are 1, 0.7, 0.49, 0.343. The total heads for 1/(1 − φ) = 3.33 (3.27 after eleven terms).",
          "MA(1) with θ = 0.5: the shock is felt once, partly reversed (−0.5), then gone. Total 0.5.",
          "ARMA(1,1): ψ₁ = φ − θ = 0.4, then each weight is 0.6 times the last. Total (1 − θ)/(1 − φ) = 2.",
          "AR(1) with φ = 0.95: it decays so slowly that the total is still far from its limit 1/(1 − φ) = 20 after eleven terms."]
@@ -53,7 +53,7 @@ VIS["s3"] = [chart("overlap", "bar", "γₖ is the weights times a copy of thems
 # s3 blocks[3]: deterministic against purely non-deterministic
 VIS["s3"].append(compare("two-parts", "The two parts of a Wold decomposition",
     "Two columns: the deterministic part and the purely non-deterministic part, with examples, one-step forecast error from the infinite past, and how each looks in the spectrum.",
-    [("Deterministic part dₜ", "och", ["Perfectly predictable from its own past", "A constant, or a sinusoid of fixed amplitude and phase", "One-step forecast error variance: 0", "Spectrum: a line at one frequency"]),
+    [("Deterministic part dₜ", "och", ["Perfectly predictable from its own past", "A constant, or a sinusoid with amplitude and phase drawn once", "One-step forecast error variance: 0", "Spectrum: a line at one frequency"]),
      ("Purely non-deterministic part", "ac", ["The accumulated echo Σψⱼεₜ₋ⱼ of unpredictable shocks", "AR, MA and ARMA models live here", "One-step forecast error variance: σ² > 0", "Spectrum: a continuous density"])],
     at=3, caption="Applied work usually takes dₜ to be a constant, the mean. A fixed-frequency cycle that is exactly periodic belongs in the first column, not the second."))
 

@@ -76,7 +76,7 @@ S.append({
  "objective": "See why each restriction exists before meeting the algebra.",
  "body": [
   "Stationarity is about the process existing at all. If shocks are amplified rather than damped as they are carried forward, the variance grows without limit and there is no stable distribution to describe. The condition on the coefficients is what guarantees the damping.",
-  "Invertibility is about something else entirely: whether the model can be USED. An invertible MA can be rewritten as an infinite autoregression, so the unobservable shock εₜ can be reconstructed from the observed past. A non-invertible one cannot, which means the residuals cannot be computed from the data and forecasting from observables is impossible.",
+  "Invertibility is about something else entirely: whether the model can be USED. An invertible MA can be rewritten as an infinite autoregression, so the unobservable shock εₜ can be reconstructed from the observed past. A non-invertible one cannot, so its own shocks cannot be recovered from past data. To forecast, you switch to its invertible twin, which has the same autocorrelations.",
   "There is a second reason for invertibility, and it is the sharper one: identifiability. An MA(1) with θ and one with 1/θ have exactly the same autocorrelation function — ρ₁ = −θ/(1 + θ²) is unchanged by replacing θ with 1/θ. So the data cannot distinguish them, and restricting to |θ| < 1 picks exactly one representative from each such pair.",
   "That is why invertibility is a convention with teeth rather than a technicality: without it the parameter would not be estimable, because two different values would fit identically."],
  "scenario": {
@@ -171,7 +171,7 @@ S.append({
    "why": "All three hold, so the process is stationary even though φ₁ = 1.2 exceeds 1. A single coefficient above 1 is not disqualifying: none of the three conditions involves φ₁ on its own."},
   {"say": "Confirm by the roots.",
    "math": "polynomial 1 − 1.2B + 0.4B²\nroots: B = (1.2 ± √(1.44 − 1.6))/(0.8) — complex\n|B| = √(1/0.4) = 1.5811 for both",
-   "why": "Both roots have modulus 1.5811, comfortably outside the unit circle. For a complex pair the modulus is √(1/φ₂) when the discriminant is negative, which is a useful shortcut. The two criteria agree."},
+   "why": "Both roots have modulus 1.5811, comfortably outside the unit circle. For a complex pair the modulus is √(1/|φ₂|), which is a useful shortcut. The two criteria agree."},
   {"say": "Now (1.2, −0.2) by the inequalities.",
    "math": "φ₁ + φ₂ = 1.2 − 0.2 = 1.0,  which is NOT < 1  ✗\n⟹ NOT stationary",
    "why": "It fails on the first edge by exactly zero margin — the sum is 1 rather than below it. The other two conditions hold, but all three are required."},
@@ -180,7 +180,7 @@ S.append({
    "why": "One root is exactly 1 — ON the unit circle, not outside it. A unit root, so the process is non-stationary and differencing is the repair, which is topic 7.5's material. The factorisation makes it exact rather than approximate."},
   {"say": "A caution about checking this numerically.",
    "math": "a numerical root-finder returned the roots as\n  1.0000000000000002  and  4.999999999999999\na naive test |B| > 1 therefore PASSED the unit root",
-   "why": "Worth knowing. Boundary cases must be checked algebraically — here by factorising — because floating-point arithmetic can place an exact unit root marginally outside the circle. The inequality φ₁ + φ₂ < 1 is the safer check, since 1.2 − 0.2 = 1.0 is exact in binary."}],
+   "why": "Worth knowing. Boundary cases must be checked algebraically — here by factorising — because floating-point arithmetic can place an exact unit root marginally outside the circle. The sum φ₁ + φ₂, worked in ordinary decimals, is the safer check: 1.2 − 0.2 is exactly 1."}],
  "after": "Answering the question above: the sum φ₁ + φ₂ decided both cases, at 0.8 and 1.0 against the threshold of 1. The transferable habit is to compute all three sums first — they take seconds — and to treat any that lands exactly on 1 as a unit root rather than rounding in your favour."})
 
 S.append({
@@ -252,7 +252,7 @@ S.append({
   {"t": "step", "h": "Why non-identifiability follows",
    "body": "An MA(1) with coefficient θ has ρ₁ = −θ/(1 + θ²) and ρₖ = 0 beyond. Replacing θ by 1/θ leaves ρ₁ unchanged, since −(1/θ)/(1 + 1/θ²) = −θ/(θ² + 1). So θ and 1/θ are observationally identical, and exactly one of the pair satisfies |θ| < 1. Invertibility therefore selects one representative per equivalence class, which is what makes the parameter estimable. Checked numerically: at θ = 0.5 and θ = 2 the simulated ρ₁ was −0.3996 against the exact −0.4 in both cases."},
   {"t": "step", "h": "The practical payoff",
-   "body": "Forecasting needs εₜ expressed in terms of observed yₜ, yₜ₋₁, …, which is exactly the infinite-AR representation. So invertibility is not decoration: without it the one-step forecast cannot be computed from the data. Topic 7.11 builds forecasts on precisely this representation, and topic 7.10's Wold decomposition is the general statement that any stationary process has an infinite-MA form."}],
+   "body": "Forecasting needs εₜ expressed in terms of observed yₜ, yₜ₋₁, …, which is exactly the infinite-AR representation. So invertibility is not decoration: without it the model's own shocks cannot be recovered from the data, and you must switch to the invertible twin first. Topic 7.11 builds forecasts on precisely this representation, and topic 7.10's Wold decomposition is the general statement that any stationary process has an infinite-MA form."}],
  "ask": {
   "q": "θ and 1/θ give the same autocorrelations. What would happen to a maximum-likelihood estimate if the invertibility restriction were dropped?",
   "nudge": "Two parameter values with identical likelihood means the maximum is where?"}})
@@ -352,9 +352,9 @@ S.append({
   {"t": "step", "h": "In the ACF and PACF (topic 7.2)",
    "body": "An autocorrelation function exists only for a stationary process, since it divides by a finite variance. So every identification method assumes stationarity has already been established — which is why the diagnostic order is always to check stationarity first, difference if necessary, and only then look at the ACF and PACF."},
   {"t": "step", "h": "In Yule–Walker estimation (topic 7.3)",
-   "body": "The Yule–Walker equations relate autocorrelations to coefficients, and they presume both exist — so stationarity again. Their solution can nonetheless return coefficients outside the stationary region on a short sample, which is a signal that the series was not stationary to begin with."},
+   "body": "The Yule–Walker equations relate autocorrelations to coefficients, and they presume both exist — so stationarity again. With the usual sample autocovariances (divisor n) the fitted coefficients always land inside the stationary region, even when the series is not stationary. So a stationary fit proves nothing by itself: a root close to 1, or an ACF that dies out slowly, is the warning sign."},
   {"t": "step", "h": "In forecasting (topic 7.11)",
-   "body": "A forecast needs εₜ expressed through the observed past, which is the infinite-AR representation and therefore needs invertibility. Without it the one-step forecast cannot be computed from the data, which is the practical reason the restriction is imposed rather than merely conventional."},
+   "body": "A forecast needs εₜ expressed through the observed past, which is the infinite-AR representation and therefore needs invertibility. Without it the shocks of that model cannot be computed from the data, which is the practical reason the restriction is imposed rather than merely conventional."},
   {"t": "step", "h": "In the Wold decomposition (topic 7.10)",
    "body": "The general theorem is that every stationary process has an infinite-MA representation in terms of uncorrelated shocks. This lesson's AR(1)-to-MA(∞) expansion is the simplest instance, and the convergence condition there is the stationarity condition."},
   {"t": "def", "h": "The common thread",
@@ -409,7 +409,7 @@ S.append({
   {"t": "def", "h": "Reading the triangle",
    "body": "The apex (0, 1) is the pure seasonal-like case φ₁ = 0 with φ₂ approaching 1, where the process oscillates with period 4. The base φ₂ = −1 is where the complex roots reach the unit circle. The right vertex (2, −1) is the limit of two real roots both approaching 1 — the double unit root that calls for differencing twice. The edge φ₁ + φ₂ = 1 is the single-unit-root edge, where the random walk and the ARIMA(0,1,0) case live."},
   {"t": "step", "h": "A warning about numerical checks",
-   "body": "On the boundary, floating-point arithmetic is unreliable. For (1.2, −0.2) a root-finder returned 1.0000000000000002 and 4.999999999999999, so a test of |B| > 1 passed the unit root. The inequality φ₁ + φ₂ < 1 is safer, since 1.2 − 0.2 = 1.0 is exact in binary arithmetic, and factorising — here (1 − B)(1 − 0.2B) — settles it beyond doubt. The general habit is to prefer the algebraic criterion for any case that lands on a boundary."}],
+   "body": "On the boundary, floating-point arithmetic is unreliable. For (1.2, −0.2) a root-finder returned 1.0000000000000002 and 4.999999999999999, so a test of |B| > 1 passed the unit root. The sum φ₁ + φ₂ is safer when worked in ordinary decimals, where 1.2 − 0.2 is exactly 1, and factorising — here (1 − B)(1 − 0.2B) — settles it beyond doubt. The general habit is to prefer the algebraic criterion for any case that lands on a boundary."}],
  "ask": {
   "q": "The first two conditions say φ(1) > 0 and φ(−1) > 0. Why is the positivity of the polynomial at ±1 the right thing to check?",
   "nudge": "What would φ(1) = 0 mean about B = 1?"}})

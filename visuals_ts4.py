@@ -38,7 +38,7 @@ assert (1 - p2) == F(7, 10) and fac == [F(13, 10), F(1, 5), F(6, 5)]
 VIS["s14"] = [anatomy("ar2-variance", "The AR(2) variance, with each factor of the denominator tied to a stationarity condition",
     "The formula gamma zero equals sigma squared times one minus phi two, over the product of one plus phi two, one minus phi two minus phi one, and one minus phi two plus phi one. At phi equal 0.5 and 0.3 the factors are 1.3, 0.2 and 1.2 and the variance is 2.2436.",
     [("γ₀", "2.2436σ² at φ = (0.5, 0.3)", "dim"), ("=", None, None), ("σ²(1 − φ₂)", "numerator: 0.7", "ac"), ("/", None, None),
-     ("(1 + φ₂)", "positive iff |φ₂| < 1: here 1.3", "ok"), ("(1 − φ₂ − φ₁)", "positive iff φ₁ + φ₂ < 1: here 0.2", "ok"), ("(1 − φ₂ + φ₁)", "positive iff φ₂ − φ₁ < 1: here 1.2", "ok")],
+     ("(1 + φ₂)", "positive iff φ₂ > −1: here 1.3", "ok"), ("(1 − φ₂ − φ₁)", "positive iff φ₁ + φ₂ < 1: here 0.2", "ok"), ("(1 − φ₂ + φ₁)", "positive iff φ₂ − φ₁ < 1: here 1.2", "ok")],
     at=3, caption="The variance is positive exactly when all three factors are. At (0.5, 0.3) the middle factor, 0.2, is the small one: the pair is close to the edge φ₁ + φ₂ = 1, which is why the variance is high.")]
 
 # s7 blocks[1]: three regimes of the AR(2) ACF

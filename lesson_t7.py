@@ -292,12 +292,13 @@ SC.append(dict(
      why="Same prior and same two numbers as the previous blank, and a different answer. This pair is the most "
          "productive confusion in the topic, which is why they appear back to back."),
    dict(say="A prior μ ~ N(50, 16) meets n = 4 observations with known σ² = 8 and x̄ = 56.",
-     blank=dict(prompt="The posterior variance and mean?", answer="variance 8/3 = 2.667, mean 55",
-       accept=["2.667 and 55", "variance 2.6667, mean 55", "8/3 and 55", "var = 2.667, mean = 55",
-               "posterior variance 2.667 posterior mean 55"],
+     blank=dict(prompt="The posterior variance and mean?", answer="variance 16/9 = 1.778, mean 55.33",
+       accept=["1.778 and 55.33", "variance 1.778, mean 55.33", "16/9 and 55.33", "var = 1.778, mean = 55.33",
+               "posterior variance 1.778 posterior mean 55.33"],
        hint="Precisions add: 1/16 + 4/8. Then take the precision-weighted average of 50 and 56."),
-     why="The arithmetic: 1/16 + 1/2 = 9/16, so the variance is 16/9… but check it against the weighted mean, because "
-         "one of the two is easier to get wrong than the other."),
+     why="The precisions are 1/16 and 4/8 = 8/16, which add to 9/16, so the variance is 16/9 = 1.778. The mean is "
+         "(1 × 50 + 8 × 56)/9 = 498/9 = 55.33. It lies close to 56 because the data carry 8 of the 9 parts of the "
+         "precision."),
    dict(say="The posterior from the first blank is Beta(16, 14), which is close to symmetric but not exactly so.",
      blank=dict(prompt="Under 0–1 loss, what is the estimate?", answer="the posterior mode, 15/28 = 0.5357",
        accept=["posterior mode 0.5357", "mode = 15/28", "the mode, 0.5357", "posterior mode, 15/28",
@@ -499,7 +500,7 @@ SC.append(dict(
      math="mean − mode = 1/9 = 0.1111, the skew of Gamma(17,9) expressed in the summaries")],
   answer="Posterior Gamma(17, 9). Squared-error estimate 1.889, 0–1 estimate 1.778, absolute-error estimate 1.852. "
          "The mode differs most from the MLE of 2.0. They are not equal because the Gamma posterior is right-skewed, "
-         "and mean, median and mode coincide only for a symmetric posterior — so the loss function genuinely changes "
+         "while mean, median and mode are sure to coincide when the posterior is symmetric with one peak — so the loss function genuinely changes "
          "the answer here, unlike in the normal case.",
   check="Three checks that catch most errors. All three summaries must lie between the prior mean 1.5 and the MLE 2.0. "
         "They must come in the order mode < median < mean for a right-skewed posterior. And the weighted-average "

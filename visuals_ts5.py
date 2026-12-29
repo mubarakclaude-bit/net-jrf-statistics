@@ -66,7 +66,7 @@ assert -F(1) / (1 + F(1) ** 2) == F(-1, 2)          # MA(1) with theta = 1: rho1
 VIS["s2"].append(chart("over-difference", "bar", "What differencing does to white noise",
     "Bar chart with two groups, variance and lag-1 autocorrelation. For white noise they are 1 and 0. After differencing they are 2 and minus 0.5.",
     [1, 2], [series("white noise εₜ", [1, 0]), series("differenced, Δεₜ = εₜ − εₜ₋₁", [2, F(-1, 2)], "alt")], at=5, xlabels=["variance (units of σ²)", "lag-1 autocorrelation"],
-    ymin=-1, ymax=2.5, caption="Differencing something already stationary doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."))
+    ymin=-1, ymax=2.5, caption="Differencing white noise, which is already stationary, doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."))
 
 # s10 blocks[0], blocks[2]: determine d first
 VIS["s10"] = [flow("determine-d-first", "Decide d before p and q",

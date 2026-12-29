@@ -732,7 +732,7 @@ I.append(q(18, "numeric", "hard",
   "the data contain ties that were mishandled",
   "ρ and r always differ by roughly a factor of two"],
  "A",
- "The last two years, 92.14 with 82.06 and 96.31 with 84.40, sit far above the rest in both variables and so contribute large products of deviations to r. Ranking compresses them to ranks 9 and 10, where they count no more than any other agreeing pair, while the substantial disagreements among the middle years count at full weight.",
+ "The last two years, 92.14 with 82.06 and 96.31 with 84.40, sit far above the rest in both variables and so contribute large products of deviations to r. Ranking turns them into ranks 9 and 10, so how far they lie above the rest no longer matters, while the substantial disagreements among the other years pull ρ down.",
  check="The gap's direction is the diagnostic: r much larger than ρ indicates leverage from extreme points, while ρ much larger than r indicates a monotone but strongly curved relationship."))
 
 I.append(q(19, "single", "hard",

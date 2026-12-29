@@ -5039,7 +5039,7 @@ def MV(n):
 repair(MV("t1-m-12"), "the explanation gave the wrong reason for D being false",
        explanation="A, B and C are true. D is false: the conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁), which moves with x₁ unless Σ₂₁ = 0.")
 repair(MV("t3-m-15"), "the explanation described statements the item does not make",
-       explanation="A, B and D are true. C is false: zero covariance implies independence only under joint normality, so PC scores are uncorrelated but not independent in general.")
+       explanation="A, B and D are true. C is false: zero covariance gives independence under joint normality, but not in general, so PC scores are uncorrelated and need not be independent.")
 repair(MV("t4-m-07"), "the explanation kept an authoring note about the options",
        explanation="The multiplier is (n − p)/[p(n − 1)] = 8/18 = 4/9, so F = (4/9) × 8 = 32/9 ≈ 3.556.",
        check="F = (10 − 2) × 8/[2 × (10 − 1)] = 64/18 = 32/9 ≈ 3.556.")
