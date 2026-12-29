@@ -6,9 +6,65 @@
  "breadcrumb": "Stochastic processes → Markov chains → First Passage and First Return Times",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.13",
+ "version": "4.15",
  "status": "approved",
  "estMin": 96,
+ "overview": {
+  "idea": "How long a chain takes, on average, to reach a state for the first time.",
+  "why": "Time to failure, ruin or completion is a first passage time.",
+  "level": 2,
+  "levelWhy": "One equation per state; the boundary value matters.",
+  "look": {
+   "rows": [
+    [
+     "Chance to arrive each step",
+     [
+      "0.25"
+     ]
+    ],
+    [
+     "Expected steps m",
+     [
+      "m = 1 + 0.75m"
+     ]
+    ],
+    [
+     "Solve",
+     [
+      "0.25m = 1",
+      "m = 4"
+     ]
+    ]
+   ],
+   "note": "Take one step, then start again if you have not arrived. Every problem uses this idea."
+  },
+  "route": [
+   [
+    "s1",
+    "Separate arrival from being there"
+   ],
+   [
+    "s2",
+    "Learn first-step equations"
+   ],
+   [
+    "s3",
+    "Work two states"
+   ],
+   [
+    "s4",
+    "Add a self-loop"
+   ],
+   [
+    "s5",
+    "Separate chance from time"
+   ],
+   [
+    "s8",
+    "Work a sure arrival"
+   ]
+  ]
+ },
  "objectives": [
   "Define the relevant Markov-chain quantity and interpret it correctly.",
   "Set up equations using the transition matrix and the correct boundary conditions.",
@@ -75,7 +131,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "v4.13, December 2026: statements corrected after a second reading of every lesson. v4.12, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.11, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: added mean return time as 1/π, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): a stock hint replaced and the last guided step split so the substitution is shown. v4.3, December 2026: visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. Version 4.2 adds the minimal-solution rule, stopping times and the strong Markov property in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 11, 12 and 14 to 16. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.15, December 2026: statements corrected after a second reading of every lesson. v4.14, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.13, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.12, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.11, December 2026: checked against the redesign brief: drawings added (visuals_prompt.py). v4.10, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.9, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: added mean return time as 1/π, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v4.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): a stock hint replaced and the last guided step split so the substitution is shown. v4.3, December 2026: visuals added: first arrival vs occupancy, hitting-time steps, g vs h; verified in visuals_st3.py Original teaching material aligned to stochastic-t3 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Exact arithmetic and graph properties are checked by the accompanying verifier. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. Version 4.2 adds the minimal-solution rule, stopping times and the strong Markov property in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 11, 12 and 14 to 16. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "First passage is the first arrival at a target state.",
@@ -617,6 +673,41 @@
      ],
      "stochastic": true,
      "caption": "Every path ends at state 3, and nothing leaves it. State 3 is absorbing. The hitting time is the number of arrows followed on the way there."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "First-step equation for a hitting time",
+     "alt": "The formula hᵢ = 1 + Σⱼ pᵢⱼ hⱼ. hᵢ: expected steps from i to the target; 1: the step just taken; pᵢⱼ: chance of going to j; hⱼ: steps still needed from there.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "hᵢ",
+       "label": "expected steps from i to the target",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "1",
+       "label": "the step just taken",
+       "tone": "och"
+      },
+      {
+       "text": "+ Σⱼ"
+      },
+      {
+       "text": "pᵢⱼ",
+       "label": "chance of going to j"
+      },
+      {
+       "text": "hⱼ",
+       "label": "steps still needed from there",
+       "tone": "ok"
+      }
+     ],
+     "caption": "The target itself has h = 0, and the smallest non-negative solution is the answer. If the target is reached with chance 0.25 at each step, h = 1 + 0.75h gives 4."
     }
    ]
   },

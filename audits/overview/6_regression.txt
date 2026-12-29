@@ -1,0 +1,135 @@
+@@ rg1
+idea: The matrix that turns observed values into fitted values, and the one that leaves the residuals.
+why: Leverage, degrees of freedom and the F test all come from these two matrices.
+level: 3 Matrix proofs, but each takes two or three lines.
+row: Observed y | 2 ; 4 ; 9
+row: Fitted Hy, mean only | 5 ; 5 ; 5
+row: Residual My | −3 ; −1 ; 4^adds to 0
+note: With only an intercept, H replaces every value by the mean. Its trace is 1, one parameter.
+route: 2 Split y into two parts / 3 Derive the hat matrix / 4 Prove its two properties / 7 Do the same for M / 8 Read off ranks and df / 13 Use quadratic forms
+@@ rg10
+idea: Replace a troublesome regressor by the part of it that an instrument explains, then run the regression.
+why: It is the standard estimator when a regressor is correlated with the error.
+level: 3 Two linked regressions and one inference trap.
+row: Stage 1 | instrument Z ; predicts X ; X̂^clean part
+row: Stage 2 | X̂ ; explains Y ; slope^consistent
+note: The slope is right, but the standard errors printed by a hand-run second stage are wrong.
+route: 2 See what is being replaced / 3 Learn the first stage / 4 Work both slopes / 7 Learn the matrix estimator / 8 Know what it cannot repair / 9 Build the instrument set
+@@ rg11
+idea: Put categories such as region or season into a regression by using 0 and 1 columns.
+why: Most real data sets contain categories.
+level: 1 One rule (k − 1 columns) and careful reading.
+row: Region | D₁ ; D₂
+row: North^reference | 0 ; 0
+row: South | 1 ; 0
+row: West | 0 ; 1
+note: Three categories need two columns. A third would repeat the intercept.
+route: 2 Choose a reference group / 3 Learn the k − 1 rule / 4 Encode four categories / 7 Let slopes differ / 9 Predict for each group / 12 Read a log-linear dummy
+@@ rg12
+idea: Model the chance of a yes-or-no outcome so that it always stays between 0 and 1.
+why: Disease, default and pass-or-fail outcomes are all modelled this way.
+level: 2 Three scales to move between: probability, odds and log-odds.
+row: Linear predictor | −2 ; 0 ; 2
+row: Odds | 0.14 ; 1 ; 7.39
+row: Probability | 0.12 ; 0.50 ; 0.88
+note: Equal steps on the first line are not equal steps in probability.
+route: 2 See why a straight line fails / 3 Learn the logit / 4 Compute a probability / 7 Learn odds ratios and marginal effects / 9 Work both / 10 Separate odds from probability
+@@ rg13
+idea: Fit a regression with a condition imposed, and test whether the condition is reasonable.
+why: The overall F, partial F and equality tests are all special cases.
+level: 2 One F formula covers everything; counting restrictions is the skill.
+row: Error, restricted | 120
+row: Error, unrestricted | 100^20 df
+row: F for 2 restrictions | (20/2)/(100/20) ; 2
+note: A restriction always raises the error. F asks whether it raised it too much.
+route: 2 See what a restriction costs / 3 Write Rβ = r / 4 Fit with a restriction / 7 Learn the F test / 9 Compute an F / 10 Count restrictions
+@@ rg14
+idea: What happens to a slope when the regressor is measured with noise.
+why: Survey and laboratory measurements always carry error.
+level: 2 One ratio explains most questions.
+row: Variance of true x | 8
+row: Variance of the noise | 2
+row: Reliability | 8/10 ; 0.8
+row: True slope 5 appears as | 5 × 0.8 ; 4^pulled towards 0
+note: More data does not cure this. The estimate settles on 4, not 5.
+route: 2 See the slope diluted / 3 Derive the ratio / 4 Work an example / 7 Compare error in y / 8 Separate Berkson error / 12 Correct it with an instrument
+@@ rg15
+idea: One formula with a dial, κ, that gives OLS at one setting and 2SLS at another.
+why: It places OLS, 2SLS, LIML and Fuller in a single family.
+level: 3 Specialised, but the arithmetic is short.
+row: κ = 0 | OLS
+row: κ = 1 | 2SLS
+row: κ from the data | LIML
+row: Slightly less than LIML | Fuller
+note: Learn the two ends first. The others are settings of the same dial.
+route: 2 See one family / 3 Learn the formula / 4 Compute an estimate / 7 Learn LIML and Fuller / 9 Check both ends / 12 Try a value in between
+@@ rg2
+idea: Why least squares is the best choice among linear unbiased estimators.
+why: The Gauss–Markov theorem says which quantities can be estimated, and by which best estimator.
+level: 3 A short proof, then the row-space test.
+row: Three equal-variance values | 4 ; 6 ; 8
+row: Use the first only | 4 ; variance σ²
+row: Use the average | 6 ; variance σ²/3^smallest
+note: Both are linear and unbiased. The theorem says nothing of this kind beats least squares.
+route: 2 See what BLUE promises / 4 Learn the assumptions / 5 Prove OLS is unbiased / 8 See why it is best / 9 Test estimability / 11 Find the BLUEs
+@@ rg3
+idea: Split the variation in y into the part the regression explains and the part it leaves.
+why: It gives the ANOVA table, R² and the overall F test together.
+level: 2 Repeated use of one identity.
+row: Total | 100
+row: Explained | 80 ; 2 slopes ; mean square 40
+row: Left over | 20 ; 10 df ; mean square 2
+row: F | 40/2 ; 20
+note: R² is 80/100 = 0.80 from the same three numbers.
+route: 2 Separate explained from left over / 3 Derive the split / 4 Build the table / 5 Compute F / 6 Get F from R² / 10 Compare F with t tests
+@@ rg4
+idea: How well a model fits, and how to charge it for every extra variable.
+why: Models of different sizes cannot be compared by R² alone.
+level: 1 Two formulas and their limits.
+row: Model 1: k = 2, n = 23 | R² = 0.60 ; adjusted 0.560
+row: Model 2: k = 5, n = 23 | R² = 0.62 ; adjusted 0.508^lower
+note: R² always rises when variables are added. Adjusted R² rises only if they earn their place.
+route: 2 Read R² / 3 See why it cannot fall / 4 Derive adjusted R² / 5 Compute it / 7 See a negative value / 10 Compare two models
+@@ rg5
+idea: What goes wrong, and what does not, when predictors carry almost the same information.
+why: June 2026 asked it, and applied work meets it constantly.
+level: 2 One factor (VIF) and a list of non-effects.
+row: Correlation of x₁, x₂ | 0 ; 0.9 ; 0.99
+row: Variance multiplied by | 1 ; 5.3 ; 50.3^VIF
+note: The estimates stay unbiased. They only become much less precise.
+route: 2 See two predictors tell one story / 3 Separate perfect from near / 4 See why errors grow / 8 Learn what does not happen / 9 Learn the VIF / 11 Find the false statement
+@@ rg6
+idea: When the error at one time tells you something about the next one.
+why: Time-ordered data often break the independence assumption.
+level: 2 One statistic with a memorable scale from 0 to 4.
+row: Residual signs | + + + − − −^runs ; + − + − + −^flips
+row: Durbin–Watson | near 0 ; near 4
+row: No correlation | near 2
+note: DW is about 2(1 − r), so a lag-1 correlation of 0.5 gives a value near 1.
+route: 2 See residuals run in sequences / 4 Learn the consequences / 6 Derive the statistic / 7 Compute it / 8 Use the bounds / 11 Choose another test
+@@ rg7
+idea: What to do when some observations are noisier than others.
+why: Spending, income and grouped averages rarely have equal variance.
+level: 2 One transformation explains WLS and GLS.
+row: Measurement | 10^variance 1 ; 16^variance 4
+row: Weight | 1 ; 1/4
+row: Weighted mean | (10 + 4)/1.25 ; 11.2
+note: The plain mean is 13. Weighting trusts the precise measurement more.
+route: 2 See unequal spread / 4 Learn the consequences for OLS / 6 Detect it / 9 Derive GLS / 10 Find the weights / 12 Choose a practical repair
+@@ rg8
+idea: Why a regressor linked to the error gives a wrong slope, and how an instrument repairs it.
+why: Cause-and-effect claims from observational data depend on this.
+level: 3 Few formulas; the assumptions need careful argument.
+row: Z raises X by | 2
+row: Z raises Y by | 6
+row: Effect of X on Y | 6/2 ; 3
+note: The instrument may affect Y only through X. The division depends on that.
+route: 2 See the hidden disturbance / 3 Learn the bias term / 4 Find the bias direction / 7 Learn the two conditions / 9 Compute an IV estimate / 10 Diagnose an instrument
+@@ rg9
+idea: Whether the equations of a system can be recovered from the data at all.
+why: Supply and demand are the classic case: price and quantity are set together.
+level: 3 Counting is easy; the rank condition is not.
+row: Income shifts demand | supply curve is traced^identified
+row: Nothing shifts supply | demand curve stays hidden^not identified
+note: An equation is identified by variables that are left out of it.
+route: 2 See why price is endogenous / 3 Separate the two forms / 4 Apply the order condition / 7 Learn its general form / 8 Learn the rank condition / 12 See order pass and rank fail

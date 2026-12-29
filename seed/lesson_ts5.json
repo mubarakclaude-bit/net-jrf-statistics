@@ -6,16 +6,78 @@
  "breadcrumb": "Time Series → Non-stationary models → Unit roots and differencing",
  "engine": "B",
  "engineName": "Time series — what to do when the series has no mean to return to",
- "version": "1.12",
+ "version": "1.14",
  "status": "approved",
  "estMin": 98,
+ "overview": {
+  "idea": "Turn a wandering series into a stable one by modelling its changes.",
+  "why": "Prices and GDP wander, and ordinary methods fail on them.",
+  "level": 2,
+  "levelWhy": "Factor out one term; learn the notation.",
+  "look": {
+   "rows": [
+    [
+     "Series",
+     [
+      "5",
+      "7",
+      "8",
+      "11",
+      [
+       "13",
+       "keeps rising"
+      ]
+     ]
+    ],
+    [
+     "Differences",
+     [
+      "2",
+      "1",
+      "3",
+      [
+       "2",
+       "steady level"
+      ]
+     ]
+    ]
+   ],
+   "note": "One difference was enough here, so d = 1 in ARIMA(p, d, q)."
+  },
+  "route": [
+   [
+    "s1",
+    "Model changes, not levels"
+   ],
+   [
+    "s1b",
+    "Walk up to the boundary"
+   ],
+   [
+    "s2",
+    "Learn what a unit root does"
+   ],
+   [
+    "s3",
+    "Work the random walk"
+   ],
+   [
+    "s5",
+    "Difference an AR(2)"
+   ],
+   [
+    "s7",
+    "Test for a unit root"
+   ]
+  ]
+ },
  "objectives": [
   "Define a unit root three equivalent ways and say what it costs a model.",
   "Compute the mean, variance and ACF of a random walk with drift and recognise the diagnostic signature.",
-  "Factor the difference operator out of an AR polynomial and identify the differenced model with the correct sign.",
+  "Factor the difference operator out of an AR polynomial.",
   "Use ARIMA(p, d, q) notation and determine d.",
   "State and apply the invertibility condition, classifying a process as stationary, invertible, both or neither.",
-  "Say what the Dickey–Fuller test tests, which hypothesis is its null, and why its critical values are not the t values."
+  "Say what the Dickey–Fuller test tests, and why it has its own critical values."
  ],
  "prereq": [
   {
@@ -147,7 +209,7 @@
    "Dickey–Fuller's null is the unit root."
   ]
  },
- "howto": "Read this after topic 7.3, which it depends on throughout. Sections 2 and 3 are the core: what a unit root is and what it costs, then the random walk computed in full — and the ACF values at the end of section 3 are the single most useful thing to remember, because they are what non-stationarity looks like in real data. Section 5 has you difference an AR(2) yourself, and the contrast with June 2026 Q18 at the end of it is the point: both are ARIMA(1,1,0) and the surviving coefficients have opposite signs. Section 7 covers the Dickey–Fuller test, whose null trips people up, and section 9 drills the stationary-versus-invertible classification that the summary questions use. If short of time, sections 2, 3, 5 and 7 are the lesson. Attempt the question at the end of each section before opening the answer. The optional section explains why the test needs its own tables.",
+ "howto": "Read this after topic 7.3, which it depends on throughout. Sections 4 and 5 are the core: what a unit root is and what it costs, then the random walk computed in full — and the ACF values at the end of section 5 are the single most useful thing to remember, because they are what non-stationarity looks like in real data. Section 7 has you difference an AR(2) yourself, and the contrast with June 2026 Q18 at the end of it is the point: both are ARIMA(1,1,0) and the surviving coefficients have opposite signs. Section 9 covers the Dickey–Fuller test, whose null trips people up, and section 11 drills the stationary-versus-invertible classification that the summary questions use. If short of time, sections 4, 5, 7 and 9 are the lesson. Attempt the question at the end of each section before opening the answer. The optional section explains why the test needs its own tables.",
  "refs": [
   {
    "title": "Time Series Analysis",
@@ -207,7 +269,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.12, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.11, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.10, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.9, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.8, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.7, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, November 2026: visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, rho1 = -1/2 at theta = 1, and for 4000 simulated samples a 5% point between -3.0 and -2.8 and a left-skewed mean. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 125-136): added seasonal differencing, seasonal ARMA and seasonal ARIMA models and their autocorrelations. Written fresh; every new number is computed in verify_timeseries_notes.py. Extended on 30 November 2026 with optional scene s16 on topics found missing when the notes 'Time Series.pdf' (pages 26-27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
+ "provenance": "v1.14, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.14, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.13, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.12, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.11, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.10, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.9, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.8, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.7, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, November 2026: visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, rho1 = -1/2 at theta = 1, and for 4000 simulated samples a 5% point between -3.0 and -2.8 and a left-skewed mean. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 125-136): added seasonal differencing, seasonal ARMA and seasonal ARIMA models and their autocorrelations. Written fresh; every new number is computed in verify_timeseries_notes.py. Extended on 30 November 2026 with optional scene s16 on topics found missing when the notes 'Time Series.pdf' (pages 26-27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "anchors": [
   {
    "paper": "j26",
@@ -265,7 +327,7 @@
      "refresh": [
       "Unrolling the recursion gives yₜ = ε₁ + ε₂ + … + εₜ. The shocks are uncorrelated, so the variances add.",
       "The variance therefore GROWS with t, without limit. That alone rules out stationarity, and it is why a random walk wanders ever further from where it started instead of returning.",
-      "The random walk is the AR(1) with φ = 1 exactly — the simplest unit-root process, and the one section 4 works in full."
+      "The random walk is the AR(1) with φ = 1 exactly — the simplest unit-root process, and the one section 5 works in full."
      ]
     }
    ]
@@ -747,9 +809,9 @@
     "The stems are the autocorrelations the coefficients below produce. The chart starts at φ₁ = 0.6 and φ₂ = 0.35, which sums to 0.95 — inside the stationarity region, but only just.",
     "Look at how slowly the ACF decays. The readouts give ρ₁, ρ₂ and ρ₃, and the entry 'first lag with |ρ| < 0.05' tells you how long the correlation persists. At this setting the series is genuinely stationary and yet its correlations survive for a long time.",
     "Now raise φ₂ to 0.40, so φ₁ + φ₂ = 1 exactly. The chart stops drawing an ACF and states why: there is a unit root and no autocorrelation function exists. Nothing gradual happened — the sequence did not fade away, it ceased to be defined.",
-    "That abruptness is the point of this lesson. On one side of the boundary there is a stationary process with a finite variance and a legitimate ACF; on the other there is a process whose variance grows without limit. The two look almost identical in a sample, which is section 7's problem with the Dickey–Fuller test's power.",
+    "That abruptness is the point of this lesson. On one side of the boundary there is a stationary process with a finite variance and a legitimate ACF; on the other there is a process whose variance grows without limit. The two look almost identical in a sample, which is section 9's problem with the Dickey–Fuller test's power.",
     "Go back and forth across the boundary a few times — 0.35, 0.39, 0.40, 0.41 — and watch what the readouts do. At 0.39 the ACF is still there and barely decaying; at 0.40 it is gone. A real series near this boundary gives you a sample ACF that looks like the 0.39 case whichever side the truth is on.",
-    "Finally, set φ₁ = 1.2 and φ₂ = −0.2, the companion case from section 5. The sum is exactly 1, so again there is no ACF. Yet the differenced series is a perfectly well-behaved AR(1) with φ = +0.2.\nSet φ₁ = 0.2 and φ₂ = 0 to see the ACF of that differenced series. That is what the question actually asks for."
+    "Finally, set φ₁ = 1.2 and φ₂ = −0.2, the companion case from section 7. The sum is exactly 1, so again there is no ACF. Yet the differenced series is a perfectly well-behaved AR(1) with φ = +0.2.\nSet φ₁ = 0.2 and φ₂ = 0 to see the ACF of that differenced series. That is what the question actually asks for."
    ],
    "ask": {
     "q": "At φ₂ = 0.39 the ACF exists and barely decays; at 0.40 it does not exist at all. What does that say about judging stationarity from a sample ACF?",
@@ -791,7 +853,7 @@
     {
      "t": "step",
      "h": "How many differences",
-     "body": "Almost always one. Economic levels usually need d = 1; a series whose GROWTH also trends may need d = 2; d beyond 2 is essentially never justified.\nOver-differencing is a real error with a visible signature — it introduces artificial negative autocorrelation at lag 1 and inflates the variance — so the rule is to difference as few times as makes the series stationary and no more. Section 7's test is how that judgement is made formally rather than by eye."
+     "body": "Almost always one. Economic levels usually need d = 1; a series whose GROWTH also trends may need d = 2; d beyond 2 is essentially never justified.\nOver-differencing is a real error with a visible signature — it introduces artificial negative autocorrelation at lag 1 and inflates the variance — so the rule is to difference as few times as makes the series stationary and no more. Section 9's test is how that judgement is made formally rather than by eye."
     }
    ],
    "table": {
@@ -807,7 +869,7 @@
       "yₜ = yₜ₋₁ + εₜ",
       "(0, 1, 0)",
       "Δyₜ = εₜ, white noise",
-      "random walk, section 4"
+      "random walk, section 5"
      ],
      [
       "yₜ = μ + yₜ₋₁ + εₜ",
@@ -825,7 +887,7 @@
       "yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ",
       "(1, 1, 0)",
       "Δyₜ = +0.2Δyₜ₋₁ + εₜ",
-      "section 6"
+      "section 7"
      ],
      [
       "stationary AR(2)",
@@ -1021,6 +1083,38 @@
      "ymin": -1,
      "ymax": 2.5,
      "caption": "Differencing something already stationary doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "The ARIMA(p, d, q) equation",
+     "alt": "The formula φ(B) (1 − B)ᵈ yₜ = θ(B)εₜ. φ(B): p autoregressive terms; (1 − B)ᵈ: difference d times; yₜ: the series you have; θ(B)εₜ: q moving-average terms.",
+     "at": 4,
+     "parts": [
+      {
+       "text": "φ(B)",
+       "label": "p autoregressive terms",
+       "tone": "ok"
+      },
+      {
+       "text": "(1 − B)ᵈ",
+       "label": "difference d times",
+       "tone": "ac"
+      },
+      {
+       "text": "yₜ",
+       "label": "the series you have"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "θ(B)εₜ",
+       "label": "q moving-average terms",
+       "tone": "och"
+      }
+     ],
+     "caption": "(1 − B)yₜ = yₜ − yₜ₋₁. A series with a quadratic trend needs d = 2: for 1, 4, 9, 16 the second differences are 2 and 2, constant."
     }
    ]
   },
@@ -1424,7 +1518,7 @@
    ],
    "ask": {
     "q": "Why is it useless to read p and q off the ACF and PACF of a series that has a unit root?",
-    "nudge": "Look at the random walk's ACF from section 4 — 0.995, 0.976, 0.953, 0.913. What order would that pattern suggest?"
+    "nudge": "Look at the random walk's ACF from section 5 — 0.995, 0.976, 0.953, 0.913. What order would that pattern suggest?"
    },
    "visuals": [
     {

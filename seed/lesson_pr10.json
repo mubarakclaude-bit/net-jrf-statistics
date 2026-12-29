@@ -6,13 +6,80 @@
  "breadcrumb": "Probability → Transformations → Functions of random variables",
  "engine": "B",
  "engineName": "Probability — the distribution of something built from other variables",
- "version": "1.10",
+ "version": "1.12",
  "status": "approved",
  "estMin": 100,
+ "overview": {
+  "idea": "How to find the distribution of a new variable built from ones you already know.",
+  "why": "Gamma sums, Beta ratios and conditional splits are all found this way.",
+  "level": 3,
+  "levelWhy": "Choosing among three routes is harder than the algebra in any one of them.",
+  "look": {
+   "rows": [
+    [
+     "X uniform on",
+     [
+      "0",
+      [
+       "1",
+       "width 1"
+      ]
+     ]
+    ],
+    [
+     "Y = 2X is on",
+     [
+      "0",
+      [
+       "2",
+       "width 2"
+      ]
+     ]
+    ],
+    [
+     "Density",
+     [
+      "X: 1",
+      [
+       "Y: 1/2",
+       "height halves"
+      ]
+     ]
+    ]
+   ],
+   "note": "Stretching the axis by 2 must halve the height, so the area stays 1. That factor is the Jacobian."
+  },
+  "route": [
+   [
+    "s1",
+    "See what a known total tells you"
+   ],
+   [
+    "s2",
+    "Watch exponentials add to a Gamma"
+   ],
+   [
+    "s3",
+    "Learn the three routes"
+   ],
+   [
+    "s4",
+    "Solve June 2026, Q25"
+   ],
+   [
+    "s6",
+    "Transform the same pair three ways"
+   ],
+   [
+    "s7",
+    "Condition on a total"
+   ]
+  ]
+ },
  "objectives": [
   "Choose between the cdf route, the Jacobian route and the conditional-ratio route.",
   "Compute a Jacobian determinant and say why the density is multiplied by it.",
-  "Derive that X | X + Y = s is Uniform(0, s) and explain where the rate cancels.",
+  "Derive that X given X + Y = s is Uniform(0, s).",
   "Give the sum as Gamma(n, λ) and the minimum as exponential(nλ) without confusing them.",
   "Condition Poisson counts on a total to get a binomial, and binomials to get a hypergeometric.",
   "Apply memorylessness correctly, including the exponent."
@@ -139,7 +206,7 @@
    "If the rate survives a conditioning, you made an error."
   ]
  },
- "howto": "Section 5 is June 2026's question and the whole lesson in miniature: the joint density of two independent exponentials depends on x and y only through their sum, so along a line of fixed sum it is constant, and the conditional distribution is therefore flat. Read the cancellation step carefully — both λ² factors and both exponentials disappear, which is why the answer contains no rate, and that absence is a useful check on any question of this kind. Section 3's chart is worth a minute: raise the number of exponentials being added and watch Gamma(n, λ) form a peak and approach a normal, with the skewness 2/√n reported so the rate of convergence is visible rather than asserted. Section 7 generalises the conditioning device to Poisson and binomial counts, where the rate and the success probability cancel in just the same way — and that is the idea behind Fisher's exact test. If short of time, sections 3, 4, 5 and 8 are the lesson. The optional section states the Jacobian theorem properly, derives the Beta from two Gammas, and warns about the one-to-one requirement that Y = X² violates.",
+ "howto": "Section 5 is June 2026's question and the whole lesson in miniature: the joint density of two independent exponentials depends on x and y only through their sum, so along a line of fixed sum it is constant, and the conditional distribution is therefore flat. Read the cancellation step carefully — both λ² factors and both exponentials disappear, which is why the answer contains no rate, and that absence is a useful check on any question of this kind. Section 3's chart is worth a minute: raise the number of exponentials being added and watch Gamma(n, λ) form a peak and approach a normal, with the skewness 2/√n reported so the rate of convergence is visible rather than asserted. Section 8 generalises the conditioning device to Poisson and binomial counts, where the rate and the success probability cancel in just the same way — and that is the idea behind Fisher's exact test. If short of time, sections 3, 4, 5 and 8 are the lesson. The optional section states the Jacobian theorem properly, derives the Beta from two Gammas, and warns about the one-to-one requirement that Y = X² violates.",
  "refs": [
   {
    "title": "Functions of Random Variables and Transformations",
@@ -199,7 +266,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.10, December 2026: statements corrected after a second reading of every lesson. v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: a drawing for the text-only s11; passages with many relations set on separate lines (visuals_text.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_pr10.py): the flat conditional density over the rate, the minimum of n exponentials, the Poisson split, the binomial pair given a total and the two branches of Y = X squared. Asserts the conditional height 0.5 at every rate, the minimum's means 0.6667, 0.2222, 0.0952, 32/81, the exact cancellation of p, and the chi-square match. Authored November 2026 on June 2026 Q25 (official answer C): X and Y independent exponential(λ), find the conditional distribution of X given X + Y = 2. The conditional density is f(x, s−x)/f_{X+Y}(s) = λ²e^(−λs)/(λ²s e^(−λs)) = 1/s on (0, s), so X | X+Y = s is Uniform(0, s) and the answer is Uniform(0, 2); option D, Gamma(2, λ), is the tempting trap: it is the distribution of the SUM. The striking feature, taught as the lesson's organising idea, is that λ cancels completely — the joint density of independent exponentials depends on x and y only through their sum, so it is constant along any line of fixed sum. Verified by simulation: 600,000 pairs at λ = 1.5, of which 5,397 were kept near X+Y = 2, gave mean 1.0051 against 1, sd 0.5772 against 2/√12 = 0.5774, deciles matching Uniform(0,2) throughout, and a Kolmogorov–Smirnov p-value of 0.230. All nine variants are taught in named sections and pooled, including the Poisson interarrival item retagged into Q25 from the maths variant file earlier in this project, which belongs here because memorylessness is what makes the conditional uniform. Every other figure was computed and simulated: X/(X+Y) ~ Uniform(0,1) (mean 0.49992, variance 0.08341 against 1/12, KS p = 0.890); sums as Gamma(n, λ) at n = 1, 2, 5, 10; minima as exponential(nλ) at n = 3 and 7; 2λX ~ χ²₂ (mean 1.9984, variance 4.0045, KS p = 0.101); the Poisson split P(N₁ = 1 | total = 4) = 32/81 = 0.39506 against a simulated 0.39459 over 101,098 qualifying draws; and the binomial-given-total hypergeometric at m = 6, n = 4, k = 3 (empirical 0.0327, 0.3003, 0.4991, 0.1680 against the exact 0.0333, 0.3000, 0.5000, 0.1667). The memorylessness figure needed a second attempt: conditioning 600,000 draws on T > 4 retained only 205, so the estimate 0.0253 against the exact e^(−4) = 0.018316 was pure sampling error; simulating the shifted variable over four million draws gave 0.018388, confirming the formula. Introduces the `gamma-sum` visualisation, written for this lesson and reusable for 1.6 and 1.9; its means, variances and the skewness 2/√n were checked against the simulated values and its densities integrate to 1.00000000. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.12, December 2026: statements corrected after a second reading of every lesson. v1.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.11, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: a drawing for the text-only s11; passages with many relations set on separate lines (visuals_text.py). v1.7, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_pr10.py): the flat conditional density over the rate, the minimum of n exponentials, the Poisson split, the binomial pair given a total and the two branches of Y = X squared. Asserts the conditional height 0.5 at every rate, the minimum's means 0.6667, 0.2222, 0.0952, 32/81, the exact cancellation of p, and the chi-square match. Authored November 2026 on June 2026 Q25 (official answer C): X and Y independent exponential(λ), find the conditional distribution of X given X + Y = 2. The conditional density is f(x, s−x)/f_{X+Y}(s) = λ²e^(−λs)/(λ²s e^(−λs)) = 1/s on (0, s), so X | X+Y = s is Uniform(0, s) and the answer is Uniform(0, 2); option D, Gamma(2, λ), is the tempting trap: it is the distribution of the SUM. The striking feature, taught as the lesson's organising idea, is that λ cancels completely — the joint density of independent exponentials depends on x and y only through their sum, so it is constant along any line of fixed sum. Verified by simulation: 600,000 pairs at λ = 1.5, of which 5,397 were kept near X+Y = 2, gave mean 1.0051 against 1, sd 0.5772 against 2/√12 = 0.5774, deciles matching Uniform(0,2) throughout, and a Kolmogorov–Smirnov p-value of 0.230. All nine variants are taught in named sections and pooled, including the Poisson interarrival item retagged into Q25 from the maths variant file earlier in this project, which belongs here because memorylessness is what makes the conditional uniform. Every other figure was computed and simulated: X/(X+Y) ~ Uniform(0,1) (mean 0.49992, variance 0.08341 against 1/12, KS p = 0.890); sums as Gamma(n, λ) at n = 1, 2, 5, 10; minima as exponential(nλ) at n = 3 and 7; 2λX ~ χ²₂ (mean 1.9984, variance 4.0045, KS p = 0.101); the Poisson split P(N₁ = 1 | total = 4) = 32/81 = 0.39506 against a simulated 0.39459 over 101,098 qualifying draws; and the binomial-given-total hypergeometric at m = 6, n = 4, k = 3 (empirical 0.0327, 0.3003, 0.4991, 0.1680 against the exact 0.0333, 0.3000, 0.5000, 0.1667). The memorylessness figure needed a second attempt: conditioning 600,000 draws on T > 4 retained only 205, so the estimate 0.0253 against the exact e^(−4) = 0.018316 was pure sampling error; simulating the shifted variable over four million draws gave 0.018388, confirming the formula. Introduces the `gamma-sum` visualisation, written for this lesson and reusable for 1.6 and 1.9; its means, variances and the skewness 2/√n were checked against the simulated values and its densities integrate to 1.00000000. Previous-year questions are stored separately and carry their exam cycle. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -1212,6 +1279,34 @@
      ],
      "ms": 1500,
      "caption": "Rate nλ, not λ/n. More components in the race means an earlier first finish, so the curve falls faster."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "Change of variables, piece by piece",
+     "alt": "The formula g(u, v) = f(x(u, v), y(u, v)) |J|. g(u, v): density of the new pair; f(x(u, v), y(u, v)): old density, rewritten in u and v; |J|: how areas stretch.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "g(u, v)",
+       "label": "density of the new pair",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "f(x(u, v), y(u, v))",
+       "label": "old density, rewritten in u and v",
+       "tone": "ok"
+      },
+      {
+       "text": "|J|",
+       "label": "how areas stretch",
+       "tone": "och"
+      }
+     ],
+     "caption": "J = ∂(x, y)/∂(u, v), with old variables on top. The support must be rewritten too. For u = x + y and v = x − y, |J| = 0.5."
     }
    ]
   },

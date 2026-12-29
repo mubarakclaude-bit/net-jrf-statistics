@@ -57,7 +57,7 @@ S.append({
    "refresh": [
     "The interval moves from sample to sample; the parameter stays still. The probability statement is about where the moving interval lands relative to the fixed target.",
     "That is why the statement is made BEFORE the sample is drawn. Once you have numbers — 49.2 and 55.6 — nothing is random any more, and μ is either in that fixed interval or it is not.",
-    "Getting this straight is what section 7 is about, and it is the one conceptual question this topic reliably asks."]}]})
+    "Getting this straight is what section 8 is about, and it is the one conceptual question this topic reliably asks."]}]})
 
 S.append({
  "kind": "intuition", "id": "s1", "mins": 7,

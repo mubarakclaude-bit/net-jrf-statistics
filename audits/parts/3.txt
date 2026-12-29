@@ -1,0 +1,103 @@
+@@ sampling_t10
+title: The variance of the mean without replacement
+f: V(ȳ) ^uncertainty of the sample mean^ac ¦ = ¦ (1 − n/N) ^shrinks as the sample nears a census^ok ¦ S² ^population variance, divisor N − 1^och ¦ / ¦ n ^sample size
+cap: With N = 100, n = 20 and S² = 50, V(ȳ) = 0.8 × 50 ÷ 20 = {.8*50/20:.0f}.
+@@ sampling_t3
+title: The ratio estimator, piece by piece
+f: Ȳ_R ^corrected estimate^ac ¦ = ¦ ȳ ^the sample mean^ok ¦ × ¦ X̄ ^known population mean of x ¦ / ¦ x̄ ^sample mean of x^och
+cap: If the sample is low on x, the factor lifts ȳ. It works well when y is nearly proportional to x. With ȳ = 20, X̄ = 55 and x̄ = 50, the estimate is {20*55/50:.0f}.
+@@ sampling_t4
+title: The design effect, piece by piece
+f: Deff ^variance compared with a simple random sample^ac ¦ = 1 + ¦ (m − 1) ^other people in the cluster^och ¦ ρ ^how alike they are^ok
+cap: It is for equal clusters of size m, all measured. With m = 11 and ρ = 0.1, Deff = {1+10*.1:.0f}, so 500 people carry the information of about {500/2:.0f}.
+@@ sampling_t5
+title: The variance of a systematic sample mean
+f: V(ȳ_sys) ^uncertainty over the random start^ac ¦ = ¦ (1/k) ^k equally likely starts^och ¦ Σᵣ ^over every possible sample ¦ (ȳᵣ − Ȳ)² ^how far that sample's mean is off^ok
+cap: It holds for N = nk. For the list 1, 2, 3, 4 with k = 2, the two means are 2 and 3 and Ȳ = 2.5, so the variance is {(.25+.25)/2:.2f}.
+@@ sampling_t6
+title: The Hansen–Hurwitz total
+f: Ŷ_HH ^estimate of the total^ac ¦ = ¦ (1/n) ^average over the draws ¦ Σ ¦ yᵢ ^value drawn^ok ¦ / ¦ pᵢ ^its chance on each draw^och
+cap: Each ratio estimates the total alone. Draws are with replacement. With y/p = 40 ÷ 0.1 and 90 ÷ 0.2, the estimate is (400 + 450) ÷ 2 = {(40/.1+90/.2)/2:.0f}.
+@@ sampling_t8
+at: s7 1
+title: Mean squared error, piece by piece
+f: MSE ^total survey error^ac ¦ = ¦ Var(θ̂) ^random error: falls with sample size^ok ¦ + ¦ Bias² ^systematic error: does not^och
+cap: A larger sample repairs only the first piece. With standard error 3 and bias 4, the root of the MSE is {math.sqrt(9+16):.0f}; a huge sample still leaves 4.
+@@ sampling_t9
+at: s3 2
+title: One pair in the Sen–Yates–Grundy estimator
+f: (πᵢπⱼ − πᵢⱼ)/πᵢⱼ ^weight: not negative if πᵢπⱼ ≥ πᵢⱼ^och ¦ × ¦ (yᵢ/πᵢ − yⱼ/πⱼ)² ^a square, so never negative^ok ¦ → ¦ add over sampled pairs ^estimated variance of the total^ac
+cap: It is for designs of fixed size with every πᵢⱼ > 0. With πᵢ = πⱼ = 0.5 and πᵢⱼ = 0.2, the weight is 0.05 ÷ 0.2 = {(.25-.2)/.2:.2f}.
+@@ stochastic_t2
+at: s3 0
+title: The balance behind πP = π
+f: πⱼ ^long-run share of state j^ac ¦ = ¦ Σᵢ ^from every state i ¦ πᵢ ^share now in i^ok ¦ pᵢⱼ ^chance of moving from i to j^och
+cap: Add the condition Σπⱼ = 1 to fix the scale. With moves 1 → 2 of 0.3 and 2 → 1 of 0.1, π₁ = 0.1 ÷ 0.4 = {.1/.4:.2f}.
+@@ stochastic_t3
+at: s2 1
+title: First-step equation for a hitting time
+f: hᵢ ^expected steps from i to the target^ac ¦ = ¦ 1 ^the step just taken^och ¦ + Σⱼ ¦ pᵢⱼ ^chance of going to j ¦ hⱼ ^steps still needed from there^ok
+cap: The target itself has h = 0, and the smallest non-negative solution is the answer. If the target is reached with chance 0.25 at each step, h = 1 + 0.75h gives {1/.25:.0f}.
+@@ stochastic_t4
+title: Expected number of visits
+f: Expected visits ^counting the start^ac ¦ = 1 / ¦ (1 − fᵢ) ^chance of never coming back^och ¦ where fᵢ ^chance of ever returning^ok
+cap: If fᵢ = 1 the state is recurrent and the count is infinite. If fᵢ = 0.8 the state is transient, with {1/(1-.8):.0f} visits on average.
+@@ stochastic_t5
+title: The Poisson count, piece by piece
+f: P(N(t) = n) ^chance of n events by time t^ac ¦ = ¦ e^(−λt) ^chance of no event at all^och ¦ (λt)ⁿ ^expected count to the power n^ok ¦ / ¦ n! ^the order does not matter
+cap: Only the product λt matters. At 2 calls an hour for 1.5 hours, λt = 3 and P(N = 2) = {st.poisson.pmf(2,3):.3f}.
+@@ stochastic_t6
+title: The biased gambler's chance of winning
+f: uᵢ ^chance of reaching N before 0^ac ¦ = [ ¦ 1 − (q/p)ⁱ ^from the starting fortune i^ok ¦ ] / [ ¦ 1 − (q/p)^N ^scales it so that u_N = 1^och ¦ ]
+cap: It needs p ≠ q; a fair game gives i/N. With p = 0.4, i = 5 and N = 10, the chance is {(1-1.5**5)/(1-1.5**10):.3f}, not 0.5.
+@@ t12
+title: Power of the one-sided normal test
+f: π(μ) ^chance of rejecting at μ^ac ¦ = P( Z > ¦ z_α ^the bar set by the size^och ¦ − ¦ (μ − μ₀)√n/σ ^the shift, in standard errors^ok ¦ )
+cap: A larger gap, a larger n or a smaller σ raises it. With α = 0.05, a gap of 1, σ = 4 and n = 64, the shift is 2 and the power is {st.norm.sf(st.norm.ppf(.95)-2):.3f}.
+@@ t17
+title: The two conditions on an unbiased two-sided test
+f: E[φ(T) | θ₀] = α ^the size is right^ok ¦ and ¦ E[T φ(T) | θ₀] ^power curve is flat at θ₀^ac ¦ = ¦ α E[T | θ₀] ^so its lowest point is there^och
+cap: φ is 1 where the test rejects and 0 elsewhere. This form is for a one-parameter exponential family. For the normal mean, the usual two-sided z test meets both: its power is 0.05 at θ₀ and {st.norm.sf(1.96-1)+st.norm.cdf(-1.96-1):.3f} one standard error away on either side.
+@@ t6
+title: The Cramér–Rao bound, piece by piece
+f: Var(T) ^any unbiased estimator of g(θ)^ac ¦ ≥ ¦ [g′(θ)]² ^change of scale from θ to g(θ)^och ¦ / ¦ n I₁(θ) ^information in the sample^ok
+cap: It needs the regularity conditions. For Poisson(λ), I₁ = 1/λ. Estimating λ with λ = 4 and n = 20 gives a bound of 4 ÷ 20 = {4/20:.1f}, which x̄ attains.
+@@ t7
+at: s3 1
+title: The posterior mean is a weighted average
+f: Posterior mean ^after the data^ac ¦ = ¦ w ^weight of the prior ¦ × prior mean ^belief before^och ¦ + ¦ (1 − w) ^weight of the data ¦ × x̄ ^what the data say^ok
+cap: For Beta(a, b) and n trials, w = (a + b)/(a + b + n). With Beta(2, 2) and 7 successes in 10, w = {4/14:.3f} and the posterior mean is 9 ÷ 14 = {4/14*.5+10/14*.7:.3f}.
+@@ t9
+title: The Neyman–Pearson rule, piece by piece
+f: Reject H₀ when ¦ L(θ₁) ^how well H₁ explains the data^ok ¦ / ¦ L(θ₀) ^how well H₀ does^och ¦ > ¦ k ^set so that the size is α^ac
+cap: It is for one simple hypothesis against another. For one observation from N(θ, 1), θ = 0 against 1, the ratio e^(x − ½) grows with x, so reject when x > {st.norm.ppf(.95):.3f} at size 0.05.
+@@ ts1
+at: s3 2
+title: The AR(2) polynomial and its roots
+f: φ(B) ^the filter on the series^ac ¦ = 1 − ¦ φ₁B ^weight on yesterday^ok ¦ − ¦ φ₂B² ^weight on the day before^och ¦ = 0 ^roots must lie outside the unit circle
+cap: Outside means |B| > 1. For φ₁ = 0.5 and φ₂ = 0.3 the roots have sizes {min(abs(np.roots([-.3,-.5,1]))):.2f} and {max(abs(np.roots([-.3,-.5,1]))):.2f}, so the series is stationary.
+@@ ts11
+title: The error variance of a k-step forecast
+f: Var(error at k) ^uncertainty of the forecast^ac ¦ = ¦ σ² ^size of one shock^och ¦ Σ(j = 0 to k − 1) ^the k shocks not yet seen ¦ ψⱼ² ^how strongly each one still acts^ok
+cap: For AR(1), ψⱼ = φʲ. With φ = 0.5 and σ² = 4 it is 4, {4*1.25:.0f}, {4*1.3125:.2f} for k = 1, 2, 3, and it never passes {4/.75:.2f}.
+@@ ts2
+title: The autocorrelation of an MA(1)
+f: ρ₁ ^correlation of neighbours^ac ¦ = ¦ −θ ^the one shared shock^ok ¦ / ¦ (1 + θ²) ^the variance, in units of σ²^och
+cap: This uses yₜ = εₜ − θεₜ₋₁. Values two or more apart share no shock, so ρₖ = 0 there. With θ = 0.5, ρ₁ = {-.5/1.25:.1f}; its size never exceeds 0.5.
+@@ ts5
+at: s2 4
+title: The ARIMA(p, d, q) equation
+f: φ(B) ^p autoregressive terms^ok ¦ (1 − B)ᵈ ^difference d times^ac ¦ yₜ ^the series you have ¦ = ¦ θ(B)εₜ ^q moving-average terms^och
+cap: (1 − B)yₜ = yₜ − yₜ₋₁. A series with a quadratic trend needs d = 2: for 1, 4, 9, 16 the second differences are {' and '.join(str(int(v)) for v in np.diff([1,4,9,16],2))}, constant.
+@@ ts7
+title: The AR(1) spectral density, piece by piece
+f: f(ω) ^variance per unit of frequency^ac ¦ = ¦ σ²/(2π) ^flat level of white noise^och ¦ / ¦ (1 − 2φcos ω + φ²) ^small where the series has its power^ok
+cap: For φ > 0 the denominator is smallest at ω = 0, so slow movements dominate. With φ = 0.5 and σ² = 1, f(0) = {1/(2*math.pi*.25):.3f} and f(π) = {1/(2*math.pi*2.25):.3f}.
+@@ ts8
+title: Simple exponential smoothing
+f: Ŝₜ ^the new level^ac ¦ = ¦ α yₜ ^share given to today's value^ok ¦ + ¦ (1 − α) Ŝₜ₋₁ ^share kept from the old level^och
+cap: Older values keep fading by the factor 1 − α. With α = 0.3, an old level of 50 and a new value of 60, the level becomes {.3*60+.7*50:.0f}.
+@@ ts9
+title: The long-run variance of the mean
+f: n Var(ȳₙ) ^its limit for large n^ac ¦ → ¦ γ₀ ^what independent data would give^ok ¦ [ 1 + 2Σ(k ≥ 1) ρₖ ] ^the price of dependence^och
+cap: The autocorrelations must be summable. For AR(1) with φ = 0.5 the bracket is 1.5 ÷ 0.5 = {1.5/.5:.0f}, so 300 observations are worth about {300/3:.0f} independent ones.
