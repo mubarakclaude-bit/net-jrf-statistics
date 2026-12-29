@@ -6,9 +6,9 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.3 ANOVA decomposition and overall F test",
  "engine": "B",
  "engineName": "Decompose total variation into explained and residual parts, then derive the overall regression F test and its expression through R².",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 100,
+ "estMin": 109,
  "overview": {
   "idea": "Split the variation in y into the part the regression explains and the part it leaves.",
   "why": "It gives the ANOVA table, R² and the overall F test together.",
@@ -81,7 +81,8 @@
   "Derive the overall F statistic for testing all slope coefficients jointly.",
   "Express the overall F statistic in terms of R², n and k.",
   "Distinguish the overall F test from individual t tests and partial F tests.",
-  "Interpret numerator and denominator degrees of freedom correctly."
+  "Interpret numerator and denominator degrees of freedom correctly.",
+  "Test a single regression coefficient and relate least squares to maximum likelihood."
  ],
  "prereq": [
   {
@@ -143,7 +144,7 @@
    "why": "Matrix basis for sums-of-squares decomposition."
   }
  ],
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.10, December 2026: added the t test for one slope and maximum likelihood, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -161,7 +162,8 @@
    "Under H₀ and classical normal-error assumptions, F follows F(k−1,n−k).",
    "For one slope, F=t² for the same coefficient test.",
    "A significant overall F means at least one slope is nonzero; it does not identify which one.",
-   "Nested OLS: RSS cannot increase and R² cannot decrease when predictors are added; adjusted R² can."
+   "Nested OLS: RSS cannot increase and R² cannot decrease when predictors are added; adjusted R² can.",
+   "One slope: t = β̂/(s/√Sₓₓ) with n − 2 df, and F = t². ML gives the same line, and RSS/n for σ²."
   ],
   "cards": [
    [
@@ -1273,6 +1275,91 @@
       }
      ],
      "caption": "The F test is a joint statement; the t tests are separate ones. The two lists can disagree, and that is not an error."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "oneslope",
+   "mins": 9,
+   "title": "Testing one coefficient, and maximum likelihood",
+   "objective": "Test and estimate a single slope, and connect least squares with maximum likelihood.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The slope and its standard error",
+     "body": "In the simple model y = α + βx + ε with independent N(0, σ²) errors, let Sₓₓ = Σ(x − x̄)² and Sₓᵧ = Σ(x − x̄)(y − ȳ). Then\n    β̂ = Sₓᵧ/Sₓₓ,   α̂ = ȳ − β̂x̄\n    s² = RSS/(n − 2),   se(β̂) = s/√Sₓₓ."
+    },
+    {
+     "t": "step",
+     "h": "The t test",
+     "body": "Take x = 1, 2, 3, 4, 5 and y = 2, 3, 5, 4, 6. Then Sₓₓ = 10, Sₓᵧ = 9 and RSS = 1.9.\n    β̂ = 9/10 = 0.9,   α̂ = 4 − 0.9 × 3 = 1.3\n    s² = 1.9/3 = 0.633,   se = √(0.633/10) = 0.252\n    t = 0.9/0.252 = 3.58 with 3 df.\nThe 5% two-sided point is 3.182, so H₀: β = 0 is rejected."
+    },
+    {
+     "t": "step",
+     "h": "The interval, and the F test again",
+     "body": "A 95% interval is 0.9 ± 3.182 × 0.252, from 0.10 to 1.70. It does not contain 0, which agrees with the test.\nThe overall F is 8.1/0.633 = 12.79 = t². With one slope the two tests are the same test."
+    },
+    {
+     "t": "formula",
+     "h": "With several regressors",
+     "body": "For any coefficient,\n    t = (β̂ⱼ − β₀)/(s√cⱼⱼ),   df = n − k,\nwhere cⱼⱼ is the j-th diagonal entry of (X′X)⁻¹, k counts all the coefficients with the intercept, and β₀ is the value under H₀."
+    },
+    {
+     "t": "step",
+     "h": "Maximum likelihood gives the same line",
+     "body": "With normal errors the log-likelihood is\n    −(n/2) ln(2πσ²) − RSS/(2σ²).\nFor any σ² it is largest when RSS is smallest, so the maximum likelihood line IS the least-squares line. Maximising over σ² gives RSS/n = 1.9/5 = 0.38. This is biased downwards. The unbiased estimate divides by n − 2 and gives 0.633."
+    }
+   ],
+   "ask": {
+    "q": "The t statistic of the slope in a simple regression is −4. What is the overall F?",
+    "nudge": "With one slope, F = t². The sign is lost."
+   },
+   "visuals": [
+    {
+     "id": "fit-line",
+     "kind": "chart",
+     "title": "The five points and the line 1.3 + 0.9x",
+     "alt": "Points (1, 2), (2, 3), (3, 5), (4, 4), (5, 6) and the fitted line, which passes through 2.2, 3.1, 4.0, 4.9 and 5.8.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "series": [
+      {
+       "label": "data",
+       "y": [
+        2,
+        3,
+        5,
+        4,
+        6
+       ],
+       "style": "main",
+       "dots": true
+      },
+      {
+       "label": "fitted line",
+       "y": [
+        2.2,
+        3.1,
+        4.0,
+        4.9,
+        5.8
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "y",
+     "ymin": 0,
+     "ymax": 7,
+     "caption": "The residuals are −0.2, −0.1, 1, −0.9 and 0.2. Their squares add to 1.9."
     }
    ]
   },
