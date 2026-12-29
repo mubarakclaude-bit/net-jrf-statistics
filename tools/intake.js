@@ -481,7 +481,15 @@ function openWorkspace(id) {
   const f = path.join(wsDir(id), "source.json");
   if (!fs.existsSync(f)) throw new Error("No workspace " + id + " in " + DIR + ". `list` shows the ones there are.");
   const src = readJSON(f), sheetFile = path.join(wsDir(id), KINDS[src.kind]);
-  return { src, sheetFile, sheet: fs.existsSync(sheetFile) ? readJSON(sheetFile) : null };
+  const sheet = fs.existsSync(sheetFile) ? readJSON(sheetFile) : null;
+  if (sheet && Array.isArray(sheet.items)) sheet.items.forEach(q => { if (q && q.format === "multi") for (const k of ["answer", "printedKey"]) if (q[k] != null) q[k] = letterSet(q[k]); });
+  return { src, sheetFile, sheet };
+}
+/* The true letters of a multiple-correct question as "AC", however they were saved: ["A","C"], "A, C", "A;C", "A and C".
+   A list reached the build as "A,C" and stopped it (GATE 2024, 28 Dec 2026). Anything else is left for `check` to report. */
+function letterSet(v) {
+  const t = Array.isArray(v) ? v.join(",") : v;
+  return typeof t === "string" && /^\s*[A-D](?:\s*(?:[,;&]|\band\b)?\s*[A-D])*\s*$/.test(t) ? t.replace(/and|[^A-D]/g, "") : v;
 }
 
 /* pdftotext drops glyphs it cannot map (maths fonts): they come out as U+FFFD, or as empty brackets where P(A) or f(x) was.
@@ -859,7 +867,7 @@ function explainStatus(sheet, verifySrc, batch) {
 /* Agreement between a recomputed value and the worksheet's answer: letters exactly (multi as a set), numbers to 1e-9. */
 function sameAnswer(q, got) {
   const a = String(q.answer == null ? "" : q.answer).trim(), b = String(got == null ? "" : got).trim();
-  if (q.format === "multi") return [...a.toUpperCase()].sort().join("") === [...b.toUpperCase()].sort().join("");
+  if (q.format === "multi") { const set = x => [...x.toUpperCase().replace(/[\s,;&'"\[\]{}()]/g, "")].sort().join(""); return set(a) === set(b); }   // a q<n>() may return "AC", "A,C" or a list
   if (q.format === "numeric") {
     const num = x => { const f = x.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/); return f ? +f[1] / +f[2] : (x === "" ? NaN : Number(x)); };
     const x = num(a), y = num(b);
@@ -1179,7 +1187,7 @@ function build(id, opts, S) {
     "    import fractions",
     "    want, got = str(want).strip(), str(got).strip()",
     "    if fmt == \"multi\":",
-    "        return sorted(want.upper()) == sorted(got.upper())",
+    "        return sorted(want.upper()) == sorted(c for c in got.upper() if c not in \" ,;&'\\\"[]{}()\")",
     "    if fmt == \"numeric\":",
     "        try:",
     "            return abs(float(fractions.Fraction(want)) - float(fractions.Fraction(got))) <= 1e-9 * max(1.0, abs(float(fractions.Fraction(want))))",
@@ -1369,4 +1377,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { letterSet, statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
