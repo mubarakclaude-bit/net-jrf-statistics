@@ -1,0 +1,543 @@
+# The syllabus broken into subtopics, and where each is taught. Written by hand; read by tools/coverage.js.
+#
+#   == I                                        a unit of tools/syllabus/official-107.txt
+#   = words of the official syllabus            the rows below break this phrase down; the phrases follow the official text in order
+#   id | kind | subtopic | where | must teach | needs
+#
+# kind: concept, theorem, formula, method, fact. where: lesson:section,section lesson:section (a "-" means no section teaches it).
+# must teach: patterns, separated by " ; ", that must ALL occur in those sections; a title alone never counts as coverage.
+# A + before the id: the official text does not name this subtopic. It is listed because bank questions or neighbouring
+# subtopics need it, and it is counted apart from the syllabus itself.
+# A ! before the id: a known gap, an idea that the sections do not teach yet. The check fails when a row without ! lacks an
+# idea (a lesson lost it), and when a row with ! lacks none (the gap is filled: take the ! away).
+# needs: ids of the subtopics to know first. Only direct needs are listed; tools/coverage.js checks that they form no circle.
+== I
+= Basic concepts of probability
+prob-space | concept | Sample space, events and counting equally likely outcomes | probability-t8:s16 probability-t12:sigma | equally likely ; event ; permutation|arrange|choose |
+prob-axioms | formula | Unions, complements and inclusion–exclusion | probability-t8:s2,s13 | complement ; ∪ ; Bonferroni | prob-space
+= conditional probability
+prob-cond | formula | Conditional probability and the multiplication rule | probability-t12:s2 | P\(A ?\| ?B\) ; P\(A ?∩ ?B\) | prob-space
+prob-total | theorem | Law of total probability over a partition | probability-t12:s2 | partition ; total probability | prob-cond
+= Bayes theorem
+prob-bayes | theorem | Bayes' theorem | probability-t12:s2,s3,s6 | Bayes ; prior|prevalence | prob-total
+= independent events
+prob-indep | concept | Independent events; pairwise and mutual independence | probability-t8:s2,s6 | pairwise ; mutual | prob-cond
+= Random variables and distribution functions
+prob-rv | concept | Random variable as a function on the sample space | probability-t12:sigma | random variable | prob-space
+prob-cdf | concept | Distribution function: properties, jumps and densities | probability-t6:s15 | distribution function ; jump ; right.continu | prob-rv
+= expectation and moments
+prob-exp | formula | Expectation, variance and central moments | probability-t4:s2,s6,s13 | mean ; central moment|μ₂ ; variance | prob-rv
+= moment generating function
+prob-mgf | concept | Moment generating function and its derivatives | probability-t4:s2,s6 | MGF|moment generating ; derivative|differentiat ; unique | prob-exp calc-taylor
++prob-cum | formula | Cumulants and their link with moments | probability-t4:s1,s6 | cumulant | prob-mgf
+= Standard discrete
+dist-bin | concept | Bernoulli and binomial distributions | probability-t5:s3 | binomial ; npq|np\(1 | prob-exp
+dist-pois | concept | Poisson distribution and its binomial limit | probability-t5:s3,s7 | Poisson ; limit|approximat | dist-bin
+dist-geom | concept | Geometric and negative binomial distributions | probability-t5:s3 | geometric ; negative binomial | dist-bin
+dist-hyper | concept | Hypergeometric distribution | probability-t5:s3,s7 | hypergeometric ; without replacement | dist-bin
+dist-multi | concept | Discrete uniform and multinomial distributions | probability-t5:s16 | multinomial ; uniform|equal chances | dist-bin
+= and continuous univariate distributions
+dist-unif | concept | Uniform and beta distributions | probability-t6:s2 | uniform ; beta | prob-cdf
+dist-exp | concept | Exponential and gamma distributions; lack of memory | probability-t6:s2,s1 probability-t10:s3 | exponential ; gamma ; memoryless | prob-cdf
+dist-norm | concept | Normal distribution and standardisation | probability-t6:s2 | normal ; standardi[sz] | prob-cdf
++dist-heavy | concept | Lognormal and Pareto distributions | probability-t6:s13 | lognormal ; Pareto | dist-norm dist-exp
+!dist-cauchy | concept | Cauchy distribution: density, and no mean exists | probability-t7:s1 inference-t1:s13 | Cauchy ; infinite|undefined ; 1 ?\+ ?x² | prob-exp
+= Jointly distributed random variables
+joint-dist | concept | Joint distribution, independence and covariance | probability-t2:s1,s2 probability-t8:s2 | joint ; independen ; support | prob-cdf
+joint-cov | formula | Covariance and correlation of two variables | multivariate-t1:s2,s3 probability-t13:s16 | covariance ; correlation | joint-dist
+= marginal
+joint-marg | method | Marginal distributions | probability-t2:s2 | marginal ; integrat|sum | joint-dist
+= and conditional distributions
+joint-cond | method | Conditional distributions | probability-t2:s1,s2 | conditional ; f_?X|marginal | joint-marg
+joint-tower | theorem | Conditional expectation and the law of total variance | probability-t3:s2,s13 | tower|E\[E|E\(E ; total variance|Var\(E|Var\[E | joint-cond
+= Chebyshev inequality
+ineq-cheb | theorem | Markov and Chebyshev inequalities | probability-t7:s2,s3,s14 | Markov ; Chebyshev ; 1/k² | prob-exp
+= Sampling distributions
+samp-chi | concept | Chi-square, t and F distributions and how they arise | probability-t13:s3 probability-t6:s6 | chi-square|χ² ; degrees of freedom ; F | dist-norm dist-exp
+samp-normal | theorem | Sample mean and variance of a normal sample: distributions and independence | inference-t2:s8,s9 probability-t13:s3 | independent ; n ?[−-] ?1 ; S²|s² | samp-chi
+= transformation of random variables
+trans-jac | method | Change of variables and the Jacobian | probability-t10:s3,s14 | Jacobian ; one-to-one|inverse | joint-dist calc-double
+trans-sum | method | Sums and ratios of independent variables | probability-t10:s2,s3,s7 | convolution|sum ; Gamma|gamma | trans-jac
+= Characteristic function and its properties
+cf-def | concept | Characteristic function: existence and properties | probability-t11:s1,s2 | φ\(0\) ; \|φ | prob-mgf
+cf-thm | theorem | Moments, uniqueness (inversion) and continuity theorem | probability-t11:s6 | unique|inversion ; continuity ; moment | cf-def
+= Modes of convergence of random variables
+!conv-modes | concept | Convergence in probability, almost surely, in mean and in distribution | probability-t9:s2 | in probability ; almost sure ; in distribution ; mean square|in mean|L² | prob-cdf ineq-cheb
+!+conv-slutsky | theorem | Slutsky's theorem and the continuous mapping theorem | probability-t9:s2,s6 | Slutsky ; continuous mapping|continuous function | conv-modes
+= weak and strong laws of large numbers
+lln | theorem | Weak and strong laws of large numbers | probability-t9:s1,s2 | WLLN|weak law ; SLLN|strong law ; finite | conv-modes
+= central limit theorems (i.i.d. case)
+clt | theorem | Central limit theorem for independent, identically distributed variables | probability-t9:s2,s6 | central limit|CLT ; √n ; normal | conv-modes dist-norm
+!+clt-delta | method | Delta method | probability-t9:s2,s6 | delta method | clt calc-taylor
+== II
+= Real Analysis: Finite, countable and uncountable sets
+sets-count | concept | Finite, countable and uncountable sets | maths-t4:s17 | countable ; uncountable ; rational |
+= sequences of real numbers, convergence of sequences
+seq-conv | concept | Limit of a sequence | maths-t4:s16 | converge ; limit |
+= bounded sequences, monotonic sequences
+seq-mono | theorem | Bounded and monotone sequences; monotone convergence | maths-t4:s16 | bounded ; monoton|increasing | seq-conv
+= Cauchy criterion for convergence
+seq-cauchy | theorem | Cauchy criterion | maths-t4:s16 | Cauchy | seq-conv
+= Series of real numbers, convergence
+ser-conv | concept | Series as limits of partial sums | maths-t4:s1,s2 | partial sum | seq-conv
+= tests of convergence
+ser-tests | method | Comparison, ratio, root, p-series and integral tests | maths-t4:s7,s3 | ratio ; root ; comparison|compare ; 1/n²|p-series|p > 1 | ser-conv
+= alternating series
+ser-alt | theorem | Alternating (Leibniz) series test | maths-t4:s7 | alternating ; decrease | ser-conv
+= absolute and conditional convergence
+ser-abs | concept | Absolute and conditional convergence | maths-t4:s7,s14 | absolute ; conditional | ser-alt
+= Power series and radius of convergence
+ser-power | method | Radius and interval of convergence | maths-t4:s3,s14 | radius ; endpoint | ser-tests
+= Functions of a real variable: Limit, continuity
+!calc-cont | concept | Limits and continuity; intermediate and extreme values | maths-t5:s1,s2 maths-t6:s2 | limit ; continu ; intermediate value ; extreme value|attains|maximum | seq-conv
+= monotone functions
+calc-mono | concept | Monotone functions | maths-t9:monotone | increasing ; jump ; countabl | calc-cont
+= uniform continuity
+calc-unif | concept | Uniform continuity | maths-t9:s10 | uniform ; δ ; Lipschitz|compact|closed | calc-cont
+= differentiability
+calc-diff | concept | Derivative and one-sided derivatives | maths-t5:s1,s4 | derivative ; left|one-sided | calc-cont
+= Rolle's theorem
+calc-rolle | theorem | Rolle's theorem | maths-t5:s6 | Rolle ; f\(a\) ?= ?f\(b\) | calc-diff
+= mean value theorems
+calc-mvt | theorem | Lagrange and Cauchy mean value theorems | maths-t5:s8,s11 | Lagrange ; Cauchy | calc-rolle
+= Taylor's theorem
+calc-taylor | theorem | Taylor's theorem with remainder; standard expansions | maths-t9:s2,s4 | remainder ; Maclaurin | calc-mvt
+= L' Hospital's rule
+calc-lhop | method | L'Hôpital's rule for indeterminate forms | maths-t9:s6 | 0/0 ; ∞/∞ | calc-mvt
+= Riemann integration and its properties
+int-riemann | concept | Riemann sums, integrability and the fundamental theorem | maths-t7:s2,s3 | Riemann ; upper|partition ; fundamental theorem|antiderivative | calc-cont
+= improper integrals
+int-improper | method | Improper integrals and comparison tests | maths-t7:s1,s4,s6,s8 | infinite ; singular ; comparison | int-riemann
+!+int-gammabeta | formula | Gamma and beta integrals | probability-t10:s14 maths-t7:s4 | Γ|gamma function ; B\(|beta function | int-improper
+= Functions of two real variables: Limit, continuity
+two-limit | concept | Limits and continuity in two variables | maths-t10:limits2 | every path|every line ; continu | calc-cont
+= partial derivatives
+two-partial | concept | First and second partial derivatives | maths-t10:s1,s2,s10 | partial ; mixed | two-limit calc-diff
+= total derivative
+two-total | formula | Total differential and the chain rule | maths-t10:s4 | total ; chain rule | two-partial
+= maxima and minima
+two-ext | method | Critical points and the Hessian test | maths-t11:s2,s4 | Hessian ; critical ; minimum | two-partial one-ext
+one-ext | method | Maxima and minima of one variable | maths-t6:s2,s3,s5,s7 | critical|candidate ; second derivative ; absolute | calc-diff
+= saddle point
+two-saddle | concept | Saddle points | maths-t11:s1,s2 | saddle | two-ext
+= method of Lagrange multipliers
+two-lagr | method | Lagrange multipliers | maths-t11:s6,s10 | ∇f|gradient ; constraint ; λ | two-ext
+= double and triple integrals
+calc-double | method | Double integrals: Fubini, regions and order of integration | maths-t12:s2,s4 | Fubini ; order | int-riemann
+calc-triple | method | Triple integrals and change of variables | maths-t12:s6,s10 | triple ; Jacobian | calc-double mat-det
+= and their applications
+calc-intapp | method | Areas, volumes and masses by integration | maths-t12:s1,s10 | area|volume ; mass|density | calc-double
+= Matrix Algebra: Vector spaces, subspaces
+vec-sub | concept | Vector spaces and the subspace test | maths-t13:s1,s2 | subspace ; closed|addition | 
+= span, linear independence
+vec-span | concept | Span and linear independence | maths-t13:s4 | span ; independent | vec-sub
+= basis and dimension
+vec-basis | theorem | Basis, dimension and dimension of a sum | maths-t13:s6,s10 | basis ; dimension ; ∩|intersection | vec-span
+= row space and column space of a matrix
+mat-spaces | concept | Row space and column space | maths-t1:s13,s2 | row space ; column space | vec-basis
+= rank and nullity
+mat-rank | theorem | Rank–nullity; Sylvester and Frobenius inequalities | maths-t1:s2,s6 | nullity ; Sylvester ; Frobenius | mat-spaces
+= row reduced echelon form
+mat-rref | method | Gaussian elimination and reduced row echelon form | maths-t14:s2,s10 | pivot ; RREF|reduced row echelon | mat-spaces
+= trace and determinant
+mat-trace | formula | Trace and its identities | maths-t16:s1,s13 | tr\(AB\) ; cyclic |
+mat-det | formula | Determinant and its properties | maths-t16:s3 | det ; row ; product|det\(AB\) |
+= inverse of a matrix
+mat-inv | method | Inverse, adjugate and inverse of a product | maths-t16:s5,s6,s7 | adjugate|adjoint ; \(AB\)⁻¹ | mat-det
++mat-ginv | concept | Generalised and Moore–Penrose inverses | maths-t8:s2,s4,s6 | Moore ; AGA | mat-inv mat-rank
+= systems of linear equations
+mat-sys | theorem | Consistency and number of solutions | maths-t14:s1,s4,s6 | augmented ; consisten ; free|infinitely ; homogeneous | mat-rref mat-rank
+= Gram-Schmidt orthogonalization
+mat-gs | method | Projection and Gram–Schmidt | maths-t15:s2,s4,s10 | projection ; orthonormal | vec-basis
+= Characteristic roots and characteristic vectors
+eig-def | concept | Characteristic roots and vectors; diagonalisation | maths-t2:s1,s2,s3 | eigenvalue|characteristic root ; eigenvector ; multiplicit | mat-det mat-sys
+= characteristic polynomial
+eig-poly | formula | Characteristic polynomial, trace and determinant as root sums and products | maths-t2:s1 maths-t16:s8 | characteristic polynomial ; trace ; det | eig-def
+= Cayley-Hamilton theorem
+eig-ch | theorem | Cayley–Hamilton theorem and its uses | maths-t2:s5,s6 | Cayley ; inverse | eig-poly
+= symmetric matrices, skew-symmetric matrices
+eig-sym | theorem | Roots of symmetric and skew-symmetric matrices; spectral decomposition | maths-t2:s4 maths-t15:roots | symmetric ; skew ; real ; orthogonal | eig-def
++eig-idem | theorem | Idempotent matrices: roots and rank equal to trace | maths-t1:s6 regression-t1:s3,s7 | idempotent ; trace | eig-def mat-trace
+= orthogonal matrices and their characteristic roots
+eig-orth | theorem | Orthogonal matrices and roots of modulus 1 | maths-t15:s6,roots | QᵀQ|Q′Q|QQ ; modulus 1 | eig-def mat-gs
+= positive definite and positive semi-definite matrices and their properties
+qf-def | concept | Definiteness and Sylvester's criterion | maths-t3:s2,s3,s7 | positive definite ; semi ; minor | eig-sym mat-det
+= quadratic forms
+qf-canon | method | Canonical reduction, signature and inertia | maths-t3:s1,s5,s11 | signature ; canonical | qf-def
+== III
+= Sampling Methods: Simple random sampling
+srs-est | formula | SRS with and without replacement: unbiased mean and variance | sampling-t10:s10s2,s10s4,s10s5 | without replacement ; finite.population ; unbiased | prob-exp
+srs-prop | formula | Proportions and sample size | sampling-t10:s10s5,s10s10,s10s13 | proportion ; sample size | srs-est
+= stratified random sampling
+!strat-est | formula | Stratified estimator and its variance | sampling-t2:s2s2,s2s3,s2s4 | W ; variance ; unbiased | srs-est
+strat-alloc | method | Proportional, Neyman and cost-optimal allocation | sampling-t2:s2s8,s2s7,s2s11 | proportional ; Neyman ; cost | strat-est two-lagr
+= systematic sampling
+sys | method | Systematic sampling: variance, trend and periodicity | sampling-t5:s1,s3,s7 | interval ; trend ; period | srs-est
+= Ratio and regression methods of estimation
+ratio-est | formula | Ratio estimator: bias, variance and when it wins | sampling-t3:s1,s3,s7 | ratio ; bias ; ρ | srs-est joint-cov
+reg-est | formula | Regression estimator | sampling-t3:s3,s7 | regression ; 1 ?[−-] ?ρ² | ratio-est
+= cluster sampling for equal
+clus-equal | method | Cluster sampling with equal clusters; intraclass correlation | sampling-t4:s1,s3,s7 | intraclass ; design effect | srs-est
+= and unequal clusters
+clus-uneq | method | Cluster sampling with unequal clusters | sampling-t4:s2,s3 | unequal|different sizes ; total | clus-equal ratio-est
+= double sampling
+dbl | method | Double (two-phase) and multistage sampling | sampling-t7:s1,s3,s7 | two-phase|double sampling ; stage | srs-est ratio-est
+= sampling with varying probabilities with
+pps-wr | formula | PPS with replacement: Hansen–Hurwitz and selection by cumulative totals or Lahiri | sampling-t6:s1,s3,s7 | Hansen ; Lahiri ; cumulative | srs-est
+= and without replacement
+!pps-wor | formula | Inclusion probabilities and the Horvitz–Thompson estimator | sampling-t1:s1,s3,s7 | Horvitz ; π ; Σ ?π|sum of the inclusion|add up to n|= n | pps-wr
+!+pps-midzuno | method | Midzuno sampling, under which the ratio estimator is unbiased | - | Midzuno | pps-wor ratio-est
+= Nonnegative variance estimation
+var-syg | theorem | Sen–Yates–Grundy estimator and the condition for a non-negative estimate | sampling-t9:s1,s3 | Yates ; nonnegative|non-negative|negative | pps-wor
+= ordered and unordered estimators
+ord-est | method | Des Raj ordered and Murthy unordered estimators | sampling-t9:s7,s10 | Des Raj ; Murthy | pps-wor
+= Design of Experiments: Analysis of variance in one-way
+aov-one | method | One-way analysis of variance | design-t1:s1,s2,s3 | within|error ; between|treatment ; F | samp-chi qf-def
+= and two-way classification (with and without interaction) in fixed effects model
+aov-two | method | Two-way analysis without interaction | design-t1:s7 | block ; \(b ?[−-] ?1\) | aov-one
+aov-inter | method | Two-way analysis with interaction | design-t3:s6 | interaction ; ab\(r ?[−-] ?1\) ; fixed | aov-two
++aov-mult | method | Multiple comparisons after a significant F | design-t2:s14 | critical difference|LSD ; Tukey|Bonferroni | aov-one
+!+aov-cov | method | Analysis of covariance | design-t1:s17 | covariance|covariate ; adjusted | aov-one lm-model
+= principles of design of experiments
+des-princ | concept | Replication, randomisation and local control | design-t5:s1,s2,s4,s5 | replication ; randomi[sz]ation ; local control |
+= completely randomized design
+des-crd | method | Completely randomised design | design-t2:s3 design-t1:s3 | N ?[−-] ?[atk] | aov-one des-princ
+= randomized block design
+des-rbd | method | Randomised block design and its efficiency | design-t2:s4,s6 design-t1:s7 | block ; relative efficiency | aov-two des-princ
+= Latin square design
+des-lsd | method | Latin square design | design-t2:s6 | row ; column ; \([ptkm] ?[−-] ?2\) | des-rbd
+= missing plot techniques
+des-miss | method | Missing plot estimates in block and Latin square designs | design-t7:s2,s4,s7,s8,s9 | missing ; degrees|df ; bias | des-rbd des-lsd
+= Factorial experiments- 2², 2³
+fac-22 | concept | The 2² experiment: main effects and interaction | design-t3:s1,s2,s3 | main effect ; interaction | aov-inter
+fac-23 | method | The 2³ experiment: contrasts, sums of squares and Yates's method | design-t3:s4,s6,s18 | contrast ; ABC ; Yates | fac-22
+= confounding in factorial experiments
+fac-conf | method | Complete and partial confounding | design-t6:s1,s2,s4 | confound ; partial ; defining|even|odd | fac-23
+= Incomplete block designs and its intra-block
+ibd-intra | method | Intra-block analysis: adjusted totals and reduced normal equations | design-t4:s15 design-t8:s4 | adjusted ; Q | des-rbd mat-ginv
+= and inter-block analysis
+ibd-inter | method | Inter-block analysis | design-t8:interblock | inter-block ; block totals ; random | ibd-intra
+= connectedness
+ibd-conn | theorem | Connectedness and its rank condition | design-t8:s1,s2,s5,s7 | connected ; rank ; v ?[−-] ?1|t ?[−-] ?1 | ibd-intra mat-rank
+= and orthogonality of block designs
+ibd-orth | theorem | Orthogonality of a block design | design-t8:s8,s9 | orthogonal ; r_?[iᵢ]k_?[jⱼ]|rk/|proportion | ibd-intra
+= balanced incomplete block design (BIBD)
+bibd-par | theorem | BIBD parameters, Fisher's inequality and symmetric designs | design-t4:s1,s2,s4,s8,s9 | bk ; λ\(v ; Fisher ; symmetric | ibd-intra
+bibd-an | method | Analysis and efficiency of a BIBD | design-t4:s15,s17 | efficiency ; λv | bibd-par
+= inter-block analysis and recovery of intra-block information of BIBD
+bibd-rec | method | Recovery of inter-block information | design-t8:interblock,interblockw | recovery ; weight | bibd-an ibd-inter
+== IV
+= Point Estimation: Unbiasedness
+est-unb | concept | Unbiased estimators, bias and mean square error | inference-t3:s2,s1 inference-t4:s7,s8 | unbiased ; mean squared? error|MSE | prob-exp
+= consistency
+est-cons | concept | Consistency and conditions for it | inference-t4:s7,s8 inference-t5:s3,s11c | consisten ; in probability|variance | est-unb conv-modes
+= method of moments
+est-mom | method | Method of moments | inference-t5:s1,s3 | sample moment|moment ; equat | prob-exp
+= and maximum likelihood estimators
+est-mle | method | Maximum likelihood: solving and boundary cases | inference-t4:s3,s9 | log-likelihood ; boundary|support|not differentiable | one-ext
+est-mleprop | theorem | Invariance and large-sample properties of the MLE | inference-t4:s7 | invarian ; asymptotic|large ; information | est-mle fisher clt
+= efficiency
+est-eff | concept | Efficiency and relative efficiency | inference-t6:s7 | efficien ; attain | crlb
+= uniformly minimum variance unbiased estimators
+est-umvue | method | Finding a UMVUE | inference-t3:s7,s8 | UMVUE ; complete | est-rb est-ls
+= Rao-Cramer lower bound
+fisher | concept | Score and Fisher information | inference-t6:s1,s3 | score ; information ; regularity | est-mle
+crlb | theorem | Cramér–Rao bound and when it is attained | inference-t6:s7,s8 | bound ; attain ; exponential | fisher est-unb
+= sufficiency
+suff | concept | Sufficient statistics | inference-t1:s1,s1b,s3 | sufficien ; conditional | joint-cond
+= factorization theorem
+suff-fact | theorem | Factorisation theorem | inference-t1:s5,s10 | factori ; indicator | suff
+= minimal sufficiency
+suff-min | theorem | Minimal sufficiency by the likelihood ratio | inference-t1:s9 | minimal ; ratio | suff-fact
+= ancillary statistic
+ancil | concept | Ancillary statistics | inference-t2:s7 | ancillary | suff
+= completeness
+compl | concept | Completeness and exponential families | inference-t2:s3,s7 | complete ; exponential famil | suff
+= Rao-Blackwell theorem
+est-rb | theorem | Rao–Blackwell theorem | inference-t3:s3 | Rao ; Var|variance ; sufficient | suff joint-tower
+= Lehmann-Scheffe theorem
+est-ls | theorem | Lehmann–Scheffé theorem | inference-t3:s7 | Lehmann ; complete ; unique | est-rb compl
+= Basu's theorem
+basu | theorem | Basu's theorem | inference-t2:s7,s8 | Basu ; independent | compl ancil
+= Interval estimation: method of pivoting
+ci-pivot | method | Pivotal quantities | inference-t13:s3,s7,s11 | pivot ; coverage|confidence | samp-chi
+= confidence intervals for parameters in one sample
+ci-one | formula | One normal sample: mean and variance | inference-t13:s3,s4,s8,s11b | mean ; variance ; χ²|chi-square | ci-pivot samp-normal
+= and two sample normal populations
+ci-two | formula | Two normal samples: difference of means (pooled, Welch, paired) | inference-t13:s16 | pooled ; paired ; Welch|unequal | ci-one
+!ci-ratio | formula | Two normal samples: ratio of variances | inference-t13:s16,s11b,s3 | ratio of (the )?(two )?variances|σ₁²/σ₂² ; F | ci-one
+= confidence intervals based on large samples
+ci-large | method | Large-sample intervals, including a proportion | inference-t13:s14 | proportion ; Wald|Wilson|large | ci-pivot clt
+= Nonparametric Inference: Distributions of order statistics
+ord-one | formula | Density of one order statistic; the uniform case | probability-t1:s3,s14 | Beta ; density ; F | trans-jac dist-unif
+ord-joint | formula | Joint density, range and median | probability-t1:s3,s7 | joint ; range ; median | ord-one
+= empirical distribution function and its properties
+edf | concept | Empirical distribution function: mean, variance and Glivenko–Cantelli | nonparam-t7:s2,s3,s7 | unbiased|expect ; Glivenko|uniform ; variance | prob-cdf lln
+= Rank correlation coefficients of Spearman
+rc-spear | formula | Spearman's coefficient, with ties | nonparam-t4:s3,s14 | Spearman ; tie | joint-cov
+= and Kendall
+rc-kend | formula | Kendall's coefficient | nonparam-t4:s3,s7 | concordant ; discordant | rc-spear
+== V
+= Basic concepts
+tst-basic | concept | Hypotheses, critical region, two errors, size and power | inference-t12:s1,s3,s7 | Type I ; Type II ; power ; size | prob-cond
+tst-pval | concept | p-value and the steps of a test | inference-t15:s2,s3,s7 | p-value ; α|significance | tst-basic
+= construction of tests: Neyman-Pearson lemma
+np | theorem | Neyman–Pearson lemma | inference-t9:s3 | Neyman ; ratio ; most powerful | tst-basic
+= families with monotone likelihood ratio
+mlr | concept | Monotone likelihood ratio | inference-t9:s7 | monotone likelihood ratio|MLR | np
+= Uniformly most powerful
+ump | theorem | UMP tests: Karlin–Rubin, and when none exists | inference-t9:s7,s8 inference-t17:s3 | UMP ; Karlin ; two-sided | mlr
+= uniformly most powerful unbiased
+umpu | concept | UMP unbiased tests | inference-t17:s7 | unbiased ; UMPU|UMP unbiased | ump
+= and uniformly most powerful invariant tests
+umpi | concept | UMP invariant tests | inference-t17:s11,s10 | invarian | ump
+= likelihood ratio tests
+lrt | theorem | Likelihood ratio test and Wilks' theorem | inference-t10:s1,s3,s7 | Λ|λ ; Wilks ; degrees of freedom|df | est-mle np
+= applications to one sample
+lrt-one | method | Likelihood ratio tests in one normal sample | inference-t10:s3,s4,s6,s8 | normal ; variance ; t | lrt samp-normal
+= and two sample problems
+lrt-two | method | Two-sample tests: equal means and equal variances | inference-t15:s11,s4 inference-t13:s16 inference-t10:s11 | two.sample|two means ; pooled ; F test|variance.ratio|equal variances | lrt-one ci-two
+= Wald's sequential probability ratio test
+sprt | method | SPRT and Wald's boundaries | inference-t11:s2,s3,s14 | Wald ; boundar | np
+= operating characteristic
+sprt-oc | formula | Operating characteristic function | inference-t11:s7 | OC|operating characteristic | sprt
+= and average sample number
+sprt-asn | formula | Average sample number | inference-t11:s7,s8 | ASN|average sample number | sprt
+= Chi-square tests (goodness of fit
+chi-gof | method | Goodness of fit, with estimated parameters | inference-t14:s3,s7,s14 | expected ; estimated ; 5 | samp-chi tst-basic dist-multi
+= independence of attributes
+chi-ind | method | Independence in a contingency table | inference-t16:s3,s7 | independen ; expected | chi-gof
+!+chi-mcnemar | method | McNemar's test for paired yes/no data | - | McNemar | chi-ind
+= homogeneity in contingency tables)
+chi-hom | method | Homogeneity of populations | inference-t16:s1,s7 | homogene | chi-ind
+= sign test
+np-sign | method | Sign test | nonparam-t2:s1,s3 | sign ; binomial|Bin | dist-bin tst-basic
+= Wilcoxon signed rank test
+np-wsr | method | Wilcoxon signed-rank test | nonparam-t2:s7 | [nm]\([nm] ?\+ ?1\) ; symmetr | np-sign
+= Mann-Whitney U-test
+np-mw | method | Mann–Whitney U test | nonparam-t1:s1,s3,s7 | U ; rank ; tie | tst-basic
+= linear rank tests for location
+np-linloc | method | Linear rank tests for location | nonparam-t8:s1,s3 | score ; location | np-mw
+= and scale problems
+np-linscale | method | Linear rank tests for scale | nonparam-t8:s7 | scale ; Ansari|Mood|Klotz|Siegel | np-linloc
+= Kruskal-Wallis test
+np-kw | method | Kruskal–Wallis test | nonparam-t3:s1,s3 | H ; k ?[−-] ?1 | np-mw aov-one
+== VI
+= Simple and multiple linear regression model
+lm-model | concept | The linear model in scalar and matrix form | regression-t2:s3,s16 | Xβ ; slope ; intercept|β₀ | joint-cov
+= Gauss-Markov model
+lm-gm | theorem | Gauss–Markov theorem and estimability | regression-t2:s1,s3,s7,s8 | BLUE ; uncorrelated|σ²I ; estimable | lm-ols est-unb
+= least squares
+lm-ols | method | Least squares, normal equations and the hat matrix | regression-t2:s2 regression-t1:s1,s2,s3 | normal equation|X′X|XᵀX ; projection|hat | lm-model mat-inv mat-gs
+= and maximum likelihood estimation
+lm-ml | method | Maximum likelihood in the linear model | regression-t3:oneslope | likelihood ; RSS/n|divid | lm-ols est-mle
+= testing of hypothesis related to regression parameters
+lm-t | method | t test and interval for one coefficient | regression-t3:oneslope,s9 | t ; standard error|se\( ; interval | lm-ml samp-chi
+= Analysis of variance for linear model
+lm-aov | method | Regression ANOVA and the overall F test | regression-t3:s1,s2,s3 | F ; regression ; residual | lm-ols aov-one
+= R², adjusted R²
+lm-r2 | formula | R² and adjusted R² | regression-t4:s1,s2,s3,s5 | R² ; adjusted | lm-aov
+!+lm-cp | formula | Mallows' Cp for choosing a subset of regressors | - | Mallows | lm-r2
+= tests of linear hypothesis
+lm-linhyp | method | General linear hypothesis Rβ = r | regression-t13:s2,s6 | Rβ ; F ; rank|q | lm-aov
+= generalized
+lm-gls | method | Generalised least squares | regression-t7:s8,s11 | GLS ; V⁻¹|Ω⁻¹|Σ⁻¹ | lm-gm qf-def
+= and weighted least squares estimation
+lm-wls | method | Weighted least squares | regression-t7:s8,s9 | weight | lm-gls
+= indicator/dummy variables
+lm-dummy | method | Dummy variables, the trap and interactions | regression-t11:s1,s2,s6 | trap ; reference ; interaction | lm-model
+= multicollinearity
+lm-mc | concept | Multicollinearity, VIF and remedies | regression-t5:s2,s3,s7,s8,s12 | VIF ; exact|perfect ; ridge|regulari[sz]|remed | lm-ols lm-t
+= heteroscedasticity
+lm-het | concept | Heteroscedasticity: consequences and tests | regression-t7:s1,s3,s5 | unbiased ; Breusch|White|Goldfeld | lm-gm
+= autocorrelation
+lm-ac | concept | Autocorrelated errors and their consequences | regression-t6:s1,s3 | ρ ; unbiased|inefficient|standard error | lm-gm ts-acvf
+= Durbin-Watson test
+lm-dw | method | Durbin–Watson test | regression-t6:s5,s7 | 2\(1 ; inconclusive | lm-ac
+= logistic regression models
+lm-logit | method | Logistic regression: odds, likelihood, deviance | regression-t12:s1,s2,s6 | odds ; likelihood ; logit | lm-model est-mle
+= Restricted regression estimation under exact
+res-exact | method | Exact restrictions | regression-t13:s1,s2,s6 | restrict ; Rβ | lm-linhyp two-lagr
+= stochastic and mixed restrictions
+res-mixed | method | Stochastic restrictions and mixed estimation | regression-t13:s7,s13 | stochastic ; mixed ; Rβ ?= ?r ?\+ ?v|Theil | res-exact lm-gls
+= Model with stochastic regressors
+eco-stoch | concept | Random regressors | regression-t14:stochx | random ; independent ; consistent | lm-gm est-cons
+= and errors in variable model
+eco-eiv | concept | Errors in variables and attenuation | regression-t14:s1,s2,s6,s7 | attenuat ; reliability | eco-stoch
+= instrumental variable estimator
+eco-iv | method | Endogeneity and the instrumental variable estimator | regression-t8:s1,s2,s6 | relevan ; exogen|exclusion | eco-stoch
+= simultaneous equations model
+eco-sem | concept | Structural and reduced forms | regression-t9:s1,s2 | structural ; reduced | eco-iv
+= identification problem
+eco-ident | theorem | Order and rank conditions | regression-t9:s6,s7,s13 | order condition ; rank condition | eco-sem mat-rank
+= two-stage least squares estimation
+eco-2sls | method | Two-stage least squares | regression-t10:s1,s2,s6 | first stage ; projection|fitted | eco-iv eco-ident
+= k-class estimator
+eco-k | method | k-class estimators, LIML and Fuller | regression-t15:s1,s2,s6 | k-class ; LIML ; Fuller | eco-2sls
+== VII
+= Time series data, descriptive measures
+ts-comp | concept | Components of a series, moving averages and smoothing | timeseries-t8:s1,s3,s7 | trend ; seasonal ; smoothing | prob-exp
+= autocovariance, autocorrelation functions (ACVF, ACF)
+ts-acvf | concept | Autocovariance and autocorrelation functions | timeseries-t4:s1,s3 timeseries-t1:s16 | autocovariance ; γ ; ρ | joint-cov
+= and partial autocorrelation function (PACF)
+ts-pacf | concept | Partial autocorrelation function | timeseries-t2:s1,s3,s14 | PACF|partial | ts-acvf mv-pcor
+= correlogram
+ts-corr | method | Sample ACF, correlogram and white-noise bands | timeseries-t2:s16,s17 | 1\.96|2/√n ; Bartlett ; sample | ts-acvf
+= Strong and weak stationarity
+ts-stat | concept | Weak and strict stationarity | timeseries-t6:s7 timeseries-t1:s1 | weak ; strict ; Gaussian | ts-acvf
+= ergodicity
+ts-erg | concept | Ergodicity for the mean | timeseries-t9:s1,s3 | ergodic ; time average | ts-stat lln
+= General linear process
+ts-glp | concept | General linear process and its moments | timeseries-t10:s1,s2,s3 | ψ ; linear process | ts-stat ser-abs
+= and Wold decomposition
+ts-wold | theorem | Wold decomposition | timeseries-t10:s3,s7 | Wold ; deterministic | ts-glp
+= Moving Average (MA)
+ts-ma | concept | MA processes and their autocovariance | timeseries-t4:s3 timeseries-t2:s1,s3 | MA\( ; θ | ts-glp
+= Autoregressive (AR)
+ts-ar | concept | AR processes and their autocovariance | timeseries-t4:s3,s7,s14 | AR\( ; φ | ts-glp
+= and mixed ARMA processes
+ts-arma | concept | ARMA processes and common factors | timeseries-t10:s14 timeseries-t4:s3 | ARMA ; common.factor | ts-ma ts-ar
+= stationarity and invertibility conditions
+ts-roots | theorem | Root conditions for stationarity and invertibility | timeseries-t1:s3,s7,s17 | outside ; invertib ; root | ts-arma ser-power
+= Yule-Walker equations
+ts-yw | method | Yule–Walker equations | timeseries-t3:s2,s14 | Yule|ρ ; matrix|system | ts-ar mat-sys
+= Identification
+ts-ident | method | Identifying the order from ACF and PACF | timeseries-t2:s3,s7,s11 | cuts? off ; tail|decay | ts-pacf ts-corr
+= estimation and order selection of AR, MA and ARMA models
+ts-est | method | Estimating by likelihood and least squares; choosing order by AIC | timeseries-t3:s18 timeseries-t5:s16 | likelihood ; AIC ; least squares | ts-yw est-mle
+= forecasting with stationary and invertible processes
+ts-fore | method | Minimum mean square error forecasts and their intervals | timeseries-t11:s1,s3,s14 | conditional expectation|conditional mean ; error variance ; interval | ts-roots joint-tower
+= Non-stationary time series: random walk
+ts-rw | concept | Random walk with and without drift | timeseries-t6:s1,s3 | drift ; variance | ts-stat
+= ARIMA (p, d, q) models
+ts-arima | concept | Differencing, unit roots and ARIMA | timeseries-t5:s1,s2,s10 | ARIMA ; differenc ; unit root | ts-rw ts-arma
+= and parameter estimation
+ts-arimaest | method | Fitting and checking an ARIMA model | timeseries-t5:s16,s10 | likelihood ; AIC ; residual|overfit | ts-arima ts-est
+= Frequency domain analysis: Spectral representation of time series
+sp-rep | theorem | Spectral distribution function and representation | timeseries-t7:s16 | uncorrelated ; spectral representation|dZ | ts-stat cf-def
+= spectral density of AR, MA and ARMA processes
+sp-dens | formula | Spectral density of white noise, AR, MA and ARMA | timeseries-t7:s3,s17 | ARMA ; σ²/\(?2π|/2π ; \|φ|\|θ|\|1 | sp-rep ts-arma
+= periodogram analysis
+sp-pgram | method | Periodogram and why it is not consistent | timeseries-t7:s7,s14 | periodogram ; consisten | sp-dens samp-chi
+= and estimation of spectral density
+sp-est | method | Smoothing and windows | timeseries-t7:s7,s14 | smooth ; window|bandwidth | sp-pgram
+== VIII
+= Multivariate normal distribution and its properties
+mvn-marg | theorem | Marginals, linear combinations and independence | multivariate-t1:s2,s4,s8 | marginal ; linear ; independen | joint-marg qf-def
+mvn-cond | theorem | Conditional distributions and the Schur complement | multivariate-t1:s3,s5,s16 | conditional ; Σ₂₂⁻¹|Schur | mvn-marg joint-cond mat-inv
++mvn-qf | theorem | Quadratic forms and the chi-square distribution | regression-t1:s14 multivariate-t8:s2 | χ²|chi-square ; rank|p degrees|df | mvn-marg eig-idem samp-chi
+= estimation of mean vector and covariance matrix in multivariate normal distribution
+mvn-mle | method | Maximum likelihood estimates of μ and Σ | multivariate-t7:s1,s2,s6 | likelihood ; n ?[−-] ?1 ; unbiased|bias | mvn-marg est-mle
+= distribution of sample mean vector
+mvn-xbar | theorem | Distribution of the sample mean vector | multivariate-t7:xbar | N_p\(μ ; independent | mvn-mle
+= Wishart distribution and its properties
+wish | concept | Wishart distribution: degrees of freedom, addition, transformation | multivariate-t5:s1,s2,s6 | Wishart ; degrees of freedom ; add|sum | mvn-mle samp-chi
+= distribution of simple
+mv-r | theorem | Distribution of the sample correlation; Fisher's z | probability-t13:s1,s2,s3,s7,s14 | r ; n ?[−-] ?2 ; Fisher | samp-chi joint-cov
+= partial
+mv-pcor | formula | Partial correlation | multivariate-t2:s2,s3,s9 | partial ; residual ; precision | mvn-cond
+= and multiple correlation coefficients
+mv-mcor | formula | Multiple correlation | multivariate-t2:s5,s6 | multiple correlation ; R² | mv-pcor lm-r2
+= and related tests
+mv-rtest | method | Tests of simple, partial and multiple correlations | multivariate-t2:rtests | t ; F ; Fisher | mv-r mv-mcor
+= inference for parameters
+!mv-infer | method | Confidence regions and tests for the parameters | multivariate-t4:s2,s6 multivariate-t7:xbar | confidence (region|ellips) ; T² | hot
+!mv-sigma | method | Tests about the covariance matrix | multivariate-t5:s1,s2,s6 multivariate-t8:s9 | test(s|ing)? (that|for|of|about) (the )?(covariance|Σ)|H₀: ?Σ|Box.s M | wish lrt
+= Test of hypothesis related to mean vector and generalized T² statistic
+hot | method | Hotelling's T²: one sample, two samples and paired | multivariate-t4:s1,s2,s6 | T² ; F ; two.sample|two independent ; paired | mvn-xbar wish
+!+hot-manova | method | MANOVA criteria | multivariate-t8:s9 | Wilks ; MANOVA | hot aov-one
+= discriminant analysis
+mv-disc | method | Linear and quadratic discriminant analysis | multivariate-t8:s1,s2,s6 | Mahalanobis ; misclassif|error rate ; quadratic|QDA | mvn-marg prob-bayes
+= principal component analysis
+mv-pca | method | Principal components | multivariate-t3:s1,s2,s6,s10 | eigenvector ; variance ; correlation | eig-sym joint-cov two-lagr
+= canonical correlation analysis
+mv-cca | method | Canonical correlations and variates | multivariate-t6:s1,s2,s6 | canonical ; Σ₁₁⁻¹|Σ₁₂ | mv-mcor eig-def
+== IX
+= Markov chains with finite
+mc-def | concept | Markov property and transition matrix | stochastic-t1:s1,s2,s3 | row ; Markov property|present state | prob-cond
+= and countable state space
+mc-count | concept | Chains with infinitely many states | stochastic-t2:s17 stochastic-t4:s12,s13 | infinite ; null recurren | mc-class
+= classification of states
+mc-class | concept | Communication, recurrence, transience and period | stochastic-t4:s1,s2,s11 | communicat ; recurrent ; transient ; period | mc-ck
++mc-first | method | First passage and mean return times | stochastic-t3:s1,s2,s11 | first.step|one step ; return | mc-class
+= Chapman-Kolmogorov equations
+mc-ck | theorem | n-step probabilities and Chapman–Kolmogorov | stochastic-t1:s7 | Chapman ; P[ⁿ²³]|P\^ | mc-def
+= limiting behaviour of n-step transition probabilities
+mc-lim | theorem | Limits of Pⁿ and the ergodic theorem | stochastic-t2:s16 | aperiodic ; limit|converge | mc-stat mc-class
+= stationary distribution
+mc-stat | method | Stationary distribution πP = π | stochastic-t2:s1,s2,s3,s7 | πP ; sum to 1|adds? (up )?to 1|= 1 | mc-ck mat-sys
+= Gambler's ruin problem
+rw-ruin | formula | Gambler's ruin: probability and expected duration | stochastic-t6:s4,s6,s8 | ruin ; q/p ; duration|expected time | mc-first
+= simple random walk
+rw-simple | concept | Simple random walk: position and return | stochastic-t6:s2,s16 | recurren|return ; symmetric | mc-class dist-bin
+= Poisson process
+pp-def | concept | Poisson process: definition and increments | stochastic-t5:s2,s4 | independent ; increment ; λt | dist-pois
+!+pp-split | theorem | Superposition, thinning and conditional arrival times | stochastic-t5:s4,s2,s8 probability-t10:s7,s8 | superpos|merg|sum of independent ; thin|split | pp-def
+= inter-arrival
+!pp-inter | theorem | Exponential inter-arrival times | stochastic-t5:s6 | exponential ; memoryless | pp-def dist-exp
+= and waiting time distributions
+pp-wait | theorem | Gamma (Erlang) waiting times | stochastic-t5:s8 | gamma ; Erlang | pp-inter trans-sum
+= Birth and death processes
+bd | method | Birth–death processes and balance equations | stochastic-t7:s1,s2 | birth ; balance | pp-def mc-stat
+= M/M/1 queues
+mm1 | formula | M/M/1 queue: stationary law, L, Lq, W, Wq | stochastic-t7:s4,s6,s8 | ρ ; Little ; Lq|L_q | bd dist-geom
+== X
+= Indian Statistical System: Ministry of Statistics and Programme Implementation and its different wings
+iss-mospi | fact | MoSPI and its wings | official-t1:s1,s2 | MoSPI|Ministry ; wing |
+= National Statistical Commission
+iss-nsc | fact | National Statistical Commission | official-t1:s5 official-t2:s2,s6 | Commission ; 2005|2006 | iss-mospi
+= National Statistics Office
+iss-nso | fact | National Statistics Office and its divisions | official-t1:s2,s3,s7 | NSO ; CSO ; NSSO | iss-mospi
+= census
+iss-census | fact | Census of India | official-t5:s1,s2 | census ; 1948|Registrar General | iss-mospi
++iss-vital | formula | Vital registration and demographic rates | official-t5:s3,s6,s7 | Sample Registration ; birth ; rate | iss-census
+= and large sample surveys
+iss-surveys | fact | National sample surveys: NSS, HCES, PLFS, ASI | official-t4:s2,s3 | NSS ; PLFS ; HCES | iss-nso
++iss-index | formula | Price and production index numbers | official-t4:s6 | CPI ; WPI ; IIP | iss-surveys
+= Contributions of P C Mahalanobis
+iss-pcm | fact | P. C. Mahalanobis | official-t3:s2 | Mahalanobis ; D²|distance ; ISI|Indian Statistical Institute | 
+= P V Sukhatme, R C Bose, S N Roy
+iss-bose | fact | P. V. Sukhatme, R. C. Bose and S. N. Roy | official-t3:s6 | Sukhatme ; Bose ; Roy |
+= C R Rao
+iss-rao | fact | C. R. Rao | official-t3:s3 | Cram ; Blackwell ; score |
+= and other prominent Indian Statisticians
+iss-others | fact | Other prominent Indian statisticians | official-t3:s7 | Basu|Bahadur|Lahiri|Panse |
+= Research Methodology: 'R' software: R as a calculator
+r-calc | method | Arithmetic, precedence and vectors | rprog-t1:calc | %/% ; recycl |
+= functions and matrix operations
+r-matrix | method | Matrices: filling, products, inverse, apply | rprog-t4:s1,s2,s5,s7,s9 | %\*% ; solve ; diag | r-calc mat-inv
+= built in functions
+r-builtin | method | Built-in summary functions | rprog-t6:s7 rprog-t1:calc,s9 | mean ; median ; sum | r-calc
+= missing data
+r-na | method | NA, NaN and na.rm | rprog-t6:s1,s2,s5 | na\.rm ; is\.na | r-builtin
+= and logical operators
+r-logic | method | Logical operators and which() | rprog-t1:calc,s7 | && ; which | r-calc
+= Conditional executions
+!r-if | method | if, else and ifelse | rprog-t5:s5 rprog-t2:s7 | if ?\( ; else ; ifelse | r-logic
+= and loops
+r-loop | method | for, while and repeat | rprog-t2:s1,s2,s5 | for ?\( ; while ; repeat ; break | r-logic
+= data management with sequences, repeats
+r-seq | method | seq() and rep() | rprog-t1:seqrep | seq\( ; rep\( ; each | r-calc
+= sorting, ordering
+r-sort | method | sort, order and rank | rprog-t1:s2,s5 | sort\( ; order\( ; rank\( | r-calc
+= and strings
+r-str | method | Character strings | rprog-t1:strings | paste ; nchar ; substr | r-calc
+= lists
+r-list | concept | Lists and extraction | rprog-t7:s1,s2 | list ; \[\[ ; \$ | r-calc
+= factors
+r-factor | concept | Factors and levels | rprog-t7:s5 | level ; factor | r-list
+= display and formatting
+r-format | method | Printing and formatting | rprog-t7:s7 | format ; round|digits | r-calc
+= Data frames
+r-df | concept | Data frames: building and indexing | rprog-t8:s1,s2 | data\.frame ; \$ | r-list
+= data input and output
+r-io | method | Reading and writing data | rprog-t8:s5 | read\.csv ; write | r-df
+= graphics and plots
+r-plot | method | Graphics | rprog-t8:s7 | hist ; plot ; boxplot | r-df
+= Basics of programming, scripts and functions
+r-fun | concept | Writing functions; return values and scope | rprog-t2:s7 rprog-t3:s1,s2,s5,s7 | function ; return ; local | r-loop
+r-script | method | Scripts: saving, running and sourcing code | rprog-t2:s7,s1 rprog-t5:s1,s2 | source\(|script|Rscript | r-fun
+= Latex
+tex | method | LaTeX documents and mathematics | rprog-t9:s1,s2,s5 | \\begin ; \\frac|\$ |
+= and other word processing software
+wp | concept | Word processors | rprog-t9:s7 | Word ; style|heading | 
