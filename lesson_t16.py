@@ -471,7 +471,7 @@ LES = {
    "Goodness of fit (topic 4.14): one sample, one classification, against a claimed distribution; df = k − 1 − m.",
    "Equality of c proportions is a 2 by c table, df = c − 1. This is what June 2026 Q33 matched to the chi-square test.",
    "Conditions: every expected count at least 5, independent observations, each item in exactly one cell.",
-   "2 by 2 only — Yates: χ² = Σ(|Oᵢⱼ − Eᵢⱼ| − 0.5)²/Eᵢⱼ, always smaller, so conservative. Equivalently applies when df = 1.",
+   "2 by 2 only — Yates: χ² = Σ(|Oᵢⱼ − Eᵢⱼ| − 0.5)²/Eᵢⱼ, smaller once |Oᵢⱼ − Eᵢⱼ| is above 0.25, so conservative. Equivalently applies when df = 1.",
    "2 by 2 only — the test equals the two-sided two-proportion z test squared: z² = χ², and 1.96² = 3.841.",
    "2 by 2 only — Fisher's exact test when expected counts are too small; a 2 by 2 table cannot be pooled.",
    "Worked: outcome by three centres, improved 45/33/22 of 60 each. Expected 33.333 and 26.667; χ² = 17.865 on 2 df against 5.991, so reject. Centres 1 and 3 carry almost all of it.",

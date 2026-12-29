@@ -497,7 +497,7 @@ LES = {
    "A sum landing exactly on 1 is a unit root, not a pass — do not round in your own favour.",
    "If the discriminant φ₁² + 4φ₂ is negative, the roots are complex and only |φ₂| < 1 matters.",
    "A pure MA question is asking about invertibility; a pure AR question about stationarity.",
-   "If an MA coefficient exceeds 1 in modulus, report its reciprocal instead.",
+   "If an MA(1) coefficient exceeds 1 in modulus, report its reciprocal instead.",
    "For boundary cases, factorise. Numerical root-finders are unreliable exactly there."],
   "shortcuts": [
    "1/√0.4 = 1.5811, the root modulus at (1.2, −0.4).",

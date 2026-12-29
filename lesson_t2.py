@@ -67,7 +67,7 @@ lesson = {
    "Forgetting that the natural parameter space must contain an open rectangle, not just two or three points.",
    "Using Basu without checking that T is complete as well as sufficient.",
    "Treating 'ancillary' as 'useless' — an ancillary statistic is exactly what Basu needs, and it can still matter when you condition.",
-   "Proving E[g(T)] = 0 for one θ and concluding completeness. It must hold for every θ in Θ."),
+   "Checking E[g(T)] = 0 at one θ only. Completeness says: if it holds for every θ in Θ, then g(T) must be 0."),
 }
 
 S=[]

@@ -430,7 +430,7 @@ LES = {
    "why": "The constant in 'reject when λ ≤ c' is fixed by the size condition, exactly as in topic 4.12. That topic also supplies the vocabulary this one uses throughout."}],
  "traps": [
   "The denominator maximises over the WHOLE space Θ, not over the alternative Θ₁.",
-  "The range is 0 < λ ≤ 1; '0 < λ < ∞' is false.",
+  "The range is 0 < λ ≤ 1 (or λ = 0 if the data are impossible under H₀); '0 < λ < ∞' is false.",
   "−2 log λ is asymptotically chi-square, never standard normal — it cannot be negative.",
   "A null that is silent about a parameter leaves it free, so re-estimate it under the restriction.",
   "A multinomial with k categories has k − 1 free parameters, not k.",
@@ -440,7 +440,7 @@ LES = {
  "revision": {
   "sheet": [
    "λ = (sup L over Θ₀) / (sup L over Θ). Restriction imposed on top; no restriction underneath.",
-   "Range 0 < λ ≤ 1, because Θ₀ ⊂ Θ means the denominator maximises over more options.",
+   "Range 0 < λ ≤ 1, because Θ₀ ⊂ Θ means the denominator maximises over more options. (λ = 0 if the data are impossible under H₀.)",
    "Reject H₀ for SMALL λ, equivalently for LARGE −2 log λ. The transformation is monotone decreasing.",
    "λ = 1 means the unrestricted MLE already satisfies H₀ — no evidence against it in this sample.",
    "λ is a function of the sufficient statistic; the θ-free factor of the likelihood cancels.",
@@ -542,7 +542,7 @@ I.append(q(2, "single", "easy",
  "The likelihood ratio statistic λ satisfies:",
  ["0 < λ < ∞", "0 < λ ≤ 1", "−1 ≤ λ ≤ 1", "λ ≥ 1"],
  "B",
- "Θ₀ is contained in Θ, so the denominator is a maximum over a larger set and can only be greater than or equal to the numerator. Hence λ ≤ 1, and it is strictly positive because both maximised likelihoods are positive. The claim 0 < λ < ∞ was a false option in June 2026 Q30."))
+ "Θ₀ is contained in Θ, so the denominator is a maximum over a larger set and can only be greater than or equal to the numerator. Hence λ ≤ 1, and it is positive because both maximised likelihoods are positive. (If the data are impossible under H₀, λ = 0; the usual statement of the range leaves this case out.) The claim 0 < λ < ∞ was a false option in June 2026 Q30."))
 
 I.append(q(3, "single", "easy",
  "The likelihood ratio test rejects H₀ when:",

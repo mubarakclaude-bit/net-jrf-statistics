@@ -444,7 +444,7 @@ LES = {
   "As ρ → 1 the distribution of r becomes more skewed, not more normal.",
   "Fisher's z has variance 1/(n − 3), not 1/(n − 1) or 1/n.",
   "The exact t test covers only ρ = 0; it cannot test ρ = ρ₀ ≠ 0 or give an interval.",
-  "The degrees of freedom are n − 2, not n − 1: a mean was fitted for each variable.",
+  "The degrees of freedom are n − 2, not n − 1: the matching regression line has two fitted parameters, an intercept and a slope.",
   "A confidence interval for ρ is NOT symmetric about r; back-transform each endpoint with tanh.",
   "r = 0 means no linear association, not independence.",
   "At n = 4 the 5% critical |r| is 0.95 — a large r from a tiny sample is not evidence."],
@@ -545,7 +545,7 @@ I.append(q(1, "single", "easy",
   "r√n/√(1 − r²), following the standard normal",
   "r²(n − 2)/(1 − r²), following chi-square with 1 degree of freedom"],
  "A",
- "The statistic is exact, not asymptotic, and the degrees of freedom are n − 2 because a mean was fitted for each of the two variables. Option B uses the wrong degrees of freedom and option C the wrong reference distribution."))
+ "The statistic is exact, not asymptotic, and the degrees of freedom are n − 2 because the matching regression line has two fitted parameters, an intercept and a slope. Option B uses the wrong degrees of freedom and option C the wrong reference distribution."))
 
 I.append(q(2, "single", "easy",
  "For n = 4 and ρ = 0, the distribution of r is:",
@@ -684,7 +684,7 @@ I.append(q(18, "numeric", "hard",
  ["16 degrees of freedom", "18 degrees of freedom", "17 degrees of freedom", "20 degrees of freedom"],
  "A",
  "An ordinary correlation on n observations gives n − 2; holding k variables constant costs k more, so the degrees of freedom are n − k − 2 = 20 − 2 − 2 = 16. Option B is n − 2 with the conditioning ignored.",
- check="Count fitted parameters: two means for the pair, plus two coefficients for the controlled variables, leaves 20 − 4 = 16."))
+ check="Count the fitted parameters of the matching regression: an intercept, the slope being tested and two coefficients for the controlled variables. That leaves 20 − 4 = 16."))
 
 I.append(q(19, "single", "hard",
  "A researcher reports r = 0.97 from n = 4 pairs and calls the association near-perfect. The best objection is:",

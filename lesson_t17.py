@@ -430,7 +430,7 @@ LES = {
   {"id": "p4", "name": "Exponential and gamma distribution theory",
    "why": "The worked example and the optional section both rest on 2θΣxᵢ being chi-square with 2n degrees of freedom, and on θ being a rate rather than a mean."}],
  "traps": [
-  "No UMP test exists against a two-sided alternative — that is the answer, not a cleverer region.",
+  "For a normal mean, and one-parameter exponential families in general, no UMP test exists against a two-sided alternative — that is the answer, not a cleverer region.",
   "In f(x; θ) = θe^(−θx), θ is the RATE, so H₁: θ > θ₀ gives a LOWER tail of Σxᵢ.",
   "The degrees of freedom are 2n, not n.",
   "The lower α point of a chi-square is its upper (1 − α) point.",
