@@ -6,9 +6,9 @@
   "breadcrumb": "Module 9 · R Programming · Statement ordering and output tracing",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.9",
+  "version": "1.10",
   "status": "review",
-  "estMin": 60,
+  "estMin": 64,
   "overview": {
     "idea": "Follow R code line by line and know what it prints.",
     "why": "These questions are pure marks if you trace with care.",
@@ -72,7 +72,8 @@
     "Trace assignments and expressions in source order.",
     "Follow conditional and loop control flow.",
     "Distinguish printed output from returned values.",
-    "Compute final values using updated bindings."
+    "Compute final values using updated bindings.",
+    "Predict the result of if, else and ifelse()."
   ],
   "prereq": [
     {
@@ -113,7 +114,8 @@
       "Trace loops iteration by iteration; next skips and break exits.",
       "print() displays an object; it does not reassign the name.",
       "Check the final expression when asked for a function's return value.",
-      "For nested loops, identify which loop each break or next affects."
+      "For nested loops, identify which loop each break or next affects.",
+      "if () takes one condition; ifelse() works element by element and is as long as its test."
     ],
     "cards": [
       [
@@ -219,7 +221,7 @@
       "q": 50
     }
   ],
-  "provenance": "v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: added 4 visuals (state trace, two-variable trace, next-loop trace, print versus return); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t5: Statement ordering questions. No unsupported PYQ anchor is claimed.",
+  "provenance": "v1.10, December 2026: added if, else and ifelse(), which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.R). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: added 4 visuals (state trace, two-variable trace, next-loop trace, print versus return); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t5: Statement ordering questions. No unsupported PYQ anchor is claimed.",
   "scenes": [
     {
       "kind": "foundation",
@@ -583,7 +585,7 @@
     {
       "kind": "theory",
       "id": "s5",
-      "mins": 7,
+      "mins": 11,
       "title": "Control flow changes the path",
       "objective": "Recognise conditional and repeated execution.",
       "blocks": [
@@ -601,6 +603,21 @@
           "t": "step",
           "h": "Output",
           "body": "Track which statements execute, how often, and the value after each update."
+        },
+        {
+          "t": "formula",
+          "h": "if and else",
+          "body": "if (condition) A else B runs A when the condition is TRUE and B when it is FALSE. The condition must be ONE value.\n    x <- 7; if (x > 5) \"high\" else \"low\" gives \"high\"\nWithout else, a FALSE condition gives NULL. Conditions can be chained:\n    if (m >= 60) \"first\" else if (m >= 45) \"second\" else \"fail\"\nThe first TRUE condition decides: m = 72 gives \"first\", m = 50 gives \"second\" and m = 30 gives \"fail\"."
+        },
+        {
+          "t": "step",
+          "h": "ifelse() works on a whole vector",
+          "body": "ifelse(test, yes, no) chooses separately for each element. With m <- c(72, 50, NA, 30),\n    ifelse(m >= 45, \"pass\", \"fail\") gives \"pass\" \"pass\" NA \"fail\".\nAn NA in the test stays NA. To replace negative values by 0, ifelse(y > 0, y, 0) turns c(-2, 0, 3) into 0 0 3."
+        },
+        {
+          "t": "trap",
+          "h": "Do not mix them up",
+          "body": "if (m >= 45) with this vector is an error, because the condition has 4 values (in R before 4.2 it was a warning). if (NA) is an error too.\nThe answer of ifelse() is as long as the TEST: ifelse(TRUE, c(1, 2), 0) gives 1, not 1 2."
         }
       ],
       "ask": {

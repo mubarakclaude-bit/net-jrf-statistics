@@ -6,9 +6,9 @@
  "breadcrumb": "Stochastic processes → Poisson process → Counts and waiting times",
  "engine": "B",
  "engineName": "Translate between event counts, inter-arrival times and waiting-time distributions using the rate λ.",
- "version": "4.11",
+ "version": "4.12",
  "status": "approved",
- "estMin": 93,
+ "estMin": 95,
  "overview": {
   "idea": "Events that arrive at random but at a steady average rate.",
   "why": "Calls, accidents and decays are modelled this way.",
@@ -73,7 +73,8 @@
   "Derive and use exponential inter-arrival and waiting-time distributions.",
   "Find the distribution and moments of the time to the kth event.",
   "Use independent and stationary increments and the exponential memoryless property without confusing counts with waiting times.",
-  "Use independent normal increments to work with a standard Brownian motion."
+  "Use independent normal increments to work with a standard Brownian motion.",
+  "Use the memoryless property of the waiting time."
  ],
  "prereq": [
   {
@@ -134,7 +135,7 @@
    "why": "A standard mathematical treatment of counting processes and inter-arrival times."
   }
  ],
- "provenance": "v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.10, December 2026: added Brownian motion as an optional scene, asked in each GATE paper from 2021 to 2025 (teach_gaps4.py; numbers asserted in verify_lesson_gaps4.py). v4.9, December 2026: statements corrected after a second reading of every lesson. v4.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
+ "provenance": "v4.12, December 2026: added the memoryless property of the waiting times, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.10, December 2026: added Brownian motion as an optional scene, asked in each GATE paper from 2021 to 2025 (teach_gaps4.py; numbers asserted in verify_lesson_gaps4.py). v4.9, December 2026: statements corrected after a second reading of every lesson. v4.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
  "anchors": [
   {
    "paper": "j26",
@@ -153,7 +154,8 @@
    "Time T_k to the kth event has Gamma/Erlang(k, rate λ) distribution.",
    "E[T_k]=k/λ and Var(T_k)=k/λ².",
    "Use consistent time units and distinguish exactly n, at least n and no events.",
-   "Brownian motion: W(t) − W(s) ~ N(0, t − s) for s < t, separate increments are independent, and Cov(W(s), W(t)) = min(s, t)."
+   "Brownian motion: W(t) − W(s) ~ N(0, t − s) for s < t, separate increments are independent, and Cov(W(s), W(t)) = min(s, t).",
+   "Memoryless: P(T₁ > s + t | T₁ > s) = P(T₁ > t) = e^(−λt)."
   ],
   "cards": [
    [
@@ -903,8 +905,8 @@
   {
    "kind": "theory",
    "id": "s6",
-   "mins": 6,
-   "title": "Inter-arrival times are exponential",
+   "mins": 8,
+   "title": "Inter-arrival times are exponential and memoryless",
    "objective": "Derive the distribution of the time to the first event.",
    "blocks": [
     {
@@ -921,6 +923,16 @@
      "t": "step",
      "h": "Moments",
      "body": "T₁~Exp(λ), E[T₁]=1/λ and Var(T₁)=1/λ²."
+    },
+    {
+     "t": "formula",
+     "h": "Memoryless waiting",
+     "body": "P(T₁ > s + t | T₁ > s) = e^(−λ(s+t))/e^(−λs) = e^(−λt) = P(T₁ > t).\nIn words: if nothing has come for a time s, the remaining wait has the same distribution as a new wait."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "Buses come as a Poisson process at 3 an hour, so the mean wait is 20 minutes. You have already waited 10 minutes. The chance of waiting at least 20 more is e^(−1) = 0.368, and the expected remaining wait is still 20 minutes, not 10.\nAmong continuous distributions on (0, ∞), only the exponential has this property."
     }
    ],
    "ask": {
