@@ -17,8 +17,26 @@
         "Σ_{i=0}^{t₀} [n! / (i!(n − i)!)] (0.5)ⁿ"
       ],
       "answer": "A",
-      "explanation": "Under H₀: M = 10, since F is continuous and strictly increasing, P(Xᵢ > 10) = 1 − F(10) = 0.5 independently for each observation. Hence T ~ Binomial(n, 0.5) under H₀. Because large values of T favour H₁: M > 10 and the rejection region is T ≥ c, the p-value is P_{H₀}(T ≥ t₀) = Σ_{i=t₀}^{n} [n! / (i!(n − i)!)] (0.5)ⁿ. Option A.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q27"
+      "explanation": "Under H₀ each observation is above 10 with probability 0.5, so T is Binomial(n, 0.5). A larger median gives more observations above 10, so large T supports H₁. The p-value is P(T ≥ t₀) under H₀, the sum of the binomial probabilities from t₀ to n.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q27",
+      "concept": "nonparam-t2.signedrank",
+      "asked": "Find the distribution of T under H₀ and the direction that supports H₁.",
+      "work": [
+        "Under H₀ each observation is above 10 with probability 0.5, so T is Binomial(n, 0.5).",
+        "A larger median puts more observations above 10, so large values of T support H₁.",
+        "The p-value is the chance under H₀ of a value at least as large as the observed one, P(T ≥ t₀).",
+        "This is the sum of n!/(i!(n − i)!)·(0.5)ⁿ from i = t₀ to n."
+      ],
+      "optNotes": {
+        "B": "The number 10 is the median under test, not the observed count.",
+        "C": "This sum does not use the observed value t₀ at all.",
+        "D": "This is the lower tail, which would suit H₁: M < 10."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q057",
@@ -39,7 +57,7 @@
         "A and D only"
       ],
       "answer": "A",
-      "explanation": "Under H₁: F(t) ≥ G(t), the second sample (Y) tends to be larger than the first (X), so we count pairs (x, y) with x < y. For x = 1, 3, 5, 6 the counts of larger y values in {4, 7, 11, 15} are 4, 4, 3, 3, giving U_{MW} = 14. Since 14 > 12, H₀ is rejected at level 0.10. However, 14 does not exceed 14, 15 or 16, so H₀ is not rejected at levels 0.05, 0.025 or 0.01. Option A.",
+      "explanation": "H₁ says that the second population tends to give larger values, so U counts the pairs with x < y. The counts for x = 1, 3, 5 and 6 are 4, 4, 3 and 3, so U = 14. The test rejects at level 0.10 because 14 > 12. It does not reject at the other levels, because 14 is not greater than 14, 15 or 16. Only statement A is true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -58,7 +76,20 @@
           "why": "14 is not greater than 16."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q57"
+      "ref": "GATE Statistics paper 2024 with answer key, Q57",
+      "concept": "nonparam-t1.mannwhitney",
+      "asked": "Count the pairs in which the second sample has the larger value.",
+      "work": [
+        "F(t) ≥ G(t) means that the second population tends to give larger values, so count the pairs with x < y.",
+        "The values 1 and 3 are below all four y values, and 5 and 6 are below 7, 11 and 15. So U = 4 + 4 + 3 + 3 = 14.",
+        "Since 14 > 12, H₀ is rejected at level 0.10. Statement A is true.",
+        "The other levels need U > 14, U > 15 and U > 16. The value 14 satisfies none of them, so statements B, C and D are false."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }

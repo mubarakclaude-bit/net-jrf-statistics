@@ -17,8 +17,26 @@
         "Neither (I) nor (II)"
       ],
       "answer": "C",
-      "explanation": "For (I), T₂ = (X₁ + X₂) + X₃ is a deterministic function of T₁ = (X₁ + X₂, X₃). Given T₁ = (s, x₃), T₂ equals s + x₃ with probability 1, which does not depend on p (I is true). For (II), X₁ + X₂ ~ Bin(200, p) and X₃ ~ Bin(100, p) independently, so T₂ ~ Bin(300, p) is sufficient for p. The conditional distribution of T₁ given T₂ = t₂ is hypergeometric: P(X₁ + X₂ = s, X₃ = t₂ − s | T₂ = t₂) = C(200, s)C(100, t₂ − s)/C(300, t₂), which is completely free of p (II is true). Hence option C.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q23"
+      "explanation": "T₂ = (X₁ + X₂) + X₃ is fixed once T₁ is known, so its conditional distribution puts probability 1 on one value and does not involve p. T₂ is Binomial(300, p) and is sufficient for p. Given T₂ = t₂, P(X₁ + X₂ = s) = C(200, s)C(100, t₂ − s)/C(300, t₂), which has no p in it. Both statements are true.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q23",
+      "concept": "inference-t1.factor",
+      "asked": "Ask in each case whether any information about p is left after conditioning.",
+      "work": [
+        "Given T₁ = (s, x₃), T₂ equals s + x₃ with probability 1, so p does not appear. Statement (I) is true.",
+        "T₂ is Binomial(300, p), and it is a sufficient statistic for p.",
+        "Given T₂ = t₂, P(X₁ + X₂ = s) = C(200, s)C(100, t₂ − s)/C(300, t₂), because the powers of p and 1 − p cancel.",
+        "This has no p in it, so statement (II) is also true."
+      ],
+      "optNotes": {
+        "A": "Statement (II) also holds, because the total is sufficient for p.",
+        "B": "Statement (I) also holds: T₂ is fixed once T₁ is known.",
+        "D": "In both cases p disappears after conditioning."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q024",
@@ -33,8 +51,26 @@
         "−n [∑_{1 ≤ i ≤ n} logₑ 2Xᵢ + ∑_{1 ≤ i ≤ n} logₑ(2 − 2Xᵢ)]⁻¹"
       ],
       "answer": "B",
-      "explanation": "First note f(x; θ) ≥ 0 and integrates to 1/2 on (0, 1/2] and 1/2 on (1/2, 1], totalling 1. The log-likelihood is ℓ(θ) = n logₑ θ + (θ − 1) S, where S = ∑_{i: Xᵢ ≤ 1/2} logₑ(2Xᵢ) + ∑_{i: Xᵢ > 1/2} logₑ(2 − 2Xᵢ). Every term in S is the logarithm of a number in (0, 1], so S < 0 with probability 1. Setting ℓ′(θ) = n/θ + S = 0 gives θ̂ = −n/S = −n S⁻¹ > 0. Since ℓ″(θ) = −n/θ² < 0, this is the unique global maximiser, option B.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q24"
+      "explanation": "The log-likelihood is n logₑ θ + (θ − 1)S, where S adds logₑ(2xᵢ) for xᵢ ≤ 1/2 and logₑ(2 − 2xᵢ) for xᵢ > 1/2. Setting its derivative n/θ + S equal to 0 gives θ̂ = −n/S. S is negative, so θ̂ is positive, and the second derivative −n/θ² is negative, so this is the maximum.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q24",
+      "concept": "inference-t4.mle",
+      "asked": "Write the log-likelihood in θ and watch the sign of the sum of logarithms.",
+      "work": [
+        "Each observation uses only one of the two formulas, so the log-likelihood is n logₑ θ + (θ − 1)S.",
+        "Here S adds logₑ(2xᵢ) for xᵢ ≤ 1/2 and logₑ(2 − 2xᵢ) for xᵢ > 1/2.",
+        "The derivative n/θ + S is zero when θ = −n/S.",
+        "S is negative because every number inside a logarithm is below 1, so −n/S is positive and is the maximum."
+      ],
+      "optNotes": {
+        "A": "S is negative, so n/S is negative, but θ must be positive.",
+        "C": "This uses both formulas for every observation and also has the wrong sign.",
+        "D": "Each observation belongs to one part only, so the two sums must not cover all i."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q025",
@@ -49,8 +85,25 @@
         "The sum of the probability of the Type-I error and the probability of the Type-II error should be 1"
       ],
       "answer": "B",
-      "explanation": "By definition, Type-I error is rejecting a true null hypothesis H₀ (probability α), while Type-II error is failing to reject (accepting) a false null hypothesis H₀ (probability β). Thus (B) is true and (C) is false. Neither α ≤ β nor α + β = 1 holds in general: a test can have any pair of error probabilities depending on the critical region and the alternative parameter value, so (A) and (D) are false. Option B.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q25"
+      "explanation": "A Type-I error is rejecting H₀ when H₀ is true. A Type-II error is accepting H₀ when H₀ is false. The two probabilities are found under different hypotheses, so neither has to be smaller than the other, and they do not have to add to 1.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q25",
+      "concept": "inference-t12.power",
+      "asked": "Recall what goes wrong in each type of error.",
+      "work": [
+        "A Type-I error is rejecting H₀ when H₀ is true.",
+        "A Type-II error is accepting H₀ when H₀ is false, and one statement says exactly this.",
+        "The two probabilities are found under different hypotheses, so they need not add to 1 and either one can be larger."
+      ],
+      "optNotes": {
+        "A": "Either error can have the larger probability; it depends on the test.",
+        "C": "Rejecting a false null hypothesis is a correct decision, not an error.",
+        "D": "The two probabilities belong to different hypotheses, so their sum can be another number."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q026",
@@ -65,8 +118,26 @@
         "Under H₀, the test statistic follows central chi-square distribution with 4 degrees of freedom and the observed value of the test statistic is 1.4"
       ],
       "answer": "A",
-      "explanation": "Under H₀: θᵢ = 1/4 for all four categories and n = 40, each expected frequency is Eᵢ = 40 × (1/4) = 10. No parameters are estimated from the data, so the Pearson chi-square statistic follows a central chi-square distribution (asymptotically) with df = k − 1 = 4 − 1 = 3. Its observed value is Σ(Oᵢ − Eᵢ)²/Eᵢ = ((5 − 10)² + (8 − 10)² + (12 − 10)² + (15 − 10)²)/10 = (25 + 4 + 4 + 25)/10 = 58/10 = 5.8. Option A.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q26"
+      "explanation": "Under H₀ each expected frequency is 40/4 = 10. The statistic is (25 + 4 + 4 + 25)/10 = 5.8. The four frequencies must add to 40 and no parameter is estimated, so in large samples the statistic is chi-square with 4 − 1 = 3 degrees of freedom.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q26",
+      "concept": "inference-t14.gof",
+      "asked": "Find the expected frequencies, then count the free categories.",
+      "work": [
+        "Under H₀ each expected frequency is 40 × 1/4 = 10.",
+        "The differences are −5, −2, 2 and 5, and their squares add to 58.",
+        "The statistic is 58/10 = 5.8.",
+        "With 4 categories and no estimated parameter, the degrees of freedom are 4 − 1 = 3 (a large-sample result)."
+      ],
+      "optNotes": {
+        "B": "The squares are 25, 4, 4 and 25, so the statistic is 58/10, not 1.4.",
+        "C": "The frequencies must add to 40, so one degree of freedom is lost.",
+        "D": "Both the degrees of freedom and the value are wrong."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q034",
@@ -78,7 +149,20 @@
       "answer": "1.85",
       "explanation": "The likelihood ratio is λ(x) = (1/√2) exp(−x²/4) / exp(−x²/2) = (1/√2) exp(x²/4), which is strictly increasing in x². Therefore λ(X) > c is equivalent to X² > 4 ln(c√2). Under H₀: σ² = 1, X ~ N(0, 1) so X² ~ χ₁². Setting the size to 0.05 gives 4 ln(c√2) = χ²_{1,0.05} = 3.841, hence c = (1/√2) exp(3.841/4) ≈ 1.85.",
       "check": "At x = 1.96, λ(1.96) = (1/√2)exp(1.96²/4) = 0.7071 × 2.6127 ≈ 1.8476 ≈ 1.85.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q34"
+      "ref": "GATE Statistics paper 2024 with answer key, Q34",
+      "concept": "inference-t9.np",
+      "asked": "Turn the condition on λ(X) into a condition on X².",
+      "work": [
+        "The ratio is λ(x) = (1/√2) exp(x²/4), which grows with x².",
+        "Under H₀, X² is chi-square with 1 degree of freedom, so size 0.05 means rejecting when X² > 3.841.",
+        "The cut-off for λ is its value at x² = 3.841.",
+        "So c = (1/√2) exp(3.841/4) = 0.7071 × 2.612 = 1.85."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q054",
@@ -99,7 +183,7 @@
         "A and C only"
       ],
       "answer": "B",
-      "explanation": "For Poisson(λ), both the mean and variance equal λ. (A) E(T₁) = E(X̄) = λ, so T₁ is unbiased for λ. (B) T₂² = S² is unbiased for σ² = λ and is non-degenerate; since √· is strictly concave, Jensen's inequality gives E(T₂) < √E(T₂²) = √λ, so T₂ is biased downward for √λ. (C) E(T₂²) = E(S²) = σ² = λ, so T₂² is unbiased for λ. (D) Any statistic (measurable function of the sample free of unknown parameters) is an estimator of any parameter; unbiasedness is not required. Options A, C and D.",
+      "explanation": "For a Poisson population the mean and the variance are both λ. So X̄ is unbiased for λ, and the sample variance T₂² is unbiased for λ. The square root is a concave function, so E(T₂) is below √λ and T₂ is biased for √λ. An estimator is any statistic used to guess a parameter; it does not have to be unbiased. Statements A, C and D are true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -118,7 +202,20 @@
           "why": "Both T₁ and T₂ depend only on the sample (not on λ), so by definition both are valid estimators of λ and of λ²."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q54"
+      "ref": "GATE Statistics paper 2024 with answer key, Q54",
+      "concept": "inference-t3.unbiased",
+      "asked": "For each statement, compare the mean of the statistic with its target.",
+      "work": [
+        "The mean of X̄ is the population mean λ, so statement A is true.",
+        "The sample variance T₂² has mean equal to the population variance, which is also λ. Statement C is true.",
+        "Var(T₂) = E(T₂²) − [E(T₂)]² is positive, so E(T₂) < √λ. Statement B is false.",
+        "T₁ and T₂ can be computed from the sample alone, so each may be used as an estimator of λ or of λ². Statement D is true."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q055",
@@ -139,7 +236,7 @@
         "A and B only"
       ],
       "answer": "C",
-      "explanation": "Since X₁, X₂, X₃ are iid Bernoulli(p), any permutation of them has the same joint distribution. (A) Hence T₁(X₁, X₂, X₃) and T₁(X₂, X₃, X₁) have the same distribution, yet at (1, 0, 0) we get T₁(1, 0, 0) = 1 ≠ 0 = T₁(0, 0, 1). (B) By independence, E(T₂(X₁, X₂, X₃)) = (1/2)(p² + p²) = p², and similarly E(T₂(X₃, X₂, X₁)) = p². (C) Although E(T₁) = p − p(1 − p) = p², pointwise equality fails at (1, 0, 0). (D) T₂(x₁, x₂, x₃) = (1/2)(x₁x₂ + x₂x₃) = (1/2)(x₃x₂ + x₂x₁) = T₂(x₃, x₂, x₁) for all realizations. Options A, B and D.",
+      "explanation": "X₁, X₂ and X₃ are independent with the same distribution, so changing their order does not change the distribution of T₁ or T₂. But the values can differ: at (1, 0, 0), T₁(x₁, x₂, x₃) = 1 and T₁(x₂, x₃, x₁) = 0. Both forms of T₁ and T₂ have mean p². T₂ has the same value when x₁ and x₃ are exchanged. Statements A, B and D are true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -158,7 +255,20 @@
           "why": "Addition and multiplication commute, so (1/2)(x₁x₂ + x₂x₃) = (1/2)(x₃x₂ + x₂x₁) identically."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q55"
+      "ref": "GATE Statistics paper 2024 with answer key, Q55",
+      "concept": "inference-t3.unbiased",
+      "asked": "Separate having the same distribution from having the same value.",
+      "work": [
+        "At (1, 0, 0), T₁(x₁, x₂, x₃) = 1 − 0 = 1, but T₁(x₂, x₃, x₁) = 0 − 0 = 0.",
+        "Changing the order of variables with the same distribution keeps the distribution of T₁, so statement A is true and statement C is false.",
+        "By independence E(XᵢXⱼ) = p², so both forms of T₂ have mean (p² + p²)/2 = p². Statement B is true.",
+        "Exchanging x₁ and x₃ in (x₁x₂ + x₂x₃)/2 changes only the order of the terms, so statement D is true."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q056",
@@ -179,7 +289,7 @@
         "A only"
       ],
       "answer": "D",
-      "explanation": "For λ₁ > λ₀, the likelihood ratio L(λ₁)/L(λ₀) = (λ₀/λ₁)ⁿ exp(T₁(1/λ₀ − 1/λ₁)) is strictly increasing in T₁ because 1/λ₀ − 1/λ₁ > 0. By the Karlin–Rubin theorem (MLR property), the UMP level-α test rejects H₀ for large T₁. Under H₀, (2/λ₀)T₁ ~ χ²_{2n}, and since χ²_{2n; α} is the (1 − α)-th quantile, P((2/λ₀)T₁ > χ²_{2n; α}) = α. Option A.",
+      "explanation": "The exponential family has a likelihood ratio that increases with T₁, so the uniformly most powerful test rejects H₀ for large T₁. Under H₀, 2T₁/λ₀ is chi-square with 2n degrees of freedom. The symbol χ² with second index α has probability α above it, so statement A gives size α. With index 1 − α the size would be 1 − α. Large T₂ means small T₁, which is the wrong tail. Only statement A is true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -198,7 +308,20 @@
           "why": "Rejecting for large T₂ uses the wrong tail and is not even the inverse chi-square distribution."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q56"
+      "ref": "GATE Statistics paper 2024 with answer key, Q56",
+      "concept": "inference-t9.np",
+      "asked": "Decide which tail supports a larger λ, then match the size.",
+      "work": [
+        "For λ₁ > λ₀ the likelihood ratio increases with T₁, so the best test rejects H₀ when T₁ is large.",
+        "Under H₀, 2T₁/λ₀ is chi-square with 2n degrees of freedom, and χ²₂ₙ,α has probability α above it. Statement A is true.",
+        "The point χ²₂ₙ,₁₋α has probability 1 − α above it, so the test in statement B has size 1 − α, not α. It is false.",
+        "T₂ = 1/T₁ is large when T₁ is small, so statements C and D reject in the wrong tail. Both are false."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q062",
@@ -208,9 +331,22 @@
       "stem": "Let {N(t)}, t ≥ 0, be a Poisson process with rate λ, where λ > 0 is an unknown parameter. Starting from the origin, an intercity road has N(t) number of potholes up to a distance of t kilometers. Starting from the origin, potholes are found at the following distances (in kilometers):\n\n0.9, 1.3, 1.8, 2.7, 3.4, 4.1, 4.7, 5.5, 6.2, 6.8, 7.4, 8.1, 8.9, 9.2, 9.7.\n\nBased on the above data, the method of moment estimate of λ equals ________ (rounded off to two decimal places).",
       "options": [],
       "answer": "1.55",
-      "explanation": "There are n = 15 potholes ending at distance 9.7 km. The inter-pothole distances T₁, ..., T₁₅ are iid Exp(rate = λ) with mean E(Tᵢ) = 1/λ, and their sum telescopes to the last arrival distance: Σ Tᵢ = 9.7 km. The sample mean inter-pothole distance is T̄ = 9.7/15 ≈ 0.6467 km. Equating the first population moment to the sample moment gives 1/λ̂ = 9.7/15, so the rate estimate is λ̂ = 15/9.7 ≈ 1.5464 ≈ 1.55 potholes per km. The official key, 0.60 to 0.70, corresponds to 9.7/15 ≈ 0.65, which is the mean distance between potholes (an estimate of 1/λ), not the rate λ that the question asks for.",
+      "explanation": "In a Poisson process with rate λ, the gaps between potholes are independent exponential variables with mean 1/λ. The 15 gaps add to the last distance, 9.7 km, so the sample mean gap is 9.7/15 = 0.647 km. Setting 1/λ = 0.647 gives λ̂ = 15/9.7 = 1.55 potholes per kilometre.",
       "check": "Around 15 potholes in roughly 10 km is about 1.5 potholes per km, consistent with 1.55.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q62"
+      "ref": "GATE Statistics paper 2024 with answer key, Q62",
+      "keyNote": "The printed key gives 0.60 to 0.70. That is 9.7/15 = 0.65 km, the mean distance between potholes, which estimates 1/λ. The question asks for the rate λ, and 15/9.7 = 1.55 potholes per kilometre is its estimate.",
+      "concept": "inference-t5.moments",
+      "asked": "Match the mean gap between potholes with its theoretical value.",
+      "work": [
+        "The gaps between potholes are exponential with mean 1/λ.",
+        "There are 15 gaps, and together they cover 9.7 km, so the mean gap is 9.7/15 = 0.647 km.",
+        "The method of moments sets 1/λ = 9.7/15, so λ̂ = 15/9.7 = 1.55 per kilometre."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q063",
@@ -222,7 +358,20 @@
       "answer": "0.81",
       "explanation": "Type-I error is the probability of rejecting H₀ when H₀ (θ = 1) is true. Under θ = 1, the event X₍₄₎ < 0.3 occurs if and only if all four independent Uniform(0, 1) observations are less than 0.3. Thus p = P(X₁ < 0.3)⁴ = (0.3)⁴ = 0.0081, so 100p = 0.81.",
       "check": "0.3² = 0.09, 0.09² = 0.0081, and multiplying by 100 gives 0.81.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q63"
+      "ref": "GATE Statistics paper 2024 with answer key, Q63",
+      "concept": "inference-t12.power",
+      "asked": "Find the chance that all four observations are below 0.3 when θ = 1.",
+      "work": [
+        "A Type-I error happens when H₀ is true but X₍₄₎ < 0.3.",
+        "The maximum is below 0.3 only when all four observations are below 0.3.",
+        "With θ = 1 each one has probability 0.3, so p = 0.3⁴ = 0.0081.",
+        "So 100p = 100 × 0.0081 = 0.81."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q064",
@@ -234,7 +383,20 @@
       "answer": "0.061",
       "explanation": "For n = 4 and known variance σ² = 1, √n X̄ = 2X̄ ~ N(2μ, 1). The two-sided size-0.05 likelihood ratio test rejects H₀ if |2X̄| > z_{0.025} = 1.96. Evaluating the power at μ = 0.16 (so 2μ = 0.32): P(|2X̄| > 1.96) = P(Z > 1.96 − 0.32) + P(Z < −1.96 − 0.32) = P(Z > 1.64) + P(Z < −2.28) = (1 − Φ(1.64)) + (1 − Φ(2.28)) = 0.05 + 0.011 = 0.061.",
       "check": "Since μ = 0.16 is only 0.32 standard errors from 0, the power should be slightly above the test size 0.05; 0.061 fits.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q64"
+      "ref": "GATE Statistics paper 2024 with answer key, Q64",
+      "concept": "inference-t10.lrt",
+      "asked": "Shift the test statistic by its mean when μ = 0.16.",
+      "work": [
+        "The test uses Z = √4·X̄ = 2X̄ and rejects H₀ when |Z| > 1.96.",
+        "When μ = 0.16, Z is normal with mean 2 × 0.16 = 0.32 and variance 1.",
+        "The upper part is P(Z > 1.96) = 1 − Φ(1.64) = 0.05.",
+        "The lower part is P(Z < −1.96) = 1 − Φ(2.28) = 0.011, so the power is 0.05 + 0.011 = 0.061."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }
