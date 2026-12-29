@@ -1047,7 +1047,7 @@ LES = dict(
       "dim(minimal sufficient) can EXCEED dim(θ); equality holds for full-rank exponential families.",
       "Three phrasings: 'sufficient' → factorise; 'minimal'/'smallest' → ratio; 'from the definition' → conditional law.",
       "Used later: Rao–Blackwell (4.3) conditions on it; Lehmann–Scheffé needs completeness too (4.2); the MLE is "
-      "always a function of it (4.4); Basu's theorem pairs it with an ancillary statistic."],
+      "always a function of it (4.4); Basu's theorem pairs a complete sufficient statistic with an ancillary one."],
     cards=[
       ["Definition of sufficiency", "The conditional law of the sample given T has no θ in it"],
       ["The coin result, in one line", "Given t heads, each arrangement has probability 1/C(n,t) — no p"],

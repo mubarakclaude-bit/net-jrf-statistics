@@ -491,13 +491,13 @@ LES = {
    ["Direction of the test", "Upper tail only — a small statistic is agreement with H₀, not evidence against it"],
    ["The adequacy rule", "Every EXPECTED count at least 5; an observed zero is fine if its expectation is adequate"],
    ["Pooling", "Merge adjacent categories, then recount k before subtracting. Never merge to change the verdict"],
-   ["Yates' correction", "2 by 2 tables only: subtract 0.5 from each |O − E|. Always smaller, so conservative"],
+   ["Yates' correction", "2 by 2 tables only: subtract 0.5 from each |O − E|. Smaller once |O − E| is above 0.25, so conservative"],
    ["The check worth doing first", "ΣEᵢ = n. Five seconds, and it catches most expected-count errors"],
    ["Where it comes from", "The second-order approximation to the multinomial likelihood ratio statistic, which is why the df rule is the same"]],
   "tricks": [
    "Write the expected counts as a row and add them. If they do not total n, stop and find the error.",
    "Lay the terms out one per line. A lost term gives an answer that is plausibly wrong, which is what the options exploit.",
-   "For a binomial over k classes, the expected counts are the binomial coefficients scaled by n/2ⁿ — for four coins and 160 tosses, 1, 4, 6, 4, 1 times 10.",
+   "For fair coins, m at a time and N tosses, the expected counts are the binomial coefficients scaled by N/2ᵐ — for four coins and 160 tosses, 1, 4, 6, 4, 1 times 10.",
    "Look at the largest term before writing the conclusion; it tells you which category drove the rejection, and questions sometimes ask.",
    "If a question gives you λ̂ or p̂ rather than stating a parameter, that is the signal that m ≥ 1 and the degrees of freedom are not k − 1."],
   "shortcuts": [

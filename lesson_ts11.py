@@ -598,7 +598,7 @@ I.append(q(6, "single", "easy",
   "it makes the process Gaussian",
   "otherwise the forecast would be biased"],
  "A",
- "The forecast involves εₜ, which is never observed, so it must be computed as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯ — convergent only when |θ| < 1. Without invertibility no forecast can be formed from observables at all. A finite MA has finite variance whatever its coefficients."))
+ "The forecast involves εₜ, which is never observed, so it must be computed as εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯ — convergent only when |θ| < 1. Without invertibility the shocks cannot be recovered from the observed past, so the model must first be rewritten in its equivalent invertible form. A finite MA has finite variance whatever its coefficients."))
 
 # --- moderate (10)
 I.append(q(7, "numeric", "moderate",
@@ -641,7 +641,7 @@ I.append(q(11, "multi", "moderate",
              "A prediction interval must widen with the horizon.",
              "An MA(2) process is forecastable three steps ahead."],
  verdicts=verd(
-  (True, "True. Each extra horizon contributes a non-negative σ²ψₖ₋₁², and the total tends to σ²Σψⱼ² = γ₀ — at φ = 0.7 the values are 1.00, 1.49, 1.73, 1.91 and 1.96, settling at 1.9608."),
+  (True, "True. Each extra horizon contributes a non-negative σ²ψₖ₋₁², and the total tends to σ²Σψⱼ² = γ₀ — at φ = 0.7 the values for one to five steps are 1.00, 1.49, 1.73, 1.85 and 1.91, settling at 1.9608."),
   (True, "True: the error is ψ₀εₜ₊₁ = εₜ₊₁, so the variance is σ². The next shock cannot be anticipated by any model, which makes this the irreducible floor."),
   (True, "True, except for white noise, where the limit is attained at the first step. For an AR(1) the fan-out factor is 1/√(1 − φ²): 1.40 at φ = 0.7 and 2.29 at φ = 0.9."),
   (False, "False — exactly TWO steps. At three steps yₜ₊₃ = εₜ₊₃ − θ₁εₜ₊₂ − θ₂εₜ₊₁ involves only future shocks, so the forecast is the mean and the error variance is γ₀ exactly."))))
@@ -722,7 +722,7 @@ I.append(q(20, "single", "hard",
   "because the process is assumed Gaussian",
   "because squared error is itself a linear criterion"],
  "A",
- "Writing m(X) = E(Y | X) and expanding, the cross term 2E[(Y − m)(m − g)] is zero by conditioning on X, since E(Y − m | X) = 0 and (m − g) is a function of X. So E(Y − g)² = E(Y − m)² + E(m − g)² ≥ E(Y − m)², with equality only when g = m. No linearity or normality is used. For a general linear process the conditional expectation happens to be linear, which is why the weight-based formula is exact rather than merely best-in-class."))
+ "Writing m(X) = E(Y | X) and expanding, the cross term 2E[(Y − m)(m − g)] is zero by conditioning on X, since E(Y − m | X) = 0 and (m − g) is a function of X. So E(Y − g)² = E(Y − m)² + E(m − g)² ≥ E(Y − m)², with equality only when g = m. No linearity or normality is used. For an invertible linear process with independent shocks the conditional expectation is linear, so the weight-based formula is then the best of all predictors, not only the best linear one."))
 
 LET = "ABCD"
 WANT = {"ts-t11-m-01": "C", "ts-t11-m-02": "B", "ts-t11-m-03": "D",

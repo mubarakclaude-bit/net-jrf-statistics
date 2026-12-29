@@ -290,7 +290,7 @@ S.append({
    "why": "Already stationary; no repair needed. Differencing it would over-difference."},
   {"say": "(d) White noise, and what differencing does to it.",
    "math": "yₜ = εₜ is stationary with ρₖ = 0 for k ≥ 1\nΔyₜ = εₜ − εₜ₋₁ : an MA(1) with θ = 1\nVar = 2σ² (sim 2.0102), ρ₁ = −0.5 (sim −0.4998)\n|θ| = 1 is NOT < 1 ⟹ non-invertible",
-   "why": "Differencing a stationary series doubles the variance and manufactures a lag-1 correlation of −0.5, with an MA coefficient exactly on the invertibility boundary. That is the answer to the over-differencing variant."}]})
+   "why": "Differencing white noise doubles the variance and manufactures a lag-1 correlation of −0.5, with an MA coefficient exactly on the invertibility boundary. That is the answer to the over-differencing variant."}]})
 
 S.append({
  "kind": "trapcheck", "id": "s9", "mins": 6,
@@ -704,7 +704,7 @@ I.append(q(20, "single", "hard",
   "a second differencing is needed", "the model needs an extra AR term",
   "the shocks are not white noise"],
  "A",
- "Those two figures are the fingerprint of over-differencing: differencing a stationary series doubles its variance and produces an MA(1) with θ = 1 and ρ₁ = −0.5. The remedy is to undo the differencing, not to add terms. Note the contrast with under-differencing, which leaves a slowly decaying ACF and a near-unit AR root — so the two errors are distinguishable."))
+ "Those two figures are the fingerprint of over-differencing: differencing white noise doubles its variance and produces an MA(1) with θ = 1 and ρ₁ = −0.5, and differencing any stationary ARMA series puts a unit root in its MA part. The remedy is to undo the differencing, not to add terms. Note the contrast with under-differencing, which leaves a slowly decaying ACF and a near-unit AR root — so the two errors are distinguishable."))
 
 # Spread the answer keys; the validator caps any letter at 40% of the pool.
 LET = "ABCD"

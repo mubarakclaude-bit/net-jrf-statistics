@@ -67,7 +67,7 @@ S.append({
   {"ask": "Give the autocorrelations of an AR(1) and say what they do as the lag grows.",
    "recall": "ρₖ = φᵏ, which tends to 0 as k grows whenever |φ| < 1.",
    "refresh": [
-    "Topic 7.4 derives this. The decay to zero is the feature that will turn out to matter: memory of the distant past fades, so widely separated stretches of the series are nearly independent and act like separate samples.",
+    "Topic 7.4 derives this. The decay to zero is the feature that will turn out to matter: memory of the distant past fades, so widely separated stretches of the series are nearly uncorrelated, and averaging over time works almost as if they were separate samples.",
     "The decay is geometric, so it is fast in the mathematical sense but can be slow in practice: at φ = 0.95 the autocorrelation at lag 50 is still 0.077.",
     "A process whose autocorrelations do NOT decay is the warning sign, and section 1's counterexample has ρₖ = 0.5 at every lag."]},
   {"ask": "What is an ensemble, in this context?",
@@ -315,7 +315,7 @@ S.append({
    "why": "False, and the counterexample is the point of the topic. yₜ = Z + εₜ with Z drawn once per realisation is stationary — mean 0, variance 2, γₖ = 1 for every k — yet Var(ȳₙ) → Var(Z) = 1 rather than 0, so the sample mean converges to Z and not to the process mean."},
   {"claim": "γₖ → 0 is sufficient for ergodicity for the mean.",
    "tf": True,
-   "why": "True. If the autocovariances decay, distant stretches of one realisation are nearly independent and act as separate samples, so Var(ȳₙ) → 0. Absolute summability Σ|γₖ| < ∞ is a sharper sufficient condition and additionally gives the asymptotic variance."},
+   "why": "True. If the autocovariances decay, distant stretches of one realisation are nearly uncorrelated, so averaging over time works and Var(ȳₙ) → 0. Absolute summability Σ|γₖ| < ∞ is a sharper sufficient condition and additionally gives the asymptotic variance."},
   {"claim": "Negative autocorrelation makes the sample mean less precise than independence would.",
    "tf": False,
    "why": "False — MORE precise. The long-run variance is γ₀(1 + φ)/(1 − φ), which at φ = −0.8 is γ₀/9, so n_eff = 9n. Consecutive observations offset each other, so their average is less variable than a single observation. Only positive autocorrelation costs information."},
@@ -582,7 +582,7 @@ I.append(q(3, "single", "easy",
  ["γₖ → 0 as k → ∞", "γₖ > 0 for all k",
   "γ₀ < ∞", "the process is Gaussian"],
  "A",
- "If the autocovariances decay, distant stretches of one realisation are nearly independent and act as separate samples, so Var(ȳₙ) → 0. The sharper sufficient condition Σ|γₖ| < ∞ additionally delivers the asymptotic variance. Note it is sufficient, not necessary."))
+ "If the autocovariances decay, distant stretches of one realisation are nearly uncorrelated, so averaging over time works and Var(ȳₙ) → 0. The sharper sufficient condition Σ|γₖ| < ∞ additionally delivers the asymptotic variance. Note it is sufficient, not necessary."))
 
 I.append(q(4, "numeric", "easy",
  "The variance of the sample mean of a stationary series equals:",
@@ -686,7 +686,7 @@ I.append(q(16, "single", "moderate",
   "No, because its autocorrelations do not decay",
   "Yes, but only asymptotically"],
  "A",
- "Ergodicity is defined for stationary processes. A random walk has Var(yₜ) = tσ², growing without bound, so there is no constant mean for a sample mean to converge to — topic 7.6 shows its sample mean does not settle at all. Option C gives a reason that sounds right but applies to a stationary non-ergodic process, not to a non-stationary one."))
+ "Ergodicity is defined for stationary processes. A random walk has Var(yₜ) = tσ², growing without bound, so it is not stationary, and topic 7.6 shows that its sample mean does not settle at all. Option C gives a reason that sounds right but applies to a stationary non-ergodic process, not to a non-stationary one."))
 
 # --- hard (4)
 I.append(q(17, "multi", "hard",
@@ -701,7 +701,7 @@ I.append(q(17, "multi", "hard",
  verdicts=verd(
   (True, "True. The double sum has n − k ordered pairs with i − j = k and the same with j − i = k, out of n² terms in all, which collects to the (1 − k/n) factor."),
   (True, "True — the weights discount the higher lags that the asymptotic sum counts in full. At φ = 0.9 the gap is 19% at n = 50 (1.623 against 2.000) but only 5% at n = 200 (0.4763 against 0.5000)."),
-  (True, "True. With ρₖ = 1/2 at every lag the bracket is approximately n − 1, so Var(ȳₙ) ≈ (γ₀/n)(n − 1) tends to a positive constant — exactly 1 + 1/n with γ₀ = 2, matching the direct calculation."),
+  (True, "True. With ρₖ = 1/2 at every lag the bracket is 1 + (n − 1)/2 = (n + 1)/2, so Var(ȳₙ) = (γ₀/n)(n + 1)/2 tends to a positive constant — exactly 1 + 1/n with γ₀ = 2, matching the direct calculation."),
   (False, "False — they are separate, and the second needs conditions on fourth moments. For a Gaussian stationary process γₖ → 0 delivers both, which is why the distinction rarely surfaces, but it is a genuine one."))))
 
 I.append(q(18, "numeric", "hard",

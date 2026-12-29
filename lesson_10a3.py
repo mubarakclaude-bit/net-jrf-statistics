@@ -7,7 +7,7 @@
 # each: Mahalanobis (ISI 1931, Sankhya 1933, Institute of National Importance 1959),
 # C. R. Rao (1920-2023, awards incl. the International Prize in Statistics 2023),
 # R. C. Bose (PBIBD 1939 with Nair, Bose-Mesner 1959, Euler disproof with Shrikhande
-# and Parker), P. V. Sukhatme (ICAR 1940-51, FAO 1951-71, Guy Medal 1963).
+# and Parker), P. V. Sukhatme (ICAR 1940-51, FAO 1951-71, Guy Medal 1962).
 import json, io
 
 def P(*x): return list(x)
@@ -270,7 +270,7 @@ SC.append(dict(
           "He later argued, in what became the Sukhatme–Margen hypothesis, that the body adapts its efficiency at low "
           "intakes, and showed that variation in a single person's intake over time exceeded variation between people — "
           "a finding that cut against the simple calorie-counting approach to measuring poverty. He received the Guy "
-          "Medal in Silver of the Royal Statistical Society in 1963 and the Padma Bhushan in 1971."),
+          "Medal in Silver of the Royal Statistical Society in 1962 and the Padma Bhushan in 1971."),
    dict(t="trap", h="Who is paired with whom",
      body="Bose with Nair (PBIBD), Mesner (algebra), Shrikhande and Parker (Euler), Ray-Chaudhuri (codes). Sukhatme with "
           "Panse (Statistical Methods for Agricultural Workers) and Margen (the nutrition hypothesis). A matching "
@@ -423,7 +423,7 @@ SC.append(dict(
    "(1959); BCH codes with Ray-Chaudhuri; and, with Shrikhande and Parker, the disproof of Euler's conjecture.",
    "S. N. Roy (1906–1964): the union–intersection principle and Roy's largest root test; ISI, then Chapel Hill.",
    "P. V. Sukhatme (1911–1997): random sampling in agricultural statistics; ICAR 1940–51; FAO Statistics Division "
-   "1951–71; Sampling Theory of Surveys with Applications (1954); the measurement of world hunger; Guy Medal 1963.",
+   "1951–71; Sampling Theory of Surveys with Applications (1954); the measurement of world hunger; Guy Medal 1962.",
    "Beyond the five: Basu's theorem; the Bhattacharyya bound; K. R. Nair and S. S. Shrikhande in design theory; the ISI "
    "an Institute of National Importance since 1959. Do not confuse the Indian Statistical Institute with the "
    "International Statistical Institute.")))
@@ -442,7 +442,7 @@ LES = dict(
              "1959, National Statistics Day decided 2006), C. R. Rao (1920–2023; Padma Vibhushan 2001, National Medal "
              "of Science 2002, International Prize in Statistics 2023), R. C. Bose (PBIBD 1939 with Nair, Bose–Mesner "
              "1959, Euler disproof with Shrikhande and Parker), S. N. Roy (1906–1964) and P. V. Sukhatme (ICAR "
-             "1940–51, FAO 1951–71, Guy Medal 1963). Where a date is disputed — the Mahalanobis distance, 1930 or "
+             "1940–51, FAO 1951–71, Guy Medal 1962). Where a date is disputed — the Mahalanobis distance, 1930 or "
              "1936 — the lesson gives both and no question tests it.",
   objectives=[
     "State what Mahalanobis founded, in which years, and the two methods that carry his name.",
@@ -533,7 +533,7 @@ LES = dict(
       "Bose, Shrikhande and Parker disproved Euler's conjecture; the conjecture fails for every 4k + 2 order except 6.",
       "S. N. Roy 1906–1964: union–intersection principle; Roy's largest root test; ISI then Chapel Hill.",
       "P. V. Sukhatme 1911–1997: ICAR Statistical Adviser 1940–51; FAO Statistics Division 1951–71.",
-      "Sukhatme: Sampling Theory of Surveys with Applications (1954); Guy Medal 1963; Padma Bhushan 1971.",
+      "Sukhatme: Sampling Theory of Surveys with Applications (1954); Guy Medal 1962; Padma Bhushan 1971.",
       "D. Basu — Basu's theorem. A. Bhattacharyya — the Bhattacharyya bound and distance.",
       "The Indian Statistical Institute is not the International Statistical Institute."],
     cards=[

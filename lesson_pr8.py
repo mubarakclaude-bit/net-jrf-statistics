@@ -434,7 +434,7 @@ LES = {
   "Mutually exclusive events with positive probabilities are DEPENDENT, not independent.",
   "ΣP(Aᵢ) is an expected count and a Bonferroni bound, not a union probability — it can exceed 1.",
   "Pairwise independence does not imply mutual independence.",
-  "P(Aᵢ) = 1 − 1/2ⁱ and P(Aᵢ) = 1/2ⁱ give completely different answers: 0.0000305 against 0.298 at n = 5.",
+  "P(Aᵢ) = 1 − 1/2ⁱ and P(Aᵢ) = 1/2ⁱ give completely different values of P(none): 0.0000305 against 0.298 at n = 5.",
   "The complement route needs independence; without it the answer can be wrong in either direction.",
   "A null event IS independent of everything, so the exclusivity rule needs both probabilities positive.",
   "n(n+1)/2 is the sum 1 + ⋯ + n; n(n−1)/2 counts pairs."],
@@ -479,7 +479,7 @@ LES = {
    "If a 'probability' comes out above 1, you added when you should have multiplied complements.",
    "If the question withholds the dependence structure, Bonferroni is the only route that stays valid."],
   "shortcuts": [
-   "Triangular numbers: 1, 3, 6, 10, 15, 21, 28 — so Q34 at n = 4 gives 1/2¹⁰ = 1/1024.",
+   "Triangular numbers: 1, 3, 6, 10, 15, 21, 28 — so for Q34 at n = 4, P(none) = 1/2¹⁰ = 1/1024 and P(at least one) = 1023/1024.",
    "0.8⁷ = 0.2097, 0.7¹⁰ = 0.0282, 0.95²⁰ = 0.3585.",
    "For rare events, ΣP(Aᵢ) approximates P(∪Aᵢ) to within roughly the sum of the pairwise products."],
   "remember": [

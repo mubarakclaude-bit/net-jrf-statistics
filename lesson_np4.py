@@ -639,7 +639,7 @@ I.append(q(8, "numeric", "moderate",
  "For n = 10, the maximum possible value of Σd² is:",
  ["330", "99", "165", "990"],
  "A",
- "The maximum occurs at reversed ranks and equals n(n² − 1)/3 = 10(99)/3 = 330. Option C, 165, is half of it — the value that makes ρ exactly zero. Option D is n(n² − 1) itself, the formula's denominator.",
+ "The maximum occurs at reversed ranks and equals n(n² − 1)/3 = 10(99)/3 = 330. Option C, 165, is half of it — the value at which the formula gives ρ = 0. Option D is n(n² − 1) itself, the formula's denominator.",
  check="Substituting 330 must give ρ = −1: 1 − 6(330)/990 = 1 − 2 = −1 ✓."))
 
 I.append(q(9, "numeric", "moderate",

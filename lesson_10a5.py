@@ -607,7 +607,7 @@ LES = dict(
       "Reference moments: 00:00 on 1 Mar 2027; 00:00 on 1 Oct 2026 for Ladakh and snow-bound J&K, HP, Uttarakhand.",
       "First digital census; optional self-enumeration in 16 languages; caste enumerated (decision 30 Apr 2025).",
       "About 31 lakh enumerators and supervisors, plus over 1 lakh functionaries.",
-      "CRS: RGI set up 1951; Registration of Births and Deaths Act, 1969; report within 21 days.",
+      "CRS: under the RGI, whose office dates from 1951 (the permanent organisation was decided in May 1949); Registration of Births and Deaths Act, 1969; report within 21 days.",
       "RBD (Amendment) Act, 2023 in force 1 Oct 2023: national database, birth certificate as single proof.",
       "CRS 2024 registration completeness: 99.1% births and 99.4% deaths (national report released July 2026).",
       "SRS: pilot 1964-65, full scale 1969-70; run by the RGI; no statute behind it.",
@@ -642,7 +642,7 @@ LES = dict(
       dict(hook="Thousand, thousand, thousand, lakh",
            why="CBR and CDR per 1,000 population, IMR per 1,000 live births, MMR per 1,00,000 live births. The "
                "denominators change and so does the multiplier."),
-      dict(hook="Five times the sum, then halve it twice over",
+      dict(hook="Five times the sum, then a little under half, then a little less",
            why="TFR = 5 × Σ ASFR; GRR is a little under half of that; NRR is a little under GRR. The sizes alone catch "
                "most arithmetic slips."),
       dict(hook="Below replacement is not the same as falling",

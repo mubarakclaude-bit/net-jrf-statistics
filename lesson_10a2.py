@@ -521,7 +521,7 @@ LES = dict(
       "Reversing Lakdawala and Tendulkar, or attributing the calorie anchor to Tendulkar.",
       "Saying SCoS was renamed SCES rather than the other way round.",
       "Crediting the 2017 amendment with making the NSC statutory or with changing penalties.",
-      "Forgetting that the National Income Committee produced the CSO."]),
+      "Treating the National Income Committee as the sole cause of the CSO, or forgetting that its work helped to bring about central coordination."]),
   traps=[
     "Two different Rangarajan bodies: the 2000–01 Commission on the statistical system and the 2012–14 poverty expert group.",
     "The statutory apex body the Rangarajan Commission recommended was never enacted; the NSC exists by resolution.",
