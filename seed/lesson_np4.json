@@ -6,13 +6,85 @@
  "breadcrumb": "Non-parametric methods → Association → Rank correlation",
  "engine": "B",
  "engineName": "Non-parametric — correlate the orderings, not the values",
- "version": "1.11",
+ "version": "1.13",
  "status": "approved",
  "estMin": 100,
+ "overview": {
+  "idea": "Measure how well two rankings agree, without assuming a straight line.",
+  "why": "They work for ordinal data and resist outliers.",
+  "level": 1,
+  "levelWhy": "One formula and one counting method.",
+  "look": {
+   "rows": [
+    [
+     "Judge 1",
+     [
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    ],
+    [
+     "Judge 2",
+     [
+      "2",
+      "1",
+      "3",
+      "4"
+     ]
+    ],
+    [
+     "Squared differences",
+     [
+      "1",
+      "1",
+      "0",
+      "0",
+      "total 2"
+     ]
+    ],
+    [
+     "Spearman's ρ",
+     [
+      "1 − 6 × 2/60",
+      "0.8"
+     ]
+    ]
+   ],
+   "note": "Kendall counts pairs: 5 agree and 1 disagrees, so τ = 4/6 = 0.67."
+  },
+  "route": [
+   [
+    "s1",
+    "See two correlations disagree"
+   ],
+   [
+    "s2",
+    "Count the permutations"
+   ],
+   [
+    "s3",
+    "Learn both coefficients"
+   ],
+   [
+    "s4",
+    "Work the exam question"
+   ],
+   [
+    "s6",
+    "Do five computations"
+   ],
+   [
+    "s7",
+    "Compare the two"
+   ]
+  ]
+ },
  "objectives": [
   "Rank two columns consistently, compute Σd² and check Σd = 0.",
   "Apply ρ = 1 − 6Σd²/[n(n² − 1)] and reproduce the June 2026 answer of 0.345455.",
-  "Use max Σd² = n(n² − 1)/3 and ρ = 1 − 2(Σd²/max) to place or check a result.",
+  "Check a rank correlation against the largest possible Σd².",
   "Compute Kendall's τ from concordant and discordant pairs.",
   "Say why ρ equals Pearson's r on the ranks, and handle ties with midranks.",
   "Explain why Pearson's r and ρ can differ sharply, and what the gap diagnoses."
@@ -152,7 +224,7 @@
    "ρ = 1 − 2(Σd²/max)."
   ]
  },
- "howto": "Section 1 works the exam's own data and immediately finds the thing the question hides: Pearson's r on the same ten pairs is 0.716682 against Spearman's ρ of 0.345455, and the answer the exam wants carries an exact one-sided p-value of about 0.165, so it is not significant. That contrast is the lesson's spine, and section 4 works both numbers out in full. Section 2's chart is a complete permutation test — it enumerates all n! orderings for n up to 8 and shows the exact null distribution, which makes the small-sample significance floor visible rather than asserted. Section 3 gives both coefficients with the tie rule, and the one structural fact worth memorising is ρ = 1 − 2(Σd²/max) with max = n(n²−1)/3, because it lets any answer be placed on the scale in one step. Section 7 compares the two coefficients honestly, including where the common ρ ≈ 3τ/2 rule breaks. If short of time, sections 1, 3 and 4 are the lesson. Section 11 records the misfiling that nearly sent this work to an index-numbers lesson instead, which is a process lesson rather than a statistical one but worth the minute.",
+ "howto": "Section 2 works the exam's own data and immediately finds the thing the question hides: Pearson's r on the same ten pairs is 0.716682 against Spearman's ρ of 0.345455, and the answer the exam wants carries an exact one-sided p-value of about 0.165, so it is not significant. That contrast is the lesson's spine, and section 5 works both numbers out in full. Section 3's chart is a complete permutation test — it enumerates all n! orderings for n up to 8 and shows the exact null distribution, which makes the small-sample significance floor visible rather than asserted. Section 4 gives both coefficients with the tie rule, and the one structural fact worth memorising is ρ = 1 − 2(Σd²/max) with max = n(n²−1)/3, because it lets any answer be placed on the scale in one step. Section 8 compares the two coefficients honestly, including where the common ρ ≈ 3τ/2 rule breaks. If short of time, sections 2, 4 and 5 are the lesson. Section 12 records the misfiling that nearly sent this work to an index-numbers lesson instead, which is a process lesson rather than a statistical one but worth the minute.",
  "refs": [
   {
    "title": "Nonparametric Statistical Methods",
@@ -212,7 +284,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.10, December 2026: a drawing for the text-only s11 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: one-sided p-values at n = 5. v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added: rank table, rank scatter, exact n=10 null of sum d^2, concordance matrix, population rho_S and tau curves, derivation steps; verified sum d^2 108, rho 0.345455, tau 0.288889 from C=29 and D=16, exact one-sided p 0.165 by enumerating 10! orderings, and the lesson's 0.482584, 0.333333, 0.441879, 0.290960, 0.885502 values. Authored November 2026. PYQ anchor: June 2026 Q35 — the key is B (0.345); option C (0.456) is the tempting distractor. Its ten variants, j26v-q35-04 through -13, supplied the lesson's specification, covering the formula, two numerical cases, the reversed-rank bound, the Σd identity, the tie rule, the Pearson-on-ranks equivalence, Kendall's definition, the maximum Σd², and when to prefer rank correlation. Every figure was recomputed from the question's own data rather than taken from the key. Ranking both price columns ascending gives crude 5,7,8,4,1,6,2,3,9,10 and gasoline 3,2,4,1,5,8,7,6,9,10, so d = 2,5,4,3,−4,−2,−5,−3,0,0 with Σd = 0 and Σd² = 108, and ρ = 1 − 648/990 = 0.345455, agreeing with standard software to six decimals and with Pearson's r computed on the two rank columns to the same precision. Three findings go beyond what the question asks and are taught because they change how the answer should be read. First, Pearson's r on the RAW prices is 0.716682 — more than double ρ, and not among the four options — because the last two years sit far above the rest in both variables and dominate a distance-based measure while ranking compresses them; the lesson uses that gap as a diagnostic for leverage. Second, Kendall's τ on the same data is 0.288889, smaller than ρ as it usually is. Third, the exact one-sided probability of Σd² ≤ 108 under random ranking is about 0.165 over two million random permutations, so the value the exam wants is not statistically significant — the lesson says so plainly rather than leaving the impression that a relationship was established. The structural identity ρ = 1 − 2(Σd²/max) with max Σd² = n(n²−1)/3 is given prominence because it places any answer on the scale in one step; max was verified by direct computation as 40, 70 and 330 at n = 5, 6 and 10, and the half-maximum fact explains why n = 6 with Σd² = 35 gives exactly zero, which is one of the variants. Kendall's τ was checked against standard software on three permutations at n = 9, with (C, D) of (10, 26), (23, 13) and (26, 10) giving −0.444444, 0.277778 and 0.444444. The tie rule was verified on a small tied example where midranks plus Pearson and the standard routine both gave 0.763158. The population bivariate-normal relations ρ_S = (6/π)arcsin(r/2) and τ = (2/π)arcsin(r) were computed at r = 0.3, 0.5 and 0.8. The finite-sample expectation of Spearman's statistic was separately checked using E(r_s)=6/[π(n+1)]{arcsin(r)+(n−2)arcsin(r/2)}; at r=0.5 and n=10 it is 0.441879, not the population value 0.482584. The commonly quoted ρ_S ≈ 3τ/2 rule is shown to be good at r=0.3 and to fail at r=0.8, where it even exceeds the attainable value — so the lesson marks it as a small-correlation approximation only. Uses the new `rank-null` visualisation, which enumerates every one of the n! orderings for n ≤ 8 to give the exact null distribution with no approximation; its figures were checked independently, including P(ρ = 1) = 1/720 at n = 6, the exact one-sided 0.066667 for Σd² = 4 at n = 5, and 0.069444 for Σd² = 20 at n = 7. That chart also makes the small-sample floor concrete: P(ρ = 1) = 1/n!, so no result on three items can be significant at 5% and n = 4 is the minimum. One process matter is recorded in the lesson itself because it nearly cost a wasted lesson: Q35 is misfiled twice over, with its variant bank in the MATHEMATICS file and the paper's tally counting it under mathematics, while it is a rank-correlation question; an earlier pass had it down as an 'index numbers' question from a one-line label. Previous-year questions are stored separately and carry their exam cycle. Independent mathematical audit on 2026-11-14 clarified the distinction between population rank correlations and the finite-sample expectation of Spearman's sample statistic, and corrected the n=2 edge case in the null-variance comparison. Exact checks are in verify_nonparam_t4.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.13, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.13, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.12, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.10, December 2026: a drawing for the text-only s11 (visuals_text.py). v1.9, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.8, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.7, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). Corrected: one-sided p-values at n = 5. v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added: rank table, rank scatter, exact n=10 null of sum d^2, concordance matrix, population rho_S and tau curves, derivation steps; verified sum d^2 108, rho 0.345455, tau 0.288889 from C=29 and D=16, exact one-sided p 0.165 by enumerating 10! orderings, and the lesson's 0.482584, 0.333333, 0.441879, 0.290960, 0.885502 values. Authored November 2026. PYQ anchor: June 2026 Q35 — the key is B (0.345); option C (0.456) is the tempting distractor. Its ten variants, j26v-q35-04 through -13, supplied the lesson's specification, covering the formula, two numerical cases, the reversed-rank bound, the Σd identity, the tie rule, the Pearson-on-ranks equivalence, Kendall's definition, the maximum Σd², and when to prefer rank correlation. Every figure was recomputed from the question's own data rather than taken from the key. Ranking both price columns ascending gives crude 5,7,8,4,1,6,2,3,9,10 and gasoline 3,2,4,1,5,8,7,6,9,10, so d = 2,5,4,3,−4,−2,−5,−3,0,0 with Σd = 0 and Σd² = 108, and ρ = 1 − 648/990 = 0.345455, agreeing with standard software to six decimals and with Pearson's r computed on the two rank columns to the same precision. Three findings go beyond what the question asks and are taught because they change how the answer should be read. First, Pearson's r on the RAW prices is 0.716682 — more than double ρ, and not among the four options — because the last two years sit far above the rest in both variables and dominate a distance-based measure while ranking compresses them; the lesson uses that gap as a diagnostic for leverage. Second, Kendall's τ on the same data is 0.288889, smaller than ρ as it usually is. Third, the exact one-sided probability of Σd² ≤ 108 under random ranking is about 0.165 over two million random permutations, so the value the exam wants is not statistically significant — the lesson says so plainly rather than leaving the impression that a relationship was established. The structural identity ρ = 1 − 2(Σd²/max) with max Σd² = n(n²−1)/3 is given prominence because it places any answer on the scale in one step; max was verified by direct computation as 40, 70 and 330 at n = 5, 6 and 10, and the half-maximum fact explains why n = 6 with Σd² = 35 gives exactly zero, which is one of the variants. Kendall's τ was checked against standard software on three permutations at n = 9, with (C, D) of (10, 26), (23, 13) and (26, 10) giving −0.444444, 0.277778 and 0.444444. The tie rule was verified on a small tied example where midranks plus Pearson and the standard routine both gave 0.763158. The population bivariate-normal relations ρ_S = (6/π)arcsin(r/2) and τ = (2/π)arcsin(r) were computed at r = 0.3, 0.5 and 0.8. The finite-sample expectation of Spearman's statistic was separately checked using E(r_s)=6/[π(n+1)]{arcsin(r)+(n−2)arcsin(r/2)}; at r=0.5 and n=10 it is 0.441879, not the population value 0.482584. The commonly quoted ρ_S ≈ 3τ/2 rule is shown to be good at r=0.3 and to fail at r=0.8, where it even exceeds the attainable value — so the lesson marks it as a small-correlation approximation only. Uses the new `rank-null` visualisation, which enumerates every one of the n! orderings for n ≤ 8 to give the exact null distribution with no approximation; its figures were checked independently, including P(ρ = 1) = 1/720 at n = 6, the exact one-sided 0.066667 for Σd² = 4 at n = 5, and 0.069444 for Σd² = 20 at n = 7. That chart also makes the small-sample floor concrete: P(ρ = 1) = 1/n!, so no result on three items can be significant at 5% and n = 4 is the minimum. One process matter is recorded in the lesson itself because it nearly cost a wasted lesson: Q35 is misfiled twice over, with its variant bank in the MATHEMATICS file and the paper's tally counting it under mathematics, while it is a rank-correlation question; an earlier pass had it down as an 'index numbers' question from a one-line label. Previous-year questions are stored separately and carry their exam cycle. Independent mathematical audit on 2026-11-14 clarified the distinction between population rank correlations and the finite-sample expectation of Spearman's sample statistic, and corrected the n=2 edge case in the null-variance comparison. Exact checks are in verify_nonparam_t4.py. Version 1.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -252,7 +324,7 @@
      "refresh": [
       "Topic 1.13 covers its sampling distribution. The point here is the word 'linear': r = 1 means the points lie exactly on an upward straight line, not merely that Y always rises with X.",
       "r is also sensitive to a single extreme pair, because it is built from products of deviations and a large deviation in both variables contributes heavily.",
-      "Both of those limitations are what a rank correlation removes, and section 1 shows them doing real damage on the exam's own data."
+      "Both of those limitations are what a rank correlation removes, and section 2 shows them doing real damage on the exam's own data."
      ]
     },
     {
@@ -269,7 +341,7 @@
      "recall": "Compute the statistic for every possible rearrangement of the data and see where the observed value falls.",
      "refresh": [
       "For rank correlation this is exact rather than approximate: if the two rankings are unrelated, every one of the n! pairings is equally likely, so the null distribution can be written down by counting.",
-      "That is what the chart in section 2 does — it enumerates all n! orderings for n up to 8 and shows the resulting distribution of ρ, with no approximation anywhere.",
+      "That is what the chart in section 3 does — it enumerates all n! orderings for n up to 8 and shows the resulting distribution of ρ, with no approximation anywhere.",
       "It is also why exact tables exist for small n: the normal approximation is poor until n is reasonably large, as the chart makes visible."
      ]
     }
@@ -1049,7 +1121,7 @@
     {
      "t": "def",
      "h": "Testing",
-     "body": "Under independence both have mean 0, and\n    Var(ρ) = 1/(n − 1)\n    Var(τ) = 2(2n + 5)/[9n(n − 1)]\nAt n = 10 these are 0.111111 and 0.061728.\nFor small n use exact tables, or list the permutations as the chart in section 2 does. The normal approximation is unreliable below about n = 20, and visibly so at n = 6."
+     "body": "Under independence both have mean 0, and\n    Var(ρ) = 1/(n − 1)\n    Var(τ) = 2(2n + 5)/[9n(n − 1)]\nAt n = 10 these are 0.111111 and 0.061728.\nFor small n use exact tables, or list the permutations as the chart in section 3 does. The normal approximation is unreliable below about n = 20, and visibly so at n = 6."
     }
    ],
    "table": {
@@ -1554,6 +1626,42 @@
       }
      ],
      "caption": "29 of the 45 pairs agree and 16 disagree, so τ = (29 − 16)/45 = 0.288889. Each cell is one pair; ρ squares distances, τ just counts these cells."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "Spearman's ρ, piece by piece",
+     "alt": "The formula ρ = 1 − 6 Σd² / n(n² − 1). ρ: agreement of two rankings; 6: makes full reversal equal −1; Σd²: total squared disagreement in rank; n(n² − 1): grows with the number of ranks.",
+     "at": 0,
+     "parts": [
+      {
+       "text": "ρ",
+       "label": "agreement of two rankings",
+       "tone": "ac"
+      },
+      {
+       "text": "= 1 −"
+      },
+      {
+       "text": "6",
+       "label": "makes full reversal equal −1",
+       "tone": "dim"
+      },
+      {
+       "text": "Σd²",
+       "label": "total squared disagreement in rank",
+       "tone": "ok"
+      },
+      {
+       "text": "/"
+      },
+      {
+       "text": "n(n² − 1)",
+       "label": "grows with the number of ranks",
+       "tone": "och"
+      }
+     ],
+     "caption": "The short form assumes no ties. With n = 5 and Σd² = 8, ρ = 1 − 48 ÷ 120 = 0.6."
     }
    ]
   },
@@ -2170,7 +2278,7 @@
     {
      "t": "step",
      "h": "Permutation tests as a general idea",
-     "body": "The chart in section 2 is a complete permutation test: enumerate every rearrangement, count how many give a statistic as extreme as the observed one, and report that proportion. The same device underlies most of module 5, and it is why these methods are exact at small n where approximations fail."
+     "body": "The chart in section 3 is a complete permutation test: enumerate every rearrangement, count how many give a statistic as extreme as the observed one, and report that proportion. The same device underlies most of module 5, and it is why these methods are exact at small n where approximations fail."
     },
     {
      "t": "def",

@@ -6,14 +6,76 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.2 Gauss–Markov, BLUE and estimability",
  "engine": "B",
  "engineName": "Move from the linear model to unbiased estimators, least squares and estimable functions.",
- "version": "4.9",
+ "version": "4.11",
  "status": "approved",
  "estMin": 106,
+ "overview": {
+  "idea": "Why least squares is the best choice among linear unbiased estimators.",
+  "why": "The Gauss–Markov theorem says which quantities can be estimated, and by which best estimator.",
+  "level": 3,
+  "levelWhy": "A short proof, then the row-space test.",
+  "look": {
+   "rows": [
+    [
+     "Three equal-variance values",
+     [
+      "4",
+      "6",
+      "8"
+     ]
+    ],
+    [
+     "Use the first only",
+     [
+      "4",
+      "variance σ²"
+     ]
+    ],
+    [
+     "Use the average",
+     [
+      "6",
+      [
+       "variance σ²/3",
+       "smallest"
+      ]
+     ]
+    ]
+   ],
+   "note": "Both are linear and unbiased. The theorem says nothing of this kind beats least squares."
+  },
+  "route": [
+   [
+    "s1",
+    "See what BLUE promises"
+   ],
+   [
+    "s3",
+    "Learn the assumptions"
+   ],
+   [
+    "s4",
+    "Prove OLS is unbiased"
+   ],
+   [
+    "s7",
+    "See why it is best"
+   ],
+   [
+    "s8",
+    "Test estimability"
+   ],
+   [
+    "s10",
+    "Find the BLUEs"
+   ]
+  ]
+ },
  "objectives": [
   "State the Gauss–Markov assumptions and conclusion without adding a normality assumption.",
   "Derive the OLS estimator and its variance–covariance matrix.",
   "Explain why OLS is BLUE among linear unbiased estimators.",
-  "Determine whether a linear function of regression parameters is estimable using the row space of the design matrix.",
+  "Decide whether a linear function of the parameters is estimable.",
   "Solve the June 2026 BLUE question and verify every coefficient and divisor."
  ],
  "prereq": [
@@ -74,7 +136,7 @@
    "why": "Foundational reference for linear estimation."
   }
  ],
- "provenance": "v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v4.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.11, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added (visuals_rg2.py): the variance parabola 1/6 + t² of every competitor for β₁, an animated density of OLS against a competitor, two comparison cards, and the two simple-regression lines closing up as r grows. Asserts X′z = 0, c·X = (1, 0), variance 1/6 + t² at six values of t, and the rank test for estimability. Grounded in the repository's official June 2026 Paper 2 question j26-q11 and six linked variants j26v-q11-01 to j26v-q11-06. The official answer B was independently re-derived by exact matrix arithmetic: X′X=diag(6,2), β̂₁=(y₁+2y₂+y₃)/6 and β̂₂=(y₁−y₃)/2. Practice questions in the mastery pool are original, not official PYQs. Version 4.3 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -733,7 +795,37 @@
       "to": "e"
      }
     ]
-   }
+   },
+   "visuals": [
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "The variance of the least-squares estimator",
+     "alt": "The formula Var(β̂ | X) = σ² (X′X)⁻¹. Var(β̂ | X): precision of the estimates; σ²: noise in the response; (X′X)⁻¹: small when the x values are spread out.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "Var(β̂ | X)",
+       "label": "precision of the estimates",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "σ²",
+       "label": "noise in the response",
+       "tone": "och"
+      },
+      {
+       "text": "(X′X)⁻¹",
+       "label": "small when the x values are spread out",
+       "tone": "ok"
+      }
+     ],
+     "caption": "For one slope it becomes σ²/Σ(x − x̄)². With σ² = 4 and x = 1, 2, 3, 4, 5, the slope has variance 4 ÷ 10 = 0.4."
+    }
+   ]
   },
   {
    "kind": "worked",

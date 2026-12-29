@@ -66,7 +66,7 @@ VIS["s7"].append(chart("curved-family", "line", "N(θ, θ²): the natural parame
 VIS["s7"].append(steps("basu-route", "Using Basu's theorem: the chain of four checks",
     "Four steps: find a sufficient statistic, show it is complete, find a statistic whose distribution is free of the parameter, then conclude the two are independent.",
     [("Pick T sufficient for θ", "From the factorisation, or from the exponential-family form.", None),
-     ("Show T is complete", "Full rank, or the direct argument from scene 3.", "E_θ[g(T)] = 0 for all θ ⟹ g = 0"),
+     ("Show T is complete", "Full rank, or the direct argument from section 4.", "E_θ[g(T)] = 0 for all θ ⟹ g = 0"),
      ("Find A ancillary", "Differences for a location family, ratios for a scale family: θ cancels.", "distribution of A free of θ"),
      ("Conclude", "No joint density, no Jacobian.", "T and A are independent for every θ")],
     at=5, caption="Drop step 2 and the conclusion is unjustified: a sufficient statistic that is not complete can depend on an ancillary one."))
@@ -101,5 +101,5 @@ VIS["s8"] = [chart("ancillary-ratio", "line", "Changing θ moves X₍ₙ₎ but 
     at=2, xlab="value", ylab="density", ymin=0, ymax=4.2, xmin=0, xmax=4.1, frames=frames, ms=1500,
     caption="The ratio has density 3(1 − r)² however large θ is, because changing θ rescales every observation and a ratio cancels the scale. The maximum is the opposite: it tracks θ completely.")]
 
-write("seed/lesson_t2.json", VIS, "1.12",
+write("seed/lesson_t2.json", VIS, "1.14",
       "visuals added (visuals_t2.py) — the Lehmann–Scheffé route, a two-value family where E[g(T)] = 0 for g = (1, −2, 3) yet g is not zero, the exponential-family anatomy, the curved N(θ, θ²) natural parameter, Basu's chain, and the ratio X(1)/X(n) staying fixed as θ moves. Asserts E_p[g] = (4p − 1)(2p − 1) = 0 at p = 1/4 and 1/2, w₁ = −w₂²/2 along the curve, and (by numerical integration of the joint density of the min and max) that the ratio's CDF is 1 − (1 − r)^(n−1) for θ = 1, 2, 4.")
