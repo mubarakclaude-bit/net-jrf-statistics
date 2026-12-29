@@ -362,7 +362,7 @@ S.append({
  "objective": "See why a discrete test usually cannot have size exactly 0.05, and what a randomised test does about it.",
  "blocks": [
   {"t": "step", "h": "The problem, in the coin example you already did",
-   "body": "Go back to five tosses of a fair coin. The possible sizes of a test that rejects for large X are the tail probabilities themselves: P(X ≥ 5) = 1/32 = 0.03125, P(X ≥ 4) = 6/32 = 0.1875, P(X ≥ 3) = 16/32 = 0.5. There is nothing at 0.05, and nothing close to it. A discrete statistic takes finitely many values, so only finitely many sizes are available, and the one you want is almost never among them."},
+   "body": "Go back to five tosses of a fair coin. The possible sizes of a test that rejects for large X are the tail probabilities themselves: P(X ≥ 5) = 1/32 = 0.03125, P(X ≥ 4) = 6/32 = 0.1875, P(X ≥ 3) = 16/32 = 0.5. There is nothing at 0.05, and nothing close to it. The sizes of a discrete statistic go down in jumps, and the one you want is almost never among them."},
   {"t": "def", "h": "A randomised test",
    "body": "Allow the test to use a coin of its own on the boundary. Reject outright when X ≥ 5; when X = 4 exactly, reject with probability γ and otherwise do not. Choose γ so that the total rejection probability under the null is exactly α."},
   {"t": "formula", "h": "Solving for the randomisation probability",
@@ -541,7 +541,7 @@ I.append(q(6, "single", "easy",
   "it is invalid, since the size must equal the stated level",
   "its power is 0.969"],
  "B",
- "The size is the exact null rejection probability, 0.031; the level is any upper bound on it, so 0.05 is a valid level. For discrete statistics only finitely many sizes are attainable and an exact 0.05 usually is not one of them, so this is the ordinary honest description, not a defect."))
+ "The size is the exact null rejection probability, 0.031; the level is any upper bound on it, so 0.05 is a valid level. For discrete statistics the attainable sizes go down in jumps and an exact 0.05 usually is not one of them, so this is the ordinary honest description, not a defect."))
 
 # --- moderate (10)
 I.append(q(7, "numeric", "moderate",
