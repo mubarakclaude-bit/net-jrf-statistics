@@ -17,8 +17,26 @@
         "E[W(5) | W(3) = 3] = 3"
       ],
       "answer": "B",
-      "explanation": "For standard Brownian motion, W(t) ~ N(0, t) with independent increments and covariance E[W(s)W(t)] = min(s, t). Thus (A) E[W(7)] = 0 is true, (C) 2W(1) ~ N(0, 2²·1) = N(0, 4) is true, and (D) E[W(5) | W(3) = 3] = E[W(3) + (W(5) − W(3)) | W(3) = 3] = 3 + 0 = 3 is true. For (B), E[W(5)W(9)] = min(5, 9) = 5 ≠ 7, so (B) is NOT true.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q22"
+      "explanation": "For a standard Brownian motion W(t) is normal with mean 0 and variance t, and E[W(s)W(t)] is the smaller of s and t. So E[W(5)W(9)] = 5, not 7. The other statements are true: E[W(7)] = 0, 2W(1) has variance 4, and given W(3) = 3 the mean of W(5) is 3.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q22",
+      "concept": "stochastic-t5.brownian",
+      "asked": "Check each statement with the rule Cov(W(s), W(t)) = min(s, t).",
+      "work": [
+        "Write W(9) = W(5) + [W(9) − W(5)], where the increment is independent of W(5) and has mean 0.",
+        "Then E[W(5)W(9)] = E[W(5)²] + 0 = 5, so the value 7 is not true.",
+        "W(7) has mean 0, and 2W(1) is normal with variance 2² × 1 = 4, so these two statements are true.",
+        "Given W(3) = 3, W(5) is 3 plus an increment with mean 0, so its mean is 3."
+      ],
+      "optNotes": {
+        "A": "This is true: W(t) has mean 0 for every t.",
+        "C": "This is true: the variance is 2² × 1 = 4.",
+        "D": "This is true: the later increment has mean 0."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q053",
@@ -39,7 +57,7 @@
         "A and B only"
       ],
       "answer": "A",
-      "explanation": "States 0 and 1 form a finite closed communicating class, so both are recurrent. From state 2 the chain leaves to {0, 1} with probability 2/3 and can never return, so state 2 is transient. Solving πP = π with π₀ + π₁ + π₂ = 1 gives π₂ = (1/3)π₂ ⇒ π₂ = 0 and π₀ = π₁ = 1/2, a unique stationary distribution. Because state 2 cannot be reached from 0 or 1, the chain is not irreducible. Options A, B and C.",
+      "explanation": "From 0 and 1 the chain never goes to 2, so {0, 1} is a closed finite class and both states are recurrent. From 2 it leaves with probability 2/3 and never comes back, so 2 is transient. The only stationary distribution is (1/2, 1/2, 0). The chain is not irreducible, because 2 cannot be reached from 0 or 1. Statements A, B and C are true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -58,7 +76,20 @@
           "why": "p₀₂⁽ⁿ⁾ = p₁₂⁽ⁿ⁾ = 0 for all n ≥ 1, so state 2 is not accessible from 0 or 1."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q53"
+      "ref": "GATE Statistics paper 2024 with answer key, Q53",
+      "concept": "stochastic-t4.classification",
+      "asked": "See which states can be left for ever.",
+      "work": [
+        "From 0 and 1 the chain never moves to 2, so {0, 1} is a closed finite class. Both states are recurrent and statement A is true.",
+        "From 2 the chain leaves with probability 2/3 and cannot return, so 2 is transient. Statement B is true.",
+        "πP = π gives π₂ = π₂/3, so π₂ = 0 and π₀ = π₁ = 1/2. This is the only solution, so statement C is true.",
+        "State 2 cannot be reached from 0 or 1, so the chain is not irreducible. Statement D is false."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q060",
@@ -70,7 +101,20 @@
       "answer": "33",
       "explanation": "Since Σ P(X₀ = i) = 1, the initial distribution is p₀ = (1/4, 1/4, 1/2). Multiplying by P gives p₁ = p₀P = (3/8, 5/16, 5/16). Multiplying by P again gives p₂ = p₁P = (5/16, 11/32, 11/32). Hence E(X₂) = 0(5/16) + 1(11/32) + 2(11/32) = 33/32, so 32 E(X₂) = 33.",
       "check": "Because rows 1 and 2 of P are identical, p₂(1) = p₂(2) = 11/32, so 0 + 11/32 + 22/32 = 33/32 and 32 × 33/32 = 33.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q60"
+      "ref": "GATE Statistics paper 2024 with answer key, Q60",
+      "concept": "stochastic-t1.nstep",
+      "asked": "Carry the starting distribution forward two steps.",
+      "work": [
+        "The probabilities add to 1, so the starting distribution is (1/4, 1/4, 1/2).",
+        "One step gives (3/8, 5/16, 5/16).",
+        "A second step gives (5/16, 11/32, 11/32).",
+        "E(X₂) = 11/32 + 2 × 11/32 = 33/32, so 32E(X₂) = 33."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }
