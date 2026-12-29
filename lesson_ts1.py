@@ -90,7 +90,7 @@ S.append({
    "Either way, the boundary estimate is informative rather than a failure. It says the data are consistent with the strongest MA structure the model allows and would prefer something outside it — which means the model, not the optimiser, needs attention.",
    "The parallel on the AR side is an estimated coefficient near 1, which points to a unit root and sends you to the Dickey–Fuller test of topic 7.5. The two boundaries carry different diagnoses and both are worth recognising on sight."],
   "q": "Why does an MA coefficient estimated at exactly 1 come with an unusable standard error?",
-  "answer": "Because θ = 1 is the boundary of the invertible region, and the likelihood flattens there rather than having an interior maximum. A standard error is computed from the curvature of the log-likelihood at the maximum, so when the maximum sits on a boundary with a nearly flat surface, that curvature is close to zero and the standard error is correspondingly enormous. The estimate is not a numerical failure but a message: the data want a value at or beyond the edge of what the model permits. The usual cause is over-differencing, which manufactures an MA(1) with θ exactly 1, so the first thing to check is whether the differencing was necessary at all."},
+  "answer": "Because θ = 1 is the boundary of the invertible region, and the likelihood always has zero slope there, because θ and 1/θ fit equally well. The usual standard error assumes a maximum inside the region. On the boundary that theory breaks down, so the number the program prints cannot be trusted and can be enormous. The estimate is not a numerical failure but a message: the data want a value at or beyond the edge of what the model permits. The usual cause is over-differencing, which manufactures an MA(1) with θ exactly 1, so the first thing to check is whether the differencing was necessary at all."},
  "ask": {
   "q": "An MA(1) with θ = 2 has the same autocorrelations as one with θ = 0.5. Which would you report, and why does the convention matter for estimation?",
   "nudge": "If two values fit identically, what can the data say about which is right?"}})
@@ -356,7 +356,7 @@ S.append({
   {"t": "step", "h": "In forecasting (topic 7.11)",
    "body": "A forecast needs εₜ expressed through the observed past, which is the infinite-AR representation and therefore needs invertibility. Without it the shocks of that model cannot be computed from the data, which is the practical reason the restriction is imposed rather than merely conventional."},
   {"t": "step", "h": "In the Wold decomposition (topic 7.10)",
-   "body": "The general theorem is that every stationary process has an infinite-MA representation in terms of uncorrelated shocks. This lesson's AR(1)-to-MA(∞) expansion is the simplest instance, and the convergence condition there is the stationarity condition."},
+   "body": "The general theorem is that every stationary process with no deterministic part has an infinite-MA representation in terms of uncorrelated shocks. This lesson's AR(1)-to-MA(∞) expansion is the simplest instance, and the convergence condition there is the stationarity condition."},
   {"t": "def", "h": "The common thread",
    "body": "Both conditions are the convergence of a geometric series in a coefficient, which is why they take the same algebraic form. Stationarity makes the process exist; invertibility makes it usable and identified. Almost every other result in the module assumes one or both without restating them."}],
  "ask": {
@@ -707,7 +707,7 @@ I.append(q(19, "single", "hard",
   "the series needs a second differencing",
   "the process is explosive"],
  "A",
- "θ = 1 is the edge of the invertible region, and a standard error comes from the curvature of the log-likelihood at its maximum — nearly zero on a flat boundary. The commonest cause is over-differencing, which manufactures an MA(1) with θ exactly 1 and ρ₁ = −0.5, so the first thing to check is whether the differencing was necessary rather than adding terms."))
+ "θ = 1 is the edge of the invertible region. The likelihood has zero slope there, because θ and 1/θ fit equally well, so the usual standard error breaks down and can come out very large. The commonest cause is over-differencing, which manufactures an MA(1) with θ exactly 1 and ρ₁ = −0.5, so the first thing to check is whether the differencing was necessary rather than adding terms."))
 
 I.append(q(20, "single", "hard",
  "Two analysts fit the same series and report θ = 0.5 and θ = 2.0, with identical fitted values. The best description is:",

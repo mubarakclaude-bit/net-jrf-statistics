@@ -553,7 +553,7 @@ I = []
 I.append(q(1, "single", "easy",
  "The process yₜ = yₜ₋₁ + εₜ is:",
  ["a random walk, non-stationary", "stationary", "an MA(1) process",
-  "invertible but not stationary"],
+  "stationary but not invertible"],
  "A",
  "It is the AR(1) with φ = 1 exactly. Unrolling gives yₜ as the sum of all shocks to date, so Var(yₜ) = tσ²ε grows without limit and stationarity fails. It is the simplest unit-root process, ARIMA(0, 1, 0)."))
 
@@ -636,7 +636,7 @@ I.append(q(12, "multi", "moderate",
  verdicts=verd(
   (True, "True. For a random walk Var(yₜ) = tσ²ε, which grows linearly in t and has no limit."),
   (True, "True. The ACF divides autocovariances by the variance, and there is no finite variance to divide by."),
-  (False, "False. A unit root sits exactly ON the unit circle and gives a wandering, not an exploding, series. Explosive behaviour needs a root strictly inside the circle, equivalently coefficients summing to more than 1."),
+  (False, "False. A unit root sits exactly ON the unit circle and gives a wandering, not an exploding, series. Explosive behaviour needs a root strictly inside the circle, as in an AR(1) with |φ| > 1."),
   (True, "True. Two independent random walks that both happen to drift produce a strong apparent relationship, and the problem worsens as the sample grows."))))
 
 I.append(q(13, "single", "moderate",

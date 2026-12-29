@@ -351,7 +351,7 @@ S.append({
  "objective": "See the module's results as consequences.",
  "blocks": [
   {"t": "step", "h": "The duality of topic 7.1",
-   "body": "That topic showed a stationary AR(1) is an MA(∞) and an invertible MA(1) is an AR(∞), case by case. Wold is the general statement of the first half: every stationary process is an MA(∞). Invertibility supplies the second half, giving the AR(∞) form εₜ = Σπⱼyₜ₋ⱼ that expresses the shock through observables."},
+   "body": "That topic showed a stationary AR(1) is an MA(∞) and an invertible MA(1) is an AR(∞), case by case. Wold is the general statement of the first half: every stationary process with no deterministic part is an MA(∞). Invertibility supplies the second half, giving the AR(∞) form εₜ = Σπⱼyₜ₋ⱼ that expresses the shock through observables."},
   {"t": "step", "h": "Forecasting (topic 7.11)",
    "body": "The minimum mean-squared-error forecast of yₜ₊ₖ from the infinite past is Σ(j≥k)ψⱼεₜ₊ₖ₋ⱼ, the part of the representation already determined at time t, and the forecast error variance is σ²Σ(j<k)ψⱼ². So the ψ weights give both the forecast and its uncertainty at every horizon — the Wold form is the natural language for forecasting."},
   {"t": "step", "h": "The spectrum (topic 7.7)",
@@ -725,7 +725,7 @@ I.append(q(19, "single", "hard",
  "The one-step forecast error variance is σ²ψ₀² = σ², using the first weight alone, whereas Σψⱼ sums every weight including those at long lags. Small coefficient differences compound in the tail: φ = 0.7 gives 3.33 and φ = 0.8 gives 5, and near a unit root φ̂ = 0.95 against 0.98 gives 20 against 50. So the quantity should be reported with model uncertainty included."))
 
 I.append(q(20, "single", "hard",
- "Wold's theorem shows every stationary process is an MA(∞). The correct conclusion for modelling practice is:",
+ "Wold's theorem shows that every stationary process with no deterministic part is an MA(∞). The correct conclusion for modelling practice is:",
  ["finite ARMA models are needed as parsimonious families for the weight sequence",
   "only moving-average models should be fitted",
   "autoregressive models are theoretically invalid",

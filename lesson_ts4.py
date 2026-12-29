@@ -653,7 +653,7 @@ I.append(q(13, "single", "moderate",
   "the shock variance must be negative",
   "the formula applies only to AR(1) processes"],
  "A",
- "φ₁ + φ₂ = 1.1 > 1 violates the first stationarity condition. The denominator factors as (1+φ₂)(1−φ₂−φ₁)(1−φ₂+φ₁), whose three factors are exactly the three conditions, so the variance is positive if and only if the process is stationary. A negative value is the formula reporting that its precondition failed."))
+ "φ₁ + φ₂ = 1.1 > 1 violates the first stationarity condition. The denominator factors as (1+φ₂)(1−φ₂−φ₁)(1−φ₂+φ₁), whose three factors are exactly the three conditions. A stationary process makes all three positive, so its variance is positive. A negative value is the formula reporting that its precondition failed. (A positive value alone does not prove stationarity, because two negative factors can cancel.)"))
 
 I.append(q(14, "numeric", "moderate",
  "An AR(2) with φ = (0.5, −0.2) has lag-2 autocorrelation approximately:",
@@ -687,7 +687,7 @@ I.append(q(17, "multi", "hard",
              "At φ₁ = 0 it reduces to σ²/(1 − φ₂²).",
              "The formula gives γₖ for every lag k directly."],
  verdicts=verd(
-  (True, "True: (1−φ₂)² − φ₁² is a difference of squares. The three factors are positive exactly when |φ₂| < 1, φ₁+φ₂ < 1 and φ₂−φ₁ < 1 — the stationarity triangle — so the variance is positive precisely when the process is stationary."),
+  (True, "True: (1−φ₂)² − φ₁² is a difference of squares. The three factors are positive exactly when |φ₂| < 1, φ₁+φ₂ < 1 and φ₂−φ₁ < 1 — the stationarity triangle — so a stationary process always gets a positive variance. (Outside the triangle two negative factors can cancel, so check the conditions, not only the sign.)"),
   (True, "True, and it is a necessary check on any AR(2) derivation: with φ₂ = 0 the process IS an AR(1), so the formula must collapse to σ²/(1 − φ₁²)."),
   (True, "True, and correct for a reason worth seeing: yₜ = φ₂yₜ₋₂ + εₜ links only times of the same parity, so the odd- and even-indexed observations each form an AR(1) in φ₂ with the same variance σ²/(1 − φ₂²)."),
   (False, "False. It gives γ₀ alone. The higher autocovariances follow from γₖ = φ₁γₖ₋₁ + φ₂γₖ₋₂ once γ₀ and γ₁ are known."))))

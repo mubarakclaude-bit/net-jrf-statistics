@@ -675,7 +675,7 @@ I.append(q(14, "single", "moderate",
  ["is stationary with a slowly decaying ACF", "has a unit root and is not stationary",
   "is explosive with unbounded variance", "reduces to white noise"],
  "B",
- "Setting z = 1 in the AR polynomial 1 − φ₁z − φ₂z² gives 1 − φ₁ − φ₂ = 0, so z = 1 is a root — a unit root. The process is not stationary, has no finite variance and no ACF, and must be differenced before any ACF-based method applies. An explosive process would need the coefficients to sum to more than 1."))
+ "Setting z = 1 in the AR polynomial 1 − φ₁z − φ₂z² gives 1 − φ₁ − φ₂ = 0, so z = 1 is a root — a unit root. The process is not stationary, has no finite variance and no ACF, and must be differenced before any ACF-based method applies. An explosive process needs a root inside the unit circle, and the condition φ₁ + φ₂ = 1 alone does not give one."))
 
 I.append(q(15, "numeric", "moderate",
  "For the process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ, the ACF of the differenced series Δyₜ is:",
@@ -689,7 +689,7 @@ I.append(q(16, "single", "moderate",
  ["an AR(1) with small φ", "a non-stationary series needing differencing",
   "an MA(1) process", "pure white noise"],
  "B",
- "No stationary AR or MA process has an ACF still substantial at lag 20 — geometric decay would have made it negligible long before. A slow, near-linear decay is the standard sample signature of a unit root, and the series should be differenced before modelling. A formal check is the Dickey–Fuller test."))
+ "For most stationary AR and MA models the ACF is small by lag 20. An AR(1) with φ very close to 1 is an exception (0.98²⁰ ≈ 0.67), and it is hard to tell from a unit root. A slow, near-linear decay is the standard sample signature of a unit root, and the series should be differenced before modelling. A formal check is the Dickey–Fuller test."))
 
 # --- hard (4)
 I.append(q(17, "multi", "hard",

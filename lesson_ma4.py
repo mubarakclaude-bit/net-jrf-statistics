@@ -491,7 +491,7 @@ LES = {
    "Substitute each endpoint and NAME the series you get: p-series, alternating, geometric or telescoping.",
    "If an endpoint gives terms of modulus 1, it diverges immediately by the nᵗʰ-term test — no further work.",
    "Use the root test whenever the coefficients are themselves nᵗʰ powers.",
-   "An absolute value such as |x − c| makes the picture symmetric and the convergence automatically absolute."],
+   "An absolute value such as |x − c| makes the picture symmetric about c. The convergence is automatically absolute only when no term is negative."],
   "shortcuts": [
    "(n+3)/(n+1) → 1, and any ratio of equal-degree polynomials → ratio of leading coefficients.",
    "Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) are both exactly 1 — recognise the telescoping shape.",

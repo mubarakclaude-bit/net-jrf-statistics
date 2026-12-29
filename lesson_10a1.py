@@ -500,7 +500,7 @@ LES = dict(
       dict(hook="Three indices, three owners",
            why="CPI to the NSO, CPI-IW to the Labour Bureau, WPI to the Economic Adviser.")],
     shortcuts=[
-      "Any date in this topic ends in 0, 1, 9 or 5: NSS 1950, CSO 1951, MoSPI 1999, NSC resolution 2005, merger 2019.",
+      "The five institutional dates end in 0, 1, 9 or 5: NSS 1950, CSO 1951, MoSPI 1999, NSC resolution 2005, merger 2019.",
       "If a statement says the NSC 'directs', 'orders' or 'mandates', it is false by construction.",
       "If a statement puts the Census inside MoSPI, it is false.",
       "The 2026 base years are 2024 for prices and 2022-23 for the two quantity series."],

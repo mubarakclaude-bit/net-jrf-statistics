@@ -651,7 +651,7 @@ I.append(q(13, "numeric", "moderate",
  "An AR(2) with φ = (0.5, 0.3) has lag-1 autocorrelation:",
  ["0.7143", "0.5000", "0.8000", "0.3000"],
  "A",
- "ρ₁ = φ₁/(1 − φ₂) = 0.5/0.7 = 0.7143, simulated as 0.7145. Note it exceeds φ₁ itself, because the second lag reinforces the first. Subsequent values follow ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂, giving 0.6571, 0.5429 and 0.3971.",
+ "ρ₁ = φ₁/(1 − φ₂) = 0.5/0.7 = 0.7143, simulated as 0.7145. Note it exceeds φ₁ itself, because the second lag reinforces the first. Subsequent values follow ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂, giving 0.6571, 0.5429 and 0.4686 at lags 2, 3 and 4.",
  check="Setting φ₂ = 0 must recover ρ₁ = φ₁, the AR(1) case, which it does."))
 
 I.append(q(14, "single", "moderate",
@@ -688,7 +688,7 @@ I.append(q(17, "multi", "hard",
              "After fitting, the residual ACF should show the same structure as the data ACF."],
  verdicts=verd(
   (True, "True, and it is why ARMA(1,1) is the standard first candidate when an ACF decays too slowly for a plausible low-order AR."),
-  (True, "True. The numerator vanishes only at |θ| = 1, the invertibility boundary, so every partial autocorrelation of a non-degenerate MA(1) is strictly non-zero — the decay is genuine, not a truncation. At θ = 0.5: −0.4000, −0.1905, −0.0952, −0.0488."),
+  (True, "True. For θ ≠ 0 and |θ| < 1, neither θᵏ nor 1 − θ² is zero, so every partial autocorrelation of an invertible MA(1) is non-zero — the decay is genuine, not a truncation. At θ = 0.5: −0.4000, −0.1905, −0.0952, −0.0488."),
   (True, "True: φ₁₁ = ρ₁ by construction, since there are no intervening lags to partial out. The two functions diverge from lag 2 onwards."),
   (False, "False — the opposite. If the fitted model captured the autocorrelation, the residuals should be indistinguishable from white noise, which is what a portmanteau test checks. Leftover structure sends you back to identification."))))
 

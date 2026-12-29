@@ -193,7 +193,7 @@ def arma_pacf(q, p1, p2, t1, t2, variant):
         model = "AR(1)" if p == 1 else "AR(2)"
         work = [f"Identify: θ₁ = θ₂ = 0, so this is a pure {model} with Φ₁ = {fmt(p1)}" + (f", Φ₂ = {fmt(p2)}." if p == 2 else "."),
                 f"Stationary: Φ₁ + Φ₂ = {fmt(p1 + p2)}, Φ₂ − Φ₁ = {fmt(p2 - p1)} and |Φ₂| = {fmt(abs(p2))} are all below 1.",
-                f"Rule: the PACF of an AR(p) is non-zero up to lag p and exactly zero after it; here α({p}) = Φ{'₁' if p == 1 else '₂'} = {fmt(p1 if p == 1 else p2)}.",
+                f"Rule: the PACF of an AR(p) equals Φₚ at lag p and is exactly zero after it; here α({p}) = Φ{'₁' if p == 1 else '₂'} = {fmt(p1 if p == 1 else p2)}.",
                 f"Conclude: α(h) = 0 for all h ≥ {p + 1}."]
         tr = "Trap: it is the ACF, not the PACF, that cuts off for a pure moving average."
         head = f"With θ₁ = θ₂ = 0 this is a stationary {model}, and the PACF of an AR(p) cuts off after lag p"

@@ -45,7 +45,7 @@ lesson = {
     "L(θ) = ∏ f(xᵢ; θ). Same formula as the density; the variable is now θ.",
     "ℓ(θ) = Σ log f(xᵢ; θ). Maximise ℓ, never L.",
     "Score equation: ∂ℓ/∂θ = 0. Then check ∂²ℓ/∂θ² < 0 at the root.",
-    "Support depends on θ ⟹ the derivative is useless. Look at the boundary.",
+    "Support depends on θ ⟹ the derivative alone is not enough. Check the boundary too.",
     "Invariance: MLE of g(θ) is g(θ̂). No second derivation.",
     "The MLE is always a function of the sufficient statistic.",
     "Consistent and asymptotically N(θ, 1/(nI(θ))) under regularity — but not generally unbiased.",
