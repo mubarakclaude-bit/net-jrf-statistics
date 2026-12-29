@@ -305,7 +305,7 @@ I.append(q(11,"multi","moderate","For the ANOVA of a linear regression with an i
                 (True,"The two quadratic forms are independent chi-squares."))))
 I.append(q(12,"single","moderate","Which of the following is NOT a correct expression for the overall F statistic?",
   ["[R²/(n − k)] / [(1 − R²)/(k − 1)]","MSR/MSE","[RegSS/(k − 1)] / [RSS/(n − k)]","[R²/(k − 1)] / [(1 − R²)/(n − k)]"],"A",
-  "Option D has the degrees of freedom swapped: it puts n − k under R² and k − 1 under 1 − R². The other three are the same statistic written three ways."))
+  "The wrong expression has the degrees of freedom swapped: it puts n − k under R² and k − 1 under 1 − R². The other three are the same statistic written three ways."))
 I.append(q(13,"numeric","moderate","In a simple regression the slope's t statistic is 2.1213. The overall F statistic is:",
   ["4.5","2.12","1.5","9.0"],"A",
   "F = t² = 2.1213² = 4.5. The value 2.12 is t itself and 9.0 is 2t².",
