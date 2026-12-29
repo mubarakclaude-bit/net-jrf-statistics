@@ -10,12 +10,13 @@
  *   post(i)              the share of cause i (chart "causes")
  *   pi(i), step(k, i, j), hit(i, j)   for chart "markov", rows counted from 0: the stationary share of state i,
  *                        the chance of going from i to j in k steps, the mean number of steps from i to j
+ *   den(x), cdf(x)       for chart "area": the density and the distribution function at x
  * so a chart with a wrong parameter cannot be written. */
 const fs = require("fs"), path = require("path"), { ROOT, SEED } = require("./seed-docs"), teach = require("./teach");
 const FILE = path.join(ROOT, "teach", "question-charts.json"), read = f => fs.readFileSync(path.join(ROOT, "src", f), "utf8");
 
 function library() {
-  return Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\nreturn {VIZ, VDIST, vizTidy, mcInfo, mcStep, mcHit};")();
+  return Function(read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\nreturn {VIZ, VDIST, VDENS, vizTidy, mcInfo, mcStep, mcHit};")();
 }
 function check(entries, find, L = library()) {
   const errs = [], seen = new Set();
@@ -31,11 +32,13 @@ function check(entries, find, L = library()) {
     const v = l => { const r = typeof l === "number" ? rd[l] : rd.find(x => x[0] === l); if (!r) throw Error("no readout " + l); return num(r); };
     const f = k => L.VDIST[st.d].f(k, st.a), post = i => st.pr[i] * st.l[i] / st.pr.reduce((s, p, j) => s + p * st.l[j], 0);
     const pi = i => L.mcInfo(st.P).pi[i], step = (n, i, j) => L.mcStep(st.P, n, i, j), hit = (i, j) => L.mcHit(st.P, j)[i];
+    const den = x => L.VDENS[st.d].f(x, st.a), cdf = x => L.VDENS[st.d].F(x, st.a);
+    if (st.d === "lines" && Math.abs(cdf(1e9) - 1) > 1e-9) bad("the area under the density is not 1");
     if (st.P && st.P.some(r => Math.abs(r.reduce((a, b) => a + b, 0) - 1) > 1e-9)) bad("a row of the matrix does not add to 1");
     if (st.d === undefined && st.a && e.viz.type === "branch" && Math.abs(st.a.reduce((a, b) => a + b, 0) - 1) > 1e-9) bad("the offspring chances do not add to 1");
     if (st.pr && Math.abs(st.pr.reduce((a, b) => a + b, 0) - 1) > 1e-9) bad("the causes' probabilities do not add to 1");
     const k = "ABCD".indexOf(q.answer), key = q.options && q.options.length && k >= 0 && q.answer.length === 1 ? q.options[k] : q.answer;
-    try { const got = teach.calc(e.is, { v, f, post, pi, step, hit }); if (!teach.matches(got, key)) bad("the check gives " + JSON.stringify(got) + " but the keyed answer is " + key); } catch (x) { bad(e.is + ": " + x.message); }
+    try { const got = teach.calc(e.is, { v, f, post, pi, step, hit, den, cdf }); if (!teach.matches(got, key)) bad("the check gives " + JSON.stringify(got) + " but the keyed answer is " + key); } catch (x) { bad(e.is + ": " + x.message); }
   }
   return errs;
 }
