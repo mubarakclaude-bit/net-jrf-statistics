@@ -140,7 +140,8 @@ optional scene on them, with every set and probability checked in `verify_lesson
 
 ## J. GATE Statistics 2024, 29 December 2026
 
-The 54 questions of this set have steps, notes and a concept card, so all 5,977 questions in the bank have notes (mean score 94.7). Each
+The 54 questions of this set have steps, notes and a concept card, so 5,977 questions have notes (mean score 94.7). The 127 questions
+of GATE 2026 and ISS Paper I 2016 and 2017, added the same day, do not have them yet. Each
 question was solved again. 53 answers agree with the printed key. Q62 does not: the key (0.60 to 0.70) is the mean distance between potholes,
 but the question asks for the rate, 15/9.7 = 1.55; its key note says so. 51 answers have a computed check and three have a written reason.
 The GATE papers of 2021 to 2025 each ask one question on Brownian motion, which no lesson taught. The lesson on the Poisson process
