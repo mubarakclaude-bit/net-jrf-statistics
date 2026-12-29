@@ -225,13 +225,6 @@ def q32():
     return "C" if inc == 28 or inc >= 28 and n == 78 else "?"
 
 
-def q33():
-    se = 2.1 / math.sqrt(900)
-    z = (0 - 0.1) / se
-    p = 0.5 * math.erfc(-z / math.sqrt(2))
-    return _pick([abs(p - v) < 0.002 for v in (0.0764, 0.4236, 0.5764, 0.9236)])
-
-
 def q34():
     # factor (N-n)/(N-1) -> 1 when n/N -> 0 (I) or N -> inf (III); n=N makes it 0
     N = 10**9
@@ -311,7 +304,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 36, len(items)
+    assert len(items) == 35, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
