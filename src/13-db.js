@@ -229,7 +229,10 @@ async function rescan(quiet){
     const topics={};
     ls.docs.forEach(d=>{const b=d.data()||{};if(!b.topicId)return;
       topics[b.topicId]={id:d.id,title:b.title||d.id,moduleId:b.moduleId,estMin:b.estMin||20,
-        scenes:(b.scenes||[]).length,status:b.status||"draft",version:b.version||"1.0"}});
+        scenes:(b.scenes||[]).length,status:b.status||"draft",version:b.version||"1.0",
+        anchors:(b.anchors||[]).map(a=>(a.paper||"j26")+":"+a.q)};
+      const was=((S.lessonIdx&&S.lessonIdx.topics)||{})[b.topicId];   // past-question counts are worked out by the build (tools/seed-docs.js)
+      if(was&&was.exams)topics[b.topicId].exams=was.exams});
     const li={topics:topics,updated:new Date().toISOString(),count:ls.size,v:SCHEMA};
     await S.db.doc("meta/lessons").set(li);S.lessonIdx=li;S.lessons={};
     if(!quiet)toast("Rescanned: "+q.size+" question sets, "+ls.size+" lessons");

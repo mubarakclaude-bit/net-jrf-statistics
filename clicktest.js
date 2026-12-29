@@ -27,6 +27,14 @@ const { chromium } = require('playwright');
   }
   if (+process.env.CLICKTEST_LIMIT > 0) { topics = topics.slice(0, +process.env.CLICKTEST_LIMIT); console.log('smoke run: first ' + topics.length + ' lesson(s)'); }
   let fails = 0; const bad = m => { fails++; console.log('   FAIL ' + m); };
+  // the app rebuilds its lesson list when it starts; the past-question counts and the anchors must survive that
+  await p.waitForFunction(() => !!S.index, null, { timeout: 60000 }).catch(() => {});
+  const kept = await p.evaluate(() => { const t = S.lessonIdx.topics['probability-t1'] || {}; return !!(t.exams && t.anchors && t.anchors.length); });
+  if (!kept) bad('the lesson list lost its past-question counts or anchors at start');
+  // a bar or a hat is drawn over its letter: that needs .ovr to be the box the mark is placed in
+  const marks = await p.evaluate(() => { const d = document.createElement('p'); d.innerHTML = richText('x\u0304 and \u03b8\u0302'); document.body.appendChild(d);
+    const e = [...d.querySelectorAll('.ovr')], ok = e.length === 2 && e.every(x => getComputedStyle(x).position === 'relative' && getComputedStyle(x).display === 'inline'); d.remove(); return ok; });
+  if (!marks) bad('the bar over x or the hat over θ is not placed over its letter');
 
   for (const tid of topics) {
     // the tree shows one subject at a time: leave the last lesson (reading hides the header) and choose the subject there
@@ -45,6 +53,11 @@ const { chromium } = require('playwright');
       .catch(() => {});
     await p.waitForTimeout(400);
 
+    // the page lists every section once, and what it calls the mastery test is the mastery test
+    const listed = await p.evaluate(t => { const L = S.lessons[t], at = q => [...document.querySelectorAll('.ovw ' + q)].map(x => +x.dataset.sc);
+      const rows = at('.scrow [data-sc]'), quiz = at('.ovroute li:last-child [data-sc]').concat(at('.scrow:last-child [data-sc]').slice(-1));
+      return rows.length === L.scenes.length && new Set(rows).size === rows.length && quiz.every(k => L.scenes[k].kind === 'quiz'); }, tid);
+    if (!listed) bad(tid + ': the overview does not list every section once, or its test button opens something else');
     const start = p.locator('.startblk .sbmain button');
     if (!await start.count()) { bad(tid + ': no start button on the overview'); continue; }
     const label = ((await start.first().textContent()) || '').trim();
