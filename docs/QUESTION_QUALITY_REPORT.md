@@ -133,7 +133,7 @@ Every number is computed again in `verify_lesson_gaps2.py`.
 
 ## I. GATE Statistics 2023, 29 December 2026
 
-The 55 subject questions of the paper have steps, notes and a concept card, so all 5,923 questions in the bank now have notes. The mean score
-is 94.7. Each question was solved again, and all 55 answers agree with the key printed in the paper. 50 answers have a computed check; the other
+The 55 subject questions of the paper have steps, notes and a concept card. The 54 questions of GATE 2024, added the same day, do not have them yet. The mean score
+of the 5,923 questions with notes is 94.7. Each question was solved again, and all 55 answers agree with the key printed in the paper. 50 answers have a computed check; the other
 five have a written reason. Two questions need σ-fields, which no lesson taught: the lesson on Bayes' theorem (`probability-t12`) now has an
 optional scene on them, with every set and probability checked in `verify_lesson_gaps3.py`.
