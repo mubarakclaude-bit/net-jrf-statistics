@@ -6,9 +6,9 @@
  "breadcrumb": "Probability → Convergence and limit theorems",
  "engine": "B",
  "engineName": "Probability — convergence, laws and normal limits",
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
- "estMin": 105,
+ "estMin": 114,
  "overview": {
   "idea": "What happens to a sample average as the sample grows, and how the remaining error is distributed.",
   "why": "Consistency, large-sample tests and most confidence intervals rest on these results.",
@@ -81,7 +81,8 @@
   "State weak and strong laws with their assumptions.",
   "Use Chebyshev's inequality to establish convergence in probability.",
   "Apply the central limit theorem to sample means and sums.",
-  "Interpret the CLT as an asymptotic law for scaled errors, not an exact finite-sample identity."
+  "Interpret the CLT as an asymptotic law for scaled errors, not an exact finite-sample identity.",
+  "Test a sequence for convergence in mean square and compare it with the other modes."
  ],
  "prereq": [
   {
@@ -117,7 +118,8 @@
    "WLLN: X̄_n→μ in probability.",
    "SLLN: X̄_n→μ almost surely.",
    "CLT: √n(X̄_n−μ)/σ⇒N(0,1).",
-   "SE of X̄_n is σ/√n."
+   "SE of X̄_n is σ/√n.",
+   "Mean square: E(Xₙ − c)² = Var(Xₙ) + (E(Xₙ) − c)² → 0. It implies convergence in probability; it neither implies nor follows from almost sure convergence."
   ],
   "cards": [
    [
@@ -210,7 +212,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
+ "provenance": "v1.8, December 2026: added convergence in mean and the Borel–Cantelli lemmas, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2478,6 +2480,94 @@
       }
      ],
      "caption": "It needs iid data with finite variance. Without √n the error goes to 0. For σ = 10, n = 100 and an error of 1.5, Z = 1.5."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "meansq",
+   "mins": 9,
+   "title": "Convergence in mean, and when it fails",
+   "objective": "Decide which kinds of convergence hold for a given sequence.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Convergence in mean",
+     "body": "Xₙ converges to X in the r-th mean (r ≥ 1) if\n    E|Xₙ − X|ʳ → 0.\nr = 1 is convergence in mean. r = 2 is convergence in mean square, also written L². The higher mean is stronger: mean square ⇒ mean."
+    },
+    {
+     "t": "formula",
+     "h": "The test for a constant limit",
+     "body": "E(Xₙ − c)² = Var(Xₙ) + (E(Xₙ) − c)².\nSo Xₙ → c in mean square exactly when E(Xₙ) → c and Var(Xₙ) → 0.\nThe sample mean has E(X̄) = μ and Var(X̄) = σ²/n, so X̄ → μ in mean square."
+    },
+    {
+     "t": "step",
+     "h": "It gives convergence in probability",
+     "body": "By Chebyshev's inequality,\n    P(|Xₙ − X| > ε) ≤ E(Xₙ − X)²/ε² → 0.\nThe converse is false, as the next example shows."
+    },
+    {
+     "t": "step",
+     "h": "Almost surely, but not in mean",
+     "body": "Let U be uniform on (0, 1). Put Xₙ = n if U < 1/n, and 0 otherwise.\nWhatever value U > 0 takes, Xₙ is 0 as soon as n > 1/U. So Xₙ → 0 almost surely.\nBut E(Xₙ) = n × 1/n = 1 for every n, and E(Xₙ²) = n. So Xₙ does not converge to 0 in mean."
+    },
+    {
+     "t": "step",
+     "h": "In mean, but not almost surely",
+     "body": "Let the Xₙ be independent, with P(Xₙ = 1) = 1/n and Xₙ = 0 otherwise.\nE(Xₙ²) = 1/n → 0, so Xₙ → 0 in mean square.\nThe chance of no 1 from place m up to place N is\n    (1 − 1/m)(1 − 1/(m + 1)) ⋯ (1 − 1/N) = (m − 1)/N → 0.\nSo another 1 always comes, however far you go. Xₙ does not converge almost surely."
+    },
+    {
+     "t": "formula",
+     "h": "The Borel–Cantelli lemmas",
+     "body": "They settle such questions from the sum of the probabilities.\nIf ΣP(Aₙ) is finite, then with probability 1 only finitely many Aₙ happen.\nIf ΣP(Aₙ) is infinite and the Aₙ are INDEPENDENT, then with probability 1 infinitely many happen.\nIn the last example the probabilities are 1/n, and their sum is infinite. With P(Xₙ = 1) = 1/n² the sum is finite, and Xₙ → 0 almost surely."
+    }
+   ],
+   "ask": {
+    "q": "Xₙ has mean 3 + 1/n and variance 2/n. Does it converge to 3 in mean square?",
+    "nudge": "E(Xₙ − 3)² = 2/n + 1/n². Does this go to 0?"
+   },
+   "visuals": [
+    {
+     "id": "mode-table",
+     "kind": "grid",
+     "title": "Three sequences, four kinds of convergence",
+     "alt": "Sample mean with finite variance: yes to all four. n when U is below 1/n: almost surely yes, mean square no, probability yes, distribution yes. Independent ones with chance 1/n: almost surely no, mean square yes, probability yes, distribution yes.",
+     "at": 4,
+     "colh": [
+      "almost surely",
+      "mean square",
+      "probability",
+      "distribution"
+     ],
+     "rowh": [
+      "X̄, finite variance",
+      "n if U < 1/n",
+      "independent, 1 with chance 1/n"
+     ],
+     "rows": [
+      [
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ],
+      [
+       "yes",
+       "no",
+       "yes",
+       "yes"
+      ],
+      [
+       "no",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     ],
+     "tones": {
+      "yes": "ok",
+      "no": "bad"
+     },
+     "caption": "Almost sure and mean square convergence do not imply each other. Each implies convergence in probability."
     }
    ]
   },

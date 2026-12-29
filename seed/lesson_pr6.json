@@ -6,9 +6,9 @@
   "breadcrumb": "Probability → Standard continuous distributions",
   "engine": "B",
   "engineName": "Probability — continuous laws and parameterisations",
-  "version": "1.10",
+  "version": "1.11",
   "status": "approved",
-  "estMin": 124,
+  "estMin": 132,
   "overview": {
     "idea": "The main continuous distributions, what each one models and how to compute with it.",
     "why": "Waiting times, proportions, incomes and measurement errors each have a natural family.",
@@ -89,7 +89,8 @@
     "Distinguish exponential and gamma rate from scale conventions.",
     "Calculate means and variances for uniform, exponential, gamma, beta and normal laws.",
     "Recognise chi-square, t and F distributions and their parameter roles.",
-    "Define the lognormal and Pareto Type I families and compute their probabilities."
+    "Define the lognormal and Pareto Type I families and compute their probabilities.",
+    "Recognise the Cauchy distribution and say why it has no mean."
   ],
   "prereq": [
     {
@@ -132,7 +133,8 @@
       "Lognormal: ln X~N(μ,σ²); F(x)=Φ((ln x−μ)/σ), x>0; median e^μ.",
       "Pareto Type I: P(X>x)=(xₘ/x)^α for x≥xₘ.",
       "Any CDF F(x) = P(X ≤ x) tends to 0 and 1, is non-decreasing and right-continuous, and P(a < X ≤ b) = F(b) − F(a).",
-      "Discrete X: F is a step function with jump P(X = x) at x; on the integers P(a ≤ X ≤ b) = F(b) − F(a − 1)."
+      "Discrete X: F is a step function with jump P(X = x) at x; on the integers P(a ≤ X ≤ b) = F(b) − F(a − 1).",
+      "Cauchy: f(x) = 1/(π(1 + x²)), no mean or variance; it is t with 1 df, and X̄ has the same distribution as one observation."
     ],
     "cards": [
       [
@@ -225,7 +227,7 @@
     "retestDays": 7,
     "note": "Proposed platform settings, not an NTA rule."
   },
-  "provenance": "v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
+  "provenance": "v1.11, December 2026: added the Cauchy distribution, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -4831,6 +4833,222 @@
           "ylab": "P(X > x)",
           "caption": "At x = 10: Pareto 0.0316, lognormal 0.0107. Far out, a power of x falls more slowly.",
           "at": 3
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "cauchy",
+      "mins": 8,
+      "title": "The Cauchy distribution: a density with no mean",
+      "objective": "Recognise the Cauchy distribution and say which results fail for it.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Density and distribution function",
+          "body": "Standard Cauchy, for every real x:\n    f(x) = 1/(π(1 + x²))\n    F(x) = 1/2 + (1/π) arctan x.\nWith centre m and a positive scale s, the density is\n    s/(π(s² + (x − m)²)).\nThe curve is symmetric about m. Since arctan 1 = π/4, half of the probability lies between m − s and m + s."
+        },
+        {
+          "t": "step",
+          "h": "The tails are heavy",
+          "body": "P(|X| > 10) = 0.0635 for the standard Cauchy. For the standard normal this probability is practically 0.\nFor large x the density falls only like 1/x²."
+        },
+        {
+          "t": "step",
+          "h": "Why the mean does not exist",
+          "body": "E(X) exists only if E|X| is finite. Cut the integral at A:\n    ∫(0 to A) x/(π(1 + x²)) dx = ln(1 + A²)/(2π).\nThis is 0.73 for A = 10 and 2.20 for A = 1000. It grows without bound, so E|X| is infinite. There is no mean, and so no variance.\nThe centre m is the median and the mode. It is not the mean."
+        },
+        {
+          "t": "def",
+          "h": "Three ways it appears",
+          "body": "Z₁/Z₂, for two independent standard normal variables.\nThe t distribution with 1 degree of freedom.\ntan U, for U uniform on (−π/2, π/2).\nAlso, if X is standard Cauchy, so is 1/X."
+        },
+        {
+          "t": "assume",
+          "h": "Averaging does not help",
+          "body": "The characteristic function is e^(−|t|). The mean of n independent copies has\n    (e^(−|t|/n))ⁿ = e^(−|t|).\nSo X̄ has the SAME distribution as one observation, for every n. The law of large numbers and the central limit theorem do not apply, because they need a finite mean.\nThe sample median does settle down at m. For large n its variance is about π²s²/(4n)."
+        }
+      ],
+      "ask": {
+        "q": "X₁, …, X₁₀₀ are independent standard Cauchy. What is P(|X̄| > 1)?",
+        "nudge": "X̄ has the distribution of a single observation, and half of its probability lies between −1 and 1."
+      },
+      "visuals": [
+        {
+          "id": "cauchy-normal",
+          "kind": "chart",
+          "title": "Standard Cauchy and standard normal",
+          "alt": "Two bell-shaped curves centred at 0. The normal is higher at 0, 0.40 against 0.32, and is almost 0 beyond 3. The Cauchy is still 0.02 at 4.",
+          "at": 1,
+          "type": "line",
+          "x": [
+            -6.0,
+            -5.75,
+            -5.5,
+            -5.25,
+            -5.0,
+            -4.75,
+            -4.5,
+            -4.25,
+            -4.0,
+            -3.75,
+            -3.5,
+            -3.25,
+            -3.0,
+            -2.75,
+            -2.5,
+            -2.25,
+            -2.0,
+            -1.75,
+            -1.5,
+            -1.25,
+            -1.0,
+            -0.75,
+            -0.5,
+            -0.25,
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0,
+            1.25,
+            1.5,
+            1.75,
+            2.0,
+            2.25,
+            2.5,
+            2.75,
+            3.0,
+            3.25,
+            3.5,
+            3.75,
+            4.0,
+            4.25,
+            4.5,
+            4.75,
+            5.0,
+            5.25,
+            5.5,
+            5.75,
+            6.0
+          ],
+          "series": [
+            {
+              "label": "Cauchy",
+              "y": [
+                0.0086,
+                0.0093,
+                0.0102,
+                0.0111,
+                0.0122,
+                0.0135,
+                0.015,
+                0.0167,
+                0.0187,
+                0.0211,
+                0.024,
+                0.0275,
+                0.0318,
+                0.0372,
+                0.0439,
+                0.0525,
+                0.0637,
+                0.0784,
+                0.0979,
+                0.1242,
+                0.1592,
+                0.2037,
+                0.2546,
+                0.2996,
+                0.3183,
+                0.2996,
+                0.2546,
+                0.2037,
+                0.1592,
+                0.1242,
+                0.0979,
+                0.0784,
+                0.0637,
+                0.0525,
+                0.0439,
+                0.0372,
+                0.0318,
+                0.0275,
+                0.024,
+                0.0211,
+                0.0187,
+                0.0167,
+                0.015,
+                0.0135,
+                0.0122,
+                0.0111,
+                0.0102,
+                0.0093,
+                0.0086
+              ],
+              "style": "main"
+            },
+            {
+              "label": "normal",
+              "y": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0001,
+                0.0004,
+                0.0009,
+                0.002,
+                0.0044,
+                0.0091,
+                0.0175,
+                0.0317,
+                0.054,
+                0.0863,
+                0.1295,
+                0.1826,
+                0.242,
+                0.3011,
+                0.3521,
+                0.3867,
+                0.3989,
+                0.3867,
+                0.3521,
+                0.3011,
+                0.242,
+                0.1826,
+                0.1295,
+                0.0863,
+                0.054,
+                0.0317,
+                0.0175,
+                0.0091,
+                0.0044,
+                0.002,
+                0.0009,
+                0.0004,
+                0.0001,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "xlab": "x",
+          "ylab": "density",
+          "ymin": 0,
+          "ymax": 0.45,
+          "caption": "At x = 4 the Cauchy density is about 140 times the normal density."
         }
       ]
     },

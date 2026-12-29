@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Calculus → Continuity, derivatives and mean value theorems",
  "engine": "B",
  "engineName": "Mathematics — limits, slopes and existence theorems",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
- "estMin": 113,
+ "estMin": 117,
  "overview": {
   "idea": "What it means for a curve to have no break and no corner, and what follows from that.",
   "why": "The mean value theorem supports Taylor expansions and error bounds.",
@@ -70,7 +70,8 @@
   "Compute derivatives from first principles and compare one-sided derivatives.",
   "Explain why differentiability implies continuity but not conversely.",
   "Apply Rolle's theorem and Lagrange's Mean Value Theorem with all hypotheses checked.",
-  "State and use Cauchy's Mean Value Theorem."
+  "State and use Cauchy's Mean Value Theorem.",
+  "Use the Intermediate Value Theorem to show that a root exists."
  ],
  "prereq": [
   {
@@ -108,7 +109,8 @@
    "Lagrange MVT: f′(c)=[f(b)−f(a)]/(b−a).",
    "Cauchy MVT compares f′(c)/g′(c) with endpoint change ratio.",
    "MVT guarantees existence, not uniqueness.",
-   "Check every hypothesis before invoking a theorem."
+   "Check every hypothesis before invoking a theorem.",
+   "Intermediate Value Theorem: f continuous on [a, b] takes every value between f(a) and f(b). A change of sign gives a root."
   ],
   "cards": [
    [
@@ -212,7 +214,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
+ "provenance": "v1.11, December 2026: added the Intermediate Value Theorem, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -777,8 +779,8 @@
   {
    "kind": "theory",
    "id": "s2",
-   "mins": 8,
-   "title": "Continuity: algebra and composition",
+   "mins": 12,
+   "title": "Continuity, and the Intermediate Value Theorem",
    "objective": "Use standard continuity rules and classify discontinuities.",
    "ask": {
     "q": "If f and g are continuous at a, when is f/g continuous at a?",
@@ -799,6 +801,26 @@
      "t": "step",
      "h": "Types of discontinuity",
      "body": "Removable: a finite limit exists but the value is missing or wrong. Jump: finite one-sided limits differ. Infinite: function grows without bound near the point."
+    },
+    {
+     "t": "formula",
+     "h": "Intermediate Value Theorem",
+     "body": "If f is continuous on [a, b] and k lies between f(a) and f(b), then f(c) = k for some c in [a, b].\nIn words: a continuous function cannot skip a value on its way."
+    },
+    {
+     "t": "step",
+     "h": "Use it to locate a root",
+     "body": "Let f(x) = x³ + x − 1. Then f(0) = −1 and f(1) = 1, so there is a root between 0 and 1.\nHalve the interval: f(0.5) = −0.375, so the root is between 0.5 and 1. f(0.75) = 0.17, so it is between 0.5 and 0.75. The root is 0.682.\nf is strictly increasing, so there is only one. In the same way, every real polynomial of ODD degree has a real root."
+    },
+    {
+     "t": "step",
+     "h": "A fixed point",
+     "body": "Let f be continuous on [0, 1] with values in [0, 1]. Put g(x) = f(x) − x. Then g(0) ≥ 0 and g(1) ≤ 0, so g(c) = 0 for some c, which means f(c) = c. For f(x) = cos x, c = 0.739."
+    },
+    {
+     "t": "assume",
+     "h": "What the theorem does not say",
+     "body": "It needs continuity on the whole interval: a function equal to −1 for x < 0 and 1 for x ≥ 0 never takes the value 0.\nIt gives at least one c, not exactly one.\nThe converse is false. Let f(x) = sin(1/x) and f(0) = 0. It skips no value between any two of its values, yet it is not continuous at 0."
     }
    ],
    "visuals": [
