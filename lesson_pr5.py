@@ -637,16 +637,16 @@ I.append(q(13, "multi", "moderate",
  "Consider the variance-to-mean ratio as a way of identifying a discrete family.",
  ["A, B and C only", "A and C only", "B and D only", "A, B, C and D"],
  "A",
- "A is true: the ratio is q, strictly below 1. B is true: it is 1/p, above 1 for every p, and free of r. C is true and is the geometric's exception. D is false — the ratio also depends on nothing else, but a value of 1 does not prove the Poisson, since a geometric with p = 0.5 has mean 2 and variance 2.",
+ "A is true: the ratio is q, strictly below 1. B is true: it is 1/p, above 1 for every p, and free of r. C is true: counted in trials, the geometric has mean 1/p and variance q/p². D is false — a value of 1 does not prove the Poisson, since a geometric that counts trials with p = 0.5 has mean 2 and variance 2.",
  statements=["A binomial's variance-to-mean ratio is q, so it is always below 1.",
-             "A negative binomial's ratio is 1/p, so it is always above 1 whatever r is.",
-             "A geometric's ratio is q/p, which equals 1 exactly when p = 0.5.",
+             "A negative binomial that counts failures has ratio 1/p, so it is always above 1 whatever r is.",
+             "A geometric that counts trials has ratio q/p, which equals 1 exactly when p = 0.5.",
              "A variance-to-mean ratio of exactly 1 proves the distribution is Poisson."],
  verdicts=verd(
   (True, "True. npq ÷ np = q, and q < 1 for any non-degenerate p, so a binomial can never be equidispersed."),
   (True, "True. (rq/p²) ÷ (rq/p) = 1/p, in which r cancels entirely, so r never affects whether a negative binomial is overdispersed."),
   (True, "True. q/p = 1 means q = p, so p = 0.5, where the mean and variance are both 2. Below 0.5 it is overdispersed and above 0.5 underdispersed."),
-  (False, "False. It rules out the binomial and the negative binomial conclusively, but a geometric with p = 0.5 also has variance equal to its mean, so a ratio of 1 narrows the field rather than settling it."))))
+  (False, "False. It rules out the binomial and the negative binomial that counts failures, but a geometric that counts trials with p = 0.5 also has variance equal to its mean, so a ratio of 1 narrows the field rather than settling it."))))
 
 I.append(q(14, "numeric", "moderate",
  "A lot of 50 contains 20 defectives and 10 items are drawn without replacement. The variance of the number of defectives found is:",
@@ -708,7 +708,7 @@ I.append(q(20, "single", "hard",
   "the error would have been caught by a larger sample",
   "the hypergeometric and binomial differ only for small p"],
  "A",
- "Each single draw is a success with probability K/N whether or not earlier draws are replaced, so the expected count is nK/N under both models. Replacement changes only the DEPENDENCE between draws, shrinking the variance by (N−n)/(N−1). A validation based on averages therefore confirms a model whose acceptance probabilities are wrong — and a larger sample makes the discrepancy worse, not better, since n/N grows."))
+ "Each single draw is a success with probability K/N whether or not earlier draws are replaced, so the expected count is nK/N under both models. Drawing without replacement changes only the DEPENDENCE between draws, shrinking the variance by (N−n)/(N−1). A validation based on averages therefore confirms a model whose acceptance probabilities are wrong — and a larger sample makes the discrepancy worse, not better, since n/N grows."))
 
 # Spread the answer keys; the validator caps any letter at 40% of the pool.
 LET = "ABCD"
