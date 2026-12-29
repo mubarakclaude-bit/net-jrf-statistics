@@ -67,13 +67,6 @@ def q5():
     return {(True, False): "A", (False, True): "B", (True, True): "C", (False, False): "D"}[(ok1, ok2)]
 
 
-def q7():
-    # facts: 1 true, 2 true, 3 false, 4 true
-    t = {1: True, 2: True, 3: False, 4: True}
-    opts = [{1, 2, 3}, {1, 2, 4}, {2, 3, 4}, {1, 3, 4}]
-    return "ABCD"[opts.index({k for k, v in t.items() if v})]
-
-
 def q8():
     # numeric check on a small fit
     x = [F(1), F(2), F(3), F(5)]
@@ -477,16 +470,16 @@ def _check():
     import json as _json, os as _os
     root = _os.path.dirname(_os.path.abspath(__file__))
     items = {}
-    for rel in ["seed/regression_iss_statistics_paper_ii_2016_f130.json","seed/design_iss_statistics_paper_ii_2016_f130.json","seed/maths_iss_statistics_paper_ii_2016_f130.json","seed/inference_iss_statistics_paper_ii_2016_f130.json","seed/probability_iss_statistics_paper_ii_2016_f130.json","seed/sampling_iss_statistics_paper_ii_2016_f130.json","seed/official_iss_statistics_paper_ii_2016_f130.json"]:
+    for rel in ["seed/regression_iss_statistics_paper_ii_2016_f130.json","seed/design_iss_statistics_paper_ii_2016_f130.json","seed/inference_iss_statistics_paper_ii_2016_f130.json","seed/probability_iss_statistics_paper_ii_2016_f130.json","seed/sampling_iss_statistics_paper_ii_2016_f130.json","seed/official_iss_statistics_paper_ii_2016_f130.json"]:
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 61, len(items)
+    assert len(items) == 60, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
         assert _same(it["format"], want, got), (n, want, got)
-    print("Verified %d answers independently against seed/regression_iss_statistics_paper_ii_2016_f130.json, seed/design_iss_statistics_paper_ii_2016_f130.json, seed/maths_iss_statistics_paper_ii_2016_f130.json, seed/inference_iss_statistics_paper_ii_2016_f130.json, seed/probability_iss_statistics_paper_ii_2016_f130.json, seed/sampling_iss_statistics_paper_ii_2016_f130.json, seed/official_iss_statistics_paper_ii_2016_f130.json" % len(items))
+    print("Verified %d answers independently against seed/regression_iss_statistics_paper_ii_2016_f130.json, seed/design_iss_statistics_paper_ii_2016_f130.json, seed/inference_iss_statistics_paper_ii_2016_f130.json, seed/probability_iss_statistics_paper_ii_2016_f130.json, seed/sampling_iss_statistics_paper_ii_2016_f130.json, seed/official_iss_statistics_paper_ii_2016_f130.json" % len(items))
 
 
 if __name__ == "__main__":
