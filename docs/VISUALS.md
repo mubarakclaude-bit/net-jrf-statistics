@@ -96,6 +96,7 @@ Read the paragraph and ask what the learner has to *imagine* to follow it. Draw 
 13. **Every lesson has something to change.** One slider scene, or one chart with `frames`, or one step-by-step trace, in the
     scene where changing something is the point. `visuals_play.py` adds these to the Statistics lessons that had none. Their
     ids start `play-`, and `visuals_lib.write()` keeps them when the lesson's own `visuals_<stem>.py` rebuilds that scene.
+    `visuals_parts.py` does the same for the main formula of a lesson taken apart (ids `parts-`, words in `audits/parts/`).
     An `explore` scene without a fitting slider leaves `viz` out and carries such a chart or trace instead. Never borrow a
     slider from another subject: `vcheck.js` refuses the subject-specific ones outside their own lessons.
     A comparison in words belongs in the scene's `table`; a `grid` is for short symbols (`visuals_text.py` shows both).

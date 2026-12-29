@@ -161,7 +161,7 @@ S.append({
  "steps": [
   {"say": "Form the exact test statistic.",
    "math": "t = r √(n − 2) / √(1 − r²)\n  = 0.6 × √10 / √(1 − 0.36)\n  = 0.6 × 3.16228 / 0.8\n  = 2.3717  on n − 2 = 10 degrees of freedom",
-   "why": "Note √(1 − r²) = √0.64 = 0.8 exactly, which keeps the arithmetic clean. The degrees of freedom are n − 2, not n − 1: two parameters were fitted, one for each variable's mean."},
+   "why": "Note √(1 − r²) = √0.64 = 0.8 exactly, which keeps the arithmetic clean. The degrees of freedom are n − 2, not n − 1: the test is the same as testing the slope in the regression of Y on X, and that line has two fitted parameters, an intercept and a slope."},
   {"say": "Compare with the critical value and get the p-value.",
    "math": "t*₀.₉₇₅,₁₀ = 2.2281\n2.3717 > 2.2281, so reject H₀ at 5%\ntwo-sided p = 0.0392",
    "why": "Significant, but only just. A p-value of 0.039 on a single test is weak evidence by any standard, and would not survive a correction for multiple comparisons."},
@@ -292,7 +292,7 @@ S.append({
  "items": [
   {"claim": "The exact test of H₀: ρ = 0 uses t = r√(n − 2)/√(1 − r²) on n − 2 degrees of freedom.",
    "tf": True,
-   "why": "True, and exact rather than approximate. The degrees of freedom are n − 2 because a mean was estimated for each of the two variables."},
+   "why": "True, and exact rather than approximate. The degrees of freedom are n − 2 because the matching regression line has two fitted parameters, an intercept and a slope."},
   {"claim": "r = 0 implies that the two variables are independent.",
    "tf": False,
    "why": "False. r = 0 means no LINEAR association in the sample. Y = X² on data symmetric about zero gives a correlation near zero with complete dependence. Only under bivariate normality does zero correlation imply independence, and even then it is zero ρ, not zero r, that does it."},
@@ -399,7 +399,7 @@ S.append({
   {"t": "step", "h": "And the skew",
    "body": "The cosine reading also explains statement A. Near θ = 0 the cosine is flat — its derivative vanishes — so a spread of angles near zero is squashed into a tiny spread of r values just below 1, while the same spread of angles at θ = π/2 maps to a wide spread of r near zero. A symmetric distribution of angles therefore becomes a skewed distribution of r whenever the angle is small, which is precisely when ρ is near 1. Fisher's arctanh is the function that undoes that squashing."},
   {"t": "def", "h": "Why this is worth knowing",
-   "body": "Three exam facts collapse into one picture: the exponent is a dimension, the n = 3 and n = 4 results are properties of uniform directions in a plane and on a sphere, and the skew is the flatness of the cosine at its peak. It also makes the degrees of freedom self-evident — the subspace has dimension n − 1, and fitting the two means is what removed the other direction."}],
+   "body": "Three exam facts collapse into one picture: the exponent is a dimension, the n = 3 and n = 4 results are properties of uniform directions in a plane and on a sphere, and the skew is the flatness of the cosine at its peak. It also makes the degrees of freedom self-evident — centring leaves a subspace of dimension n − 1, and the direction of X takes one more, which leaves n − 2 for the part of Y not explained by X."}],
  "ask": {
   "q": "Archimedes' theorem gives the n = 4 uniform result. What would the same argument give for n = 5, where the centred vectors live in four dimensions?",
   "nudge": "The density is proportional to (1 − r²)^((d−3)/2) with d = 4. What shape is that?"}})
@@ -485,7 +485,7 @@ LES = {
    "Read the shape off the exponent (n − 4)/2 rather than memorising three separate densities.",
    "Convert the critical t into a critical |r| once per sample size: |r|crit = t*/√(n − 2 + t*²).",
    "At n = 4 the null is uniform, so the two-sided p-value is just 1 − |r|.",
-   "Check the degrees of freedom by counting fitted parameters: two means fitted, so n − 2.",
+   "Check the degrees of freedom by counting fitted parameters: a line has an intercept and a slope, so n − 2.",
    "If a question mentions an interval for ρ, or any ρ₀ other than zero, it wants Fisher's z.",
    "A negative r with two positive slopes is impossible — both slopes carry the sign of the covariance."],
   "shortcuts": [

@@ -346,7 +346,7 @@ al = F(1, 2)
 check("mv-53 example", al * al / (1 + al * al) == F(1, 5))
 add("csir-mv-53", ["Model: Y = αX + ε with ε ~ N(0, 1) independent of X, so Var(Y) = α² + 1 and Cov(X, Y) = α.",
                    "R² for one regressor is ρ² = α²/(1 × (α² + 1)) = α²/(1 + α²): explained variance over total.",
-                   "Check: α = 1/2 gives (1/4)/(5/4) = 1/5. Trap: α² (option A) forgets the noise variance."],
+                   "Check: α = 1/2 gives (1/4)/(5/4) = 1/5. Trap: α² (option A) is not divided by Var(Y)."],
     key="α²/(1 + α²)")
 
 # ---------- Markov chains and Poisson processes ----------
@@ -1127,7 +1127,7 @@ add("csir-mv-10", ["Tool: Y: E = E(X) = 2, Var = E(X) + Var(X) = 2 + 2 = 4. V: E
     + elim("csir-mv-10", [("A", "2 ≥ 2"), ("B", "2 ≤ 2"), ("C", "4 ≥ 4")]), L="C")
 
 add("csir-mv-13", ["Tool: only first and second moments are fixed: E(Y) = 0, Var(Y) = n; normality of Y or χ² for V needs joint normality."]
-    + elim("csir-mv-13", [("A", "uncorrelated normals need not be jointly normal"), ("B", "same reason"), ("C", "third moments are not fixed")]), L="B")
+    + elim("csir-mv-13", [("A", "uncorrelated normals need not be jointly normal"), ("B", "same reason"), ("C", "E(Xᵢ³Xⱼ³) is not fixed")]), L="B")
 
 check("mv-15", 4 * 3 + 4 * 2 ** 2 == 28)
 add("csir-mv-15", ["Random sum: Var(Y) = E(N)Var(X) + Var(N)(E X)².",

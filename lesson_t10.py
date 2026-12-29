@@ -109,7 +109,7 @@ S.append({
   {"t": "step", "h": "The denominator is over Θ, not over Θ₁ — and this is asked",
    "body": "A very common error, and one of the two false options in June 2026 Q30's neighbourhood, is to write the denominator as a maximum over the ALTERNATIVE set Θ₁. It is over the whole space Θ, which contains Θ₀. That is what guarantees the ratio cannot exceed 1. Some textbooks do define a variant with Θ₁ underneath, and it is a different statistic with a different range; for NET, the definition above is the one being tested."},
   {"t": "formula", "h": "The range",
-   "body": "0 < λ ≤ 1.\nThe upper bound holds because Θ₀ sits inside Θ, so the denominator's maximum is taken over more options and can only be larger or equal. The lower bound is strict because a likelihood that is maximised over a larger set is still a positive number. Any option claiming 0 < λ < ∞ is false, and that is exactly the distractor Q30 used."},
+   "body": "0 < λ ≤ 1.\nThe upper bound holds because Θ₀ sits inside Θ, so the denominator's maximum is taken over more options and can only be larger or equal. The lower bound is strict because the numerator is then a positive likelihood. (If the data are impossible under H₀, such as a value above θ₀ from a uniform on (0, θ₀), then λ = 0.) Any option claiming 0 < λ < ∞ is false, and that is exactly the distractor Q30 used."},
   {"t": "step", "h": "Which way to reject",
    "body": "Reject H₀ for SMALL λ. Small means the restriction cost a lot of explanatory power. The test is: reject when λ ≤ c, with c chosen so the size is α. Because λ is bounded above by 1, 'small' and 'close to zero' mean the same thing here, and a value near 1 is evidence for the null, not against it."},
   {"t": "def", "h": "What λ = 1 means",
@@ -366,7 +366,7 @@ S.append({
  "title": "What you should now be able to do unaided",
  "objective": "Close the loop before the mastery test.",
  "body": [
-  "Write the likelihood ratio statistic as the maximised likelihood under the null over the maximised likelihood over the whole space, and say why its range is 0 < λ ≤ 1.",
+  "Write the likelihood ratio statistic as the maximised likelihood under the null over the maximised likelihood over the whole space, and say why its range is 0 < λ ≤ 1 when the data are possible under the null.",
   "Reject for small λ, equivalently for large −2 log λ, and explain what λ = 1 means and what it does not mean.",
   "Carry out the maximisation in both the easy case, where the null fixes every parameter, and the harder case, where a nuisance parameter must be re-estimated under the restriction.",
   "Reproduce the three normal results: σ² known gives the z test, σ² unknown gives the t test, and a test of the variance gives a two-tailed region on Σ(xᵢ − x̄)².",

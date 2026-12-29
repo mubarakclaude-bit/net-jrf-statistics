@@ -38,7 +38,7 @@ assert (1 - p2) == F(7, 10) and fac == [F(13, 10), F(1, 5), F(6, 5)]
 VIS["s14"] = [anatomy("ar2-variance", "The AR(2) variance, with each factor of the denominator tied to a stationarity condition",
     "The formula gamma zero equals sigma squared times one minus phi two, over the product of one plus phi two, one minus phi two minus phi one, and one minus phi two plus phi one. At phi equal 0.5 and 0.3 the factors are 1.3, 0.2 and 1.2 and the variance is 2.2436.",
     [("γ₀", "2.2436σ² at φ = (0.5, 0.3)", "dim"), ("=", None, None), ("σ²(1 − φ₂)", "numerator: 0.7", "ac"), ("/", None, None),
-     ("(1 + φ₂)", "positive iff |φ₂| < 1: here 1.3", "ok"), ("(1 − φ₂ − φ₁)", "positive iff φ₁ + φ₂ < 1: here 0.2", "ok"), ("(1 − φ₂ + φ₁)", "positive iff φ₂ − φ₁ < 1: here 1.2", "ok")],
+     ("(1 + φ₂)", "positive iff φ₂ > −1: here 1.3", "ok"), ("(1 − φ₂ − φ₁)", "positive iff φ₁ + φ₂ < 1: here 0.2", "ok"), ("(1 − φ₂ + φ₁)", "positive iff φ₂ − φ₁ < 1: here 1.2", "ok")],
     at=3, caption="The variance is positive exactly when all three factors are. At (0.5, 0.3) the middle factor, 0.2, is the small one: the pair is close to the edge φ₁ + φ₂ = 1, which is why the variance is high.")]
 
 # s7 blocks[1]: three regimes of the AR(2) ACF
@@ -68,7 +68,7 @@ VIS["s11"] = [chart("mse-to-gamma0", "line", "The k-step forecast error variance
     ks, [series("error variance of the k-step forecast", mse), series("γ₀ = 1.9608", [g0] * len(ks), "alt")], at=3, xlab="k, the forecast horizon", ylab="variance", ymin=0, ymax=2.2,
     caption="At k = 1 the error is the unpredictable shock, σ² = 1. By k = 10 the forecast knows no more than the mean does, and the error variance has reached the process variance.")]
 
-write("seed/lesson_ts4.json", VIS, "1.8",
+write("seed/lesson_ts4.json", VIS, "1.9",
       "visuals added (visuals_ts4.py) — the variance amplification curve 1/(1 - phi^2), the sign pattern at phi = +-0.7, the factored AR(2) variance, "
       "an animated ACF over the three AR(2) root regimes and the forecast error variance rising to gamma0. Asserts 1.3333, 2.7778, 10.2564, identical |rho| at +-0.7, "
       "alternating signs, the three factors 1.3, 0.2, 1.2 giving 2.2436, the discriminant signs and sign changes of each regime, and the error variances 1 and 1.49 with the limit 1.9608.")

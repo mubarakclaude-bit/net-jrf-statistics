@@ -68,7 +68,10 @@ Hard floors, all validator-enforced:
   gives one short heading per paragraph (the first is "The situation"), `facts` may show 2–4 `[label, figure]` pairs that the case
   states, `q` and `answer` end it (the answer stays closed until asked for) and `close` is an optional line to take away
 - ≥ 1 `flow` diagram
+- `overview` present: what the lesson's own page opens with. `idea` (one sentence, 26 words at most) and `why` (22); `level` 1–3 with
+  `levelWhy`; `look`, one to four rows of a real, checked small example with a `note`; `route`, 4–7 steps of `[scene id, what to do]`
 - `howto`, `traps`, `revision` and `provenance` all present
+- a "section N" in the text means the number on screen, where the first section is 1
 - every non-self-check scene carries `ask: {q, nudge}`
 
 A scene may set `"ext": True` to mark it optional; it is then excluded from the core count and

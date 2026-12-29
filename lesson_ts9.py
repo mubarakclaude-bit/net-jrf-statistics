@@ -111,7 +111,7 @@ S.append({
          "caption": "An AR(1) with φ = 0.9 — a highly persistent but ergodic process. Its autocorrelations decay, slowly: 0.90, 0.81, 0.73, 0.66. The non-ergodic counterexample would show a flat line at 0.5 instead."},
  "body": [
   "At φ = 0.9 the ACF reads 0.90, 0.81, 0.73, 0.66, 0.59. Persistent, and clearly slow to decay — but decaying. This process IS ergodic, and the sample mean does converge to the process mean. It just converges slowly: at n = 200 the variance of the sample mean is 0.476, against the 0.0263 it would be for independent observations of the same variance. Nearly twenty times larger.",
-  "Now lower φ to 0.5. The ACF becomes 0.50, 0.25, 0.125, 0.0625 — decaying fast. At n = 200 the variance of the mean is 0.0199, close to the 0.0167 that independence would give. Memory fades quickly, so the observations are nearly as informative as independent ones.",
+  "Now lower φ to 0.5. The ACF becomes 0.50, 0.25, 0.125, 0.0625 — decaying fast. At n = 200 the variance of the mean is 0.0199, about three times the 0.0067 that independence would give. Memory fades quickly, so the loss is far smaller than at φ = 0.9: the 200 observations are worth about 67 independent ones.",
   "Raise φ to 0.99. The ACF is almost flat over the plotted lags, which is what a near-unit-root process looks like and also what a NON-ergodic process looks like over a finite window. That similarity is the practical difficulty: ergodicity is an asymptotic property, and no finite sample can settle it.",
   "The distinction is nonetheless real. At φ = 0.99 the autocorrelations do eventually reach zero — ρ₅₀₀ = 0.0066 — so the process forgets, and the sample mean converges. The counterexample's ρₖ = 0.5 never moves. One process is slow; the other never finishes.",
   "The lesson for practice is that near-unit-root and non-ergodic data look alike and both make standard errors computed as σ̂/√n badly misleading. The correction differs — a long-run variance estimator for the first, more realisations for the second — so distinguishing them matters, and it has to be done from knowledge of the process rather than from the data alone."],
@@ -245,7 +245,7 @@ S.append({
              "answer": "Yes — γₖ = 0 for k ≥ 2, so γₖ → 0",
              "accept": ["yes", "yes, gamma_k = 0 beyond lag 1", "ergodic"],
              "hint": "What are the autocovariances of a finite MA beyond its order?"},
-   "why": "A finite MA has γₖ exactly zero beyond lag q, so the sufficient condition holds trivially and the process is ergodic. The long-run variance is γ₀ + 2γ₁ = σ²(1 + θ²) − 2θσ² = σ²(1 − θ)², so Var(ȳₙ) ≈ σ²(1 − θ)²/n — smaller than σ²(1+θ²)/n, since the negative γ₁ reduces it."}],
+   "why": "A finite MA has γₖ exactly zero beyond lag q, so the sufficient condition holds trivially and the process is ergodic. The long-run variance is γ₀ + 2γ₁ = σ²(1 + θ²) − 2θσ² = σ²(1 − θ)², so Var(ȳₙ) ≈ σ²(1 − θ)²/n — smaller than σ²(1+θ²)/n when θ > 0, since γ₁ is then negative."}],
  "after": "The structure to carry: ergodicity for the mean is Var(ȳₙ) → 0, the sufficient condition is that the autocovariances decay, and the size of the effect is captured by the long-run variance. Negative autocorrelation helps rather than hurts, and a finite MA is always ergodic."})
 
 S.append({
@@ -337,9 +337,9 @@ S.append({
  "hints": [
   "For (a) and (c), σ²/(1 − φ)².",
   "For (e), γ₀ + 2γ₁ = σ²(1 − θ)².",
-  "For (f), does a random walk have a mean to converge to?"],
+  "For (f), is a random walk stationary?"],
  "answer": "(a) 1/0.16 = 6.25. (b) 0.25n, since (1−0.6)/(1+0.6) = 0.25. (c) Long-run variance 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0. (d) 0.25. (e) (1 − 0.5)² = 0.25. (f) The question does not arise — a random walk is not stationary.",
- "check": "Part (c) is worth doing carefully: σ²/(1−φ)² = 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0 — the variance of the sample mean of 400 observations equals the shock variance, and n_eff is only 400(0.05)/1.95 ≈ 10. Part (f) is the trap: ergodicity is defined for a STATIONARY process, and a random walk has a variance that grows with t, so it has no constant mean for a sample mean to converge to. Topic 7.6 shows its sample mean does not settle at all.",
+ "check": "Part (c) is worth doing carefully: σ²/(1−φ)² = 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0 — the variance of the sample mean of 400 observations equals the shock variance, and n_eff is only 400(0.05)/1.95 ≈ 10. Part (f) is the trap: ergodicity is defined for a STATIONARY process, and a random walk has a variance that grows with t, so it is not stationary, even though without drift its mean is constant. Topic 7.6 shows its sample mean does not settle at all.",
  "solution": [
   {"say": "(a), (b) and (c): the AR(1) cases.",
    "math": "φ=0.6: σ²/(1−φ)² = 1/0.16 = 6.25; n_eff = n(0.4)/(1.6) = 0.25n\nφ=0.95, n=400: 1/(0.05)² = 400; Var ≈ 400/400 = 1.0\n  n_eff = 400(0.05)/1.95 = 10.3",
@@ -348,7 +348,7 @@ S.append({
    "math": "Z + εₜ, Var(Z) = 0.25: Var(ȳₙ) = 0.25 + 1/n → 0.25\nMA(1), θ=0.5: γ₀ = 1.25, γ₁ = −0.5\n  long-run variance = 1.25 + 2(−0.5) = 0.25 = (1 − 0.5)²",
    "why": "The two limits coincide numerically at 0.25 but mean entirely different things: in (d) it is a floor the variance of the mean cannot go below, and in (e) it is the numerator of a variance that still shrinks as 0.25/n."},
   {"say": "(f) The random walk.",
-   "math": "Var(yₜ) = tσ², growing without bound\n⟹ not stationary ⟹ no constant mean to converge to",
+   "math": "Var(yₜ) = tσ², growing without bound\n⟹ not stationary ⟹ ergodicity is not defined for it",
    "why": "Ergodicity is a property of stationary processes, so the question is ill-posed for a random walk. Topic 7.6 shows the sample mean of a random walk does not converge: it is itself a random quantity whose variance grows with n."}]})
 
 S.append({

@@ -106,7 +106,7 @@ scene(kind="theory", title="The three lines that do all the work", mins=6,
   {"t":"formula","h":"Step 1 — take logs","body":"ℓ(θ) = log L(θ) = Σᵢ log f(xᵢ; θ)"},
   {"t":"formula","h":"Step 2 — the score equation","body":"∂ℓ/∂θ = 0,   solved for θ"},
   {"t":"formula","h":"Step 3 — confirm it is a maximum","body":"∂²ℓ/∂θ² < 0  evaluated at the root"},
-  {"t":"assume","h":"The condition that decides whether any of this applies","body":"The support of f must not depend on θ. If the set of possible x values moves when θ moves, ℓ has a jump and the derivative never reaches zero at the maximum. Scene 9 shows exactly that happening."},
+  {"t":"assume","h":"The condition that decides whether any of this applies","body":"The support of f must not depend on θ. If the set of possible x values moves when θ moves, ℓ can jump, and the maximum can sit at that jump, where the derivative is not zero. Scene 9 shows exactly that happening."},
   {"t":"note","h":"Why step 3 is not optional","body":"∂ℓ/∂θ = 0 finds stationary points. For the standard one-parameter families the root is the maximum and the check is one line, but examiners do set items where the stationary point is a minimum or where the maximum is at an endpoint. Writing the second derivative costs you five seconds."},
   {"t":"trap","h":"The error that costs a mark without feeling like an error","body":"Differentiating with respect to x instead of θ. By the time you have written ℓ(θ) your variable is θ. The xᵢ are now constants."}))
 
