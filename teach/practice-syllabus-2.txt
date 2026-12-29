@@ -1,0 +1,228 @@
+// Practice for Midzuno sampling, McNemar's test, Mallows' Cp, analysis of covariance and MANOVA. Concept cards first.
+@ sampling-t6.midzuno | Midzuno sampling
+% Midzuno
+R First draw proportional to x, the rest by simple random sampling. P(s) = x̄/(X̄ × C(N, n)), and the ratio estimator Xȳ/x̄ is exactly unbiased.
+I Samples with large x̄ are drawn more often, by exactly the factor that the ratio estimator divides by.
+S A first draw by size followed by simple random draws, or an unbiased ratio estimator.
+K Inclusion probability: πᵢ = pᵢ + (1 − pᵢ)(n − 1)/(N − 1).
+M Drawing every unit with probability proportional to size. Only the first draw uses the sizes.
+M Using πᵢ = npᵢ.
+@ inference-t16.mcnemar | McNemar's test for paired yes/no data
+% McNemar
+R With b and c the two counts of pairs that disagree, the statistic is (b − c)²/(b + c), with 1 degree of freedom.
+I Pairs that gave the same answer twice say nothing about a change. Only the changers count.
+S The same subjects, or matched pairs, with a yes/no result under two conditions.
+K For small b + c use the exact test: under no change, b is Binomial(b + c, 1/2).
+M Using the chi-square test of independence on paired results.
+M Dividing by the total number of pairs and not by b + c.
+@ regression-t4.cp | Mallows' Cp
+% Mallows
+R Cp = SSE/s² − n + 2p, where p counts the intercept and s² is the error mean square of the full model.
+I A small model pays through bias, and a large one through variance. Cp estimates the two together.
+S Several submodels with their SSE, and an error variance from the full model.
+K A model without bias has Cp close to p. The full model always has Cp = p.
+M Leaving the intercept out of p.
+M Using the submodel's own error mean square as s².
+@ design-t1.ancova | Analysis of covariance
+% analysis of covariance|ANCOVA
+R Slope: E_xy/E_xx. Adjusted error: E_yy − E_xy²/E_xx, with one degree of freedom fewer. Adjusted mean: ȳᵢ − slope × (x̄ᵢ − x̄).
+I Compare the treatments as if all of them had the same covariate mean.
+S A second measurement on each unit, taken before the treatment or not affected by it.
+K A treatment whose covariate mean is above average is moved down when the slope is positive.
+M Forgetting that the slope costs one error degree of freedom.
+M Adjusting the treatment line alone. Adjust the total and the error, then subtract.
+@ multivariate-t8.manova | MANOVA and Wilks' Λ
+% MANOVA
+R Λ = |E|/|E + H| = Π 1/(1 + λᵢ), where λᵢ are the eigenvalues of E⁻¹H. Small values speak against equal mean vectors.
+I It is a one-way ANOVA with matrices in place of sums of squares, and determinants to measure their size.
+S Several responses on each unit and several groups.
+K The degrees of freedom are those of the ANOVA. For two groups, Λ = 1/(1 + T²/(n₁ + n₂ − 2)).
+M Rejecting for large Λ.
+M Adding determinants: |E + H| is not |E| + |H|.
+== sampling_syllabus_practice
+# syl-mz-01 sampling-t6.midzuno
+Q Add the probabilities of the two orders in which the sample can be drawn.
+W The sizes add up to 10, so the first draw takes the unit of size 3 with probability 3/10 and the unit of size 4 with probability 4/10.
+W The second draw takes one of the 3 units left, each with probability 1/3.
+W The probability is (3/10)(1/3) + (4/10)(1/3) = 7/30.
+W Check with P(s) = x̄/(X̄ × C(N, n)): 3.5/(2.5 × 6) = 7/30.
+= 3/10/3+4/10/3
+A [1/C(4,2)] This is simple random sampling, where all 6 samples are equally likely.
+C [3/10*4/7+4/10*3/6] This also uses the sizes at the second draw.
+D [2*(3/10)*(4/10)] This is drawing with replacement, proportional to size both times.
+# syl-mz-02 sampling-t6.midzuno
+Q Split into two cases: the unit comes first, or it comes later.
+W It is drawn first with probability 0.25.
+W If not, with probability 0.75, then 3 more units are taken at random from the other 9, and it is among them with probability 3/9.
+W The total is 0.25 + 0.75 × 1/3 = 0.5.
+= 0.25+0.75*3/9
+A [4*0.25] This is np, which holds for schemes with πᵢ proportional to size.
+B [4/10] This is n/N, for simple random sampling at every draw.
+C [0.25+3/9] The factor 0.75 for "not drawn first" is missing.
+# syl-mz-03 sampling-t6.midzuno
+Q Look for the scheme whose P(s) cancels the denominator x̄.
+W Under the Midzuno scheme P(s) = x̄/(X̄ × C(N, n)).
+W In the expected value, each sample contributes P(s) × Xȳ/x̄. The x̄ cancels, and Xȳ/(X̄ × C(N, n)) = Nȳ/C(N, n) is left.
+W Summed over all samples this is N times the average of the sample means ȳ, which is NȲ = Y.
+= why every sample's x̄ cancels, and the average of ȳ over all C(N, n) samples is Ȳ; confirmed by listing all samples in verify_syllabus_practice2.R
+B Here all samples are equally likely, nothing cancels x̄, and the ratio estimator has a bias of order 1/n.
+C The draws are independent, but x̄ stays in the denominator, and the bias remains.
+D The samples are equally likely, so x̄ in the denominator again causes a bias.
+# syl-mz-04 sampling-t6.midzuno
+Q Multiply the sample ratio by the known total of x.
+W The sample ratio is Σy/Σx = 30/12 = 2.5.
+W The estimate of the total is X times this ratio: 100 × 2.5 = 250.
+W Under the Midzuno scheme this estimate is exactly unbiased.
+= 100*30/12
+A [20*30/4] This is Nȳ, which does not use x.
+B [100*12/30] The ratio is upside down.
+D [30/12] This is the ratio itself, not the total.
+== inference_syllabus_practice
+# syl-mc-01 inference-t16.mcnemar
+Q Pick out the two groups that changed their answer.
+W The counts of changers are b = 25 and c = 10.
+W The statistic is (b − c)²/(b + c) = 15²/35.
+W 225/35 = 6.43. This is above 3.841, the 5% point of chi-square with 1 degree of freedom.
+= (25-10)**2/(25+10)
+A [(25-10)**2/100] This divides by all 100 people. The variance of b − c uses only the changers.
+B [(40-25)**2/(40+25)] This uses the people who did not change.
+C [(abs(25-10)-1)**2/35] This has the continuity correction, which the question leaves out.
+# syl-mc-02 inference-t16.mcnemar
+Q Treat the 8 disagreeing pairs as 8 tosses of a fair coin.
+W With no change, each disagreeing pair goes either way with probability 1/2.
+W P(X ≤ 1) = (1 + 8)/2⁸ = 9/256 = 0.0352.
+W The two-sided p-value is twice this: 0.0703.
+= 2*(C(8,0)+C(8,1))/2**8
+B [(C(8,0)+C(8,1))/2**8] This is the one-sided p-value.
+C [2*C(8,1)/2**8] This leaves out the more extreme case of 0 pairs.
+D [1/2**8] This is the probability of 0 pairs in one direction.
+# syl-mc-03 inference-t16.mcnemar
+Q Look for two yes/no results on the same subject.
+W The chi-square test of independence needs independent subjects, each counted once.
+W When the same patient is judged under both treatments, the two results belong together.
+W McNemar's test compares the patients cured under only the first treatment with those cured under only the second.
+= why paired binary outcomes on the same subjects are the setting of McNemar's test
+A The two samples are independent, so the usual chi-square test applies.
+B Each person is counted once and classified in two ways, which is the setting of the test of independence.
+D This is a goodness of fit test with one variable.
+# syl-mc-04 inference-t16.mcnemar
+Q Write the two probabilities of yes and set them equal.
+W The probability of yes on the first occasion is the row total p₁₁ + p₁₂.
+W On the second occasion it is the column total p₁₁ + p₂₁.
+W They are equal exactly when p₁₂ = p₂₁. The test compares the counts of these two cells.
+= why p11 + p12 = p11 + p21 reduces to p12 = p21
+A These are the subjects who gave the same answer twice. They do not enter the test.
+C This is independence of the two occasions, which is a different hypothesis.
+D This is stronger than needed. The test says nothing about p₁₁ and p₂₂.
+== regression_syllabus_practice
+# syl-cp-01 regression-t4.cp
+Q Put the numbers into Cp = SSE/s² − n + 2p.
+W SSE/s² = 120/4 = 30, where s² comes from the full model.
+W The penalty is 2p = 8, because p = 4 counts the intercept.
+W Cp = 30 − 30 + 8 = 8.
+= 120/4-30+2*4
+A [120/4-30+4] This adds p and not 2p.
+C [120/4-30+2*3] This leaves the intercept out of p.
+D [120/4+2*4] The − n is missing.
+# syl-cp-02 regression-t4.cp
+Q Find s² from the full model, then work out Cp for each model.
+W The full model has 25 − 5 = 20 error degrees of freedom, so s² = 40/20 = 2.
+W p = 2: 35 − 25 + 4 = 14. p = 3: 22 − 25 + 6 = 3.
+W p = 4: 21.5 − 25 + 8 = 4.5. p = 5: 20 − 25 + 10 = 5.
+W The smallest value, 3, belongs to the model with 3 parameters.
+= near([70,44,43,40].map((s,i)=>s/2-25+2*(i+2)),[14,3,4.5,5])
+A It has Cp = 14, far above p = 2. It leaves out a predictor that matters.
+B Its Cp is 4.5. The fourth parameter lowers SSE by only 1, which does not pay for it.
+C It has the smallest SSE, but that is true of the full model every time.
+# syl-cp-03 regression-t4.cp
+Q Write SSE of the full model in terms of s².
+W The full model has p = 5 + 1 = 6 parameters.
+W Its error mean square is s² = SSE/(n − 6), so SSE/s² = n − 6.
+W Cp = (n − 6) − n + 2 × 6 = 6.
+= (40-6)-40+2*6
+B ~ This counts the 5 predictors and forgets the intercept.
+C ~ Cp is not a measure of bias alone. For a model without bias it is p, not 0.
+D ~ SSE divided by its own degrees of freedom and by s² is 1. Cp divides SSE by s² only.
+# syl-cp-04 regression-t4.cp
+Q Compare Cp with its value for a model without bias.
+W Without bias, SSE is about (n − p)σ², so Cp is about (n − p) − n + 2p = p.
+W Missing predictors that matter add their effect to SSE.
+W So SSE/s², and with it Cp, rises above p.
+= why E(SSE) = (n − p)σ² plus the squared bias, so Cp exceeds p by about the squared bias over σ²
+A Extra predictors leave Cp close to p. They raise p itself.
+B Cp does not look at the order of the errors. The Durbin–Watson statistic does.
+D Collinearity inflates the variances of the coefficients. It does not raise SSE.
+== design_ancova_practice
+# syl-ac-01 design-t1.ancova
+Q Take away the part of the error that the covariate explains.
+W The slope is E_xy/E_xx = 30/20 = 1.5.
+W The covariate explains E_xy²/E_xx = 900/20 = 45.
+W The adjusted error sum of squares is 60 − 45 = 15.
+= 60-30**2/20
+A [30**2/20] This is the part explained by the covariate, not what is left.
+B [60-30/20] E_xy is not squared.
+D [60-30] This subtracts E_xy itself.
+# syl-ac-02 design-t1.ancova
+Q Start from the usual error degrees of freedom.
+W Without a covariate the error has 24 − 4 = 20 degrees of freedom.
+W The slope of the covariate is estimated from the error line, which uses 1.
+W So 19 remain.
+= 24-4-1
+B [24-4] This is the error without a covariate.
+C [24-1-1] This belongs to the adjusted total line.
+D [24-1] This is the total without a covariate.
+# syl-ac-03 design-t1.ancova
+Q Move the treatment to the average covariate value.
+W Treatment 1 has a covariate mean 8 − 6 = 2 above the overall mean.
+W With slope 1.5 this raises its mean response by 1.5 × 2 = 3.
+W The adjusted mean takes this away: 20 − 3 = 17.
+= 20-1.5*(8-6)
+A [20+1.5*(8-6)] The sign is wrong. A covariate mean above average is corrected downwards here.
+B [20-1.5*8] This moves the treatment to covariate value 0, not to the average.
+C [20-(8-6)] The slope is missing.
+# syl-ac-04 design-t1.ancova
+Q Look at the model: how many slopes does it have?
+W The model is yᵢⱼ = μ + αᵢ + γxᵢⱼ + eᵢⱼ, with one slope γ.
+W Two treatments then have parallel lines, and αᵢ − αⱼ is the vertical distance at every x.
+W With different slopes this distance would change with x, and one adjusted comparison would not describe it.
+= why the model has one slope for every treatment
+A The covariate means may differ. The adjustment is there to correct for that.
+C Then the covariate would explain nothing, and it would only cost a degree of freedom.
+D The covariate is treated as fixed. The normal distribution is assumed for the errors.
+== multivariate_syllabus_practice
+# syl-mv-01 multivariate-t8.manova
+Q Work out two determinants.
+W |E| = 4 × 5 − 2 × 2 = 16.
+W E + H has rows (8, 4) and (4, 7), so |E + H| = 56 − 16 = 40.
+W Λ = 16/40 = 0.4.
+= det([[4,2],[2,5]])/det([[8,4],[4,7]])
+B [det([[4,2],[2,2]])/det([[4,2],[2,5]])] This is |H|/|E|.
+C [det([[4,2],[2,5]])/det([[4,2],[2,2]])] This is |E|/|H|. Λ is never above 1.
+D [16/(16+4)] This adds the determinants. |E + H| is the determinant of the sum.
+# syl-mv-02 multivariate-t8.manova
+Q Turn each eigenvalue into 1/(1 + λ) and multiply.
+W |E + H|/|E| = |I + E⁻¹H|, which is the product of (1 + λᵢ).
+W The product is 4 × 1.25 = 5.
+W Λ is its reciprocal: 1/5 = 0.2.
+= 1/((1+3)*(1+0.25))
+A [3/4+0.25/1.25] This is Pillai's trace, the sum of λ/(1 + λ).
+B [3+0.25] This is the Lawley–Hotelling trace, the sum of the eigenvalues.
+D [3*0.25] This is |H|/|E|, the product of the eigenvalues.
+# syl-mv-03 multivariate-t8.manova
+Q Use the link between Λ and T² for two groups.
+W With two groups E⁻¹H has one eigenvalue that is not 0, and it equals T²/(n₁ + n₂ − 2).
+W Here it is 12/24 = 0.5.
+W Λ = 1/(1 + 0.5) = 0.667.
+= 1/(1+12/24)
+A [1/(1+12)] T² is not divided by n₁ + n₂ − 2.
+B [0.5/1.5] This is 1 − Λ, the part between the groups.
+C [1/(1+12/26)] This divides by n₁ + n₂ = 26. Two degrees of freedom go to the two mean vectors.
+# syl-mv-04 multivariate-t8.manova
+Q Count as in a one-way ANOVA.
+W There are 3 groups, so H has 3 − 1 = 2 degrees of freedom.
+W There are 30 subjects, so E has 30 − 3 = 27.
+W The number of responses sets the size of the matrices, 4 × 4, and not these degrees of freedom.
+= [3-1,30-3]
+A [[3,30-3]] The groups have 3 − 1 degrees of freedom, not 3.
+C [[2*4,27*4]] This multiplies by the number of responses.
+D [[3,30-1]] The 29 belongs to the total line.
