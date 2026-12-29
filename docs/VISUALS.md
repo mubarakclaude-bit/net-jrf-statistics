@@ -25,6 +25,10 @@ Then the next module. **One commit and one PR per module** (Vercel allows 100 de
 `visuals_<stem>.py` does through `tools/visuals_lib.py`: it rewrites only the `visuals` list of the scenes it
 names, bumps `version`, and prepends one line to `provenance`. Re-running it is safe.
 
+A picture whose id starts with `line-` comes from `visuals_line.py`. That script holds one picture for each section that had only text, for many
+lessons at once, and touches no other picture. Correct such a picture there. A lesson's text may have been corrected in the seed
+after its own script was written: before running an old `visuals_<stem>.py`, compare what it writes with `git diff`.
+
 ## Spending as little as possible
 
 The pass touches 130 lessons, so its cost per lesson matters more than any single choice.

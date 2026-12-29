@@ -124,7 +124,7 @@ function vizHTML(q){
     '</div>';
 }
 function vizParts(C,st,v){
-  const out=C.draw(st)||{},want=v.show?vizShow(v):C.shows?C.shows(out.read||[]):vizShow(v);
+  const out=vizDraw(C,st)||{},want=v.show?vizShow(v):C.shows?C.shows(out.read||[]):vizShow(v);
   return {svg:out.svg||"",read:(out.read||[]).filter(r=>want.indexOf(String(r[0]))>=0)
     .map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")};
 }

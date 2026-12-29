@@ -31,7 +31,7 @@ VIS["s3"] = [steps("sylvester-run", "Sylvester's criterion on a 3 × 3 matrix",
 VIS["s5"] = [anatomy("spectral-q", "Q after the orthogonal change of axes",
     "Q of x equals y transpose Lambda y, which is lambda 1 y1 squared plus lambda 2 y2 squared; for [[2,1],[1,2]] the eigenvalues are 1 and 3.",
     [("xᵀAx", "the form in the original axes", "dim"), ("=", None, None), ("1·y₁² + 3·y₂²", "eigenvalues 1 and 3 as coefficients", "ac"), ("with", None, None), ("y = Qᵀx", "rotated axes, no stretching", "ok")], at=0,
-    caption="The signs of the coefficients are the signs of the eigenvalues, which is the inertia. For this matrix: %s." % np.round(np.linalg.eigvalsh(np.array([[2, 1], [1, 2]])), 6).tolist())]
+    caption="The signs of the coefficients are the signs of the eigenvalues, which is the inertia. For this matrix they are %.0f and %.0f." % tuple(np.linalg.eigvalsh(np.array([[2, 1], [1, 2]]))))]
 Bm = np.array([[0, 0], [0, -1]]); Am = np.array([[0, 1], [1, 0]])
 assert np.linalg.det(Bm) == 0 and Bm[0, 0] == 0
 VIS["s7"] = [compare("minor-trap", "Leading minors alone mislead for semidefinite",

@@ -34,6 +34,8 @@ const MIDENT = /[A-Za-z0-9α-ωΑ-Ω∂ℓΣ∑∏√ℝȳȲŷŶθλμσπβγδ
 /* any raised character. ⁿ⁺¹ is one exponent, so "Σ(−1)ⁿ⁺¹/n" is never "ⁿ⁺ and then 1 over n"; and ⁻¹/² is one exponent too */
 const MRAISED = /[²³¹\u2070-\u207f\u1d2c-\u1d61\u02b0-\u02e3]/;
 const MOPEN = { "(": ")", "[": "]", "{": "}" };
+/* a slash that is not a division: the queue M/M/1, a speed in km/h, the year 1933/1934 or 2023/24 */
+const NOFRAC = /^(?:[MGDE]\/[MGDE]\/(?:\d+|[∞cskm])|(?:km|cm|mm|m|kg|g|mg)\/(?:h|hr|s|min|ha|day|l|cm³|m³)|(?:1[89]|20)\d\d\/(?:(?:1[89]|20)\d\d|\d\d))(?![\p{L}\d])/u;
 
 /* ---- subscripts typed with an underscore ----
    z_α, X_(1), t_{n−1,α/2}, SS_Total. Where the subscript ENDS is the hard part: z_ασ is z_α times σ, N_hS_h is N_h times
@@ -138,6 +140,15 @@ function mathLex(s) {
       i = j + 1;
     } else if (c === ")" || c === "]" || c === "}") {
       return null;                                           // stray close
+    } else if (c === "|" && /^\|[^|\s]{1,14}\|\^/.test(s.slice(i))) {   // |Σ|^(−n/2): the power belongs to the whole of |Σ|
+      const j = s.indexOf("|", i + 1), inner = mathLex(s.slice(i + 1, j));
+      if (!inner) return null;
+      out.push({ t: "grp", open: c, close: c, kids: inner });
+      i = j + 1;
+    } else if (/[A-Za-z\d]/.test(c) && !MIDENT.test(s[i - 1] || " ") && NOFRAC.test(s.slice(i))) {
+      const v = NOFRAC.exec(s.slice(i))[0];
+      out.push({ t: "id", v: v });
+      i += v.length;
     } else if (MIDENT.test(c)) {
       let v = "";
       // a decimal point between two digits belongs to the number: 16/0.64 is 16 over 0.64, not (16/0).64
@@ -206,7 +217,8 @@ function mathFold(toks) {
 /* (1/n)² keeps its brackets: without them the power looks as if it belonged to the n */
 /* the bar already groups what is above and below it: (n−1)/(∑ ln Xᵢ) needs no brackets once it is drawn. They stay in the
    text as .fb, and show again in an exponent, where a fraction is set on one line: e^(−(x−θ)/β). */
-const unwrap = n => n.t === "grp" && n.open === "(" && n.close === ")"
+/* (1, −1, 1)/√3 is a vector over a number, so those brackets do stay */
+const unwrap = n => n.t === "grp" && n.open === "(" && n.close === ")" && !n.kids.some(k => k.t === "op" && k.v === ",")
   ? '<span class="fb">(</span>' + mathRender(n.kids) + '<span class="fb">)</span>' : mathRender([n]);
 const raisedNext = n => !!n && n.t === "id" && MRAISED.test(n.v[0]);
 function mathRender(nodes) {
@@ -251,11 +263,19 @@ const LOWDIG = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "�
 const unlow = t => [...t].map(c => LOWDIG[c] || c).join("");
 const bigOne = (m, op, lo, hi) => '<span class="bigop" data-m="' + m + '"><span class="bhi">' + (hi || "&nbsp;") + '</span><span class="bop">' + op + '</span><span class="blo">' + lo + "</span></span>";
 function bigOps(h) {
+  if (!/[∑∏Σ∫]/.test(h)) return h;
+  // ∫(−π to π) and ∫₁∞: the limits stand beside the sign
+  h = h.replace(/∫\(([^()<>]{1,8}) to ([^()<>]{1,8})\)/g, (m, lo, hi) => '<span class="ilim" data-m="' + m + '">∫<sub>' + lo + "</sub><sup>" + hi + "</sup></span>")
+    .replace(/(∫[₀-₉₊₋ₐₙₓₜ]+)∞/g, "$1<sup>∞</sup>");
   if (!/[∑∏Σ]/.test(h)) return h;
-  return h.replace(/([∑∏Σ])([ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]₌[₀-₉₊₋ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]+)([⁰¹²³⁴-⁹⁺⁻ⁿᵐᵏⁱʲᵖʳˡᴺᴸˢᵗ]+|\^∞|<sup>∞<\/sup>)?/g, (m, op, lo, hi) => bigOne(m.replace(/<[^>]*>/g, ""), op, unlow(lo), /∞/.test(hi || "") ? "∞" : unlow(hi || "")))
+  // Σ(k = 1..n), Σ(k = −∞ to ∞) and Σ(j ≥ 0) are the same thing typed on one line
+  h = h.replace(/([∑∏Σ])\(([a-z] ?= ?[^()<>.]{1,6}?)(?: to |\.\.+|…)\s?([^()<>]{1,6})\)/g, (m, op, lo, hi) => bigOne(m, op, lo, hi))
+    .replace(/([∑∏Σ])\(([a-z] ?(?:≥|≤|≠|&lt;|&gt;) ?[^()<>]{1,4})\)/g, (m, op, lo) => bigOne(m, op, lo, ""));
+  return h.replace(/([∑∏Σ])([ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]₌[₀-₉₊₋ᵢⱼₖₙₘₜₕₗₛₓₚᵣ]+)([⁰¹²³⁴-⁹⁺⁻ⁿᵐᵏⁱʲᵖʳˡᴺᴸˢᵗ]+|\^∞|∞|<sup>∞<\/sup>)?/g, (m, op, lo, hi) => bigOne(m.replace(/<[^>]*>/g, ""), op, unlow(lo), /∞/.test(hi || "") ? "∞" : unlow(hi || "")))
     .replace(/([∑∏Σ])<sub>([a-z]=[^<]{1,6})<\/sub>(?:<sup>([^<]{1,5})<\/sup>)?/g, (m, op, lo, hi) => bigOne(m.replace(/<[^>]*>/g, ""), op, lo, hi));
 }
-const mathVis = h => h.replace(/<span class="bigop" data-m="([^"]*)">(?:<span class="b\w+">[^<]*<\/span>){3}<\/span>/g, "$1").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&")
+const mathVis = h => h.replace(/<span class="bigop" data-m="([^"]*)">(?:<span class="b\w+">[^<]*<\/span>){3}<\/span>/g, "$1")
+  .replace(/<span class="ilim" data-m="([^"]*)">∫<sub>[^<]*<\/sub><sup>[^<]*<\/sup><\/span>/g, "$1").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 /* The parsed tree, or null when the string does not parse. Exposed so the document
@@ -291,7 +311,12 @@ function mathHTML(src) {
    side of the equation, in which case everything left of it is the numerator and
    everything right of it the denominator. A segment with two or more, such as
    "CPI (Rural / Urban / Combined)", is a list and is left alone. */
+const mathWords = t => (mathNoSubs(t).match(/[A-Za-z]{3,}/g) || []).filter(w => !MWORD.test(w) && !/^[A-Z]{2,6}$/.test(w)).length;
 function segHTML(seg) {
+  if (seg.includes("[[")) return richText(seg);
+  // words with a formula among them are a sentence: "the series becomes Σtⁿ / (n+1), a power series" has one small fraction in it
+  if (mathWords(seg) > 1 && /[^A-Za-z\s,.;:/()'’-]/.test(seg)) return richText(seg.replace(/(\S) \/ (?=\S)/g, (m, a, i) =>
+    mathWords((seg.slice(0, i + 1).match(/\S+$/) || [""])[0]) || mathWords((seg.slice(i + 4).match(/^\S+/) || [""])[0]) ? m : a + "/"));
   const cuts = [];
   let d = 0;
   for (let i = 0; i < seg.length; i++) {
@@ -320,7 +345,12 @@ function formulaHTML(src) {
   return '<div class="fmath">' + String(src).split(/\n+/).filter(x => x.trim()).map(formulaRow).join("") + "</div>";
 }
 function formulaRow(src) {
-  const parts = src.split(/(\s(?:=|⟺|⟹|⇒|≡|≈|≤|≥|∝)\s)/);
+  const parts = [], open = t => (t.match(/[([{]/g) || []).length > (t.match(/[)\]}]/g) || []).length;
+  // a relation inside brackets, as in Σ(k = −∞ to ∞) or P(X ≤ 2), does not start a new step
+  src.split(/(\s(?:=|⟺|⟹|⇒|≡|≈|≤|≥|∝)\s)/).forEach((p, i) => {
+    if (i && parts.length % 2 && open(parts[parts.length - 1])) parts[parts.length - 1] += p;
+    else parts.push(p);
+  });
   let out = "", line = "", plain = "";
   const flush = () => {
     if (line.trim()) out += '<span class="fline">' + line + "</span>";
@@ -415,9 +445,12 @@ function matrixHTML(m) {
     for (const c of r.slice(1, -1)) { if (c === "(" || c === "{") d++; else if (c === ")" || c === "}") d--; if (c === "," && !d) { cells.push(cur.trim()); cur = ""; } else cur += c; }
     cells.push(cur.trim()); return cells;
   });
+  // [[1, 2 | 3], [4, 5 | 6]] is an augmented matrix: a rule stands before the last column
+  const aug = rows.every(r => r[r.length - 1].split("|").length === 2 && !/^\||\|$/.test(r[r.length - 1].trim()));
+  if (aug) rows.forEach(r => r.push(...r.pop().split("|").map(c => c.trim())));
   if (rows.some(r => r.length !== rows[0].length || r.some(c => !c || c.length > 26))) return null;
-  return '<span class="mtx">' + rows.map((r, i) => '<span class="mr">' + r.map((c, j) => '<span class="mc">' + MHID((i || j ? "" : "[") + (j ? "" : "[")) + richRun(c) +
-    MHID(j < r.length - 1 ? ", " : i < rows.length - 1 ? "], " : "]]") + "</span>").join("") + "</span>").join("") + "</span>";
+  return '<span class="mtx">' + rows.map((r, i) => '<span class="mr">' + r.map((c, j) => '<span class="mc' + (aug && j === r.length - 1 ? " maug" : "") + '">' + MHID((i || j ? "" : "[") + (j ? "" : "[")) + richRun(c) +
+    MHID(j < r.length - 1 ? (aug && j === r.length - 2 ? " | " : ", ") : i < rows.length - 1 ? "], " : "]]") + "</span>").join("") + "</span>").join("") + "</span>";
 }
 /* A line of R code is shown as typed: in sum(x^2) the caret is an operator the learner has to read. */
 const RCODE = /\b\w+ <- |\bsum\([a-z]+\)?\^|\bc\([\d, .−-]+\)\^|\[1\] |%\*%|\bfor \(\w+ in |^> [a-z]\^|\b[a-z]\^2 (?:squares|is typed|before)|\* x or x\^|come from x\^|\^ (?:is|works) .*(?:element|vector)|\^\d? squares each/;
@@ -478,7 +511,8 @@ function richRun(src) {
    itself is not changed. */
 const MWORD = /^(log|ln|exp|max|min|var|cov|corr|sup|inf|lim|det|tr|sin|cos|tan|rank|Var|Cov|Corr|Exp|Bin|Beta|Gamma|Uniform|Binomial|Poisson|Bernoulli|Exponential|Normal|SSE|SSR|SST|iid)$/;
 function isMathTok(t) {
-  const c = mathNoSubs(t).replace(/[,.;:?]+$/, "");
+  if (/^[—–]$/.test(t)) return false;                         // a dash between a formula and the words after it
+  const c = mathNoSubs(t).replace(/\([^()]*[=∞π][^()]* to [^()]*\)|\([^()]* to [^()]*[∞π]\)/g, "").replace(/[,.;:?]+$/, "");
   if (!c || /^[aAI]$/.test(c)) return false;
   if (/^[,.;:]/.test(c)) return false;
   return (c.match(/[A-Za-z]{2,}/g) || []).every(w => MWORD.test(w) || /^[A-Z]{2}$/.test(w) || (w.length === 2 && !/^(is|as|of|or|if|so|to|in|at|by|we|an|be|on|no|it|do|id|vs|up|us|my|he|me)$/i.test(w[1] < "a" ? "" : w)));   // aT₁ is a times T₁, not "at"

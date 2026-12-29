@@ -19,7 +19,7 @@ VIS["s2"] = [compare("g-inverse-ladder", "Three inverses of A = [[1,0],[0,0]], a
     at=2, caption="All three satisfy AGA = A, so all are generalised inverses. Each extra condition removes freedom, and with all four, one matrix is left.")]
 VIS["s4"] = [anatomy("penrose", "The four Penrose equations, grouped by what they say",
     "Four conditions: AGA = A and GAG = G say G behaves like an inverse; AG and GA symmetric say the two products are orthogonal projections.",
-    [("AGA = A", "(1) G undoes A on A's own outputs", "ac"), (" ", None, None), ("GAG = G", "(2) A undoes G on G's outputs", "ac"), (" ", None, None),
+    [("AGA = A", "(1) A undoes G on A's own outputs", "ac"), (" ", None, None), ("GAG = G", "(2) G undoes A on G's own outputs", "ac"), (" ", None, None),
      ("(AG)ᵀ = AG", "(3) AG projects orthogonally onto Col(A)", "ok"), (" ", None, None), ("(GA)ᵀ = GA", "(4) GA projects orthogonally onto Row(A)", "ok")], at=0,
     caption="The first pair gives inverse-like behaviour. The second pair is what makes G unique: it forces the projections to be orthogonal.")]
 rng = np.random.default_rng(3); xv = np.arange(1, 7); X = np.column_stack([np.ones(6), xv]); y = np.array([1.2, 1.9, 3.4, 3.8, 5.3, 5.6])
@@ -27,7 +27,7 @@ bh = np.linalg.pinv(X) @ y; fit = X @ bh; res = y - fit; assert np.allclose(X.T 
 VIS["s10"] = [chart("ls-fit", "scatter", "Least squares as a projection",
     "Six points with the fitted line y = %.3f + %.3f x from the Moore-Penrose solution. The residuals are orthogonal to the columns of X: their sum is %.1e and their sum weighted by x is %.1e." % (bh[0], bh[1], abs(res.sum()), abs(res @ xv)),
     xv, [series("data y", y), series("fit XX⁺y", fit, "alt")], at=1, xlab="x", ylab="y",
-    caption="XX⁺y is the point of the column space closest to y. The leftover y − XX⁺y is orthogonal to both columns of X: sum of residuals = %.0e, sum of x·residual = %.0e." % (round(res.sum(), 12), round(res @ xv, 12)))]
+    caption="XX⁺y is the point of the column space closest to y. The leftover y − XX⁺y is orthogonal to both columns of X: the residuals add to %.0f, and so do the products x·residual." % abs(res.sum()))]
 P = X @ np.linalg.pinv(X); ev = np.sort(np.linalg.eigvalsh((P + P.T) / 2)); assert np.allclose(P @ P, P) and np.allclose(ev, [0] * 4 + [1] * 2)
 VIS["s6"] = [chart("projector-eigs", "bar", "Eigenvalues of XX⁺ for a 6 × 2 matrix X",
     "Bar chart of the six eigenvalues of the projection XX⁺: four equal 0 and two equal 1, so it is idempotent with rank 2.",

@@ -47,6 +47,46 @@ function vline(p,x,cls,label,dy){
 }
 function ticks(a,b,k){const o=[];for(let i=0;i<=k;i++)o.push(a+(b-a)*i/k);return o}
 
+/* Every drawing passes through here before it is shown. On a phone the letters are more than twice as large beside the same
+   lines, so labels are kept inside the drawing, moved down a row when they would touch, and a long title beside the axis is
+   set on two lines. */
+function vizDraw(C,st){
+  const out=C.draw(st);
+  if(out&&typeof out.svg==="string")out.svg=vizTidy(out.svg,typeof window!=="undefined"&&window.innerWidth<=620?23:10);   // the letter sizes in 02-ws.css
+  return out;
+}
+function vizTidy(svg,fs){
+  const vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);if(!vb)return svg;
+  const W=+vb[1],cw=fs*0.54,len=h=>h.replace(/<[^>]*>/g,"").replace(/&[a-z#\d]+;/g,"x").replace(/[\u0300-\u036f]/g,"").length;
+  return svg.split(/(?=<g[ >])/).map(part=>{
+    const put=[],shown=[];
+    return part.replace(/<text ([^>]*)>([\s\S]*?)<\/text>/g,(m,at,h)=>{
+      const x=+(/(?:^|\s)x="([-\d.]+)"/.exec(at)||[])[1],y=+(/\sy="([-\d.]+)"/.exec(at)||[])[1];
+      if(!isFinite(x)||!isFinite(y))return m;
+      const turned=/rotate\(-90/.test(at);
+      if(turned){
+        const room=Math.min(2*y-8,190),n=len(h);
+        if(n*cw<=room||/<tspan/.test(h))return m;
+        const words=h.split(" "),lines=["",""];
+        words.forEach(w=>{const j=lines[1]||(len(lines[0])&&len(lines[0]+" "+w)>Math.ceil(n/2)+1)?1:0;lines[j]+=(lines[j]?" ":"")+w});
+        const L=fs>12?lines.filter(Boolean):[h],f=Math.min(fs,room/(Math.max(...L.map(len))*0.54));
+        return L.map((q,i)=>{const px=fs>12&&L.length>1?f*0.8+i*f*1.02:x;
+          return'<text x="'+px.toFixed(1)+'" y="'+y+'" text-anchor="middle" class="vt" style="font-size:'+f.toFixed(1)+'px" transform="rotate(-90 '+px.toFixed(1)+" "+y+')">'+q+"</text>"}).join("");
+      }
+      if(!/text-anchor="middle"/.test(at))return m;
+      const w=len(h)*cw*(/\bvl\b/.test(at)?1.1:1),half=w/2,nx=Math.max(half+2,Math.min(W-half-2,x));let ny=y;
+      if(/\bvl\b/.test(at)){
+        for(let k=0;k<4&&put.some(q=>Math.abs(q.x-nx)<q.h+half+6&&Math.abs(q.y-ny)<fs);k++)ny+=fs+2;
+        put.push({x:nx,y:ny,h:half});
+      }else if(/^[-−]?[\d.]+$/.test(h)){
+        if(shown.some(q=>Math.abs(q.y-y)<2&&Math.abs(q.x-nx)<q.h+half+4))return"";      // two numbers under the axis never touch
+        shown.push({x:nx,y:y,h:half});
+      }
+      return"<text "+at.replace(/((?:^|\s)x=")[-\d.]+/,"$1"+nx.toFixed(1)).replace(/(\sy=")[-\d.]+/,"$1"+ny.toFixed(1))+">"+h+"</text>";
+    });
+  }).join("");
+}
+
 const VIZ={};
 
 VIZ["exp-likelihood"]={

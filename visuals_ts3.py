@@ -85,7 +85,7 @@ det = 1 - r1 * r1
 assert det == F(51, 100) and f1 == (R[1][1] * r1 - R[0][1] * r2) / det and f2 == (-R[1][0] * r1 + R[0][0] * r2) / det
 VIS["s14"] = [anatomy("matrix-form", "The Yule–Walker system as one matrix equation, for an AR(2)",
     "The equation R times phi equals r, with R the two by two matrix with ones on the diagonal and rho one off it, phi the coefficient vector and r the vector of rho one and rho two. The determinant is one minus rho one squared.",
-    [("[1  ρ₁ ; ρ₁  1]", "R: ones on the diagonal, constant along each diagonal (Toeplitz)", "ac"), ("·", None, None), ("(φ₁, φ₂)′", "the unknowns", "ok"),
+    [("[[1, ρ₁], [ρ₁, 1]]", "R: ones on the diagonal, constant along each diagonal (Toeplitz)", "ac"), ("·", None, None), ("(φ₁, φ₂)′", "the unknowns", "ok"),
      ("=", None, None), ("(ρ₁, ρ₂)′", "the first p autocorrelations", "och"), ("det R = 1 − ρ₁²", "the shared denominator of both solutions, nonzero unless |ρ₁| = 1", "dim")],
     at=1, caption="Inverting the 2 × 2 matrix gives the two closed forms of section 4. With ρ₁ = 0.7 the determinant is 0.51.")]
 

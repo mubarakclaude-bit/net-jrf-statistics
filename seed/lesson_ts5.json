@@ -6,7 +6,7 @@
  "breadcrumb": "Time Series → Non-stationary models → Unit roots and differencing",
  "engine": "B",
  "engineName": "Time series — what to do when the series has no mean to return to",
- "version": "1.15",
+ "version": "1.16",
  "status": "approved",
  "estMin": 98,
  "overview": {
@@ -103,7 +103,7 @@
  ],
  "traps": [
   "A unit root means the coefficients sum to exactly 1 — add them first.",
-  "A random walk's variance is tσ²ε and grows; with drift the mean is μt and grows too.",
+  "A random walk's variance is tσ_ε² and grows; with drift the mean is μt and grows too.",
   "The d in ARIMA(p, d, q) is the MIDDLE number — an ARIMA(2,1,0) needs ONE differencing.",
   "The sign of the differenced model comes from the factorisation, not from the original equation.",
   "The Dickey–Fuller NULL is the unit root, so failing to reject means difference the series.",
@@ -117,8 +117,8 @@
    "Unit root: z = 1 solves φ(z) = 0; equivalently φ₁ + … + φₚ = 1; equivalently (1 − B) is a factor.",
    "Add the coefficients: sum < 1 possibly stationary, = 1 unit root, > 1 explosive.",
    "Consequences of a unit root: variance grows without limit, no ACF, shocks permanent, no mean to forecast to, spurious regressions.",
-   "Random walk yₜ = yₜ₋₁ + εₜ with y₀ = 0: E(yₜ) = 0, Var(yₜ) = tσ²ε. ARIMA(0,1,0).",
-   "With drift yₜ = μ + yₜ₋₁ + εₜ: yₜ = μt + Σεᵢ, so E(yₜ) = μt and Var(yₜ) = tσ²ε.",
+   "Random walk yₜ = yₜ₋₁ + εₜ with y₀ = 0: E(yₜ) = 0, Var(yₜ) = tσ_ε². ARIMA(0,1,0).",
+   "With drift yₜ = μ + yₜ₋₁ + εₜ: yₜ = μt + Σεᵢ, so E(yₜ) = μt and Var(yₜ) = tσ_ε².",
    "Random-walk ACF: Corr(yₜ, yₜ₊ₖ) = √(t/(t+k)). At t = 100 this is 0.995, 0.976, 0.953, 0.913, 0.816 for k = 1, 5, 10, 20, 50 — the slow, near-linear decay that signals a unit root.",
    "Compare: a stationary AR(1) with φ = 0.9 has ρ₅₀ = 0.9⁵⁰ ≈ 0.005.",
    "Factor and difference: φ(B) = (1 − B)ψ(B) gives ψ(B)Δyₜ = εₜ, so Δyₜ follows the lower-order model.",
@@ -152,7 +152,7 @@
    ],
    [
     "Random walk mean and variance",
-    "With y₀ = 0 and drift μ: E(yₜ) = μt, Var(yₜ) = tσ²ε — both grow with t"
+    "With y₀ = 0 and drift μ: E(yₜ) = μt, Var(yₜ) = tσ_ε² — both grow with t"
    ],
    [
     "Random walk ACF",
@@ -269,7 +269,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.15, December 2026: statements corrected after a second reading of every lesson. v1.14, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.14, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.13, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.12, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.11, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.10, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.9, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.8, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.7, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, November 2026: visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, rho1 = -1/2 at theta = 1, and for 4000 simulated samples a 5% point between -3.0 and -2.8 and a left-skewed mean. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 125-136): added seasonal differencing, seasonal ARMA and seasonal ARIMA models and their autocorrelations. Written fresh; every new number is computed in verify_timeseries_notes.py. Extended on 30 November 2026 with optional scene s16 on topics found missing when the notes 'Time Series.pdf' (pages 26-27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
+ "provenance": "v1.16, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.16, December 2026: symbols set as they are written on paper (teach_notation.py). v1.15, December 2026: statements corrected after a second reading of every lesson. v1.14, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.14, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.13, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.12, December 2026: real-world cases set out in steps, with the idea at work named, and the longest shortened (teach_cases.py). v1.11, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.10, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.9, December 2026: paragraphs over 90 words set as short ones, figures recomputed (teach_over90.py). v1.8, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.7, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). v1.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, November 2026: visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, rho1 = -1/2 at theta = 1, and for 4000 simulated samples a 5% point between -3.0 and -2.8 and a left-skewed mean. Authored November 2026 for this platform against the UGC NET Statistics syllabus, and the second lesson of the time-series module. It is the natural home of June 2026 Q18, whose process yₜ = 0.6yₜ₋₁ + 0.4yₜ₋₂ + εₜ has coefficients summing to 1; topic 7.3 worked that question as a warning and this lesson is the full treatment. Seven of the ten practice variants tagged to Q18 are squarely this topic, and all ten were read WITH THEIR OPTIONS AND ANSWERS before authoring, because the sign convention for MA invertibility is not guessable: the variant giving φ = (0.4, 0.3) and θ = (0.6, 0.4) with the answer 'stationary but not invertible' establishes that the minus convention is in use, so the invertibility region mirrors the stationarity triangle and θ₁ + θ₂ = 1.0 fails it. The variants taught and pooled are: the random walk's non-stationarity, its mean μt and variance tσ²ε, φ₁ + φ₂ = 1 implying a unit root, the differencing of yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ to an AR(1) with φ = +0.2, ARIMA(2,1,0) needing one differencing, MA(1) invertibility requiring |θ| < 1, the Dickey–Fuller test's target, the slowly decaying sample ACF, and the ARMA classification above. Every numerical value was computed rather than recalled: the random-walk ACF √(t/(t+k)) evaluated at t = 100 as 0.995, 0.976, 0.953, 0.913 and 0.816 for lags 1, 5, 10, 20 and 50, against 0.9⁵⁰ ≈ 0.005 for a stationary comparison; both factorisations expanded back out as checks; and both triangles applied to the ARMA(2,2) coefficients. Like topic 7.3 this lesson has no explore scene, because src/30-viz.js contains no time-series visualisation. Previous-year questions themselves are stored separately and carry their exam cycle. Extended on 30 November 2026 after an intake review of the learning source \"TIME SERIES ANALYSIS LECTURE NOTES\" (pages 125-136): added seasonal differencing, seasonal ARMA and seasonal ARIMA models and their autocorrelations. Written fresh; every new number is computed in verify_timeseries_notes.py. Extended on 30 November 2026 with optional scene s16 on topics found missing when the notes 'Time Series.pdf' (pages 26-27) were compared with the lesson. The prose is written fresh, and the new figures are checked in verify_tsintake.py.",
  "anchors": [
   {
    "paper": "j26",
@@ -323,7 +323,7 @@
     },
     {
      "ask": "For the random walk yₜ = yₜ₋₁ + εₜ starting from y₀ = 0, what are E(yₜ) and Var(yₜ)?",
-     "recall": "yₜ is the sum of the first t shocks, so E(yₜ) = 0 and Var(yₜ) = tσ²ε.",
+     "recall": "yₜ is the sum of the first t shocks, so E(yₜ) = 0 and Var(yₜ) = tσ_ε².",
      "refresh": [
       "Unrolling the recursion gives yₜ = ε₁ + ε₂ + … + εₜ. The shocks are uncorrelated, so the variances add.",
       "The variance therefore GROWS with t, without limit. That alone rules out stationarity, and it is why a random walk wanders ever further from where it started instead of returning.",
@@ -1128,7 +1128,7 @@
     "q": "The ACF at lag 50 is still 0.816. What would the ACF of a stationary AR(1) with φ = 0.9 be at lag 50?",
     "nudge": "0.9⁵⁰. Work out roughly how small that is, and compare."
    },
-   "problem": "For the random walk yₜ = μ + yₜ₋₁ + εₜ with y₀ = 0 and Var(εₜ) = σ²ε, find E(yₜ), Var(yₜ) and the correlation between yₜ and yₜ₊ₖ. Then evaluate that correlation at t = 100 for several lags.",
+   "problem": "For the random walk yₜ = μ + yₜ₋₁ + εₜ with y₀ = 0 and Var(εₜ) = σ_ε², find E(yₜ), Var(yₜ) and the correlation between yₜ and yₜ₊ₖ. Then evaluate that correlation at t = 100 for several lags.",
    "steps": [
     {
      "say": "Unroll the recursion to express yₜ in terms of the shocks.",
@@ -1137,18 +1137,18 @@
     },
     {
      "say": "Read off the mean and the variance.",
-     "math": "E(yₜ) = μt\nVar(yₜ) = Var(ε₁ + … + εₜ) = tσ²ε",
+     "math": "E(yₜ) = μt\nVar(yₜ) = Var(ε₁ + … + εₜ) = tσ_ε²",
      "why": "The shocks are uncorrelated so the variances add. Both the mean and the variance depend on t, so two of the three stationarity requirements fail at once. With μ = 0 the mean is constant but the variance still grows, so a driftless random walk is non-stationary too."
     },
     {
      "say": "Compute the covariance between two time points.",
-     "math": "Cov(yₜ, yₜ₊ₖ) = Cov(ε₁ + … + εₜ,  ε₁ + … + εₜ₊ₖ)\n              = tσ²ε     (only the first t shocks are shared)",
+     "math": "Cov(yₜ, yₜ₊ₖ) = Cov(ε₁ + … + εₜ,  ε₁ + … + εₜ₊ₖ)\n              = tσ_ε²     (only the first t shocks are shared)",
      "why": "The two sums share exactly the first t shocks, and uncorrelated terms contribute nothing. Note that the covariance depends on t, not on k — the opposite of what stationarity requires."
     },
     {
      "say": "Form the correlation.",
-     "math": "Corr(yₜ, yₜ₊ₖ) = tσ²ε / √(tσ²ε · (t + k)σ²ε)\n              = t/√(t(t + k))\n              = √(t/(t + k))",
-     "why": "σ²ε cancels entirely, so the correlation does not depend on the size of the shocks — only on where you are in the series and how far apart the points are."
+     "math": "Corr(yₜ, yₜ₊ₖ) = tσ_ε² / √(tσ_ε² · (t + k)σ_ε²)\n              = t/√(t(t + k))\n              = √(t/(t + k))",
+     "why": "σ_ε² cancels entirely, so the correlation does not depend on the size of the shocks — only on where you are in the series and how far apart the points are."
     },
     {
      "say": "Evaluate at t = 100 to see the diagnostic signature.",
@@ -1172,7 +1172,7 @@
     },
     {
      "q": "For the random walk with drift, what are the mean and variance of yₜ?",
-     "a": "E(yₜ) = μt and Var(yₜ) = tσ²ε, with y₀ = 0. Both depend on t."
+     "a": "E(yₜ) = μt and Var(yₜ) = tσ_ε², with y₀ = 0. Both depend on t."
     },
     {
      "q": "What does the d in ARIMA(p, d, q) count?",
@@ -1422,12 +1422,12 @@
     {
      "claim": "The process yₜ = yₜ₋₁ + εₜ is non-stationary.",
      "tf": true,
-     "why": "True. It is the random walk, the AR(1) with φ = 1 exactly. Its variance is tσ²ε, which grows without limit, so stationarity fails even though the mean stays at zero."
+     "why": "True. It is the random walk, the AR(1) with φ = 1 exactly. Its variance is tσ_ε², which grows without limit, so stationarity fails even though the mean stays at zero."
     },
     {
-     "claim": "For the random walk with drift yₜ = μ + yₜ₋₁ + εₜ starting at zero, E(yₜ) = μ and Var(yₜ) = σ²ε.",
+     "claim": "For the random walk with drift yₜ = μ + yₜ₋₁ + εₜ starting at zero, E(yₜ) = μ and Var(yₜ) = σ_ε².",
      "tf": false,
-     "why": "False. Unrolling gives yₜ = μt + Σεᵢ, so E(yₜ) = μt and Var(yₜ) = tσ²ε. Both grow with t, which is why neither the mean nor the variance is constant."
+     "why": "False. Unrolling gives yₜ = μt + Σεᵢ, so E(yₜ) = μt and Var(yₜ) = tσ_ε². Both grow with t, which is why neither the mean nor the variance is constant."
     },
     {
      "claim": "If φ₁ + φ₂ = 1 in an AR(2), the process has a unit root.",
@@ -1757,7 +1757,7 @@
     {
      "t": "formula",
      "h": "What a unit-root regressor does instead",
-     "body": "In Δyₜ = δyₜ₋₁ + εₜ, the regressor under H₀ is a random walk, with Var(yₜ) = tσ²ε. So\n    Σ yₜ₋₁²  grows like n² rather than like n,\nand the usual normalisation by n gives something that diverges. The standard limit theorems simply do not apply to it."
+     "body": "In Δyₜ = δyₜ₋₁ + εₜ, the regressor under H₀ is a random walk, with Var(yₜ) = tσ_ε². So\n    Σ yₜ₋₁²  grows like n² rather than like n,\nand the usual normalisation by n gives something that diverges. The standard limit theorems simply do not apply to it."
     },
     {
      "t": "step",

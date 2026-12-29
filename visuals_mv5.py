@@ -40,7 +40,7 @@ VIS["s2"] = [chart("mv-W-over-n", "line", "W/n estimates Σ: the Wishart mean is
 for f in frames: assert max(np.abs(f["series"][1]["x"]).max(), np.abs(f["series"][1]["y"]).max()) < 4
 
 # s2 blocks[1]: parameter roles
-VIS["s2"].append(anatomy("mv-W-anatomy", "Reading W ~ Wp(n, Σ)",
+VIS["s2"].append(anatomy("mv-W-anatomy", "Reading W ~ W_p(n, Σ)",
     "The notation W ~ Wp(n, Σ) broken into its parts: W, a random p by p matrix; p, the order; n, the degrees of freedom; Σ, the scale matrix.",
     [("W", "random p×p matrix, the sum of n outer products", "ac"), ("~ W", None, None), ("p", "order: W is p × p", "ok"),
      ("(n,", "degrees of freedom: how many vectors", "och"), ("Σ)", "scale: E(W) = nΣ", "bad")], at=1,

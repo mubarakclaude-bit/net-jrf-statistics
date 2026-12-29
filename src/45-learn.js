@@ -753,13 +753,22 @@ function formulaLine(v){
 }
 const worthALine=v=>statesIt(v)&&v.length>=20;
 const keyLine=v=>v.length>=12&&/[=~∝≤≥]/.test(v.replace(/\([^()]*\)/g,""));      // a Key result block shows every relation it states
+const INLINE=/(^|[\s(])(at|of|on|adjusted)\s$/i;   // "1.33 at φ = 0.5", "Adjusted R² = …": the words before belong to the formula
 const LEADIN=/(^|[\s(])(from|if|for|when|with|since|because|as|under|where|whenever|while)\s$/i;   // "From y = …, multiply by": the formula is a clause
 function teachSentence(s,key){
   if(/\\[a-z]+[_{]/.test(s))return richText(s);
   let out="",at=0;
-  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
+  mathRuns(s).filter(r=>{
+    const before=s.slice(0,r.from);
+    if(INLINE.test(before))return false;
+    // "For p ≠ q, u = …": the condition stays in the sentence and only the formula is set apart
+    if(key&&LEADIN.test(before)){const m=/^[^,()]{3,16}, /.exec(r.v);
+      if(m&&/[=≠<>≤≥]/.test(m[0])&&/[=~]/.test(r.v.slice(m[0].length))){r.from+=m[0].length;r.v=r.v.slice(m[0].length)}
+      else if(r.v.length<24)return false}
+    return true;
+  }).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
     out+=(r.from>at?richText(s.slice(at,r.from)):"")+formulaLine(r.v);at=r.to});
-  return out+(at<s.length?richText(s.slice(at)):"");
+  return out+(at<s.length?(at?richText(s.slice(at)).replace(/^\s*—\s*/,'<span class="fb"> — </span>'):richText(s)):"");
 }
 function teachHTML(t,key){
   return String(t==null?"":t).split(/\n+/).filter(x=>x.trim()).map(line=>{
@@ -885,8 +894,14 @@ function scExplore(sc){
   const st=vizState(sc);
   const C=VIZ[sc.viz.type];
   if(!C)return '<div class="prose">'+paras(sc.body)+'</div><p class="note">This visualisation is not available in this build.</p>';
-  const out=C.draw(st);
-  const n=(sc.body||[]).length,cut=n>3?Math.min(3,Math.floor(n/2)):n,part=(from,to)=>sc.body.slice(from,to).map((x,i)=>
+  const out=vizDraw(C,st);
+  /* Predict, then look: a long page shows its first paragraph and the chart; each later paragraph shows its first sentence, which says
+     what to set or what to notice, and opens to the rest. */
+  const n=(sc.body||[]).length,tryIt=n>2&&wordsIn(sc.body.join(" "))>150,cut=tryIt?1:n>3?Math.min(3,Math.floor(n/2)):n;
+  const tries=()=>'<h3 class="tryh">Try these on the chart</h3><p class="note">Do each one, say what you expect to see, then open it.</p>'+
+    sc.body.slice(1).map((x,i)=>{const P=splitSentences(x),v=sc.visuals?visualsAt(sc,1+i):"";
+      return (P.length>1?fold(sc.id+"-t"+i,richText(P[0]),"",teachHTML(x.slice(x.indexOf(P[0])+P[0].length).trim()),false):teachHTML(x))+v}).join("");
+  const part=(from,to)=>sc.body.slice(from,to).map((x,i)=>
     teachHTML(x)+(sc.visuals?'</div>'+visualsAt(sc,from+i)+'<div class="prose">':"")).join("");
   return '<div class="prose">'+part(0,cut)+'</div>'+
     '<div class="vizbox" id="vizbox"><div class="vizhead">'+richText(C.title)+'</div>'+
@@ -896,7 +911,7 @@ function scExplore(sc){
         '<input type="range" data-vz="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'"></label>').join("")+'</div>'+
       '<div class="vizread">'+out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")+'</div>'+
       '<div class="vnote">'+teachHTML(out.note)+'</div>'+
-    '</div>'+(cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
+    '</div>'+(tryIt?'<div class="tries">'+tries()+'</div>':cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
 }
 function vizState(sc){
   const L=S.learn;
@@ -1050,10 +1065,13 @@ function scTrapcheck(sc){
 /* A summary is for checking yourself. A point of more than SUMLONG words shows its label, or its first sentence, and opens to the
    rest, one sentence to a line. The revision sheet and the flashcards wait below, folded. */
 const SUMLONG=38;
+function splitSentences(t){
+  return String(t).split(/\n+/).reduce((a,l)=>a.concat(l.split(/(?<=[.?!]['’”)]?)(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ω₹(“'‘])/)),[]).map(x=>x.trim()).filter(Boolean);
+}
 function summaryPoint(x,key){
   if(wordsIn(x)<=SUMLONG)return '<li>'+richText(x)+'</li>';
   const lab=/^([A-ZΑ-Ω][^.:;=]{2,58})\.\s+/.exec(x),body=lab&&wordsIn(lab[1])<=8?x.slice(lab[0].length):x;
-  const P=body.split(/\n+/).reduce((a,l)=>a.concat(l.split(/(?<=[.?!]['’”)]?)(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ω₹(“'‘])/)),[]).map(t=>t.trim()).filter(Boolean);
+  const P=splitSentences(body);
   let head=body===x?P[0]:lab[1],rest=body===x?P.slice(1):P;
   if(!rest.length){const m=/^([^:]{8,140}):\s+(.+)$/.exec(x);if(!m)return '<li>'+richText(x)+'</li>';head=m[1];rest=m[2].split(/;\s+/)}
   return '<li class="sumo">'+fold(key,richText(head),"",'<ul class="revl">'+rest.map(r=>'<li>'+richText(r)+'</li>').join("")+'</ul>',false)+'</li>';

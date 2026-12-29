@@ -11,7 +11,7 @@ assert abs(res @ u) < 1e-12 and abs(c[i] - cs) < 0.03 and abs(dist.min() - np.li
 VIS["s2"] = [chart("closest-point", "line", "How far is v = (3, 4) from the points c·u on the line through u = (2, 1)?",
     "Curve of the distance from v to c times u against c from 0 to 4. It is lowest at c = %.1f, the projection coefficient (v·u)/(u·u) = 10/5, where the distance is %.4f and the residual is perpendicular to u." % (cs, np.linalg.norm(res)),
     c, [series("‖v − c·u‖", dist)], at=1, xlab="c", ylab="distance", marks=[{"x": float(cs), "label": "c = (v·u)/(u·u) = %.1f" % cs}], ymin=0,
-    caption="Projecting means picking the closest point of the line. The residual v − %.1f·u = %s has dot product %.0f with u: it is perpendicular." % (cs, res.tolist(), res @ u))]
+    caption="Projecting means picking the closest point of the line. The residual v − %.0fu = (%s) has dot product %.0f with u: it is perpendicular." % (cs, ", ".join("%.0f" % r for r in res).replace("-", "−"), res @ u))]
 V = np.array([[1, 1, 0], [1, 0, 1], [0, 1, 1]], float); U = []
 for k in range(3):
     w = V[k].copy()
@@ -37,7 +37,7 @@ VIS["s6"] = [chart("length-kept", "line", "Length of the image of a unit vector,
 Rf = np.array([[1., 0], [0, -1]]); assert abs(np.linalg.det(Qr) - 1) < 1e-12 and abs(np.linalg.det(Rf) + 1) < 1e-12 and np.allclose(Rf.T @ Rf, np.eye(2))
 VIS["s6"].append(compare("rot-vs-ref", "The two kinds of orthogonal matrix in the plane",
     "Two columns: a rotation by 30 degrees has determinant +1 and keeps orientation; the reflection diag(1, -1) has determinant -1 and flips it. Both satisfy Q transpose Q = I.",
-    [("Rotation by 30°", "ok", ["QᵀQ = I: %s" % bool(np.allclose(Qr.T @ Qr, np.eye(2))), "det Q = %.0f" % np.linalg.det(Qr), "Keeps orientation"]),
-     ("Reflection diag(1, −1)", "och", ["QᵀQ = I: %s" % bool(np.allclose(Rf.T @ Rf, np.eye(2))), "det Q = %.0f" % np.linalg.det(Rf), "Flips orientation"])],
+    [("Rotation by 30°", "ok", ["QᵀQ = I " + ("holds" if np.allclose(Qr.T @ Qr, np.eye(2)) else "fails"), "det Q = %.0f" % np.linalg.det(Qr), "Keeps orientation"]),
+     ("Reflection diag(1, −1)", "och", ["QᵀQ = I " + ("holds" if np.allclose(Rf.T @ Rf, np.eye(2)) else "fails"), "det Q = %.0f" % np.linalg.det(Rf), "Flips orientation"])],
     at=2, caption="Both have det² = 1. The sign tells rotation from reflection."))
 write("seed/lesson_ma15.json", VIS, "1.9", "visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy.")

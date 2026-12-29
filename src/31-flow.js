@@ -10,7 +10,7 @@ const flowPhone=cols=>({cell:cols===3?112:Math.max(64,(364-(cols-1)*6)/cols),gap
 // a diagram shrinks to fit a phone while its text stays readable (about 8px); only a wider one scrolls
 const flowMin=W=>Math.min(430,Math.round(W*0.65));
 function flowSVG(d){
-  const nodes=d.nodes||[],edges=d.edges||[];
+  const left=Math.min(...(d.nodes||[]).map(n=>n.c)),nodes=(d.nodes||[]).map(n=>left?Object.assign({},n,{c:n.c-left}):n),edges=d.edges||[];   // an empty first column is not drawn
   if(!nodes.length)return"";
   let maxR=0,maxC=0;
   nodes.forEach(n=>{maxR=Math.max(maxR,n.r);maxC=Math.max(maxC,n.c+(n.w||1)-1)});
@@ -87,13 +87,13 @@ function flowSVG(d){
     return shape+lines.map((t,i)=>
       '<text class="fnt"'+fit(t)+' x="'+b.cx+'" y="'+(y0+i*L.line)+'" text-anchor="middle" dominant-baseline="middle">'+svgText(t)+'</text>').join("");
   }).join("");
-  return'<svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+(ph?0:flowMin(W))+'px;max-width:'+Math.round(W*1.35)+'px;margin:0 auto" role="img" aria-label="'+esc(d.alt||d.title||"flow diagram")+'">'+
+  return'<svg class="flow" viewBox="0 0 '+W+' '+H+'" style="min-width:'+(ph?0:flowMin(W))+'px;max-width:'+Math.round(W*(maxC?1.35:1.1))+'px;margin:0 auto" role="img" aria-label="'+esc(d.alt||d.title||"flow diagram")+'">'+
     '<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'+
       '<path d="M0 0 L10 5 L0 10 z" class="fam"/></marker></defs>'+ed+labels+nd+'</svg>';
 }
 function flowBlock(d){
   if(!d||!(d.nodes||[]).length)return"";
-  return'<figure class="flowbox">'+(d.title?'<figcaption>'+esc(d.title)+'</figcaption>':"")+
+  return'<figure class="flowbox">'+(d.title?'<figcaption>'+richText(d.title)+'</figcaption>':"")+
     '<div class="flowscroll">'+flowSVG(d)+'</div>'+
     (d.note?'<p class="vnote">'+richText(d.note)+'</p>':"")+'</figure>';
 }

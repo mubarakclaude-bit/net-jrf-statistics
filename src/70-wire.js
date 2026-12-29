@@ -147,7 +147,7 @@ function redrawViz(){
   const L=S.learn,les=S.lessons[L.topicId];if(!les||L.i<0)return;
   const sc=les.scenes[L.i];if(!sc||sc.kind!=="explore"||!sc.viz)return;
   const C=VIZ[sc.viz.type];if(!C)return;
-  const st=vizState(sc),out=C.draw(st),box=document.querySelector("#vizbox");if(!box)return;
+  const st=vizState(sc),out=vizDraw(C,st),box=document.querySelector("#vizbox");if(!box)return;
   box.querySelector(".vizsvg").innerHTML=out.svg;
   box.querySelector(".vizread").innerHTML=out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("");
   box.querySelector(".vnote").innerHTML=teachHTML(out.note);
