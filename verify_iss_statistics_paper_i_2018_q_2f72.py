@@ -287,19 +287,6 @@ def q30():
     return min(opts, key=lambda k: abs(opts[k] - val))
 
 
-def q32():
-    # U = X1 + X2 + X3, V = X1 + X2 + X4, uncorrelated equal variance
-    # Covariance matrix of (X1, X2, X3, X4) is I
-    u = [1, 1, 1, 0]
-    v = [1, 1, 0, 1]
-    cov = sum(a * b for a, b in zip(u, v))
-    var_u = sum(a * a for a in u)
-    var_v = sum(b * b for b in v)
-    rho = Fraction(cov, int(math.isqrt(var_u * var_v)))
-    opts = {"A": Fraction(0), "B": Fraction(1), "C": Fraction(1, 3), "D": Fraction(2, 3)}
-    return [k for k, val in opts.items() if val == rho][0]
-
-
 def q33():
     # U[-3, 3]: mean 0, variance (b-a)^2 / 12
     a, b = Fraction(-3), Fraction(3)
@@ -421,7 +408,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 34, len(items)
+    assert len(items) == 33, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
