@@ -304,7 +304,7 @@ def q30():
 
 
 def q31():
-    # Cov(B(s), B(t)) = min(s, t); expand both sums over all pairs of times
+    # Cov(W(s), W(t)) = min(s, t); expand both sums over all pairs of times
     cov = lambda a, b: sum(min(x, y) for x in a for y in b)
     return round(10 * cov((1, 2), (2, 3)) / math.sqrt(cov((1, 2), (1, 2)) * cov((2, 3), (2, 3))), 2)
 
