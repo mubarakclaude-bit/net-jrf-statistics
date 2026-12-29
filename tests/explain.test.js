@@ -250,6 +250,12 @@ check("every question chart still draws at both ends of each slider", !sliderBad
 const QC = require("../tools/question-charts"), charts = JSON.parse(fs.readFileSync(QC.FILE, "utf8")), bankQ = Object.fromEntries(Object.values(S.bank).flat().map(q => [q.id, q]));
 const chartBad = QC.check(charts, id => bankQ[id]).concat(charts.filter(e => bankQ[e.id] && JSON.stringify(bankQ[e.id].viz) !== JSON.stringify(e.viz)).map(e => e.id + ": the bank holds another chart"));
 check("each listed question chart agrees with the keyed answer (" + charts.length + " charts)", charts.length > 0 && !chartBad.length, chartBad.slice(0, 5).join("; "));
+// teach/question-reads.json: given, find and not needed, for long question texts
+const QR = require("../tools/question-reads"), reads = JSON.parse(fs.readFileSync(QR.FILE, "utf8"));
+const readBad = QR.check(reads, id => bankQ[id]).concat(reads.filter(e => bankQ[e.id] && !QR.same(bankQ[e.id], e)).map(e => e.id + ": the bank holds another text"));
+check("each long question taken apart matches its text and is in the bank (" + reads.length + " questions)", reads.length > 0 && !readBad.length, readBad.slice(0, 5).join("; "));
+const oneRead = bankQ[reads.find(e => e.skip).id], readOut = api.explainQ(oneRead);
+check("the answer shows what is given, what to find and what is not needed", />Given<.*>Find<.*>Not needed<.*How to start\./s.test(readOut) && !/What is asked/.test(readOut), readOut.slice(0, 200));
 const tidy = QC.library().vizTidy, CHAIN = QC.library().VIZ.markov, inBox = svg => {   // labels stay where the drawing put them, on a phone too
   const [x0, , w] = /viewBox="([^"]+)"/.exec(svg)[1].split(" ").map(Number), t = [...tidy(svg, 23).matchAll(/<text x="([-\d.]+)" y="[-\d.]+" text-anchor="middle" class="vt/g)].map(m => +m[1]);
   return t.length > 3 && t.every(x => x > x0 && x < x0 + w) && new Set(t.map(Math.round)).size > 1; };

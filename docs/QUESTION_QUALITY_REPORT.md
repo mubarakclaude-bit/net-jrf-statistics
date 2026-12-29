@@ -39,7 +39,7 @@ The lowest score is 88. "Complete" is the audit's own mark: it counts which part
 | At least three solution steps | 5,078 | 0 |
 | At least three steps that are all full sentences (five words or more) | 5,078 | 0 |
 | Its own chart or statement table | 987 | 4,091 |
-| "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
+| "What is given" and "what to find" as separate parts (section P) | 318 | 4,760 |
 
 The original paper was compared only for the June 2026 key and 173 CSIR questions.
 
@@ -190,3 +190,11 @@ densities, among them beta, t, F, Laplace, Weibull, Cauchy and the largest of n 
 distributions, and the pivot behind a confidence interval. New drawings: a distribution function with its jumps (`cdf`), observed beside expected counts with
 the chi-square value (`counts`), and the bounds of Markov and Chebyshev (`bound`). Each chart is held against the keyed answer as in section M, and
 `tests/explain.test.js` also checks every density against its distribution function, mean and spread. The captions were read once and are not checked by machine.
+
+## P. Long questions taken apart (29 December 2026)
+
+318 Statistics questions with a long text (265 characters or more) now open their answer with "Given", "Find" and, where the text states
+something the solution does not use, "Not needed". All of them were written by hand. A script that copied the facts out of the text was
+tried first and dropped: it repeated short questions and took statements that were to be judged for facts. Each "Not needed" was read next
+to the worked solution. `tools/question-reads.js check` refuses a number that is neither in the question nor in its solution.
+Matching questions and lists of statements to judge do not have these parts, and short questions do not either: their text already is the list.
