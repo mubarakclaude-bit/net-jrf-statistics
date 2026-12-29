@@ -41,7 +41,7 @@ dist-unif | concept | Uniform and beta distributions | probability-t6:s2 | unifo
 dist-exp | concept | Exponential and gamma distributions; lack of memory | probability-t6:s2,s1 probability-t10:s3 | exponential ; gamma ; memoryless | prob-cdf
 dist-norm | concept | Normal distribution and standardisation | probability-t6:s2 | normal ; standardi[sz] | prob-cdf
 +dist-heavy | concept | Lognormal and Pareto distributions | probability-t6:s13 | lognormal ; Pareto | dist-norm dist-exp
-!dist-cauchy | concept | Cauchy distribution: density, and no mean exists | probability-t7:s1 inference-t1:s13 | Cauchy ; infinite|undefined ; 1 ?\+ ?x² | prob-exp
+dist-cauchy | concept | Cauchy distribution: density, and no mean exists | probability-t6:cauchy | Cauchy ; infinite|undefined ; 1 ?\+ ?x² | prob-exp
 = Jointly distributed random variables
 joint-dist | concept | Joint distribution, independence and covariance | probability-t2:s1,s2 probability-t8:s2 | joint ; independen ; support | prob-cdf
 joint-cov | formula | Covariance and correlation of two variables | multivariate-t1:s2,s3 probability-t13:s16 | covariance ; correlation | joint-dist
@@ -62,7 +62,8 @@ trans-sum | method | Sums and ratios of independent variables | probability-t10:
 cf-def | concept | Characteristic function: existence and properties | probability-t11:s1,s2 | φ\(0\) ; \|φ | prob-mgf
 cf-thm | theorem | Moments, uniqueness (inversion) and continuity theorem | probability-t11:s6 | unique|inversion ; continuity ; moment | cf-def
 = Modes of convergence of random variables
-!conv-modes | concept | Convergence in probability, almost surely, in mean and in distribution | probability-t9:s2 | in probability ; almost sure ; in distribution ; mean square|in mean|L² | prob-cdf ineq-cheb
+conv-modes | concept | Convergence in probability, almost surely, in mean and in distribution | probability-t9:s2,meansq | in probability ; almost sure ; in distribution ; mean square|in mean|L² | prob-cdf ineq-cheb
++conv-bc | theorem | The Borel–Cantelli lemmas | probability-t9:meansq | Borel ; finite ; infinite ; independent | conv-modes prob-indep
 !+conv-slutsky | theorem | Slutsky's theorem and the continuous mapping theorem | probability-t9:s2,s6 | Slutsky ; continuous mapping|continuous function | conv-modes
 = weak and strong laws of large numbers
 lln | theorem | Weak and strong laws of large numbers | probability-t9:s1,s2 | WLLN|weak law ; SLLN|strong law ; finite | conv-modes
@@ -89,7 +90,7 @@ ser-abs | concept | Absolute and conditional convergence | maths-t4:s7,s14 | abs
 = Power series and radius of convergence
 ser-power | method | Radius and interval of convergence | maths-t4:s3,s14 | radius ; endpoint | ser-tests
 = Functions of a real variable: Limit, continuity
-!calc-cont | concept | Limits and continuity; intermediate and extreme values | maths-t5:s1,s2 maths-t6:s2 | limit ; continu ; intermediate value ; extreme value|attains|maximum | seq-conv
+calc-cont | concept | Limits and continuity; intermediate and extreme values | maths-t5:s1,s2 maths-t6:s2 | limit ; continu ; intermediate value ; extreme value|attains|maximum | seq-conv
 = monotone functions
 calc-mono | concept | Monotone functions | maths-t9:monotone | increasing ; jump ; countabl | calc-cont
 = uniform continuity
@@ -169,7 +170,7 @@ qf-canon | method | Canonical reduction, signature and inertia | maths-t3:s1,s5,
 srs-est | formula | SRS with and without replacement: unbiased mean and variance | sampling-t10:s10s2,s10s4,s10s5 | without replacement ; finite.population ; unbiased | prob-exp
 srs-prop | formula | Proportions and sample size | sampling-t10:s10s5,s10s10,s10s13 | proportion ; sample size | srs-est
 = stratified random sampling
-!strat-est | formula | Stratified estimator and its variance | sampling-t2:s2s2,s2s3,s2s4 | W ; variance ; unbiased | srs-est
+strat-est | formula | Stratified estimator and its variance | sampling-t2:s2s2,s2s3,s2s4 | W ; variance ; unbiased | srs-est
 strat-alloc | method | Proportional, Neyman and cost-optimal allocation | sampling-t2:s2s8,s2s7,s2s11 | proportional ; Neyman ; cost | strat-est two-lagr
 = systematic sampling
 sys | method | Systematic sampling: variance, trend and periodicity | sampling-t5:s1,s3,s7 | interval ; trend ; period | srs-est
@@ -185,7 +186,7 @@ dbl | method | Double (two-phase) and multistage sampling | sampling-t7:s1,s3,s7
 = sampling with varying probabilities with
 pps-wr | formula | PPS with replacement: Hansen–Hurwitz and selection by cumulative totals or Lahiri | sampling-t6:s1,s3,s7 | Hansen ; Lahiri ; cumulative | srs-est
 = and without replacement
-!pps-wor | formula | Inclusion probabilities and the Horvitz–Thompson estimator | sampling-t1:s1,s3,s7 | Horvitz ; π ; Σ ?π|sum of the inclusion|add up to n|= n | pps-wr
+pps-wor | formula | Inclusion probabilities and the Horvitz–Thompson estimator | sampling-t1:s1,s3,s7 | Horvitz ; π ; Σ ?π|sum of the inclusion|add up to n|= n | pps-wr
 !+pps-midzuno | method | Midzuno sampling, under which the ratio estimator is unbiased | - | Midzuno | pps-wor ratio-est
 = Nonnegative variance estimation
 var-syg | theorem | Sen–Yates–Grundy estimator and the condition for a non-negative estimate | sampling-t9:s1,s3 | Yates ; nonnegative|non-negative|negative | pps-wor
@@ -265,7 +266,7 @@ ci-pivot | method | Pivotal quantities | inference-t13:s3,s7,s11 | pivot ; cover
 ci-one | formula | One normal sample: mean and variance | inference-t13:s3,s4,s8,s11b | mean ; variance ; χ²|chi-square | ci-pivot samp-normal
 = and two sample normal populations
 ci-two | formula | Two normal samples: difference of means (pooled, Welch, paired) | inference-t13:s16 | pooled ; paired ; Welch|unequal | ci-one
-!ci-ratio | formula | Two normal samples: ratio of variances | inference-t13:s16,s11b,s3 | ratio of (the )?(two )?variances|σ₁²/σ₂² ; F | ci-one
+ci-ratio | formula | Two normal samples: ratio of variances | inference-t13:s16,s11b,s3 | ratio of (the )?(two )?variances|σ₁²/σ₂² ; F | ci-one
 = confidence intervals based on large samples
 ci-large | method | Large-sample intervals, including a proportion | inference-t13:s14 | proportion ; Wald|Wilson|large | ci-pivot clt
 = Nonparametric Inference: Distributions of order statistics
@@ -441,8 +442,8 @@ mv-mcor | formula | Multiple correlation | multivariate-t2:s5,s6 | multiple corr
 = and related tests
 mv-rtest | method | Tests of simple, partial and multiple correlations | multivariate-t2:rtests | t ; F ; Fisher | mv-r mv-mcor
 = inference for parameters
-!mv-infer | method | Confidence regions and tests for the parameters | multivariate-t4:s2,s6 multivariate-t7:xbar | confidence (region|ellips) ; T² | hot
-!mv-sigma | method | Tests about the covariance matrix | multivariate-t5:s1,s2,s6 multivariate-t8:s9 | test(s|ing)? (that|for|of|about) (the )?(covariance|Σ)|H₀: ?Σ|Box.s M | wish lrt
+mv-infer | method | Confidence regions and tests for the parameters | multivariate-t4:s2,region,s6 multivariate-t7:xbar | confidence (region|ellips) ; T² | hot
+mv-sigma | method | Tests about the covariance matrix | multivariate-t5:covtests,s2,s6 | test(s|ing)? (that|for|of|about) (the )?(covariance|Σ)|H₀: ?Σ|Box.s M | wish lrt
 = Test of hypothesis related to mean vector and generalized T² statistic
 hot | method | Hotelling's T²: one sample, two samples and paired | multivariate-t4:s1,s2,s6 | T² ; F ; two.sample|two independent ; paired | mvn-xbar wish
 !+hot-manova | method | MANOVA criteria | multivariate-t8:s9 | Wilks ; MANOVA | hot aov-one
@@ -474,7 +475,7 @@ rw-simple | concept | Simple random walk: position and return | stochastic-t6:s2
 pp-def | concept | Poisson process: definition and increments | stochastic-t5:s2,s4 | independent ; increment ; λt | dist-pois
 !+pp-split | theorem | Superposition, thinning and conditional arrival times | stochastic-t5:s4,s2,s8 probability-t10:s7,s8 | superpos|merg|sum of independent ; thin|split | pp-def
 = inter-arrival
-!pp-inter | theorem | Exponential inter-arrival times | stochastic-t5:s6 | exponential ; memoryless | pp-def dist-exp
+pp-inter | theorem | Exponential inter-arrival times | stochastic-t5:s6 | exponential ; memoryless | pp-def dist-exp
 = and waiting time distributions
 pp-wait | theorem | Gamma (Erlang) waiting times | stochastic-t5:s8 | gamma ; Erlang | pp-inter trans-sum
 = Birth and death processes
@@ -513,7 +514,7 @@ r-na | method | NA, NaN and na.rm | rprog-t6:s1,s2,s5 | na\.rm ; is\.na | r-buil
 = and logical operators
 r-logic | method | Logical operators and which() | rprog-t1:calc,s7 | && ; which | r-calc
 = Conditional executions
-!r-if | method | if, else and ifelse | rprog-t5:s5 rprog-t2:s7 | if ?\( ; else ; ifelse | r-logic
+r-if | method | if, else and ifelse | rprog-t5:s5 rprog-t2:s7 | if ?\( ; else ; ifelse | r-logic
 = and loops
 r-loop | method | for, while and repeat | rprog-t2:s1,s2,s5 | for ?\( ; while ; repeat ; break | r-logic
 = data management with sequences, repeats

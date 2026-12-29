@@ -6,9 +6,9 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Hotelling’s T²",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.10",
+ "version": "1.11",
  "status": "review",
- "estMin": 94,
+ "estMin": 103,
  "overview": {
   "idea": "The t test for several means at once.",
   "why": "Testing each mean separately ignores correlation and inflates the error rate.",
@@ -74,7 +74,8 @@
   "Compute the sample mean vector, unbiased covariance matrix and its inverse.",
   "Evaluate T²=n(x̄−μ₀)′S⁻¹(x̄−μ₀) without losing cross-product terms.",
   "Convert one-sample T² to an exact F statistic and identify both degrees of freedom.",
-  "Distinguish one-sample, paired and two-sample Hotelling procedures."
+  "Distinguish one-sample, paired and two-sample Hotelling procedures.",
+  "Build a confidence region and simultaneous intervals for a mean vector."
  ],
  "prereq": [
   {
@@ -110,7 +111,8 @@
    "Paired test: calculate each difference vector, then use the one-sample T² test on those differences.",
    "Two independent samples with common covariance use pooled S_p and a different scaling and degrees-of-freedom formula.",
    "S must be nonsingular; in particular, the sample size and data rank must support inversion.",
-   "June 2026 Q4: x̄=(3,3)′, d=(−0.5,0.5)′, S=[[3,1.5],[1.5,1]], T²=7.0."
+   "June 2026 Q4: x̄=(3,3)′, d=(−0.5,0.5)′, S=[[3,1.5],[1.5,1]], T²=7.0.",
+   "Region for μ: n(x̄ − μ)′S⁻¹(x̄ − μ) ≤ c², c² = p(n − 1)F(p, n − p)/(n − p). All a′μ together: a′x̄ ± c√(a′Sa/n)."
   ],
   "cards": [
    [
@@ -209,7 +211,7 @@
    "q": 4
   }
  ],
- "provenance": "v1.10, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: symbols set as they are written on paper (teach_notation.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
+ "provenance": "v1.11, December 2026: added the confidence region and simultaneous intervals for a mean vector, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: symbols set as they are written on paper (teach_notation.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q4 (j26-q04). The observation vectors and null mean were transcribed from seed/pyq_j26_full.json. Exact rational arithmetic independently verifies x̄=(3,3)′, S=[[3,3/2],[3/2,1]], det(S)=3/4, S⁻¹=[[4/3,−2],[−2,4]], d=(−1/2,1/2)′, d′S⁻¹d=7/3 and T²=3×7/3=7. The one-sample F conversion is 7/4=1.75 with df (2,1). A separate verifier checks these values and all mastery keys.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1623,6 +1625,85 @@
       }
      ],
      "caption": "Read the design first. It fixes the covariance estimate, the multiplier and the F degrees of freedom together."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "region",
+   "mins": 9,
+   "title": "Confidence region and simultaneous intervals for a mean vector",
+   "objective": "Build the joint region for μ and choose the right multiplier for intervals.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The confidence region",
+     "body": "For n observations from N_p(μ, Σ), the 1 − α region is the set of all μ with\n    n(x̄ − μ)′S⁻¹(x̄ − μ) ≤ c²,\n    c² = p(n − 1)/(n − p) × F, with F the upper α point on p and n − p df.\nIn words: keep every μ₀ that the T² test at level α does not reject."
+    },
+    {
+     "t": "step",
+     "h": "Its shape",
+     "body": "The region is an ellipse (p = 2) or an ellipsoid with centre x̄. Its axes point along the eigenvectors of S. If λ is an eigenvalue of S, the half-length of that axis is c√(λ/n)."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "There are 20 observations of 2 variables. The mean vector is (10, 12), and S has rows (4, 2) and (2, 4). The 5% point of F on 2 and 18 df is 3.555, so\n    c² = 2 × 19/18 × 3.555 = 7.50\n    c = 2.739.\nThe eigenvalues are 6 along (1, 1) and 2 along (1, −1). The half-lengths are 1.50 and 0.87."
+    },
+    {
+     "t": "step",
+     "h": "Separate intervals are not the same thing",
+     "body": "The separate 95% t intervals are 10 ± 0.94 and 12 ± 0.94. The point (10.8, 11.2) lies inside both. But there T² = 12.8 > 7.50, so it is OUTSIDE the region.\nThe point (10.8, 12.8) is just as far from x̄, with T² = 4.27. It is inside, because S has a positive covariance."
+    },
+    {
+     "t": "formula",
+     "h": "Simultaneous intervals",
+     "body": "With confidence 1 − α, ALL linear combinations a′μ lie at the same time in\n    a′x̄ ± c√(a′Sa/n).\nIf you want only m chosen intervals, the Bonferroni method is usually shorter: use t with α/(2m) in each tail.\nFor one component in the example the half-widths are 0.94 (one t interval), 1.09 (Bonferroni, m = 2) and 1.22 (all combinations)."
+    },
+    {
+     "t": "assume",
+     "h": "When Σ is known",
+     "body": "Replace S by Σ and c² by the upper α point of χ² with p df, which is 5.991 for p = 2 and α = 0.05."
+    }
+   ],
+   "ask": {
+    "q": "You want one 95% interval for each of the two means, and both must hold together. Is 10 ± 0.94 and 12 ± 0.94 enough?",
+    "nudge": "Each holds with probability 0.95. The chance that both hold is smaller."
+   },
+   "visuals": [
+    {
+     "id": "three-widths",
+     "kind": "compare",
+     "title": "Three intervals for the first mean, x̄₁ = 10",
+     "alt": "Three columns. One t interval: 10 ± 0.94, right for one mean chosen in advance. Bonferroni with two intervals: 10 ± 1.09, right for both means together. T² interval: 10 ± 1.22, right for all combinations at once.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "One t interval",
+       "tone": "ac",
+       "items": [
+        "10 ± 0.94",
+        "95% for this mean alone"
+       ]
+      },
+      {
+       "h": "Bonferroni, m = 2",
+       "tone": "ok",
+       "items": [
+        "10 ± 1.09",
+        "At least 95% for both means"
+       ]
+      },
+      {
+       "h": "From T²",
+       "tone": "och",
+       "items": [
+        "10 ± 1.22",
+        "At least 95% for every a′μ"
+       ]
+      }
+     ],
+     "caption": "The more statements must hold together, the wider each interval becomes."
     }
    ]
   },
