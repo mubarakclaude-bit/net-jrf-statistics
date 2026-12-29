@@ -223,7 +223,7 @@ VIZ["np-power"]={
    const f1=x=>Math.exp(-0.5*((x-st.d)/se)*((x-st.d)/se))/(se*Math.sqrt(2*Math.PI));
    const lo=Math.min(-4*se,st.d-4*se),hi=Math.max(4*se,st.d+4*se);
    const p0=plot(f0,lo,hi,{ymin:0,pad:1.18});
-   const p1=plot(f1,lo,hi,{ymin:0,ymax:p0.ymax,pad:1.18});
+   const p1=plot(f1,lo,hi,{ymin:0,ymax:p0.ymax});
    const area=(f,a,b)=>{ // filled region under a curve, as a closed path
      const N=90,pts=[];
      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;pts.push(p0.X(x).toFixed(1)+" "+p0.Y(f(x)).toFixed(1))}
