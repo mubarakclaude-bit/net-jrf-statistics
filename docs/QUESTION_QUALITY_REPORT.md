@@ -198,3 +198,11 @@ something the solution does not use, "Not needed". All of them were written by h
 tried first and dropped: it repeated short questions and took statements that were to be judged for facts. Each "Not needed" was read next
 to the worked solution. `tools/question-reads.js check` refuses a number that is neither in the question nor in its solution.
 Matching questions and lists of statements to judge do not have these parts, and short questions do not either: their text already is the list.
+
+## Q. Practice for topics that had no question (29 December 2026)
+
+16 new Statistics questions, so the bank holds 6,392. They cover four syllabus topics that a lesson teaches and no question asked about: inter-block
+analysis and recovery of information, `seq()` and `rep()`, character strings in R, and fitting a time series model by likelihood and AIC. Each topic has its own
+concept card. They are practice questions written for this app, not past-paper questions, and are labelled as practice. Every figure and every R output was
+confirmed by running `verify_syllabus_practice.R`. Midzuno sampling, McNemar's test, Mallows' Cp, analysis of covariance and MANOVA still have no question,
+because no lesson has a teaching section on them yet.
