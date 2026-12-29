@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.11",
+  "version": "4.12",
   "status": "approved",
   "estMin": 108,
   "overview": {
@@ -233,7 +233,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: generalised interaction and construction of confounded blocks (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 283-294). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -1622,6 +1622,40 @@
           "at": 0
         }
       ]
+    },
+    {
+      "kind": "theory",
+      "id": "s18",
+      "mins": 8,
+      "title": "Building blocks with two or more defining contrasts",
+      "objective": "Find the generalised interaction and construct the blocks of a confounded 2ᵏ.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Independent contrasts",
+          "body": "To split a 2ᵏ into 2ᵖ blocks choose p independent effects to confound. Every product of them (mod 2 on the exponents, so A² = 1) is confounded as well: the generalised interaction. For p = 2 this is 1 further effect, for p = 3 it is 2³ − 3 − 1 = 4 further effects. Check: ABC × BCD = AD."
+        },
+        {
+          "t": "step",
+          "h": "Example: 2⁵ in 4 blocks of 8",
+          "body": "Confound ABC and CDE. Their generalised interaction is ABDE, so ABC, CDE and ABDE are lost to blocks; the 28 other effects remain estimable.\nPrincipal block: the combinations that share an even number of letters with ABC and with CDE: (1), ab, de, acd, ace, bcd, bce, abde. It is closed under multiplication (a² = 1)."
+        },
+        {
+          "t": "step",
+          "h": "Other blocks",
+          "body": "Multiply the principal block by a combination not in it, for example a, which gives block 2: a, b, ade, bde, cd, ce, abcd, abce. A combination in neither block gives the next one. Each block has 8 runs and blocks differ by the parity of overlap with each defining contrast."
+        },
+        {
+          "t": "assume",
+          "h": "Choose well",
+          "body": "Pick the confounded effects among the highest-order interactions, and check that their generalised interaction is also of high order. A bad choice, such as ABC and ABD, drags CD, a two-factor interaction, into the blocks."
+        }
+      ],
+      "ask": {
+        "q": "If ABC and CDE are confounded in a 2⁵ in four blocks, what is the third confounded effect?",
+        "nudge": "Multiply and cancel repeated letters."
+      },
+      "ext": true
     }
   ]
 }

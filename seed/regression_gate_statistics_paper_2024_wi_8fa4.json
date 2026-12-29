@@ -17,8 +17,26 @@
         "The covariance between ȳ and β̂₁ does not exist"
       ],
       "answer": "C",
-      "explanation": "The OLS slope estimator is β̂₁ = Σ(xᵢ − x̄)yᵢ / Sₓₓ, where Sₓₓ = Σ(xᵢ − x̄)². Since the errors εᵢ are uncorrelated with finite variance σ², Cov(yᵢ, yⱼ) = σ² for i = j and 0 otherwise. Therefore Cov(ȳ, β̂₁) = (1/(n Sₓₓ)) Σ(xᵢ − x̄) Var(yᵢ) = (σ²/(n Sₓₓ)) Σ(xᵢ − x̄) = 0. Option C.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q28"
+      "explanation": "The slope is Σwᵢyᵢ with wᵢ = (xᵢ − x̄)/Sₓₓ, and ȳ gives every yᵢ the weight 1/n. The errors are uncorrelated with variance σ², so the covariance is (σ²/n)Σwᵢ. The weights wᵢ add to 0, so the covariance is 0.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q28",
+      "concept": "regression-t2.blue",
+      "asked": "Write the slope as a weighted sum of the yᵢ and add its weights.",
+      "work": [
+        "The slope is β̂₁ = Σwᵢyᵢ with wᵢ = (xᵢ − x̄)/Sₓₓ, where Sₓₓ = Σ(xᵢ − x̄)².",
+        "The mean ȳ gives every yᵢ the weight 1/n.",
+        "Since the errors are uncorrelated with variance σ², the covariance is σ²Σwᵢ/n.",
+        "The deviations xᵢ − x̄ add to 0, so the covariance is 0."
+      ],
+      "optNotes": {
+        "A": "The weights of the slope add to 0, so there is no negative part left.",
+        "B": "The weights of the slope add to 0, so there is no positive part left.",
+        "D": "The variances are finite, so the covariance exists."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q029",
@@ -33,8 +51,26 @@
         "Neither T₁ nor T₂ is an unbiased estimator of σ²"
       ],
       "answer": "B",
-      "explanation": "In simple linear regression with n ≥ 3 and uncorrelated homoscedastic errors of variance σ², the residual sum of squares satisfies E[Σ(yᵢ − ŷᵢ)²] = (n − 2)σ², so T₁ = MSE has E(T₁) = σ² and is unbiased for σ². On the other hand, T₂ = SSR = β̂₁² Sₓₓ, so E(T₂) = Sₓₓ[Var(β̂₁) + (E β̂₁)²] = σ² + β₁² Sₓₓ, which exceeds σ² whenever β₁ ≠ 0. Thus T₂ is not unbiased for σ². Option B.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q29"
+      "explanation": "The residual sum of squares has mean (n − 2)σ², so T₁ is unbiased for σ². The regression sum of squares is T₂ = β̂₁²Sₓₓ, and its mean is σ² + β₁²Sₓₓ. This is larger than σ² when β₁ ≠ 0, so T₂ is not unbiased.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q29",
+      "concept": "regression-t3.anova",
+      "asked": "Find the mean of each sum of squares.",
+      "work": [
+        "Two parameters are estimated, so the residual sum of squares has mean (n − 2)σ², and T₁ has mean σ².",
+        "The other sum is T₂ = β̂₁²Sₓₓ, where Sₓₓ = Σ(xᵢ − x̄)².",
+        "E(β̂₁²) = σ²/Sₓₓ + β₁², so E(T₂) = σ² + β₁²Sₓₓ.",
+        "This is above σ² when β₁ ≠ 0, so only T₁ is unbiased."
+      ],
+      "optNotes": {
+        "A": "T₂ has mean σ² + β₁²Sₓₓ, which is too large when β₁ ≠ 0.",
+        "C": "This exchanges the two: T₁ divides by its degrees of freedom, n − 2.",
+        "D": "T₁ is unbiased, because n − 2 is the right divisor."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "reasoned",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q035",
@@ -46,7 +82,20 @@
       "answer": "1.71",
       "explanation": "For regression through the origin, minimising S(β₁) = Σ(yᵢ − β₁xᵢ)² gives the normal equation Σ xᵢyᵢ = β₁ Σ xᵢ², so β̂₁ = Σ xᵢyᵢ / Σ xᵢ². Here Σ xᵢyᵢ = 2(5) + 1(6) + 3(4) + 2(3) + 4(6) = 10 + 6 + 12 + 6 + 24 = 58, and Σ xᵢ² = 2² + 1² + 3² + 2² + 4² = 4 + 1 + 9 + 4 + 16 = 34. Thus β̂₁ = 58/34 = 29/17 ≈ 1.71.",
       "check": "The ratios yᵢ/xᵢ are 2.5, 6, 1.33, 1.5, 1.5; weighting by xᵢ² gives 29/17 ≈ 1.71.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q35"
+      "ref": "GATE Statistics paper 2024 with answer key, Q35",
+      "concept": "regression-t2.blue",
+      "asked": "Notice that the model has no intercept.",
+      "work": [
+        "With no intercept, least squares gives β̂₁ = Σxᵢyᵢ/Σxᵢ².",
+        "Σxᵢyᵢ = 10 + 6 + 12 + 6 + 24 = 58.",
+        "Σxᵢ² = 4 + 1 + 9 + 4 + 16 = 34.",
+        "So β̂₁ = 58/34 = 1.71."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q046",
@@ -61,8 +110,26 @@
         "Neither (I) nor (II)"
       ],
       "answer": "A",
-      "explanation": "For (I), the quadratic form (β̂ − β)ᵀ(XᵀX)(β̂ − β) ≤ 2s² F_{2, n−2, 0.05} defines a positive-definite ellipse in the (β₀, β₁) plane, giving the standard 95% joint confidence region for (β₀, β₁) (exact under normal errors). For (II), Cov(β̂₀, β̂₁) = −x̄ σ² / Σ(xᵢ − x̄)², which explicitly involves σ² whenever x̄ ≠ 0, so (II) is false. Option A.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q46"
+      "explanation": "The joint confidence region is the set where a positive definite quadratic form in (β₀, β₁) is at most a constant, and this is the inside of an ellipse (exact when the errors are normal). The covariance is −x̄σ²/Σ(xᵢ − x̄)², which contains σ². Only statement (I) is true.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q46",
+      "concept": "regression-t2.blue",
+      "asked": "Recall the shape of the joint region and the formula for the covariance.",
+      "work": [
+        "The joint region is (β̂ − β)ᵀXᵀX(β̂ − β) ≤ 2s²F, where F is the upper 5% point with 2 and n − 2 degrees of freedom.",
+        "XᵀX is positive definite, so the boundary is an ellipse. Statement (I) is true, with exact level 95% for normal errors.",
+        "The covariance of the two estimators is −x̄σ²/Σ(xᵢ − x̄)².",
+        "This contains σ², so statement (II) is false."
+      ],
+      "optNotes": {
+        "B": "The covariance is −x̄σ²/Σ(xᵢ − x̄)², which contains σ².",
+        "C": "Statement (II) fails, because σ² is a factor of the covariance.",
+        "D": "Statement (I) holds: a positive definite quadratic form gives an ellipse."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q065",
@@ -74,7 +141,19 @@
       "answer": "0.24",
       "explanation": "At α = 0.05, we reject H₀ when F₀ = 11 R²/(1 − R²) > 3.44. Setting equality gives 11 R² = 3.44(1 − R²) = 3.44 − 3.44 R², so 14.44 R² = 3.44 and R² = 3.44/14.44 ≈ 0.2382. Rounded to two decimal places, the threshold is 0.24.",
       "check": "At R² = 0.24, 11 × 0.24 / 0.76 ≈ 3.47 > 3.44, while at R² = 0.23, 11 × 0.23 / 0.77 ≈ 3.29 < 3.44.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q65"
+      "ref": "GATE Statistics paper 2024 with answer key, Q65",
+      "concept": "regression-t4.r2",
+      "asked": "Set F₀ equal to the 5% point and solve for R².",
+      "work": [
+        "At level 0.05 the test rejects H₀ when 11R²/(1 − R²) > 3.44.",
+        "F₀ increases with R², so the smallest R² solves 11R² = 3.44(1 − R²).",
+        "Then 14.44R² = 3.44, so R² = 3.44/14.44 = 0.24."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }

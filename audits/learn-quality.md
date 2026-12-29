@@ -3,21 +3,21 @@
 Written by `node tools/learn-quality.js` from the lessons themselves. Do not edit by hand.
 
 - Lessons: 130; with an overview: 130
-- Pictures and charts: 1077; lessons with an interactive chart: 35
+- Pictures and charts: 1078; lessons with an interactive chart: 35
 - Lessons with a formula taken apart piece by piece: 127; **still without one: 3**
-- Theory sections with no picture, flow chart or table: 0
-- Stored paragraphs over 75 words: 301 (the app shows these as shorter ones, split between sentences)
+- Theory sections with no picture, flow chart or table: 2
+- Stored paragraphs over 75 words: 306 (the app shows these as shorter ones, split between sentences)
 
 | Lesson | Title | Version | Sections | Overview | Pictures | Interactive | Formula breakdowns | Long paragraphs | Cases in steps |
 |---|---|---|---|---|---|---|---|---|---|
-| design-t1 | ANOVA Tables and Degrees of Freedom in Experimental Designs | 4.13 | 16 | yes | 10 | 0 | 1 | 0 | 2/2 |
-| design-t2 | CRD, Randomised Block Design and Latin Square Design | 4.17 | 18 | yes | 11 | 0 | 1 | 5 | 2/2 |
-| design-t3 | Factorial Experiments: Main Effects and Interactions | 4.11 | 16 | yes | 11 | 0 | 1 | 1 | 2/2 |
+| design-t1 | ANOVA Tables and Degrees of Freedom in Experimental Designs | 4.14 | 18 | yes | 10 | 0 | 1 | 2 | 2/2 |
+| design-t2 | CRD, Randomised Block Design and Latin Square Design | 4.18 | 18 | yes | 11 | 0 | 1 | 8 | 2/2 |
+| design-t3 | Factorial Experiments: Main Effects and Interactions | 4.12 | 18 | yes | 11 | 0 | 1 | 1 | 2/2 |
 | design-t4 | Balanced Incomplete Block Designs and Incidence Matrices | 4.12 | 18 | yes | 11 | 0 | 1 | 4 | 2/2 |
 | design-t5 | Principles of Experimental Design | 4.11 | 15 | yes | 11 | 0 | 1 | 0 | 2/2 |
-| design-t6 | Confounding, Split-Plot Designs and PBIBD | 4.11 | 17 | yes | 12 | 0 | 1 | 0 | 3/3 |
+| design-t6 | Confounding, Split-Plot Designs and PBIBD | 4.12 | 18 | yes | 12 | 0 | 1 | 0 | 3/3 |
 | design-t7 | Missing Plot Technique in Block Designs | 4.13 | 15 | yes | 9 | 0 | 1 | 2 | 2/2 |
-| design-t8 | Connectedness and Orthogonality of Block Designs | 4.10 | 15 | yes | 10 | 0 | 1 | 0 | 2/2 |
+| design-t8 | Connectedness and Orthogonality of Block Designs | 4.11 | 16 | yes | 10 | 0 | 1 | 0 | 2/2 |
 | inference-t1 | Sufficiency, Factorisation and Minimal Sufficiency | 4.15 | 17 | yes | 10 | 2 | 3 | 19 | 2/2 |
 | inference-t2 | Completeness, Exponential Families, Ancillarity and Basu | 1.15 | 14 | yes | 9 | 2 | 1 | 1 | 2/2 |
 | inference-t3 | Rao–Blackwell and Lehmann–Scheffé | 1.17 | 15 | yes | 8 | 2 | 1 | 2 | 2/2 |
@@ -124,7 +124,7 @@ Written by `node tools/learn-quality.js` from the lessons themselves. Do not edi
 | stochastic-t2 | Stationary Distributions: Solving πP = π | 4.14 | 18 | yes | 9 | 0 | 1 | 0 | 2/2 |
 | stochastic-t3 | First Passage and First Return Times | 4.16 | 13 | yes | 9 | 0 | 1 | 1 | 2/2 |
 | stochastic-t4 | Classification of States: Communication, Recurrence and Periodicity | 4.12 | 14 | yes | 10 | 0 | 1 | 0 | 2/2 |
-| stochastic-t5 | Poisson Process: Counts, Inter-arrival Times and Waiting Times | 4.10 | 15 | yes | 7 | 0 | 1 | 0 | 2/2 |
+| stochastic-t5 | Poisson Process: Counts, Inter-arrival Times and Waiting Times | 4.11 | 16 | yes | 8 | 0 | 1 | 0 | 2/2 |
 | stochastic-t6 | Simple Random Walk and Gambler’s Ruin | 4.12 | 18 | yes | 9 | 0 | 1 | 0 | 2/2 |
 | stochastic-t7 | Birth–Death Processes and M/M/1 Queues | 4.9 | 17 | yes | 7 | 0 | 1 | 0 | 2/2 |
 | stochastic-t8 | Branching Processes and Extinction Probability | 4.12 | 18 | yes | 10 | 0 | 2 | 0 | 2/2 |

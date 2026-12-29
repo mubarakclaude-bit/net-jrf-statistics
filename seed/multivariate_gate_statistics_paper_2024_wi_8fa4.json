@@ -14,7 +14,20 @@
       "answer": "4",
       "explanation": "For a zero-mean bivariate normal pair with standard deviations σ_X, σ_Y and correlation ρ (0 < |ρ| < 1), E(Y | X = x) = ρ(σ_Y/σ_X)x and E(X | Y = y) = ρ(σ_X/σ_Y)y. Hence E(Y | X = 2) / E(X | Y = 1) = 2σ_Y²/σ_X² = 8, giving σ_Y²/σ_X² = 4. The conditional variances are Var(Y | X = 2) = σ_Y²(1 − ρ²) and Var(X | Y = 1) = σ_X²(1 − ρ²), so their ratio equals σ_Y²/σ_X² = 4.",
       "check": "If σ_X = 1, σ_Y = 2, ρ = 0.5, then E(Y|X=2) = 2, E(X|Y=1) = 0.25 (ratio 8), Var(Y|X=2) = 3, Var(X|Y=1) = 0.75 (ratio 4).",
-      "ref": "GATE Statistics paper 2024 with answer key, Q33"
+      "ref": "GATE Statistics paper 2024 with answer key, Q33",
+      "concept": "multivariate-t1.mvn",
+      "asked": "Write both conditional means and take their ratio.",
+      "work": [
+        "With zero means, E(Y | X = 2) = 2ρσ_Y/σ_X and E(X | Y = 1) = ρσ_X/σ_Y.",
+        "Their ratio is 2σ_Y²/σ_X² = 8, so σ_Y²/σ_X² = 4.",
+        "The conditional variances are σ_Y²(1 − ρ²) and σ_X²(1 − ρ²).",
+        "The factor 1 − ρ² cancels, so their ratio is also 4."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q045",
@@ -29,8 +42,25 @@
         "24 BSBᵀ follows a Wishart distribution of order 3 with 25 degrees of freedom"
       ],
       "answer": "C",
-      "explanation": "For a random sample of size n = 25 from N₃(μ, Σ), the scatter matrix 24S follows the Wishart distribution W₃(Σ, 24) with n − 1 = 24 degrees of freedom. The matrix B is 2 × 3 and has full row rank 2 (its first two columns have determinant 1·0 − 2·(−1) = 2 ≠ 0). By the linear transformation property of the Wishart distribution, 24BSBᵀ ~ W₂(BΣBᵀ, 24), which has order 2 and 24 degrees of freedom. Option C.",
-      "ref": "GATE Statistics paper 2024 with answer key, Q45"
+      "explanation": "The matrix 24S is Wishart of order 3 with 25 − 1 = 24 degrees of freedom. Multiplying by the 2 × 3 matrix B of rank 2 gives BSBᵀ, a 2 × 2 matrix. So 24BSBᵀ is Wishart of order 2, and the degrees of freedom stay at 24.",
+      "ref": "GATE Statistics paper 2024 with answer key, Q45",
+      "concept": "multivariate-t5.wishart",
+      "asked": "Track the order and the degrees of freedom separately.",
+      "work": [
+        "Estimating the mean uses one degree of freedom, so 24S is Wishart of order 3 with 24 degrees of freedom.",
+        "B has 2 rows and rank 2, so BSBᵀ is a 2 × 2 matrix and the order becomes 2.",
+        "A linear transformation does not change the degrees of freedom, so they stay at 24."
+      ],
+      "optNotes": {
+        "A": "The matrix 24BSBᵀ is 2 × 2, so its order is 2, not 3.",
+        "B": "One degree of freedom is lost because the mean is estimated.",
+        "D": "Both the order and the degrees of freedom are wrong."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2024-wi-8fa4-q058",
@@ -51,7 +81,7 @@
         "A, B and D only"
       ],
       "answer": "B",
-      "explanation": "Because X₂ and X₂ − a₁X₁ − a₂X₂ are jointly normal, they are independent if and only if their covariance is zero. Computing Cov(X₂, X₂ − a₁X₁ − a₂X₂) = Var(X₂) − a₁Cov(X₂, X₁) − a₂Var(X₂) = 4 − a₁(−2) − 4a₂ = 4 + 2a₁ − 4a₂ = 0 yields a₁ − 2a₂ + 2 = 0. Checking the four options, only [0, 1]ᵀ and [2, 2]ᵀ satisfy this equation. Options A and D.",
+      "explanation": "X₂ and X₂ − a₁X₁ − a₂X₂ are jointly normal, so they are independent exactly when their covariance is 0. The covariance is 4 + 2a₁ − 4a₂. It is 0 for [0, 1]ᵀ and [2, 2]ᵀ, 6 for [−1, −1]ᵀ and −4 for [0, 2]ᵀ. Statements A and D are true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -70,7 +100,20 @@
           "why": "For a = [2, 2]ᵀ, Cov = 4 + 2(2) − 4(2) = 0."
         }
       },
-      "ref": "GATE Statistics paper 2024 with answer key, Q58"
+      "ref": "GATE Statistics paper 2024 with answer key, Q58",
+      "concept": "multivariate-t1.mvn",
+      "asked": "For jointly normal variables, ask when the covariance is zero.",
+      "work": [
+        "The two variables are jointly normal, so they are independent exactly when their covariance is 0.",
+        "Cov(X₂, X₂ − a₁X₁ − a₂X₂) = 4 − a₁(−2) − 4a₂ = 4 + 2a₁ − 4a₂.",
+        "For [0, 1]ᵀ this is 4 − 4 = 0, and for [2, 2]ᵀ it is 4 + 4 − 8 = 0. Statements A and D are true.",
+        "For [−1, −1]ᵀ it is 4 − 2 + 4 = 6, and for [0, 2]ᵀ it is 4 − 8 = −4. Statements B and C are false."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }

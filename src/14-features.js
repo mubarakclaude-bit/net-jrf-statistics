@@ -21,6 +21,9 @@
                                     data/users/<uid>/features/<id>/<key> (under p/<profile>/ for a non-default profile),
                                     a path the storage contract allows. Any other key throws.
    A feature that throws while drawing shows an error card; it can never blank the rest of the app.
+   A feature is drawn and wired only once the app is ready (database open, learner and profile loaded). Until then its
+   section shows the same "starting up" card as the built-in views: drawn earlier, it would show a saved value as empty,
+   and a change made in it would be lost.
 
    A manifest may say "replaces": "<built-in route>" (tab must then be false). The feature is shown at that built-in route,
    in that route's place in the navigation bar, and the app no longer draws the built-in view. This is how a built-in view
@@ -120,11 +123,13 @@ function featureByRoute(route){
 }
 function featureView(route){
   const f=featureByRoute(route);if(!f)return null;
-  return()=>{try{return f.def.render(f.ctx)||""}
+  return()=>{if(!S.ready)return gate();
+    try{return f.def.render(f.ctx)||""}
     catch(e){console.error("feature "+f.manifest.id+" failed to render",e);
       return '<div class="card"><h3>'+esc(f.manifest.title)+'</h3><p class="note">This feature failed to display: '+esc((e&&e.message)||e)+'</p></div>'}};
 }
 function featureAfterRender(){
+  if(!S.ready)return;   /* the start-up card is showing, not the feature */
   const f=featureByRoute(S.route);if(!f||typeof f.def.wire!=="function")return;
   try{f.def.wire(f.ctx,document.getElementById("v-"+S.route))}
   catch(e){console.error("feature "+f.manifest.id+" failed to wire",e);toast("Feature error: "+((e&&e.message)||e))}

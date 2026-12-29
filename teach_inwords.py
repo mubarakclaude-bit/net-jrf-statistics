@@ -5,7 +5,7 @@ position (from 0), the words. The line is added at the end of the block as "In w
 import collections, io, sys
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "6fb6f6ba"
+BASE = "6949d8d0"
 MARK = "\nIn words: "
 D = collections.OrderedDict()
 for l in io.open("audits/inwords.txt", encoding="utf-8").read().strip().split("\n"):

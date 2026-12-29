@@ -38,7 +38,15 @@ const server = http.createServer((q, r) => {
     let testFn = null, loadError = null;
     try { testFn = require(path.join(FEATURES, id, "test.js")); } catch (e) { loadError = e; }
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 1100, height: 800 } }, (testFn && testFn.contextOptions) || {}));
-    await ctx.addInitScript(() => { window.__NJ_STRICT_PATHS = true; });
+    await ctx.addInitScript(() => {
+      window.__NJ_STRICT_PATHS = true;
+      // With sessionStorage.njHoldDb set, the database is not handed over until __njReleaseDb() is called: a slow download.
+      let c; Object.defineProperty(window, "claude", { configurable: true, get: () => c, set: v => {
+        const use = v.use;
+        v.use = n => n === "db" && sessionStorage.getItem("njHoldDb") ? new Promise(ok => { window.__njReleaseDb = () => ok(use(n)); }) : use(n);
+        c = v;
+      } });
+    });
     const page = await ctx.newPage(), errs = [], lines = [];
     page.on("pageerror", e => errs.push(e.message));
     page.on("console", m => { if (m.type() === "error" || /storage contract/.test(m.text())) errs.push(m.text()); });
@@ -46,8 +54,8 @@ const server = http.createServer((q, r) => {
     // A feature normally lives at #f-<id>; one that "replaces" a built-in view lives at that view's own route.
     const route = manifest.replaces || "f-" + id;
     const t = { id, page, expect, open: async () => {
-      // after a reload the learner is signed in again a moment later; until then the store has nothing to give
-      await page.waitForFunction(() => typeof S !== "undefined" && S.authed && S.uid, null, { timeout: 20000 });
+      // After a reload the app starts again, and a feature is drawn only when it is ready with the remembered profile.
+      await page.waitForFunction(() => typeof S !== "undefined" && S.ready && S.authed, null, { timeout: 20000 });
       await page.evaluate(r => { location.hash = "#" + r; }, route);
       await page.waitForSelector("#v-" + route + ".on", { timeout: 10000 });
       await page.waitForTimeout(250);
@@ -83,6 +91,17 @@ const server = http.createServer((q, r) => {
       await t.open();
       expect("is visible at #" + route, await page.evaluate(r => document.getElementById("v-" + r).classList.contains("on"), route));
       expect("did not fall back to the error card", (await page.locator("#v-" + route).textContent()).indexOf("failed to display") < 0);
+      if (id === ids[0]) {          // checked once per run: no feature is drawn while the app is still starting
+        const text = () => page.locator("#v-" + route).innerText();
+        await page.evaluate(() => sessionStorage.setItem("njHoldDb", "1"));
+        await page.reload(); await page.waitForFunction(() => !!window.__njReleaseDb, null, { timeout: 20000 });
+        const early = await text();
+        expect("while the app is starting, a feature's place shows the start-up card and not the feature", /^\s*starting up/i.test(early), early);
+        await page.evaluate(() => { sessionStorage.removeItem("njHoldDb"); window.__njReleaseDb(); });
+        await t.open();
+        const late = await text();
+        expect("the feature is drawn once the app is ready", late.trim() !== "" && !/^\s*starting up/i.test(late), late);
+      }
       if (loadError) throw loadError;
       await testFn(t);
     } catch (e) { expect("its test ran to the end", false, String(e && e.message || e).split("\n")[0]); }

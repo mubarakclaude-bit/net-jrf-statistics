@@ -133,7 +133,25 @@ Every number is computed again in `verify_lesson_gaps2.py`.
 
 ## I. GATE Statistics 2023, 29 December 2026
 
-The 55 subject questions of the paper have steps, notes and a concept card. The 54 questions of GATE 2024, added the same day, do not have them yet. The mean score
+The 55 subject questions of the paper have steps, notes and a concept card. The mean score
 of the 5,923 questions with notes is 94.7. Each question was solved again, and all 55 answers agree with the key printed in the paper. 50 answers have a computed check; the other
 five have a written reason. Two questions need σ-fields, which no lesson taught: the lesson on Bayes' theorem (`probability-t12`) now has an
 optional scene on them, with every set and probability checked in `verify_lesson_gaps3.py`.
+
+## J. GATE Statistics 2024, 29 December 2026
+
+The 54 questions of this set have steps, notes and a concept card, so 5,977 questions have notes (mean score 94.7). The 126 questions
+of GATE 2026 and ISS Paper I 2016 and 2017, added the same day, follow in section K. Each
+question was solved again. 53 answers agree with the printed key. Q62 does not: the key (0.60 to 0.70) is the mean distance between potholes,
+but the question asks for the rate, 15/9.7 = 1.55; its key note says so. 51 answers have a computed check and three have a written reason.
+The GATE papers of 2021 to 2025 each ask one question on Brownian motion, which no lesson taught. The lesson on the Poisson process
+(`stochastic-t5`) now has an optional scene on it, checked in `verify_lesson_gaps4.py`, and the five questions use the new concept card.
+
+## K. GATE Statistics 2026 and ISS Paper I 2016 and 2017, 29 December 2026
+
+These 126 questions (53, 41 and 32) have steps, notes and a concept card, so all 6,103 questions in the bank have notes (mean score 94.7).
+Each question was solved again and every answer in the bank stayed as it was. For GATE 2026, 52 answers agree with the printed key. Q51 does not:
+the key gives B and D, but the surface contains whole lines, so statement B is false and only D is true; its key note says so. The two ISS papers
+print no key, so their answers rest on our own working alone. 111 answers have a computed check and 15 have a written reason.
+Two GATE 2026 questions are not in the bank: Q19, where two options are right, and Q31 on Brownian motion, which was left out before the
+lesson had a scene on it. A new concept card on the variance and covariance of combinations (`multivariate-t3.covariance`) serves seven questions.

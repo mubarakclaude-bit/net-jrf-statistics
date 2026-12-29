@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.10",
+  "version": "4.11",
   "status": "approved",
   "estMin": 100,
   "overview": {
@@ -224,7 +224,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "v4.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: adjusted treatment totals and the reduced normal equations for non-orthogonal data (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 340-354). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -1485,6 +1485,47 @@
       "title": "Unseen mastery test",
       "objective": "Demonstrate that you can reconstruct and apply connectedness and orthogonality criteria without hints.",
       "setId": "design_t8_mastery"
+    },
+    {
+      "kind": "worked",
+      "id": "s15",
+      "mins": 10,
+      "title": "Worked: adjusted treatment totals in a non-orthogonal two-way layout",
+      "objective": "Compute Qᵢ, adjusted sums of squares and see why they do not add up.",
+      "problem": "Three treatments in three blocks with unequal block contents. Block 1: T1 = 10, T2 = 14. Block 2: T2 = 12, T3 = 17. Block 3: T1 = 13, T3 = 15, T2 = 16 (seven observations).",
+      "steps": [
+        {
+          "say": "Totals.",
+          "math": "Treatment totals T = (23, 42, 32), block totals B = (24, 29, 44). The incidence matrix N has rows T1 (1, 0, 1), T2 (1, 1, 1), T3 (0, 1, 1).",
+          "why": "N records which treatment occurs in which block, so the layout is not orthogonal."
+        },
+        {
+          "say": "Adjusted treatment totals.",
+          "math": "Qᵢ = Tᵢ − Σⱼ nᵢⱼBⱼ/kⱼ = (−3.667, 0.833, 2.833). They sum to 0.",
+          "why": "Qᵢ removes from each treatment total the blocks it happened to land in; a good treatment placed in a high block would otherwise look better."
+        },
+        {
+          "say": "Reduced normal equations.",
+          "math": "C τ̂ = Q with C = R − N K⁻¹ N′, where R = diag(2, 3, 2) and K = diag(2, 2, 3). Solving with the sum-to-zero constraint gives τ̂ = (−2.333, 0.333, 2.0).",
+          "why": "C has rank v − 1 = 2 when the design is connected, so only contrasts are estimable."
+        },
+        {
+          "say": "Sums of squares.",
+          "math": "SS(treatments, adjusted for blocks) = Σ τ̂ᵢQᵢ = 14.50; SS(blocks, unadjusted) = 9.69; SSTotal = 34.86; SSE = 10.67 on 7 − 1 − 2 − 2 = 2 df; F = 1.36.",
+          "why": "Blocks are fitted first, then treatments after blocks, so the order matters."
+        },
+        {
+          "say": "They do not add to the total.",
+          "math": "Adjusted treatments plus adjusted blocks = 14.50 + 3.83 = 18.33, but SSTotal − SSE = 24.19. Unadjusted blocks + adjusted treatments = 9.69 + 14.50 = 24.19.",
+          "why": "With orthogonal data the order is irrelevant. Here each adjusted sum of squares is a different slice, and only a sequential pair adds up."
+        }
+      ],
+      "after": "In a non-orthogonal layout, the adjusted sums of squares for A and for B need not add to the model total.",
+      "ask": {
+        "q": "What do the adjusted treatment totals Qᵢ always sum to?",
+        "nudge": "Add them: each removes a block share."
+      },
+      "ext": true
     }
   ]
 }

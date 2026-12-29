@@ -7,7 +7,7 @@ own script gets the same words, so running it again keeps them."""
 import glob, io, re, sys
 sys.path.insert(0, "tools")
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "6fb6f6ba"
+BASE = "6949d8d0"
 SKIP = {"id", "alt", "accept", "url", "provenance", "refs", "version", "topicId", "moduleId", "kind", "title", "breadcrumb"}
 MV = [(r"(?<![A-Za-z_])([NW])([pq])\((?!X)", r"\1_\2("), (r"(?<![A-Za-z_])Sp(?![A-Za-z(])", "S_p")]
 EPS = [(r"σ²ε", "σ_ε²"), (r"ε²ₜ", "εₜ²")]

@@ -9,7 +9,7 @@ import numpy as np
 from scipy import stats as st
 from visuals_lib import chart, series, steps, compare, states, matrix_edges, plotgrid, anatomy, tree, node, frame
 from teach_lib import lesson, next_version, sync_visual_scripts
-BASE = "6fb6f6ba"
+BASE = "6949d8d0"
 NOTE = "a picture for each teaching section that had none (visuals_line.py)."
 V = {}
 def add(stem, sid, at, v):

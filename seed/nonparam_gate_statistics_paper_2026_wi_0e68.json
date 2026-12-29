@@ -17,8 +17,26 @@
         "3/8"
       ],
       "answer": "B",
-      "explanation": "The product is positive exactly when the pairs are concordant. X and Y are independent and continuous, so P(Xᵢ > Xⱼ) = 1/2 and P(Yᵢ > Yⱼ) = 1/2 independently. The product is positive when both differences are positive (1/4) or both negative (1/4), so the probability is 1/2 (B). This is why Kendall's τ is 0 under independence.",
-      "ref": "GATE Statistics paper 2026 with answer key, Q22"
+      "explanation": "The product is positive when both differences are positive or both are negative. Because X and Y are independent and continuous, each case has probability 1/2 × 1/2 = 1/4. The total is 1/2. This is why Kendall's τ is 0 under independence.",
+      "ref": "GATE Statistics paper 2026 with answer key, Q22",
+      "concept": "nonparam-t4.rankcorr",
+      "asked": "Find when the product of the two differences is positive.",
+      "work": [
+        "The condition on F says that X and Y are independent.",
+        "Each difference is positive with probability 1/2, because the two pairs have the same continuous distribution.",
+        "The product is positive when both differences are positive or both are negative.",
+        "The probability is 1/4 + 1/4 = 1/2."
+      ],
+      "optNotes": {
+        "A": "This counts only the case in which both differences are positive.",
+        "C": "This is not reached by a usual slip.",
+        "D": "This is not reached by a usual slip."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2026-wi-0e68-q023",
@@ -39,7 +57,7 @@
         "A, B and D only"
       ],
       "answer": "C",
-      "explanation": "Zₙ(x) = (1/n)ΣI(Xᵢ ≤ x), where n·Zₙ(x) is Binomial(n, F(x)). So E Zₙ = F(x) (A true) and Var Zₙ = F(1 − F)/n, not divided by n² (B false). For x < y, Cov(Zₙ(x), Zₙ(y)) = [F(x) − F(x)F(y)]/n = F(x)(1 − F(y))/n, which is positive whenever 0 < F(x) and F(y) < 1 (C false). Since the variance tends to 0 and Zₙ is unbiased, Zₙ(x) converges to F(x) (D true). Answer: A and D.",
+      "explanation": "The number of sample values up to x is Binomial(n, F(x)). So Zₙ(x) has mean F(x) and variance F(x)(1 − F(x))/n. The variance tends to 0, so Zₙ(x) is consistent. For x < y the covariance is F(x)(1 − F(y))/n, which is usually not 0. Statements A and D are true.",
       "verdicts": {
         "A": {
           "tf": true,
@@ -58,7 +76,20 @@
           "why": "It is unbiased with variance F(1 − F)/n → 0, so it is consistent (also by the law of large numbers)."
         }
       },
-      "ref": "GATE Statistics paper 2026 with answer key, Q23"
+      "ref": "GATE Statistics paper 2026 with answer key, Q23",
+      "concept": "nonparam-t7.edf",
+      "asked": "Treat the count of values up to x as a binomial variable.",
+      "work": [
+        "The number of values up to x is Binomial(n, F(x)), so Zₙ(x) has mean F(x). Statement A is true.",
+        "Its variance is nF(x)(1 − F(x))/n² = F(x)(1 − F(x))/n, so statement B has one factor n too many. It is false.",
+        "For x < y the covariance is F(x)(1 − F(y))/n, which is not 0 in general. Statement C is false.",
+        "Zₙ(x) is unbiased and its variance tends to 0, so it is consistent. Statement D is true."
+      ],
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     },
     {
       "id": "gate-statistics-paper-2026-wi-0e68-q046",
@@ -73,8 +104,26 @@
         "X₍₄₎ > 2.5"
       ],
       "answer": "A",
-      "explanation": "Under H₀ each observation exceeds 2.5 with probability ½, so the number exceeding 2.5 is Bin(5, ½). X₍ᵣ₎ > 2.5 means at least 6 − r observations exceed 2.5. For r = 1 that is all five: probability 1/32 = 0.031 ≤ 0.05 (a level-0.05 test). For r = 2 it is at least 4: 6/32 = 0.1875; r = 3 gives 16/32 = 0.5; r = 4 gives 26/32 = 0.8125, all above 0.05. Only X₍₁₎ > 2.5 (A) qualifies.",
-      "ref": "GATE Statistics paper 2026 with answer key, Q46"
+      "explanation": "Under H₀ the number of observations above 2.5 is Binomial(5, 1/2). X₍₁₎ > 2.5 means that all five are above, with probability 1/32 = 0.031, which is below 0.05. The other regions have probabilities 6/32, 16/32 and 26/32, all above 0.05.",
+      "ref": "GATE Statistics paper 2026 with answer key, Q46",
+      "concept": "nonparam-t2.signedrank",
+      "asked": "Turn each region into a count of observations above 2.5.",
+      "work": [
+        "Under H₀ each observation is above 2.5 with probability 1/2, so the number above is Binomial(5, 1/2).",
+        "X₍₁₎ > 2.5 means that all five observations are above 2.5.",
+        "This has probability 1/32 = 0.031, which is not above 0.05.",
+        "X₍₂₎ > 2.5 needs only four above, with probability 6/32 = 0.19, and the others are larger still."
+      ],
+      "optNotes": {
+        "B": "This needs at least four above 2.5, and the probability is 6/32 = 0.19.",
+        "C": "This needs at least three above 2.5, and the probability is 16/32 = 0.5.",
+        "D": "This needs at least two above 2.5, and the probability is 26/32 = 0.81."
+      },
+      "checked": {
+        "status": "verified",
+        "how": "computed",
+        "on": "2026-12-29"
+      }
     }
   ]
 }

@@ -66,11 +66,12 @@ function vizTidy(svg,fs){
       const turned=/rotate\(-90/.test(at);
       if(turned){
         const room=Math.min(2*y-8,190),n=len(h);
-        if(n*cw<=room||/<tspan/.test(h))return m;
+        if(/<tspan/.test(h))return m;
+        if(n*cw<=room){const px=Math.max(x,fs*0.8).toFixed(1);return m.replace(/(\sx="|^<text x=")[-\d.]+/,"$1"+px).replace(/rotate\(-90 [-\d.]+/,"rotate(-90 "+px)}   // the tops of the letters stay in the drawing
         const words=h.split(" "),lines=["",""];
         words.forEach(w=>{const j=lines[1]||(len(lines[0])&&len(lines[0]+" "+w)>Math.ceil(n/2)+1)?1:0;lines[j]+=(lines[j]?" ":"")+w});
         const L=fs>12?lines.filter(Boolean):[h],f=Math.min(fs,room/(Math.max(...L.map(len))*0.54));
-        return L.map((q,i)=>{const px=fs>12&&L.length>1?f*0.8+i*f*1.02:x;
+        return L.map((q,i)=>{const px=Math.max(L.length>1?0:x,f*0.8+i*f*1.02);
           return'<text x="'+px.toFixed(1)+'" y="'+y+'" text-anchor="middle" class="vt" style="font-size:'+f.toFixed(1)+'px" transform="rotate(-90 '+px.toFixed(1)+" "+y+')">'+q+"</text>"}).join("");
       }
       if(!/text-anchor="middle"/.test(at))return m;
@@ -80,7 +81,7 @@ function vizTidy(svg,fs){
         put.push({x:nx,y:ny,h:half});
       }else if(/^[-−]?[\d.]+$/.test(h)){
         if(shown.some(q=>Math.abs(q.y-y)<2&&Math.abs(q.x-nx)<q.h+half+4))return"";      // two numbers under the axis never touch
-        shown.push({x:nx,y:y,h:half});
+        shown.push({x:nx,y:y,h:half});if(fs>12&&y===VH-VP.b+16)ny+=5;                     // and stand clear of the axis
       }
       return"<text "+at.replace(/((?:^|\s)x=")[-\d.]+/,"$1"+nx.toFixed(1)).replace(/(\sy=")[-\d.]+/,"$1"+ny.toFixed(1))+">"+h+"</text>";
     });
