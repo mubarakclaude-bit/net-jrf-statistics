@@ -250,6 +250,11 @@ check("every question chart still draws at both ends of each slider", !sliderBad
 const QC = require("../tools/question-charts"), charts = JSON.parse(fs.readFileSync(QC.FILE, "utf8")), bankQ = Object.fromEntries(Object.values(S.bank).flat().map(q => [q.id, q]));
 const chartBad = QC.check(charts, id => bankQ[id]).concat(charts.filter(e => bankQ[e.id] && JSON.stringify(bankQ[e.id].viz) !== JSON.stringify(e.viz)).map(e => e.id + ": the bank holds another chart"));
 check("each listed question chart agrees with the keyed answer (" + charts.length + " charts)", charts.length > 0 && !chartBad.length, chartBad.slice(0, 5).join("; "));
+const tidy = QC.library().vizTidy, CHAIN = QC.library().VIZ.markov, inBox = svg => {   // labels stay where the drawing put them, on a phone too
+  const [x0, , w] = /viewBox="([^"]+)"/.exec(svg)[1].split(" ").map(Number), t = [...tidy(svg, 23).matchAll(/<text x="([-\d.]+)" y="[-\d.]+" text-anchor="middle" class="vt/g)].map(m => +m[1]);
+  return t.length > 3 && t.every(x => x > x0 && x < x0 + w) && new Set(t.map(Math.round)).size > 1; };
+const chains = Object.values(bankQ).filter(q => q.viz && q.viz.type === "markov"), astray = chains.filter(q => !inBox(CHAIN.draw(CHAIN.init(q.viz)).svg));
+check("the labels of the state diagrams stay inside the drawing (" + chains.length + " diagrams)", chains.length > 0 && !astray.length, astray.length + " with stray labels, such as " + astray.slice(0, 3).map(q => q.id).join(" "));
 const wrongP = charts.filter(e => e.viz.type === "causes").map(e => ({ ...e, viz: { ...e.viz, l: e.viz.l.map(() => 0.123) } }));
 check("a chart with wrong numbers is refused", QC.check(wrongP, id => bankQ[id]).length >= wrongP.length, String(QC.check(wrongP, id => bankQ[id]).length));
 

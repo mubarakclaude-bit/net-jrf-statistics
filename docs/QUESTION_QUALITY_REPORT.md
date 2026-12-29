@@ -172,3 +172,13 @@ Poisson and without-replacement counts (`pmf`), shaded areas under a density and
 (`causes`), and two dice (`dice2`). They are listed in `teach/question-charts.json`. `tools/question-charts.js` refuses a chart whose own numbers do not lead to
 the keyed answer, and `tests/explain.test.js` repeats that check on the built bank. The check covers the numbers, not the wording of the captions, which was read once.
 Most of the other questions still have only the drawing in the lesson they link to; many of them ask for a fact or a proof, where a chart would add little.
+
+## N. More charts, and lost labels restored, 29 December 2026
+
+176 more Statistics questions have a chart, so 814 of the 6,376 questions have one. No answer, step or note changed. New drawings: two independent events as a
+unit square (`square`), the number of independent events that happen (`pmf` with `events`), a walk between two barriers (`barriers`) and the extinction of a
+branching process (`branch`). State diagrams (`markov`) can now also show a chance after k steps and a mean number of steps. Each chart is held against the keyed
+answer as in section M. Charts marked "Drawn for ..." use example numbers, because the question is general.
+
+One fault was found on the way: the function that keeps labels inside a drawing read the size of an arrowhead instead of the size of the drawing, so all state
+diagrams in the bank, 78 of them already live, had lost their labels. It is corrected, and `tests/explain.test.js` now checks every state diagram for it.
