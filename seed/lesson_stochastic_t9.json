@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Renewal processes",
  "engine": "B",
  "engineName": "Track repeated renewals using inter-arrival times, renewal counts and long-run averages.",
- "version": "4.10",
+ "version": "4.11",
  "status": "approved",
  "estMin": 95,
  "overview": {
@@ -130,7 +130,7 @@
    "why": "Inter-renewal distributions and elementary renewal results."
   }
  ],
- "provenance": "v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py Supplementary enrichment from repository backlog item stochastic-t9. Renewal processes are not explicitly named in the official UGC NET Statistics Unit IX syllabus shared for this project. All practice questions are original, not official PYQs. The production revision adds the standard learner mastery policy and stores foundation rebuilds and guided solutions in the typed structures required by the current lesson contract.",
+ "provenance": "v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py Supplementary enrichment from repository backlog item stochastic-t9. Renewal processes are not explicitly named in the official UGC NET Statistics Unit IX syllabus shared for this project. All practice questions are original, not official PYQs. The production revision adds the standard learner mastery policy and stores foundation rebuilds and guided solutions in the typed structures required by the current lesson contract.",
  "revision": {
   "sheet": [
    "X₁,X₂,… are iid positive inter-renewal times with mean μ=E[X₁].",
@@ -592,7 +592,50 @@
    "ask": {
     "q": "Why is m(t) not the same thing as N(t)?",
     "nudge": "Compare a random realised count with its expected value."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "Gaps become a count",
+     "alt": "Step function N(t) for gaps 2, 1, 3 and 1.5: it rises by one at times 2, 3, 6 and 7.5.",
+     "type": "line",
+     "series": [
+      {
+       "label": "N(t)",
+       "x": [
+        0.0,
+        2.0,
+        2.0,
+        3.0,
+        3.0,
+        6.0,
+        6.0,
+        7.5,
+        7.5,
+        9.0
+       ],
+       "y": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0,
+        3.0,
+        3.0,
+        4.0,
+        4.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "time t",
+     "ylab": "renewals so far",
+     "caption": "Gaps 2, 1, 3 and 1.5 give renewals at 2, 3, 6 and 7.5. So N(5) = 2, because S₂ = 3 ≤ 5 < S₃ = 6.",
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -798,7 +841,36 @@
    "ask": {
     "q": "What does the term F(t) represent in the renewal equation?",
     "nudge": "It is the probability that the first cycle has finished by time t."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "steps",
+     "title": "Where the two terms come from",
+     "alt": "Where the two terms come from. Look at the first gap x. If x ≤ t, count that renewal. Then start again. Average over x.",
+     "items": [
+      {
+       "h": "Look at the first gap x",
+       "body": "If x > t, nothing has happened by time t."
+      },
+      {
+       "h": "If x ≤ t, count that renewal",
+       "body": "This has probability F(t).",
+       "math": "F(t)"
+      },
+      {
+       "h": "Then start again",
+       "body": "A fresh process runs for the time left.",
+       "math": "m(t − x)"
+      },
+      {
+       "h": "Average over x",
+       "math": "m(t) = F(t) + ∫₀ᵗ m(t − x) dF(x)"
+      }
+     ],
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -1176,7 +1248,7 @@
     {
      "t": "formula",
      "h": "Renewal-reward theorem",
-     "body": "Long-run reward per unit time = E[R]/E[X]."
+     "body": "Long-run reward per unit time = E[R]/E[X].\nIn words: R is the reward earned in one cycle and X the length of the cycle. Divide the averages; do not average the ratio."
     },
     {
      "t": "step",

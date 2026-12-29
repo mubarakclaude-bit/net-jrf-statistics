@@ -18,8 +18,8 @@ assert np.isclose(T2, 22.5) and c2 < 8
 pt = cross(m0, [.06, 0], [0, .06])
 assert el[0].min() > -1.6 and el[0].max() < 1.6 and el[1].max() < 1.6
 VIS["s0"] = [chart("mv-box-vs-ellipse", "line", "Two separate tests are not one joint test",
-    "Plane picture around a sample mean at the origin for n = 25 and correlation 0.8: a tilted ellipse (the joint T² region) inside "
-    "a square (two separate 95 percent t intervals) and a small cross at (0.6, −0.6). The cross lies inside the square but outside the ellipse.",
+    "Plane picture around a sample mean at the origin for n = 25 and correlation 0.8: a tilted ellipse (the joint T² region) crossing "
+    "a square (two separate 95 percent t intervals), longer than it along the diagonal and much narrower across, and a small cross at (0.6, −0.6). The cross lies inside the square but outside the ellipse.",
     None, [lines("joint T² region", el), lines("separate t intervals", box, "alt"), lines("hypothesised mean (0.6, −0.6)", pt, "aux")],
     at=1, equal=True, xmin=-1.6, xmax=1.6, ymin=-1.6, ymax=1.6, xlab="variable 1", ylab="variable 2",
     caption="Each coordinate of the cross is acceptable on its own, yet the pair is far from the sample mean in the direction where the variables rarely differ. "
@@ -37,7 +37,7 @@ VIS["s1"] = [chart("mv-euclid-mahal", "line", "Same Euclidean distance, very dif
     "The ellipse is long along the diagonal and narrow across it, so the displacement (2, −1) lies far out on it." % eu,
     None, [lines("equal Euclidean distance", circ), lines("equal Mahalanobis distance", mah, "alt"), series("displacement (2, −1)", [0, d[1]], "aux", x=[0, d[0]])],
     at=1, equal=True, xmin=-5, xmax=5, ymin=-5, ymax=5,
-    caption="The circle treats every direction alike. The ellipse follows the correlation: along the diagonal a distance of %.2f is only D² = %.1f, across it the same raw displacement is D² = %.1f."
+    caption="The circle treats every direction alike. The ellipse follows the correlation: straight along the diagonal a distance of %.2f is only D² = %.1f, but the displacement (2, −1), which has the same length, is D² = %.1f."
             % (eu, q @ np.linalg.solve(S, q), D2))]
 
 # s2 blocks[2]: T2 -> F, n = 8, p = 2, T2 = 12 (the completion's numbers)
@@ -63,9 +63,9 @@ VIS["s6"] = [compare("mv-design", "Three designs, three versions of T²",
     "the two-sample F has 2 and N − 3.",
     [("One sample or paired", "ac", ["Paired data: form dᵢ = Xᵢ − Yᵢ first.", "T² = n(d̄ − 0)′S⁻¹(d̄ − 0), S from the dᵢ.",
         "F factor (n − p)/(p(n − 1)); for p = 2, n = 8: %d/%d on (%d, %d) df." % (n - p, p * (n - 1), p, n - p)]),
-     ("Two independent samples", "ok", ["Pooled Sp, common covariance assumed.", "T² = [n₁n₂/N](x̄₁ − x̄₂)′Sp⁻¹(x̄₁ − x̄₂).",
+     ("Two independent samples", "ok", ["Pooled S_p, common covariance assumed.", "T² = [n₁n₂/N](x̄₁ − x̄₂)′S_p⁻¹(x̄₁ − x̄₂).",
         "F factor (N − p − 1)/(p(N − 2)); for n₁ = n₂ = 10: %d/%d on (%d, %d) df." % (N - p - 1, p * (N - 2), p, N - p - 1)]),
      ("The trap", "bad", ["Not the one-sample formula with n replaced by N.", "Different scaling and different degrees of freedom.",
         "Check the design first, then pick the formula."])],
     at=2, caption="Read the design first. It fixes the covariance estimate, the multiplier and the F degrees of freedom together.")]
-write(SEED, VIS, "1.8", "visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py")
+write(SEED, VIS, "1.10", "visuals added: box vs T² ellipse, Euclidean vs Mahalanobis, F tail, design comparison; every number computed in visuals_mv4.py")

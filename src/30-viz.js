@@ -11,7 +11,7 @@ function lgamma(z){
   const t=z+7.5;
   return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
 }
-const VW=620,VH=210,VP={l:46,r:14,t:14,b:30};
+const VW=620,VH=226,VP={l:46,r:14,t:14,b:46};   // on a phone the letters are drawn larger: the axis title needs its own line
 function plot(fn,x0,x1,opts){
   opts=opts||{};
   const N=240,pts=[];let ymax=opts.ymax!==undefined?opts.ymax:-Infinity,ymin=opts.ymin!==undefined?opts.ymin:Infinity;
@@ -35,7 +35,7 @@ function axes(p,xlab,ylab,xticks){
         '<line x1="'+VP.l+'" y1="'+VP.t+'" x2="'+VP.l+'" y2="'+H+'" stroke="var(--line2)" stroke-width="1"/>';
   (xticks||[]).forEach(t=>{const x=p.X(t);if(x<VP.l-1||x>W+1)return;
     s+='<line x1="'+x.toFixed(1)+'" y1="'+H+'" x2="'+x.toFixed(1)+'" y2="'+(H+4)+'" stroke="var(--line2)"/>'+
-       '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(+t.toFixed(2))+'</text>'});
+       '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(Math.abs(t)>=100?Math.round(t):+t.toFixed(2))+'</text>'});
   s+='<text x="'+((VP.l+W)/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+svgText(xlab)+'</text>';
   s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+svgText(ylab)+'</text>';
   return s;
@@ -46,6 +46,47 @@ function vline(p,x,cls,label,dy){
     (label?'<text x="'+px.toFixed(1)+'" y="'+(VP.t+10+(dy||0))+'" text-anchor="middle" class="vt vl">'+svgText(label)+'</text>':"");
 }
 function ticks(a,b,k){const o=[];for(let i=0;i<=k;i++)o.push(a+(b-a)*i/k);return o}
+
+/* Every drawing passes through here before it is shown. On a phone the letters are more than twice as large beside the same
+   lines, so labels are kept inside the drawing, moved down a row when they would touch, and a long title beside the axis is
+   set on two lines. */
+function vizDraw(C,st){
+  const out=C.draw(st);
+  if(out&&typeof out.svg==="string")out.svg=vizTidy(out.svg,typeof window!=="undefined"&&window.innerWidth<=620?23:10);   // the letter sizes in 02-ws.css
+  return out;
+}
+function vizTidy(svg,fs){
+  const vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);if(!vb)return svg;
+  const W=+vb[1],cw=fs*0.54,len=h=>h.replace(/<[^>]*>/g,"").replace(/&[a-z#\d]+;/g,"x").replace(/[\u0300-\u036f]/g,"").length;
+  return svg.split(/(?=<g[ >])/).map(part=>{
+    const put=[],shown=[];
+    return part.replace(/<text ([^>]*)>([\s\S]*?)<\/text>/g,(m,at,h)=>{
+      const x=+(/(?:^|\s)x="([-\d.]+)"/.exec(at)||[])[1],y=+(/\sy="([-\d.]+)"/.exec(at)||[])[1];
+      if(!isFinite(x)||!isFinite(y))return m;
+      const turned=/rotate\(-90/.test(at);
+      if(turned){
+        const room=Math.min(2*y-8,190),n=len(h);
+        if(n*cw<=room||/<tspan/.test(h)){                                                   // the tops of the letters stay in the drawing
+          const f=Math.min(fs,room/(n*0.54)),px=Math.max(x,f*0.8).toFixed(1);return m.replace(/^<text /,f<fs?'<text style="font-size:'+f.toFixed(1)+'px" ':"<text ").replace(/(\sx="|^<text x=")[-\d.]+/,"$1"+px).replace(/rotate\(-90 [-\d.]+/,"rotate(-90 "+px)}
+        const words=h.split(" "),lines=["",""];
+        words.forEach(w=>{const j=lines[1]||(len(lines[0])&&len(lines[0]+" "+w)>Math.ceil(n/2)+1)?1:0;lines[j]+=(lines[j]?" ":"")+w});
+        const L=fs>12?lines.filter(Boolean):[h],f=Math.min(fs,room/(Math.max(...L.map(len))*0.54));
+        return L.map((q,i)=>{const px=Math.max(L.length>1?0:x,f*0.8+i*f*1.02);
+          return'<text x="'+px.toFixed(1)+'" y="'+y+'" text-anchor="middle" class="vt" style="font-size:'+f.toFixed(1)+'px" transform="rotate(-90 '+px.toFixed(1)+" "+y+')">'+q+"</text>"}).join("");
+      }
+      if(!/text-anchor="middle"/.test(at))return m;
+      const w=len(h)*cw*(/\bvl\b/.test(at)?1.1:1),half=w/2,nx=Math.max(half+2,Math.min(W-half-2,x));let ny=y;
+      if(/\bvl\b/.test(at)){
+        for(let k=0;k<4&&put.some(q=>Math.abs(q.x-nx)<q.h+half+6&&Math.abs(q.y-ny)<fs);k++)ny+=fs+2;
+        put.push({x:nx,y:ny,h:half});
+      }else if(/^[-−]?[\d.]+$/.test(h)){
+        if(shown.some(q=>Math.abs(q.y-y)<2&&Math.abs(q.x-nx)<q.h+half+4))return"";      // two numbers under the axis never touch
+        shown.push({x:nx,y:y,h:half});if(fs>12&&y===VH-VP.b+16)ny+=5;                     // and stand clear of the axis
+      }
+      return"<text "+at.replace(/((?:^|\s)x=")[-\d.]+/,"$1"+nx.toFixed(1)).replace(/(\sy=")[-\d.]+/,"$1"+ny.toFixed(1))+">"+h+"</text>";
+    });
+  }).join("");
+}
 
 const VIZ={};
 
@@ -103,7 +144,7 @@ VIZ["mle-sampling"]={
      axes(p,"value of λ̂","density",ticks(0,x1,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,lam,"vmark2","true λ")+
-     (isFinite(mean)?vline(p,mean,"vmark3","E[λ̂]"):"")+
+     (isFinite(mean)?vline(p,mean,"vmark3","E[λ̂]",22):"")+
      '</svg>';
    const bias=isFinite(mean)?mean-lam:NaN;
    const crsd=lam/Math.sqrt(n);          // √CRLB for an unbiased estimator of λ: CRLB = λ²/n
@@ -182,7 +223,7 @@ VIZ["np-power"]={
    const f1=x=>Math.exp(-0.5*((x-st.d)/se)*((x-st.d)/se))/(se*Math.sqrt(2*Math.PI));
    const lo=Math.min(-4*se,st.d-4*se),hi=Math.max(4*se,st.d+4*se);
    const p0=plot(f0,lo,hi,{ymin:0,pad:1.18});
-   const p1=plot(f1,lo,hi,{ymin:0,ymax:p0.ymax,pad:1.18});
+   const p1=plot(f1,lo,hi,{ymin:0,ymax:p0.ymax});
    const area=(f,a,b)=>{ // filled region under a curve, as a closed path
      const N=90,pts=[];
      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;pts.push(p0.X(x).toFixed(1)+" "+p0.Y(f(x)).toFixed(1))}
@@ -311,7 +352,7 @@ VIZ["chisq-tail"]={
      '<path d="'+area(crit,hi)+'" class="aErr"/>'+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,crit,"vmark","χ²"+String.fromCharCode(0x2090)+" crit")+
-     vline(p,st.obs,"vmark aux","observed")+
+     vline(p,st.obs,"vmark aux","observed",22)+
      '</svg>';
    return {svg:svg,
      read:[["degrees of freedom",k],

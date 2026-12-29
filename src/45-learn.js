@@ -753,13 +753,22 @@ function formulaLine(v){
 }
 const worthALine=v=>statesIt(v)&&v.length>=20;
 const keyLine=v=>v.length>=12&&/[=~∝≤≥]/.test(v.replace(/\([^()]*\)/g,""));      // a Key result block shows every relation it states
+const INLINE=/(^|[\s(])(at|of|on|adjusted)\s$/i;   // "1.33 at φ = 0.5", "Adjusted R² = …": the words before belong to the formula
 const LEADIN=/(^|[\s(])(from|if|for|when|with|since|because|as|under|where|whenever|while)\s$/i;   // "From y = …, multiply by": the formula is a clause
 function teachSentence(s,key){
   if(/\\[a-z]+[_{]/.test(s))return richText(s);
   let out="",at=0;
-  mathRuns(s).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
+  mathRuns(s).filter(r=>{
+    const before=s.slice(0,r.from);
+    if(INLINE.test(before))return false;
+    // "For p ≠ q, u = …": the condition stays in the sentence and only the formula is set apart
+    if(key&&LEADIN.test(before)){const m=/^[^,()]{3,16}, /.exec(r.v);
+      if(m&&/[=≠<>≤≥]/.test(m[0])&&/[=~]/.test(r.v.slice(m[0].length))){r.from+=m[0].length;r.v=r.v.slice(m[0].length)}
+      else if(r.v.length<24)return false}
+    return true;
+  }).filter(r=>!/^[+−·×=≤≥<>→⟹⇒⟺≈∝~]/.test(r.v)&&(key?keyLine:worthALine)(r.v)&&(key||r.v.length>=60||!LEADIN.test(s.slice(0,r.from)))).forEach(r=>{
     out+=(r.from>at?richText(s.slice(at,r.from)):"")+formulaLine(r.v);at=r.to});
-  return out+(at<s.length?richText(s.slice(at)):"");
+  return out+(at<s.length?(at?richText(s.slice(at)).replace(/^\s*—\s*/,'<span class="fb"> — </span>'):richText(s)):"");
 }
 function teachHTML(t,key){
   return String(t==null?"":t).split(/\n+/).filter(x=>x.trim()).map(line=>{
@@ -885,8 +894,14 @@ function scExplore(sc){
   const st=vizState(sc);
   const C=VIZ[sc.viz.type];
   if(!C)return '<div class="prose">'+paras(sc.body)+'</div><p class="note">This visualisation is not available in this build.</p>';
-  const out=C.draw(st);
-  const n=(sc.body||[]).length,cut=n>3?Math.min(3,Math.floor(n/2)):n,part=(from,to)=>sc.body.slice(from,to).map((x,i)=>
+  const out=vizDraw(C,st);
+  /* Predict, then look: a long page shows its first paragraph and the chart; each later paragraph shows its first sentence, which says
+     what to set or what to notice, and opens to the rest. */
+  const n=(sc.body||[]).length,tryIt=n>2&&wordsIn(sc.body.join(" "))>150,cut=tryIt?1:n>3?Math.min(3,Math.floor(n/2)):n;
+  const tries=()=>'<h3 class="tryh">Try these on the chart</h3><p class="note">Do each one, say what you expect to see, then open it.</p>'+
+    sc.body.slice(1).map((x,i)=>{const P=splitSentences(x),v=sc.visuals?visualsAt(sc,1+i):"";
+      return (P.length>1?fold(sc.id+"-t"+i,richText(P[0]),"",teachHTML(x.slice(x.indexOf(P[0])+P[0].length).trim()),false):teachHTML(x))+v}).join("");
+  const part=(from,to)=>sc.body.slice(from,to).map((x,i)=>
     teachHTML(x)+(sc.visuals?'</div>'+visualsAt(sc,from+i)+'<div class="prose">':"")).join("");
   return '<div class="prose">'+part(0,cut)+'</div>'+
     '<div class="vizbox" id="vizbox"><div class="vizhead">'+richText(C.title)+'</div>'+
@@ -895,8 +910,8 @@ function scExplore(sc){
         '<label class="vc"><span>'+richText(c.label)+' <b class="num" data-vo="'+c.k+'">'+c.fmt(c.val)+'</b></span>'+
         '<input type="range" data-vz="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'"></label>').join("")+'</div>'+
       '<div class="vizread">'+out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")+'</div>'+
-      '<p class="vnote">'+richText(out.note)+'</p>'+
-    '</div>'+(cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
+      '<div class="vnote">'+teachHTML(out.note)+'</div>'+
+    '</div>'+(tryIt?'<div class="tries">'+tries()+'</div>':cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
 }
 function vizState(sc){
   const L=S.learn;
@@ -904,8 +919,31 @@ function vizState(sc){
   return L.viz[sc.id];
 }
 const BT={def:"Definition",formula:"Key result",step:"",assume:"Condition",note:"Note",trap:"Common trap"};
+/* One idea at a time. A theory section of more than IDEASPLIT words is shown in ideas of about IDEAMIN words: the first is open and
+   a button names the next. A trap, a note or a later "Step 3" stays with what it belongs to. Layout only: every block is still in
+   the lesson, "Show all" opens the rest at once, and what was opened stays open while the lesson is open. */
+const IDEASPLIT=330,IDEAMIN=150;
+function ideasOf(sc){
+  const w=sc.blocks.map(b=>wordsIn(b.h)+wordsIn(b.body)),tot=w.reduce((a,x)=>a+x,0);
+  if(tot<=IDEASPLIT)return[sc.blocks.map((b,i)=>i)];
+  const out=[[]];let acc=0,done=0;
+  sc.blocks.forEach((b,i)=>{
+    const follows=b.t==="trap"||b.t==="note"&&w[i]<60||/^Step ([2-9]|two|three|four)\b/i.test(b.h);
+    if(acc>=IDEAMIN&&!follows&&tot-done>=60){out.push([]);acc=0}
+    out[out.length-1].push(i);acc+=w[i];done+=w[i]});
+  return out;
+}
 function scTheory(sc){
-  return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
+  const G=ideasOf(sc),open=Math.max(1,Math.min(G.length,(S.learn.ideas||{})[sc.id]||1));
+  if(G.length===1)return (sc.flow?flowBlock(sc.flow):"")+blocksHTML(sc,G[0]);
+  let h=(sc.flow?flowBlock(sc.flow):"");
+  G.slice(0,open).forEach((g,k)=>{h+='<div class="ideahd" id="idea-'+k+'" tabindex="-1">Idea '+(k+1)+' of '+G.length+'</div>'+blocksHTML(sc,g)});
+  if(open<G.length)h+='<div class="ideanx"><button class="btn p" data-idea="'+sc.id+'|'+(open+1)+'"><span>Next idea: '+richText(sc.blocks[G[open][0]].h)+'</span> ▾</button>'+
+    (G.length-open>1?'<button class="btn gh sm" data-idea="'+sc.id+'|'+G.length+'">Show all '+G.length+'</button>':"")+'</div>';
+  return h;
+}
+function blocksHTML(sc,at){
+  return at.map(i=>{const b=sc.blocks[i];
     const after=sc.visuals?visualsAt(sc,i):"",name=b.t==="formula"&&!/[=≤≥<>~∝→]/.test(b.body)?"Key fact":BT[b.t],tag=name?'<span class="btag">'+name+'</span>':"";
     if(b.t==="formula"||b.t==="step")
       return '<div class="fblock'+(b.t==="formula"?" key":"")+'">'+tag+'<h3 class="fh">'+richText(b.h)+'</h3>'+
@@ -1024,9 +1062,26 @@ function scTrapcheck(sc){
         ' correct. In the real paper these six would have been one question, scored all or nothing.</div>'
       :'<p class="note" style="color:var(--ochre)">'+Object.keys(v).length+' of '+sc.items.length+' answered. The reasons stay hidden until every statement has a verdict.</p>');
 }
+/* A summary is for checking yourself. A point of more than SUMLONG words shows its label, or its first sentence, and opens to the
+   rest, one sentence to a line. The revision sheet and the flashcards wait below, folded. */
+const SUMLONG=38;
+function splitSentences(t){
+  return String(t).split(/\n+/).reduce((a,l)=>a.concat(l.split(/(?<=[.?!]['’”)]?)(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ω₹(“'‘])/)),[]).map(x=>x.trim()).filter(Boolean);
+}
+function summaryPoint(x,key){
+  if(wordsIn(x)<=SUMLONG)return '<li>'+richText(x)+'</li>';
+  const lab=/^([A-ZΑ-Ω][^.:;=]{2,58})\.\s+/.exec(x),body=lab&&wordsIn(lab[1])<=8?x.slice(lab[0].length):x;
+  const P=splitSentences(body);
+  let head=body===x?P[0]:lab[1],rest=body===x?P.slice(1):P;
+  if(!rest.length){const m=/^([^:]{8,140}):\s+(.+)$/.exec(x);if(!m)return '<li>'+richText(x)+'</li>';head=m[1];rest=m[2].split(/;\s+/)}
+  return '<li class="sumo">'+fold(key,richText(head),"",'<ul class="revl">'+rest.map(r=>'<li>'+richText(r)+'</li>').join("")+'</ul>',false)+'</li>';
+}
 function scSummary(sc,les){
-  return '<ul class="revl">'+sc.body.map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul>'+
-    '<div class="sep"></div>'+revSheetHTML(les);
+  const long=sc.body.some(x=>wordsIn(x)>SUMLONG),R=les.revision;
+  return (long?'<p class="note">Say each point in your own words first. Then open it to check.</p>':"")+
+    '<ul class="revl">'+sc.body.map((x,k)=>summaryPoint(x,sc.id+"-p"+k)).join("")+'</ul>'+
+    '<div class="sep"></div>'+
+    fold(sc.id+"-rev","Revision sheet and cards",R.sheet.length+" lines · "+R.cards.length+" cards",revSheetHTML(les),false);
 }
 function scQuizIntro(sc,les){
   const r=mrec(les.topicId),pol=les.mastery;

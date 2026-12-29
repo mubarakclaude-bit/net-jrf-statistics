@@ -99,6 +99,32 @@ for (const f of fs.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\
       (c.close && !read1.includes(api.teachHTML(c.close))) || (ans && (read1.includes('class="scenans"') || !told.includes(ans)))) wrong.push(f + " " + sc.id);
   }
 check("a real-world case shows every paragraph, and its answer only when asked (" + cases + ")", cases > 250 && !wrong.length, wrong.length + ": " + wrong.slice(0, 4).join(", "));
+// layout that folds text: nothing is dropped when a section is divided into ideas, or a summary point or a chart task is opened
+{
+  const F = require("fs"), wordsIn = api.wordsIn, pick = (a, b) => learn.slice(learn.indexOf(a), learn.indexOf(b, learn.indexOf(a)));
+  const L = Function("wordsIn", pick("const IDEASPLIT", "function scTheory") + pick("const SUMLONG", "function summaryPoint") + "return {ideasOf, splitSentences, IDEASPLIT};")(wordsIn);
+  const bad = [], cutup = []; let divided = 0;
+  for (const f of F.readdirSync(path.join(ROOT, "seed")).filter(f => /^lesson_.*\.json$/.test(f)))
+    for (const sc of JSON.parse(F.readFileSync(path.join(ROOT, "seed", f), "utf8")).scenes) {
+      if (sc.kind === "theory") {
+        const G = L.ideasOf(sc); if (G.length > 1) divided++;
+        if (G.flat().join() !== sc.blocks.map((b, i) => i).join() || G.some(g => !g.length)) bad.push(f + " " + sc.id);
+      }
+      if (sc.kind === "summary" || sc.kind === "explore") for (const t of sc.body || [])
+        if (L.splitSentences(t).join("").replace(/\s/g, "") !== t.replace(/\s/g, "")) cutup.push(f + " " + sc.id);
+    }
+  check("a section shown one idea at a time keeps every block, in order (" + divided + " divided)", divided > 50 && !bad.length, bad.slice(0, 5).join(", "));
+  check("a summary point or a chart task keeps every sentence", !cutup.length, cutup.slice(0, 5).join(", "));
+}
+// notation: what is typed on one line is set as it is written on paper, with no character changed
+{
+  const S = (t, re, not) => { const h = api.formulaHTML(t); return re.test(h) && !(not && not.test(h)) && api.mathBare(api.mathVis(h)) === api.mathBare(t); };
+  check("a matrix in a worked step is set as a matrix, an augmented one with its rule", S("[A|b] = [[1, 1|3], [1, −1|1]]", /class="mc maug"/), api.formulaHTML("[A|b] = [[1, 1|3], [1, −1|1]]"));
+  check("M/M/1, km/h and a pair of years are not fractions", S("M/M/1 at 60 km/h in 1933/1934", /M\/M\/1/, /class="frac/) && S("ρ = λ/μ", /class="frac/), api.formulaHTML("M/M/1 at 60 km/h"));
+  check("the brackets of a vector over a number stay", S("z = (1, −1, 1)/√3", />\(</) || S("z = (1, −1, 1)/√3", /\(1/), api.formulaHTML("z = (1, −1, 1)/√3"));
+  check("∞ stands above the sum sign", S("Σₖ₌₀∞pₖ", /<span class="bhi">∞/) && S("Σ(k = −∞ to ∞) γₖ", /<span class="bhi">∞/), api.formulaHTML("Σₖ₌₀∞pₖ"));
+  check("words around a formula stay a sentence", !/fnum">[^<]*series/.test(api.formulaHTML("the series becomes Σtⁿ / ((n+1)(n+2)), a power series in t")), api.formulaHTML("the series becomes Σtⁿ / ((n+1)(n+2)), a power series in t"));
+}
 // vcheck.js: an explore scene is about its own subject, and a drawing sits where the app shows it
 {
   const cp = require("child_process"), os = require("os"), F = require("fs"), P = require("path"), ROOT = P.join(__dirname, "..");

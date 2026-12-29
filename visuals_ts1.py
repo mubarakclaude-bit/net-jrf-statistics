@@ -53,7 +53,7 @@ VIS["s3"] = [chart("triangle-edges", "line", "The stationarity triangle: how hig
 VIS["s3"].append(compare("two-parts", "An ARMA process has two parts, each with its own condition",
     "Three columns: the AR part and stationarity, the MA part and invertibility, and what the two together give.",
     [("AR part: stationarity", "ac", ["Polynomial φ(B) = 1 − φ₁B − ⋯ − φₚBᵖ", "All roots of φ(B) = 0 outside the unit circle", "AR(1): |φ| < 1", "Fails: no finite variance, no ACF"]),
-     ("MA part: invertibility", "ok", ["Polynomial θ(B) = 1 − θ₁B − ⋯ − θ_qB^q", "All roots of θ(B) = 0 outside the unit circle", "MA(1): |θ| < 1", "Fails: shocks not recoverable, parameters not identified"]),
+     ("MA part: invertibility", "ok", ["Polynomial θ(B) = 1 − θ₁B − ⋯ − θ_q B^q", "All roots of θ(B) = 0 outside the unit circle", "MA(1): |θ| < 1", "Fails: shocks not recoverable, parameters not identified"]),
      ("Together", "och", ["Same inequalities, different polynomial", "The two checks are independent", "Four outcomes: both, one, the other, neither"])],
     at=5, caption="Check each part on its own. Passing one says nothing about the other."))
 
@@ -87,7 +87,7 @@ VIS["s14"] = [compare("real-vs-complex", "The two worked points, by the sign of 
      ("(1.2, −0.2)", "bad", ["Discriminant 1.44 − 0.8 = 0.64, positive", "Real roots: 1 and 5", "φ(B) = (1 − B)(1 − 0.2B)", "One root on the unit circle, so not stationary"])],
     at=2, caption="The same φ₁ and a φ₂ that differs by 0.2 land on opposite sides. In the complex case the product of the roots decides, in the real case the edges do.")]
 
-write("seed/lesson_ts1.json", VIS, "1.12",
+write("seed/lesson_ts1.json", VIS, "1.14",
       "visuals added (visuals_ts1.py) — the lag-1 autocorrelation against θ (θ and 1/θ equal), an animated shock decay over φ, "
       "the triangle's edges against φ₁, a comparison of the AR and MA conditions, an animated partial-sum of the infinite-MA variance, "
       "and the two worked points compared. Asserts rho1(0.5) = rho1(2) = -0.4 and rho1(theta) = rho1(1/theta) on the grid, the minimum -1/2 at theta = 1, "

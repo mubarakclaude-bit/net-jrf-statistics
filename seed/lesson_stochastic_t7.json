@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Birth–death processes → M/M/1 queues",
  "engine": "B",
  "engineName": "Track one-step births and deaths, find equilibrium probabilities, then translate the birth–death model into queueing measures.",
- "version": "4.8",
+ "version": "4.9",
  "status": "approved",
  "estMin": 103,
  "overview": {
@@ -103,8 +103,8 @@
   "For M/M/1, λ is the arrival rate and μ is the service rate.",
   "A stationary distribution exists only when λ<μ; ρ=λ/μ must be below one.",
   "P(N=n)=(1−ρ)ρⁿ includes n=0; the queue is empty with probability 1−ρ.",
-  "L is the mean number in the whole system; Lq excludes the customer in service.",
-  "W is time in the whole system; Wq is waiting time before service.",
+  "L is the mean number in the whole system; L_q excludes the customer in service.",
+  "W is time in the whole system; W_q is waiting time before service.",
   "Use the same time unit for λ and μ.",
   "The departure rate of a stationary M/M/1 queue is the arrival rate λ, not the service rate μ.",
   "For a birth–death chain on 0, 1, 2, … with 0 absorbing, extinction is certain exactly when Σγⱼ diverges, not merely when qᵢ exceeds pᵢ in some states."
@@ -142,7 +142,7 @@
    "why": "A foundational reference for queueing systems and steady-state performance."
   }
  ],
- "provenance": "v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "A birth–death process moves n→n+1 at rate λ_n and n→n−1 at rate μ_n.",
@@ -152,9 +152,9 @@
    "M/M/1: arrivals Poisson(λ), service times Exp(μ), one server, FCFS, infinite capacity and population.",
    "ρ=λ/μ; a stationary distribution requires ρ<1.",
    "P(N=n)=(1−ρ)ρⁿ, n=0,1,…; P(N=0)=1−ρ.",
-   "L=ρ/(1−ρ); Lq=ρ²/(1−ρ).",
-   "W=1/(μ−λ); Wq=ρ/(μ−λ)=λ/[μ(μ−λ)].",
-   "Little’s law: L=λW and Lq=λWq.",
+   "L=ρ/(1−ρ); L_q=ρ²/(1−ρ).",
+   "W=1/(μ−λ); W_q=ρ/(μ−λ)=λ/[μ(μ−λ)].",
+   "Little’s law: L=λW and L_q=λW_q.",
    "Discrete birth–death chain, γᵢ=(q₁⋯qᵢ)/(p₁⋯pᵢ): extinction certain ⇔ Σγⱼ=∞; otherwise hᵢ is the tail sum from i divided by the total sum.",
    "Burke: a stationary M/M/1 queue has Poisson departures at rate λ."
   ],
@@ -189,7 +189,7 @@
    ],
    [
     "Mean in queue",
-    "Lq=ρ²/(1−ρ)."
+    "L_q=ρ²/(1−ρ)."
    ],
    [
     "Mean system time",
@@ -197,7 +197,7 @@
    ],
    [
     "Mean queue wait",
-    "Wq=ρ/(μ−λ)."
+    "W_q=ρ/(μ−λ)."
    ],
    [
     "Burke’s theorem",
@@ -207,7 +207,7 @@
   "tricks": [
    "If ρ≥1, do not calculate stationary M/M/1 means as if equilibrium existed.",
    "The probability of n customers is geometric over n=0,1,…, not a Poisson count.",
-   "Check L−Lq=ρ: on average, this is the probability that the server is busy.",
+   "Check L−L_q=ρ: on average, this is the probability that the server is busy.",
    "Check Little’s law independently: L/λ should equal W."
   ],
   "shortcuts": [
@@ -217,7 +217,7 @@
   ],
   "remember": [
    "The first M in M/M/1 refers to Markovian (Poisson) arrivals; the second to exponential service; 1 is one server.",
-   "L and W include service; Lq and Wq exclude service."
+   "L and W include service; L_q and W_q exclude service."
   ]
  },
  "scenes": [
@@ -386,12 +386,12 @@
     {
      "t": "formula",
      "h": "Forward equation",
-     "body": "p′_n(t)=λ_{n−1}p_{n−1}(t)+μ_{n+1}p_{n+1}(t)−(λ_n+μ_n)p_n(t), for n≥1."
+     "body": "p′_n(t)=λ_{n−1}p_{n−1}(t)+μ_{n+1}p_{n+1}(t)−(λ_n+μ_n)p_n(t), for n≥1.\nIn words: The change in p_n is the flow in from the two neighbours minus the flow out of n."
     },
     {
      "t": "formula",
      "h": "Stationary local balance",
-     "body": "π_n λ_n=π_{n+1} μ_{n+1}. Thus π_n=π_0∏_{k=0}^{n−1}(λ_k/μ_{k+1})."
+     "body": "π_n λ_n=π_{n+1} μ_{n+1}. Thus π_n=π_0∏_{k=0}^{n−1}(λ_k/μ_{k+1}).\nIn words: In the long run the upward flow across each link equals the downward flow. Multiply the ratios to climb from state 0."
     }
    ],
    "ask": {
@@ -486,7 +486,7 @@
     {
      "t": "formula",
      "h": "Stability",
-     "body": "A stationary distribution exists only if λ<μ, equivalently ρ<1."
+     "body": "A stationary distribution exists only if λ<μ, equivalently ρ<1.\nIn words: Work must arrive more slowly than it can be done. If λ ≥ μ no steady state exists."
     }
    ],
    "flow": {
@@ -740,17 +740,17 @@
    "id": "s6",
    "mins": 7,
    "title": "Mean number in the system and queue",
-   "objective": "Distinguish L from Lq.",
+   "objective": "Distinguish L from L_q.",
    "blocks": [
     {
      "t": "formula",
      "h": "Mean number in system",
-     "body": "L=E[N]=ρ/(1−ρ)."
+     "body": "L=E[N]=ρ/(1−ρ).\nIn words: The count is geometric, with P(N = n) = (1−ρ)ρⁿ, and this is its mean."
     },
     {
      "t": "formula",
      "h": "Mean number waiting",
-     "body": "L_q=ρ²/(1−ρ)."
+     "body": "L_q=ρ²/(1−ρ).\nIn words: This is L minus the mean number in service, which is ρ."
     },
     {
      "t": "step",
@@ -759,7 +759,7 @@
     }
    ],
    "ask": {
-    "q": "Why is L larger than Lq?",
+    "q": "Why is L larger than L_q?",
     "nudge": "The system count includes the customer receiving service."
    },
    "visuals": [
@@ -826,7 +826,7 @@
        "style": "main"
       },
       {
-       "label": "Lq = ρ²/(1 − ρ)",
+       "label": "L_q = ρ²/(1 − ρ)",
        "y": [
         0,
         0.000408,
@@ -947,8 +947,8 @@
    "id": "s7",
    "mins": 7,
    "title": "Worked example: average queue size",
-   "objective": "Calculate and interpret L and Lq.",
-   "problem": "For λ=2 per hour and μ=3 per hour, find L and Lq.",
+   "objective": "Calculate and interpret L and L_q.",
+   "problem": "For λ=2 per hour and μ=3 per hour, find L and L_q.",
    "steps": [
     {
      "say": "Recall utilisation.",
@@ -962,17 +962,17 @@
     },
     {
      "say": "Calculate the mean number waiting.",
-     "math": "Lq=(4/9)/(1/3)=4/3",
+     "math": "L_q=(4/9)/(1/3)=4/3",
      "why": "This excludes the customer in service."
     },
     {
      "say": "Check the difference.",
-     "math": "L−Lq=2−4/3=2/3=ρ",
+     "math": "L−L_q=2−4/3=2/3=ρ",
      "why": "The difference equals the probability that the server is busy."
     }
    ],
    "ask": {
-    "q": "Can Lq be non-integer?",
+    "q": "Can L_q be non-integer?",
     "nudge": "It is an expectation, not an observed count."
    }
   },
@@ -981,28 +981,300 @@
    "id": "s8",
    "mins": 6,
    "title": "Waiting times and Little’s law",
-   "objective": "Calculate W and Wq and link them to mean queue sizes.",
+   "objective": "Calculate W and W_q and link them to mean queue sizes.",
    "blocks": [
     {
      "t": "formula",
      "h": "Mean time in system",
-     "body": "W=1/(μ−λ), including service time."
+     "body": "W=1/(μ−λ), including service time.\nIn words: Only the spare capacity μ−λ matters. Halve it and the mean time doubles."
     },
     {
      "t": "formula",
      "h": "Mean waiting time in queue",
-     "body": "W_q=ρ/(μ−λ)=λ/[μ(μ−λ)], excluding service time."
+     "body": "W_q=ρ/(μ−λ)=λ/[μ(μ−λ)], excluding service time.\nIn words: This is W minus the mean service time 1/μ."
     },
     {
      "t": "formula",
      "h": "Little’s law",
-     "body": "L=λW and L_q=λW_q, for a stable system."
+     "body": "L=λW and L_q=λW_q, for a stable system.\nIn words: The average number present equals the arrival rate times the average stay. It needs no assumption of exponential times."
     }
    ],
    "ask": {
     "q": "Which waiting-time measure includes service?",
     "nudge": "The time in the whole system includes waiting plus service."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "Waiting explodes near full load",
+     "alt": "Mean time in system and in queue against utilisation, with service rate 1. Both rise steeply as utilisation nears 1.",
+     "type": "line",
+     "series": [
+      {
+       "label": "in system W",
+       "y": [
+        1.0,
+        1.012018,
+        1.024328,
+        1.036941,
+        1.049869,
+        1.063123,
+        1.076716,
+        1.090661,
+        1.104972,
+        1.119664,
+        1.134752,
+        1.150252,
+        1.166181,
+        1.182557,
+        1.1994,
+        1.21673,
+        1.234568,
+        1.252937,
+        1.27186,
+        1.291364,
+        1.311475,
+        1.332223,
+        1.353638,
+        1.375752,
+        1.398601,
+        1.422222,
+        1.446655,
+        1.471941,
+        1.498127,
+        1.525262,
+        1.553398,
+        1.582591,
+        1.612903,
+        1.644399,
+        1.677149,
+        1.71123,
+        1.746725,
+        1.783724,
+        1.822323,
+        1.862631,
+        1.904762,
+        1.948843,
+        1.995012,
+        2.043423,
+        2.094241,
+        2.147651,
+        2.203857,
+        2.263083,
+        2.325581,
+        2.391629,
+        2.461538,
+        2.535658,
+        2.614379,
+        2.698145,
+        2.787456,
+        2.882883,
+        2.985075,
+        3.094778,
+        3.212851,
+        3.340292,
+        3.478261,
+        3.628118,
+        3.791469,
+        3.970223,
+        4.166667,
+        4.383562,
+        4.624277,
+        4.892966,
+        5.194805,
+        5.536332,
+        5.925926,
+        6.374502,
+        6.896552,
+        7.511737,
+        8.247423,
+        9.142857,
+        10.25641,
+        11.678832,
+        13.559322,
+        16.161616,
+        20.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "in queue W_q",
+       "y": [
+        0.0,
+        0.012018,
+        0.024328,
+        0.036941,
+        0.049869,
+        0.063123,
+        0.076716,
+        0.090661,
+        0.104972,
+        0.119664,
+        0.134752,
+        0.150252,
+        0.166181,
+        0.182557,
+        0.1994,
+        0.21673,
+        0.234568,
+        0.252937,
+        0.27186,
+        0.291364,
+        0.311475,
+        0.332223,
+        0.353638,
+        0.375752,
+        0.398601,
+        0.422222,
+        0.446655,
+        0.471941,
+        0.498127,
+        0.525262,
+        0.553398,
+        0.582591,
+        0.612903,
+        0.644399,
+        0.677149,
+        0.71123,
+        0.746725,
+        0.783724,
+        0.822323,
+        0.862631,
+        0.904762,
+        0.948843,
+        0.995012,
+        1.043423,
+        1.094241,
+        1.147651,
+        1.203857,
+        1.263083,
+        1.325581,
+        1.391629,
+        1.461538,
+        1.535658,
+        1.614379,
+        1.698145,
+        1.787456,
+        1.882883,
+        1.985075,
+        2.094778,
+        2.212851,
+        2.340292,
+        2.478261,
+        2.628118,
+        2.791469,
+        2.970223,
+        3.166667,
+        3.383562,
+        3.624277,
+        3.892966,
+        4.194805,
+        4.536332,
+        4.925926,
+        5.374502,
+        5.896552,
+        6.511737,
+        7.247423,
+        8.142857,
+        9.25641,
+        10.678832,
+        12.559322,
+        15.161616,
+        19.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      0.0,
+      0.011875,
+      0.02375,
+      0.035625,
+      0.0475,
+      0.059375,
+      0.07125,
+      0.083125,
+      0.095,
+      0.106875,
+      0.11875,
+      0.130625,
+      0.1425,
+      0.154375,
+      0.16625,
+      0.178125,
+      0.19,
+      0.201875,
+      0.21375,
+      0.225625,
+      0.2375,
+      0.249375,
+      0.26125,
+      0.273125,
+      0.285,
+      0.296875,
+      0.30875,
+      0.320625,
+      0.3325,
+      0.344375,
+      0.35625,
+      0.368125,
+      0.38,
+      0.391875,
+      0.40375,
+      0.415625,
+      0.4275,
+      0.439375,
+      0.45125,
+      0.463125,
+      0.475,
+      0.486875,
+      0.49875,
+      0.510625,
+      0.5225,
+      0.534375,
+      0.54625,
+      0.558125,
+      0.57,
+      0.581875,
+      0.59375,
+      0.605625,
+      0.6175,
+      0.629375,
+      0.64125,
+      0.653125,
+      0.665,
+      0.676875,
+      0.68875,
+      0.700625,
+      0.7125,
+      0.724375,
+      0.73625,
+      0.748125,
+      0.76,
+      0.771875,
+      0.78375,
+      0.795625,
+      0.8075,
+      0.819375,
+      0.83125,
+      0.843125,
+      0.855,
+      0.866875,
+      0.87875,
+      0.890625,
+      0.9025,
+      0.914375,
+      0.92625,
+      0.938125,
+      0.95
+     ],
+     "xlab": "utilisation ρ = λ/μ",
+     "ylab": "mean time (services)",
+     "caption": "With μ = 1: at ρ = 0.5 the mean time in the system is 2; at ρ = 0.9 it is 10. The two curves differ by one service, 1/μ.",
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -1013,10 +1285,10 @@
    "problem": "An M/M/1 queue receives 4 customers per hour and serves 6 per hour. Find the mean number in the system, mean queue length and mean time in the system.",
    "hints": [
     "First calculate ρ=λ/μ and check it is below one.",
-    "Use L=ρ/(1−ρ) and Lq=ρ²/(1−ρ).",
+    "Use L=ρ/(1−ρ) and L_q=ρ²/(1−ρ).",
     "Use W=1/(μ−λ); keep the time unit in hours."
    ],
-   "answer": "ρ=2/3; L=2; Lq=4/3; W=1/2 hour = 30 minutes.",
+   "answer": "ρ=2/3; L=2; L_q=4/3; W=1/2 hour = 30 minutes.",
    "solution": [
     {
      "say": "Find the utilisation. It is below 1, so the queue is stable.",
@@ -1031,7 +1303,7 @@
     {
      "say": "Find the mean number of customers waiting.",
      "why": "L_q = L − ρ, because ρ is the mean number being served: 2 − 2/3 = 4/3.",
-     "math": "Lq = (4/9)/(1/3) = 4/3"
+     "math": "L_q = (4/9)/(1/3) = 4/3"
     },
     {
      "say": "Find the mean time in the system, in hours, and check it with Little's law.",
@@ -1096,9 +1368,9 @@
      "why": "P₀=1−ρ; ρ is the busy probability."
     },
     {
-     "claim": "Lq includes the customer currently receiving service.",
+     "claim": "L_q includes the customer currently receiving service.",
      "tf": false,
-     "why": "Lq counts only those waiting; L counts everyone in the system."
+     "why": "L_q counts only those waiting; L counts everyone in the system."
     },
     {
      "claim": "W=1/(μ−λ) includes service time.",
@@ -1137,7 +1409,7 @@
      "a": "(1−ρ)ρⁿ."
     },
     {
-     "q": "What is Lq?",
+     "q": "What is L_q?",
      "a": "ρ²/(1−ρ)."
     },
     {
@@ -1146,7 +1418,7 @@
     },
     {
      "q": "State Little’s law.",
-     "a": "L=λW and Lq=λWq."
+     "a": "L=λW and L_q=λW_q."
     }
    ],
    "ask": {
@@ -1160,13 +1432,13 @@
    "mins": 7,
    "title": "Guided problem: calculate queue performance",
    "objective": "Combine utilisation, queue length and waiting-time formulas.",
-   "problem": "An M/M/1 clinic receives patients at λ=3 per hour and serves them at μ=5 per hour. Find ρ, L, Lq, W and Wq.",
+   "problem": "An M/M/1 clinic receives patients at λ=3 per hour and serves them at μ=5 per hour. Find ρ, L, L_q, W and W_q.",
    "hints": [
     "Check stability by calculating ρ=λ/μ before using any steady-state formula.",
-    "Use L=ρ/(1−ρ) and Lq=ρ²/(1−ρ).",
-    "Use W=1/(μ−λ) and Wq=ρ/(μ−λ); convert hours to minutes at the end."
+    "Use L=ρ/(1−ρ) and L_q=ρ²/(1−ρ).",
+    "Use W=1/(μ−λ) and W_q=ρ/(μ−λ); convert hours to minutes at the end."
    ],
-   "answer": "ρ=0.6, L=1.5, Lq=0.9, W=0.5 hour=30 minutes, and Wq=0.3 hour=18 minutes.",
+   "answer": "ρ=0.6, L=1.5, L_q=0.9, W=0.5 hour=30 minutes, and W_q=0.3 hour=18 minutes.",
    "solution": [
     {
      "say": "Find the utilisation. It is below 1, so the stationary M/M/1 formulas apply.",
@@ -1176,17 +1448,17 @@
     {
      "say": "Find the mean number of patients in the system, and the mean number waiting.",
      "why": "Their difference, 1.5 − 0.9 = 0.6, is the mean number in service, which equals ρ.",
-     "math": "L = ρ/(1 − ρ) = 0.6/0.4 = 1.5\nLq = ρ²/(1 − ρ) = 0.36/0.4 = 0.9"
+     "math": "L = ρ/(1 − ρ) = 0.6/0.4 = 1.5\nL_q = ρ²/(1 − ρ) = 0.36/0.4 = 0.9"
     },
     {
      "say": "Find the mean time in the system, 30 minutes, and the mean wait before service, 18 minutes.",
      "why": "The difference W − W_q = 12 minutes is the mean service time, 1/μ = 1/5 hour.",
-     "math": "W = 1/(μ − λ) = 1/2 hour\nWq = ρ/(μ − λ) = 0.6/2 = 0.3 hour"
+     "math": "W = 1/(μ − λ) = 1/2 hour\nW_q = ρ/(μ − λ) = 0.6/2 = 0.3 hour"
     },
     {
      "say": "Check both with Little's law. A mean number may be fractional, because it is a long-run average.",
      "why": "Little's law needs the arrival rate λ, not μ. It holds for the whole system and for the queue alone.",
-     "math": "λW = 3 × 0.5 = 1.5 = L\nλWq = 3 × 0.3 = 0.9 = Lq"
+     "math": "λW = 3 × 0.5 = 1.5 = L\nλW_q = 3 × 0.3 = 0.9 = L_q"
     }
    ]
   },
@@ -1271,7 +1543,37 @@
     "q": "In a stationary M/M/1 queue with λ=4 and μ=9, what is the rate of the departure process?",
     "nudge": "In equilibrium, what goes out matches what comes in, and the whole process is Poisson."
    },
-   "ext": true
+   "ext": true,
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "compare",
+     "title": "Departures: rate λ, not μ",
+     "alt": "Departures: rate λ, not μ. Leaves at rate λ = 3: Over the long run; What comes in must go out; 6 in two hours. Works at rate μ = 5: Only while busy; Busy 3/5 of the time; 5 × 3/5 = 3.",
+     "cols": [
+      {
+       "h": "Leaves at rate λ = 3",
+       "tone": "ac",
+       "items": [
+        "Over the long run",
+        "What comes in must go out",
+        "6 in two hours"
+       ]
+      },
+      {
+       "h": "Works at rate μ = 5",
+       "tone": "ok",
+       "items": [
+        "Only while busy",
+        "Busy 3/5 of the time",
+        "5 × 3/5 = 3"
+       ]
+      }
+     ],
+     "caption": "The idle time pulls the rate of 5 down to 3.",
+     "at": 3
+    }
+   ]
   },
   {
    "kind": "summary",
@@ -1283,7 +1585,7 @@
     "A birth–death process moves n→n+1 at rate λₙ and n→n−1 at rate μₙ. In stationarity, adjacent probability flows satisfy πₙλₙ=πₙ₊₁μₙ₊₁.",
     "For M/M/1, arrivals are Poisson with rate λ, service times are exponential with rate μ, and there is one server. Stability requires ρ=λ/μ<1.",
     "The stationary probabilities are πₙ=(1−ρ)ρⁿ, n=0,1,…, so P₀=1−ρ and the server-busy probability is ρ.",
-    "L=ρ/(1−ρ), Lq=ρ²/(1−ρ), W=1/(μ−λ), and Wq=ρ/(μ−λ). L and W include service; Lq and Wq exclude service.",
+    "L=ρ/(1−ρ), L_q=ρ²/(1−ρ), W=1/(μ−λ), and W_q=ρ/(μ−λ). L and W include service; L_q and W_q exclude service.",
     "Check units, stability and Little’s law before accepting a numerical answer."
    ],
    "ask": {
@@ -1308,13 +1610,13 @@
        ]
       },
       {
-       "h": "Queue: Lq and Wq",
+       "h": "Queue: L_q and W_q",
        "tone": "ok",
        "items": [
         "Counts: waiting only",
-        "Lq = ρ²/(1 − ρ) = 2.25",
-        "Wq = ρ/(μ − λ) = 0.75",
-        "Trap: L − Lq = ρ = 0.75, not 1"
+        "L_q = ρ²/(1 − ρ) = 2.25",
+        "W_q = ρ/(μ − λ) = 0.75",
+        "Trap: L − L_q = ρ = 0.75, not 1"
        ]
       }
      ],

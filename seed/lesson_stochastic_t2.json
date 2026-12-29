@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Stationary distributions",
  "engine": "B",
  "engineName": "A stationary distribution is a probability distribution that is unchanged by one transition.",
- "version": "4.13",
+ "version": "4.14",
  "status": "approved",
  "estMin": 122,
  "overview": {
@@ -194,7 +194,53 @@
    "ask": {
     "q": "What is unchanged under stationarity: each individual's state or the distribution?",
     "nudge": "Think of the total share at A and B."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "Flows that balance",
+     "alt": "Provider A keeps 0.7 and loses 0.3 to B. Provider B keeps 0.8 and loses 0.2 to A.",
+     "layout": "circle",
+     "nodes": [
+      {
+       "id": "A",
+       "label": "A: 40%",
+       "tone": "ac"
+      },
+      {
+       "id": "B",
+       "label": "B: 60%",
+       "tone": "ok"
+      }
+     ],
+     "edges": [
+      {
+       "from": "A",
+       "to": "A",
+       "label": "7/10"
+      },
+      {
+       "from": "A",
+       "to": "B",
+       "label": "3/10"
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "label": "1/5"
+      },
+      {
+       "from": "B",
+       "to": "B",
+       "label": "4/5"
+      }
+     ],
+     "stochastic": true,
+     "caption": "Each week 0.4 × 0.3 = 0.12 of all customers move from A to B, and 0.6 × 0.2 = 0.12 move back. The split stays at 40 and 60.",
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -307,7 +353,7 @@
     {
      "t": "formula",
      "h": "Probability constraints",
-     "body": "πᵢ≥0 for every i, and Σᵢπᵢ=1."
+     "body": "πᵢ≥0 for every i, and Σᵢπᵢ=1.\nIn words: These two lines make π a genuine probability distribution. The equation πP = π alone fixes it only up to a multiple."
     },
     {
      "t": "step",
@@ -566,7 +612,7 @@
     {
      "t": "formula",
      "h": "Three-state setup",
-     "body": "Let π=(x,y,z). Solve (x,y,z)P=(x,y,z) together with x+y+z=1."
+     "body": "Let π=(x,y,z). Solve (x,y,z)P=(x,y,z) together with x+y+z=1.\nIn words: The three unknowns are the long-run shares of the three states."
     },
     {
      "t": "step",
@@ -582,7 +628,38 @@
    "ask": {
     "q": "For three states, how many independent coordinate equations are usually needed alongside normalization?",
     "nudge": "One of the three stationary equations is redundant."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "steps",
+     "title": "Two equations and a total",
+     "alt": "Two equations and a total. The chain. First column. Third column. Total. Check the unused column.",
+     "items": [
+      {
+       "h": "The chain",
+       "body": "Rows of P: (1/2, 1/2, 0), (1/4, 1/2, 1/4), (0, 1/2, 1/2)."
+      },
+      {
+       "h": "First column",
+       "math": "x = x/2 + y/4, so y = 2x"
+      },
+      {
+       "h": "Third column",
+       "math": "z = y/4 + z/2, so y = 2z"
+      },
+      {
+       "h": "Total",
+       "math": "x + 2x + x = 1, so π = (1/4, 1/2, 1/4)"
+      },
+      {
+       "h": "Check the unused column",
+       "math": "x/2 + y/2 + z/2 = 1/2 = y"
+      }
+     ],
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "guided",
@@ -736,7 +813,7 @@
     {
      "t": "formula",
      "h": "Convergence to equilibrium",
-     "body": "P(Xₙ=j) → πⱼ as n→∞, for every j and every initial distribution"
+     "body": "P(Xₙ=j) → πⱼ as n→∞, for every j and every initial distribution\nIn words: After many steps the chance of being in j is πⱼ, wherever the chain began."
     },
     {
      "t": "step",
@@ -746,7 +823,7 @@
     {
      "t": "formula",
      "h": "Ergodic theorem: time in a state",
-     "body": "Vᵢ(n)/n → 1/mᵢ with probability 1, for an irreducible chain"
+     "body": "Vᵢ(n)/n → 1/mᵢ with probability 1, for an irreducible chain\nIn words: The share of time spent in a state is one over the mean time between visits to it."
     },
     {
      "t": "step",
@@ -762,7 +839,81 @@
    "ask": {
     "q": "A chain alternates between states 1 and 2. What do P(Xₙ=1) from state 1 and the fraction of time in state 1 do?",
     "nudge": "One of the two oscillates and the other settles."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "The start is forgotten",
+     "alt": "Probability of state 1 over 12 steps from two opposite starts; both curves approach 0.4.",
+     "type": "line",
+     "series": [
+      {
+       "label": "started in 1",
+       "y": [
+        1.0,
+        0.7,
+        0.55,
+        0.475,
+        0.4375,
+        0.41875,
+        0.409375,
+        0.404687,
+        0.402344,
+        0.401172,
+        0.400586,
+        0.400293,
+        0.400146
+       ],
+       "style": "main"
+      },
+      {
+       "label": "started in 2",
+       "y": [
+        0.0,
+        0.2,
+        0.3,
+        0.35,
+        0.375,
+        0.3875,
+        0.39375,
+        0.396875,
+        0.398438,
+        0.399219,
+        0.399609,
+        0.399805,
+        0.399902
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "xlab": "step n",
+     "ylab": "P(Xₙ = 1)",
+     "hline": [
+      {
+       "y": 0.4,
+       "label": "π₁ = 0.4"
+      }
+     ],
+     "caption": "Rows of P: (0.7, 0.3) and (0.2, 0.8). The gap between the curves halves at every step, because 0.7 − 0.2 = 0.5.",
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -889,7 +1040,7 @@
     {
      "t": "formula",
      "h": "Detailed balance",
-     "body": "λᵢpᵢⱼ=λⱼpⱼᵢ for all i, j"
+     "body": "λᵢpᵢⱼ=λⱼpⱼᵢ for all i, j\nIn words: For each pair of states, the flow from i to j equals the flow back."
     },
     {
      "t": "step",
@@ -915,7 +1066,93 @@
    "ask": {
     "q": "If a chain has pᵢⱼ>0 but pⱼᵢ=0, and every πᵢ is positive, can it be reversible?",
     "nudge": "Compare the two sides of detailed balance."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "Balance across each link",
+     "alt": "A row of four states. Up moves have probability 1/2 and down moves 1/4.",
+     "layout": "row",
+     "nodes": [
+      {
+       "id": "0",
+       "label": "0: 1/15",
+       "tone": "ac"
+      },
+      {
+       "id": "1",
+       "label": "1: 2/15",
+       "tone": "ac"
+      },
+      {
+       "id": "2",
+       "label": "2: 4/15",
+       "tone": "ac"
+      },
+      {
+       "id": "3",
+       "label": "3: 8/15",
+       "tone": "ac"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0",
+       "to": "1",
+       "label": "1/2"
+      },
+      {
+       "from": "1",
+       "to": "2",
+       "label": "1/2"
+      },
+      {
+       "from": "2",
+       "to": "3",
+       "label": "1/2"
+      },
+      {
+       "from": "1",
+       "to": "0",
+       "label": "1/4"
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "label": "1/4"
+      },
+      {
+       "from": "3",
+       "to": "2",
+       "label": "1/4"
+      },
+      {
+       "from": "0",
+       "to": "0",
+       "label": "1/2"
+      },
+      {
+       "from": "1",
+       "to": "1",
+       "label": "1/4"
+      },
+      {
+       "from": "2",
+       "to": "2",
+       "label": "1/4"
+      },
+      {
+       "from": "3",
+       "to": "3",
+       "label": "3/4"
+      }
+     ],
+     "stochastic": true,
+     "caption": "Each circle shows a state and its π. Across the first link: (1/15)(1/2) = (2/15)(1/4). What goes up equals what comes down, at every link.",
+     "at": 4
+    }
+   ]
   },
   {
    "kind": "worked",
@@ -1168,7 +1405,7 @@
    "why": "Mathematical foundations of Markov chains and invariant measures."
   }
  ],
- "provenance": "v4.13, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.12, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.10, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.9, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v4.3, December 2026: visuals added: stationarity bars, solve recipe; verified in visuals_st2.py Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning. Version 4.2 adds time reversal, detailed balance, walks on graphs, the Ehrenfest model, the convergence and ergodic theorems and invariant measures on infinite chains in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 27 to 31, 34 to 38 and 41 to 45. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.14, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.14, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.13, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.12, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.10, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.9, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.8, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.7, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.6, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v4.5, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.4, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v4.3, December 2026: visuals added: stationarity bars, solve recipe; verified in visuals_st2.py Author-created Unit 9 lesson aligned to catalog topic stochastic-t2. Exact rational calculations for the two-state, three-state and reducible examples are recorded in verify_stochastic_t2.py; theorem distinctions follow standard finite-state Markov-chain results. The completion scene now states the action for each missing algebraic step, matching the lesson contract while preserving its existing scene and learner-progress identifiers. Guided-solution steps are now represented as typed lesson steps, preserving the original worked reasoning. Version 4.2 adds time reversal, detailed balance, walks on graphs, the Ehrenfest model, the convergence and ergodic theorems and invariant measures on infinite chains in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 27 to 31, 34 to 38 and 41 to 45. Numerical examples are checked by verify_markov_chains_2.py.",
  "mastery": {
   "minQ": 10,
   "pass": 80,

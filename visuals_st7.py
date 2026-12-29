@@ -32,8 +32,8 @@ rho = [0.02 * k for k in range(0, 48)]
 L = [x / (1 - x) for x in rho]; Lq = [x * x / (1 - x) for x in rho]
 assert all(abs(a - b - x) < 1e-12 for a, b, x in zip(L, Lq, rho)) and L[-1] > 15
 VIS["s6"] = [chart("L-blowup", "line", "Mean number in the system as the load rises",
-    "Curves of L = ρ/(1 − ρ) (solid) and Lq = ρ²/(1 − ρ) (dashed) for ρ from 0 to 0.94. Both stay small until about 0.5 and then climb steeply; L reaches about 15.7 at ρ = 0.94. The gap between them is ρ.",
-    rho, [series("L = ρ/(1 − ρ)", L), series("Lq = ρ²/(1 − ρ)", Lq, "alt")], at=1, xlab="utilisation ρ = λ/μ", ylab="customers",
+    "Curves of L = ρ/(1 − ρ) (solid) and L_q = ρ²/(1 − ρ) (dashed) for ρ from 0 to 0.94. Both stay small until about 0.5 and then climb steeply; L reaches about 15.7 at ρ = 0.94. The gap between them is ρ.",
+    rho, [series("L = ρ/(1 − ρ)", L), series("L_q = ρ²/(1 − ρ)", Lq, "alt")], at=1, xlab="utilisation ρ = λ/μ", ylab="customers",
     marks=[{"x": 0.5, "label": "ρ = 0.5: L = 1"}],
     caption="At ρ = 0.5, L is 1; at ρ = 0.9 it is 9 (not on this plot's range, but the trend is clear at 0.94). The vertical gap between the curves is always ρ, the customer in service.")]
 VIS["s6"][0]["caption"] = "At ρ = 0.5 the mean is L = 1. By ρ = 0.94 it is %.1f. The vertical gap between the curves is always ρ, the share of time one customer is in service." % L[-1]
@@ -46,4 +46,4 @@ VIS["s1"] = [states("rate-diagram", "A birth–death process: up at rate λₙ, 
     [("0", "1", "λ₀"), ("1", "2", "λ₁"), ("2", "3", "λ₂"), ("3", "n", "λ₃"), ("1", "0", "μ₁"), ("2", "1", "μ₂"), ("3", "2", "μ₃"), ("n", "3", "μ₄")],
     at=2, layout="row",
     caption="Only neighbours are joined: one birth or one death at a time. State 0 has no left arrow because μ₀ = 0. For M/M/1, every λₙ = λ and every μₙ = μ.")]
-write("seed/lesson_stochastic_t7.json", VIS, "4.8", "visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")
+write("seed/lesson_stochastic_t7.json", VIS, "4.9", "visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py")

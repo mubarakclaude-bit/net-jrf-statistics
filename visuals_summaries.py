@@ -230,7 +230,7 @@ near(q ** 3, 8 / 27); la, m_ = 3, 4; ro = la / m_
 assert (ro / (1 - ro), ro ** 2 / (1 - ro), 1 / (m_ - la), ro / (m_ - la)) == (3, 2.25, 1, .75) and la * 1 == 3 and la * .75 == 2.25
 put("stochastic_t7", "s13", "In the system, or in the queue?", "M/M/1 with λ = 3 and μ = 4, so ρ = 0.75. The system includes the customer being served.",
     ("System: L and W", ["Counts: waiting and in service", "L = ρ/(1 − ρ) = 3", "W = 1/(μ − λ) = 1", "Little: L = λW, 3 = 3 × 1"]),
-    ("Queue: Lq and Wq", ["Counts: waiting only", "Lq = ρ²/(1 − ρ) = 2.25", "Wq = ρ/(μ − λ) = 0.75", "Trap: L − Lq = ρ = 0.75, not 1"]))
+    ("Queue: L_q and W_q", ["Counts: waiting only", "L_q = ρ²/(1 − ρ) = 2.25", "W_q = ρ/(μ − λ) = 0.75", "Trap: L − L_q = ρ = 0.75, not 1"]))
 near(exp(1) - 1, 1.718, 3)
 put("stochastic_t9", "s13", "Poisson process or general renewal?", "Both examples have mean gap 1/2, so both have long-run rate 2. They differ at small t.",
     ("Poisson process", ["Gaps: exponential, rate λ", "m(t) = λt, exactly, for every t", "Example λ = 2: m(1) = 2", "Memoryless: the next gap ignores the time already waited"]),

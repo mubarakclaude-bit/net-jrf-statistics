@@ -31,7 +31,7 @@ VIS["s3"] = [steps("sylvester-run", "Sylvester's criterion on a 3 × 3 matrix",
 VIS["s5"] = [anatomy("spectral-q", "Q after the orthogonal change of axes",
     "Q of x equals y transpose Lambda y, which is lambda 1 y1 squared plus lambda 2 y2 squared; for [[2,1],[1,2]] the eigenvalues are 1 and 3.",
     [("xᵀAx", "the form in the original axes", "dim"), ("=", None, None), ("1·y₁² + 3·y₂²", "eigenvalues 1 and 3 as coefficients", "ac"), ("with", None, None), ("y = Qᵀx", "rotated axes, no stretching", "ok")], at=0,
-    caption="The signs of the coefficients are the signs of the eigenvalues, which is the inertia. For this matrix: %s." % np.round(np.linalg.eigvalsh(np.array([[2, 1], [1, 2]])), 6).tolist())]
+    caption="The signs of the coefficients are the signs of the eigenvalues, which is the inertia. For this matrix they are %.0f and %.0f." % tuple(np.linalg.eigvalsh(np.array([[2, 1], [1, 2]]))))]
 Bm = np.array([[0, 0], [0, -1]]); Am = np.array([[0, 1], [1, 0]])
 assert np.linalg.det(Bm) == 0 and Bm[0, 0] == 0
 VIS["s7"] = [compare("minor-trap", "Leading minors alone mislead for semidefinite",
@@ -50,4 +50,4 @@ VIS["s1"].append(chart("level-sets", "line", "The curve Q = 1: an ellipse for a 
            series("x² − 4y² = 1 (indefinite)", hy, "alt", x=hx), series("its other branch", hy, "alt", x=-hx)],
     at=1, equal=True, xlab="x", ylab="y", xmin=-2.2, xmax=2.2, ymin=-1.1, ymax=1.1,
     caption="A positive definite Q reaches 1 in every direction, so Q = 1 closes round the origin. Its half-axes are 1/√λ: %.3f and %.3f for λ = %g and %g. The indefinite form is negative along the y-axis and never reaches 1 there, so its curve stays open." % (1 / np.sqrt(ev[1]), 1 / np.sqrt(ev[0]), ev[1], ev[0])))
-write("seed/lesson_ma3.json", VIS, "1.9", "visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy.")
+write("seed/lesson_ma3.json", VIS, "1.10", "visual added: the Q = 1 level sets as plane curves (ellipse and hyperbola); computed with numpy.")

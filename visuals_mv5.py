@@ -40,7 +40,7 @@ VIS["s2"] = [chart("mv-W-over-n", "line", "W/n estimates Σ: the Wishart mean is
 for f in frames: assert max(np.abs(f["series"][1]["x"]).max(), np.abs(f["series"][1]["y"]).max()) < 4
 
 # s2 blocks[1]: parameter roles
-VIS["s2"].append(anatomy("mv-W-anatomy", "Reading W ~ Wp(n, Σ)",
+VIS["s2"].append(anatomy("mv-W-anatomy", "Reading W ~ W_p(n, Σ)",
     "The notation W ~ Wp(n, Σ) broken into its parts: W, a random p by p matrix; p, the order; n, the degrees of freedom; Σ, the scale matrix.",
     [("W", "random p×p matrix, the sum of n outer products", "ac"), ("~ W", None, None), ("p", "order: W is p × p", "ok"),
      ("(n,", "degrees of freedom: how many vectors", "och"), ("Σ)", "scale: E(W) = nΣ", "bad")], at=1,
@@ -51,4 +51,4 @@ VIS["s6"] = [anatomy("mv-W-add", "Adding independent Wisharts on a common scale"
     "Two independent Wishart matrices with the same scale Σ add up to a Wishart matrix with the degrees of freedom added: 4 plus 6 gives 10.",
     [("W₁ ~ W₃(4, 2I)", "n₁ = 4", "ac"), ("+", None, None), ("W₂ ~ W₃(6, 2I)", "n₂ = 6", "och"), ("=", None, None), ("W₁+W₂ ~ W₃(10, 2I)", "n = 10, mean 10·2I = 20I", "ok")],
     at=0, caption="The scale matrix must match; only the degrees of freedom add. This is the matrix form of χ²ₘ + χ²ₙ = χ²ₘ₊ₙ.")]
-write(SEED, VIS, "1.6", "visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py")
+write(SEED, VIS, "1.8", "visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py")

@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.5 Multicollinearity",
  "engine": "B",
  "engineName": "Diagnose near-linear dependence among regressors and reason about what it changes in OLS.",
- "version": "1.11",
+ "version": "1.12",
  "status": "approved",
  "estMin": 90,
  "overview": {
@@ -132,7 +132,7 @@
    "why": "Classical econometric discussion of collinearity."
   }
  ],
- "provenance": "v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -283,7 +283,80 @@
    "ask": {
     "q": "Can a model fit well while individual coefficients are imprecise?",
     "nudge": "The predictors can jointly explain y while providing little separate information."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "Two columns, one piece of information",
+     "alt": "Scatter of floor area in square feet against floor area in square metres; the points lie almost on a line.",
+     "type": "scatter",
+     "series": [
+      {
+       "label": "houses",
+       "y": [
+        596.892482,
+        570.966519,
+        593.170247,
+        591.879072,
+        605.242558,
+        775.153756,
+        830.638792,
+        845.381977,
+        947.20621,
+        948.009263,
+        973.126274,
+        993.281598,
+        1052.627472,
+        1095.593863,
+        1122.931461,
+        1254.453665,
+        1275.18747,
+        1245.297202,
+        1407.970694,
+        1394.646867,
+        1447.326976,
+        1485.580107,
+        1480.59902,
+        1584.012948,
+        1610.64369
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      54.527519,
+      54.875771,
+      55.39307,
+      56.080271,
+      56.421444,
+      73.45102,
+      77.14516,
+      78.580138,
+      88.336888,
+      89.240466,
+      90.847321,
+      93.494755,
+      99.302302,
+      101.532556,
+      105.559612,
+      115.236911,
+      117.668935,
+      117.918153,
+      130.500292,
+      130.794079,
+      134.423104,
+      137.965117,
+      139.767761,
+      147.418619,
+      149.917612
+     ],
+     "xlab": "area, m²",
+     "ylab": "area, ft²",
+     "caption": "Simulated: 25 houses with small measuring errors, correlation 0.9995. The data cannot say which column deserves the credit.",
+     "at": 0
+    }
+   ]
   },
   {
    "kind": "explore",
@@ -679,7 +752,7 @@
     {
      "t": "formula",
      "h": "OLS variance under spherical errors",
-     "body": "Var(β̂|X)=σ²(X′X)⁻¹, provided X has full column rank."
+     "body": "Var(β̂|X)=σ²(X′X)⁻¹, provided X has full column rank.\nIn words: The diagonal holds the variances of the coefficients. Nearly dependent columns make (X′X)⁻¹ large, and the variances with it."
     },
     {
      "t": "def",
@@ -699,7 +772,7 @@
     {
      "t": "formula",
      "h": "Tolerance and condition number",
-     "body": "tolerance of xⱼ = 1 − Rⱼ² = 1/VIFⱼ\nIf Rⱼ² = 0.96, the tolerance is 0.04 and the VIF is 25, so the standard error is √25 = 5 times what it would be with uncorrelated regressors. A common rule of thumb worries when VIF > 10, which is tolerance below 0.1.\nThe condition number is √(λmax/λmin) for the eigenvalues of the correlation matrix. With two regressors and r = 0.9 the eigenvalues are 1.9 and 0.1, so it is √19 = 4.36."
+     "body": "The tolerance of a regressor xⱼ is\n    1 − Rⱼ² = 1/VIFⱼ\nIf Rⱼ² = 0.96, the tolerance is 0.04 and the VIF is 25, so the standard error is √25 = 5 times what it would be with uncorrelated regressors. A common rule of thumb worries when VIF > 10, which is tolerance below 0.1.\nThe condition number is √(λmax/λmin) for the eigenvalues of the correlation matrix. With two regressors and r = 0.9 the eigenvalues are 1.9 and 0.1, so it is √19 = 4.36."
     }
    ],
    "ask": {

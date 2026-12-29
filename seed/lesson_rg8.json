@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.8 Endogeneity and instrumental variables",
  "engine": "B",
  "engineName": "Diagnose endogeneity and use valid instruments to identify a causal regression coefficient.",
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
  "estMin": 92,
  "overview": {
@@ -133,7 +133,7 @@
    "why": "Applied interpretation of instrument relevance, exclusion and local causal effects."
   }
  ],
- "provenance": "v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
+ "provenance": "v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
  "revision": {
   "sheet": [
    "OLS requires exogeneity: E(u|X)=0; E(u)=0 alone is insufficient.",
@@ -275,7 +275,62 @@
    "ask": {
     "q": "Why does random sampling alone not remove this problem?",
     "nudge": "Sampling from a population does not make an omitted confounder disappear."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "Where the instrument gets in",
+     "alt": "Instrument points to education. Education points to earnings. Hidden ability points to both education and earnings.",
+     "layout": "circle",
+     "nodes": [
+      {
+       "id": "Z",
+       "label": "instr.",
+       "tone": "ok"
+      },
+      {
+       "id": "X",
+       "label": "school",
+       "tone": "ac"
+      },
+      {
+       "id": "Y",
+       "label": "wage",
+       "tone": "ac"
+      },
+      {
+       "id": "U",
+       "label": "ability",
+       "tone": "och"
+      }
+     ],
+     "edges": [
+      {
+       "from": "Z",
+       "to": "X",
+       "label": ""
+      },
+      {
+       "from": "X",
+       "to": "Y",
+       "label": ""
+      },
+      {
+       "from": "U",
+       "to": "X",
+       "label": ""
+      },
+      {
+       "from": "U",
+       "to": "Y",
+       "label": ""
+      }
+     ],
+     "caption": "Z is the instrument, X education, Y earnings and U hidden ability. Ability reaches earnings by a back route through education. The instrument moves education and has no arrow of its own to earnings or ability.",
+     "at": 2
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -1284,7 +1339,44 @@
    "ask": {
     "q": "What does an overidentification test assess?",
     "nudge": "It tests the joint restrictions created by having more instruments than endogenous regressors."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "compare",
+     "title": "Count the instruments",
+     "alt": "Count the instruments. Too few: Fewer than the endogenous regressors; β cannot be found. Exactly enough: Just identified; One solution; Validity cannot be tested. More: Overidentified; 2SLS combines them; Sargan or Hansen J available.",
+     "cols": [
+      {
+       "h": "Too few",
+       "tone": "ac",
+       "items": [
+        "Fewer than the endogenous regressors",
+        "β cannot be found"
+       ]
+      },
+      {
+       "h": "Exactly enough",
+       "tone": "ok",
+       "items": [
+        "Just identified",
+        "One solution",
+        "Validity cannot be tested"
+       ]
+      },
+      {
+       "h": "More",
+       "tone": "och",
+       "items": [
+        "Overidentified",
+        "2SLS combines them",
+        "Sargan or Hansen J available"
+       ]
+      }
+     ],
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "quiz",

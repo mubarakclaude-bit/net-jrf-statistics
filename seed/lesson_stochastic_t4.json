@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Markov chains → Classification of States: Communication, Recurrence and Periodicity",
  "engine": "B",
  "engineName": "Use state diagrams, first-step equations and exact checks to solve Markov-chain problems.",
- "version": "4.11",
+ "version": "4.12",
  "status": "approved",
  "estMin": 98,
  "overview": {
@@ -133,7 +133,7 @@
    "why": "Mathematical background for finite-state Markov chains."
   }
  ],
- "provenance": "v4.11, December 2026: statements corrected after a second reading of every lesson. v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s11, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): the answers and hints of both guided examples belonged to other problems (s4 showed the answer to s3, s5 the answer to s4); each now has its own. A stock hint replaced. v4.3, December 2026: visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt. Version 4.2 adds the general recurrence tests, the bounded-solution transience test and positive and null recurrence in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 17 to 20, 31, 33 and 39. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: statements corrected after a second reading of every lesson. v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s11, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.4, December 2026: teaching rewrite (teach_misc1.py): the answers and hints of both guided examples belonged to other problems (s4 showed the answer to s3, s5 the answer to s4); each now has its own. A stock hint replaced. v4.3, December 2026: visuals added: classes state diagram, period bars, transient vs recurrent, classification steps; verified in visuals_st4.py Original teaching material aligned to stochastic-t4 in the repository syllabus. Examples and mastery items are original practice questions, not represented as official UGC NET PYQs. Classification statements use standard finite-state Markov-chain results. The v4.1 production revision adds the standard mastery policy and completes the self-check prompt on the guided classification scene. The guided self-check now includes its learner nudge, so the question can be used without relying on an implicit prompt. Version 4.2 adds the general recurrence tests, the bounded-solution transience test and positive and null recurrence in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 17 to 20, 31, 33 and 39. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "i communicates with j when each is reachable from the other.",
@@ -342,7 +342,73 @@
    "ask": {
     "q": "Why do states 1 and 2 not communicate with state 3?",
     "nudge": "Can state 3 reach either of them?"
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "One closed class, one that leaks",
+     "alt": "States 1 and 2 reach each other, and 2 also leads to 3. States 3 and 4 reach each other and never leave.",
+     "layout": "circle",
+     "nodes": [
+      {
+       "id": "1",
+       "tone": "och"
+      },
+      {
+       "id": "2",
+       "tone": "och"
+      },
+      {
+       "id": "3",
+       "tone": "ok"
+      },
+      {
+       "id": "4",
+       "tone": "ok"
+      }
+     ],
+     "edges": [
+      {
+       "from": "1",
+       "to": "2",
+       "label": ""
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "label": ""
+      },
+      {
+       "from": "2",
+       "to": "3",
+       "label": ""
+      },
+      {
+       "from": "3",
+       "to": "4",
+       "label": ""
+      },
+      {
+       "from": "4",
+       "to": "3",
+       "label": ""
+      }
+     ],
+     "key": [
+      {
+       "tone": "och",
+       "label": "class {1, 2}: not closed"
+      },
+      {
+       "tone": "ok",
+       "label": "class {3, 4}: closed"
+      }
+     ],
+     "caption": "You can go from 2 to 3 but never back, so 2 and 3 do not communicate.",
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -359,7 +425,7 @@
     {
      "t": "formula",
      "h": "Period",
-     "body": "d(i)=gcd{n≥1:pᵢᵢ⁽ⁿ⁾>0}."
+     "body": "d(i)=gcd{n≥1:pᵢᵢ⁽ⁿ⁾>0}.\nIn words: List every number of steps in which a return is possible and take the greatest common divisor. A period of 1 means aperiodic."
     },
     {
      "t": "step",
@@ -806,12 +872,12 @@
     {
      "t": "formula",
      "h": "Return test",
-     "body": "i recurrent ⇔ fᵢ=1; i transient ⇔ fᵢ<1"
+     "body": "i recurrent ⇔ fᵢ=1; i transient ⇔ fᵢ<1\nIn words: fᵢ is the chance of ever coming back to i. Recurrent means a return is certain."
     },
     {
      "t": "formula",
      "h": "Series test",
-     "body": "i recurrent ⇔ Σₙpᵢᵢ⁽ⁿ⁾=∞; i transient ⇔ Σₙpᵢᵢ⁽ⁿ⁾<∞"
+     "body": "i recurrent ⇔ Σₙpᵢᵢ⁽ⁿ⁾=∞; i transient ⇔ Σₙpᵢᵢ⁽ⁿ⁾<∞\nIn words: The sum is the expected number of visits to i. It is infinite exactly when a return is certain."
     },
     {
      "t": "step",
@@ -1055,7 +1121,69 @@
     "q": "Why does boundedness matter in the criterion?",
     "nudge": "With a downward drift the recurrence still has nonzero solutions."
    },
-   "ext": true
+   "ext": true,
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "A bounded solution means the walk can escape",
+     "alt": "y for the walk with upward probability 2/3 levels off at 1; for the symmetric walk it grows without limit.",
+     "type": "line",
+     "series": [
+      {
+       "label": "up 2/3: 1 − (1/2)ʲ",
+       "y": [
+        0.0,
+        0.5,
+        0.75,
+        0.875,
+        0.9375,
+        0.96875,
+        0.984375,
+        0.992188,
+        0.996094,
+        0.998047,
+        0.999023
+       ],
+       "style": "main"
+      },
+      {
+       "label": "up 1/2: j/4",
+       "y": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "xlab": "state j",
+     "ylab": "yⱼ",
+     "caption": "With upward probability 2/3 the solution stays below 1: transient. With 1/2 every non-zero solution is a straight line, so none is bounded: recurrent.",
+     "at": 3
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -1072,7 +1200,7 @@
     {
      "t": "formula",
      "h": "Return-time identity",
-     "body": "mᵢ=1/πᵢ, for an irreducible chain with stationary distribution π"
+     "body": "mᵢ=1/πᵢ, for an irreducible chain with stationary distribution π\nIn words: If a state takes up one fifth of the time, visits to it are five steps apart on average."
     },
     {
      "t": "step",
@@ -1093,7 +1221,58 @@
    "ask": {
     "q": "An irreducible chain has π₃=0.125. What is the mean return time to state 3?",
     "nudge": "Take the reciprocal."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "Rare states take longer to return to",
+     "alt": "Three states with stationary probabilities 2/5, 2/5 and 1/5.",
+     "layout": "circle",
+     "nodes": [
+      {
+       "id": "0",
+       "label": "0: 2/5",
+       "tone": "ac"
+      },
+      {
+       "id": "1",
+       "label": "1: 2/5",
+       "tone": "ac"
+      },
+      {
+       "id": "2",
+       "label": "2: 1/5",
+       "tone": "och"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0",
+       "to": "1",
+       "label": "1"
+      },
+      {
+       "from": "1",
+       "to": "0",
+       "label": "1/2"
+      },
+      {
+       "from": "1",
+       "to": "2",
+       "label": "1/2"
+      },
+      {
+       "from": "2",
+       "to": "0",
+       "label": "1"
+      }
+     ],
+     "stochastic": true,
+     "caption": "Each circle shows a state and its π. Mean return times are the reciprocals: 5/2, 5/2 and 5.",
+     "at": 3
+    }
+   ]
   },
   {
    "kind": "summary",

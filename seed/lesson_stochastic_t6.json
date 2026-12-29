@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Random walks → Gambler’s ruin",
  "engine": "B",
  "engineName": "Model movement as a random walk, then use boundary conditions and first-step equations to find ruin probabilities and expected duration.",
- "version": "4.11",
+ "version": "4.12",
  "status": "approved",
  "estMin": 114,
  "overview": {
@@ -134,7 +134,7 @@
    "why": "A standard reference for random walks, recurrence and hitting probabilities."
   }
  ],
- "provenance": "v4.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: visuals added: position distribution, drift paths, recurrence solution, ruin curves, duration; verified in visuals_st6.py Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure. Version 4.2 adds ruin with no upper barrier and the recurrence results in one, two and three dimensions in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 12, 16 and 21 to 23. Numerical examples are checked by verify_markov_chains_2.py. Version 4.3 (30 November 2026) adds the PGF of the first reaching time derived by first-step analysis in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
+ "provenance": "v4.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.8, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.5, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.4, December 2026: visuals added: position distribution, drift paths, recurrence solution, ruin curves, duration; verified in visuals_st6.py Original teaching material aligned to the Simple random walk and Gambler’s ruin items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds the standard learner mastery policy, a transfer exercise for biased expected absorption time, a summary and mastery test. Guided solutions now use the repository's typed step structure. Version 4.2 adds ruin with no upper barrier and the recurrence results in one, two and three dimensions in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 12, 16 and 21 to 23. Numerical examples are checked by verify_markov_chains_2.py. Version 4.3 (30 November 2026) adds the PGF of the first reaching time derived by first-step analysis in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
  "revision": {
   "sheet": [
    "A simple random walk moves +1 with probability p and −1 with probability q=1−p.",
@@ -285,7 +285,88 @@
    "ask": {
     "q": "Why are states 0 and N called absorbing barriers?",
     "nudge": "The game stops when either is reached."
-   }
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "states",
+     "title": "A walk with two ends",
+     "alt": "A row of states 0 to 4. The middle states move one step up with probability p or down with probability q. States 0 and 4 keep the walk.",
+     "layout": "row",
+     "nodes": [
+      {
+       "id": "0",
+       "tone": "bad"
+      },
+      {
+       "id": "1"
+      },
+      {
+       "id": "2"
+      },
+      {
+       "id": "3"
+      },
+      {
+       "id": "4",
+       "tone": "ok"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0",
+       "to": "0",
+       "label": "1"
+      },
+      {
+       "from": "4",
+       "to": "4",
+       "label": "1"
+      },
+      {
+       "from": "1",
+       "to": "2",
+       "label": "p"
+      },
+      {
+       "from": "2",
+       "to": "3",
+       "label": "p"
+      },
+      {
+       "from": "3",
+       "to": "4",
+       "label": "p"
+      },
+      {
+       "from": "1",
+       "to": "0",
+       "label": "q"
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "label": "q"
+      },
+      {
+       "from": "3",
+       "to": "2",
+       "label": "q"
+      }
+     ],
+     "key": [
+      {
+       "tone": "bad",
+       "label": "ruin"
+      },
+      {
+       "tone": "ok",
+       "label": "target N = 4"
+      }
+     ],
+     "at": 1
+    }
+   ]
   },
   {
    "kind": "theory",
@@ -302,12 +383,12 @@
     {
      "t": "formula",
      "h": "Position after n steps",
-     "body": "If X is the number of upward steps, X~Binomial(n,p) and S_n=S_0+2X−n."
+     "body": "If X is the number of upward steps, X~Binomial(n,p) and S_n=S_0+2X−n.\nIn words: Of n steps X go up and n−X go down, so the net move is 2X−n."
     },
     {
      "t": "formula",
      "h": "Drift",
-     "body": "E[S_n−S_0]=n(p−q)=n(2p−1)."
+     "body": "E[S_n−S_0]=n(p−q)=n(2p−1).\nIn words: Each step moves p−q on average. A fair walk has no drift."
     }
    ],
    "ask": {
@@ -1060,12 +1141,12 @@
     {
      "t": "formula",
      "h": "First-step recurrence",
-     "body": "u_i=p u_{i+1}+q u_{i−1}, for i=1,…,N−1."
+     "body": "u_i=p u_{i+1}+q u_{i−1}, for i=1,…,N−1.\nIn words: u_i is the chance of reaching N before 0 from i. Take one step and average over where it lands."
     },
     {
      "t": "formula",
      "h": "Boundary conditions",
-     "body": "u_0=0 and u_N=1."
+     "body": "u_0=0 and u_N=1.\nIn words: At 0 the player has already lost, and at N has already won."
     }
    ],
    "flow": {
@@ -1201,7 +1282,7 @@
     {
      "t": "formula",
      "h": "Biased solution",
-     "body": "For p≠q, u_i=[1−(q/p)^i]/[1−(q/p)^N]."
+     "body": "For p≠q, u_i=[1−(q/p)^i]/[1−(q/p)^N].\nIn words: The ratio q/p says how strongly the walk pulls down. If p = q the formula gives 0/0; use i/N instead."
     },
     {
      "t": "step",
@@ -1460,17 +1541,17 @@
     {
      "t": "formula",
      "h": "First-step equation",
-     "body": "m_i=1+p m_{i+1}+q m_{i−1}, with m_0=m_N=0."
+     "body": "m_i=1+p m_{i+1}+q m_{i−1}, with m_0=m_N=0.\nIn words: m_i is the expected number of steps left from i. The 1 counts the step you are about to take."
     },
     {
      "t": "formula",
      "h": "Fair walk result",
-     "body": "For p=q=1/2, m_i=i(N−i)."
+     "body": "For p=q=1/2, m_i=i(N−i).\nIn words: The game lasts longest when it starts in the middle."
     },
     {
      "t": "formula",
      "h": "Biased walk result",
-     "body": "For p≠q, m_i=[i−N u_i]/(q−p), where u_i is the probability of reaching N before 0."
+     "body": "For p≠q, m_i=[i−N u_i]/(q−p), where u_i is the probability of reaching N before 0.\nIn words: This is the expected net movement divided by the drift per step."
     }
    ],
    "ask": {
@@ -1786,7 +1867,7 @@
     {
      "t": "formula",
      "h": "Walk on the integers",
-     "body": "P(back at 0 after 2n steps)=C(2n,n)pⁿqⁿ; odd times give 0"
+     "body": "P(back at 0 after 2n steps)=C(2n,n)pⁿqⁿ; odd times give 0\nIn words: To be back after 2n steps, exactly n must go up and n down, in any order."
     },
     {
      "t": "step",
@@ -1813,7 +1894,282 @@
     "q": "Which of 1/√n, 1/n and n^(−3/2) has a convergent sum?",
     "nudge": "Compare the exponent with 1."
    },
-   "ext": true
+   "ext": true,
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "chart",
+     "title": "Expected returns: growing, growing slowly, or stopping",
+     "alt": "Expected number of returns by step 2n in one, two and three dimensions. One dimension grows fastest, two grows slowly and three levels off.",
+     "type": "line",
+     "series": [
+      {
+       "label": "one dimension",
+       "y": [
+        0.5,
+        0.875,
+        1.1875,
+        1.460938,
+        1.707031,
+        1.932617,
+        2.14209,
+        2.33847,
+        2.523941,
+        2.700138,
+        2.868326,
+        3.029506,
+        3.184487,
+        3.333933,
+        3.478398,
+        3.618348,
+        3.754182,
+        3.886242,
+        4.014828,
+        4.140198,
+        4.262584,
+        4.382188,
+        4.499192,
+        4.613759,
+        4.726034,
+        4.83615,
+        4.944227,
+        5.050374,
+        5.15469,
+        5.257269,
+        5.358192,
+        5.457539,
+        5.55538,
+        5.651783,
+        5.746809,
+        5.840514,
+        5.932954,
+        6.024177,
+        6.11423,
+        6.203158,
+        6.291002,
+        6.377799,
+        6.463588,
+        6.548401,
+        6.632272,
+        6.715232,
+        6.797309,
+        6.878531,
+        6.958924,
+        7.038513,
+        7.117322,
+        7.195373,
+        7.272688,
+        7.349287,
+        7.42519,
+        7.500414,
+        7.574979,
+        7.648902,
+        7.722197,
+        7.794882
+       ],
+       "style": "main"
+      },
+      {
+       "label": "two",
+       "y": [
+        0.25,
+        0.390625,
+        0.488281,
+        0.563049,
+        0.623611,
+        0.6745,
+        0.718379,
+        0.756945,
+        0.791344,
+        0.822389,
+        0.850677,
+        0.876656,
+        0.900675,
+        0.923009,
+        0.943879,
+        0.963465,
+        0.981916,
+        0.999356,
+        1.01589,
+        1.031608,
+        1.046586,
+        1.060891,
+        1.074581,
+        1.087706,
+        1.100312,
+        1.112438,
+        1.124118,
+        1.135386,
+        1.146268,
+        1.15679,
+        1.166975,
+        1.176845,
+        1.186418,
+        1.195712,
+        1.204741,
+        1.213522,
+        1.222067,
+        1.230389,
+        1.238499,
+        1.246407,
+        1.254123,
+        1.261657,
+        1.269017,
+        1.27621,
+        1.283244,
+        1.290127,
+        1.296863,
+        1.30346,
+        1.309923,
+        1.316258,
+        1.322469,
+        1.328561,
+        1.334538,
+        1.340406,
+        1.346167,
+        1.351826,
+        1.357385,
+        1.36285,
+        1.368222,
+        1.373505
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "three",
+       "y": [
+        0.166667,
+        0.236111,
+        0.275977,
+        0.302608,
+        0.322,
+        0.336929,
+        0.348878,
+        0.358722,
+        0.367013,
+        0.374122,
+        0.380304,
+        0.385744,
+        0.390581,
+        0.394918,
+        0.398835,
+        0.402396,
+        0.405652,
+        0.408644,
+        0.411406,
+        0.413966,
+        0.416348,
+        0.418571,
+        0.420651,
+        0.422605,
+        0.424444,
+        0.426178,
+        0.427818,
+        0.429372,
+        0.430847,
+        0.432249,
+        0.433584,
+        0.434858,
+        0.436075,
+        0.437239,
+        0.438353,
+        0.439422,
+        0.440448,
+        0.441434,
+        0.442383,
+        0.443297,
+        0.444177,
+        0.445027,
+        0.445847,
+        0.446639,
+        0.447406,
+        0.448148,
+        0.448866,
+        0.449562,
+        0.450237,
+        0.450892,
+        0.451528,
+        0.452145,
+        0.452746,
+        0.45333,
+        0.453898,
+        0.454451,
+        0.454989,
+        0.455514,
+        0.456025,
+        0.456524
+       ],
+       "style": "aux"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      43.0,
+      44.0,
+      45.0,
+      46.0,
+      47.0,
+      48.0,
+      49.0,
+      50.0,
+      51.0,
+      52.0,
+      53.0,
+      54.0,
+      55.0,
+      56.0,
+      57.0,
+      58.0,
+      59.0,
+      60.0
+     ],
+     "xlab": "n (after 2n steps)",
+     "ylab": "expected returns so far",
+     "caption": "By 120 steps: 7.79, 1.37 and 0.46. The first two have no limit; the third stops near 0.52, so the walk may never come back.",
+     "at": 3
+    }
+   ]
   },
   {
    "kind": "worked",

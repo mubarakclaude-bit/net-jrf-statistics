@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Factorial layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.11",
+  "version": "4.12",
   "status": "approved",
   "estMin": 108,
   "overview": {
@@ -232,7 +232,7 @@
       "Confusing the AB interaction contrast with the average main effect of A or B."
     ]
   },
-  "provenance": "v4.11, December 2026: Tukey's one df test for non-additivity, the 2^n sign rule and Yates's algorithm (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 161-174, 254-274). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: fractional replication (generator, defining relation, aliases, complementary fraction, quarter fractions, resolution) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 197-215; the signs, aliases and generalised interaction are checked in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): each step of both worked examples now has its own reason, the contrast that gives each sum of squares is shown (12, 8, 4 giving 72, 32, 8), and the two conventions for the size of an interaction are separated. v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
+  "provenance": "v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: Tukey's one df test for non-additivity, the 2^n sign rule and Yates's algorithm (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 161-174, 254-274). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: fractional replication (generator, defining relation, aliases, complementary fraction, quarter fractions, resolution) added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 197-215; the signs, aliases and generalised interaction are checked in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): each step of both worked examples now has its own reason, the contrast that gives each sum of squares is shown (12, 8, 4 giving 72, 32, 8), and the two conventions for the size of an interaction are separated. v4.2, December 2026: visuals added: 2x2 layout, marginal-means table, interaction plot, additive-effect bars, 2^3 sign table, 2x2 df table; verified A = 6, B = 4, AB = 4 from the lesson's cell means, column sums and pairwise orthogonality of the seven 2^3 contrasts, df sums. Original GPT-authored lesson for repository catalog topic design-t3. No official PYQ is claimed. Numerical examples are independently checked with exact arithmetic in verify_design_t3.py. Scope: full fixed-effects factorial designs, two-level 2² and 2³ layouts, main effects, interactions and balanced replicated 2² ANOVA; fractional factorial aliasing and confounding are reserved for design-t6.",
   "anchors": [],
   "scenes": [
     {
@@ -1244,7 +1244,63 @@
       "ask": {
         "q": "In the fraction a, b, c, abc, which effect is aliased with AB?",
         "nudge": "Multiply AB by ABC."
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "grid",
+          "title": "The signs in the half fraction a, b, c, abc",
+          "alt": "Sign table of the four runs. The column for A and the column for BC are identical, and the column for ABC is all plus.",
+          "rows": [
+            [
+              "+",
+              "−",
+              "−",
+              "+",
+              "+"
+            ],
+            [
+              "−",
+              "+",
+              "−",
+              "−",
+              "+"
+            ],
+            [
+              "−",
+              "−",
+              "+",
+              "−",
+              "+"
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              "+",
+              "+"
+            ]
+          ],
+          "rowh": [
+            "a",
+            "b",
+            "c",
+            "abc"
+          ],
+          "colh": [
+            "A",
+            "B",
+            "C",
+            "BC",
+            "ABC"
+          ],
+          "tones": {
+            "+": "ac"
+          },
+          "caption": "The columns A and BC are the same, so one contrast estimates A + BC. ABC is always +, which is the defining relation.",
+          "at": 2
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -1277,7 +1333,46 @@
       "ask": {
         "q": "What is the resolution of the design with defining relation I = ABCD?",
         "nudge": "Length of the shortest word."
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "compare",
+          "title": "What each resolution keeps apart",
+          "alt": "What each resolution keeps apart. Resolution III: Shortest word: 3 letters; I = ABC; Main effects mixed with two-factor interactions. Resolution IV: Shortest word: 4 letters; I = ABCD; Main effects clear; AB mixed with CD. Resolution V: Shortest word: 5 letters; I = ABCDE; Main effects and two-factor interactions all clear.",
+          "cols": [
+            {
+              "h": "Resolution III",
+              "tone": "ac",
+              "items": [
+                "Shortest word: 3 letters",
+                "I = ABC",
+                "Main effects mixed with two-factor interactions"
+              ]
+            },
+            {
+              "h": "Resolution IV",
+              "tone": "ok",
+              "items": [
+                "Shortest word: 4 letters",
+                "I = ABCD",
+                "Main effects clear; AB mixed with CD"
+              ]
+            },
+            {
+              "h": "Resolution V",
+              "tone": "och",
+              "items": [
+                "Shortest word: 5 letters",
+                "I = ABCDE",
+                "Main effects and two-factor interactions all clear"
+              ]
+            }
+          ],
+          "caption": "Count the letters in the shortest word. That number is the resolution.",
+          "at": 2
+        }
+      ]
     },
     {
       "kind": "worked",

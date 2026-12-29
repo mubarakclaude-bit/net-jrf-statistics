@@ -119,7 +119,7 @@ function visChartSVG(v,frame){
     const pts=x.map((t,i)=>[t,sy[i]]).filter(p=>p[0]>=sh.from-1e-12&&p[0]<=sh.to+1e-12&&isFinite(p[1]));
     if(pts.length>1){s+='<path class="visshade" d="M'+X(pts[0][0]).toFixed(1)+' '+base+' '+
       pts.map(p=>'L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')+' L'+X(pts[pts.length-1][0]).toFixed(1)+' '+base+' Z"/>';
-      if(sh.label)label("vt visl",sh.label,X((pts[0][0]+pts[pts.length-1][0])/2),base-8,"middle",-12)}
+      if(sh.label)label("vt visl",sh.label,X((pts[0][0]+pts[pts.length-1][0])/2),v.type==="bar"?Math.max(VIS_P.t+10,Math.min(...pts.map(p=>Y(p[1])))-6):base-8,"middle",-12)}
   }
   (v.hline||[]).forEach(h=>{const py=Y(h.y).toFixed(1);
     s+='<line class="vhline" x1="'+VIS_P.l+'" y1="'+py+'" x2="'+(VW-VIS_P.r)+'" y2="'+py+'"/>'});
