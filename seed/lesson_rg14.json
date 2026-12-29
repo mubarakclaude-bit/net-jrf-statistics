@@ -6,9 +6,9 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
- "estMin": 92,
+ "estMin": 100,
  "overview": {
   "idea": "What happens to a slope when the regressor is measured with noise.",
   "why": "Survey and laboratory measurements always carry error.",
@@ -81,7 +81,8 @@
   "Interpret the reliability ratio and calculate the attenuated probability limit.",
   "Distinguish classical measurement error from Berkson measurement error.",
   "Explain how a valid instrument can address measurement error in an endogenous regressor.",
-  "Recognise why multivariate measurement error can affect several coefficients and not merely attenuate one slope."
+  "Recognise why multivariate measurement error can affect several coefficients and not merely attenuate one slope.",
+  "Say what least squares keeps when the regressors are random."
  ],
  "prereq": [
   {
@@ -143,7 +144,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.9, December 2026: added stochastic regressors, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -155,7 +156,8 @@
    "Berkson error is often written X=W+v; it reverses the conditioning direction from classical W=X+v.",
    "A valid instrument must predict the true regressor and be uncorrelated with measurement error and the structural disturbance.",
    "In multivariate regressions, measurement error can affect several coefficients and need not create simple attenuation in every coefficient.",
-   "Reliability is higher when true signal variance is large relative to measurement-error variance."
+   "Reliability is higher when true signal variance is large relative to measurement-error variance.",
+   "Random X: independent of the errors, unbiased; uncorrelated now only, consistent; correlated with the error, inconsistent."
   ],
   "cards": [
    [
@@ -1693,6 +1695,83 @@
      ],
      "ms": 1400,
      "caption": "Press play. The cloud of Y against the true X never moves. The dashed line, fitted on the noisy measure, tilts toward the horizontal: that is attenuation, not extra uncertainty."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "stochx",
+   "mins": 8,
+   "title": "When the regressors are random",
+   "objective": "Say what least squares keeps, and what it loses, when X is random.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Fixed or random X",
+     "body": "In a designed experiment you choose x. In a survey both x and y are observed, so x is random: it is a stochastic regressor.\nThat alone does no harm. What matters is how x is related to the error ε."
+    },
+    {
+     "t": "step",
+     "h": "Case 1: X independent of the errors",
+     "body": "Work with X held at its observed value. Then E(β̂ | X) = β for every X, so on average over X too: β̂ is still unbiased. The usual t and F tests stay valid with normal errors.\nOnly the variance changes: it becomes σ²E[(X′X)⁻¹]."
+    },
+    {
+     "t": "step",
+     "h": "The variance is an average",
+     "body": "Let σ² = 4 and one regressor, where Sₓₓ is 10 or 40 with probability 1/2 each.\n    Var(β̂) = ½ × 4/10 + ½ × 4/40 = 0.25.\nPutting the average Sₓₓ = 25 in the formula gives 4/25 = 0.16, which is too small."
+    },
+    {
+     "t": "step",
+     "h": "Case 2: uncorrelated now, but not independent",
+     "body": "In yₜ = βyₜ₋₁ + εₜ the regressor yₜ₋₁ is uncorrelated with εₜ, but it depends on the earlier errors. Least squares is then biased in small samples, and consistent. With β = 0.5 and 25 pairs, a simulation gives an average estimate of about 0.46."
+    },
+    {
+     "t": "assume",
+     "h": "Case 3: correlated with the error",
+     "body": "If Cov(x, ε) ≠ 0, least squares is biased AND inconsistent: more data do not help. Measurement error in x produces this case, as the next sections show. The remedy is an instrumental variable."
+    }
+   ],
+   "ask": {
+    "q": "A regressor is random but independent of all the errors. Is the least-squares estimator still unbiased?",
+    "nudge": "Take the expectation for a given X first, then average over X."
+   },
+   "visuals": [
+    {
+     "id": "three-cases",
+     "kind": "compare",
+     "title": "How X is related to the errors decides everything",
+     "alt": "Three columns. Independent of all errors: unbiased and consistent. Uncorrelated with the current error only: biased in small samples, consistent. Correlated with the current error: biased and inconsistent.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Independent of all errors",
+       "tone": "ok",
+       "items": [
+        "Unbiased",
+        "Consistent",
+        "Usual t and F tests hold"
+       ]
+      },
+      {
+       "h": "Uncorrelated with the current error",
+       "tone": "och",
+       "items": [
+        "Biased in small samples",
+        "Consistent",
+        "Example: lagged y"
+       ]
+      },
+      {
+       "h": "Correlated with the current error",
+       "tone": "bad",
+       "items": [
+        "Biased",
+        "Inconsistent",
+        "Example: x measured with error"
+       ]
+      }
+     ],
+     "caption": "Being random is not the problem. Being correlated with the error is."
     }
    ]
   },
