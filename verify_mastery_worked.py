@@ -425,7 +425,7 @@ add("inf-t2-m-15", ["Statement: a complete sufficient statistic is independent o
 
 add("inf-t2-m-16", ["Check 1: with σ² known, X̄ is complete sufficient for μ.",
                     "Check 2: S² is unchanged by a shift of all observations, so its law is free of μ (ancillary).",
-                    "Basu: X̄ and S² are independent. Trap: with σ² unknown, S² is no longer ancillary."], L="D")
+                    "Basu: X̄ and S² are independent. Trap: with σ² unknown, first fix σ² at any value, then apply Basu for μ."], L="D")
 
 M("inf-t2-m-17", "Tool: complete sufficient T gives Lehmann–Scheffé (unique UMVUE) and Basu (independence from ancillaries).",
   {"A": "Lehmann–Scheffé", "C": "completeness forces uniqueness", "D": "attaining the bound needs the score to factorise"})
@@ -2175,7 +2175,7 @@ add("pr-t5-m-12", ["Ratio: 15/6 = 2.5 > 1, so overdispersed: negative binomial."
                    "1/p = 2.5 gives p = 0.4.",
                    "Then rq/p = 1.5r = 6, so r = 4."], L="C")
 
-M("pr-t5-m-13", "Tool: variance/mean is q (binomial), 1/p (negative binomial), q/p (geometric), 1 (Poisson).",
+M("pr-t5-m-13", "Tool: variance/mean is q (binomial), 1/p (negative binomial, failures), q/p (geometric, trials), 1 (Poisson).",
   {"B": "1/p > 1 for every p", "D": "a geometric with p = 0.5 also has ratio 1"})
 
 v14 = 10 * 0.4 * 0.6 * F(40, 49)
@@ -2248,7 +2248,7 @@ add("pr-t6-m-09", ["N(μ, σ²): the second parameter is the variance.",
 
 add("pr-t6-m-10", ["Standardise: (12 − 10)/2 = 1.",
                    "P(X ≤ 12) = Φ(1).",
-                   "Trap: Φ(2) divides by the variance."], L="B")
+                   "Trap: Φ(.5) divides by the variance."], L="B")
 
 add("pr-t6-m-11", ["χ²_ν has mean ν.",
                    "= 6.",
@@ -5039,7 +5039,7 @@ def MV(n):
 repair(MV("t1-m-12"), "the explanation gave the wrong reason for D being false",
        explanation="A, B and C are true. D is false: the conditional mean is μ₂ + Σ₂₁Σ₁₁⁻¹(x₁ − μ₁), which moves with x₁ unless Σ₂₁ = 0.")
 repair(MV("t3-m-15"), "the explanation described statements the item does not make",
-       explanation="A, B and D are true. C is false: zero covariance implies independence only under joint normality, so PC scores are uncorrelated but not independent in general.")
+       explanation="A, B and D are true. C is false: zero covariance gives independence under joint normality, but not in general, so PC scores are uncorrelated and need not be independent.")
 repair(MV("t4-m-07"), "the explanation kept an authoring note about the options",
        explanation="The multiplier is (n − p)/[p(n − 1)] = 8/18 = 4/9, so F = (4/9) × 8 = 32/9 ≈ 3.556.",
        check="F = (10 − 2) × 8/[2 × (10 − 1)] = 64/18 = 32/9 ≈ 3.556.")

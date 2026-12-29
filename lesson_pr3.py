@@ -608,7 +608,7 @@ I.append(q(13, "numeric", "moderate",
  "Y | X ~ Poisson(X) where X has mean 3 and variance 6. Then E(Y) and Var(Y) are:",
  ["3 and 3", "3 and 6", "3 and 9", "9 and 9"],
  "C",
- "E(Y) = E(X) = 3 by the tower property, and Var(Y) = E(X) + Var(X) = 3 + 6 = 9. Option A treats Y as a plain Poisson and option B reports Var(X) rather than Var(Y). The marginal here is negative binomial, but only the two moments are needed.",
+ "E(Y) = E(X) = 3 by the tower property, and Var(Y) = E(X) + Var(X) = 3 + 6 = 9. Option A treats Y as a plain Poisson and option B reports Var(X) rather than Var(Y). If X were Gamma the marginal would be negative binomial, but only the two moments are needed.",
  check="The variance must exceed the mean for any Poisson mixture, so 9 > 3 is the expected shape of the answer."))
 
 I.append(q(14, "single", "moderate",
@@ -622,7 +622,7 @@ I.append(q(15, "numeric", "moderate",
  "Y | X ~ N(X, X²) where X takes the values 1 and 3 with equal probability. Then Var(Y) equals:",
  ["5", "6", "4", "10"],
  "B",
- "E(X) = 2, E(X²) = (1 + 9)/2 = 5 and Var(X) = 1. The within term is E[Var(Y|X)] = E(X²) = 5 and the between term is Var[E(Y|X)] = Var(X) = 1, so Var(Y) = 6. Option C uses [E(X)]² = 4 for the within term instead of E(X²) = 5.",
+ "E(X) = 2, E(X²) = (1 + 9)/2 = 5 and Var(X) = 1. The within term is E[Var(Y|X)] = E(X²) = 5 and the between term is Var[E(Y|X)] = Var(X) = 1, so Var(Y) = 6. Option A uses [E(X)]² = 4 for the within term instead of E(X²) = 5.",
  check="When the conditional variance depends on X, the within term needs the SECOND moment E(X²), which differs from [E(X)]²."))
 
 I.append(q(16, "single", "moderate",

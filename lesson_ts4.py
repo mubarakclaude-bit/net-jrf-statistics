@@ -273,7 +273,7 @@ S.append({
   "For (b), check stationarity first, then ρ₁ = φ₁/(1 − φ₂).",
   "For (c), look at the discriminant φ₁² + 4φ₂."],
  "answer": "(a) φ = √0.75 ≈ 0.8660. (b) ρ₁ = 1.2/1.4 = 0.8571 and ρ₂ = 0.6286. (c) Yes — the discriminant is negative, so the roots are complex and the ACF is a damped sine. (d) Factor 1/(1 − 0.81) = 5.263; effective sample size about 200(0.1)/(1.9) ≈ 10.5.",
- "check": "In (b), stationarity holds: 1.2 − 0.4 = 0.8 < 1, −0.4 − 1.2 = −1.6 < 1, |−0.4| < 1 — the case topic 7.1 flagged as stationary despite φ₁ > 1. In (c) the damping factor is √0.4 = 0.6325, so the oscillation dies out over roughly a dozen lags. In (d) the effective sample size of about 10 explains why variance estimates from a persistent series scatter so widely.",
+ "check": "In (b), stationarity holds: 1.2 − 0.4 = 0.8 < 1, −0.4 − 1.2 = −1.6 < 1, |−0.4| < 1 — the case topic 7.1 flagged as stationary despite φ₁ > 1. In (c) the damping factor is √0.4 = 0.6325, so the oscillation dies out over roughly a dozen lags. In (d) the effective sample size of about 10 is the one for the mean. For the variance it is about 21, still small, so variance estimates from a persistent series scatter widely too.",
  "scenario": {
   "teaser": "A fitted AR(2) returns a negative variance from the closed form.",
   "title": "When the formula objects",

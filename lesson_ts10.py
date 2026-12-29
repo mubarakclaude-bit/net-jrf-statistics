@@ -66,7 +66,7 @@ S.append({
   {"ask": "What does 'deterministic' mean for a time series component?",
    "recall": "Perfectly predictable from its own infinite past, with zero forecast error.",
    "refresh": [
-    "A constant is deterministic. So is a pure sinusoid with fixed amplitude and phase — given enough of its past, the next value is known exactly.",
+    "A constant is deterministic. So is a pure sinusoid whose amplitude and phase are drawn once and then stay fixed — given enough of its past, the next value is known exactly.",
     "The Wold theorem needs this notion because such components cannot be written as a sum of shocks: they carry no innovation at all. The theorem therefore splits a process into a deterministic part plus a shock-driven part.",
     "A process with no deterministic part is called PURELY NON-DETERMINISTIC, and that is the class for which the MA(∞) form is the whole story."]}]})
 
@@ -91,7 +91,7 @@ S.append({
    "There is a sharper version of the same point. As φ approaches 1 the multiplier 1/(1 − φ) diverges, so in a near-unit-root situation the cumulative effect is essentially unidentified: φ̂ = 0.95 gives 20 and φ̂ = 0.98 gives 50, and the data may not separate those values at all. That is a genuine limitation rather than a failure of technique.",
    "The general lesson is that the ψ weights carry the economically or physically interesting content, and quantities computed from their tail — cumulative effects, long-run multipliers — are the least well determined parts of a fitted model."],
   "q": "Why is a long-run multiplier less reliably estimated than a one-step forecast from the same model?",
-  "answer": "Because it depends on the whole tail of the impulse-response sequence while a one-step forecast depends only on its beginning. The one-step forecast error is σ² for any of these models — it uses ψ₀ alone — whereas the cumulative multiplier Σψⱼ sums every weight, including those at lags where a finite sample contains very little information. Small differences in the estimated coefficients compound in the tail: an AR(1) with φ = 0.7 gives 3.33 and one with φ = 0.8 gives 5.0, a 50% difference from a coefficient change the data may barely resolve. The effect is extreme near a unit root, where 1/(1 − φ) diverges and φ̂ = 0.95 against 0.98 gives 20 against 50. So the quantity should be reported with model uncertainty included, not with a confidence interval from one fitted model."},
+  "answer": "Because it depends on the whole tail of the impulse-response sequence while a one-step forecast depends only on its beginning. The one-step forecast error variance is σ² for any of these models — it uses ψ₀ alone — whereas the cumulative multiplier Σψⱼ sums every weight, including those at lags where a finite sample contains very little information. Small differences in the estimated coefficients compound in the tail: an AR(1) with φ = 0.7 gives 3.33 and one with φ = 0.8 gives 5.0, a 50% difference from a coefficient change the data may barely resolve. The effect is extreme near a unit root, where 1/(1 − φ) diverges and φ̂ = 0.95 against 0.98 gives 20 against 50. So the quantity should be reported with model uncertainty included, not with a confidence interval from one fitted model."},
  "ask": {
   "q": "For a random walk the weights are ψⱼ = 1 for every j. What does that say about the response to a shock, and about stationarity?",
   "nudge": "Does the echo ever fade? And is Σψⱼ² finite?"}})
@@ -106,7 +106,7 @@ S.append({
   "At φ = 0.7 the ACF reads 0.700, 0.490, 0.343, 0.240. Those come from the weights in a specific way: γₖ = σ²Σⱼ ψⱼψⱼ₊ₖ, the inner product of the weight sequence with itself shifted by k.",
   "Check it at k = 0. With ψⱼ = 0.7ʲ the sum Σ(0.7ʲ)² = Σ0.49ʲ = 1/(1 − 0.49) = 1.9608. Computed directly over four thousand terms: 1.960784, matching to six decimals. That is γ₀.",
   "At k = 1 the sum is Σ0.7ʲ × 0.7^(j+1) = 0.7Σ0.49ʲ = 0.7 × 1.9608 = 1.3725. Computed: 1.372549. So ρ₁ = 1.3725/1.9608 = 0.7 = φ, as topic 7.4 derived by the other route.",
-  "The general pattern for this case is γₖ = φᵏ/(1 − φ²), verified at φ = 0.5, 0.7 and 0.8 and at lags 0 through 3 — every value agreeing to six decimals with the direct sum over the weights. Two independent derivations of the same autocovariance function.",
+  "With σ² = 1 the general pattern for this case is γₖ = φᵏ/(1 − φ²), verified at φ = 0.5, 0.7 and 0.8 and at lags 0 through 3 — every value agreeing to six decimals with the direct sum over the weights. Two independent derivations of the same autocovariance function.",
   "Now set φ₁ = 0, φ₂ = 0 for white noise. The weight sequence is ψ₀ = 1 and nothing else, so the overlap at any k ≥ 1 is zero — a flat ACF, as the chart shows. The overlap formula makes the cut-off in a finite MA's ACF obvious too: once the shift exceeds the length of the weight sequence there is nothing left to overlap."],
  "ask": {
   "q": "The overlap formula makes an MA(q)'s ACF cut off after lag q. Say why in one sentence.",
@@ -124,11 +124,11 @@ S.append({
   {"t": "step", "h": "The special cases",
    "body": "AR(1): ψⱼ = φʲ, giving γₖ = σ²φᵏ/(1 − φ²) — verified to six decimals against the direct sum at φ = 0.5, 0.7 and 0.8 for k = 0 to 3.\nMA(1), minus convention: ψ₀ = 1, ψ₁ = −θ, rest zero, giving γ₀ = σ²(1 + θ²), γ₁ = −θσ², γₖ = 0 beyond.\nARMA(1,1): ψ₀ = 1 and ψⱼ = φ^(j−1)(φ − θ) for j ≥ 1.\nRandom walk: ψⱼ = 1 for all j, so Σψⱼ² diverges — not stationary, as topic 7.6 shows."},
   {"t": "def", "h": "Deterministic and purely non-deterministic",
-   "body": "A component is DETERMINISTIC if it is perfectly predictable from its own infinite past, with zero forecast error — a constant, or a sinusoid with fixed amplitude and phase. A process with no such component is PURELY NON-DETERMINISTIC, meaning the one-step forecast error variance from the infinite past is strictly positive."},
+   "body": "A component is DETERMINISTIC if it is perfectly predictable from its own infinite past, with zero forecast error — a constant, or a sinusoid whose amplitude and phase are drawn once and then stay fixed. A process with no such component is PURELY NON-DETERMINISTIC. (A one-step forecast error variance above zero is not enough for that: noise added to such a sinusoid has it too.)"},
   {"t": "formula", "h": "The Wold decomposition",
    "body": "Every weakly stationary process yₜ can be written uniquely as\n    yₜ = dₜ + Σ(j≥0) ψⱼ εₜ₋ⱼ,\nwhere dₜ is deterministic, the second term is a general linear process with ψ₀ = 1 and Σψⱼ² < ∞, and the εₜ are uncorrelated with mean 0 and variance σ² and are uncorrelated with dₜ. If the process is purely non-deterministic, dₜ is just the mean and the MA(∞) term is the whole process."},
   {"t": "def", "h": "What the theorem does and does not say",
-   "body": "It says the LINEAR structure of any stationary process is an MA(∞) — so modelling with AR, MA and ARMA forms is modelling particular weight sequences, not choosing among rival shapes. It does NOT say the εₜ are independent or Gaussian, only uncorrelated, so a Wold representation captures second-moment structure and may leave non-linear dependence untouched. Nor is it constructive: the theorem guarantees the weights exist without providing them."}],
+   "body": "It says the LINEAR structure of any stationary process, once a perfectly predictable part is taken out, is an MA(∞) — so modelling with AR, MA and ARMA forms is modelling particular weight sequences, not choosing among rival shapes. It does NOT say the εₜ are independent or Gaussian, only uncorrelated, so a Wold representation captures second-moment structure and may leave non-linear dependence untouched. Nor is it constructive: the theorem guarantees the weights exist without providing them."}],
  "table": {
   "caption": "ψ weights and autocovariances for the standard models, σ² = 1. AR(1) figures computed directly from the weight sums over 4,000 terms.",
   "head": ["process", "ψⱼ", "γ₀", "γ₁", "Σψⱼ (long-run effect)"],
@@ -227,7 +227,7 @@ S.append({
              "answer": "ψ = (1, −0.6, 0.2); γ₀ = 1 + 0.36 + 0.04 = 1.40",
              "accept": ["1, -0.6, 0.2 and 1.40", "(1,-0.6,0.2), 1.4"],
              "hint": "For an MA the weights ARE the coefficients, read off the equation."},
-   "why": "Reading the signs off the equation as written: ψ₁ = −0.6 and ψ₂ = +0.2. Then γ₀ = Σψⱼ² = 1 + 0.36 + 0.04 = 1.40. Four non-zero overlaps only, so the arithmetic is finite."},
+   "why": "Reading the signs off the equation as written: ψ₁ = −0.6 and ψ₂ = +0.2. Then γ₀ = Σψⱼ² = 1 + 0.36 + 0.04 = 1.40. Only three terms are non-zero, so the arithmetic is finite."},
   {"say": "The same MA(2), its lag-1 autocovariance.",
    "blank": {"prompt": "Give γ₁ by the overlap formula.",
              "answer": "ψ₀ψ₁ + ψ₁ψ₂ = (1)(−0.6) + (−0.6)(0.2) = −0.72",

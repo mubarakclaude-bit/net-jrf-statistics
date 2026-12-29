@@ -185,7 +185,7 @@ scene(kind="explore", title="Where completeness is proved by hand, and Basu pays
  viz={"type":"unif-likelihood","n":5,"xmax":4.2},
  body=L(
   "X₁,…,Xₙ are iid U(0, θ). The likelihood is the cliff on screen: θ^(−n) above the sample maximum, zero below. X₍ₙ₎ is sufficient — that was the previous topic — and here it is also complete.",
-  "The proof is the third ending from scene 3. X₍ₙ₎ has density n x^(n−1)/θⁿ on (0, θ), so E[g(X₍ₙ₎)] = 0 for all θ becomes ∫₀^θ g(x) x^(n−1) dx = 0 for all θ. Differentiate both sides with respect to θ and you get g(θ)θ^(n−1) = 0 for every θ > 0, so g ≡ 0. The whole argument is one differentiation.",
+  "The proof is the third ending from scene 3. X₍ₙ₎ has density n x^(n−1)/θⁿ on (0, θ), so E[g(X₍ₙ₎)] = 0 for all θ becomes ∫₀^θ g(x) x^(n−1) dx = 0 for all θ. Differentiate both sides with respect to θ and you get g(θ)θ^(n−1) = 0 for almost every θ > 0, so g(X₍ₙ₎) = 0 with probability 1. The whole argument is one differentiation.",
   "Now look for something ancillary. Take the ratio X₍₁₎/X₍ₙ₎. Scaling every observation by a constant leaves it unchanged, and changing θ is exactly such a scaling — so its distribution cannot involve θ. It is ancillary.",
   "Basu now hands you a fact for free: X₍ₙ₎ and X₍₁₎/X₍ₙ₎ are independent. No joint density, no Jacobian. That is the whole point of the theorem.",
   "Drag the maximum and watch the likelihood move with it while the ratio sits quietly outside the picture, unaffected by θ. Complete sufficient on one side, ancillary on the other, independent by Basu."),
@@ -205,7 +205,7 @@ scene(kind="guided", title="Now without the steps — independence in the normal
   {"say":"Check the second condition.","math":"S² = Σ(Yᵢ − Ȳ)²/(n−1), and the distribution of the Yᵢ does not involve μ ⟹ S² is ancillary for μ."},
   {"say":"Apply Basu.","math":"X̄ complete sufficient, S² ancillary ⟹ X̄ ⟂ S², for every μ."}),
  answer="X̄ is complete sufficient for μ, S² is ancillary for μ, so Basu's theorem gives their independence immediately.",
- check="Two conditions were needed and both had to be verified — stating Basu without showing S² is ancillary answers half the question. Note also what the argument assumed: σ² known. The result is true with σ² unknown as well, but Basu alone does not get you there, because then X̄ is no longer sufficient on its own.")
+ check="Two conditions were needed and both had to be verified — stating Basu without showing S² is ancillary answers half the question. Note also what the argument assumed: σ² known. With σ² unknown X̄ is no longer sufficient on its own, but the result still holds: fix σ² at any value, apply Basu for μ, and note that the value was arbitrary.")
 
 scene(kind="trapcheck", title="Six statements — verdict on each before you look", mins=6,
  objective="Practise the per-statement discipline the real multi-statement items demand.",

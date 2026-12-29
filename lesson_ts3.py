@@ -239,7 +239,7 @@ S.append({
   {"t": "step", "h": "The practical check, in order",
    "body": "Given an AR(2) with numbers in it: first add the coefficients. If they sum to 1 you have a unit root and the question is about differencing, not about the ACF. If they sum to more than 1 the process is explosive. Only if all three inequalities hold is there an ACF to talk about, and only then do the Yule–Walker formulas mean anything."}],
  "ask": {
-  "q": "Which of these AR(2) pairs is stationary: (1.2, −0.2), (0.6, 0.4), (0.5, 0.6)?",
+  "q": "Which of these AR(2) pairs is stationary: (1.2, −0.4), (0.6, 0.4), (0.5, 0.6)?",
   "nudge": "Test all three inequalities on each. The second pair sums to exactly 1 — what does that mean?"}})
 
 S.append({
@@ -413,7 +413,7 @@ S.append({
   {"t": "step", "h": "What the AR(2) case looks like in that form",
    "body": "R = [[1, ρ₁], [ρ₁, 1]] and r = (ρ₁, ρ₂)′. Inverting a 2 by 2 matrix gives exactly the two closed-form solutions of section 3, with the determinant 1 − ρ₁² appearing as the shared denominator. That is where the denominator comes from, and it is why it is the same for both coefficients."},
   {"t": "def", "h": "Why the determinant cannot vanish",
-   "body": "For p = 2 the determinant is 1 − ρ₁², which is zero only if |ρ₁| = 1 — perfect correlation at lag 1, which no stationary process has. In general R is positive definite for a genuine stationary process, so the system always has a unique solution. A sample ACF can occasionally produce a near-singular R in a short series, and that is a signal of near-non-stationarity rather than an arithmetic problem."},
+   "body": "For p = 2 the determinant is 1 − ρ₁², which is zero only if |ρ₁| = 1 — perfect correlation at lag 1, which no stationary ARMA process has. In general R is positive definite for a stationary process whose autocovariances die away, so the system always has a unique solution. A sample ACF can occasionally produce a near-singular R in a short series, and that is a signal of near-non-stationarity rather than an arithmetic problem."},
   {"t": "step", "h": "The Levinson–Durbin recursion",
    "body": "Solving the system afresh for each order p is wasteful, because the order-p solution can be built from the order-(p−1) solution. The Levinson–Durbin recursion does exactly that, and its by-product at each step is the last coefficient φ_kk — which, as section 11 noted, is the partial autocorrelation at lag k. So one pass through the recursion produces the whole PACF, which is why software reports the PACF essentially for free alongside an AR fit."},
   {"t": "step", "h": "Where this is heading",

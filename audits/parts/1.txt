@@ -1,0 +1,103 @@
+@@ 10a4
+title: Link an old index to a new one
+f: New-series index ^what you want^ac ¦ = ¦ old index ^read from the old series ¦ ÷ ¦ linking factor ^old ÷ new, for the same period^ok
+cap: Both indices must describe the same period when the factor is found. With a factor of 1.5, an old index of 180 becomes {180/1.5:.0f} on the new base.
+@@ design_t1
+title: The F ratio, piece by piece
+f: F ^how far treatment signal exceeds noise^ac ¦ = ¦ SS(treatment)/(a − 1) ^mean square between treatments^ok ¦ ÷ ¦ SS(error)/(N − a) ^mean square within treatments, estimates σ²^och
+cap: Under equal treatment means both pieces estimate σ², so F is near 1. With SS 60 on 3 df and 80 on 16 df, F = {60/3:.0f} ÷ {80/16:.0f} = {(60/3)/(80/16):.0f}.
+@@ design_t2
+title: The critical difference, piece by piece
+f: CD ^smallest gap called significant^ac ¦ = ¦ t(α/2, error df) ^how strict the comparison is ¦ × ¦ √( ¦ 2 ^two means, so two variances^och ¦ · ¦ EMS ^estimate of σ²^ok ¦ / ¦ r ^plots behind each mean ¦ )
+cap: Use it for equal replication, after F rejects. With EMS 8, r = 4 and 12 error df at 5%, t = {st.t.ppf(.975,12):.3f} and CD = {st.t.ppf(.975,12)*math.sqrt(2*8/4):.2f}.
+@@ design_t3
+title: The interaction is a difference of differences
+f: AB ^interaction^ac ¦ = ¦ ½[ ¦ (effect of A at B+) ^gain from A when B is high^ok ¦ − ¦ (effect of A at B−) ^gain from A when B is low^och ¦ ]
+cap: Zero means A works equally well at both levels of B. With gains of 12 and 4, the interaction is ½(12 − 4) = {.5*(12-4):.0f}. Some books leave out the ½.
+@@ design_t4
+title: Count the partners of one treatment twice
+f: λ ^blocks each pair shares^ac ¦ (v − 1) ^the other treatments ¦ = ¦ r ^blocks holding this treatment^ok ¦ (k − 1) ^its neighbours in each block^och
+cap: Both sides count the neighbours of one fixed treatment. With v = 7, r = 3 and k = 3, λ = 3 × 2 ÷ 6 = {3*2/6:.0f}.
+@@ design_t5
+title: What replication buys
+f: SE(difference) ^precision of a comparison^ac ¦ = ¦ √( ¦ 2 ^two means are compared ¦ σ² ^plot-to-plot variance, cut by blocking^och ¦ / ¦ r ^independent plots per treatment^ok ¦ )
+cap: Replication raises r and blocking lowers σ². With σ² = 9, going from r = 2 to r = 8 halves the standard error, from {math.sqrt(2*9/2):.0f} to {math.sqrt(2*9/8):.1f}.
+@@ design_t6
+title: Why the whole-plot factor is compared less precisely
+f: E(MS whole-plot error) ^noise that judges factor A^ac ¦ = ¦ σ² ^subplot variation^ok ¦ + ¦ b ^subplots in a whole plot ¦ σ²(whole plot) ^variation between whole plots^och
+cap: The subplot error has only the first piece. With σ² = 4, whole-plot variance 3 and b = 4, A is judged against {4+4*3} and B against 4.
+@@ design_t7
+title: The missing value in a randomised block design
+f: x ^estimate of the lost plot^ac ¦ = [ ¦ rB ^r blocks × total of its block^ok ¦ + ¦ tT ^t treatments × total of its treatment^ok ¦ − ¦ G ^grand total^och ¦ ] ÷ ¦ (t − 1)(r − 1) ^the error df when complete
+cap: All three totals leave the missing plot out. With t = 4, r = 3, B = 30, T = 20 and G = 110, x = (90 + 80 − 110) ÷ 6 = {(3*30+4*20-110)/6:.0f}.
+@@ design_t8
+title: The information matrix, piece by piece
+f: C ^information on treatments^ac ¦ = ¦ R ^replications, on the diagonal^ok ¦ − ¦ N K⁻¹ N′ ^information lost to block differences^och
+cap: N counts treatments in blocks and K holds the block sizes. The design is connected when rank(C) = v − 1. For the BIBD with v = 3, k = 2, r = 2, each diagonal entry is 2 − 2/2 = {2-2/2:.0f}.
+@@ ma1
+title: The rank–nullity theorem
+f: rank(A) ^independent directions kept^ok ¦ + ¦ nullity(A) ^directions sent to zero^och ¦ = ¦ n ^number of columns, not rows^ac
+cap: Every direction of the input is either kept or lost. A 3 × 5 matrix of rank 2 has nullity 5 − 2 = {5-2}.
+@@ ma10
+title: The chain rule along a path
+f: dz/dt ^total rate of change^ac ¦ = ¦ fₓ ^slope in the x direction^ok ¦ · ¦ dx/dt ^how fast x moves ¦ + ¦ fᵧ ^slope in the y direction^och ¦ · ¦ dy/dt ^how fast y moves
+cap: Each variable contributes slope times speed. For z = xy at (2, 3), with x moving at 1 and y at 4, dz/dt = 3 × 1 + 2 × 4 = {3*1+2*4}.
+@@ ma11
+title: The Hessian test, piece by piece
+f: D ^decides the shape^ac ¦ = ¦ fₓₓ fᵧᵧ ^curvature along the two axes^ok ¦ − ¦ (fₓᵧ)² ^twist between them^och
+cap: D < 0 is a saddle. D > 0 is a minimum if fₓₓ > 0 and a maximum if fₓₓ < 0. D = 0 decides nothing. For x² + 3xy + y², D = 2 × 2 − 3² = {2*2-9}, a saddle.
+@@ ma15
+title: The projection of v on u
+f: proj ^part of v along u^ac ¦ = ¦ (v·u) ^how much v agrees with u^ok ¦ / ¦ (u·u) ^squared length of u^och ¦ u ^the direction
+cap: What is left, v − proj, is orthogonal to u. For v = (3, 4) and u = (1, 1), the multiplier is 7 ÷ 2 = {7/2:.1f}, and the remainder (−0.5, 0.5) has zero product with u.
+@@ ma4
+title: The radius of convergence
+f: R ^half-width of the interval^ac ¦ = ¦ lim ^far along the series ¦ |aₙ| ^size of one coefficient^ok ¦ / ¦ |aₙ₊₁| ^size of the next^och
+cap: It holds when the limit exists. The series converges for |x − c| < R; test both endpoints separately. For aₙ = 1/3ⁿ the ratio is always 3, so R = {(1/3**5)/(1/3**6):.0f}.
+@@ ma5
+title: The Mean Value Theorem
+f: f′(c) ^slope at some inside point^ac ¦ = ¦ [f(b) − f(a)] ^total change^ok ¦ / ¦ (b − a) ^length of the interval^och
+cap: It needs f continuous on [a, b] and differentiable inside. For x² on [1, 3], the average slope is (9 − 1) ÷ 2 = {(9-1)/2:.0f}, and 2c = 4 gives c = 2.
+@@ ma6
+at: s7 0
+title: Why the second derivative decides
+f: f(c + h) − f(c) ^change near a critical point^ac ¦ ≈ ¦ f′(c)h ^zero at a critical point^dim ¦ + ¦ ½f″(c) ^its sign decides^ok ¦ h² ^always positive^och
+cap: f″(c) > 0 lifts both sides, so c is a minimum. f″(c) = 0 decides nothing. For x³ − 3x at c = 1, f″ = 6 and the rise at h = 0.1 is about ½ × 6 × 0.01 = {.5*6*.01:.2f}.
+@@ ma7
+at: s4 1
+title: An improper integral is a limit
+f: ∫₁^∞ x⁻ᵖ dx ^total under the tail^ac ¦ = ¦ lim(b→∞) ^let the end run away ¦ [ ¦ b^(1−p) ^vanishes only if p > 1^och ¦ − 1 ] / (1 − p) ^the usual antiderivative^ok
+cap: It converges only for p > 1, to 1/(p − 1); this form is for p ≠ 1. For p = 3 the total is {1/(3-1):.1f}.
+@@ ma9
+title: One term of a Taylor series
+f: Tₙ(x) ^polynomial copy of f near a^ac ¦ = ¦ Σ(k = 0 to n) ^one term per derivative ¦ f⁽ᵏ⁾(a) ^kth derivative at a^ok ¦ / ¦ k! ^undoes repeated differentiation^och ¦ (x − a)ᵏ ^distance from a
+cap: At a, the copy has the same first n derivatives as f. For eˣ at 0 with n = 2, T₂(0.1) = 1 + 0.1 + 0.005 = {1+.1+.005:.3f}, against {math.exp(.1):.4f}.
+@@ mle
+title: The log-likelihood, piece by piece
+f: ℓ(θ) ^support the data give to θ^ac ¦ = ¦ Σ ^a sum, because the data are independent^ok ¦ log ^turns the product into a sum ¦ f(xᵢ; θ) ^density at each data value^och
+cap: The data are fixed and θ varies. For exponential data 1, 2, 3, ℓ(λ) = 3 log λ − 6λ, which is largest at λ̂ = 3 ÷ 6 = {3/6:.1f}.
+@@ multivariate_t1
+title: The conditional mean, piece by piece
+f: E(X₂ | X₁ = x₁) ^best prediction of X₂^ac ¦ = ¦ μ₂ ^start at its own mean ¦ + ¦ Σ₂₁Σ₁₁⁻¹ ^regression coefficients^ok ¦ (x₁ − μ₁) ^how unusual x₁ is^och
+cap: It is linear in x₁ for a joint normal vector. With means 0, Var(X₁) = 4, Cov = 2 and x₁ = 3, the prediction is (2 ÷ 4) × 3 = {2/4*3:.1f}.
+@@ multivariate_t2
+title: First-order partial correlation
+f: r₁₂·₃ ^link of 1 and 2 with 3 held fixed^ac ¦ = [ ¦ r₁₂ ^the plain correlation ¦ − ¦ r₁₃ r₂₃ ^part explained by variable 3^och ¦ ] ÷ ¦ √[(1 − r₁₃²)(1 − r₂₃²)] ^rescales to what 3 leaves over^ok
+cap: With r₁₂ = 0.7, r₁₃ = 0.5 and r₂₃ = 0.6, it is 0.4 ÷ {math.sqrt(.75*.64):.3f} = {(.7-.3)/math.sqrt(.75*.64):.3f}.
+@@ multivariate_t3
+title: The share of variance a component explains
+f: Share of component j ^how much it summarises^ac ¦ = ¦ λⱼ ^variance along its direction^ok ¦ / ¦ (λ₁ + … + λₚ) ^total variance, the trace of Σ^och
+cap: Eigenvalues are variances, so they add to the total. For eigenvalues 5, 2 and 1, the first component explains 5 ÷ 8 = {5/8:.1%}.
+@@ multivariate_t4
+title: Hotelling's T², piece by piece
+f: T² ^distance of the mean from H₀^ac ¦ = ¦ n ^more data, more evidence ¦ (x̄ − μ₀)′ ^gap from the claimed mean^ok ¦ S⁻¹ ^allows for spread and correlation^och ¦ (x̄ − μ₀) ^the same gap^ok
+cap: With one variable it is the square of the t statistic. For n = 9, gap 2 and s² = 4, T² = 9 × 2 × 2 ÷ 4 = {9*2*2/4:.0f}, and t = {2/(2/3):.0f}.
+@@ multivariate_t7
+at: s2 3
+title: The covariance estimate, piece by piece
+f: Σ̂ ^maximum likelihood estimate^ac ¦ = ¦ (1/n) ^not 1/(n − 1), so it is biased^och ¦ Σᵢ ^one matrix per observation ¦ (Xᵢ − x̄)(Xᵢ − x̄)′ ^squares and cross-products of deviations^ok
+cap: E(Σ̂) = ((n − 1)/n)Σ, so S = nΣ̂/(n − 1) is unbiased. With n = 5 the estimate averages {4/5:.0%} of Σ.
+@@ multivariate_t8
+title: Mahalanobis distance, piece by piece
+f: D² ^squared distance from the centre^ac ¦ = ¦ (x − μ)′ ^how far, in each variable^ok ¦ Σ⁻¹ ^rescales by spread and correlation^och ¦ (x − μ) ^the same gap^ok
+cap: With uncorrelated variables it is a sum of squared z-scores. For z-scores 1 and 2, D² = 1 + 4 = {1+4}; the 5% limit of χ² with 2 df is {st.chi2.ppf(.95,2):.2f}.

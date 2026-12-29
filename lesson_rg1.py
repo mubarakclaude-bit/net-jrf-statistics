@@ -290,7 +290,7 @@ I.append(q(7,"numeric","moderate","For x = 1, 2, 3, 4, 5 in a model with an inte
   check="The leverages must add up to k = 2: 0.6 + 0.3 + 0.2 + 0.3 + 0.6 = 2."))
 I.append(q(8,"single","moderate","Under y = Xβ + u with Var(u) = σ²I, the covariance matrix of the residual vector e is:",
   ["σ²M","σ²I","σ²H","σ²(X′X)⁻¹"],"A",
-  "Var(e) = Var(Mu) = M(σ²I)M′ = σ²M. The residuals are therefore correlated and have unequal variances 1 − h_ii. σ²I is the error covariance, σ²H is Var(ŷ) and σ²(X′X)⁻¹ is Var(β̂)."))
+  "Var(e) = Var(Mu) = M(σ²I)M′ = σ²M. The residuals are therefore correlated and have unequal variances σ²(1 − h_ii). σ²I is the error covariance, σ²H is Var(ŷ) and σ²(X′X)⁻¹ is Var(β̂)."))
 I.append(q(9,"multi","moderate","Consider the hat matrix H = X(X′X)⁻¹X′ for a full-rank X with k columns and n rows.",
   ["A, B and D only","A and B only","B, C and D only","A, B, C and D"],"A",
   "HX = X, symmetry and HM = 0 hold. The trace of H is k, not n, so the statement that it equals n is false.",

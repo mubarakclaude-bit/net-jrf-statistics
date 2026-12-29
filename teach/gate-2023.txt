@@ -1,0 +1,512 @@
+// GATE Statistics 2023: all 55 subject questions. Every key agrees with the key printed in the paper.
+== inference_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q022 inference-t5.moments
+Q Find E(X²) and set it equal to the sample mean of the Y values.
+E Here X ~ Exponential with scale λ, so E(X) = λ and Var(X) = λ². Therefore E(Yᵢ) = E(X²) = Var(X) + [E(X)]² = 2λ². Equating the first sample moment to the population moment gives Ȳ = 2λ̂², so λ̂ = √(Ȳ/2).
+W For an exponential variable with mean λ, E(X) = λ and Var(X) = λ².
+W Since Y has the distribution of X², E(Y) = Var(X) + [E(X)]² = 2λ².
+W The method of moments sets Ȳ = 2λ², which gives λ = √(Ȳ/2).
+= near(sqrt(integ(x=>x*x*exp(-x/3)/3,0,150)/2),3,1e-6)
+B This takes E(X²) as λ², but it is 2λ².
+C This would need E(X²) = 4λ², but it is 2λ².
+D This would need E(X²) = λ²/4, but it is 2λ².
+# gate-statistics-paper-2023-wi-ab6e-q023 inference-t4.mle
+Q Write the log-likelihood in θ and find where its derivative is zero.
+E Substituting t = −logₑ x gives ∫₀¹ f(x; θ) dx = ∫₀^∞ (2t/θ) e^(−t²/θ) dt = 1, so f is a valid PDF. The log-likelihood is ℓ(θ) = c − n logₑ θ − (1/θ) Σ_{i=1}^n (logₑ Xᵢ)², where c does not depend on θ. Setting dℓ/dθ = −n/θ + (1/θ²) Σ_{i=1}^n (logₑ Xᵢ)² = 0 yields θ̂ = (1/n) Σ_{i=1}^n (logₑ Xᵢ)², which is the unique maximiser since ℓ''(θ̂) = −n/θ̂² < 0.
+W Only −n logₑ θ − (1/θ) Σ(logₑ xᵢ)² in the log-likelihood depends on θ.
+W Its derivative is −n/θ + (1/θ²) Σ(logₑ xᵢ)², and this is zero when θ = (1/n) Σ(logₑ xᵢ)².
+W The derivative is positive below this value and negative above it, so this point is the maximum.
+= near(integ(t=>t*t*2*t/3*exp(-t*t/3),0,30),3,1e-6) && [2.9,3.1].every(t=>-log(t)-3/t < -log(3)-1)
+B The likelihood has n equal factors, so the divisor is n, not n − 1.
+C The density contains (logₑ x)², and the sum of logₑ xᵢ is negative while θ > 0.
+D This drops the square and also changes the divisor.
+# gate-statistics-paper-2023-wi-ab6e-q026 regression-t2.blue
+Q Ask when a straight line in logₑ k has one and only one least squares fit.
+E Put xₖ = logₑ k. For n ≥ 2 the values xₖ are not all equal, so the least squares line exists and is unique, whatever the error distribution is. With Laplace errors, maximum likelihood minimises Σ|yₖ − α₀ − α₁xₖ|. This sum is continuous and grows without limit as the coefficients move away, so it has a minimum. The maximum likelihood estimators therefore exist, though they need not be unique.
+W The regressor xₖ = logₑ k takes different values for k = 1 and k = 2, so Σ(xₖ − x̄)² > 0.
+W Then the normal equations have exactly one solution, so both least squares estimators exist and are unique.
+W For Laplace errors, maximum likelihood minimises Σ|yₖ − α₀ − α₁xₖ|, and this sum always reaches a minimum.
+W So the least squares estimator of α₀ exists and is unique, and the maximum likelihood estimators also exist.
+= det([[4,log(24)],[log(24),log(2)**2+log(3)**2+log(4)**2]])>1
+A Least absolute deviations always has a solution, so this estimator exists.
+B Least absolute deviations always has a solution for the slope too.
+D The values logₑ k are not all equal, so the slope is unique.
+# gate-statistics-paper-2023-wi-ab6e-q028 inference-t9.np
+Q Form the ratio of the two densities and see for which x it is large.
+E By the Neyman–Pearson lemma, the most powerful test rejects H₀ when f₁(x)/f₀(x) is large. The ratio is √(π/2) exp(x²/2 − |x|), and x²/2 − |x| = (|x| − 1)²/2 − 1/2. So the ratio grows with the distance of |x| from 1, and the test rejects when ||x| − 1| > c.
+W The Neyman–Pearson lemma rejects H₀ when the ratio f₁(x)/f₀(x) is large.
+W Here the ratio is √(π/2) exp(x²/2 − |x|), and x²/2 − |x| = (|x| − 1)²/2 − 1/2.
+W The ratio is smallest at |x| = 1 and grows as |x| moves away from 1 in either direction.
+W So the most powerful test rejects H₀ when ||x| − 1| > c.
+= [0,0.4,1,1.7,3].every(x=>near((exp(-x)/2)/(exp(-x*x/2)/sqrt(2*PI)), sqrt(PI/2)*exp((x-1)**2/2-0.5),1e-9))
+A The Laplace density is also relatively high near 0, so small |x| can reject too.
+B Large |x| gives the strongest evidence for the heavier Laplace tails.
+D The ratio is smallest near |x| = 1, so these values support H₀.
+# gate-statistics-paper-2023-wi-ab6e-q039 inference-t4.boundary
+Q Find the median in terms of μ, then use the smallest observation.
+T Let X₁, X₂, ..., Xₙ be a random sample of size n from a population having probability density function f(x; μ) = e^(−(x − μ)) if μ ≤ x < ∞, and 0 otherwise, where μ ∈ ℝ is an unknown parameter. If M̂ is the maximum likelihood estimator of the median of X₁, then which one of the following statements is true?
+E The likelihood is positive only when μ is at most the smallest observation X₍₁₎, and it grows with μ, so μ̂ = X₍₁₎. The median of X₁ is μ + logₑ 2, so its maximum likelihood estimator is M̂ = X₍₁₎ + logₑ 2. When μ = 1, P(X₍₁₎ ≤ t) = 1 − e^(−n(t − 1)) for t ≥ 1. With t = 2 − logₑ 2 this gives P(M̂ ≤ 2) = 1 − e^(−n(1 − logₑ 2)).
+W The likelihood grows with μ until μ reaches the smallest observation, so μ̂ = X₍₁₎.
+W The median m solves 1 − e^(−(m − μ)) = 1/2, so m = μ + logₑ 2 and M̂ = X₍₁₎ + logₑ 2.
+W With μ = 1, P(X₍₁₎ > t) = e^(−n(t − 1)) for t ≥ 1.
+W Then P(M̂ ≤ 2) = P(X₍₁₎ ≤ 2 − logₑ 2) = 1 − e^(−n(1 − logₑ 2)).
+= near(integ(t=>4*exp(-4*(t-1)),1,2-log(2)),1-exp(-4*(1-log(2))),1e-8)
+B M̂ is never below 1 + logₑ 2, so this probability is 0.
+C This is the value for M̂ ≤ 2; for 3 the exponent is −n(2 − logₑ 2).
+D For 4 the exponent is −n(3 − logₑ 2).
+# gate-statistics-paper-2023-wi-ab6e-q040 inference-t8.decision
+Q Write the mean square error as a quadratic in c and minimise it.
+E The mean square error is MSE(cT) = E[(cT − θ²)²] = c² E(T²) − 2c θ² E(T) + θ⁴, which is minimized at c₀ = θ² E(T) / E(T²). Since Q = 10T/θ² = Σᵢ₌₁¹⁰ (Xᵢ/θ)² ~ χ²₁₀, we have E(Q) = 10 and Var(Q) = 20, so E(Q²) = 20 + 10² = 120. Thus E(T) = θ² and E(T²) = (120/100) θ⁴ = (6/5) θ⁴, giving c₀ = 1/(6/5) = 5/6.
+W The mean square error is E(cT − θ²)² = c²E(T²) − 2cθ²E(T) + θ⁴, which is smallest at c₀ = θ²E(T)/E(T²).
+W Since 10T/θ² is chi-square with 10 degrees of freedom, E(T) = θ² and Var(T) = 2θ⁴/10 = θ⁴/5.
+W Then E(T²) = θ⁴/5 + θ⁴ = 6θ⁴/5, so c₀ = 1/(6/5) = 5/6.
+= 1/(1+2/10)
+B [1/(1+2/4)] This is the value for a sample of size 4.
+C ~This is not reached by a usual slip.
+D [1/(1+2/2)] This is the value for a sample of size 2.
+# gate-statistics-paper-2023-wi-ab6e-q042 inference-t9.np
+Q Find how the ratio of the likelihoods changes as m grows.
+E The joint likelihood of the sample is L(θ) = θᵐ (1/2 − θ)^{n−m}. For H₁: θ = 1/3 against H₀: θ = 1/4, the likelihood ratio is L(1/3)/L(1/4) = [(1/3)/(1/4)]ᵐ [(1/6)/(1/4)]^{n−m} = (4/3)ᵐ (2/3)^{n−m} = (2/3)ⁿ · 2ᵐ. Since this is strictly increasing in m, the likelihood ratio test rejects H₀ for large values of m, i.e., if m > c for some c.
+W Each pair with Xᵢ = Yᵢ has probability θ, and each other pair has probability 1/2 − θ.
+W So the likelihood is θᵐ(1/2 − θ)ⁿ⁻ᵐ.
+W The ratio of its values at 1/3 and 1/4 is (4/3)ᵐ(2/3)ⁿ⁻ᵐ = (2/3)ⁿ 2ᵐ.
+W This ratio grows with m, so the test rejects H₀ when m > c.
+= [0,1,2,3].every(m=>near((1/3)**m*(1/6)**(5-m)/((1/4)**5),(2/3)**5*2**m,1e-9))
+B Small m gives a small ratio, which supports H₀.
+C The ratio rises all the way with m, so there is no middle region.
+D A two-sided region would suit an alternative on both sides of 1/4.
+# gate-statistics-paper-2023-wi-ab6e-q063 inference-t6.crlb
+Q Use the known mean 1/2, so no degree of freedom is lost.
+W When μ is known, T = (1/n) Σ(Xᵢ − μ)² is unbiased for σ² and has variance 2σ⁴/n, which is the Cramér–Rao bound.
+W The deviations from 1/2 are −1.5, −1, 0.5, 2 and 2.5, and their squares add to 13.75.
+W Dividing by n = 5 gives T = 13.75/5 = 2.75.
+= sum(0,4,i=>([-1,-0.5,1,2.5,3][i]-0.5)**2)/5
+# gate-statistics-paper-2023-wi-ab6e-q064 inference-t12.power
+Q Find the chance of the critical region under each value of θ.
+W The chance of rejecting H₀ is P(X < 0.5) = 1 − (0.5)^θ.
+W Under H₀, θ = 1, so the level is α = 1 − 0.5 = 0.5.
+W Under H₁, θ = 2, so the power is β = 1 − 0.25 = 0.75.
+W The sum is α + β = 0.5 + 0.75 = 1.25.
+= integ(x=>1,0,0.5)+integ(x=>2*(1-x),0,0.5)
+== maths_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q011 maths-t7.integration
+Q Find where the curves meet, then integrate the gap between them along y.
+E Rewriting the line as x = y − 2 and intersecting with x = −y² gives y² + y − 2 = 0, so (y + 2)(y − 1) = 0 and y = −2 or y = 1. For −2 ≤ y ≤ 1 we have −y² ≥ y − 2, so the area is ∫₋₂¹ (−y² − y + 2) dy = [−y³/3 − y²/2 + 2y]₋₂¹ = (−1/3 − 1/2 + 2) − (8/3 − 2 − 4) = 7/6 − (−10/3) = 27/6 = 9/2.
+W Put x = y − 2 into x = −y², which gives y² + y − 2 = 0, so y = −2 or y = 1.
+W Between these values the parabola lies to the right of the line, so the width is −y² − (y − 2).
+W The area is the integral of 2 − y − y² from −2 to 1, which is 7/6 + 10/3 = 9/2.
+= integ(y=>-y*y-y+2,-2,1)
+A ~This is not reached by a usual slip.
+B ~This is not reached by a usual slip.
+D [2*9/2] This doubles the area.
+# gate-statistics-paper-2023-wi-ab6e-q012 maths-t2.eigen
+Q Find the eigenvalues of B from those of A, then build its characteristic polynomial.
+E By the spectral mapping property, each eigenvalue λ of A gives an eigenvalue λ² + 2λ + 1 = (λ + 1)² of B. For λ = 1, 0, −1, the eigenvalues of B are 4, 1, 0. Thus the characteristic polynomial of B is t(t − 1)(t − 4) = t³ − 5t² + 4t. By the Cayley–Hamilton theorem, B³ − 5B² + 4B = 0.
+W If λ is an eigenvalue of A, then λ² + 2λ + 1 = (λ + 1)² is an eigenvalue of B.
+W The values λ = 1, 0, −1 give the eigenvalues 4, 1 and 0 for B.
+W The characteristic polynomial of B is t(t − 1)(t − 4) = t³ − 5t² + 4t.
+W By the Cayley–Hamilton theorem B satisfies it, so B³ − 5B² + 4B = 0.
+= [4,1,0].every(t=>t**3-5*t*t+4*t===0) && [4,1].some(t=>t**3-5*t*t-4*t!==0) && [4,1].some(t=>t**3+5*t*t-4*t!==0)
+B The product of the roots taken in pairs is +4, so the last sign must be plus.
+C The sum of the eigenvalues is 5, so the B² term has a minus sign.
+D With all plus signs, the eigenvalue 4 would not satisfy the equation.
+# gate-statistics-paper-2023-wi-ab6e-q013 maths-t1.rank
+Q Check each statement with the meaning of rank and of an onto map.
+E (I) Multiplying a matrix on the left by an invertible matrix B corresponds to applying elementary row operations, which preserves rank; thus rank(BA) = rank(A). (II) For any b ∈ ℝⁿ, by assumption there exists x ∈ ℝⁿ with A²x = b. Setting y = Ax gives Ay = b, so Ax = b has a solution for every b ∈ ℝⁿ. Both statements are true.
+W Multiplying by an invertible B loses no information: BAx = 0 only when Ax = 0, so rank(BA) = rank(A). Statement (I) is true.
+W If A²x = b is solvable for every b, put y = Ax. Then Ay = b, so Ax = b is also solvable for every b. Statement (II) is true.
+W Both statements are therefore true.
+= why an invertible factor keeps the null space, and y = Ax solves Ay = b
+A Statement (II) also holds, because y = Ax is a solution.
+B Statement (I) also holds, because an invertible factor keeps the rank.
+D Neither statement has a counterexample; both follow in one line.
+# gate-statistics-paper-2023-wi-ab6e-q029 maths-t11.lagrange
+Q Look for the largest product xy when x² + 2y² is fixed at 1.
+W The arithmetic mean of x² and 2y² is at least their geometric mean, so 1/2 ≥ √(2x²y²) = √2·|xy|.
+W This gives xy ≤ 1/(2√2) = 0.3536.
+W Equality holds when x² = 2y² = 1/2, for example at x = 1/√2 and y = 1/2, so the maximum is 0.35.
+= round(100*max(...Array.from({length:6284},(_,i)=>cos(i/1000)*sin(i/1000)/sqrt(2))))/100
+# gate-statistics-paper-2023-wi-ab6e-q030 maths-t16.determinant
+Q Ask which matrices commute with every 2 × 2 matrix.
+W Let A have rows (a, b) and (c, d). Commuting with the matrix whose rows are (1, 0) and (0, 0) forces b = c = 0.
+W Commuting with the matrix whose rows are (0, 1) and (0, 0) forces a = d, so A = aI.
+W The trace is 2a = 5, so a = 2.5 and the determinant is a² = 6.25.
+= det([[2.5,0],[0,2.5]])
+# gate-statistics-paper-2023-wi-ab6e-q036 maths-t3.quadratic
+Q Read both statements through the eigenvalues of A.
+E For (I), a real symmetric matrix A has real eigenvalues λ₁, ..., λₙ. The matrix A + cIₙ is symmetric with eigenvalues λᵢ + c. Choosing any c ≥ 0 strictly greater than −minᵢ λᵢ makes all eigenvalues of A + cIₙ strictly positive, so A + cIₙ is symmetric positive definite. For (II), by the spectral theorem, a symmetric positive definite matrix A can be written as A = Q diag(λ₁, ..., λₙ) Qᵀ with orthogonal Q and λᵢ > 0. Setting B = Q diag(√λ₁, ..., √λₙ) Qᵀ yields a symmetric positive definite matrix satisfying B² = A. Thus both (I) and (II) are true.
+W A symmetric A has real eigenvalues λᵢ, and A + cI has the eigenvalues λᵢ + c.
+W A large enough c makes every λᵢ + c positive, so statement (I) is true.
+W If A is positive definite, write A = QDQᵀ with positive diagonal D, and take B = QD^(1/2)Qᵀ.
+W This B is symmetric and positive definite with B² = A, so statement (II) is also true.
+= near(mul([[2,1],[1,2]],[[2,1],[1,2]]),[[5,4],[4,5]]) && det([[2,1],[1,2]])>0 && det([[1+3,2],[2,1+3]])>0 && det([[1,2],[2,1]])<0
+A Statement (II) also holds: this B is the positive square root of A.
+B Statement (I) also holds: adding cI raises every eigenvalue by c.
+D Both follow from the eigenvalues of a symmetric matrix.
+# gate-statistics-paper-2023-wi-ab6e-q043 maths-t5.mvt
+Q Study the sign of g′ on each side of x = 1.
+E We have g′(x) = f′(x) − f′(2 − x), so g′(1) = 0. If f″ > 0, f′ is increasing, so g′ < 0 on (0, 1). If f″ < 0, f′ is decreasing; for x in (1, 2) we have x > 2 − x, so g′(x) < 0 and g is decreasing there, not increasing. If f″ = 0, f is a straight line and g is constant.
+W Differentiating gives g′(x) = f′(x) − f′(2 − x), and at x = 1 the two terms cancel, so g′(1) = 0.
+W If f″ < 0 then f′ is decreasing. For x in (1, 2) we have x > 2 − x, so f′(x) < f′(2 − x) and g′(x) < 0.
+W So g is strictly decreasing on (1, 2) when f″ < 0, and the claim that it is increasing is not true.
+W The other claims hold: f″ > 0 makes g decrease on (0, 1), and f″ = 0 makes f linear and g constant.
+= [1.2,1.5,1.8].every(x=>(-2*x)-(-2*(2-x))<0) && [0.2,0.5,0.8].every(x=>2*x-2*(2-x)<0)
+A This is true, because g′(1) = 0.
+B This is true: f′ increases, so f′(x) < f′(2 − x) for x < 1.
+D This is true: for linear f, f(x) + f(2 − x) does not depend on x.
+# gate-statistics-paper-2023-wi-ab6e-q044 maths-t13.spaces
+Q Look for a statement that fails when extra vectors add nothing new.
+E Adding a vector to a set does not always make its span larger. For T = {(1, 0)} and S = {(1, 0), (2, 0)}, T is a proper subset of S, but both spans are the same line. The other statements are true: a span is already closed under linear combinations, and the relation α + 2β + 3γ = 0 lets α and γ be written in terms of each other and β.
+W The span grows only when a new vector is not a combination of the old ones.
+W Take T = {(1, 0)} and S = {(1, 0), (2, 0)}. T is a proper subset of S, but L(T) = L(S).
+W So the claim that L(T) must be a proper subset of L(S) is not true.
+W The other claims hold, for example α = −2β − 3γ and γ = −(α + 2β)/3 give equal spans.
+= det([[1,0],[2,0]])===0
+B This is true: a span already contains all its linear combinations.
+C This is true: collect the terms from T and the terms from S.
+D This is true: each of α and γ is a combination of the other and β.
+# gate-statistics-paper-2023-wi-ab6e-q045 maths-t5.mvt
+Q Look for a statement that fails for a constant function.
+E A constant function gives a convergent sequence f(xₙ) whatever the points xₙ do. So f(xₙ) can converge while xₙ jumps between 0 and 1. The other statements are true: a continuous f on [0, 1] is bounded, it cannot jump between 1 and −1, and it takes every value between f(0) and f(1).
+W Take f(x) = 0 for all x, and let xₙ jump between 0 and 1.
+W Then f(xₙ) = 0 converges but xₙ does not, so the claim about convergence of xₙ is not true.
+W A continuous f on [0, 1] is bounded, say |f| ≤ M, so Σ|f(xₙ)|/n² ≤ M Σ1/n² converges.
+W If |f| = 1, f cannot jump from 1 to −1, so f is constant and its integral is 1 or −1. If f is increasing, it takes every value from f(0) to f(1).
+= why a constant function sends a divergent sequence to a convergent one
+A This is true, because f is bounded and Σ1/n² converges.
+B This is true: a continuous f with |f| = 1 cannot change sign.
+D This is true by the intermediate value theorem.
+# gate-statistics-paper-2023-wi-ab6e-q049 maths-t4.countable
+Q For each set, ask whether its elements can be put in one list.
+E Functions from {1, …, 10} to ℚ are lists of 10 rational numbers, so there are countably many. Functions from ℕ to {0, 1} are infinite 0–1 sequences, which are uncountable. An integer sequence with finitely many non-zero terms is a finite list followed by zeros, and an integer sequence that converges to 1 is a finite list followed by ones. Both of these sets are countable unions of countable sets, so statements A, C and D name countable sets.
+W Statement A: such a function is a list of 10 rational numbers, and ℚ¹⁰ is countable.
+W Statement B: these are all infinite 0–1 sequences, and Cantor's diagonal argument shows they cannot be listed.
+W Statement C: each sequence is a finite list of integers followed by zeros, so the set is a countable union of countable sets.
+W Statement D: integers close to 1 must equal 1, so each sequence is a finite list followed by ones, which again gives a countable set.
+= why finite lists of integers or rationals can be listed but all infinite 0–1 sequences cannot
+# gate-statistics-paper-2023-wi-ab6e-q050 maths-t4.series
+Q Use xₙ = xₙ⁺ − xₙ⁻ and |xₙ| = xₙ⁺ + xₙ⁻.
+E Since a⁺ = (|a| + a)/2 and a⁻ = (|a| − a)/2 are continuous in a, convergence of xₙ passes to both parts, and a limit of 0 gives limits of 0. In the other direction, xₙ = xₙ⁺ − xₙ⁻ converges when both parts do. But xₙ = (−1)ⁿ has xₙ² = 1, while xₙ⁺ jumps between 0 and 1. So statements A, B and C are true.
+W We have a⁺ = (|a| + a)/2 and a⁻ = (|a| − a)/2, and both change continuously with a.
+W So if xₙ converges, both parts converge, and if xₙ → 0 both parts tend to 0. Statements A and B are true.
+W Since xₙ = xₙ⁺ − xₙ⁻, convergence of both parts gives convergence of xₙ. Statement C is true.
+W For xₙ = (−1)ⁿ the squares are all 1, but xₙ⁺ jumps between 0 and 1. Statement D is false.
+= [-2,-0.5,0,3].every(a=>max(a,0)===(abs(a)+a)/2 && max(-a,0)===(abs(a)-a)/2) && max(1,0)!==max(-1,0)
+# gate-statistics-paper-2023-wi-ab6e-q051 maths-t13.spaces
+Q Add the three given equations to find A applied to (1, 1, 1).
+E Adding the three equations gives A[2, 2, 2]ᵀ = [4, 4, 4]ᵀ, so A[1, 1, 1]ᵀ = [2, 2, 2]ᵀ. Subtracting each given equation from this gives the columns of A: [−2, 2, 2]ᵀ, [2, −2, 2]ᵀ and [2, 2, −2]ᵀ. Also [1, 2, 3]ᵀ = 2[0, 1, 1]ᵀ + [1, 0, 1]ᵀ, so its image is [8, 4, 0]ᵀ. Statements B and D are true.
+W Adding the three equations gives A[2, 2, 2]ᵀ = [4, 4, 4]ᵀ, so A[1, 1, 1]ᵀ = [2, 2, 2]ᵀ. Statement C is false.
+W Subtracting the first equation gives A[1, 0, 0]ᵀ = [−2, 2, 2]ᵀ, so statement A is false.
+W Subtracting the second equation gives A[0, 1, 0]ᵀ = [2, −2, 2]ᵀ, so statement B is true.
+W Since [1, 2, 3]ᵀ = 2[0, 1, 1]ᵀ + [1, 0, 1]ᵀ, its image is [8, 0, 0]ᵀ + [0, 4, 0]ᵀ = [8, 4, 0]ᵀ, so statement D is true.
+= near(mul([[-2,2,2],[2,-2,2],[2,2,-2]],[[0,1,1,1],[1,0,1,2],[1,1,0,3]]),[[4,0,0,8],[0,4,0,4],[0,0,4,0]])
+# gate-statistics-paper-2023-wi-ab6e-q059 maths-t15.orthogonal
+Q Use the coordinates of u in an orthonormal basis.
+W Three orthonormal vectors in ℝ³ form a basis, so u = 1·v₁ + 2·v₂ + 3·v₃.
+W The cross terms vanish because the vectors are orthogonal, and each vector has length 1.
+W So a² + b² + c² = 1² + 2² + 3² = 14.
+= round((1/sqrt(3)+2/sqrt(6)+3/sqrt(2))**2+(-1/sqrt(3)+4/sqrt(6))**2+(1/sqrt(3)+2/sqrt(6)-3/sqrt(2))**2)
+== multivariate_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q025 multivariate-t1.mvn
+Q Count the degrees of freedom of each quadratic form.
+E The sample mean X̄ is Nₚ(μ, Σ/n), so n(X̄ − μ)ᵀΣ⁻¹(X̄ − μ) is chi-square with p degrees of freedom. The difference X̄ − Ȳ also gives p degrees of freedom, not p − 1. The two sums of squares about the means give multiples of a chi-square with p(n − 1) degrees of freedom, which equals p only in the special case n = 2.
+W The mean X̄ has the Nₚ(μ, Σ/n) distribution.
+W A p-variate normal vector, centred and scaled by its inverse covariance matrix, gives a chi-square with p degrees of freedom.
+W So with c = n, n(X̄ − μ)ᵀΣ⁻¹(X̄ − μ) is chi-square with p degrees of freedom.
+= why the mean vector has covariance Σ/n, so c = n gives p squared standard normals
+B With c = n/2 this form has p degrees of freedom, not p − 1.
+C The deviations from the mean give p(n − 1) degrees of freedom.
+D The differences behave as one sample of size n, with p(n − 1) degrees of freedom.
+# gate-statistics-paper-2023-wi-ab6e-q035 multivariate-t1.mvn
+Q Find the variance of the linear combination, then standardise.
+W The variable Z = X₁ − 2X₂ + 2X₃ is normal with mean 0 and variance aᵀΣa, where a = (1, −2, 2).
+W Here Σa = (0, −6, 1), so the variance is 0 + 12 + 2 = 14.
+W The event Z² < 7/2 is the same as |Z/√14| < 0.5.
+W Its probability is 1 − 2Φ(−0.5) = 1 − 0.617 = 0.383, or 0.38.
+= round(100*(1-2*Phi(-sqrt(3.5/mul([[1,-2,2]],mul([[2,2,1],[2,5,1],[1,1,1]],[[1],[-2],[2]]))[0][0]))))/100
+# gate-statistics-paper-2023-wi-ab6e-q041 multivariate-t1.mvn
+Q Rewrite U ≤ 1/2 as a statement about a chi-square variable.
+E Since X̄ ~ N₂(μ, Σ/10), the quadratic form Q = 10 (X̄ − μ)ᵀ Σ⁻¹ (X̄ − μ) follows χ²₂, which is Exponential(rate = 1/2). Now U ≤ 1/2 ⇔ 1 + Q/10 ≥ 2 ⇔ Q ≥ 10. Therefore P(U ≤ 1/2) = P(Q ≥ 10) = e^(−10/2) = e⁻⁵, and hence logₑ P(U ≤ 1/2) = −5.
+W The form Q = 10(X̄ − μ)ᵀΣ⁻¹(X̄ − μ) is chi-square with 2 degrees of freedom.
+W The event U ≤ 1/2 means 1 + Q/10 ≥ 2, which is Q ≥ 10.
+W With 2 degrees of freedom P(Q > q) = e^(−q/2), so the probability is e^(−5).
+W Its natural logarithm is −5.
+= round(log(integ(q=>exp(-q/2)/2,10,120)))
+B [-10] This forgets the factor 1/2 in the exponent of e^(−q/2).
+C ~This is not reached by a usual slip.
+D ~This is not reached by a usual slip.
+# gate-statistics-paper-2023-wi-ab6e-q048 multivariate-t5.wishart
+Q Count the degrees of freedom that each half of the sample gives.
+E Each half has 5 observations, so 4S₁ and 4S₂ are independent Wishart matrices with 4 degrees of freedom. Their sum 4(S₁ + S₂) is Wishart with 8 degrees of freedom, so the claim about 5(S₁ + S₂) and 10 degrees of freedom is not true. For the first half, Hotelling's T² = 5(X̄₁ − μ)ᵀS₁⁻¹(X̄₁ − μ), and (2/12)T² has the F(3, 2) distribution. Its reciprocal has the F(2, 3) distribution.
+W With 5 observations in each half, 4S₁ and 4S₂ are independent Wishart matrices with 4 degrees of freedom each.
+W Their sum 4(S₁ + S₂) is Wishart with 4 + 4 = 8 degrees of freedom.
+W So the claim that 5(S₁ + S₂) is Wishart with 10 degrees of freedom is not true.
+W The two F claims hold: [(5 − 3)/(3 × 4)] × 5 = 5/6 gives F(3, 2), and its reciprocal is F(2, 3).
+= near((5-3)/(3*4)*5,5/6,1e-12) && 5*(1+1)===10 && 4*(1+1)===8
+A This is true: 5/6 is the constant that turns T² into F(3, 2).
+B This is true: the reciprocal of F(3, 2) is F(2, 3).
+C This is true: independent Wishart matrices add, and so do their degrees of freedom.
+== nonparam_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q027 nonparam-t2.signedrank
+Q Find the binomial probability behind S under each hypothesis.
+E S counts the observations above θ₀, so it is Binomial(n, p) with p = P(X > θ₀). Under H₀, θ₀ is the median, so p = 1/2 whatever f is. Under H₁ the median θ is above θ₀, so p > 1/2, and its value depends on both θ and f. The power P(S > c) grows with p, so it depends on θ.
+W S counts the observations above θ₀, so S is Binomial(n, p) with p = P(X > θ₀).
+W Under H₀ the median is θ₀, so p = 1/2 for every continuous f.
+W Under H₁ the median is above θ₀, so p > 1/2, and p changes with θ and with the shape of f.
+W The power P(S > c) increases with p, so the power function depends on θ.
+= sum(8,10,k=>C(10,k)*(1-Phi(-1))**k*Phi(-1)**(10-k)) > sum(8,10,k=>C(10,k)*(1-Phi(-0.5))**k*Phi(-0.5)**(10-k))
+A Under H₀, p = 1/2 for every f, so the distribution is Binomial(n, 1/2).
+B Under H₁, p = P(X > θ₀) depends on the shape of f.
+D The power rises as θ moves further above θ₀.
+# gate-statistics-paper-2023-wi-ab6e-q065 nonparam-t6.ks
+Q Compare the empirical steps with the uniform line at each ordered value.
+W In order the data are 0.12, 0.13, 0.51 and 0.78, and F₀(x) = x on this range.
+W The largest gap is at 0.13, where the empirical function has reached 2/4 = 0.5, so D = 0.5 − 0.13 = 0.37.
+W Since 0.37 is not above 0.669, H₀ is accepted and ψ = 1.
+W The required sum is D + ψ = 0.37 + 1 = 1.37.
+= max(...[0.12,0.13,0.51,0.78].map((x,i)=>max((i+1)/4-x,x-i/4)))+1
+== probability_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q014 probability-t12.sigma
+Q Check whether each event of the form {X ≤ x} belongs to G.
+E A real-valued function Z is a random variable with respect to G if {ω ∈ Ω : Z(ω) ≤ z} ∈ G for every z ∈ ℝ. For X, the preimages are φ (z < 1), [0, 1] (1 ≤ z < 2), and Ω (z ≥ 2), all of which lie in G. For Y, {ω ∈ Ω : Y(ω) ≤ 2} = [0, 1.5], which is not in G. Therefore X is a random variable with respect to G, while Y is not.
+W A function is a random variable for G when the event {ω: X(ω) ≤ x} lies in G for every x.
+W For X these events are φ, [0, 1] and Ω, and all of them are in G.
+W For Y the event {Y ≤ 2} is [0, 1.5], which is not in G.
+W So X is a random variable with respect to G, but Y is not.
+= why {Y ≤ 2} is [0, 1.5], a set that is not one of the four sets in G
+B This exchanges the two: the split of X at 1 is in G, that of Y at 1.5 is not.
+C X does qualify, because [0, 1] and (1, 2] are in G.
+D Y does not qualify, because [0, 1.5] is not in G.
+# gate-statistics-paper-2023-wi-ab6e-q015 probability-t6.density
+Q Read the value of F at −1 and slightly below −1.
+E By definition of a cumulative distribution function, P(X ≤ −1) = F(−1) = Φ(−1 + 1) = Φ(0) = 1/2. Meanwhile, P(X < −1) = F(−1⁻) = Φ(−1) < 1/2, P(X = −1) = F(−1) − F(−1⁻) = 1/2 − Φ(−1) < 1/2, and P(X ≤ 0) = F(0) = Φ(1) > 1/2.
+W F(−1) = Φ(−1 + 1) = Φ(0) = 1/2, and F(−1) is P(X ≤ −1).
+W Slightly below −1 the function is close to Φ(−1) = 0.1587, so P(X < −1) = 0.1587.
+W The jump at −1 is 0.5 − 0.1587 = 0.3413, which is P(X = −1).
+W So P(X ≤ −1) = 1/2 is the true statement.
+= near(Phi(0),0.5,1e-9) && Phi(-1)<0.2 && 0.5-Phi(-1)<0.4 && Phi(1)>0.8
+B The jump at −1 is 1/2 − Φ(−1), about 0.34.
+C This leaves out the point −1 and is only Φ(−1), about 0.16.
+D F(0) = Φ(1), about 0.84.
+# gate-statistics-paper-2023-wi-ab6e-q016 probability-t6.density
+Q Write the distribution function and use it at 1 and at 2.
+E Integrating the density gives F(x) = 1 − e^(−λx^α). The median 1 gives e^(−λ) = 1/2, so λ = logₑ 2. The third quartile 2 gives e^(−λ2^α) = 1/4 = e^(−2λ), so 2^α = 2 and α = 1. The stem says "third quantile" and means the third quartile, the point with probability 3/4 below it.
+W Integrating the density gives F(x) = 1 − e^(−λx^α) for x > 0.
+W The median is 1, so e^(−λ) = 1/2 and λ = logₑ 2.
+W The third quartile is 2, so e^(−λ2^α) = 1/4, which means λ2^α = 2 logₑ 2.
+W Then 2^α = 2, so α = 1 and the pair is (1, logₑ 2).
+= near(1-exp(-log(2)),0.5,1e-12) && near(1-exp(-log(2)*2),0.75,1e-12)
+B With λ = 1 the median would be logₑ 2, not 1.
+C With α = 2, F(2) = 1 − 1/16, not 3/4.
+D With λ = logₑ 3, F(1) = 2/3, not 1/2.
+# gate-statistics-paper-2023-wi-ab6e-q017 probability-t3.tower
+Q Sum over x ≥ 1 and divide by P(X > 0).
+E We have P(X > 0) = 1 − e^(−λ). Also E[I(X > 0)/(X + 1)] = Σ_{x=1}^∞ (1/(x + 1)) e^(−λ) λ^x / x! = (1/λ) Σ_{x=1}^∞ e^(−λ) λ^(x+1)/(x + 1)! = (1/λ) Σ_{k=2}^∞ P(X = k) = (1/λ)(1 − e^(−λ) − λe^(−λ)). Dividing by P(X > 0) yields (1 − e^(−λ) − λe^(−λ)) / (λ(1 − e^(−λ))).
+W The conditional mean is Σ over x ≥ 1 of P(X = x)/(x + 1), divided by P(X > 0) = 1 − e^(−λ).
+W Since λˣ/[(x + 1)·x!] = (1/λ)·λˣ⁺¹/(x + 1)!, the sum is (1/λ)·P(X ≥ 2).
+W For the Poisson distribution P(X ≥ 2) = 1 − e^(−λ) − λe^(−λ).
+W Dividing gives (1 − e^(−λ) − λe^(−λ))/(λ(1 − e^(−λ))).
+= near(sum(1,60,x=>exp(-2)*2**x/fact(x)/(x+1))/(1-exp(-2)),(1-exp(-2)-2*exp(-2))/(2*(1-exp(-2))),1e-9)
+B This is E(1/(X + 1)) without the condition X > 0.
+C This forgets to divide by P(X > 0).
+D ~This is not the result of the sum.
+# gate-statistics-paper-2023-wi-ab6e-q018 probability-t6.density
+Q Ask which integral can become infinite near x = 0.
+E X has the gamma distribution. Its mean α/λ and variance α/λ² are finite for all α and λ. Since 0 < logₑ(1 + X) < X, that mean is finite too. But E(1/X) has the integrand x^(α − 2)e^(−λx), and near 0 its integral is finite only when α > 1. So the statement about E(1/X) is not true for all α > 0.
+W E(1/X) is a constant times the integral of x^(α − 2)e^(−λx) over x > 0.
+W Near x = 0 the integral of x^(α − 2) is finite only when α − 2 > −1, which means α > 1.
+W So E(1/X) is infinite when 0 < α ≤ 1, and the statement about it is not true for all α.
+W The mean and variance are α/λ and α/λ², and 0 < logₑ(1 + X) < X, so the other three always exist.
+= integ(x=>1/x,1e-6,1)>13 && near(integ(x=>x**0.5*exp(-x),1e-9,40),sqrt(PI)/2,1e-3)
+A The mean is α/λ, which is finite for all α and λ.
+B The variance is α/λ², which is finite for all α and λ.
+D Since logₑ(1 + X) < X, its mean is below E(X).
+# gate-statistics-paper-2023-wi-ab6e-q019 probability-t2.marginal
+Q Find the density of X given Y = y₀ and then its mean.
+E First note ∫₀¹ ∫₀ʸ 8xy dx dy = ∫₀¹ 4y³ dy = 1, so f is a valid PDF. The marginal density of Y is f_Y(y) = ∫₀ʸ 8xy dx = 4y³ for 0 < y < 1. Hence the conditional density is f(x | y₀) = 8xy₀ / (4y₀³) = 2x / y₀² for 0 < x < y₀. Therefore E(X | Y = y₀) = ∫₀^{y₀} (2x² / y₀²) dx = (2/3)y₀. Setting (2/3)y₀ = 1/2 gives y₀ = 3/4.
+W The marginal density of Y is the integral of 8xy over 0 < x < y, which is 4y³.
+W The conditional density of X given Y = y₀ is 8xy₀/(4y₀³) = 2x/y₀² on (0, y₀).
+W Its mean is the integral of 2x²/y₀², which is 2y₀/3.
+W Setting 2y₀/3 = 1/2 gives y₀ = 3/4.
+= integ(x=>1,0,0.5)*integ(x=>8*x*0.6,0,0.6)/integ(x=>8*x*x*0.6,0,0.6)*0.6
+B [0.5] This sets y₀ equal to the given mean.
+C [2/3*1/2] This multiplies by 2/3 instead of dividing by it.
+D [2/3] This is the ratio of the mean to y₀, not y₀.
+# gate-statistics-paper-2023-wi-ab6e-q020 probability-t5.binomial
+Q Treat the five draws as trials with three possible colours.
+E Each of the 5 independent draws selects blue with probability 3/6 = 1/2, red with 1/6, and black with 2/6 = 1/3. Letting X₃ = 5 − X₁ − X₂ be the number of black pens, (X₁, X₂, X₃) follows a multinomial distribution with n = 5. Thus P(X₁ = 2, X₂ = 1) = [5! / (2! 1! 2!)] (1/2)² (1/6)¹ (1/3)² = 30 × (1/4) × (1/6) × (1/9) = 30/216 = 5/36.
+W Each draw gives blue with probability 3/6, red with 1/6 and black with 2/6, and the boxes are independent.
+W Two blue and one red leave two black, which can be arranged in 5!/(2! 1! 2!) = 30 ways.
+W The probability is 30 × (1/2)² × (1/6) × (1/3)² = 30/216 = 5/36.
+= 30*(3*3*1*2*2)/6**5
+B ~This is not reached by a usual slip.
+C [C(5,2)*(1/2)**2*(1/6)] This leaves out the black pens and the choice of the red box.
+D ~This is not reached by a usual slip.
+# gate-statistics-paper-2023-wi-ab6e-q021 probability-t9.lln
+Q Test each claim about convergence with a small counterexample.
+E Convergence in distribution to a constant c puts all the probability close to c, which is convergence in probability. The other claims fail. If Xₙ = n^(1/3) with probability 1/n and 0 otherwise, Xₙ → 0 in probability but E|Xₙ|³ = 1. If Z is standard normal, Xₙ = Z, Yₙ = −Z and X = Y = Z, then Xₙ + Yₙ = 0 but X + Y = 2Z. If Z is 0 or 1 with probability 1/2 each, Xₙ = 1 − Z and X = Z have equal means, but |Xₙ − X| = 1 always.
+W If Xₙ → c in distribution, then P(Xₙ ≤ c − ε) → 0 and P(Xₙ ≤ c + ε) → 1 for every ε > 0.
+W So P(|Xₙ − c| > ε) → 0, which is convergence in probability to c. The claim about a constant is true.
+W Convergence in probability does not control moments: Xₙ = n^(1/3) with probability 1/n has E|Xₙ|³ = 1 for every n.
+W Limits in distribution cannot be added without knowing the joint distribution, and equal means say nothing about |Xₙ − X|.
+= [10,1000].every(n=>near((n**(1/3))**3/n,1,1e-9)) && 1/1000<0.01
+B Rare large values can keep the 3rd mean away from 0.
+C This needs more, such as independence or one constant limit.
+D Equal means do not make Xₙ and X close to each other.
+# gate-statistics-paper-2023-wi-ab6e-q024 probability-t1.order
+Q Find the mean of the maximum and correct its bias.
+E Define Uᵢ = (Xᵢ − 1/3) / (θ − 1/3) ~ Uniform(0, 1). Then U_(n) = max Uᵢ has PDF n u^(n−1) on (0, 1), so E(U_(n)) = ∫₀¹ n u^n du = n/(n + 1). Since Y = (θ − 1/3) U_(n) + 1/3, we get E(Y − 1/3) = (n/(n + 1))(θ − 1/3). Multiplying by (n + 1)/n and adding 1/3 gives E[((n + 1)/n)(Y − 1/3) + 1/3] = θ.
+W Put U = (Y − 1/3)/(θ − 1/3), which is the maximum of n uniform(0, 1) variables.
+W Its mean is E(U) = n/(n + 1), so E(Y − 1/3) = [n/(n + 1)](θ − 1/3).
+W Multiplying Y − 1/3 by (n + 1)/n and adding 1/3 gives an estimator with mean θ.
+= near(5/4*(integ(y=>y*4*(y-1/3)**3/(5/3)**4,1/3,2)-1/3)+1/3,2,1e-8)
+B This multiplies by the factor n/(n + 1) again instead of removing it.
+C The interval starts at 1/3, so 1/3 must be subtracted first, not added.
+D The maximum is always below θ, so its mean is too small.
+# gate-statistics-paper-2023-wi-ab6e-q031 probability-t8.arrangement
+Q Remember that three good bulbs in a row also settle the question.
+W The two defective bulbs are equally likely to be in any of the C(5, 2) = 10 pairs of positions.
+W The third test finds the second defective bulb when the pair is (1, 3) or (2, 3), which is 2 cases.
+W If the first three bulbs are all good, the last two must be defective, which is 1 more case.
+W So P(X = 3) = 3/10 = 0.30.
+= (2+1)/C(5,2)
+# gate-statistics-paper-2023-wi-ab6e-q032 probability-t9.lln
+Q Use the variance of a sample mean and then divide by n once more.
+W The sample mean has mean 4 and variance 9/n, so E(Yₙ − 4)² = 9/n.
+W Dividing Yₙ − 4 by √n divides the square by n, which gives 9/n².
+W As n → ∞, 9/n² tends to 0.
+= round(9/1e6**2)
+# gate-statistics-paper-2023-wi-ab6e-q033 probability-t3.tower
+Q Split W₄ into the known value W₂ and an independent increment.
+W Write W₄ = W₂ + (W₄ − W₂), where the increment is independent of W₂ and has the N(0, 2) distribution.
+W Given W₂ = 2, W₄ is normal with mean 2 and variance 4 − 2 = 2.
+W So E(W₄² | W₂ = 2) = variance + mean² = 2 + 4 = 6.
+= round(integ(w=>w*w*exp(-((w-2)**2)/4)/sqrt(4*PI),-14,18))
+# gate-statistics-paper-2023-wi-ab6e-q037 probability-t10.jacobian
+Q Turn the events about Y into events about X.
+E Since {Y < 1} ⊂ {Y < 2}, P(Y < 1 | Y < 2) = P(Y < 1) / P(Y < 2) = P(X < e) / P(X < e²). For any a ≥ 1, P(X < a) = ∫₁ᵃ x⁻² dx = 1 − 1/a. Therefore P(Y < 1 | Y < 2) = (1 − 1/e) / (1 − 1/e²) = (1 − 1/e) / [(1 − 1/e)(1 + 1/e)] = 1 / (1 + 1/e) = e / (1 + e).
+W The event Y < a means X < e^a, and P(X < x) = 1 − 1/x for x ≥ 1.
+W So P(Y < 1) = 1 − e^(−1) and P(Y < 2) = 1 − e^(−2).
+W Since Y < 1 implies Y < 2, the answer is (1 − e^(−1))/(1 − e^(−2)) = 1/(1 + e^(−1)) = e/(1 + e).
+= near(integ(x=>1/x**2,1,E)/integ(x=>1/x**2,1,E*E),E/(1+E),1e-6)
+B ~This is not the ratio of the two probabilities.
+C This is P(Y ≥ 1 | Y < 2), the complement of what is asked.
+D ~This is not a possible answer here, because the ratio must be above 1/2.
+# gate-statistics-paper-2023-wi-ab6e-q046 probability-t6.density
+Q Notice the jump of F at 0, and check which intervals include 0.
+E F jumps at 0 from 1/4 to 3/4, so P(X = 0) = 1/2. The intervals from −1/2 − 1/n to 1/n shrink to [−1/2, 0], which includes 0, so the limit is F(0) − F(−1/2) = 3/4 − 1/8 = 5/8. The intervals from −1/2 + 1/n to −1/n grow to (−1/2, 0), which leaves 0 out, and the limit is 1/4 − 1/8 = 1/8. Each point 1/n with n ≥ 2 has probability 0.
+W Slightly below 0, F is close to 1/4, and F(0) = 3/4, so P(X = 0) = 1/2.
+W The intervals (−1/2 − 1/n, 1/n) shrink to [−1/2, 0], and this interval includes the point 0.
+W F has no jump at −1/2, so the limit is F(0) − F(−1/2) = 3/4 − 1/8 = 5/8.
+W The intervals (−1/2 + 1/n, −1/n) leave 0 out, and their limit is only 1/4 − 1/8 = 1/8.
+= near(3/4-(-0.5+1)/4,5/8,1e-12) && near(1/4-1/8,1/8,1e-12) && 3/4-1/4===1/2
+A These intervals never include 0, so the limit is 1/8.
+C F has no jump at 1/n for n ≥ 2, so this limit is 0.
+D The jump of F at 0 is 3/4 − 1/4 = 1/2.
+# gate-statistics-paper-2023-wi-ab6e-q047 probability-t8.joint
+Q Sum over all pairs and then take away the diagonal x = y.
+E Over all pairs x, y ≥ 0 the terms 1/2^(x + y + 2) add to 1. The diagonal x = y adds to 1/4 + 1/16 + … = 1/3. So the total is c(1 − 1/3) = 2c/3, which must be 1, and c = 3/2 > 1. Also p(0, 0) = 0 although P(X = 0) and P(Y = 0) are positive, so X and Y are not independent.
+W Over all x, y ≥ 0, the terms 1/2^(x + y + 2) add to (1/2 + 1/4 + …)² = 1.
+W The left-out diagonal x = y adds to 1/4 + 1/16 + … = 1/3.
+W So c(1 − 1/3) = 1, which gives c = 3/2, and this is greater than 1.
+W X and Y are not independent, because p(0, 0) = 0 while P(X = 0)P(Y = 0) > 0.
+= near(1/sum(0,60,x=>sum(0,60,y=>x===y?0:2**(-x-y-2))),1.5,1e-9)
+A With c = 1/2 the probabilities would add to 1/3.
+B With c = 1/4 the probabilities would add to 1/6.
+D p(0, 0) = 0, but P(X = 0) and P(Y = 0) are both positive.
+# gate-statistics-paper-2023-wi-ab6e-q052 probability-t6.density
+Q Use the fact that rounding down never makes a value larger.
+E Rounding down gives Y ≤ X. If X ≤ u then Y ≤ u, so P(Y ≤ u) ≥ P(X ≤ u). If Y ≥ u then X ≥ u, so P(Y ≥ u) ≤ P(X ≥ u). Since X is continuous, X − Y > 0 with probability 1, so E(X) > E(Y). Statements B and D are true.
+W Since Y = [X], we always have Y ≤ X.
+W If X ≤ u then Y ≤ u, so P(Y ≤ u) ≥ P(X ≤ u). Statement A is false: for X uniform on (0, 1) and u = 1/2 it would need 1 ≤ 1/2.
+W If Y ≥ u then X ≥ u, so P(Y ≥ u) ≤ P(X ≥ u). Statement B is true.
+W X is a whole number with probability 0, so X − Y > 0 and E(X) > E(Y). Statement D is true and statement C is false.
+= near(integ(x=>x*exp(-x),0,60),1,1e-6) && sum(1,60,k=>exp(-k))<1 && 1-exp(-1)>1-exp(-0.5)
+# gate-statistics-paper-2023-wi-ab6e-q053 probability-t10.jacobian
+Q Find the distribution of e^(−X) first, then transform it.
+E For 0 < t < 1, P(e^(−X) ≤ t) = P(X ≥ −logₑ t) = t, so e^(−X) is U(0, 1). Then 1 − e^(−X) is also U(0, 1), and 2e^(−X) − 1 is U(−1, 1). For the whole part, P(Y = k) = e^(−k) − e^(−(k + 1)) = (1 − e^(−1))e^(−k). Statements C and D are true.
+W For 0 < t < 1, P(e^(−X) ≤ t) = P(X ≥ −logₑ t) = t, so e^(−X) is U(0, 1). Statement A is false.
+W Then 1 − e^(−X) is also U(0, 1), not U(0, 2). Statement B is false.
+W Doubling and subtracting 1 moves (0, 1) to (−1, 1), so 2e^(−X) − 1 is U(−1, 1). Statement C is true.
+W P([X] = k) = e^(−k) − e^(−(k + 1)) = (1 − e^(−1))e^(−k). Statement D is true.
+= near(integ(x=>exp(-x),-log(0.3),60),0.3,1e-6) && near(integ(x=>exp(-x),2,3),(1-exp(-1))*exp(-2),1e-8)
+# gate-statistics-paper-2023-wi-ab6e-q054 probability-t3.mixture
+Q Compute the mean, then divide by P(X > 0) for the conditional mean.
+E The mean is Σ k·e^(−1)/(2·k!) = (e^(−1)/2)·e = 1/2. Also P(X > 0) = (1 − e^(−1))/2 = 0.316. So E(X | X > 0) = 0.5/0.316 = 1.582. Statements B and D are true.
+W The mean is Σ k·e^(−1)/(2·k!) over k ≥ 1, which is (e^(−1)/2) × e = 1/2.
+W So E(X) = 1/2 < 1. Statement A is false and statement B is true.
+W P(X > 0) = 1 − (1 + e^(−1))/2 = (1 − e^(−1))/2, which is about 0.316.
+W E(X | X > 0) = 0.5/0.316 = 1.58, which is above 1/2. Statement C is false and statement D is true.
+= near(sum(1,30,k=>k*exp(-1)/2/fact(k)),0.5,1e-9) && near(0.5/sum(1,30,k=>exp(-1)/2/fact(k)),1/(1-exp(-1)),1e-9)
+# gate-statistics-paper-2023-wi-ab6e-q055 probability-t10.jacobian
+Q Use the symmetry of U and V, and scale both by λ.
+E U and V are independent with the same gamma distribution, shape 2 and rate λ. Exchanging them does not change their joint distribution, so U − V and V − U have the same distribution. The products λU and λV do not depend on λ, so neither does U/V = λU/(λV). But UV = (λU)(λV)/λ² does depend on λ, and U/V is positive with no upper limit, so it is not symmetric about 1. Statements A and C are true.
+W Exchanging U and V changes nothing, so U − V and V − U have the same distribution. Statement A is true.
+W λU and λV have a gamma distribution without λ, so U/V = λU/(λV) does not depend on λ. Statement C is true.
+W E(UV) = (2/λ)² = 4/λ² changes with λ, so statement B is false.
+W U/V is always positive and can exceed 2, so it cannot be symmetric about 1. Statement D is false.
+= near(integ(x=>x*9*x*exp(-3*x),0,20)**2,4/9,1e-6)
+# gate-statistics-paper-2023-wi-ab6e-q056 probability-t4.mgf
+Q Put Z = Y − X and see that the joint probability splits.
+E Put Z = Y − X. Then P(X = x, Z = z) = (e^(−1)/x!)(e^(−1)/z!), so X and Z are independent Poisson variables with mean 1, and Y = X + Z is Poisson with mean 2. Given Y = 4, X is Binomial(4, 1/2) with mean 2. The joint moment generating function is E(e^((u + v)X))·E(e^(vZ)) = e^(−2 + (1 + e^u)e^v). Statements A, B and D are true.
+W With Z = Y − X the probability becomes (e^(−1)/x!)(e^(−1)/z!), so X and Z are independent Poisson(1) variables. Then E(X) = 1 and statement C is false.
+W Given Y = 4, X is Binomial(4, 1/2), so E(X | Y = 4) = 2. Statement A is true.
+W Y = X + Z is Poisson(2), so its moment generating function is e^(2(e^v − 1)). Statement B is true.
+W The joint function is E(e^((u + v)X))·E(e^(vZ)) = e^(e^(u + v) − 1 + e^v − 1) = e^(−2 + (1 + e^u)e^v). Statement D is true.
+= near(sum(0,40,y=>sum(0,y,x=>exp(-2)/fact(x)/fact(y-x)*exp(0.3*x+0.2*y))),exp(-2+(1+exp(0.3))*exp(0.2)),1e-8) && near(sum(0,4,x=>x*C(4,x)/16),2,1e-12)
+# gate-statistics-paper-2023-wi-ab6e-q057 probability-t9.clt
+Q Treat each product of a pair as one new independent variable.
+E Put Zₖ = X₂ₖ₋₁X₂ₖ. The pairs do not overlap, so the Zₖ are independent with the same distribution, mean 0 and variance 1. Yₙ is their sample mean. The central limit theorem gives √n Yₙ → N(0, 1), and E(Yₙ²) = 1/n → 0 gives convergence in 2nd mean and in probability. But Xₙ keeps variance 1 for every n and does not settle at 0. Statements A, B and C are true.
+W The products Zₖ = X₂ₖ₋₁X₂ₖ use separate pairs, so they are independent with mean 0 and variance 1 × 1 = 1.
+W Yₙ is the mean of n such variables, so √n Yₙ → N(0, 1) by the central limit theorem. Statement A is true.
+W E(Yₙ²) = 1/n → 0, so statement B is true. Then Yₙ + 1/n → 0 in probability, so statement C is true.
+W All Xₙ have the same distribution with variance 1, so they cannot converge to 0. Statement D is false.
+= mean([1*1,1*-1,-1*1,-1*-1])===0 && mean([1,1,1,1])===1
+# gate-statistics-paper-2023-wi-ab6e-q060 probability-t12.sigma
+Q Find P({4}) from the complement of {X ≤ 2}.
+W The event X ≤ 2 is {1, 2, 3}, and its probability is 3/4.
+W Its complement is {4}, so P({4}) = 1 − 3/4 = 1/4.
+W The events {1} and {4} cannot happen together, so P({1, 4}) = 1/4 + 1/4 = 0.5.
+= 1/4+(1-3/4)
+# gate-statistics-paper-2023-wi-ab6e-q061 probability-t9.clt
+Q Find the distribution of Yₙ, then use the delta method.
+W The gap between two independent exponential(1) variables is again exponential(1), so Yᵢ has mean 1 and variance 1.
+W The central limit theorem gives √n(Ȳₙ − 1) → N(0, 1).
+W For g(y) = e^(−y) the derivative at 1 is −e^(−1), so the delta method multiplies the variance by e^(−2).
+W So σ² = e^(−2) = 0.1353, or 0.14.
+= round(100*exp(-1)**2)/100
+== regression_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q058 regression-t9.identification
+Q Ask which parameters the mean of y can separate.
+E The mean of yₜ is (α₀ + μ) + α₁t + α₂t². The columns 1, t and t² are linearly independent, so least squares gives unbiased estimators of α₀ + μ, α₁ and α₂. But α₀ and μ appear only as a sum. Adding a number to one and subtracting it from the other changes nothing in the data, so neither has an unbiased estimator alone. Statements A and B are true.
+W The errors have mean μ, so E(yₜ) = (α₀ + μ) + α₁t + α₂t².
+W The columns 1, t and t² are linearly independent, so α₁ and α₂ have unbiased least squares estimators. Statements A and B are true.
+W The data depend on α₀ and μ only through the sum α₀ + μ.
+W The pairs (α₀, μ) and (α₀ + 1, μ − 1) give the same distribution, so neither parameter can be estimated without bias. Statements C and D are false.
+= det([[1,1,1],[1,2,4],[1,3,9]])!==0 && det([[1,1],[1,1]])===0
+== stochastic_gate_statistics_paper_2023_wi_ab6e
+# gate-statistics-paper-2023-wi-ab6e-q034 stochastic-t1.nstep
+Q Compare the path 1 → 1 → 2 with all paths from 1 to 2 in two steps.
+W The path 1 → 1 → 2 has probability (1/2)(1/4) = 1/8.
+W The other paths are 1 → 2 → 2 with (1/4)(1/3) = 1/12 and 1 → 3 → 2 with (1/4)(1/2) = 1/8.
+W All three together give 1/8 + 1/12 + 1/8 = 1/3.
+W The conditional probability is (1/8)/(1/3) = 3/8 = 0.375, or 0.38.
+= round(100*(1/8)/mul([[1/2,1/4,1/4],[1/3,1/3,1/3],[0,1/2,1/2]],[[1/2,1/4,1/4],[1/3,1/3,1/3],[0,1/2,1/2]])[0][1])/100
+# gate-statistics-paper-2023-wi-ab6e-q038 stochastic-t5.poisson
+Q Use uniform arrival times for (I) and the fresh start after time 5 for (II).
+E For (I), given N(5) = 5, the number of arrivals in [0, 3] follows Binomial(5, 3/5), so P(N(3) = 3 | N(5) = 5) = C(5, 3) (3/5)³ (2/5)²; thus (I) is true. For (II), given N(5) = 3, the remaining waiting time S₅ − 5 for 2 additional arrivals after t = 5 is independent of N(5) and follows Gamma(2, 1) with mean 2/1 = 2. Hence E(S₅ | N(5) = 3) = 5 + 2 = 7; thus (II) is true.
+W Given 5 events in (0, 5], each one falls in (0, 3] with probability 3/5, independently of the others.
+W So N(3) given N(5) = 5 is Binomial(5, 3/5), and statement (I) is true.
+W Given N(5) = 3, two more events are needed after time 5, and each takes 1 unit of time on average.
+W So E(S₅ | N(5) = 3) = 5 + 2 = 7, and statement (II) is also true.
+= near((exp(-3)*3**3/fact(3))*(exp(-2)*2**2/fact(2))/(exp(-5)*5**5/fact(5)),C(5,3)*(3/5)**3*(2/5)**2,1e-12)
+A Statement (II) also holds: 5 + 2 × 1 = 7.
+B Statement (I) also holds: the count in (0, 3] is binomial.
+D Both statements follow from the properties of a Poisson process.
+# gate-statistics-paper-2023-wi-ab6e-q062 stochastic-t7.birthdeath
+Q Balance the flow between neighbouring states, then normalise.
+W In the long run the flow up equals the flow down, so λₖπₖ = μₖ₊₁πₖ₊₁.
+W This gives π₁ = π₀, π₂ = π₁ = π₀ and π₃ = 2π₂ = 2π₀.
+W The probabilities add to 1, so 5π₀ = 1 and π = (1/5, 1/5, 1/5, 2/5).
+W The required sum is (1 + 2 + 3 + 4 × 2)/5 = 14/5 = 2.8.
+= (1*1+2*1+3*1+4*2)/(1+1+1+2)

@@ -67,7 +67,7 @@ with lesson("seed/lesson_rprog_t4.json", "1.2", N3 + "the same question and hint
         "matrix(1:6, nrow = 2) gives rows (1, 3, 5) and (2, 4, 6). Each row now mixes the two machines. R raised no error, because the shape is right and only the meaning is wrong.",
         "Adding byrow = TRUE gives rows (1, 2, 3) and (4, 5, 6), one for each machine. The row means are 2 and 5. With the wrong layout they would have been 3 and 4, and the difference between the machines would look three times smaller than it is."]
     L["s7.blocks.0.body"] = "t(A) turns rows into columns, so an m × n matrix becomes n × m. The entry in row i, column j moves to row j, column i."
-    L["s7.blocks.1.body"] = "For A = [[a, b], [c, d]],\n    det(A) = ad − bc\nOnly a square matrix has a determinant. If it is 0, the rows are multiples of each other and A has no inverse."
+    L["s7.blocks.1.body"] = "For A = [[a, b], [c, d]],\n    det(A) = ad − bc\nOnly a square matrix has a determinant. If it is 0, one row is a multiple of the other and A has no inverse. For a larger matrix, det(A) = 0 means the rows are linearly dependent."
     L["s7.blocks.2.body"] = "solve(A, b) finds the x with Ax = b. With one argument, solve(A) returns the inverse. Prefer solve(A, b) to solve(A)%*%b: it is one step and more accurate."
     L["s8.scenario.body"] = ["A statistician has the equations 2x + y = 5 and 3x + 2y = 8. In matrix form A = [[2, 1], [3, 2]] and b = (5, 8).",
         "First, is there exactly one solution? det(A) = 2×2 − 1×3 = 1, which is not zero, so yes. Then solve(A, b) returns x = 2 and y = 1. Check: 2×2 + 1 = 5 and 3×2 + 2×1 = 8.",
