@@ -66,7 +66,7 @@ assert -F(1) / (1 + F(1) ** 2) == F(-1, 2)          # MA(1) with theta = 1: rho1
 VIS["s2"].append(chart("over-difference", "bar", "What differencing does to white noise",
     "Bar chart with two groups, variance and lag-1 autocorrelation. For white noise they are 1 and 0. After differencing they are 2 and minus 0.5.",
     [1, 2], [series("white noise εₜ", [1, 0]), series("differenced, Δεₜ = εₜ − εₜ₋₁", [2, F(-1, 2)], "alt")], at=5, xlabels=["variance (units of σ²)", "lag-1 autocorrelation"],
-    ymin=-1, ymax=2.5, caption="Differencing something already stationary doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."))
+    ymin=-1, ymax=2.5, caption="Differencing white noise, which is already stationary, doubles the variance and creates a lag-1 autocorrelation of −1/2: an MA(1) with θ = 1, exactly on the invertibility boundary."))
 
 # s10 blocks[0], blocks[2]: determine d first
 VIS["s10"] = [flow("determine-d-first", "Decide d before p and q",
@@ -103,7 +103,7 @@ VIS["s13"] = [chart("df-distribution", "area", "Dickey–Fuller statistic under 
     xlab="t statistic", ylab="density", marks=[{"x": round(q05, 2), "label": "5%% point: %.2f" % q05}, {"x": -1.65, "label": "t table: −1.65"}],
     caption="The simulated curve sits well to the left of the normal. The true 5%% point is %.2f, not −1.65, and a t table would reject a true unit root in about %d%% of samples." % (q05, round(100 * frac_t))) ]
 
-write("seed/lesson_ts5.json", VIS, "1.12",
+write("seed/lesson_ts5.json", VIS, "1.14",
       "visuals added (visuals_ts5.py) — a seeded random-walk level against its changes, forecast standard deviation of a random walk against an AR(1), "
       "the unit-root extraction steps, ARIMA label comparison, the over-differencing bars, a determine-d-first flow and a seeded Dickey-Fuller simulation. "
       "Asserts the differences equal the shocks, the level range exceeds twice the change range, sqrt(h) growth against the AR(1) limit, (1-B)(1-0.2B) coefficients, "

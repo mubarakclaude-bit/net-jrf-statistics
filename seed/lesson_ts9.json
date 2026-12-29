@@ -6,9 +6,64 @@
  "breadcrumb": "Time series → Foundations → Why one realisation is enough",
  "engine": "B",
  "engineName": "Time series — the assumption the rest of the module rests on",
- "version": "1.11",
+ "version": "1.14",
  "status": "approved",
  "estMin": 100,
+ "overview": {
+  "idea": "Whether one long series is enough to learn the mean of the process.",
+  "why": "We only ever see one history, so every estimate assumes this.",
+  "level": 3,
+  "levelWhy": "Little algebra, but a subtle idea.",
+  "look": {
+   "rows": [
+    [
+     "White noise, σ² = 1",
+     [
+      [
+       "n = 100: variance of mean 0.01",
+       "shrinks"
+      ]
+     ]
+    ],
+    [
+     "Same random level all along",
+     [
+      [
+       "n = 100: variance of mean 1",
+       "never shrinks"
+      ]
+     ]
+    ]
+   ],
+   "note": "The second series is stationary, yet watching it longer teaches you nothing more about its mean."
+  },
+  "route": [
+   [
+    "s1",
+    "Meet a series that tells you nothing"
+   ],
+   [
+    "s2",
+    "Compare fading and lasting memory"
+   ],
+   [
+    "s3",
+    "Learn the definitions"
+   ],
+   [
+    "s4",
+    "Compute both cases"
+   ],
+   [
+    "s6",
+    "Work five parts"
+   ],
+   [
+    "s7",
+    "Know what to do about it"
+   ]
+  ]
+ },
  "objectives": [
   "Define ergodicity for the mean and give the equivalent condition Var(ȳₙ) → 0.",
   "Write down the exact variance of the sample mean and explain the (1 − k/n) weights.",
@@ -144,7 +199,7 @@
    "Non-ergodicity is inconsistency, not imprecision."
   ]
  },
- "howto": "Section 1's counterexample is the lesson: yₜ = Z + εₜ with Z drawn once per realisation is stationary by every test and yet its sample mean converges to the wrong thing, with a variance that never shrinks. Everything else follows from understanding that one example, so it comes before any formula. Section 3 then gives the definitions and the variance-of-the-mean calculation, and section 4 applies it to both an ergodic AR(1) and the counterexample side by side, which is where the contrast becomes quantitative. The figures in section 3's table are worth a minute: at φ = 0.9 and n = 200 the variance of the sample mean is eighteen times what independence would give, so the effective sample size is about ten. Section 7 is the applied half — standard errors understated by a factor of three at φ = 0.8, and why panel data exists. Section 8's scenario makes the distinction that matters most in practice: a persistent ergodic series needs a corrected standard error, while a non-ergodic one cannot be rescued by any correction, because the estimator is inconsistent rather than imprecise. If short of time, sections 1, 3 and 4 are the lesson. This topic deliberately does not repeat topic 7.6's stationarity definitions or topic 7.4's autocovariance derivations, though it uses both. The optional section derives the (1 − k/n) weights by counting pairs and shows the counterexample's bracket growing like n, which is the algebraic signature of non-ergodicity.",
+ "howto": "Section 2's counterexample is the lesson: yₜ = Z + εₜ with Z drawn once per realisation is stationary by every test and yet its sample mean converges to the wrong thing, with a variance that never shrinks. Everything else follows from understanding that one example, so it comes before any formula. Section 4 then gives the definitions and the variance-of-the-mean calculation, and section 5 applies it to both an ergodic AR(1) and the counterexample side by side, which is where the contrast becomes quantitative. The figures in section 4's table are worth a minute: at φ = 0.9 and n = 200 the variance of the sample mean is eighteen times what independence would give, so the effective sample size is about ten. Section 8 is the applied half — standard errors understated by a factor of three at φ = 0.8, and why panel data exists. Section 9's scenario makes the distinction that matters most in practice: a persistent ergodic series needs a corrected standard error, while a non-ergodic one cannot be rescued by any correction, because the estimator is inconsistent rather than imprecise. If short of time, sections 2, 4 and 5 are the lesson. This topic deliberately does not repeat topic 7.6's stationarity definitions or topic 7.4's autocovariance derivations, though it uses both. The optional section derives the (1 − k/n) weights by counting pairs and shows the counterexample's bracket growing like n, which is the algebraic signature of non-ergodicity.",
  "refs": [
   {
    "title": "Time Series Analysis",
@@ -204,7 +259,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints. Each paper is drawn to the mix below — 3 easy, 5 moderate, 2 hard — which models a NET-style paper; NTA publishes no official difficulty split."
  },
- "provenance": "v1.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.10, December 2026: checked against the redesign brief: a five-part comparison table added (visuals_prompt.py). v1.9, December 2026: a summary table for the text-only s11 (visuals_text.py). v1.8, December 2026: long answers, problems and explanations cut into short paragraphs, and wording corrected (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Section 14's bracket for the non-ergodic example corrected to (n + 1)/2. v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, November 2026: visuals added (visuals_ts9.py) — a stationary-against-ergodic comparison, seeded running means of three realisations (not ergodic, then ergodic), the flat ACF of Z + eps against an AR(1), the long-run variance factor, the effective sample size and the exact against asymptotic variance of the mean. Asserts each non-ergodic run ends within 0.2 of its own Z and the Zs differ, the ergodic runs end near 0, factors 4, 25, 100, effective n 66.7, 22.2, 10.5, 5.1 (formula) and 11.0, 5.7 (exact), and the variances 1.623, 0.4763 against 2.0 and 0.5. Authored November 2026, the ninth lesson of the time-series module. No PYQ anchor of its own; the syllabus lists it, and it is the topic that answers the question every other time-series topic quietly assumes — why one realisation may be used to estimate features of the whole process. Scope was set against the lessons already built: topic 7.6 owns weak versus strict stationarity, 7.4 owns the autocovariance calculations whose results are used here, and this lesson owns ergodicity itself. Every figure was verified by simulation with 20,000 replications against the exact formula Var(ȳₙ) = (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ]. At φ = 0.5: exact 0.077867 against simulated 0.077667 at n = 50, and 0.019867 against 0.019601 at n = 200. At φ = 0.8: 0.455556 against 0.457048 at n = 50, and 0.122222 against 0.121690 at n = 200. At φ = 0.9: 1.623006 against 1.636208 at n = 50, and 0.476316 against 0.478797 at n = 200. The asymptotic form n Var(ȳₙ) → σ²/(1 − φ)² was confirmed algebraically, since γ₀(1+φ)/(1−φ) reduces to it, and numerically — 0.080, 0.020, 0.500, 0.125, 2.000 and 0.500 for the six cases, each above the exact value as the (1 − k/n) discount requires. One point is flagged honestly in the lesson rather than smoothed over: the effective-sample-size formula n(1 − φ)/(1 + φ) is itself asymptotic, and at n = 200 the exact figures are 11.0 at φ = 0.9 and 5.7 at φ = 0.95 against the formula's 10.5 and 5.1 — so it is stated as approximate throughout. The non-ergodic counterexample yₜ = Z + εₜ with Z drawn once per realisation was verified to be stationary with γ₀ = 2 and γₖ = 1 at every lag, giving ρₖ = 1/2 which never decays, and its Var(ȳₙ) was simulated as 1.0167 at n = 100, 0.9901 at n = 1,000 and 1.0412 at n = 10,000 — converging to Var(Z) = 1 rather than to 0. That example is placed first in the lesson because it is the only thing in the topic that cannot be reconstructed from a formula, and the lesson develops it into the practical case of a fixed individual effect, which is why panel data methods exist. The lesson also makes a point of the fact that NEGATIVE autocorrelation improves the precision of the mean — n_eff = 9n at φ = −0.8 — since the instinct that all dependence costs information is wrong and is a natural distractor. Previous-year questions are stored separately and carry their exam cycle.",
+ "provenance": "v1.14, December 2026: statements corrected after a second reading of every lesson. v1.13, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.12, December 2026: an overview that opens with the idea, a small worked picture and a study route, and section numbers that match the screen (teach_overview.py). v1.11, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.10, December 2026: checked against the redesign brief: a five-part comparison table added (visuals_prompt.py). v1.9, December 2026: a summary table for the text-only s11 (visuals_text.py). v1.8, December 2026: long answers, problems and explanations cut into short paragraphs, and wording corrected (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones, and wording corrected (teach_split60.py). v1.6, December 2026: long real-world scenarios retold in short steps (teach_scenarios.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense.py). Section 14's bracket for the non-ergodic example corrected to (n + 1)/2. v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, November 2026: visuals added (visuals_ts9.py) — a stationary-against-ergodic comparison, seeded running means of three realisations (not ergodic, then ergodic), the flat ACF of Z + eps against an AR(1), the long-run variance factor, the effective sample size and the exact against asymptotic variance of the mean. Asserts each non-ergodic run ends within 0.2 of its own Z and the Zs differ, the ergodic runs end near 0, factors 4, 25, 100, effective n 66.7, 22.2, 10.5, 5.1 (formula) and 11.0, 5.7 (exact), and the variances 1.623, 0.4763 against 2.0 and 0.5. Authored November 2026, the ninth lesson of the time-series module. No PYQ anchor of its own; the syllabus lists it, and it is the topic that answers the question every other time-series topic quietly assumes — why one realisation may be used to estimate features of the whole process. Scope was set against the lessons already built: topic 7.6 owns weak versus strict stationarity, 7.4 owns the autocovariance calculations whose results are used here, and this lesson owns ergodicity itself. Every figure was verified by simulation with 20,000 replications against the exact formula Var(ȳₙ) = (γ₀/n)[1 + 2Σ(1 − k/n)ρₖ]. At φ = 0.5: exact 0.077867 against simulated 0.077667 at n = 50, and 0.019867 against 0.019601 at n = 200. At φ = 0.8: 0.455556 against 0.457048 at n = 50, and 0.122222 against 0.121690 at n = 200. At φ = 0.9: 1.623006 against 1.636208 at n = 50, and 0.476316 against 0.478797 at n = 200. The asymptotic form n Var(ȳₙ) → σ²/(1 − φ)² was confirmed algebraically, since γ₀(1+φ)/(1−φ) reduces to it, and numerically — 0.080, 0.020, 0.500, 0.125, 2.000 and 0.500 for the six cases, each above the exact value as the (1 − k/n) discount requires. One point is flagged honestly in the lesson rather than smoothed over: the effective-sample-size formula n(1 − φ)/(1 + φ) is itself asymptotic, and at n = 200 the exact figures are 11.0 at φ = 0.9 and 5.7 at φ = 0.95 against the formula's 10.5 and 5.1 — so it is stated as approximate throughout. The non-ergodic counterexample yₜ = Z + εₜ with Z drawn once per realisation was verified to be stationary with γ₀ = 2 and γₖ = 1 at every lag, giving ρₖ = 1/2 which never decays, and its Var(ȳₙ) was simulated as 1.0167 at n = 100, 0.9901 at n = 1,000 and 1.0412 at n = 10,000 — converging to Var(Z) = 1 rather than to 0. That example is placed first in the lesson because it is the only thing in the topic that cannot be reconstructed from a formula, and the lesson develops it into the practical case of a fixed individual effect, which is why panel data methods exist. The lesson also makes a point of the fact that NEGATIVE autocorrelation improves the precision of the mean — n_eff = 9n at φ = −0.8 — since the instinct that all dependence costs information is wrong and is a natural distractor. Previous-year questions are stored separately and carry their exam cycle.",
  "scenes": [
   {
    "kind": "foundation",
@@ -219,7 +274,7 @@
    "body": [
     "Every other time-series topic takes something for granted. A sample ACF is computed from one realisation and compared with a theoretical ACF; coefficients are estimated from one stretch of data; a forecast is built from one history. In each case a time average over one realisation stands in for an expectation over the ensemble of all possible realisations.",
     "Stationarity does not license that. Stationarity says the distribution does not change over time — but a process can be perfectly stationary and still have each realisation stuck in its own corner of the distribution, so that no amount of data from one run reveals the whole picture.",
-    "ERGODICITY is the extra property that makes time averages converge to ensemble expectations. It is what justifies the whole enterprise, and the standard counterexample in section 1 shows exactly what goes wrong without it.",
+    "ERGODICITY is the extra property that makes time averages converge to ensemble expectations. It is what justifies the whole enterprise, and the standard counterexample in section 2 shows exactly what goes wrong without it.",
     "Four checks before starting."
    ],
    "items": [
@@ -247,7 +302,7 @@
      "refresh": [
       "Topic 7.4 derives this. The decay to zero is the feature that will turn out to matter: memory of the distant past fades, so widely separated stretches of the series are nearly independent and act like separate samples.",
       "The decay is geometric, so it is fast in the mathematical sense but can be slow in practice: at φ = 0.95 the autocorrelation at lag 50 is still 0.077.",
-      "A process whose autocorrelations do NOT decay is the warning sign, and section 1's counterexample has ρₖ = 0.5 at every lag."
+      "A process whose autocorrelations do NOT decay is the warning sign, and section 2's counterexample has ρₖ = 0.5 at every lag."
      ]
     },
     {
@@ -5548,7 +5603,7 @@
    },
    "body": [
     "At φ = 0.9 the ACF reads 0.90, 0.81, 0.73, 0.66, 0.59. Persistent and slow to decay, but decaying. This process IS ergodic, and the sample mean does converge to the process mean.\nIt just converges slowly: at n = 200 the variance of the sample mean is 0.476, against the 0.0263 it would be for independent observations of the same variance. Nearly twenty times larger.",
-    "Now lower φ to 0.5. The ACF becomes 0.50, 0.25, 0.125, 0.0625 — decaying fast. At n = 200 the variance of the mean is 0.0199, close to the 0.0167 that independence would give. Memory fades quickly, so the observations are nearly as informative as independent ones.",
+    "Now lower φ to 0.5. The ACF becomes 0.50, 0.25, 0.125, 0.0625 — decaying fast. At n = 200 the variance of the mean is 0.0199, about three times the 0.0067 that independence would give. Memory fades quickly, so the loss is far smaller than at φ = 0.9: the 200 observations are worth about 67 independent ones.",
     "Raise φ to 0.99. The ACF is almost flat over the plotted lags, which is what a near-unit-root process looks like and also what a NON-ergodic process looks like over a finite window. That similarity is the practical difficulty: ergodicity is an asymptotic property, and no finite sample can settle it.",
     "The distinction is nonetheless real. At φ = 0.99 the autocorrelations do eventually reach zero — ρ₅₀₀ = 0.0066 — so the process forgets, and the sample mean converges. The counterexample's ρₖ = 0.5 never moves. One process is slow; the other never finishes.",
     "The lesson for practice is that near-unit-root and non-ergodic data look alike and both make standard errors computed as σ̂/√n badly misleading. The correction differs — a long-run variance estimator for the first, more realisations for the second — so distinguishing them matters, and it has to be done from knowledge of the process rather than from the data alone."
@@ -6012,6 +6067,34 @@
      "ymin": 0,
      "ymax": 80,
      "caption": "Two hundred observations at φ = 0.9 are worth about eleven independent ones. The formula is a guide, a little low at high persistence."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "The long-run variance of the mean",
+     "alt": "The formula n Var(ȳₙ) → γ₀ [ 1 + 2Σ(k ≥ 1) ρₖ ]. n Var(ȳₙ): its limit for large n; γ₀: what independent data would give; [ 1 + 2Σ(k ≥ 1) ρₖ ]: the price of dependence.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "n Var(ȳₙ)",
+       "label": "its limit for large n",
+       "tone": "ac"
+      },
+      {
+       "text": "→"
+      },
+      {
+       "text": "γ₀",
+       "label": "what independent data would give",
+       "tone": "ok"
+      },
+      {
+       "text": "[ 1 + 2Σ(k ≥ 1) ρₖ ]",
+       "label": "the price of dependence",
+       "tone": "och"
+      }
+     ],
+     "caption": "The autocorrelations must be summable. For AR(1) with φ = 0.5 the bracket is 1.5 ÷ 0.5 = 3, so 300 observations are worth about 100 independent ones."
     }
    ]
   },
@@ -6166,7 +6249,7 @@
       ],
       "hint": "What are the autocovariances of a finite MA beyond its order?"
      },
-     "why": "A finite MA has γₖ exactly zero beyond lag q, so the sufficient condition holds and the process is ergodic. The long-run variance is γ₀ + 2γ₁ = σ²(1 + θ²) − 2θσ² = σ²(1 − θ)², so Var(ȳₙ) ≈ σ²(1 − θ)²/n — smaller than σ²(1+θ²)/n, since the negative γ₁ reduces it."
+     "why": "A finite MA has γₖ exactly zero beyond lag q, so the sufficient condition holds and the process is ergodic. The long-run variance is γ₀ + 2γ₁ = σ²(1 + θ²) − 2θσ² = σ²(1 − θ)², so Var(ȳₙ) ≈ σ²(1 − θ)²/n — smaller than σ²(1+θ²)/n when θ > 0, since γ₁ is then negative."
     }
    ],
    "after": "The structure to carry: ergodicity for the mean is Var(ȳₙ) → 0, the sufficient condition is that the autocovariances decay, and the size of the effect is captured by the long-run variance. Negative autocorrelation helps rather than hurts, and a finite MA is always ergodic."
@@ -6459,10 +6542,10 @@
    "hints": [
     "For (a) and (c), σ²/(1 − φ)².",
     "For (e), γ₀ + 2γ₁ = σ²(1 − θ)².",
-    "For (f), does a random walk have a mean to converge to?"
+    "For (f), is a random walk stationary?"
    ],
    "answer": "(a) 1/0.16 = 6.25. (b) 0.25n, since (1−0.6)/(1+0.6) = 0.25. (c) Long-run variance 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0. (d) 0.25. (e) (1 − 0.5)² = 0.25. (f) The question does not arise — a random walk is not stationary.",
-   "check": "Part (c) is worth doing carefully: σ²/(1−φ)² = 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0 — the variance of the sample mean of 400 observations equals the shock variance, and n_eff is only 400(0.05)/1.95 ≈ 10.\nPart (f) is the trap: ergodicity is defined for a STATIONARY process, and a random walk has a variance that grows with t, so it has no constant mean for a sample mean to converge to. Topic 7.6 shows its sample mean does not settle at all.",
+   "check": "Part (c) is worth doing carefully: σ²/(1−φ)² = 1/0.0025 = 400, so Var(ȳ₄₀₀) ≈ 400/400 = 1.0 — the variance of the sample mean of 400 observations equals the shock variance, and n_eff is only 400(0.05)/1.95 ≈ 10.\nPart (f) is the trap: ergodicity is defined for a STATIONARY process, and a random walk has a variance that grows with t, so it is not stationary, even though without drift its mean is constant. Topic 7.6 shows its sample mean does not settle at all.",
    "solution": [
     {
      "say": "(a), (b) and (c): the AR(1) cases.",
@@ -6476,7 +6559,7 @@
     },
     {
      "say": "(f) The random walk.",
-     "math": "Var(yₜ) = tσ², growing without bound\n⟹ not stationary ⟹ no constant mean to converge to",
+     "math": "Var(yₜ) = tσ², growing without bound\n⟹ not stationary ⟹ ergodicity is not defined for it",
      "why": "Ergodicity is a property of stationary processes, so the question is ill-posed for a random walk. Topic 7.6 shows the sample mean of a random walk does not converge: it is itself a random quantity whose variance grows with n."
     }
    ]

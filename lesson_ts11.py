@@ -64,7 +64,7 @@ S.append({
   {"ask": "Why does forecasting require invertibility?",
    "recall": "Because the shocks εₜ are unobserved and must be reconstructed from the observed past, which the AR(∞) representation does.",
    "refresh": [
-    "An invertible MA can be written εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯, convergent when |θ| < 1. Without that, the shock cannot be computed from the data and no forecast can be formed from observables.",
+    "An invertible MA can be written εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯, convergent when |θ| < 1. Without that, the shock cannot be computed from the data, and you must first switch to the invertible model with the same autocorrelations.",
     "Topic 7.1 established the condition and gave the second reason for it — identifiability, since θ and 1/θ have identical autocorrelations.",
     "So invertibility is not decoration. It is the condition under which the forecast formulas of this lesson are computable at all."]},
   {"ask": "What is the variance of the process, in terms of the weights?",
@@ -132,7 +132,7 @@ S.append({
   {"t": "formula", "h": "The MA(q) case",
    "body": "For an MA(1), yₜ = εₜ − θεₜ₋₁:\n    ŷₜ(1) = −θεₜ,  with error variance σ²\n    ŷₜ(k) = 0 for k ≥ 2,  with error variance σ²(1 + θ²) = γ₀.\nSo an MA(q) is forecastable for exactly q steps and no further — beyond that the forecast is the mean. At θ = 0.6: one-step variance 1 (simulated 0.998), two-step 1.36 (simulated 1.355). Note the one-step forecast needs εₜ, which only invertibility makes computable."},
   {"t": "formula", "h": "Prediction intervals",
-   "body": "Under normality, a (1 − α) interval for yₜ₊ₖ is\n    ŷₜ(k) ± z(α/2) √(σ²Σ(j<k)ψⱼ²).\nThese intervals WIDEN with k, towards ŷ = μ ± z√γ₀. They understate the true uncertainty in practice, because they treat the parameters and σ² as known when both are estimated — a correction that matters most at short horizons and small samples."}],
+   "body": "Under normality, a (1 − α) interval for yₜ₊ₖ is\n    ŷₜ(k) ± z(α/2) √(σ²Σ(j<k)ψⱼ²).\nThese intervals WIDEN with k, towards ŷ = μ ± z√γ₀. They understate the true uncertainty in practice, because they treat the parameters and σ² as known when both are estimated — a correction that matters most in small samples."}],
  "table": {
   "caption": "AR(1) with φ = 0.7, σ² = 1. Forecast multiplier and error variance by horizon, exact against simulation over 400,000 observations.",
   "head": ["k", "multiplier φᵏ", "error variance (exact)", "simulated", "95% half-width"],
@@ -174,7 +174,7 @@ S.append({
    "math": "ŷₜ(k) = φᵏyₜ\nk=1:  0.7(2)    = 1.400\nk=2:  0.49(2)   = 0.980\nk=10: 0.0282(2) = 0.056",
    "why": "The current deviation of 2 decays geometrically. By ten steps the forecast is 0.056 — within 3% of the mean, so the data have stopped being informative at that horizon."},
   {"say": "The error variances.",
-   "math": "Var = σ²(1 − φ^(2k))/(1 − φ²)\nk=1:  (1 − 0.49)/0.51    = 1.0000\nk=2:  (1 − 0.2401)/0.51  = 1.4900\nk=10: (1 − 0.0282)/0.51  = 1.9592",
+   "math": "Var = σ²(1 − φ^(2k))/(1 − φ²)\nk=1:  (1 − 0.49)/0.51    = 1.0000\nk=2:  (1 − 0.2401)/0.51  = 1.4900\nk=10: (1 − 0.0008)/0.51  = 1.9592",
    "why": "Simulated: 0.9990, 1.4839 and 1.9376 — agreement to two or three decimals. Note the one-step variance is exactly σ² = 1: the next shock cannot be anticipated, and no model improves on that."},
   {"say": "The intervals.",
    "math": "half-width = 1.96√Var\nk=1:  1.96(1.0000) = 1.960 ⟹ (−0.560, 3.360)\nk=2:  1.96(1.2207) = 2.393 ⟹ (−1.413, 3.373)\nk=10: 1.96(1.3997) = 2.743 ⟹ (−2.687, 2.799)",
@@ -252,7 +252,7 @@ S.append({
   {"t": "formula", "h": "The forecast update",
    "body": "When yₜ₊₁ arrives, the forecast of yₜ₊ₖ is revised by\n    ŷₜ₊₁(k−1) = ŷₜ(k) + ψₖ₋₁ eₜ(1),\nwhere eₜ(1) = yₜ₊₁ − ŷₜ(1) is the one-step error just observed. So each new observation revises every forecast in proportion to the surprise, with the weight ψₖ₋₁. This is the error-correction structure that topic 7.8's exponential smoothing exhibits in its simplest form."},
   {"t": "step", "h": "What the intervals understate",
-   "body": "The interval ŷ ± z√(σ²Σψⱼ²) treats the coefficients and σ² as known, when both are estimated. Accounting for that widens the interval, and the effect is largest at short horizons and small samples. There is also model uncertainty — the choice of orders — which no conventional interval reflects at all, and which section 1 of topic 7.10 showed can matter more than parameter uncertainty for long-run quantities."},
+   "body": "The interval ŷ ± z√(σ²Σψⱼ²) treats the coefficients and σ² as known, when both are estimated. Accounting for that widens the interval, and the effect is largest in small samples. There is also model uncertainty — the choice of orders — which no conventional interval reflects at all, and which section 1 of topic 7.10 showed can matter more than parameter uncertainty for long-run quantities."},
   {"t": "step", "h": "Non-stationary comparison",
    "body": "For a random walk the k-step forecast is yₜ itself at every horizon and the error variance is kσ², growing without bound — topic 7.6's result. So the two limits of this lesson fail together: the forecast does not revert to a mean, because there is none, and the uncertainty does not settle, because γ₀ is infinite. A trend-stationary series behaves the other way, with forecasts following the trend and bounded error variance about it, and distinguishing the two cases changes the forecast fundamentally."},
   {"t": "def", "h": "Evaluating forecasts",
@@ -289,7 +289,7 @@ S.append({
    "math": "ŷₜ(1) = 0.5(2) + 0.3(1) = 1.0 + 0.3 = 1.3\nŷₜ(2) = 0.5 ŷₜ(1) + 0.3 yₜ = 0.5(1.3) + 0.3(2)\n      = 0.65 + 0.6 = 1.25",
    "why": "Future shocks are set to zero and unavailable future values replaced by their forecasts, while actual values are used where they exist. At the second step yₜ is still an actual observation, which is why it enters directly."},
   {"say": "(b) The MA(2).",
-   "math": "forecastable for q = 2 steps\nψ = (1, −0.4, 0.2)\n3-step variance = σ²(ψ₀² + ψ₁² + ψ₂²) = 1 + 0.16 + 0.04 = 1.20 = γ₀",
+   "math": "forecastable for q = 2 steps\nψ = (1, −0.4, −0.2)\n3-step variance = σ²(ψ₀² + ψ₁² + ψ₂²) = 1 + 0.16 + 0.04 = 1.20 = γ₀",
    "why": "Beyond lag 2 every shock in yₜ₊ₖ is in the future, so the forecast is the mean and the variance is the full γ₀. The limit is attained exactly at k = 3, not approached — which is the MA cut-off appearing in the forecast variance."},
   {"say": "(c) The 90% horizon at φ = 0.9.",
    "math": "1 − φ^(2k) = 0.9\nφ^(2k) = 0.1\n(0.81)ᵏ = 0.1\nk = ln(0.1)/ln(0.81) = (−2.3026)/(−0.2107) = 10.93\n⟹ k = 11",
@@ -321,7 +321,7 @@ S.append({
    "why": "False except for white noise. The interval is ŷ ± z√(σ²Σ(j<k)ψⱼ²), which widens with k towards ±z√γ₀. For an AR(1) the widening factor from one step to the limit is 1/√(1 − φ²) — 1.40 at φ = 0.7 and 2.29 at φ = 0.9. A flat band is a reporting error."},
   {"claim": "Forecasting an MA process requires invertibility.",
    "tf": True,
-   "why": "True. The forecast involves εₜ, which is unobserved, so it must be reconstructed from the data via εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯ — convergent only when |θ| < 1. Without invertibility no forecast can be formed from observables, which is the practical reason topic 7.1 imposes the condition."}]})
+   "why": "True. The forecast involves εₜ, which is unobserved, so it must be reconstructed from the data via εₜ = yₜ + θyₜ₋₁ + θ²yₜ₋₂ + ⋯ — convergent only when |θ| < 1. Without invertibility this sum does not converge, and you must first switch to the invertible model with the same autocorrelations, which is the practical reason topic 7.1 imposes the condition."}]})
 
 S.append({
  "kind": "guided", "id": "s10", "mins": 8,
@@ -405,7 +405,7 @@ S.append({
   {"t": "step", "h": "The optimality argument",
    "body": "Let g(X) be any predictor of Y and write m(X) = E(Y | X). Then\n    E(Y − g)² = E(Y − m + m − g)² = E(Y − m)² + 2E[(Y − m)(m − g)] + E(m − g)².\nThe cross term vanishes: conditioning on X and using E(Y − m | X) = 0 makes it zero. So E(Y − g)² = E(Y − m)² + E(m − g)² ≥ E(Y − m)², with equality only when g = m almost surely."},
   {"t": "step", "h": "Why that applies here",
-   "body": "Taking X to be the observed past and Y to be yₜ₊ₖ gives the result directly. Note that it holds for ANY predictor, linear or not — the conditional expectation is optimal among all functions of the past. For a general linear process the conditional expectation happens to be linear, so the best predictor and the best linear predictor coincide, which is what makes the weight-based formula exact rather than merely best-in-class."},
+   "body": "Taking X to be the observed past and Y to be yₜ₊ₖ gives the result directly. Note that it holds for ANY predictor, linear or not — the conditional expectation is optimal among all functions of the past. For a Gaussian process the conditional expectation is linear, so the best predictor and the best linear predictor coincide, which is what makes the weight-based formula exact rather than merely best-in-class."},
   {"t": "formula", "h": "The AR(2) forecast function",
    "body": "Iterating yₜ = φ₁yₜ₋₁ + φ₂yₜ₋₂ + εₜ with future shocks at zero gives\n    ŷₜ(k) = φ₁ŷₜ(k−1) + φ₂ŷₜ(k−2)   for k ≥ 3,\nthe same difference equation the autocorrelations satisfy, with characteristic equation z² − φ₁z − φ₂ = 0. So the forecast function has the same three regimes as the ACF: two decaying exponentials, a repeated root, or a damped sine when the roots are complex."},
   {"t": "step", "h": "What that means for a forecast chart",

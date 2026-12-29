@@ -65,8 +65,8 @@ q(7, "multi", "moderate",
               "Regular statistical audits.",
               "Reform of the Collection of Statistics Act."],
   verdicts={"A": {"tf": True, "why": "Recommended — and never enacted."},
-            "B": {"tf": True, "why": "Recommended and implemented as the National Statistician."},
-            "C": {"tf": True, "why": "Recommended; regular audits were not instituted."},
+            "B": {"tf": True, "why": "Recommended as a National Statistician; the post was created as Chief Statistician of India."},
+            "C": {"tf": True, "why": "Recommended; the mandate of the later NSC includes statistical audit."},
             "D": {"tf": True, "why": "Recommended and implemented as the Collection of Statistics Act, 2008."}})
 
 q(8, "single", "moderate",

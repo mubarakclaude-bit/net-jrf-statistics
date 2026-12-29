@@ -101,7 +101,7 @@ S.append({
   "Step to n = 2 — the case June 2026's question uses. A peak appears away from the origin, and the density at zero drops to zero. Gamma(2, λ) is the distribution of X + Y, which is what the marked answer gave; the question asked for X GIVEN that sum, which is a different object entirely.",
   "Keep raising n and watch two things at once. The mean n/λ and the variance n/λ² both grow linearly, so the curve slides right and widens — but the RELATIVE spread sd/mean = 1/√n shrinks, which is why the shape tightens in proportion.",
   "The skewness readout is 2/√n: 2 at n = 1, 1.41 at n = 2, 0.89 at n = 5, 0.63 at n = 10, 0.37 at n = 30. The teal normal curve converges on the Gamma at exactly that rate — the central limit theorem arriving, with its speed shown on a slider.",
-  "Change λ at fixed n and note what does NOT change: the skewness. The rate rescales the horizontal axis and nothing else, because λ is a scale parameter. Only the shape parameter n changes the shape."],
+  "Change λ at fixed n and note what does NOT change: the skewness. The rate rescales the horizontal axis and nothing else, because λ is a rate: its inverse 1/λ is the scale. Only the shape parameter n changes the shape."],
  "ask": {
   "q": "The skewness is 2/√n regardless of λ. Why does changing the rate leave the shape untouched?",
   "nudge": "If S ~ Gamma(n, λ), what is the distribution of λS? Which parameter survives that rescaling?"}})
@@ -174,9 +174,9 @@ S.append({
    "math": "X | X + Y = s  ~  Uniform(0, s)\nat s = 2:  Uniform(0, 2)\n⟹ option C",
    "why": "Option D, Gamma(2, λ), is the sum's distribution; option A is an exponential, which has unbounded support and so cannot be right for a variable confined to (0, 2); option B is a Beta with the parameters misused."},
   {"say": "Check it against a simulation.",
-   "math": "600,000 pairs at λ = 1.5, keeping those with |X+Y − 2| < 0.02 (5,397 draws)\nsample mean 1.0051   (Uniform(0,2) mean 1)\nsample sd   0.5772   (2/√12 = 0.5774)\ndeciles 0.207, 0.499, 1.009, 1.511, 1.792 against 0.2, 0.5, 1.0, 1.5, 1.8\nKolmogorov–Smirnov p = 0.230",
+   "math": "600,000 pairs at λ = 1.5, keeping those with |X+Y − 2| < 0.02 (5,397 draws)\nsample mean 1.0051   (Uniform(0,2) mean 1)\nsample sd   0.5772   (2/√12 = 0.5774)\n10th, 25th, 50th, 75th, 90th percentiles 0.207, 0.499, 1.009, 1.511, 1.792 against 0.2, 0.5, 1.0, 1.5, 1.8\nKolmogorov–Smirnov p = 0.230",
    "why": "Flat across the whole interval, not merely right on average — the quantiles match throughout. A mean of 1 alone would also be consistent with a symmetric distribution peaked at the centre, so the quantiles are the check that matters."}],
- "after": "Two things to carry. The joint density of independent exponentials depends only on the sum, which makes every conditional-given-the-sum question in this family uniform. And the answer has no λ in it, which is worth noticing as a check: if your answer to a 'given the total' question still contains the rate, something has not cancelled that should have."})
+ "after": "Two things to carry. The joint density of independent exponentials with one common rate depends only on the sum. For two variables this makes X given the sum uniform; for three or more the whole vector is uniform over its possible values, but a single Xᵢ is not. And the answer has no λ in it, which is worth noticing as a check: if your answer to a 'given the total' question still contains the rate, something has not cancelled that should have."})
 
 S.append({
  "kind": "recall", "id": "s5", "mins": 2,

@@ -143,6 +143,12 @@ LES = {
    "cards":[["<front>","<back>"]],              # [front, back] pairs only
    "tricks":["<3+ mnemonics>"], "shortcuts":["<3+ values worth memorising>"],
    "remember":["<2+ 'if you remember nothing else' lines>"]},
+ "overview":{                                  # opens the lesson's own page; lengths are tested
+   "idea":"<the topic in one plain sentence, 26 words at most>",
+   "why":"<where it is used or what it unlocks, 22 words at most>",
+   "level":2, "levelWhy":"<1 gentle, 2 moderate, 3 demanding: say why>",
+   "look":{"rows":[["<label>",["<cell>",["<marked cell>","<its tag>"]]]], "note":"<what the rows show>"},   # computed, not invented
+   "route":[["<scene id>","<what to do there>"]]},   # 4-7 steps, without the mastery test
  "howto":"<how to use this lesson: which scenes are the lesson if short of time, what it "
          "deliberately does NOT cover because another topic owns it>",
  "refs":[{"title":"<...>","where":"<exact chapter or lecture>","site":"<author or site>",

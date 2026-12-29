@@ -51,7 +51,7 @@ S.append({
    "recall": "γₖ = Cov(yₜ, yₜ₊ₖ), which for a stationary process depends only on the lag k.",
    "refresh": [
     "γ₀ = Var(yₜ) is the process variance, and γₖ = γ₋ₖ by symmetry.",
-    "For white noise γ₀ = σ² and γₖ = 0 for every k ≠ 0. For an AR(1), γₖ = σ²φᵏ/(1 − φ²).",
+    "For white noise γ₀ = σ² and γₖ = 0 for every k ≠ 0. For an AR(1), γₖ = σ²φᵏ/(1 − φ²) for k ≥ 0.",
     "Stationarity is what makes the whole topic possible: a non-stationary process has no single autocovariance function and therefore no spectral density."]},
   {"ask": "What is the spectral density, in one sentence?",
    "recall": "The Fourier transform of the autocovariance function: f(ω) = (1/2π) Σₖ γₖ e^(−iωk).",
@@ -358,7 +358,7 @@ S.append({
   {"t": "step", "h": "Diagnostics on residuals",
    "body": "After fitting a model the residuals should be white noise, which in the frequency domain means a flat spectrum. The cumulative periodogram test checks exactly that, complementing the Ljung–Box test in the time domain. A peak surviving in the residual spectrum points to unmodelled periodicity."},
   {"t": "step", "h": "The Wold decomposition and linear filters (topic 7.10)",
-   "body": "Any stationary process can be written as a linear filter applied to white noise, and the spectral density of a filtered process is |transfer function|² times the input spectrum. That single multiplication rule is why the frequency domain is convenient for filters, and it is where the AR and MA densities of this lesson come from: both are |polynomial in e^(−iω)|² applied to a flat input."},
+   "body": "Any stationary process with no perfectly predictable part can be written as a linear filter applied to white noise, and the spectral density of a filtered process is |transfer function|² times the input spectrum. That single multiplication rule is why the frequency domain is convenient for filters, and it is where the AR and MA densities of this lesson come from: both are |polynomial in e^(−iω)|² applied to a flat input."},
   {"t": "step", "h": "In other fields",
    "body": "The same mathematics is used for signal processing, acoustics, geophysics and the analysis of brain recordings, where the frequency content IS the quantity of interest rather than a convenience. In those settings a spectral estimate is the primary output, and the window choice of section 8 is a routine practical decision."},
   {"t": "def", "h": "The common thread",

@@ -74,6 +74,8 @@ L.scenes.forEach((s, i) => {
   });
   if (!(s.table.rows || []).length) house.push("scene " + (i + 1) + " table has no rows");
 });
+if (!L.overview && !/^pe\d/.test(L.moduleId)) advisory.push("no overview (idea, why, level, look, route): the lesson's own page opens with it");
+(L.overview ? L.overview.route : []).forEach(r => { if (!L.scenes.some(s => s.id === r[0])) house.push("overview route names scene " + r[0] + ", which does not exist"); });
 if (!L.howto) (atV41 ? house : advisory).push("no 'how to use this lesson' note");
 if (!L.scenes.filter(s => s.flow).length) house.push("no flow diagram anywhere");
 if (L.scenes.filter(s => s.scenario).length < 2) house.push("fewer than 2 scenarios");

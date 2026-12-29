@@ -46,6 +46,8 @@ const server = http.createServer((q, r) => {
     // A feature normally lives at #f-<id>; one that "replaces" a built-in view lives at that view's own route.
     const route = manifest.replaces || "f-" + id;
     const t = { id, page, expect, open: async () => {
+      // after a reload the learner is signed in again a moment later; until then the store has nothing to give
+      await page.waitForFunction(() => typeof S !== "undefined" && S.authed && S.uid, null, { timeout: 20000 });
       await page.evaluate(r => { location.hash = "#" + r; }, route);
       await page.waitForSelector("#v-" + route + ".on", { timeout: 10000 });
       await page.waitForTimeout(250);

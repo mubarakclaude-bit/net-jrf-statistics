@@ -65,7 +65,7 @@ S.append({
  "title": "Why stop early",
  "objective": "See that a fixed sample size wastes observations when the answer is already obvious.",
  "body": [
-  "A fixed-sample test is designed for the worst case. The sample size is chosen so that even when the truth sits awkwardly between the two hypotheses, the error rates are met. When the truth is nowhere near the boundary, that sample size is far more than needed.",
+  "A fixed-sample test is designed for the worst case. The sample size is chosen so that the error rates α and β are met exactly at the two hypotheses, p₀ and p₁. When the truth lies well beyond either of them, that sample size is far more than needed.",
   "Think about what happens in practice. You test twenty-two items because the formula said twenty-two, and the first six are all defective. You already know. The remaining sixteen tests tell you nothing you did not know after six, and if each test destroys the item or costs money, those sixteen are pure waste.",
   "The sequential test formalises stopping when you know. After each observation it compares the accumulated evidence with two thresholds: one high enough to conclude H₁, one low enough to conclude H₀. Between them, it takes another observation.",
   "What you give up is predictability. You cannot tell the supplier how many items you will test, only what it will average. For destructive or expensive testing that trade is usually worth making, which is why this test was invented for wartime munitions inspection and still lives in quality control."],
@@ -116,7 +116,7 @@ S.append({
   {"t": "formula", "h": "The log form, which is what you actually compute with",
    "body": "Taking logarithms turns the product into a sum:\n    log B < log Λₙ < log A   continue\nwhere log Λₙ = Σ zᵢ and zᵢ is the log-ratio contributed by observation i. For Bernoulli trials with Sₙ successes in n trials,\n    log Λₙ = Sₙ log(p₁/p₀) + (n − Sₙ) log((1 − p₁)/(1 − p₀))."},
   {"t": "step", "h": "The two boundaries as straight lines",
-   "body": "Rearranging the log inequalities for Sₙ gives two parallel lines in the (n, Sₙ) plane:\n    accept H₀ when  Sₙ ≤ −b + s n\n    reject H₀ when  Sₙ ≥  a + s n\nwith common slope s = log((1 − p₀)/(1 − p₁)) / log(p₁(1 − p₀)/(p₀(1 − p₁))), and intercepts a = log A / k and b = −log B / k where k is that same denominator. The slope depends only on the two hypotheses; the intercepts carry the two error rates. That is why changing α moves one line without tilting it."}],
+   "body": "Rearranging the log inequalities for Sₙ gives two parallel lines in the (n, Sₙ) plane:\n    accept H₀ when  Sₙ ≤ −b + s n\n    reject H₀ when  Sₙ ≥  a + s n\nwith common slope s = log((1 − p₀)/(1 − p₁)) / log(p₁(1 − p₀)/(p₀(1 − p₁))), and intercepts a = log A / k and b = −log B / k where k is that same denominator. The slope depends only on the two hypotheses; the intercepts carry the two error rates. That is why changing α moves the lines without tilting them: the reject line a lot, the accept line only a little."}],
  "flow": {
   "title": "One cycle of the test",
   "alt": "Flow chart of the sequential probability ratio test",
@@ -267,7 +267,7 @@ S.append({
    "why": "Two negatives give a positive. About 11 observations on a good lot."},
   {"say": "(c) The ASN under H₁.",
    "math": "numerator = 0.90(2.890372) + 0.10(−2.251292)\n          = 2.601335 − 0.225129 = 2.376206\nE(N | H₁) = 2.376206 / 0.192042 = 12.37",
-   "why": "About 12 observations on a bad lot. Slightly more than under H₀ here, because the failure step is smaller in magnitude than the success step."},
+   "why": "About 12 observations on a bad lot. Slightly more than under H₀ here, because α is smaller than β, which puts the reject boundary (2.89) farther from 0 than the accept boundary (−2.25)."},
   {"say": "(d) Compare with the fixed-sample test.",
    "math": "fixed-sample n = 22   (from the opening checks)\nsequential: 10.85 under H₀, 12.37 under H₁\nsaving ≈ 51% under H₀, ≈ 44% under H₁",
    "why": "Half the data for the same two error rates. This is the result that justifies the whole method, and it is the number to quote if a question asks why one would use an SPRT at all."}]})
@@ -381,7 +381,7 @@ S.append({
   {"t": "step", "h": "Where the approximation enters",
    "body": "The step from inequality to equality assumes Λ equals A exactly at the stopping point. It does not: the walk takes a discrete step and lands somewhere at or beyond the boundary. That excess is the overshoot, and it is why A = (1 − β)/α is an approximation rather than an identity. The approximation is good when the individual steps are small relative to the gap between the boundaries, which is the case when α and β are small."},
   {"t": "formula", "h": "What the inequalities give",
-   "body": "Running the same argument in both directions with A and B set to their nominal values gives, for the true error rates,\n    α' ≤ α/(1 − β)   and   β' ≤ β/(1 − α),\nand adding them yields the practical statement\n    α' + β' ≤ α + β."},
+   "body": "Running the same argument in both directions with A and B set to their nominal values gives, for the true error rates,\n    α' ≤ α/(1 − β)   and   β' ≤ β/(1 − α),\nwhich come from α'(1 − β) ≤ α(1 − β') and β'(1 − α) ≤ β(1 − α'). Adding this last pair yields the practical statement\n    α' + β' ≤ α + β."},
   {"t": "step", "h": "Reading that inequality",
    "body": "The test is never worse than advertised in TOTAL error, but the split can move: the realised α' might exceed α slightly while β' falls below β by at least as much. For α = 0.05 and β = 0.10 the bounds are α' ≤ 0.0556 and β' ≤ 0.1053 — close enough that the nominal values are reported in practice. For large error rates, or for a discrete observation whose step size is comparable with the corridor width, the discrepancy is worth computing."},
   {"t": "step", "h": "The practical consequence, and the honest report",
