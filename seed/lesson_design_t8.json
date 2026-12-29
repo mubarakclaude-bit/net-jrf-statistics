@@ -6,9 +6,9 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.11",
+  "version": "4.12",
   "status": "approved",
-  "estMin": 100,
+  "estMin": 109,
   "overview": {
     "idea": "Whether a block design lets you compare every pair of treatments, and how cleanly.",
     "why": "A disconnected design leaves some comparisons impossible, whatever the sample size.",
@@ -70,7 +70,8 @@
     "Use the treatment concurrence graph to reason about connectedness.",
     "Interpret the information matrix C=R−NK⁻¹N′ and the rank condition rank(C)=v−1.",
     "Explain orthogonality of treatment and block contrasts in complete block and Latin-square layouts.",
-    "Distinguish connectedness, balance and orthogonality."
+    "Distinguish connectedness, balance and orthogonality.",
+    "Recover inter-block information and combine it with the intra-block estimate."
   ],
   "prereq": [
     {
@@ -159,7 +160,8 @@
       "Connectedness does not require BIBD pair balance.",
       "Orthogonality: centred contrast cross-products are zero.",
       "Complete RBD: treatment and block contrasts are orthogonal.",
-      "Latin square: treatment contrasts are orthogonal to row and column contrasts."
+      "Latin square: treatment contrasts are orthogonal to row and column contrasts.",
+      "Inter-block: τ̃ᵢ = (Pᵢ − rG/b)/(r − λ), variance of a difference 2k(σ² + kσ_b²)/(r − λ). Weight it with the intra-block estimate by 1/variance."
     ],
     "cards": [
       [
@@ -224,7 +226,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: adjusted treatment totals and the reduced normal equations for non-orthogonal data (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 340-354). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.12, December 2026: added inter-block analysis and recovery of inter-block information, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: adjusted treatment totals and the reduced normal equations for non-orthogonal data (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 340-354). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -1435,6 +1437,122 @@
         }
       ],
       "after": "Orthogonality. That is why ordinary treatment means can be compared directly in a complete RBD, but must be adjusted for blocks in an incomplete one."
+    },
+    {
+      "kind": "theory",
+      "id": "interblock",
+      "mins": 9,
+      "title": "Inter-block analysis: the information in the block totals",
+      "objective": "Estimate treatment effects from block totals and combine them with the intra-block estimates.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Two sources of information",
+          "body": "The usual analysis compares plots inside the same block. That is the intra-block analysis.\nIn an incomplete design the blocks hold different sets of treatments. So the block totals also differ because of the treatments. If blocks are a random sample, with block effects of mean 0 and variance σ_b², these totals give a second estimate. That is the inter-block analysis."
+        },
+        {
+          "t": "formula",
+          "h": "The intra-block estimate in a BIBD",
+          "body": "τ̂ᵢ = kQᵢ/(λv), where Qᵢ is the adjusted treatment total.\nThe variance of a difference between two treatments is\n    2kσ²/(λv).\nOnly the plot error σ² enters, because the block effects cancel inside a block."
+        },
+        {
+          "t": "step",
+          "h": "The inter-block estimate",
+          "body": "Let Pᵢ be the sum of the totals of the r blocks that contain treatment i, and G the grand total. Least squares on the b block totals gives\n    τ̃ᵢ = (Pᵢ − rG/b)/(r − λ).\nA block total has variance k(σ² + kσ_b²), so a difference has variance\n    2k(σ² + kσ_b²)/(r − λ).\nThis is larger, because the block effects do not cancel."
+        },
+        {
+          "t": "formula",
+          "h": "Recovery of inter-block information",
+          "body": "The two estimates are uncorrelated. Combine them with weights equal to 1/variance:\n    w₁ = λv/(kσ²)\n    w₂ = (r − λ)/(k(σ² + kσ_b²))\n    τ*ᵢ = (w₁τ̂ᵢ + w₂τ̃ᵢ)/(w₁ + w₂).\nIn words: the more precise estimate gets the larger weight, and the combined estimate is better than either one."
+        },
+        {
+          "t": "assume",
+          "h": "Where σ_b² comes from",
+          "body": "In practice both variances are estimated from the ANOVA table. The mean square for blocks, adjusted for treatments, has expected value\n    σ² + σ_b²(bk − v)/(b − 1).\nSet this equal to the observed mean square and solve for σ_b². Use 0 if the answer is negative. If blocks are fixed effects, there is nothing to recover."
+        }
+      ],
+      "ask": {
+        "q": "Block effects vary a great deal, so σ_b² is very large. What happens to w₂, and which estimate is left?",
+        "nudge": "Put a large σ_b² into the denominator of w₂."
+      },
+      "visuals": [
+        {
+          "id": "intra-inter",
+          "kind": "compare",
+          "title": "The same experiment, analysed twice",
+          "alt": "Two columns. Intra-block uses differences inside blocks, blocks fixed or random, variance 2kσ²/(λv). Inter-block uses block totals, needs random blocks, variance 2k(σ² + kσ_b²)/(r − λ).",
+          "at": 2,
+          "cols": [
+            {
+              "h": "Intra-block",
+              "tone": "ok",
+              "items": [
+                "Uses differences inside a block",
+                "Blocks fixed or random",
+                "Block effects cancel",
+                "Variance 2kσ²/(λv)"
+              ]
+            },
+            {
+              "h": "Inter-block",
+              "tone": "och",
+              "items": [
+                "Uses totals of whole blocks",
+                "Blocks must be random",
+                "Block effects stay in",
+                "Variance 2k(σ² + kσ_b²)/(r − λ)"
+              ]
+            }
+          ],
+          "caption": "Recovery of inter-block information means using both columns, weighted by their precision."
+        }
+      ]
+    },
+    {
+      "kind": "worked",
+      "id": "interblockw",
+      "mins": 9,
+      "ext": true,
+      "title": "Worked: combine the intra-block and inter-block estimates",
+      "objective": "Carry one treatment difference through both analyses and combine them.",
+      "problem": "Four treatments are compared in 6 blocks of two. Each treatment is used 3 times, and each pair meets once. The yields are\n    block 1: treatment 1 gives 10, treatment 2 gives 14\n    block 2: treatment 1 gives 9, treatment 3 gives 15\n    block 3: treatment 1 gives 12, treatment 4 gives 13\n    block 4: treatment 2 gives 17, treatment 3 gives 16\n    block 5: treatment 2 gives 15, treatment 4 gives 12\n    block 6: treatment 3 gives 20, treatment 4 gives 15\nTake σ² = 4 and σ_b² = 6. Estimate τ₁ − τ₂.",
+      "steps": [
+        {
+          "say": "Find the totals.",
+          "math": "T₁ = 10 + 9 + 12 = 31\nT₂ = 14 + 17 + 15 = 46\nblock totals: 24, 24, 25, 33, 27, 35\nG = 168",
+          "why": "Both analyses start from the treatment totals and the block totals."
+        },
+        {
+          "say": "Add the block totals for each treatment.",
+          "math": "P₁ = 24 + 24 + 25 = 73\nP₂ = 24 + 33 + 27 = 84",
+          "why": "Pᵢ collects the blocks that treatment i was in."
+        },
+        {
+          "say": "Intra-block estimates.",
+          "math": "Q₁ = 31 − 73/2 = −5.5\nQ₂ = 46 − 84/2 = 4\nτ̂₁ = 2(−5.5)/4 = −2.75\nτ̂₂ = 2(4)/4 = 2\nτ̂₁ − τ̂₂ = −4.75",
+          "why": "v = 4, k = 2 and λ = 1, so k/(λv) = 2/4. Qᵢ takes out the average of the blocks, so block effects are gone."
+        },
+        {
+          "say": "Inter-block estimates.",
+          "math": "rG/b = 3 × 168/6 = 84\nr − λ = 2\nτ̃₁ = (73 − 84)/2 = −5.5\nτ̃₂ = (84 − 84)/2 = 0\nτ̃₁ − τ̃₂ = −5.5",
+          "why": "This uses the block totals only."
+        },
+        {
+          "say": "Find the variance of each difference.",
+          "math": "intra: 2 × 2 × 4/4 = 4\ninter: 2 × 2 × (4 + 2 × 6)/2 = 32",
+          "why": "The block variance makes the second estimate eight times as variable."
+        },
+        {
+          "say": "Combine with weights 1/variance.",
+          "math": "weights 1/4 and 1/32, in the ratio 8 : 1\nestimate = (8(−4.75) + 1(−5.5))/9 = −4.83\nvariance = 1/(1/4 + 1/32) = 3.56",
+          "why": "The combined variance, 3.56, is below 4. The gain is small here because the blocks vary a lot."
+        }
+      ],
+      "after": "The estimate moves from −4.75 to −4.83, and its variance falls from 4 to 3.56. A direct generalised least-squares fit with random blocks gives the same answer.",
+      "ask": {
+        "q": "If σ_b² were 0, what would the inter-block variance be, and what weights would you use?",
+        "nudge": "Put σ_b² = 0 in 2k(σ² + kσ_b²)/(r − λ). You get 2 × 2 × 4/2 = 8, so the weights are 2 : 1."
+      }
     },
     {
       "kind": "summary",

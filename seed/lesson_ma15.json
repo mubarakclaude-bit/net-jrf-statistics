@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Linear algebra → Orthogonality and orthonormal bases",
  "engine": "B",
  "engineName": "Mathematics — projections and orthogonal coordinates",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 105,
+ "estMin": 113,
  "overview": {
   "idea": "How to turn any set of independent vectors into perpendicular ones of length 1.",
   "why": "Least squares, principal components and orthogonal contrasts all use perpendicular directions.",
@@ -77,7 +77,8 @@
   "Apply Gram–Schmidt to an independent set.",
   "Construct an orthonormal basis for a span.",
   "Verify whether a square matrix is orthogonal.",
-  "Use norm, inner-product and determinant properties of orthogonal matrices."
+  "Use norm, inner-product and determinant properties of orthogonal matrices.",
+  "Locate the characteristic roots of orthogonal, symmetric and skew-symmetric matrices."
  ],
  "prereq": [
   {
@@ -117,7 +118,8 @@
    "Orthogonal matrices preserve norms and inner products.",
    "det(Q)=±1.",
    "For an orthonormal basis, coordinates are dot products.",
-   "Gram–Schmidt preserves the original span."
+   "Gram–Schmidt preserves the original span.",
+   "Roots: symmetric real, skew-symmetric 0 or purely imaginary, orthogonal of modulus 1."
   ],
   "cards": [
    [
@@ -221,7 +223,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). Corrected: the length of (1, 1) is √2. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
+ "provenance": "v1.10, December 2026: added characteristic roots of orthogonal and skew-symmetric matrices, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). Corrected: the length of (1, 1) is √2. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1051,6 +1053,80 @@
       }
      ],
      "caption": "Both have det² = 1. The sign tells rotation from reflection."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "roots",
+   "mins": 8,
+   "title": "Characteristic roots of orthogonal, symmetric and skew-symmetric matrices",
+   "objective": "Say where the characteristic roots of each type can lie, and use this to rule out options.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Orthogonal: every root has modulus 1",
+     "body": "Let Qx = λx with x ≠ 0. An orthogonal Q keeps lengths, so\n    ‖x‖ = ‖Qx‖ = |λ|‖x‖.\nDivide by ‖x‖ to get |λ| = 1. The root may be complex. The only possible REAL roots are 1 and −1."
+    },
+    {
+     "t": "step",
+     "h": "Rotations have complex roots",
+     "body": "The rotation of the plane through angle θ has roots cos θ ± i sin θ.\n    90°: ± i\n    60°: 0.5 ± 0.866i\nEach has modulus 1. The reflection that swaps x and y has roots 1 and −1."
+    },
+    {
+     "t": "formula",
+     "h": "Three families compared",
+     "body": "symmetric (Aᵀ = A): every root is real\nskew-symmetric (Aᵀ = −A): every root is 0 or purely imaginary\northogonal (QᵀQ = I): every root has modulus 1\nThe entries are real in all three. For the skew-symmetric matrix with rows (0, 2) and (−2, 0) the roots are ± 2i."
+    },
+    {
+     "t": "step",
+     "h": "Odd order gives a real root",
+     "body": "Complex roots of a real matrix come in conjugate pairs. So a 3×3 orthogonal matrix has at least one real root, 1 or −1. If det Q = 1, then 1 is a root: a rotation in space has an axis.\nThe trace gives the angle, since trace = 1 + 2cos θ. For the matrix that moves x to y, y to z and z to x the trace is 0, so cos θ = −1/2 and θ = 120°."
+    },
+    {
+     "t": "def",
+     "h": "From skew-symmetric to orthogonal",
+     "body": "If A is real and skew-symmetric, −1 is never a root of A. So I + A has an inverse, and\n    Q = (I − A)(I + A)⁻¹\nis orthogonal. For A with rows (0, 2) and (−2, 0), Q has rows (−0.6, −0.8) and (0.8, −0.6)."
+    }
+   ],
+   "ask": {
+    "q": "A real 3×3 orthogonal matrix has determinant 1 and trace 0. What are its three characteristic roots?",
+    "nudge": "One root is 1. The other two are cos θ ± i sin θ with 1 + 2cos θ = 0."
+   },
+   "visuals": [
+    {
+     "id": "three-families",
+     "kind": "compare",
+     "title": "Where the roots can lie",
+     "alt": "Three columns. Symmetric: on the real line, example roots 1 and −1 of the swap matrix. Skew-symmetric: on the imaginary line, example ±2i. Orthogonal: on the unit circle, example ±i.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "Symmetric",
+       "tone": "ok",
+       "items": [
+        "On the real line",
+        "Example: 1 and −1"
+       ]
+      },
+      {
+       "h": "Skew-symmetric",
+       "tone": "och",
+       "items": [
+        "On the imaginary line",
+        "Example: ± 2i"
+       ]
+      },
+      {
+       "h": "Orthogonal",
+       "tone": "ac",
+       "items": [
+        "On the circle |λ| = 1",
+        "Example: ± i"
+       ]
+      }
+     ],
+     "caption": "The swap matrix is both symmetric and orthogonal, so its roots are real and of modulus 1: they can only be 1 and −1."
     }
    ]
   },

@@ -6,9 +6,9 @@
  "breadcrumb": "Mathematics → Calculus → Taylor approximation and continuity",
  "engine": "B",
  "engineName": "Mathematics — approximation, limits and global continuity",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 105,
+ "estMin": 113,
  "overview": {
   "idea": "Replace a complicated function by a polynomial near a point, and know the error.",
   "why": "The delta method, score expansions and many limits rest on it.",
@@ -77,7 +77,8 @@
   "Use the Lagrange remainder to bound approximation error.",
   "Apply L'Hôpital's rule to valid 0/0 and ∞/∞ forms.",
   "Rewrite other indeterminate forms before applying limit rules.",
-  "Distinguish pointwise continuity from uniform continuity."
+  "Distinguish pointwise continuity from uniform continuity.",
+  "Use the properties of monotone functions: jumps, inverses and integrability."
  ],
  "prereq": [
   {
@@ -117,7 +118,8 @@
    "Rewrite 0·∞, ∞−∞ and indeterminate powers first.",
    "Uniform continuity: one δ works for all x,y in the domain.",
    "Continuous on [a,b] ⇒ uniformly continuous (Heine–Cantor).",
-   "x² is continuous but not uniformly continuous on R."
+   "x² is continuous but not uniformly continuous on R.",
+   "A monotone function has only jump discontinuities, at most countably many, and is Riemann integrable on [a, b]."
   ],
   "cards": [
    [
@@ -221,7 +223,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include eˣ and cos x Maclaurin polynomials, standard L'Hôpital limits and a sequence proof of non-uniform continuity for x² on R. Not production-approved.",
+ "provenance": "v1.10, December 2026: added monotone functions, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: Taylor exp and sin animations, remainder bound, L'Hopital ratios, delta needed; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include eˣ and cos x Maclaurin polynomials, standard L'Hôpital limits and a sequence proof of non-uniform continuity for x² on R. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -5686,6 +5688,85 @@
      "say": "Conclude.",
      "math": "x² is not uniformly continuous on R.",
      "why": "The sequence criterion contradicts uniform continuity."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "monotone",
+   "mins": 8,
+   "title": "Monotone functions",
+   "objective": "Use the special properties of functions that only go up or only go down.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Only up, or only down",
+     "body": "f is increasing if x < y gives f(x) ≤ f(y), and strictly increasing if it gives f(x) < f(y). Reverse the second inequality for decreasing. A function that is one or the other is monotone.\nEvery distribution function F(x) = P(X ≤ x) is increasing."
+    },
+    {
+     "t": "formula",
+     "h": "The derivative test, on an interval",
+     "body": "f′(x) ≥ 0 at every point ⇔ f is increasing\nf′(x) > 0 at every point ⇒ f is strictly increasing\nThe second arrow does not reverse: x³ is strictly increasing, but its derivative is 0 at x = 0.\nThe word interval matters. For f(x) = −1/x the derivative 1/x² is positive wherever it exists, yet f(−1) = 1 and f(1) = −1."
+    },
+    {
+     "t": "step",
+     "h": "Only jumps, and only countably many",
+     "body": "At every point a monotone function has a limit from the left and a limit from the right. So its only possible discontinuity is a jump.\nEach jump skips an interval of values, and these intervals do not overlap. Choose one rational number in each. The rationals are countable, so the jumps are countable too."
+    },
+    {
+     "t": "step",
+     "h": "Inverse functions",
+     "body": "A continuous, strictly monotone function on an interval has an inverse, which is also continuous and strictly monotone.\nTake f(x) = x³ + x. Here f′(x) = 3x² + 1 > 0, so the inverse exists. Since f(1) = 2,\n    (f⁻¹)′(2) = 1/f′(1) = 1/4."
+    },
+    {
+     "t": "step",
+     "h": "Every monotone function on [a, b] is Riemann integrable",
+     "body": "Cut [a, b] into n equal parts. The upper sum minus the lower sum is\n    (b − a)|f(b) − f(a)|/n,\nbecause the steps add up to the total rise. This goes to 0 as n grows. For x² on [0, 1] with n = 100 the gap is 0.01."
+    }
+   ],
+   "ask": {
+    "q": "Can an increasing function on [0, 1] be discontinuous at every irrational number?",
+    "nudge": "How many jumps can a monotone function have, and how many irrationals are there?"
+   },
+   "visuals": [
+    {
+     "id": "floor-steps",
+     "kind": "chart",
+     "title": "The largest whole number not above x: increasing, with jumps",
+     "alt": "A step function on 0 to 4. It is 0 up to 1, 1 up to 2, 2 up to 3 and 3 after that, with a jump of 1 at x = 1, 2 and 3.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "largest whole number ≤ x",
+       "x": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3.99
+       ],
+       "y": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 3.5,
+     "caption": "Between jumps the function is flat. At each jump both one-sided limits exist, and they differ by 1."
     }
    ]
   },

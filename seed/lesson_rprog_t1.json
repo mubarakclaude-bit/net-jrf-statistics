@@ -6,9 +6,9 @@
  "breadcrumb": "Module 9 · R Programming · Vector ordering and position functions",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.6",
+ "version": "1.7",
  "status": "review",
- "estMin": 55,
+ "estMin": 77,
  "overview": {
   "idea": "Five R functions that answer different questions about the same vector.",
   "why": "Output questions depend on knowing whether R returns values or positions.",
@@ -92,7 +92,8 @@
   "Use order() as a permutation to reorder vectors.",
   "Interpret which() and distinguish positions from values.",
   "Interpret range() and calculate statistical range.",
-  "Avoid one-based indexing, ties and missing-value traps."
+  "Avoid one-based indexing, ties and missing-value traps.",
+  "Evaluate arithmetic, logical, seq(), rep() and string expressions in R."
  ],
  "prereq": [
   {
@@ -135,7 +136,8 @@
    "R indexing starts at 1; positions and values are not interchangeable.",
    "Tied values receive average ranks unless ties.method is specified.",
    "sort removes NA by default; range needs na.rm=TRUE to ignore NA.",
-   "sort=values; order=permutation; rank=standing; which=TRUE positions."
+   "sort=values; order=permutation; rank=standing; which=TRUE positions.",
+   "rep(x, times = 2) repeats the whole vector; rep(x, each = 2) repeats every element. nchar() counts characters, length() counts elements."
   ],
   "cards": [
    [
@@ -244,7 +246,7 @@
    "q": 48
   }
  ],
- "provenance": "v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s7, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: added 5 visuals (four-answers table, order permutation table, tie methods table, which versus values table, range number line); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t1 (Apply, importance 2, estimated 0.67 questions and 1.3 marks). Anchored to June 2026 Paper 2 Q16; repository study variants j26v-q16-01 to -05 cover sort, order, rank, range and which.",
+ "provenance": "v1.7, December 2026: added arithmetic, logical operators, seq, rep and strings, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py and .R). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s7, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: added 5 visuals (four-answers table, order permutation table, tie methods table, which versus values table, range number line); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t1 (Apply, importance 2, estimated 0.67 questions and 1.3 marks). Anchored to June 2026 Paper 2 Q16; repository study variants j26v-q16-01 to -05 cover sort, order, rank, range and which.",
  "scenes": [
   {
    "kind": "foundation",
@@ -440,6 +442,168 @@
       }
      ],
      "caption": "For x = c(3, 1, 2), order(x) is 2 3 1, so x[order(x)] is 1 2 3. This equals sort(x) when nothing is missing."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "calc",
+   "mins": 8,
+   "title": "R as a calculator, and logical operators",
+   "objective": "Predict the value of arithmetic and logical expressions.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Arithmetic",
+     "body": "R works out an expression as soon as you type it.\n    2 + 3 * 4 ^ 2 gives 50: power first, then product, then sum\n    -2 ^ 2 gives -4: the power comes before the minus sign\n    7 %/% 2 gives 3, the whole part of the division\n    7 %% 2 gives 1, the remainder"
+    },
+    {
+     "t": "step",
+     "h": "Built-in functions work on a whole vector",
+     "body": "Let x = c(4, 9, 16).\n    x + 1 gives 5 10 17\n    sqrt(x) gives 2 3 4\n    sum(x) gives 29\n    cumsum(x) gives 4 13 29\nThe first two answer element by element. sum() gives one number. log(x) is the natural logarithm; log(100, 10) gives 2."
+    },
+    {
+     "t": "step",
+     "h": "Vectors of different lengths",
+     "body": "R repeats the shorter vector until it fits. This is called recycling.\n    c(1, 2, 3, 4) + c(10, 20) gives 11 22 13 24\nR warns you if the longer length is not a multiple of the shorter one."
+    },
+    {
+     "t": "formula",
+     "h": "Logical operators",
+     "body": "& is AND, | is OR, ! is NOT.\nWith x = c(4, 9, 16):\n    x > 5 & x < 10 gives FALSE TRUE FALSE\n    x < 5 | x > 10 gives TRUE FALSE TRUE\n    !(x > 5) gives TRUE FALSE FALSE\nTRUE counts as 1, so sum(x > 5) gives 2, the number of values above 5."
+    },
+    {
+     "t": "assume",
+     "h": "Single and double signs",
+     "body": "& and | compare element by element. && and || expect one TRUE or FALSE on each side and are used inside if(). From R 4.3 a longer vector there is an error.\nWith a missing value, NA > 5 gives NA, but NA & FALSE gives FALSE, because the answer is FALSE whatever the missing value is."
+    }
+   ],
+   "ask": {
+    "q": "For x = c(4, 9, 16), what does sum(x > 5 & x < 10) return, and what does it count?",
+    "nudge": "Write the logical vector first, then count each TRUE as 1."
+   },
+   "visuals": [
+    {
+     "id": "logic-table",
+     "kind": "grid",
+     "title": "AND and OR on the same three values",
+     "alt": "A table for x = 4, 9 and 16. x greater than 5: F, T, T. x less than 10: T, T, F. AND: F, T, F. OR: T, T, T.",
+     "at": 3,
+     "colh": [
+      "x = 4",
+      "x = 9",
+      "x = 16"
+     ],
+     "rowh": [
+      "x > 5",
+      "x < 10",
+      "both (&)",
+      "either (|)"
+     ],
+     "rows": [
+      [
+       "F",
+       "T",
+       "T"
+      ],
+      [
+       "T",
+       "T",
+       "F"
+      ],
+      [
+       "F",
+       "T",
+       "F"
+      ],
+      [
+       "T",
+       "T",
+       "T"
+      ]
+     ],
+     "tones": {
+      "T": "ok",
+      "F": "bad"
+     },
+     "caption": "& needs both rows above to be T. | needs at least one. T stands for TRUE and F for FALSE."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "seqrep",
+   "mins": 7,
+   "title": "Build vectors with seq() and rep()",
+   "objective": "Write a regular pattern as one call, and read one that is given.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Sequences",
+     "body": "seq(from, to, by) moves in equal steps.\n    seq(2, 10, by = 2) gives 2 4 6 8 10\n    seq(10, 1, by = -3) gives 10 7 4 1\n    seq(0, 1, length.out = 5) gives 0 0.25 0.5 0.75 1\nUse by when you know the step, and length.out when you know how many values you want."
+    },
+    {
+     "t": "step",
+     "h": "Repeats: times or each",
+     "body": "    rep(c(1, 2), times = 3) gives 1 2 1 2 1 2\n    rep(c(1, 2), each = 3) gives 1 1 1 2 2 2\n    rep(c(1, 2), times = c(3, 1)) gives 1 1 1 2\ntimes repeats the whole vector. each repeats every element before moving on. A vector given to times says how often each element appears."
+    },
+    {
+     "t": "assume",
+     "h": "The colon comes first",
+     "body": "The colon a:b steps by 1, up or down: 5:2 gives 5 4 3 2.\nIt is worked out before + and −. For n = 4,\n    1:n-1 gives 0 1 2 3\n    1:(n-1) gives 1 2 3\nWrite the brackets whenever the end point is an expression."
+    },
+    {
+     "t": "step",
+     "h": "Both together",
+     "body": "rep(1:2, each = 2, times = 2): each works first and gives 1 1 2 2. Then times repeats the result: 1 1 2 2 1 1 2 2.\nThis is how the treatment labels of a designed experiment are written in one line."
+    }
+   ],
+   "ask": {
+    "q": "What does rep(seq(1, 5, by = 2), times = 2) give? What changes with each = 2?",
+    "nudge": "Work out the inner call first: 1 3 5."
+   },
+   "visuals": [
+    {
+     "id": "times-each",
+     "kind": "grid",
+     "title": "times and each on c(1, 2)",
+     "alt": "Two rows of six values. times = 3 gives 1 2 1 2 1 2. each = 3 gives 1 1 1 2 2 2.",
+     "at": 1,
+     "colh": [
+      "1st",
+      "2nd",
+      "3rd",
+      "4th",
+      "5th",
+      "6th"
+     ],
+     "rowh": [
+      "times = 3",
+      "each = 3"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2"
+      ],
+      [
+       "1",
+       "1",
+       "1",
+       "2",
+       "2",
+       "2"
+      ]
+     ],
+     "tones": {
+      "1": "ac",
+      "2": "och"
+     },
+     "caption": "Both have six values and the same counts. Only the order differs."
     }
    ]
   },
@@ -1245,6 +1409,67 @@
       "label": "diff(range(x)) = 160"
      },
      "caption": "range(x) is the pair of ends of the band, c(-154, 6). The statistical range is the length of the band, 160."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "strings",
+   "mins": 7,
+   "title": "Character strings",
+   "objective": "Join, cut, count and sort text in R.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Text goes in quotation marks",
+     "body": "s = \"Statistics\" is one string.\n    length(s) gives 1: the vector has one element\n    nchar(s) gives 10: the string has ten characters\n    substr(s, 1, 4) gives \"Stat\"\n    toupper(\"net\") gives \"NET\""
+    },
+    {
+     "t": "step",
+     "h": "Joining",
+     "body": "paste() puts a space between the parts, and paste0() puts nothing.\n    paste(\"Unit\", 1:3) gives \"Unit 1\" \"Unit 2\" \"Unit 3\"\n    paste0(\"x\", 1:3) gives \"x1\" \"x2\" \"x3\"\nsep sets what goes between the parts. collapse joins the results into one string:\n    paste(c(\"a\", \"b\", \"c\"), collapse = \"+\") gives \"a+b+c\""
+    },
+    {
+     "t": "step",
+     "h": "Splitting and replacing",
+     "body": "strsplit(\"2026-06-15\", \"-\") gives a LIST whose first element is \"2026\" \"06\" \"15\".\nsub() changes the first match and gsub() changes every match:\n    sub(\"t\", \"T\", \"test\") gives \"Test\"\n    gsub(\"t\", \"T\", \"test\") gives \"TesT\"\ngrepl(\"var\", c(\"variance\", \"mean\")) gives TRUE FALSE."
+    },
+    {
+     "t": "assume",
+     "h": "Numbers stored as text",
+     "body": "sort(c(\"10\", \"9\", \"2\")) gives \"10\" \"2\" \"9\", because text is sorted character by character.\nas.numeric() turns the strings into numbers, and then sort() gives 2 9 10. Adding 1 to the string \"2\" is an error; as.numeric(\"2\") + 1 gives 3."
+    }
+   ],
+   "ask": {
+    "q": "What does nchar(c(\"mean\", \"sd\", \"median\")) return: one number or three?",
+    "nudge": "nchar() counts the characters of each element."
+   },
+   "visuals": [
+    {
+     "id": "string-tools",
+     "kind": "compare",
+     "title": "Two pairs that are easily confused",
+     "alt": "Two columns. length counts elements: length of the string Statistics is 1, and sub changes the first match, test becomes Test. nchar counts characters: 10, and gsub changes every match, test becomes TesT.",
+     "at": 0,
+     "cols": [
+      {
+       "h": "length() and nchar()",
+       "tone": "ac",
+       "items": [
+        "length counts elements: 1",
+        "nchar counts characters: 10"
+       ]
+      },
+      {
+       "h": "sub() and gsub()",
+       "tone": "och",
+       "items": [
+        "sub changes the first match: Test",
+        "gsub changes every match: TesT"
+       ]
+      }
+     ],
+     "caption": "Both counts are for \"Statistics\". Both replacements change t to T in \"test\"."
     }
    ]
   },
