@@ -11,7 +11,7 @@ function lgamma(z){
   const t=z+7.5;
   return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
 }
-const VW=620,VH=210,VP={l:46,r:14,t:14,b:30};
+const VW=620,VH=226,VP={l:46,r:14,t:14,b:46};   // on a phone the letters are drawn larger: the axis title needs its own line
 function plot(fn,x0,x1,opts){
   opts=opts||{};
   const N=240,pts=[];let ymax=opts.ymax!==undefined?opts.ymax:-Infinity,ymin=opts.ymin!==undefined?opts.ymin:Infinity;
@@ -35,7 +35,7 @@ function axes(p,xlab,ylab,xticks){
         '<line x1="'+VP.l+'" y1="'+VP.t+'" x2="'+VP.l+'" y2="'+H+'" stroke="var(--line2)" stroke-width="1"/>';
   (xticks||[]).forEach(t=>{const x=p.X(t);if(x<VP.l-1||x>W+1)return;
     s+='<line x1="'+x.toFixed(1)+'" y1="'+H+'" x2="'+x.toFixed(1)+'" y2="'+(H+4)+'" stroke="var(--line2)"/>'+
-       '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(+t.toFixed(2))+'</text>'});
+       '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(Math.abs(t)>=100?Math.round(t):+t.toFixed(2))+'</text>'});
   s+='<text x="'+((VP.l+W)/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+svgText(xlab)+'</text>';
   s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+svgText(ylab)+'</text>';
   return s;
@@ -103,7 +103,7 @@ VIZ["mle-sampling"]={
      axes(p,"value of λ̂","density",ticks(0,x1,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,lam,"vmark2","true λ")+
-     (isFinite(mean)?vline(p,mean,"vmark3","E[λ̂]"):"")+
+     (isFinite(mean)?vline(p,mean,"vmark3","E[λ̂]",22):"")+
      '</svg>';
    const bias=isFinite(mean)?mean-lam:NaN;
    const crsd=lam/Math.sqrt(n);          // √CRLB for an unbiased estimator of λ: CRLB = λ²/n
@@ -311,7 +311,7 @@ VIZ["chisq-tail"]={
      '<path d="'+area(crit,hi)+'" class="aErr"/>'+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,crit,"vmark","χ²"+String.fromCharCode(0x2090)+" crit")+
-     vline(p,st.obs,"vmark aux","observed")+
+     vline(p,st.obs,"vmark aux","observed",22)+
      '</svg>';
    return {svg:svg,
      read:[["degrees of freedom",k],

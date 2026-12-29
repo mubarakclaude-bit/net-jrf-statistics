@@ -149,8 +149,8 @@ function redrawViz(){
   const C=VIZ[sc.viz.type];if(!C)return;
   const st=vizState(sc),out=C.draw(st),box=document.querySelector("#vizbox");if(!box)return;
   box.querySelector(".vizsvg").innerHTML=out.svg;
-  box.querySelector(".vizread").innerHTML=out.read.map(r=>'<div class="vr"><span>'+esc(r[0])+'</span><b class="num">'+esc(r[1])+'</b></div>').join("");
-  box.querySelector(".vnote").textContent=out.note;
+  box.querySelector(".vizread").innerHTML=out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("");
+  box.querySelector(".vnote").innerHTML=teachHTML(out.note);
   C.controls(st).forEach(c=>{const o=box.querySelector('[data-vo="'+c.k+'"]');if(o)o.textContent=c.fmt(c.val)});
 }
 
@@ -381,6 +381,9 @@ function wireAll(){
     (S.learn.reveal[p[0]]=S.learn.reveal[p[0]]||{})[p[1]]=1;render()});
   on("[data-tv]",e=>{const p=e.dataset.tv.split("|");S.learn.verd=S.learn.verd||{};
     (S.learn.verd[p[0]]=S.learn.verd[p[0]]||{})[p[1]]=p[2];render()});
+  on("[data-idea]",e=>{const p=e.dataset.idea.split("|"),was=(S.learn.ideas||{})[p[0]]||1;captureText();S.learn.ideas=S.learn.ideas||{};
+    S.learn.ideas[p[0]]=+p[1];render();
+    const h=document.getElementById("idea-"+was);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:"start"})}});
   on("[data-hint]",e=>{const id=e.dataset.hint;S.learn.hints=S.learn.hints||{};
     S.learn.hints[id]=(S.learn.hints[id]||0)+1;captureText();render()});
   on("[data-sol]",e=>{captureText();S.learn.solShown=S.learn.solShown||{};S.learn.solShown[e.dataset.sol]=1;render()});

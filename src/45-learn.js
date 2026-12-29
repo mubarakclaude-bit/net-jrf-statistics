@@ -895,7 +895,7 @@ function scExplore(sc){
         '<label class="vc"><span>'+richText(c.label)+' <b class="num" data-vo="'+c.k+'">'+c.fmt(c.val)+'</b></span>'+
         '<input type="range" data-vz="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+c.val+'"></label>').join("")+'</div>'+
       '<div class="vizread">'+out.read.map(r=>'<div class="vr"><span>'+richText(r[0])+'</span><b class="num">'+richText(r[1])+'</b></div>').join("")+'</div>'+
-      '<p class="vnote">'+richText(out.note)+'</p>'+
+      '<div class="vnote">'+teachHTML(out.note)+'</div>'+
     '</div>'+(cut<n?'<div class="prose">'+part(cut,n)+'</div>':"");
 }
 function vizState(sc){
@@ -904,8 +904,31 @@ function vizState(sc){
   return L.viz[sc.id];
 }
 const BT={def:"Definition",formula:"Key result",step:"",assume:"Condition",note:"Note",trap:"Common trap"};
+/* One idea at a time. A theory section of more than IDEASPLIT words is shown in ideas of about IDEAMIN words: the first is open and
+   a button names the next. A trap, a note or a later "Step 3" stays with what it belongs to. Layout only: every block is still in
+   the lesson, "Show all" opens the rest at once, and what was opened stays open while the lesson is open. */
+const IDEASPLIT=330,IDEAMIN=150;
+function ideasOf(sc){
+  const w=sc.blocks.map(b=>wordsIn(b.h)+wordsIn(b.body)),tot=w.reduce((a,x)=>a+x,0);
+  if(tot<=IDEASPLIT)return[sc.blocks.map((b,i)=>i)];
+  const out=[[]];let acc=0,done=0;
+  sc.blocks.forEach((b,i)=>{
+    const follows=b.t==="trap"||b.t==="note"&&w[i]<60||/^Step ([2-9]|two|three|four)\b/i.test(b.h);
+    if(acc>=IDEAMIN&&!follows&&tot-done>=60){out.push([]);acc=0}
+    out[out.length-1].push(i);acc+=w[i];done+=w[i]});
+  return out;
+}
 function scTheory(sc){
-  return (sc.flow?flowBlock(sc.flow):"")+sc.blocks.map((b,i)=>{
+  const G=ideasOf(sc),open=Math.max(1,Math.min(G.length,(S.learn.ideas||{})[sc.id]||1));
+  if(G.length===1)return (sc.flow?flowBlock(sc.flow):"")+blocksHTML(sc,G[0]);
+  let h=(sc.flow?flowBlock(sc.flow):"");
+  G.slice(0,open).forEach((g,k)=>{h+='<div class="ideahd" id="idea-'+k+'" tabindex="-1">Idea '+(k+1)+' of '+G.length+'</div>'+blocksHTML(sc,g)});
+  if(open<G.length)h+='<div class="ideanx"><button class="btn p" data-idea="'+sc.id+'|'+(open+1)+'"><span>Next idea: '+richText(sc.blocks[G[open][0]].h)+'</span> ▾</button>'+
+    (G.length-open>1?'<button class="btn gh sm" data-idea="'+sc.id+'|'+G.length+'">Show all '+G.length+'</button>':"")+'</div>';
+  return h;
+}
+function blocksHTML(sc,at){
+  return at.map(i=>{const b=sc.blocks[i];
     const after=sc.visuals?visualsAt(sc,i):"",name=b.t==="formula"&&!/[=≤≥<>~∝→]/.test(b.body)?"Key fact":BT[b.t],tag=name?'<span class="btag">'+name+'</span>':"";
     if(b.t==="formula"||b.t==="step")
       return '<div class="fblock'+(b.t==="formula"?" key":"")+'">'+tag+'<h3 class="fh">'+richText(b.h)+'</h3>'+
@@ -1024,9 +1047,23 @@ function scTrapcheck(sc){
         ' correct. In the real paper these six would have been one question, scored all or nothing.</div>'
       :'<p class="note" style="color:var(--ochre)">'+Object.keys(v).length+' of '+sc.items.length+' answered. The reasons stay hidden until every statement has a verdict.</p>');
 }
+/* A summary is for checking yourself. A point of more than SUMLONG words shows its label, or its first sentence, and opens to the
+   rest, one sentence to a line. The revision sheet and the flashcards wait below, folded. */
+const SUMLONG=38;
+function summaryPoint(x,key){
+  if(wordsIn(x)<=SUMLONG)return '<li>'+richText(x)+'</li>';
+  const lab=/^([A-ZΑ-Ω][^.:;=]{2,58})\.\s+/.exec(x),body=lab&&wordsIn(lab[1])<=8?x.slice(lab[0].length):x;
+  const P=body.split(/\n+/).reduce((a,l)=>a.concat(l.split(/(?<=[.?!]['’”)]?)(?<!\b[A-Z]\.)\s+(?=[A-ZΑ-Ω₹(“'‘])/)),[]).map(t=>t.trim()).filter(Boolean);
+  let head=body===x?P[0]:lab[1],rest=body===x?P.slice(1):P;
+  if(!rest.length){const m=/^([^:]{8,140}):\s+(.+)$/.exec(x);if(!m)return '<li>'+richText(x)+'</li>';head=m[1];rest=m[2].split(/;\s+/)}
+  return '<li class="sumo">'+fold(key,richText(head),"",'<ul class="revl">'+rest.map(r=>'<li>'+richText(r)+'</li>').join("")+'</ul>',false)+'</li>';
+}
 function scSummary(sc,les){
-  return '<ul class="revl">'+sc.body.map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul>'+
-    '<div class="sep"></div>'+revSheetHTML(les);
+  const long=sc.body.some(x=>wordsIn(x)>SUMLONG),R=les.revision;
+  return (long?'<p class="note">Say each point in your own words first. Then open it to check.</p>':"")+
+    '<ul class="revl">'+sc.body.map((x,k)=>summaryPoint(x,sc.id+"-p"+k)).join("")+'</ul>'+
+    '<div class="sep"></div>'+
+    fold(sc.id+"-rev","Revision sheet and cards",R.sheet.length+" lines · "+R.cards.length+" cards",revSheetHTML(les),false);
 }
 function scQuizIntro(sc,les){
   const r=mrec(les.topicId),pol=les.mastery;

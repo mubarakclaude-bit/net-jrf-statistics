@@ -140,7 +140,7 @@ def write(seed, vis, version, note):
         for v in vs:
             assert v.get("at") is None or v["at"] < span, (sid, v["id"], v.get("at"), span)
         # visuals_play.py owns ids starting "play-" and visuals_parts.py those starting "parts-": they stay, after the lesson's own
-        ids[sid]["visuals"] = vs + [v for v in ids[sid].get("visuals") or [] if v["id"].startswith(("play-", "parts-"))]
+        ids[sid]["visuals"] = vs + [v for v in ids[sid].get("visuals") or [] if v["id"].startswith(("play-", "parts-", "line-"))]
     head = "v%s, " % version
     line = head + datetime.date.today().strftime("%B %Y") + ": " + note + " "
     prov = L.get("provenance", "")

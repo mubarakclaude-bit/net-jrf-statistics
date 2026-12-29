@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Incomplete block designs",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.11",
+  "version": "4.12",
   "status": "approved",
   "estMin": 112,
   "overview": {
@@ -242,7 +242,7 @@
       "Assuming equations guarantee existence."
     ]
   },
-  "provenance": "v4.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: added Fisher's inequality, its reason and a set of parameters that fails it, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
+  "provenance": "v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.9, December 2026: added Fisher's inequality, its reason and a set of parameters that fails it, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: intrablock analysis of a BIBD (Q_j, adjusted and unadjusted sums of squares, error df bk−b−v+1), efficiency factor E = λv/(rk), symmetric and resolvable designs and Bose's inequality added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 91-107 and 367-372; every figure is computed in verify_design_shalabh2.py, and the ANOVA is cross-checked against a least-squares fit. v4.6, December 2026: passages with many relations set on separate lines (visuals_text.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de1.py): every worked and guided step now has its own reason, the guided solution shows the working instead of repeating the answer, stock paragraphs were replaced, and (43, 43, 7, 7, 1) is given as a parameter set that passes both identities although no design exists. v4.2, December 2026: visuals added: BIBD block lists (7,7,3,3,1), (4,6,3,2,1) and (9,12,4,3,1) with bibd checks, treatment-1 partner count, incidence matrix, NN' table; verified bk = vr, lambda(v-1) = r(k-1), row and column sums of N, and NN' = (r - lambda)I + lambda J. Original GPT-authored lesson for design-t4. No official PYQ is claimed. The incidence-matrix example and parameter identities are checked in verify_design_t4.py. Scope: BIBD parameters, incidence matrices, pair concurrence and necessary feasibility identities; connectedness and efficiency are reserved for design-t8.",
   "anchors": [],
   "scenes": [
     {
@@ -1505,7 +1505,41 @@
       "ask": {
         "q": "Why is the block sum of squares unadjusted while the treatment sum is adjusted?",
         "nudge": "Which effect is fitted first?"
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "steps",
+          "title": "From raw totals to the F test",
+          "alt": "From raw totals to the F test. Total for each treatment. Remove the average of each block it sat in. Turn Q into an estimate. Adjusted treatment sum of squares. Compare with error.",
+          "items": [
+            {
+              "h": "Total for each treatment",
+              "math": "T_j"
+            },
+            {
+              "h": "Remove the average of each block it sat in",
+              "math": "Q_j = T_j − (1/k)·Σ B_i"
+            },
+            {
+              "h": "Turn Q into an estimate",
+              "math": "τ̂_j = kQ_j/(λv)"
+            },
+            {
+              "h": "Adjusted treatment sum of squares",
+              "body": "On v − 1 df.",
+              "math": "SS = Σ k·Q_j²/(λv)"
+            },
+            {
+              "h": "Compare with error",
+              "body": "On v − 1 and bk − b − v + 1 df.",
+              "math": "F = MS(treatments, adjusted)/MSE"
+            }
+          ],
+          "caption": "Blocks first, then treatments adjusted for blocks. The order matters because the two are not orthogonal here.",
+          "at": 0
+        }
+      ]
     },
     {
       "kind": "worked",
@@ -1575,7 +1609,92 @@
         "q": "A symmetric BIBD has v = 12. What must be true of k − λ?",
         "nudge": "The exponent v − 1 is odd."
       },
-      "ext": true
+      "ext": true,
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "chart",
+          "title": "Efficiency falls as treatments outgrow the block",
+          "alt": "Efficiency factor against the number of treatments v for block sizes 3, 4 and 5. Each curve falls slowly and larger blocks are higher.",
+          "type": "line",
+          "series": [
+            {
+              "label": "k = 3",
+              "y": [
+                0.833333,
+                0.8,
+                0.777778,
+                0.761905,
+                0.75,
+                0.740741,
+                0.733333,
+                0.727273,
+                0.722222,
+                0.717949,
+                0.714286
+              ],
+              "style": "main"
+            },
+            {
+              "label": "k = 4",
+              "y": [
+                0.9375,
+                0.9,
+                0.875,
+                0.857143,
+                0.84375,
+                0.833333,
+                0.825,
+                0.818182,
+                0.8125,
+                0.807692,
+                0.803571
+              ],
+              "style": "alt"
+            },
+            {
+              "label": "k = 5",
+              "y": [
+                1.0,
+                0.96,
+                0.933333,
+                0.914286,
+                0.9,
+                0.888889,
+                0.88,
+                0.872727,
+                0.866667,
+                0.861538,
+                0.857143
+              ],
+              "style": "aux"
+            }
+          ],
+          "x": [
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0
+          ],
+          "xlab": "treatments v",
+          "ylab": "efficiency E",
+          "marks": [
+            {
+              "x": 7,
+              "label": "v = 7"
+            }
+          ],
+          "caption": "At v = 7 and k = 3, E = 7/9 ≈ 0.778. Larger blocks lose less. The curve shows the formula; a BIBD need not exist for every v.",
+          "at": 1
+        }
+      ]
     }
   ]
 }

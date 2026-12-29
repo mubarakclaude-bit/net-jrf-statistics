@@ -6,7 +6,7 @@
   "breadcrumb": "Unit VIII · Multivariate Analysis · Partial and Multiple Correlation",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "1.7",
+  "version": "1.8",
   "status": "review",
   "estMin": 90,
   "overview": {
@@ -208,7 +208,7 @@
       "q": 24
     }
   ],
-  "provenance": "v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py Authored 11 November 2026. No direct official June 2026 PYQ is claimed as an anchor for this topic. The lesson teaches the standard first-order partial-correlation formula, residual interpretation and general multiple-correlation matrix formula; practice questions are original exam-style items.",
+  "provenance": "v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added: residual-correlation animation, equicorrelated R curve, R² against r12; every number computed in visuals_mv2.py Authored 11 November 2026. No direct official June 2026 PYQ is claimed as an anchor for this topic. The lesson teaches the standard first-order partial-correlation formula, residual interpretation and general multiple-correlation matrix formula; practice questions are original exam-style items.",
   "scenes": [
     {
       "kind": "foundation",
@@ -286,7 +286,52 @@
       "ask": {
         "q": "Why might the simple correlation be larger than the partial correlation?",
         "nudge": "Consider a variable that influences both quantities."
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "states",
+          "title": "Two routes from study time to score",
+          "alt": "Preparation points to study time and to score. Study time points to score.",
+          "layout": "circle",
+          "nodes": [
+            {
+              "id": "P",
+              "label": "prior",
+              "tone": "och"
+            },
+            {
+              "id": "S",
+              "label": "study",
+              "tone": "ac"
+            },
+            {
+              "id": "E",
+              "label": "score",
+              "tone": "ac"
+            }
+          ],
+          "edges": [
+            {
+              "from": "P",
+              "to": "S",
+              "label": ""
+            },
+            {
+              "from": "P",
+              "to": "E",
+              "label": ""
+            },
+            {
+              "from": "S",
+              "to": "E",
+              "label": ""
+            }
+          ],
+          "caption": "Prior means earlier preparation. The raw correlation mixes the direct arrow with the route through preparation. Partial correlation removes the second.",
+          "at": 1
+        }
+      ]
     },
     {
       "kind": "theory",
@@ -2123,7 +2168,50 @@
       "ask": {
         "q": "Which entry is used for the partial correlation between Xi and Xj controlling all remaining variables?",
         "nudge": "Use the off-diagonal entry of the inverse covariance matrix."
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "grid",
+          "title": "Precision matrix K for a chain of three variables",
+          "alt": "Precision matrix of the covariance with rows 1, 0.5, 0.25; 0.5, 1, 0.5; 0.25, 0.5, 1. The entry for variables 1 and 3 is zero.",
+          "rows": [
+            [
+              "1.33",
+              "−0.67",
+              {
+                "t": "0",
+                "tone": "ac"
+              }
+            ],
+            [
+              "−0.67",
+              "1.67",
+              "−0.67"
+            ],
+            [
+              {
+                "t": "0",
+                "tone": "ac"
+              },
+              "−0.67",
+              "1.33"
+            ]
+          ],
+          "rowh": [
+            "X₁",
+            "X₂",
+            "X₃"
+          ],
+          "colh": [
+            "X₁",
+            "X₂",
+            "X₃"
+          ],
+          "caption": "Here Σ₁₃ = 0.25, so X₁ and X₃ are correlated. But K₁₃ = 0: once X₂ is known, no linear association is left.",
+          "at": 2
+        }
+      ]
     },
     {
       "kind": "guided",
@@ -2222,7 +2310,37 @@
         "close": "The analyst chooses partial correlation for a controlled pair and multiple correlation for the whole predictor set.",
         "q": "Suppose the partial correlation of exercise and blood pressure given age is −0.30, and the multiple correlation of the whole set is 0.60. What share of variation does each one describe?",
         "answer": "R² = 0.36: the three predictors together account for 36% of the variation in blood pressure.\n(−0.30)² = 0.09: exercise accounts for 9% of the variation that age has left over. The two shares have different bases, so they cannot be compared directly."
-      }
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "compare",
+          "title": "Two coefficients, two questions",
+          "alt": "Two coefficients, two questions. Partial: Exercise and blood pressure; Age held fixed; Between −1 and 1. Multiple: Blood pressure and its fitted value; From exercise, age and diet; Between 0 and 1.",
+          "cols": [
+            {
+              "h": "Partial",
+              "tone": "ac",
+              "items": [
+                "Exercise and blood pressure",
+                "Age held fixed",
+                "Between −1 and 1"
+              ]
+            },
+            {
+              "h": "Multiple",
+              "tone": "ok",
+              "items": [
+                "Blood pressure and its fitted value",
+                "From exercise, age and diet",
+                "Between 0 and 1"
+              ]
+            }
+          ],
+          "caption": "Partial is about one pair. Multiple is about one response and a whole set.",
+          "at": 1
+        }
+      ]
     },
     {
       "kind": "trapcheck",
