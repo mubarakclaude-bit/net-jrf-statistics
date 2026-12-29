@@ -25,7 +25,7 @@ M Leaving the intercept out of p.
 M Using the submodel's own error mean square as s².
 @ design-t1.ancova | Analysis of covariance
 % analysis of covariance|ANCOVA
-R Slope: E_xy/E_xx. Adjusted error: E_yy − E_xy²/E_xx, with one degree of freedom fewer. Adjusted mean: ȳᵢ − slope × (x̄ᵢ − x̄).
+R In the error line, the slope is the sum of products divided by the sum of squares of the covariate. Take slope × sum of products away from the error sum of squares of y, with one degree of freedom fewer. Adjusted mean: ȳᵢ − slope × (t̄ᵢ − t̄).
 I Compare the treatments as if all of them had the same covariate mean.
 S A second measurement on each unit, taken before the treatment or not affected by it.
 K A treatment whose covariate mean is above average is moved down when the slope is positive.
@@ -155,13 +155,13 @@ D Collinearity inflates the variances of the coefficients. It does not raise SSE
 == design_ancova_practice
 # syl-ac-01 design-t1.ancova
 Q Take away the part of the error that the covariate explains.
-W The slope is E_xy/E_xx = 30/20 = 1.5.
-W The covariate explains E_xy²/E_xx = 900/20 = 45.
+W The slope is the sum of products divided by the sum of squares of t: 30/20 = 1.5.
+W The covariate explains 30²/20 = 900/20 = 45.
 W The adjusted error sum of squares is 60 − 45 = 15.
 = 60-30**2/20
 A [30**2/20] This is the part explained by the covariate, not what is left.
-B [60-30/20] E_xy is not squared.
-D [60-30] This subtracts E_xy itself.
+B [60-30/20] The sum of products is not squared.
+D [60-30] This subtracts the sum of products itself.
 # syl-ac-02 design-t1.ancova
 Q Start from the usual error degrees of freedom.
 W Without a covariate the error has 24 − 4 = 20 degrees of freedom.
@@ -182,9 +182,9 @@ B [20-1.5*8] This moves the treatment to covariate value 0, not to the average.
 C [20-(8-6)] The slope is missing.
 # syl-ac-04 design-t1.ancova
 Q Look at the model: how many slopes does it have?
-W The model is yᵢⱼ = μ + αᵢ + γxᵢⱼ + eᵢⱼ, with one slope γ.
-W Two treatments then have parallel lines, and αᵢ − αⱼ is the vertical distance at every x.
-W With different slopes this distance would change with x, and one adjusted comparison would not describe it.
+W The model is yᵢⱼ = μ + αᵢ + γtᵢⱼ + eᵢⱼ, with one slope γ.
+W Two treatments then have parallel lines, and αᵢ − αⱼ is the vertical distance at every t.
+W With different slopes this distance would change with t, and one adjusted comparison would not describe it.
 = why the model has one slope for every treatment
 A The covariate means may differ. The adjustment is there to correct for that.
 C Then the covariate would explain nothing, and it would only cost a degree of freedom.
