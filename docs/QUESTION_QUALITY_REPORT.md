@@ -155,3 +155,12 @@ the key gives B and D, but the surface contains whole lines, so statement B is f
 print no key, so their answers rest on our own working alone. 111 answers have a computed check and 15 have a written reason.
 One GATE 2026 question is not in the bank: Q19, where two options are right. Q31 on Brownian motion was added afterwards, once the
 lesson had a scene on it: the answer 8.94 agrees with the printed key, and the bank has 6,104 questions, all with notes. A new concept card on the variance and covariance of combinations (`multivariate-t3.covariance`) serves seven questions.
+
+## L. ISS Paper I 2018, 2019 and 2023 to 2026, and Paper II 2016, 29 December 2026
+
+These 272 questions (33, 33, 39, 37, 35, 35 and 60) have steps, notes and a concept card, so all 6,376 questions in the bank have notes (mean
+score 94.7). Each question was solved again and every answer in the bank stayed as it was. Only the papers of 2025 and 2026 print a key (the one of
+2026 is provisional), and the import record lists no kept question that differs from it. The other five papers print no key, so their answers rest
+on our own working alone. 215 answers have a computed check and 57 have a written reason. The facts on official statistics (12 questions) come from
+general knowledge and were not looked up again. In two questions of Paper II 2016 (Q12 and Q13) the printed choice differs a little from the exact
+value; the explanation says so.
