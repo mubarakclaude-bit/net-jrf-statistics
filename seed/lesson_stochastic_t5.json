@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Poisson process → Counts and waiting times",
  "engine": "B",
  "engineName": "Translate between event counts, inter-arrival times and waiting-time distributions using the rate λ.",
- "version": "4.13",
+ "version": "4.14",
  "status": "approved",
  "estMin": 103,
  "overview": {
@@ -136,7 +136,7 @@
    "why": "A standard mathematical treatment of counting processes and inter-arrival times."
   }
  ],
- "provenance": "v4.13, December 2026: added superposition and thinning of Poisson processes (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v4.12, December 2026: added the memoryless property of the waiting times, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.10, December 2026: added Brownian motion as an optional scene, asked in each GATE paper from 2021 to 2025 (teach_gaps4.py; numbers asserted in verify_lesson_gaps4.py). v4.9, December 2026: statements corrected after a second reading of every lesson. v4.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
+ "provenance": "v4.14, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v4.13, December 2026: added superposition and thinning of Poisson processes (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v4.12, December 2026: added the memoryless property of the waiting times, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.10, December 2026: added Brownian motion as an optional scene, asked in each GATE paper from 2021 to 2025 (teach_gaps4.py; numbers asserted in verify_lesson_gaps4.py). v4.9, December 2026: statements corrected after a second reading of every lesson. v4.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.2, December 2026: visuals added: counting paths, pmf over t, exponential density, Erlang animation, count identity; verified in visuals_st5.py Original teaching material aligned to the Poisson-process, inter-arrival and waiting-time items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision expands foundation rebuilds, adds a transfer exercise on the third arrival, a concise summary and a mastery test; the original scenario and numerical examples remain intact.",
  "anchors": [
   {
    "paper": "j26",
@@ -1997,6 +1997,42 @@
      "caption": "Splitting undoes joining: colour each event at random and you get two independent streams."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "splitw",
+   "mins": 7,
+   "title": "Worked: two kinds of message",
+   "objective": "Join two Poisson streams, thin one, and use a known count.",
+   "ask": {
+    "q": "Ten private emails came this hour, far more than usual. What do you expect for work emails?",
+    "nudge": "The streams are independent, so still 6."
+   },
+   "problem": "Work emails arrive at 6 an hour and private ones at 2 an hour, as independent Poisson processes. A work email is urgent with probability 0.25, independently of the others. Answer four questions about them.",
+   "steps": [
+    {
+     "say": "Superposition: merge the two streams.",
+     "math": "6 + 2 = 8 an hour\nP(next email is private) = 2/8 = 0.25",
+     "why": "Rates add, and each arrival is private with its share of the rate."
+    },
+    {
+     "say": "Thinning: split off the urgent emails.",
+     "math": "6 × 0.25 = 1.5 an hour\nP(no urgent email in 2 hours) = e^(−3) = 0.050",
+     "why": "The urgent emails form a Poisson process of their own, independent of the rest."
+    },
+    {
+     "say": "Use a known total.",
+     "math": "8 emails arrived in an hour\nP(exactly 2 private) = 28 × 0.25² × 0.75⁶ = 0.311",
+     "why": "Given the total, the number of private emails is Binomial(8, 0.25)."
+    },
+    {
+     "say": "Use known arrival times.",
+     "math": "4 urgent emails came in 2 hours\nP(all in the first hour) = (1/2)⁴ = 0.0625",
+     "why": "Given the count, the arrival times are independent uniform points."
+    }
+   ],
+   "after": "In the last two answers the time or the total is already known, so the rates matter only through their shares.",
+   "ext": true
   },
   {
    "kind": "worked",

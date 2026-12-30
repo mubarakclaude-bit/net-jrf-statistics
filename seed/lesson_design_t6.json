@@ -6,9 +6,9 @@
   "breadcrumb": "Unit III · Design of Experiments · Advanced layouts",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.12",
+  "version": "4.13",
   "status": "approved",
-  "estMin": 108,
+  "estMin": 111,
   "overview": {
     "idea": "Layouts for when a factor cannot be randomised freely or a block cannot hold every combination.",
     "why": "Irrigation, ploughing and large factorials force these designs in practice.",
@@ -233,7 +233,7 @@
       "Using one λ for every pair in a PBIBD."
     ]
   },
-  "provenance": "v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: generalised interaction and construction of confounded blocks (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 283-294). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
+  "provenance": "v4.13, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v4.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.11, December 2026: generalised interaction and construction of confounded blocks (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 283-294). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: split-plot ANOVA with whole plots in a CRD (model, df, order of tests, contrast variances) and strip-plot designs added from Dr Shalabh, Analysis of Variance and Design of Experiments, Part 2 (intake a156e11c04b6), pp. 218-246; df tables sum to trs−1 and rab−1 in verify_design_shalabh2.py. v4.6, December 2026: a playable visual added to s5, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and the paragraph repeated in all three scenarios replaced; guided solutions show their working; added a computed demonstration that a block difference of 10 moves the ABC contrast by 40 and the A contrast by 0. v4.2, December 2026: visuals added: ABC-confounded blocks, partial confounding over 3 replicates, split-plot layout and df by stratum, a PBIBD with lambda1 = 2 and lambda2 = 1 and its concurrence table; verified block signs of ABC/AB/AC, balance of all other effects inside blocks, df sum 17, and the PBIBD pair counts. Original GPT-authored lesson for design-t6. No official PYQ is claimed. Covers factorial confounding with blocks, complete versus partial confounding, split-plot randomisation and error strata, and PBIBD associate classes. The lesson distinguishes the design hierarchy and does not imply that all PBIBD concurrence values are equal.",
   "anchors": [],
   "scenes": [
     {
@@ -549,16 +549,16 @@
     {
       "kind": "guided",
       "id": "s3",
-      "mins": 8,
-      "title": "Count blocks and block degrees of freedom",
+      "mins": 11,
+      "title": "Count blocks, and count what confounding costs",
       "objective": "Calculate block size and df for a 2³ factorial.",
-      "problem": "A 2³ factorial has eight combinations and is arranged in two equal blocks. Find block size and block df.",
+      "problem": "A 2³ factorial has eight combinations and is arranged in two equal blocks. Find block size and block df. The experiment is then run in three replicates. ABC is confounded in the first two and AB in the third. Is this complete or partial confounding, and from how many replicates is each of ABC, AB and AC estimated?",
       "hints": [
         "Direction: the eight runs are shared equally between the blocks.",
         "Method: block size = runs ÷ blocks, and block df = blocks − 1.",
-        "Next step: work out 8 ÷ 2 and 2 − 1."
+        "Next step: work out 8 ÷ 2 and 2 − 1. Then, for each effect, count the replicates in which it is NOT confounded."
       ],
-      "answer": "Four combinations per block and one block degree of freedom, so one factorial effect is confounded.",
+      "answer": "Four combinations per block and one block degree of freedom, so one factorial effect is confounded. In the three replicates the confounding is partial: ABC is estimated from 1 replicate, AB from 2 and AC from all 3.",
       "check": "2 blocks × 4 combinations = 8; block df=1.",
       "ask": {
         "q": "If 16 combinations are arranged in four equal blocks, find block df.",
@@ -580,6 +580,16 @@
           "say": "Match this with the effects.",
           "math": "8 − 1 = 7 effects, each with 1 df. One block df means exactly one effect is confounded.",
           "why": "The effect that shares this df cannot be separated from the block difference. Choose the one that matters least, usually ABC."
+        },
+        {
+          "say": "Decide the type of confounding.",
+          "math": "ABC is lost in replicates 1 and 2, AB in replicate 3",
+          "why": "No effect is confounded in every replicate, so the confounding is partial."
+        },
+        {
+          "say": "Count the useful replicates.",
+          "math": "ABC: 3 − 2 = 1\nAB: 3 − 1 = 2\nAC: 3",
+          "why": "An effect is estimated only where it is free of block differences. The relative information is 1/3, 2/3 and 1."
         }
       ]
     },
