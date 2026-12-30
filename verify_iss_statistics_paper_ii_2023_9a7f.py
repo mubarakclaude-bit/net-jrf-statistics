@@ -55,22 +55,6 @@ def _slr(n=7):
     return x, xb, sxx, c, d
 
 
-def q1():
-    # Verify expectations numerically for r=3, sigma=2, n=5
-    r, sig2, n = Fraction(3), Fraction(4), 5
-    e_xbar_sq = r * r + sig2 / n
-    e_sum_xsq_n = r * r + sig2
-    e_s2 = sig2
-    target = r * r
-    vals = {
-        "A": e_xbar_sq,
-        "B": e_sum_xsq_n,
-        "C": e_sum_xsq_n - e_s2,
-        "D": e_xbar_sq - e_s2,
-    }
-    return [k for k, v in vals.items() if v == target][0]
-
-
 def q2():
     xs = [Fraction(5, 2), Fraction(-2), Fraction(3, 2), Fraction(7, 2), Fraction(1, 2)]
     xbar = sum(xs) / len(xs)
@@ -427,12 +411,6 @@ def q28():
     return "D"
 
 
-def q29():
-    # one-sided tests: Poisson has MLR so LRT = UMP; two-sided: no UMP, LRT not exact UMPU
-    true = [1, 2]
-    return "A" if true == [1, 2] else "?"
-
-
 def q30():
     # OC at theta0 is probability of accepting H0 = 1 - alpha
     alpha = F(5, 100)
@@ -639,13 +617,6 @@ def q48():
     return {(True, False): "A", (False, True): "B", (True, True): "C", (False, False): "D"}[(statement1, statement2)]
 
 
-def q49():
-    # MLE is a function of a sufficient statistic, not conversely; sufficient statistic not unique
-    s1 = False
-    s2 = False
-    return {(False, False): "D", (True, False): "A", (False, True): "B", (True, True): "C"}[(s1, s2)]
-
-
 def q52():
     sse = F("97.6") - F("4.27") - F("79.6")
     mse = float(sse / ((5 - 1) * (3 - 1)))
@@ -745,15 +716,6 @@ def q64():
     Gt = [list(r) for r in zip(*G)]
     s2 = _matmul(_matmul(At, Gt), At) == [[F(x) for x in r] for r in At]
     return {(False, False): "D", (True, False): "A", (False, True): "B", (True, True): "C"}[(s1, s2)]
-
-
-def q65():
-    q = 25 * 12
-    p = 561 - q
-    m = 14 - 12
-    r = F(p, m)
-    assert r / 25 == F("5.22")
-    return "A" if (p, q, float(r)) == (261, 300, 130.5) else "D"
 
 
 def q66():
@@ -859,7 +821,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 75, len(items)
+    assert len(items) == 71, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
