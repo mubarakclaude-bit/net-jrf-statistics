@@ -170,6 +170,59 @@ const isIntegral = n => !!n && /^[∫∬∭]/.test(n.t === "op" ? n.v : n.t === 
 const isAtom = n => n && !isIntegral(n) && (n.t === "grp" || n.t === "id" || n.t === "sup" || n.t === "sub" ||
                           n.t === "frac" || n.t === "app");
 
+/* ---- Σ1/n is a sum of fractions ----
+   Σ(O−E)²/E, Σ1/n and Σxⁿ/n! add up fractions whose bottom changes from term to term, so the sign has to stand in FRONT of
+   the fraction: over the bar, Σ1/n would read as "the sum of 1, divided by n". Where the bottom is the same in every term,
+   as in Σxᵢ/n, both readings are equal and the sum stays on top. So does a ratio of two sums, Σxy/Σx². A matrix Σ is never
+   moved: nothing follows it (Σ/n), or an exponent does (Σ⁻¹/m). */
+const SUMOP = /^([^Σ∑∏]*?)((?:[Σ∑∏](?:[ᵢⱼₖₙₘₜₕₗₛᵣ]₌[₀-ₜᵢ-ᵪ∞]+[⁰¹²³⁴-⁹⁺⁻ⁿᵐᵏ∞]*|[ᵢⱼₖₙₘₜₕₗₛᵣ]{1,2}(?![₀-₉₊₋])|_\{[^{}]*\}|_[a-z](?![a-z]))?\s*)+)([^]*)$/;
+const IDX = "ijkhnmtrsl", RAISED = { "ⁱ": "i", "ʲ": "j", "ᵏ": "k", "ʰ": "h", "ⁿ": "n", "ᵐ": "m", "ᵗ": "t", "ʳ": "r", "ˢ": "s", "ˡ": "l" };
+const LOWERED = { "ᵢ": "i", "ⱼ": "j", "ₖ": "k", "ₕ": "h", "ₙ": "n", "ₘ": "m", "ₜ": "t", "ᵣ": "r", "ₛ": "s", "ₗ": "l" };
+/* Does the bottom change with the index of the sum? The index is a letter the sum names below its sign, or one the term
+   carries as a subscript or an exponent. */
+function sumVaries(op, term, den) {
+  if (!term || /[Σ∑∏]/.test(term + den) || /^[\u0300-\u036f′'₀-₉]/.test(term) || MRAISED.test(term[0])) return false;
+  if (term === "1") return /[a-zα-ω]/.test(den) || Object.keys(LOWERED).concat(Object.keys(RAISED)).some(c => den.includes(c));
+  if (den === "E" && /[OE]/.test(term)) return true;          // (O − E)²/E, observed and expected written without subscripts
+  const at = new Set();
+  for (const c of op + term) if (LOWERED[c]) at.add(LOWERED[c]);
+  for (const c of term) if (RAISED[c]) at.add(RAISED[c]);
+  for (const m of (op + term).matchAll(/_[{(]?([a-z])(?![a-z]{2})([a-z]?)/g)) { at.add(m[1]); if (m[2]) at.add(m[2]) }
+  for (const m of term.matchAll(/\^[({]?([a-z])(?![a-z])/g)) at.add(m[1]);
+  return [...IDX].some(l => at.has(l) && ([...den].some(c => LOWERED[c] === l || RAISED[c] === l) || new RegExp("(?<![A-Za-z])" + l + "(?![A-Za-z]{2})").test(den)));
+}
+const mathText = n => n.t === "id" || n.t === "op" ? n.v : n.t === "sub" ? n.base + "_" + (n.sub.open ? n.sub.open + n.sub.text + MOPEN[n.sub.open] : n.sub.text) :
+  n.t === "sup" ? mathText(n.base) + "^" + mathText(n.sup) : n.t === "frac" ? mathText(n.num) + "/" + mathText(n.den) :
+  (n.t === "grp" ? n.open : "") + n.kids.map(mathText).join("") + (n.t === "grp" ? n.close : "");
+/* The top of a fraction in two: what stands in front (a factor and the sum sign), and the term. Null when the sum stays on top. */
+function sumCut(num, den) {
+  const kids = num.t === "app" ? num.kids : [num], one = a => a.length === 1 ? a[0] : { t: "app", kids: a };
+  const has = n => n.t !== "grp" && /[Σ∑∏]/.test(n.t === "sup" ? mathText(n.base) : mathText(n));
+  const p = kids.findIndex(has);
+  if (p < 0 || kids.slice(p + 1).some(has)) return null;
+  const k = kids[p], base = k.t === "sup" ? k.base : k;
+  let head, term;
+  if (base.t === "sub") { if (!/^[Σ∑∏]$/.test(base.base)) return null; head = [k]; term = [] }              // ∑_{i=1}^n and Σ_i∈s
+  else if (base.t !== "id") return null;
+  else {
+    const m = SUMOP.exec(base.v);
+    if (!m || (k.t === "sup" && !m[3])) return null;                                                           // Σ^(−1)
+    head = [{ t: "id", v: m[1] + m[2] }];
+    term = !m[3] ? [] : [k.t === "sup" ? { t: "sup", base: { t: "id", v: m[3] }, sup: k.sup } : { t: "id", v: m[3] }];
+  }
+  term = term.concat(kids.slice(p + 1));
+  if (!term.length || !sumVaries(head.map(mathText).join(""), term.map(mathText).join(""), mathText(den))) return null;
+  return { head: one(kids.slice(0, p).concat(head)), num: one(term) };
+}
+/* The same for a spaced slash, "Σ (Oᵢ − Eᵢ)² / Eᵢ", where the top is still text. */
+function sumCutText(num, den) {
+  const m = SUMOP.exec(num);
+  if (!m || /[([{+]|\S\s*[−-]/.test(m[1])) return null;
+  let d = 0;
+  for (const c of m[3]) { if (MOPEN[c]) d++; else if (/[)\]}]/.test(c)) d--; else if (!d && /[+−,]/.test(c)) return null }
+  return sumVaries(m[2], m[3], den) ? { head: (m[1] + m[2]).trimEnd(), num: m[3] } : null;
+}
+
 function mathFold(toks) {
   if (toks.indexOf(null) >= 0) return null;                // an inner bracket did not parse, so neither does this
   // pass 1 — ^ binds to the single atom immediately before it
@@ -207,7 +260,9 @@ function mathFold(toks) {
       if ((num.kids || [num]).concat(den.kids && den.t === "app" ? den.kids : [den]).some(half)) { b.push(t); continue }   // X₍(n+1)/2₎
       if (first.t === "id" && MRAISED.test(first.v[0])) { b.push(t); continue }    // |x−a|ⁿ⁺¹/2: that exponent belongs to something further left
       b.pop();
-      b.push({ t: "frac", num: num, den: den });
+      const cut = sumCut(num, den);                          // Σ1/n: the sign goes in front, the 1 over the n
+      if (cut) b.push(cut.head);
+      b.push({ t: "frac", num: cut ? cut.num : num, den: den });
       i++;
     } else b.push(t);
   }
@@ -329,7 +384,8 @@ function segHTML(seg) {
     const at = cuts[0];
     const num = seg.slice(0, at).trim(), den = seg.slice(at + 1).trim();
     if (num && den && /\s/.test(seg[at - 1] || "") && /\s/.test(seg[at + 1] || "")) {
-      const html = '<span class="frac wide"><span class="fnum">' + mathHTML(num) +
+      const cut = sumCutText(num, den);
+      const html = (cut ? mathHTML(cut.head) + " " : "") + '<span class="frac wide"><span class="fnum">' + mathHTML(cut ? cut.num : num) +
                    '</span><span class="fden">' + mathHTML(den) + "</span></span>";
       if (mathBare(mathVis(html)) === mathBare(seg)) return html;
     }
