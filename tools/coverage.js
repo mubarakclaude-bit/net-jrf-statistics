@@ -9,10 +9,11 @@
  *
  * tools/syllabus/official-107.txt   the official text
  * tools/syllabus/topics-107.txt     its subtopics and the sections that teach them, by hand; the format is explained there
+ * tools/syllabus/practice-107.txt   practice the comparison of words cannot see, by hand: other words, or another lesson
  * tools/question-sections.js        which section a question needs, found by comparing words
  *
  * What the words mean. "Taught": the named sections exist, are teaching sections, and contain every idea listed for the
- * subtopic. "Practised": the lesson solves a problem that uses at least half of those ideas. "Pictured": one of the sections
+ * subtopic. "Practised": the lesson solves a problem that uses at least half of those ideas, or practice-107.txt names one. "Pictured": one of the sections
  * has a drawing. "Asked": bank questions lead to one of the sections. None of these says that a learner understands, and
  * they are never added up into one percentage. */
 const fs = require("fs"), path = require("path"), { ROOT, buildDocs } = require("./seed-docs");
@@ -63,7 +64,7 @@ function circles(rows) {
 }
 
 function build(docs, src) {
-  docs = docs || buildDocs().docs; src = src || { official: read("official-107.txt"), topics: read("topics-107.txt") };
+  docs = docs || buildDocs().docs; src = src || { official: read("official-107.txt"), topics: read("topics-107.txt"), practice: read("practice-107.txt") };
   const errors = [], off = official(src.official), { rows, phrases, bad } = topics(src.topics); errors.push(...bad);
   const mods = new Set(docs["meta/catalog"].modules.filter(m => (m.subject || "statistics") === "statistics" && m.paper === 2).map(m => m.id));
   const L = {}, cards = {};
@@ -77,6 +78,14 @@ function build(docs, src) {
   }
   for (const r of rows) for (const n of r.needs) if (!ids.has(n)) errors.push(r.id + ": needs an unknown subtopic, " + n);
   for (const c of circles(rows)) errors.push("prerequisites go round in a circle: " + c);
+
+  const hand = {};
+  for (const l of src.practice || []) {
+    const [id, at] = l.split(/\s+\|\s+/).map(s => s.trim());
+    if (!ids.has(id) || !at) { errors.push("practice-107.txt: cannot use this line: " + l); continue; }
+    hand[id] = at.split(/\s+/).flatMap(w => { const [t, s] = w.split(":"); return (s || "").split(",").map(x => t + ":" + x); });
+    for (const w of hand[id]) { const [t, s] = w.split(":"), x = L[t] && L[t].scenes.find(x => x.id === s); if (!x || !PRACTICE.has(x.kind)) errors.push("practice-107.txt: " + id + " names " + w + ", which is not a solved problem"); }
+  }
 
   /* questions */
   const ix = indexer(Object.values(L)), questions = [];
@@ -101,6 +110,7 @@ function build(docs, src) {
     if (r.taught !== "yes" && !r.gap) errors.push(r.id + " (" + r.name + "): its sections no longer teach " + (r.missing.join(" ; ") || "it: they only solve problems") + ". Put the idea back, name the section that has it, or mark the row ! in topics-107.txt");
     if (r.taught === "yes" && r.gap) errors.push(r.id + " (" + r.name + "): the gap is filled, so take the ! away in topics-107.txt");
     r.worked = [...new Set(r.where.map(w => w.lesson))].flatMap(l => ((L[l] || {}).scenes || []).filter(s => PRACTICE.has(s.kind) && r.must.filter(p => re(p).test(textOf(s) + "\n" + s.title)).length * 2 >= r.must.length).map(s => l + ":" + s.id));
+    r.worked = [...new Set(r.worked.concat(hand[r.id] || []))];
     r.pictures = secs.filter(x => x.s.visuals && x.s.visuals.length || x.s.viz || x.s.kind === "explore").map(x => x.w.lesson + ":" + x.w.section);
     const at = r.where.map(w => asked[w.lesson + ":" + w.section] || { first: [], second: [] });
     r.questions = [...new Set(at.flatMap(a => a.first))]; r.maybe = [...new Set(at.flatMap(a => a.second))].filter(q => !r.questions.includes(q));

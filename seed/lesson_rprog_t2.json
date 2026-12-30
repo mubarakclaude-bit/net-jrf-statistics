@@ -6,9 +6,9 @@
  "breadcrumb": "Module 9 · R Programming · Loops, functions and return values",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.7",
+ "version": "1.8",
  "status": "review",
- "estMin": 65,
+ "estMin": 71,
  "overview": {
   "idea": "How R repeats steps and what a function gives back.",
   "why": "Reading short code and stating its output is the skill to train.",
@@ -223,7 +223,7 @@
    "q": 22
   }
  ],
- "provenance": "v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: added 5 visuals (accumulator trace, while trace, return exit table, 1:n versus seq_len table, break versus return comparison); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t2 (Loops, functions, return values; Apply; importance 2; estimated question share 0.67 and marks 1.3). Anchored to the exact repository transcription of June 2026 Paper 2 Q22 (`j26-q22`): a function multiplies an accumulator through a for loop and returns 5! = 120. Official answer D.",
+ "provenance": "v1.8, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: added 5 visuals (accumulator trace, while trace, return exit table, 1:n versus seq_len table, break versus return comparison); every R output shown was run in R and asserted equal to the value displayed. Catalog rprog-t2 (Loops, functions, return values; Apply; importance 2; estimated question share 0.67 and marks 1.3). Anchored to the exact repository transcription of June 2026 Paper 2 Q22 (`j26-q22`): a function multiplies an accumulator through a for loop and returns 5! = 120. Official answer D.",
  "scenes": [
   {
    "kind": "foundation",
@@ -914,6 +914,46 @@
     "q": "How does return(s) differ from break?",
     "nudge": "One exits the function; the other exits only the loop."
    }
+  },
+  {
+   "kind": "worked",
+   "id": "scriptw",
+   "mins": 6,
+   "title": "Worked: keep a function in a script and use it",
+   "objective": "Save, source and run R code from files.",
+   "ask": {
+    "q": "main.R calls cv() in line 1 and source(\"tools.R\") in line 2. What happens?",
+    "nudge": "Lines run in order, so line 1 stops with an error."
+   },
+   "problem": "The file tools.R contains the line cv <- function(x) sd(x) / mean(x). You want to use cv() in your own session on the values 4, 6 and 8, and later run a whole analysis from the command line.",
+   "steps": [
+    {
+     "say": "Try the function too early.",
+     "math": "cv(c(4, 6, 8))\nError: could not find function \"cv\"",
+     "why": "A script on disk does nothing until you run it."
+    },
+    {
+     "say": "Run the script.",
+     "math": "source(\"tools.R\")",
+     "why": "source() runs every line of the file, in order. Now cv exists in your workspace."
+    },
+    {
+     "say": "Use the function.",
+     "math": "cv(c(4, 6, 8)) gives 0.333",
+     "why": "The standard deviation is 2 and the mean is 6."
+    },
+    {
+     "say": "Notice what source() does not show.",
+     "math": "a line cv(c(4, 6, 8)) inside tools.R prints nothing",
+     "why": "Inside a sourced script, values are not printed by themselves. Write print(cv(c(4, 6, 8)))."
+    },
+    {
+     "say": "Run a whole script from the command line.",
+     "math": "Rscript main.R",
+     "why": "This starts R, runs main.R and stops. Here a line such as 1 + 1 does print its value."
+    }
+   ],
+   "after": "Keep functions in one script and the analysis in another, and begin the analysis with source(). Then the whole result can be produced again from the files."
   },
   {
    "kind": "theory",

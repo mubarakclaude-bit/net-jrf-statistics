@@ -6,7 +6,7 @@
   "breadcrumb": "Probability → Standard continuous distributions",
   "engine": "B",
   "engineName": "Probability — continuous laws and parameterisations",
-  "version": "1.11",
+  "version": "1.12",
   "status": "approved",
   "estMin": 132,
   "overview": {
@@ -227,7 +227,7 @@
     "retestDays": 7,
     "note": "Proposed platform settings, not an NTA rule."
   },
-  "provenance": "v1.11, December 2026: added the Cauchy distribution, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
+  "provenance": "v1.12, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.11, December 2026: added the Cauchy distribution, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.5, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: visuals added (visuals_pr6.py): rate against scale, Gamma and Beta shapes played over their parameters, the chi-square as a Gamma and the t against the normal. Asserts the Gamma mean and variance, the Beta moments, the chi-square equal to Gamma(nu/2, scale 2) pdf, and the t tail above the normal's. Original syllabus-aligned lesson authored 12 November 2026. Gamma(3, rate 2), Beta(2,3), exponential rate/scale and chi-square moments were checked algebraically. No PYQ attribution is claimed. Version 1.1 (29 November 2026) adds the lognormal and Pareto Type I families in fresh prose, prompted by the learning source 'Basic Statistics', pages 51-55; the new numbers are checked by verify_intake_lognormal_pareto.py. Version 1.2 (30 November 2026) adds the general properties of a distribution function, with densities, probability functions and interval endpoints in original wording, prompted by gaps found against the learning source \"Stochastic Processes Course Notes\". New numerical examples are checked by verify_stochastic_course_notes.py.",
   "scenes": [
     {
       "kind": "foundation",
@@ -5051,6 +5051,47 @@
           "caption": "At x = 4 the Cauchy density is about 140 times the normal density."
         }
       ]
+    },
+    {
+      "kind": "worked",
+      "id": "cdfw",
+      "mins": 8,
+      "title": "Worked: a distribution function with a jump, and a missing mean",
+      "objective": "Build a CDF that is partly a jump and partly smooth.",
+      "ask": {
+        "q": "What is the median of Y?",
+        "nudge": "Find the smallest y with F(y) ≥ 1/2. F(0) is exactly 1/2, so the median is 0."
+      },
+      "problem": "X has the standard Cauchy distribution, with density 1/(π(1 + x²)). Let Y = max(X, 0). Find the distribution function of Y, its jump, P(0 < Y ≤ 1), P(0 ≤ Y ≤ 1), and say whether E(Y) exists.",
+      "steps": [
+        {
+          "say": "Below 0.",
+          "math": "F(y) = 0 for y < 0",
+          "why": "Y is never negative."
+        },
+        {
+          "say": "From 0 on.",
+          "math": "F(y) = P(X ≤ y) = 1/2 + (1/π) arctan y, y ≥ 0",
+          "why": "For y ≥ 0, max(X, 0) ≤ y means the same as X ≤ y."
+        },
+        {
+          "say": "Find the jump.",
+          "math": "F(0) = 1/2\nlimit from the left = 0\njump at 0 = 1/2",
+          "why": "The jump is P(Y = 0), the chance that X is not positive. F takes the upper value there, so it is right-continuous."
+        },
+        {
+          "say": "Use it for two intervals.",
+          "math": "P(0 < Y ≤ 1) = F(1) − F(0) = 0.75 − 0.5 = 0.25\nP(0 ≤ Y ≤ 1) = 0.25 + 0.5 = 0.75",
+          "why": "arctan 1 = π/4, so F(1) = 3/4. Including the end point 0 adds the jump."
+        },
+        {
+          "say": "Check the mean.",
+          "math": "∫(0 to A) x/(π(1 + x²)) dx = ln(1 + A²)/(2π)",
+          "why": "This grows without bound as A grows. E(Y) is infinite."
+        }
+      ],
+      "after": "Y is neither discrete nor continuous: half of its probability sits at 0 and half is spread over the positive numbers. Its distribution function still has every property a CDF must have.",
+      "ext": true
     },
     {
       "kind": "guided",

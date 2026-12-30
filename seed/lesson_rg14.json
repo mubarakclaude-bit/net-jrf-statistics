@@ -6,9 +6,9 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 100,
+ "estMin": 107,
  "overview": {
   "idea": "What happens to a slope when the regressor is measured with noise.",
   "why": "Survey and laboratory measurements always carry error.",
@@ -144,7 +144,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.9, December 2026: added stochastic regressors, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.10, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.9, December 2026: added stochastic regressors, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -1774,6 +1774,46 @@
      "caption": "Being random is not the problem. Being correlated with the error is."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "stochw",
+   "mins": 7,
+   "title": "Worked: three random regressors, three verdicts",
+   "objective": "Decide whether least squares is unbiased, only consistent, or neither.",
+   "ask": {
+    "q": "In case (b), suppose the errors are themselves autocorrelated. Is least squares still consistent?",
+    "nudge": "Then yₜ₋₁ contains εₜ₋₁, which is correlated with εₜ. This is case (c)."
+   },
+   "problem": "The true slope is 0.5 in each case. (a) x is random and independent of the errors. (b) x is the last value of y: yₜ = 0.5yₜ₋₁ + εₜ. (c) x is random with Var(x) = 2 and Cov(x, ε) = 0.6. What does least squares estimate?",
+   "steps": [
+    {
+     "say": "(a) Independent of the errors.",
+     "math": "E(β̂) = 0.5 for every n",
+     "why": "Given x, the usual result holds, so it holds on average. β̂ is unbiased and consistent."
+    },
+    {
+     "say": "(b) Look at the dependence.",
+     "math": "yₜ₋₁ is uncorrelated with εₜ\nyₜ₋₁ depends on εₜ₋₁, εₜ₋₂, …",
+     "why": "The regressor is not independent of ALL the errors, so the proof of unbiasedness fails."
+    },
+    {
+     "say": "Find the size of the bias.",
+     "math": "bias is about −2β/n\nn = 25: 0.5 − 0.04 = 0.46\nn = 400: 0.5 − 0.0025",
+     "why": "The bias disappears as n grows. β̂ is biased but consistent. (This approximation is for a model with no intercept.)"
+    },
+    {
+     "say": "(c) Correlated with the error of the same period.",
+     "math": "limit of β̂ = β + Cov(x, ε)/Var(x)\n0.5 + 0.6/2 = 0.8",
+     "why": "This does not depend on n. More data only make you more certain of the wrong value."
+    },
+    {
+     "say": "Choose the method.",
+     "math": "(a), (b): least squares\n(c): an instrumental variable",
+     "why": "An instrument is related to x and not to ε."
+    }
+   ],
+   "after": "Randomness of x does no harm by itself. Ask how x is related to the errors: independent, only uncorrelated in the same period, or correlated."
   },
   {
    "kind": "theory",

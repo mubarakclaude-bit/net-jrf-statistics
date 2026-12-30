@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.13 Restricted regression",
  "engine": "B",
  "engineName": "Impose linear restrictions on regression coefficients and test them using nested-model F statistics.",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
  "estMin": 92,
  "overview": {
@@ -136,7 +136,7 @@
    "why": "Classical restricted regression and hypothesis testing."
   }
  ],
- "provenance": "v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
+ "provenance": "v1.9, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg13.py): the extra-RSS cost along a constraint line (exact minimum 2 at (2, 0)), a redundant against independent restrictions card, the F anatomy (F = 5 from 60, 40, q = 2, 20 df) with its F(2, 20) reference curve, an exact against stochastic restriction card and the mixed estimate against Omega. Asserts the restricted estimate, ranks 1 and 2, and mixed = 2.5 at Omega = 1. Authored for UGC NET Statistics Paper 2 Unit VI. The constrained least-squares and nested-F numerical anchors are original examples verified exactly in verify_regression_t13.py. No June 2026 question is claimed as a direct restricted-regression PYQ.",
  "revision": {
   "sheet": [
    "A set of q linear restrictions is written Rβ=r, with rank(R)=q.",
@@ -1920,6 +1920,47 @@
      "caption": "A very precise restriction (small Ω) pulls the estimate to 2, the restricted value; a very imprecise one (large Ω) leaves the sample's 3. In between is a precision-weighted average."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "mixedw",
+   "mins": 6,
+   "title": "Worked: combine a sample with uncertain prior information",
+   "objective": "Compute a mixed estimate and compare it with the two extremes.",
+   "ask": {
+    "q": "If the earlier study had standard error 0.4 as well, what would the mixed estimate be?",
+    "nudge": "Equal weights give the simple average, 1.7."
+   },
+   "problem": "A sample gives the slope estimate 2.0 with standard error 0.4. An earlier study says the slope is 1.4, with standard error 0.3. Combine the two by mixed estimation.",
+   "steps": [
+    {
+     "say": "Write the prior information as a stochastic restriction.",
+     "math": "Rβ = r + v\nR = 1, r = 1.4, Var(v) = 0.09",
+     "why": "The restriction is not exact, so it has a random error v."
+    },
+    {
+     "say": "Find the weights.",
+     "math": "sample: 1/0.16 = 6.25\nprior: 1/0.09 = 11.11",
+     "why": "Weight is one divided by variance. The earlier study is more precise."
+    },
+    {
+     "say": "Take the weighted average.",
+     "math": "(6.25 × 2.0 + 11.11 × 1.4)/17.36 = 1.616",
+     "why": "The mixed estimate lies between 1.4 and 2.0, nearer to the more precise one."
+    },
+    {
+     "say": "Find its standard error.",
+     "math": "variance = 1/17.36 = 0.0576\nse = 0.24",
+     "why": "This is smaller than both 0.4 and 0.3, if the two errors are independent."
+    },
+    {
+     "say": "Compare the extremes.",
+     "math": "exact restriction, Var(v) = 0: estimate 1.4\nno prior information: estimate 2.0",
+     "why": "Mixed estimation lies between restricted and ordinary least squares."
+    }
+   ],
+   "after": "The gain is real only if the prior information is correct on average. A biased prior pulls the estimate away from the truth.",
+   "ext": true
   },
   {
    "kind": "quiz",
