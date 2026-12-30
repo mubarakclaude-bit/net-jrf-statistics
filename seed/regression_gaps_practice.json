@@ -1,0 +1,201 @@
+{
+ "moduleId": "regression",
+ "topicId": null,
+ "source": "variant",
+ "label": "Random regressors and uncertain restrictions — practice",
+ "count": 6,
+ "items": [
+  {
+   "id": "syl-mx-01",
+   "format": "single",
+   "topic": "regression-t13",
+   "diff": "moderate",
+   "stem": "The sample gives the estimate 2 for a coefficient β, with variance 1. Independent outside information gives r = 5 for the same β, with variance 0.5. What is the mixed estimate, which weights each value by 1/variance?",
+   "options": [
+    "3.5",
+    "4",
+    "3",
+    "5"
+   ],
+   "answer": "B",
+   "explanation": "The weights are 1 and 2, so the estimate is (1 × 2 + 2 × 5)/3 = 4.",
+   "concept": "regression-t13.mixed",
+   "asked": "Weight each value by 1/variance.",
+   "work": [
+    "The sample has weight 1/1 = 1, and the outside information has weight 1/0.5 = 2.",
+    "The weighted sum is 1 × 2 + 2 × 5 = 12, and the weights add up to 3.",
+    "The mixed estimate is 12/3 = 4. It lies closer to 5, the more precise value."
+   ],
+   "optNotes": {
+    "A": "This is the plain average, as if both were equally precise.",
+    "C": "The weights are exchanged.",
+    "D": "This treats the outside information as exact."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-30"
+   }
+  },
+  {
+   "id": "syl-mx-02",
+   "format": "single",
+   "topic": "regression-t13",
+   "diff": "moderate",
+   "stem": "The sample estimate of a coefficient has variance 1, and independent outside information about it has variance 0.5. What is the variance of the mixed estimate, which weights each by 1/variance?",
+   "options": [
+    "0.75",
+    "1.5",
+    "0.5",
+    "0.333"
+   ],
+   "answer": "D",
+   "explanation": "The variance is 1/(1/1 + 1/0.5) = 1/3 = 0.333.",
+   "concept": "regression-t13.mixed",
+   "asked": "Add the precisions.",
+   "work": [
+    "The precision is 1/variance: 1 for the sample and 2 for the outside information.",
+    "Independent information adds, so the total precision is 3.",
+    "The variance is 1/3 = 0.333, below both 1 and 0.5."
+   ],
+   "optNotes": {
+    "A": "This averages the variances.",
+    "B": "This is the variance of a sum or a difference of the two values.",
+    "C": "This is the variance of the outside information alone. The sample still adds something."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-30"
+   }
+  },
+  {
+   "id": "syl-mx-03",
+   "format": "single",
+   "topic": "regression-t13",
+   "diff": "moderate",
+   "stem": "Prior information about β is written Rβ = r + v, where v has covariance matrix Ω. All entries on the diagonal of Ω become very large. What does the mixed estimator approach?",
+   "options": [
+    "Ordinary least squares",
+    "Restricted least squares with Rβ = r",
+    "The zero vector",
+    "The average of least squares and restricted least squares"
+   ],
+   "answer": "A",
+   "explanation": "The information gets the weight Ω⁻¹, which goes to 0. Only the sample is left.",
+   "concept": "regression-t13.mixed",
+   "asked": "Ask what a very uncertain statement about β is worth.",
+   "work": [
+    "The mixed estimator minimises RSS/σ² + (Rβ − r)′Ω⁻¹(Rβ − r).",
+    "When the variances in Ω grow without bound, Ω⁻¹ goes to 0 and the second term disappears.",
+    "What remains is the residual sum of squares, so the limit is ordinary least squares."
+   ],
+   "optNotes": {
+    "B": "This is the limit for very small Ω, when the information is almost exact.",
+    "C": "Nothing pulls the estimate towards 0. The information says Rβ = r, not β = 0.",
+    "D": "The weights are not fixed at one half. They depend on the variances."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-30"
+   }
+  },
+  {
+   "id": "syl-rr-01",
+   "format": "single",
+   "topic": "regression-t14",
+   "diff": "moderate",
+   "stem": "In y = α + βx + ε the regressor x is random and independent of ε, and σ² = 9. The sum of squares Sₓₓ is 9 or 18, each with probability 1/2. What is the variance of the least squares estimate of β?",
+   "options": [
+    "0.667",
+    "1",
+    "0.75",
+    "0.5"
+   ],
+   "answer": "C",
+   "explanation": "Average the variance σ²/Sₓₓ over the two cases: (1 + 0.5)/2 = 0.75.",
+   "concept": "regression-t14.random",
+   "asked": "Average the variance, not Sₓₓ.",
+   "work": [
+    "Given Sₓₓ, the variance is σ²/Sₓₓ: 9/9 = 1 or 9/18 = 0.5.",
+    "Given x the estimate has mean β in both cases, so no further term is added.",
+    "The variance is ½ × 1 + ½ × 0.5 = 0.75."
+   ],
+   "optNotes": {
+    "A": "This puts the average Sₓₓ = 13.5 into the formula. The result is too small.",
+    "B": "This is the variance in the first case only.",
+    "D": "This is the variance in the second case only."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-30"
+   }
+  },
+  {
+   "id": "syl-rr-02",
+   "format": "single",
+   "topic": "regression-t14",
+   "diff": "moderate",
+   "stem": "In yₜ = βyₜ₋₁ + εₜ with |β| < 1 and iid errors with mean 0, β is estimated by least squares. Which statement is true?",
+   "options": [
+    "The estimate is unbiased and consistent.",
+    "The estimate is biased in small samples and consistent.",
+    "The estimate is biased and inconsistent.",
+    "The estimate is unbiased and inconsistent."
+   ],
+   "answer": "B",
+   "explanation": "yₜ₋₁ is uncorrelated with εₜ, which gives consistency. It depends on earlier errors, so least squares is not unbiased.",
+   "concept": "regression-t14.random",
+   "asked": "Check two things: is yₜ₋₁ related to εₜ, and to earlier errors?",
+   "work": [
+    "yₜ₋₁ is made from ε up to time t − 1, so it is uncorrelated with εₜ. This gives consistency.",
+    "But yₜ₋₁ is not independent of all the errors, because it contains the earlier ones.",
+    "The proof that least squares is unbiased needs that independence. Here there is a small bias, which disappears as the sample grows."
+   ],
+   "optNotes": {
+    "A": "Unbiasedness would need yₜ₋₁ to be independent of every error in the sample.",
+    "C": "That happens when the regressor is correlated with the error of the same period, for example when the errors are autocorrelated.",
+    "D": "The bias is real in small samples, and it is consistency that holds."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-30"
+   }
+  },
+  {
+   "id": "syl-rr-03",
+   "format": "single",
+   "topic": "regression-t14",
+   "diff": "moderate",
+   "stem": "The regressors X are random and independent of the errors, which are iid N(0, σ²). What changes, compared with fixed regressors?",
+   "options": [
+    "Least squares becomes biased.",
+    "Least squares becomes inconsistent.",
+    "The usual t tests are no longer valid.",
+    "The overall variance of β̂ becomes σ²E[(X′X)⁻¹]."
+   ],
+   "answer": "D",
+   "explanation": "Given X everything is as before, so least squares is unbiased and the t tests hold. The overall variance averages σ²(X′X)⁻¹ over X.",
+   "concept": "regression-t14.random",
+   "asked": "Work with X held fixed, then average over X.",
+   "work": [
+    "Given X, β̂ has mean β and variance σ²(X′X)⁻¹, as with fixed regressors.",
+    "The mean is β for every X, so it is β overall. The t statistic has the same t distribution for every X, so the test stays valid.",
+    "The variance depends on X, so it is averaged: σ²E[(X′X)⁻¹]."
+   ],
+   "optNotes": {
+    "A": "The mean of β̂ is β for every X, so also on average.",
+    "B": "X is unrelated to the errors, so more data still bring β̂ to β.",
+    "C": "The distribution of t given X is the same for every X."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "reasoned",
+    "on": "2026-12-30"
+   }
+  }
+ ]
+}

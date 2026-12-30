@@ -1,0 +1,406 @@
+// Practice for twelve syllabus subtopics that fewer than three bank questions led to. Concept cards first.
+@ maths-t9.monotone | Monotone functions
+% strictly increasing on|monotone function|increasing on the whole
+R On an interval, f′ ≥ 0 at every point means f is increasing. A monotone function has only jump discontinuities, and at most countably many.
+I A function that only goes up can skip values, but it cannot oscillate.
+S A sign condition on f′, an inverse function, or a question about the set of discontinuities.
+K For the inverse: (f⁻¹)′(y) = 1/f′(x), where f(x) = y.
+M Putting y itself into f′. First find the x with f(x) = y.
+M Asking for f′ > 0. Single points with f′ = 0 are allowed.
+@ maths-t7.gammabeta | Gamma and beta integrals
+% ∫.*e\^\(−.*dx|∫\(0 to 1\) x.*\(1 − x\)
+R ∫(0 to ∞) x^(a−1) e^(−λx) dx = Γ(a)/λᵃ. ∫(0 to 1) x^(a−1)(1 − x)^(b−1) dx = Γ(a)Γ(b)/Γ(a + b).
+I Read off the powers, add 1 to each, and write down the value.
+S A power of x times an exponential on (0, ∞), or powers of x and 1 − x on (0, 1).
+K Γ(n) = (n − 1)! and Γ(1/2) = √π, with Γ(a + 1) = aΓ(a).
+M Using the power itself as the parameter. The parameter is one more.
+M Forgetting to divide by λᵃ.
+@ inference-t13.prop | Large-sample intervals for a proportion
+% proportion
+R Wald interval: p̂ ± z√(p̂(1 − p̂)/n). Sample size for margin d in the worst case: n = z²/(4d²), rounded up.
+I It replaces the binomial by a normal distribution, and the unknown p by p̂. Both need np and n(1 − p) that are not small.
+S A count of successes, or a wanted margin of error.
+K The product p(1 − p) is largest at p = 1/2, where it is 1/4.
+M Leaving out the factor 1.96, which gives about 68%.
+M Trusting the Wald interval when p̂ is near 0 or 1. At p̂ = 0 it has no width.
+@ regression-t13.mixed | Mixed estimation with uncertain restrictions
+% mixed estimat|Rβ = r \+ v
+R Outside information Rβ = r + v, with Var(v) = Ω, is added to the sample like extra observations. Each part gets the weight 1/variance.
+I Exact information would fix the coefficient. Uncertain information only pulls it.
+S A sample estimate and a prior value, each with a variance.
+K The precisions 1/variance add up. The variance of the mixture is one over their sum.
+M Weighting by the variance, which gives the less certain value more say.
+M Treating uncertain information as an exact restriction.
+@ regression-t14.random | Random regressors
+% regressor x is random|regressors X are random|yₜ₋₁ \+ εₜ
+R X independent of the errors: least squares stays unbiased and the t tests hold. Uncorrelated only at the same time: biased, but consistent. Correlated with the error: inconsistent.
+I Work with X held at its observed values, and then average over X.
+S Regressors that are observed and not chosen, or a lagged response on the right side.
+K Var(β̂) = σ²E[(X′X)⁻¹].
+M Putting the average of X′X into the formula. The mean of an inverse is not the inverse of the mean.
+M Calling every random regressor endogenous.
+@ timeseries-t2.sample | The sample autocorrelation function
+% sample autocorrelation|Ljung
+R γ̂ₕ = (1/n) × sum of (yₜ₊ₕ − ȳ)(yₜ − ȳ), and rₕ = γ̂ₕ/γ̂₀. For white noise about 95% of the rₕ lie within ±1.96/√n.
+I Correlate the series with a copy of itself moved by h places.
+S A short series, bands on a correlogram, or a portmanteau statistic.
+K The divisor n cancels: divide the sum of products by the sum of squares.
+M Dividing by n − h in the numerator.
+M Forgetting to subtract the ARMA coefficients from the degrees of freedom of the Ljung–Box test on residuals.
+@ multivariate-t7.xbar | Distribution of the sample mean vector
+% sample mean vector|two sample means|their sample means
+R For a random sample from N_p(μ, Σ), x̄ is N_p(μ, Σ/n) and is independent of S. If Σ is known, n(x̄ − μ₀)′Σ⁻¹(x̄ − μ₀) is chi-square with p degrees of freedom under H₀.
+I Averaging divides every variance and every covariance by n. It does not change the correlations.
+S Several variables, a sample size, and a question about means.
+K Var(a′x̄) = a′Σa/n.
+M Adding the covariance term for a difference. It is subtracted.
+M Dividing the correlation by n.
+@ rprog-t1.calc | R as a calculator
+% %/%|%%
+R Order of work: ^ first, then the minus sign, then %% and %/%, then * and /, then + and −. A shorter vector is repeated until it fits.
+I Put in the brackets that R puts in, and then work out the numbers.
+S A short expression or a sum of two vectors, with the output wanted.
+K a equals b × (a %/% b) + a %% b.
+M Reading -3^2 as (-3)^2.
+M Expecting an error when the lengths differ. R repeats the shorter vector.
+== probability_gaps_practice
+# syl-cf-01 probability-t11.cf
+Q Compare φ(t) with the characteristic function of a normal distribution.
+W For N(μ, σ²) the characteristic function is exp(iμt − σ²t²/2).
+W The term in t gives μ = 2.
+W The term in t² gives σ²/2 = 3, so σ² = 6.
+W By the uniqueness theorem no other distribution has this characteristic function.
+= 2*3
+A [3] This is the coefficient of t², which is σ²/2.
+C [6+2**2] This is E(X²), not the variance.
+D [2] This is the mean.
+# syl-cf-02 probability-t11.cf
+Q Find the limit of φₙ(t) and check whether it is continuous at 0.
+W For t ≠ 0, exp(−nt²/2) → 0. For t = 0 it is always 1.
+W The limit function jumps at t = 0. A characteristic function is continuous there.
+W By the continuity theorem Xₙ has no limit distribution.
+W The picture agrees: the variance n grows, and the probability of every bounded interval goes to 0.
+= why the pointwise limit is discontinuous at 0, so by the continuity theorem there is no limit law
+A That needs φₙ(t) → 1 for every t.
+B Xₙ/√n is N(0, 1) for every n. Xₙ itself spreads out.
+C There is no uniform probability distribution on the whole line.
+# syl-cf-03 probability-t11.cf
+Q Use (1 + c/n)ⁿ → eᶜ.
+W Here c = 3(e^(it) − 1), which does not depend on n.
+W So φₙ(t) → exp(3(e^(it) − 1)) for every t.
+W This is the characteristic function of a Poisson distribution with mean 3. It is continuous at 0.
+W By the continuity theorem Xₙ converges in distribution to it. Here Xₙ is binomial with n trials and p = 3/n.
+= why the binomial(n, 3/n) characteristic function tends to exp(3(e^it - 1)); checked numerically in verify_syllabus_practice3.R
+B Its characteristic function is exp(3it − 3t²/2).
+C That is the distribution of X₃, not the limit. The number of trials grows with n.
+D Its characteristic function is 1/(1 − 3it).
+== maths_gaps_practice
+# syl-mo-01 maths-t9.monotone
+Q First find the x with f(x) = 3.
+W f(1) = 1 + 2 = 3, so f⁻¹(3) = 1.
+W f′(x) = 3x² + 2, so f′(1) = 5.
+W The derivative of the inverse is 1/f′(1) = 1/5.
+= 1/(3*1+2)
+A [3*1+2] This is f′(1). The inverse has the reciprocal slope.
+B [1/(3*9+2)] This uses f′(3). The derivative belongs at x = 1, where f(x) = 3.
+D [1/3] This is one over the value 3. The slope is needed, not the value.
+# syl-mo-02 maths-t9.monotone
+Q Ask what kind of discontinuity is possible, and how many can fit.
+W At every point a monotone function has a limit from each side, so a discontinuity is a jump.
+W Each jump skips an open interval of values, and these intervals do not overlap.
+W Choose a rational number in each interval. There are only countably many rationals, so there are only countably many jumps.
+= why each jump skips its own interval, which contains its own rational number
+A There can be infinitely many jumps. The distribution function of a Poisson variable has one at 0, 1, 2, and so on.
+C A step function is monotone and has jumps.
+D An interval is uncountable, and so many jumps do not fit.
+# syl-mo-03 maths-t9.monotone
+Q Ask when f′(x) is never negative.
+W f′(x) = 3x² + 2ax + 3.
+W This parabola opens upwards. It is never negative exactly when its discriminant is at most 0.
+W (2a)² − 4 × 3 × 3 ≤ 0 gives 4a² ≤ 36, so a² ≤ 9.
+W This is −3 ≤ a ≤ 3. At a = 3 the derivative is 3(x + 1)², which is 0 at one point only, and f is still increasing.
+= [-3,3].every(a=>near(4*a*a-36,0))
+A This uses a² ≤ 36. The coefficient of x in f′ is 2a, not a.
+B For a = 4 the derivative at x = −1 is 3 − 8 + 3 = −2, so f falls there.
+C This gives too small a range. For a = 2 the derivative 3x² + 4x + 3 has discriminant 16 − 36, which is negative, so f is increasing.
+# syl-ri-01 maths-t7.integration
+Q Write the sum as (1/n) times values of a function at k/n.
+W n/(n² + k²) = (1/n) × 1/(1 + (k/n)²).
+W The points k/n cut [0, 1] into n equal parts, so this is a Riemann sum for 1/(1 + x²).
+W The limit is ∫(0 to 1) 1/(1 + x²) dx = arctan 1 − arctan 0 = π/4.
+= near(integ(x=>1/(1+x*x),0,1),PI/4)
+B This is the limit of the sum of 1/(n + k), whose function is 1/(1 + x).
+C This is the integral of 1/(1 + x²) over (0, ∞). Here k/n only reaches 1.
+D ~ Each term is below 1/n, so the sum is below 1, and the limit is π/4 = 0.785.
+# syl-ri-02 maths-t7.integration
+Q Use the fundamental theorem, then the chain rule for the upper limit x².
+W The derivative of the integral with respect to its upper limit u is √(1 + u³).
+W With u = x² this is √(1 + x⁶), and u changes at the rate 2x.
+W F′(x) = 2x√(1 + x⁶), so F′(1) = 2√2 = 2.83.
+= 2*sqrt(2)
+A [sqrt(2)] The factor 2x from the chain rule is missing.
+B [3/(2*sqrt(2))] This is the derivative of the function under the integral sign at t = 1.
+D [2] This is the chain-rule factor alone.
+# syl-ri-03 maths-t7.integration
+Q Compare upper and lower sums.
+W In every part of a partition the first function takes both values 0 and 1.
+W So each upper sum is 1 and each lower sum is 0, for every partition.
+W The gap stays 1, so the function is not integrable.
+W The other three have gaps that can be made as small as you like.
+= why every upper sum is 1 and every lower sum is 0
+B It is bounded, and its only discontinuity is at 0.
+C Every monotone function on [0, 1] is integrable, whatever the number of jumps.
+D It has finitely many jumps.
+# syl-gb-01 maths-t7.gammabeta
+Q Read off the power and the rate.
+W The power is 4, so a = 4 + 1 = 5. The rate is λ = 2.
+W The value is Γ(5)/2⁵.
+W Γ(5) = 4! = 24 and 2⁵ = 32, so the value is 0.75.
+= fact(4)/2**5
+A [fact(3)/2**4] This uses a = 4, the power itself.
+B [fact(4)] The division by 2⁵ is missing.
+C [fact(4)/2] This divides by λ once and not five times.
+# syl-gb-02 maths-t7.gammabeta
+Q Add 1 to each power.
+W The powers are 3 and 2, so a = 4 and b = 3.
+W B(4, 3) = Γ(4)Γ(3)/Γ(7) = 3! × 2!/6!.
+W This is 6 × 2/720 = 1/60.
+= fact(3)*fact(2)/fact(6)
+A [fact(2)*fact(1)/fact(4)] This is B(3, 2), with the powers used as parameters.
+C [fact(3)*fact(2)/fact(5)] The bottom should be Γ(7) = 6!, not 5!.
+D [fact(3)*fact(2)/fact(7)] The bottom should be Γ(7) = 6!, not 7!.
+# syl-gb-03 maths-t7.gammabeta
+Q Write √x as a power of x.
+W √x = x^(1/2), so a = 1/2 + 1 = 3/2, and the rate is 1.
+W The value is Γ(3/2) = (1/2)Γ(1/2).
+W Γ(1/2) = √π = 1.772, so the value is 0.886.
+= 0.5*sqrt(PI)
+A [sqrt(PI)] This is Γ(1/2), with the power used as the parameter.
+B [1.5*0.5*sqrt(PI)] This is Γ(5/2). Only 1 is added to the power.
+D ~ This is the power of x, not the value of the integral.
+== design_bibd_practice
+# syl-be-01 design-t4.bibd
+Q Compare the variances of a treatment difference in the two designs.
+W In the BIBD the variance is 2kσ²/(λv) = 4σ²/4 = σ².
+W In a randomised block design with r = 3 it is 2σ²/3.
+W The efficiency factor is their ratio, (2/3)/1 = 2/3. The formula λv/(rk) = 4/6 gives the same.
+= 1*4/(3*2)
+B [2/4] This is k/v, the share of the treatments in one block.
+C [1/3] This is λ/r.
+D [3*2/(1*4)] This is the ratio upside down. The efficiency factor of an incomplete design is below 1.
+# syl-be-02 design-t4.bibd
+Q Put the numbers into 2kσ²/(λv).
+W 2kσ² = 2 × 3 × 6 = 36.
+W λv = 1 × 9 = 9.
+W The variance is 36/9 = 4. In complete blocks with r = 4 it would be 2 × 6/4 = 3.
+= 2*3*6/(1*9)
+A [2*6/4] This is 2σ²/r, for complete blocks.
+B [3*6/(1*9)] This is the formula without the factor 2, which stands for two treatments.
+C [2*6/1] This divides by λ only and leaves out k and v.
+# syl-be-03 design-t4.bibd
+Q Take blocks and treatments away from the total.
+W There are bk = 30 plots, so the total has 29 degrees of freedom.
+W Blocks take b − 1 = 9 and adjusted treatments take v − 1 = 5.
+W The error has 29 − 9 − 5 = 15.
+= 30-10-6+1
+A [30-1] This is the total.
+C [30-1-9] The treatments are not taken away.
+D [(10-1)*(6-1)] This is the error of a complete block design, where every block holds all treatments.
+== inference_gaps_practice
+# syl-pr-01 inference-t13.prop
+Q Find the estimate and its standard error.
+W p̂ = 80/400 = 0.2.
+W The standard error is √(0.2 × 0.8/400) = √0.0004 = 0.02.
+W The margin is 1.96 × 0.02 = 0.0392.
+W The interval is 0.161 to 0.239.
+= [0.2-1.96*0.02,0.2+1.96*0.02]
+A [[0.2-0.02,0.2+0.02]] This is one standard error each way, which is a level of about 68%.
+B [[0.2-1.645*0.02,0.2+1.645*0.02]] This uses 1.645, for a 90% interval.
+D [[0.2-1.96*0.025,0.2+1.96*0.025]] This uses the largest possible standard error, √(0.25/400), and not the one at p̂.
+# syl-pr-02 inference-t13.prop
+Q Use the value of p that makes the margin largest.
+W The margin is 1.96√(p(1 − p)/n), and p(1 − p) is at most 1/4.
+W So 1.96² × 0.25/n ≤ 0.05² is needed.
+W n ≥ 3.8416 × 0.25/0.0025 = 384.16.
+W Round up: n = 385.
+= ceil(1.96**2*0.25/0.05**2)
+B [ceil(1.645**2*0.25/0.05**2)] This uses 1.645, for 90% confidence.
+C [ceil(1.96**2*0.25/0.1**2)] This allows a margin of 0.10, twice as much as asked.
+D [ceil(1.96**2*0.25/0.025**2)] This makes the full width 0.05. The margin is half the width.
+# syl-pr-03 inference-t13.prop
+Q Put p̂ = 0 into the formula.
+W p̂ = 0/30 = 0, so p̂(1 − p̂) = 0.
+W The standard error is 0, and both ends of the interval are 0.
+W It claims that p is exactly 0, which 30 trials cannot show. Use the Wilson or the exact interval here.
+= [0,0]
+A [[0,1.96**2/(30+1.96**2)]] This is the Wilson interval, a better choice, but not the one asked for.
+B [[0,1-0.025**(1/30)]] This is the exact Clopper–Pearson interval.
+C [[0,3/30]] This is the rule of three, 3/n, a quick upper limit.
+== regression_gaps_practice
+# syl-mx-01 regression-t13.mixed
+Q Weight each value by 1/variance.
+W The sample has weight 1/1 = 1, and the outside information has weight 1/0.5 = 2.
+W The weighted sum is 1 × 2 + 2 × 5 = 12, and the weights add up to 3.
+W The mixed estimate is 12/3 = 4. It lies closer to 5, the more precise value.
+= (2/1+5/0.5)/(1/1+1/0.5)
+A [(2+5)/2] This is the plain average, as if both were equally precise.
+C [(2*2+1*5)/3] The weights are exchanged.
+D [5] This treats the outside information as exact.
+# syl-mx-02 regression-t13.mixed
+Q Add the precisions.
+W The precision is 1/variance: 1 for the sample and 2 for the outside information.
+W Independent information adds, so the total precision is 3.
+W The variance is 1/3 = 0.333, below both 1 and 0.5.
+= 1/(1/1+1/0.5)
+A [(1+0.5)/2] This averages the variances.
+B [1+0.5] This is the variance of a sum or a difference of the two values.
+C [0.5] This is the variance of the outside information alone. The sample still adds something.
+# syl-mx-03 regression-t13.mixed
+Q Ask what a very uncertain statement about β is worth.
+W The mixed estimator minimises RSS/σ² + (Rβ − r)′Ω⁻¹(Rβ − r).
+W When the variances in Ω grow without bound, Ω⁻¹ goes to 0 and the second term disappears.
+W What remains is the residual sum of squares, so the limit is ordinary least squares.
+= why the penalty (Rβ - r)'Ω⁻¹(Rβ - r) vanishes as Ω grows
+B This is the limit for very small Ω, when the information is almost exact.
+C Nothing pulls the estimate towards 0. The information says Rβ = r, not β = 0.
+D The weights are not fixed at one half. They depend on the variances.
+# syl-rr-01 regression-t14.random
+Q Average the variance, not Sₓₓ.
+W Given Sₓₓ, the variance is σ²/Sₓₓ: 9/9 = 1 or 9/18 = 0.5.
+W Given x the estimate has mean β in both cases, so no further term is added.
+W The variance is ½ × 1 + ½ × 0.5 = 0.75.
+= 0.5*9/9+0.5*9/18
+A [9/((9+18)/2)] This puts the average Sₓₓ = 13.5 into the formula. The result is too small.
+B [9/9] This is the variance in the first case only.
+D [9/18] This is the variance in the second case only.
+# syl-rr-02 regression-t14.random
+Q Check two things: is yₜ₋₁ related to εₜ, and to earlier errors?
+W yₜ₋₁ is made from ε up to time t − 1, so it is uncorrelated with εₜ. This gives consistency.
+W But yₜ₋₁ is not independent of all the errors, because it contains the earlier ones.
+W The proof that least squares is unbiased needs that independence. Here there is a small bias, which disappears as the sample grows.
+= why the lagged response is uncorrelated with the current error and dependent on earlier ones
+A Unbiasedness would need yₜ₋₁ to be independent of every error in the sample.
+C That happens when the regressor is correlated with the error of the same period, for example when the errors are autocorrelated.
+D The bias is real in small samples, and it is consistency that holds.
+# syl-rr-03 regression-t14.random
+Q Work with X held fixed, then average over X.
+W Given X, β̂ has mean β and variance σ²(X′X)⁻¹, as with fixed regressors.
+W The mean is β for every X, so it is β overall. The t statistic has the same t distribution for every X, so the test stays valid.
+W The variance depends on X, so it is averaged: σ²E[(X′X)⁻¹].
+= why conditioning on X leaves the mean and the t distribution unchanged and averages the variance
+A The mean of β̂ is β for every X, so also on average.
+B X is unrelated to the errors, so more data still bring β̂ to β.
+C The distribution of t given X is the same for every X.
+== timeseries_gaps_practice
+# syl-sa-01 timeseries-t2.sample
+Q Write the deviations from the mean and multiply neighbours.
+W The mean is 12/4 = 3, and the deviations are −2, 0, −1, 3.
+W The sum of squares is 4 + 0 + 1 + 9 = 14.
+W The products of neighbours are 0, 0 and −3, with sum −3.
+W r₁ = (−3/4)/(14/4) = −3/14 = −0.214.
+= -3/14
+A [(-3/3)/(14/4)] This divides the products by n − 1 = 3 and the squares by 4.
+C [((-2)*(-1)+0*3)/14] This is the autocorrelation at lag 2.
+D [3/14] The sign is lost.
+# syl-sa-02 timeseries-t2.sample
+Q Use the large-sample standard deviation of a sample autocorrelation.
+W For white noise it is 1/√n = 1/20 = 0.05.
+W The 95% limits are ±1.96 × 0.05 = ±0.098.
+W So about 1 in 20 values lies outside although the series is white noise.
+= 1.96/sqrt(400)
+A [1/sqrt(400)] This is one standard deviation.
+B [1.96/400] This divides by n and not by its square root.
+D [2*1.96/sqrt(400)] This is the full width of the band, not the limit on each side.
+# syl-sa-03 timeseries-t2.sample
+Q Start from the number of lags and take away what was estimated.
+W The statistic uses 8 autocorrelations. For a raw series it would have 8 degrees of freedom.
+W Residuals come from a fitted model, so subtract the ARMA coefficients: p + q = 2 + 1 = 3.
+W 8 − 3 = 5.
+= 8-2-1
+B [8] This is right for a raw series, not for residuals.
+C [8-2] The MA coefficient is not subtracted.
+D [8-2-1-1] This also subtracts one for the variance or the mean. Only the ARMA coefficients count.
+# syl-sr-01 timeseries-t7.spectral
+Q The total rise is the variance of the series.
+W γₖ is the integral of cos(ωk) with respect to F. With k = 0 this gives γ₀, the total rise of F.
+W Xₜ has mean 0, and cos² has average 1/2 over a uniform phase.
+W γ₀ = 4² × 1/2 = 8. F has a jump of 4 at −ω₀ and one of 4 at ω₀.
+= 4**2/2
+A [4**2] The average of cos² is 1/2, not 1.
+B [4**2/4] This is the jump at one of the two frequencies ±ω₀.
+C [4/2] The amplitude is not squared.
+# syl-sr-02 timeseries-t7.spectral
+Q White noise spreads its variance evenly over the frequencies.
+W The spectral density is σ²/(2π) at every frequency from −π to π.
+W The band from −π/4 to π/4 has length π/2, and the whole range has length 2π.
+W The fraction is (π/2)/(2π) = 1/4.
+= (PI/2)/(2*PI)
+B [(PI/4)/(2*PI)] This counts only the positive half of the band.
+C [2*(PI/2)/(2*PI)] This is the amount of variance, 0.5, not the fraction of the total 2.
+D [PI/4] This is the end of the band, not a fraction.
+# syl-sr-03 timeseries-t7.spectral
+Q Recall what the waves of different frequencies have to do with each other.
+W The series is a sum of waves whose random weights are the increments dZ(ω).
+W For separate bands these weights are uncorrelated, which makes the variances add up.
+W The size of an increment is E|dZ(ω)|² = dF(ω), the variance carried by those frequencies.
+= why orthogonal increments with E|dZ|^2 = dF give back the autocovariances
+A Uncorrelated is what the theorem gives. Independence follows for Gaussian processes, not in general.
+C The size of the increments follows F, and it changes with the frequency.
+D Z carries all the randomness of the series. The factor e^(iωt) is not random.
+== multivariate_gaps_practice
+# syl-xb-01 multivariate-t7.xbar
+Q Use Var(a′x̄) = a′Σa/n with a = (1, −1).
+W For one observation Var(X₁ − X₂) = 4 + 9 − 2 × 1 = 11.
+W The covariance matrix of x̄ is Σ/n, so the variance is divided by n = 11.
+W 11/11 = 1.
+= (4+9-2*1)/11
+A [(4+9)/11] The covariance is left out.
+B [(4+9+2*1)/11] This is the variance of the sum x̄₁ + x̄₂.
+D [4+9-2*1] This is the variance for one observation. The division by n is missing.
+# syl-xb-02 multivariate-t7.xbar
+Q With a diagonal Σ, divide each squared difference by its variance.
+W Σ⁻¹ = diag(1/4, 1/9).
+W (1, 1)Σ⁻¹(1, 1)′ = 1/4 + 1/9 = 13/36.
+W Multiply by n: 36 × 13/36 = 13.
+W The 5% point of chi-square with 2 degrees of freedom is 5.991, so μ₀ would be rejected.
+= 36*(1/4+1/9)
+B [36*(1+1)] The variances are not used.
+C [1/4+1/9] The factor n is missing.
+D [36*(1/2+1/3)] This divides by the standard deviations and not by the variances.
+# syl-xb-03 multivariate-t7.xbar
+Q See what averaging does to the covariance and to the variances.
+W The covariance matrix of the two means is Σ/9.
+W So the covariance is divided by 9, and each standard deviation by 3.
+W The correlation is (σ₁₂/9)/((σ₁/3)(σ₂/3)) = σ₁₂/(σ₁σ₂) = 0.6.
+= (0.6/9)/((1/3)*(1/3))
+A [0.6/3] This divides the correlation by √n.
+B [0.6/9] This divides the correlation by n, as if it were a covariance.
+C [0.6**2] This is the squared correlation.
+== rprog_gaps_practice
+# syl-rc-01 rprog-t1.calc
+Q Put in brackets in the order in which R works.
+W The power comes before the minus sign: -3^2 is -(3^2) = -9.
+W %/% comes before *, so 10 %/% 4 = 2 first, and then 2 * 2 = 4.
+W -9 + 4 = -5.
+= -(3**2)+floor(10/4)*2
+A [9+floor(10/4)*2] This squares -3. Without brackets the minus sign comes after the power.
+B [-9+floor(10/(4*2))] This multiplies 4 * 2 first. %/% comes before *.
+C [-9+10/4*2] This is an ordinary division. %/% gives the whole part only.
+# syl-rc-02 rprog-t1.calc
+Q See how the shorter vector is made to fit.
+W The lengths are 6 and 2, so R repeats the shorter vector three times: 10 20 10 20 10 20.
+W These six values add up to 90.
+W 1 + 2 + … + 6 = 21, so the total is 21 + 90 = 111.
+= 21+3*(10+20)
+A [21+10+20] This adds 10 and 20 only once.
+C [21+6*20] This adds 20 to every element.
+D 6 is a multiple of 2, so there is not even a warning.
+# syl-rc-03 rprog-t1.calc
+Q Divide 17 by 5 with a remainder.
+W 17 = 3 × 5 + 2.
+W %% gives the remainder, 2.
+W %/% gives the whole part, 3. The vector is 2 3.
+= [17%5,floor(17/5)]
+A [[floor(17/5),17%5]] The two operators are exchanged.
+B [[17%5,17/5]] This uses the ordinary division / in the second place.
+D [[17/5,floor(17/5)]] The first value is the ordinary division, not the remainder.

@@ -213,3 +213,12 @@ because no lesson has a teaching section on them yet.
 topic has its own concept card. The questions are written for this app and labelled as practice. Every figure was confirmed by `verify_syllabus_practice2.R`,
 which lists all samples for the Midzuno scheme and compares the others with R's own tests and model fits. The official UGC NET text does not name these topics,
 so the cards make no syllabus claim. This closes the list of question gaps in section Q. The lesson sections are a separate change.
+
+## S. Practice for twelve thin topics (30 December 2026)
+
+36 new Statistics questions, so the bank holds 6,448. `tools/coverage.js` listed 16 subtopics that fewer than three bank questions led to. Four of them
+(sufficiency, n-step probabilities, limits of a chain, Indian statisticians) have plenty of questions that link to a neighbouring section, so nothing was added.
+The other twelve get three questions each: continuity and uniqueness of characteristic functions, monotone functions, Riemann sums, gamma and beta integrals,
+analysis of a BIBD, intervals for a proportion, mixed estimation, random regressors, sample autocorrelations, the spectral distribution, the sample mean vector
+and R arithmetic. Eight new concept cards go with them. They are labelled as practice, and `verify_syllabus_practice3.R` confirms every figure. The matrix still
+marks the first topic as thin, because it links those questions to the section that defines characteristic functions.
