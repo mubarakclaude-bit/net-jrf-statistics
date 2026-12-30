@@ -149,6 +149,13 @@ describes the whole format.
   three separate facts: where the question came from, which exams have really asked the topic, and whose syllabus names it.
 - **Whether a lesson teaches what its questions need** is measured by `node tools/lesson-coverage.js`, from the ideas listed per
   concept in `tools/lesson-needs.txt`. A new card needs a line there; `--write` refreshes `reports/lesson_coverage.csv`.
+- **Whether the official syllabus is covered** is measured by `node tools/coverage.js`: official words, subtopic, lesson, section,
+  questions. The breakdown is written by hand in `tools/syllabus/topics-107.txt`, whose header explains the format; `!` marks a known
+  gap. `npm run check` fails when a lesson loses an idea that a subtopic needs. `node tools/coverage.js topic <id>` shows one
+  subtopic, `question <id>` the section that teaches what a question needs. The full matrix is rebuilt after every merge in
+  `coverage/` on the `content-map` branch. The question links are found by comparing words and are suggestions: in 60 questions marked
+  by hand on 29 December 2026 the first section was right for 47, and one of the two sections for 53
+  (`tools/syllabus/link-sample.txt`).
 
 ## Adding a subject
 

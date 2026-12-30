@@ -37,7 +37,7 @@ function axes(p,xlab,ylab,xticks){
     s+='<line x1="'+x.toFixed(1)+'" y1="'+H+'" x2="'+x.toFixed(1)+'" y2="'+(H+4)+'" stroke="var(--line2)"/>'+
        '<text x="'+x.toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle" class="vt">'+(Math.abs(t)>=100?Math.round(t):+t.toFixed(2))+'</text>'});
   s+='<text x="'+((VP.l+W)/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">'+svgText(xlab)+'</text>';
-  s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+svgText(ylab)+'</text>';
+  if(ylab)s+='<text x="12" y="'+((VP.t+H)/2)+'" text-anchor="middle" class="vt" transform="rotate(-90 12 '+((VP.t+H)/2)+')">'+svgText(ylab)+'</text>';
   return s;
 }
 function vline(p,x,cls,label,dy){
@@ -56,8 +56,8 @@ function vizDraw(C,st){
   return out;
 }
 function vizTidy(svg,fs){
-  const vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);if(!vb)return svg;
-  const W=+vb[1],cw=fs*0.54,len=h=>h.replace(/<[^>]*>/g,"").replace(/&[a-z#\d]+;/g,"x").replace(/[\u0300-\u036f]/g,"").length;
+  const vb=/^\s*<svg[^>]*? viewBox="([-\d.]+) [-\d.]+ ([\d.]+) [\d.]+"/.exec(svg);if(!vb)return svg;   // the drawing's own box, not an arrowhead's
+  const X0=+vb[1],W=X0+ +vb[2],cw=fs*0.54,len=h=>h.replace(/<[^>]*>/g,"").replace(/&[a-z#\d]+;/g,"x").replace(/[\u0300-\u036f]/g,"").length;
   return svg.split(/(?=<g[ >])/).map(part=>{
     const put=[],shown=[];
     return part.replace(/<text ([^>]*)>([\s\S]*?)<\/text>/g,(m,at,h)=>{
@@ -75,7 +75,7 @@ function vizTidy(svg,fs){
           return'<text x="'+px.toFixed(1)+'" y="'+y+'" text-anchor="middle" class="vt" style="font-size:'+f.toFixed(1)+'px" transform="rotate(-90 '+px.toFixed(1)+" "+y+')">'+q+"</text>"}).join("");
       }
       if(!/text-anchor="middle"/.test(at))return m;
-      const w=len(h)*cw*(/\bvl\b/.test(at)?1.1:1),half=w/2,nx=Math.max(half+2,Math.min(W-half-2,x));let ny=y;
+      const w=len(h)*cw*(/\bvl\b/.test(at)?1.1:1),half=w/2,nx=Math.max(X0+half+2,Math.min(W-half-2,x));let ny=y;
       if(/\bvl\b/.test(at)){
         for(let k=0;k<4&&put.some(q=>Math.abs(q.x-nx)<q.h+half+6&&Math.abs(q.y-ny)<fs);k++)ny+=fs+2;
         put.push({x:nx,y:ny,h:half});
@@ -1080,15 +1080,25 @@ function mcInfo(P){
   if(cls.length===1){let v=new Array(n).fill(1/n);for(let s=0;s<4000;s++){const w=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=0;j<n;j++)w[j]+=v[i]*(0.5*P[i][j]+(i===j?0.5:0));v=w}pi=v}
   return {cls:cls,of:of,per:per,pi:pi};
 }
+/* P(i to j in k steps), and the mean number of steps to first reach j from each state (Infinity where j can be missed) */
+function mcStep(P,k,i,j){let r=P.map((_,m)=>m===i?1:0);for(let t=0;t<k;t++)r=P.map((_,m)=>r.reduce((s,x,l)=>s+x*P[l][m],0));return r[j]}
+function mcHit(P,j){
+  const n=P.length,out=Array(n).fill(0),R=Array.from({length:n},(_,i)=>{const s=new Set([i]);for(let t=0;t<n;t++)s.forEach(a=>{if(a!==j)P[a].forEach((x,b)=>{if(x>0)s.add(b)})});return s});
+  const T=[];for(let i=0;i<n;i++)if(i!==j){if([...R[i]].every(a=>R[a].has(j)))T.push(i);else out[i]=Infinity}
+  const M=T.map(i=>T.map(l=>(i===l?1:0)-P[i][l]).concat([1])),m=T.length;
+  for(let c=0;c<m;c++){let b=c;for(let r=c;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[b][c]))b=r;const w=M[c];M[c]=M[b];M[b]=w;
+    for(let r=0;r<m;r++)if(r!==c){const q=M[r][c]/M[c][c];for(let k=c;k<=m;k++)M[r][k]-=q*M[c][k]}}
+  T.forEach((i,k)=>{out[i]=M[k][m]/M[k][k]});return out}
+/* cfg: m (the matrix row by row); z: 1 when the states are numbered from 0; k, i, j: ask for P(i to j in k steps); hi, hj: ask for the mean steps from hi to hj (as the states are named) */
 VIZ["markov"]={
  title:"State diagram of a Markov chain, states coloured by communicating class",
  init:c=>{const qp=c.qp===1,p=c.p===undefined?0.4:c.p,n=c.n||(qp?3:Math.round(Math.sqrt((c.m||[]).length)));
    const P=qp?[[1-p,p,0],[1-p,0,p],[0,1-p,p]]:Array.from({length:n},(_,i)=>(c.m||[]).slice(i*n,i*n+n));
-   return {P:P,n:n,qp:qp,sym:c.sym===1,p:p}},
+   return {P:P,n:n,qp:qp,sym:c.sym===1,p:p,z:c.z?1:0,k:c.k,i:c.i,j:c.j,hi:c.hi,hj:c.hj}},
  controls:()=>[],
  draw(st){
-   const P=st.P,n=st.n,TW=620,TH=n===4?330:n===3?330:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
-   const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,235],[310,95],[460,235]]:[[200,150],[420,150]];
+   const P=st.P,n=st.n,TW=620,TH=n===4?330:n===3?380:300,info=mcInfo(P),C=["var(--accent)","var(--ok)","var(--ochre)","var(--bad)"];
+   const pos=n===4?[[170,85],[450,85],[450,245],[170,245]]:n===3?[[160,285],[310,95],[460,285]]:[[200,150],[420,150]];
    const lab=(i,j)=>{const v=P[i][j];if(!st.sym)return vfrac(v);if(st.qp)return j>i||(i===2&&j===2)?"p":"q";if(Math.abs(v-st.p)<1e-12&&Math.abs(v-(1-st.p))>1e-12)return "p";return Math.abs(v-(1-st.p))<1e-12?"q":vfrac(v)};
    let e="",sl="";const R=26;
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!(P[i][j]>0))continue;const col=C[info.of[i]%4];
@@ -1096,18 +1106,21 @@ VIZ["markov"]={
        sl+='<path d="M'+(x-12)+' '+(y+up*R*0.8)+' C'+(x-34)+' '+(cy+up*20)+' '+(x+34)+' '+(cy+up*20)+' '+(x+12)+' '+(y+up*R*0.8)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
          '<text x="'+x+'" y="'+(cy+up*24+(up>0?12:0))+'" text-anchor="middle" class="vt" style="font-weight:700">'+svgText(lab(i,j))+'</text>';continue}
      const [x1,y1]=pos[i],[x2,y2]=pos[j],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,off=P[j][i]>0?22:0;
-     const sx=x1+ux*R+nx*off*0.4,sy=y1+uy*R+ny*off*0.4,ex=x2-ux*(R+6)+nx*off*0.4,ey=y2-uy*(R+6)+ny*off*0.4,mx=(x1+x2)/2+nx*off,my=(y1+y2)/2+ny*off;
+     const sx=x1+ux*R+nx*off*0.4,sy=y1+uy*R+ny*off*0.4,ex=x2-ux*(R+6)+nx*off*0.4,ey=y2-uy*(R+6)+ny*off*0.4,mx=(x1+x2)/2+nx*off,my=(y1+y2)/2+ny*off,
+       clear=14+(off&&n===3?0:16)*Math.abs(nx),back=off&&n===3?L*0.1:0;          // the label stands clear of a slanted arrow; in a triangle, nearer to where the arrow starts
      e+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2.2" marker-end="url(#mkarr)"/>'+
-       '<text x="'+(mx+nx*14).toFixed(1)+'" y="'+(my+ny*14+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+svgText(lab(i,j))+'</text>'}
+       '<text x="'+(mx-ux*back+nx*clear).toFixed(1)+'" y="'+(my-uy*back+ny*clear+5).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+svgText(lab(i,j))+'</text>'}
    let nodes="";for(let i=0;i<n;i++){const [x,y]=pos[i],col=C[info.of[i]%4];
-     nodes+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="var(--surface)" stroke="'+col+'" stroke-width="3"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" class="vt vl" style="font-size:24px;fill:'+col+'">'+(i+1)+'</text>'}
+     nodes+='<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="var(--surface)" stroke="'+col+'" stroke-width="3"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" class="vt vl" style="font-size:24px;fill:'+col+'">'+(i+1-st.z)+'</text>'}
    const xs=pos.map(v=>v[0]),bx=Math.min(...xs)-100,bw=Math.max(...xs)-Math.min(...xs)+200;
    const svg='<svg viewBox="'+bx+' 0 '+bw+' '+TH+'" class="viz" role="img" aria-label="State diagram of the Markov chain with its transition probabilities">'+
      '<defs><marker id="mkarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg3)"/></marker></defs>'+e+sl+nodes+'</svg>';
-   const set=c=>"{"+c.map(k=>k+1).join(", ")+"}";
+   const set=c=>"{"+c.map(k=>k+1-st.z).join(", ")+"}",o=1-st.z;
    const read=[["communicating classes",info.cls.map(set).join(", ")],["irreducible",info.cls.length===1?"yes":"no"],
      ["period",info.cls.map((c,k)=>(info.cls.length>1?set(c)+": ":"")+info.per[k]).join("; ")]];
    if(info.pi&&!st.sym)read.push(["stationary π","("+info.pi.map(vfrac).join(", ")+")"]);
+   if(st.k){const v=mcStep(P,st.k,st.i-o,st.j-o);read.push(["P("+st.i+" → "+st.j+" in "+st.k+" step"+(st.k>1?"s":"")+")",vval(v),v])}
+   if(st.hj!==undefined){const v=mcHit(P,st.hj-o)[st.hi-o];read.push(["mean steps from "+st.hi+" to "+st.hj,v===Infinity?"∞":vval(v),v])}
    return {svg:svg,read:read,note:"An arrow is a one-step transition with positive probability; states of one colour communicate."};
  }};
 VIZ["exp-tail"]={
@@ -1548,7 +1561,9 @@ VIZ["scatter-fit"]={
    Each readout row has a third entry, the plain number, so that tests/explain.test.js can hold it against the keyed answer.
    Numbers may be written as fractions in the seed ("1/3"). */
 function vnum(x){if(typeof x==="number")return x;const m=String(x).split("/");return m.length===2?+m[0]/+m[1]:+x}
-function vval(x){const f=vfrac(x);return f.indexOf("/")<0?f:f.length>9?String(+x.toFixed(4)):f+" = "+(+x.toFixed(4))}
+/* four decimals, or three figures for a small number, which must not read as 0 */
+function vtiny(x){const y=Math.abs(x);return y>1e-9&&y<0.001?x.toFixed(2-Math.floor(Math.log10(y))).replace(/0+$/,""):String(+x.toFixed(4))}
+function vval(x){const f=vfrac(x);return Math.abs(x)>1e-9&&Math.abs(x)<0.001?vtiny(x):f.indexOf("/")<0?f:f.length>9?vtiny(x):f+" = "+vtiny(x)}
 const VDIST={
  // n, p: the number of successes in n trials
  binom:{name:"binomial",par:[["n","number of trials n",1,40,1],["p","chance of success p",0.02,0.98,0.01]],lo:()=>0,hi:a=>a[0],f:(k,a)=>binpmf(k,a[0],a[1]),mean:a=>a[0]*a[1],vari:a=>a[0]*a[1]*(1-a[1])},
@@ -1557,6 +1572,8 @@ const VDIST={
  nbin:{name:"trials to the r-th success",par:[["r","successes wanted r",1,8,1],["p","chance of success p",0.05,0.95,0.01]],lo:a=>a[0],hi:a=>Math.ceil(a[0]/a[1]+4.5*Math.sqrt(a[0]*(1-a[1]))/a[1])+2,open:1,f:(k,a)=>k<a[0]?0:Math.exp(lchoose(k-1,a[0]-1)+a[0]*Math.log(a[1])+(k-a[0])*Math.log(1-a[1])),mean:a=>a[0]/a[1],vari:a=>a[0]*(1-a[1])/a[1]/a[1]},
  // failures before the r-th success
  fails:{name:"failures before the r-th success",par:[["r","successes wanted r",1,8,1],["p","chance of success p",0.05,0.95,0.01]],lo:()=>0,hi:a=>Math.ceil(a[0]*(1-a[1])/a[1]+4.5*Math.sqrt(a[0]*(1-a[1]))/a[1])+2,open:1,f:(k,a)=>Math.exp(lchoose(k+a[0]-1,k)+a[0]*Math.log(a[1])+k*Math.log(1-a[1])),mean:a=>a[0]*(1-a[1])/a[1],vari:a=>a[0]*(1-a[1])/a[1]/a[1]},
+ // a: one chance for each independent event; the count of events that happen
+ events:{name:"number of independent events that happen",par:[],lo:()=>0,hi:a=>a.length,f:(k,a)=>{let d=[1];a.forEach(p=>{const e=Array(d.length+1).fill(0);d.forEach((x,i)=>{e[i]+=x*(1-p);e[i+1]+=x*p});d=e});return d[k]||0},mean:a=>a.reduce((s,p)=>s+p,0),vari:a=>a.reduce((s,p)=>s+p*(1-p),0)},
  // n drawn without replacement from N of which K are special
  hyper:{name:"hypergeometric",par:[],lo:a=>Math.max(0,a[2]-a[0]+a[1]),hi:a=>Math.min(a[1],a[2]),f:(k,a)=>Math.exp(lchoose(a[1],k)+lchoose(a[0]-a[1],a[2]-k)-lchoose(a[0],a[2])),mean:a=>a[2]*a[1]/a[0],vari:a=>a[2]*a[1]/a[0]*(1-a[1]/a[0])*(a[0]-a[2])/(a[0]-1)}
 };
@@ -1585,16 +1602,46 @@ VIZ["pmf"]={
      read:(lab?[[lab,vval(P),P],["all other values",vval(1-P),1-P]]:[]).concat([["mean",vval(m),m],["variance",vval(v),v],["standard deviation",vval(Math.sqrt(v)),Math.sqrt(v)]]),note:""};
  }};
 
-function v4(x){return (x<0?"−":"")+String(+Math.abs(x).toFixed(4))}
+function v4(x){return x===Infinity?"infinite":isNaN(x)?"does not exist":(x<0?"−":"")+vtiny(Math.abs(x))}
 /* round numbers for an axis, about five of them inside [a, b] */
 function niceTicks(a,b){const w=(b-a)/5,e=Math.pow(10,Math.floor(Math.log10(w))),k=[1,2,2.5,5,10].map(m=>m*e).find(m=>m>=w*0.8),o=[];
   for(let i=Math.ceil(a/k-1e-9);i*k<b-(b-a)*0.02;i++)o.push(+(i*k).toPrecision(6));return o}
+// regularised incomplete beta I(x; a, b), by its continued fraction
+function betai(a,b,x){
+  if(x<=0)return 0;if(x>=1)return 1;if(x>(a+1)/(a+b+2))return 1-betai(b,a,1-x);
+  let c=1,d=1-(a+b)*x/(a+1);d=1/(Math.abs(d)<1e-300?1e-300:d);let h=d;
+  for(let m=1;m<400;m++){let z=m*(b-m)*x/((a+2*m-1)*(a+2*m));d=1/(1+z*d);c=1+z/c;h*=d*c;
+    z=-(a+m)*(a+b+m)*x/((a+2*m)*(a+2*m+1));d=1/(1+z*d);c=1+z/c;h*=d*c;if(Math.abs(d*c-1)<1e-14)break}
+  return h*Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x))/a;
+}
+const lbeta=(a,b)=>lgamma(a)+lgamma(b)-lgamma(a+b);
 const VDENS={
  norm:{f:(x,a)=>Math.exp(-(x-a[0])*(x-a[0])/2/a[1]/a[1])/a[1]/Math.sqrt(2*Math.PI),F:(x,a)=>nphi((x-a[0])/a[1]),span:a=>[a[0]-3.7*a[1],a[0]+3.7*a[1]],mean:a=>a[0],sd:a=>a[1]},
  exp:{f:(x,a)=>x<0?0:a[0]*Math.exp(-a[0]*x),F:(x,a)=>x<0?0:1-Math.exp(-a[0]*x),span:a=>[0,4.6/a[0]],mean:a=>1/a[0],sd:a=>1/a[0]},
  // shape, rate
  gamma:{f:(x,a)=>x<=0?0:Math.exp(a[0]*Math.log(a[1])+(a[0]-1)*Math.log(x)-a[1]*x-lgamma(a[0])),F:(x,a)=>x<=0?0:gammap(a[0],a[1]*x),span:a=>[0,(a[0]+4*Math.sqrt(a[0]))/a[1]],mean:a=>a[0]/a[1],sd:a=>Math.sqrt(a[0])/a[1]},
  unif:{f:(x,a)=>x<a[0]||x>a[1]?0:1/(a[1]-a[0]),F:(x,a)=>Math.min(1,Math.max(0,(x-a[0])/(a[1]-a[0]))),span:a=>[a[0]-(a[1]-a[0])*0.12,a[1]+(a[1]-a[0])*0.12],mean:a=>(a[0]+a[1])/2,sd:a=>(a[1]-a[0])/Math.sqrt(12)},
+ // p, q, and the ends of the interval (0 and 1 if left out); the r-th of n uniform values has p = r, q = n − r + 1
+ beta:{e:a=>[a[2]||0,a[3]===undefined?1:a[3]],f(x,a){const e=this.e(a),w=e[1]-e[0],u=(x-e[0])/w;return u<0||u>1?0:Math.exp((a[0]-1)*Math.log(Math.max(u,1e-12))+(a[1]-1)*Math.log(Math.max(1-u,1e-12))-lbeta(a[0],a[1]))/w},F(x,a){const e=this.e(a);return betai(a[0],a[1],(x-e[0])/(e[1]-e[0]))},span(a){const e=this.e(a),w=e[1]-e[0];return [e[0]-w*0.06,e[1]+w*0.06]},mean(a){const e=this.e(a);return e[0]+(e[1]-e[0])*a[0]/(a[0]+a[1])},sd(a){const e=this.e(a);return (e[1]-e[0])*Math.sqrt(a[0]*a[1]/(a[0]+a[1]+1))/(a[0]+a[1])}},
+ // degrees of freedom
+ t:{f:(x,a)=>Math.exp(lgamma((a[0]+1)/2)-lgamma(a[0]/2)-(a[0]+1)/2*Math.log(1+x*x/a[0]))/Math.sqrt(a[0]*Math.PI),F:(x,a)=>{const z=betai(a[0]/2,0.5,a[0]/(a[0]+x*x))/2;return x>0?1-z:z},span:a=>a[0]<4?[-6,6]:[-4.4,4.4],mean:a=>a[0]>1?0:NaN,sd:a=>a[0]>2?Math.sqrt(a[0]/(a[0]-2)):NaN},
+ f:{f:(x,a)=>x<=0?0:Math.exp(a[0]/2*Math.log(a[0]/a[1])+(a[0]/2-1)*Math.log(x)-(a[0]+a[1])/2*Math.log(1+a[0]*x/a[1])-lbeta(a[0]/2,a[1]/2)),F:(x,a)=>x<=0?0:betai(a[0]/2,a[1]/2,a[0]*x/(a[0]*x+a[1])),span:a=>[0,a[1]<6?12:6],mean:a=>a[1]>2?a[1]/(a[1]-2):NaN,sd:a=>a[1]>4?a[1]/(a[1]-2)*Math.sqrt(2*(a[0]+a[1]-2)/a[0]/(a[1]-4)):NaN},
+ // centre, scale
+ cauchy:{f:(x,a)=>a[1]/Math.PI/(a[1]*a[1]+(x-a[0])*(x-a[0])),F:(x,a)=>0.5+Math.atan((x-a[0])/a[1])/Math.PI,span:a=>[a[0]-6*a[1],a[0]+6*a[1]],mean:()=>NaN,sd:()=>NaN},
+ lap:{f:(x,a)=>Math.exp(-Math.abs(x-a[0])/a[1])/2/a[1],F:(x,a)=>x<a[0]?Math.exp((x-a[0])/a[1])/2:1-Math.exp((a[0]-x)/a[1])/2,span:a=>[a[0]-4.6*a[1],a[0]+4.6*a[1]],mean:a=>a[0],sd:a=>a[1]*Math.SQRT2},
+ // P(X > x) = e^(−rate·(x − start)^shape): shape, rate, start
+ weib:{f:(x,a)=>{const u=x-(a[2]||0);return u<=0?0:a[0]*a[1]*Math.pow(u,a[0]-1)*Math.exp(-a[1]*Math.pow(u,a[0]))},F:(x,a)=>{const u=x-(a[2]||0);return u<=0?0:1-Math.exp(-a[1]*Math.pow(u,a[0]))},span:a=>{const w=Math.pow(4.6/a[1],1/a[0]),c=a[2]||0;return [c-(c?w*0.15:0),c+w]},mean:a=>(a[2]||0)+Math.exp(lgamma(1+1/a[0]))*Math.pow(a[1],-1/a[0]),sd:a=>Math.pow(a[1],-1/a[0])*Math.sqrt(Math.exp(lgamma(1+2/a[0]))-Math.exp(2*lgamma(1+1/a[0])))},
+ // the largest of n exponential values: n, rate
+ emax:{f:(x,a)=>x<=0?0:a[0]*a[1]*Math.exp(-a[1]*x)*Math.pow(1-Math.exp(-a[1]*x),a[0]-1),F:(x,a)=>x<=0?0:Math.pow(1-Math.exp(-a[1]*x),a[0]),span:a=>[0,(Math.log(a[0])+4.6)/a[1]],mean:a=>{let s=0;for(let k=1;k<=a[0];k++)s+=1/k;return s/a[1]},sd:a=>{let s=0;for(let k=1;k<=a[0];k++)s+=1/k/k;return Math.sqrt(s)/a[1]}},
+ // the limit of (largest of n unit exponentials) − ln n
+ gumbel:{f:x=>Math.exp(-x-Math.exp(-x)),F:x=>Math.exp(-Math.exp(-x)),span:()=>[-2.5,6],mean:()=>0.5772156649015329,sd:()=>Math.PI/Math.sqrt(6)},
+ // the larger (1) or the smaller (−1) of two N(0, 1) values
+ norm2:{f:(x,a)=>2*Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*nphi(a[0]*x),F:(x,a)=>a[0]>0?nphi(x)*nphi(x):1-(1-nphi(x))*(1-nphi(x)),span:()=>[-3.6,3.6],mean:a=>a[0]/Math.sqrt(Math.PI),sd:()=>Math.sqrt(1-1/Math.PI)},
+ // density shape·scale^shape ÷ (x + shift)^(shape + 1) from scale − shift on: shape, scale, shift
+ pareto:{f:(x,a)=>{const u=x+(a[2]||0);return u<a[1]?0:a[0]*Math.pow(a[1],a[0])/Math.pow(u,a[0]+1)},F:(x,a)=>{const u=x+(a[2]||0);return u<=a[1]?0:1-Math.pow(a[1]/u,a[0])},span:a=>[0,a[1]*6-(a[2]||0)],mean:a=>a[0]>1?a[0]*a[1]/(a[0]-1)-(a[2]||0):Infinity,sd:a=>a[0]>2?a[1]/(a[0]-1)*Math.sqrt(a[0]/(a[0]-2)):Infinity},
+ // straight pieces: from, height there, to, height there, and so on
+ lines:{f:(x,a)=>{for(let i=a.length-4;i>=0;i-=4)if(x>=a[i]&&x<=a[i+2])return a[i+1]+(a[i+3]-a[i+1])*(x-a[i])/(a[i+2]-a[i]);return 0},F:(x,a)=>{let s=0;for(let i=0;i<a.length;i+=4){const u=Math.min(x,a[i+2]);if(u>a[i]){const h=a[i+1]+(a[i+3]-a[i+1])*(u-a[i])/(a[i+2]-a[i]);s+=(u-a[i])*(a[i+1]+h)/2}}return s},span:a=>{const l=a[0],h=a[a.length-2];return [l-(h-l)*0.06,h+(h-l)*0.06]},
+  mom(a,k){let s=0;for(let i=0;i<a.length;i+=4){const l=a[i],w=a[i+2]-l,g=u=>Math.pow(l+w*u,k)*(a[i+1]+(a[i+3]-a[i+1])*u),r=Math.sqrt(0.6)/2;s+=w*(5*g(0.5-r)+8*g(0.5)+5*g(0.5+r))/18}return s},mean(a){return this.mom(a,1)},sd(a){return Math.sqrt(this.mom(a,2)-Math.pow(this.mom(a,1),2))}},
  // the largest of n values from U(0, b)
  umax:{f:(x,a)=>x<0||x>a[1]?0:a[0]*Math.pow(x/a[1],a[0]-1)/a[1],F:(x,a)=>x<=0?0:x>=a[1]?1:Math.pow(x/a[1],a[0]),span:a=>[-a[1]*0.05,a[1]*1.12],mean:a=>a[0]*a[1]/(a[0]+1),sd:a=>a[1]*Math.sqrt(a[0]/(a[0]+2))/(a[0]+1)}
 };
@@ -1605,7 +1652,7 @@ VIZ["area"]={
  controls:st=>{const D=VDENS[st.d],s=D.span(st.a),t=st.b?D.span(st.b):s,lo=Math.min(s[0],t[0]),hi=Math.max(s[1],t[1]),i=st.r[0]===null?1:0,k="c"+i;
    return [{k:k,label:"boundary of the shaded part",min:+lo.toFixed(2),max:+hi.toFixed(2),step:+((hi-lo)/200).toPrecision(1),val:st[k]===undefined?st.r[i]:st[k],fmt:v=>+v.toFixed(3)}]},
  draw(st){
-   const D=VDENS[st.d],s=D.span(st.a),t=st.b?D.span(st.b):s,x0=Math.min(s[0],t[0]),x1=Math.max(s[1],t[1]);
+   const D=VDENS[st.d],s=D.span(st.a),t=st.b?D.span(st.b):s,x0=Math.min(s[0],t[0]),x1=Math.max(s[1],t[1],st.d==="f"&&st.r[0]!==null?st.r[0]*1.15:-1/0);
    const r=[st.c0===undefined?st.r[0]:st.c0,st.c1===undefined?st.r[1]:st.c1];if(r[0]!==null&&r[1]!==null&&r[0]>r[1])r[0]=r[1];
    const f0=x=>D.f(x,st.a),f1=x=>D.f(x,st.b),N=240,top=f=>{let m=0;for(let i=0;i<=N;i++)m=Math.max(m,f(x0+(x1-x0)*i/N));return m};
    const ym=Math.max(top(f0),st.b?top(f1):0)*1.12,p=plot(f0,x0,x1,{ymin:0,ymax:ym}),q=st.b?plot(f1,x0,x1,{ymin:0,ymax:ym}):null;
@@ -1616,11 +1663,12 @@ VIZ["area"]={
    const pr=a=>parts.reduce((z,w)=>z+(w[1]===null?1:D.F(w[1],a))-(w[0]===null?0:D.F(w[0],a)),0),e=v=>String(+v.toFixed(3)).replace("-","−"),X=st.x;
    const lab=st.out?"P("+X+" < "+e(r[0])+" or "+X+" > "+e(r[1])+")":r[1]===null?"P("+X+" > "+e(r[0])+")":r[0]===null?"P("+X+" < "+e(r[1])+")":"P("+e(r[0])+" < "+X+" < "+e(r[1])+")";
    const P0=pr(st.a),P1=st.b?pr(st.b):0;
+   const med=()=>{let l=x0,h=x1;for(let i=0;i<60;i++){const m=(l+h)/2;if(D.F(m,st.a)<0.5)l=m;else h=m}return (l+h)/2};
    return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="'+(st.b?"Densities under the null and the alternative hypothesis with the rejection region shaded":"Density with the area for "+svgText(lab)+" shaded")+'">'+
        fill(f0,"var(--accent)")+(st.b?fill(f1,"var(--ok)"):"")+axes(p,st.xl+(st.b?" (solid: H₀, dashed: H₁)":""),"density",niceTicks(x0,x1))+'<path d="'+p.d+'" class="vcurve"/>'+(q?'<path d="'+q.d+'" class="vcurve alt"/>':"")+
        r.map(v=>v===null?"":vline(p,v,"vmark","")).join("")+'</svg>',
      read:st.b?[["rejection region",lab.slice(2,-1)],["size: area under H₀",v4(P0),P0],["power: area under H₁",v4(P1),P1],["type II error β",v4(1-P1),1-P1]]
-       :[[lab,v4(P0),P0],["the rest",v4(1-P0),1-P0],["mean",v4(D.mean(st.a)),D.mean(st.a)],["variance",v4(D.sd(st.a)*D.sd(st.a)),D.sd(st.a)*D.sd(st.a)]],note:""};
+       :[[lab,v4(P0),P0],["the rest",v4(1-P0),1-P0],["mean",v4(D.mean(st.a)),D.mean(st.a)],["variance",v4(D.sd(st.a)*D.sd(st.a)),D.sd(st.a)*D.sd(st.a)],["median",v4(med()),med()]],note:""};
  }};
 
 /* cfg: g (names of the causes), pr (their probabilities), l (chance of the event under each), e (the event's name), t (index asked about) */
@@ -1657,4 +1705,116 @@ VIZ["dice2"]={
    s+='<text x="'+(L+3*cw)+'" y="'+(HH-8)+'" text-anchor="middle" class="vt">row: first die, column: second die'+(st.rule==="sum"?"; cell: the total":"")+'</text>';
    return {svg:'<svg viewBox="0 0 620 '+HH+'" class="viz" role="img" aria-label="Grid of the 36 results of two dice with the '+n+' favourable ones highlighted">'+s+'</svg>',
      read:[["favourable cells",String(n),n],["all cells","36",36],["probability",vval(n/36),n/36]],note:""};
+ }};
+
+/* cfg: p = P(A), q = P(B), on: the part to colour — "both", "either", "one", "neither", "same", "a" (A only), "b" (B only) */
+VIZ["square"]={
+ title:"Two independent events as a unit square cut into four rectangles",
+ init:c=>({p:vnum(c.p===undefined?0.5:c.p),q:vnum(c.q===undefined?0.5:c.q),on:c.on||"both"}),
+ controls:st=>[{k:"p",label:"P(A)",min:0.01,max:0.99,step:0.01,val:st.p,fmt:v=>+v.toFixed(3)},{k:"q",label:"P(B)",min:0.01,max:0.99,step:0.01,val:st.q,fmt:v=>+v.toFixed(3)}],
+ draw(st){
+   const p=st.p,q=st.q,L=104,T=34,W=490,H=236,x=L+W*p,y=T+H*(1-q),A={both:["ab"],either:["ab","a","b"],one:["a","b"],neither:["n"],same:["ab","n"],a:["a"],b:["b"]}[st.on];
+   const cell=(k,x0,y0,w,h,v)=>'<rect x="'+x0.toFixed(1)+'" y="'+y0.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(A.indexOf(k)>=0?"var(--accent)":"var(--line2)")+'" fill-opacity="'+(A.indexOf(k)>=0?".34":".25")+'" stroke="var(--fg3)" stroke-width="1.5"/>'+
+     (w>74&&h>24?'<text x="'+(x0+w/2).toFixed(1)+'" y="'+(y0+h/2+6).toFixed(1)+'" text-anchor="middle" class="vt" style="font-weight:700">'+vfour(v)+'</text>':"");
+   const vfour=v=>{const f=vfrac(v);return f.length<8?f:String(+v.toFixed(4))};
+   const s=cell("ab",L,y,W*p,H*q,p*q)+cell("a",L,T,W*p,H*(1-q),p*(1-q))+cell("b",x,y,W*(1-p),H*q,(1-p)*q)+cell("n",x,T,W*(1-p),H*(1-q),(1-p)*(1-q))+
+     '<text x="'+(L+W*p/2).toFixed(1)+'" y="'+(T-10)+'" text-anchor="middle" class="vt">A</text><text x="'+(x+W*(1-p)/2).toFixed(1)+'" y="'+(T-10)+'" text-anchor="middle" class="vt">not A</text>'+
+     '<text x="'+(L-10)+'" y="'+(y+H*q/2+6).toFixed(1)+'" text-anchor="end" class="vt">B</text><text x="'+(L-10)+'" y="'+(T+H*(1-q)/2+6).toFixed(1)+'" text-anchor="end" class="vt">not B</text>';
+   const r=(l,v)=>[l,vval(v),v];
+   return {svg:'<svg viewBox="0 0 620 '+(T+H+12)+'" class="viz" role="img" aria-label="Unit square: the width of a column is the chance of A or not A, the height of a row the chance of B or not B">'+s+'</svg>',
+     read:[r("P(A and B)",p*q),r("P(A or B)",p+q-p*q),r("P(exactly one)",p+q-2*p*q),r("P(neither)",(1-p)*(1-q)),r("P(A and B agree)",1-p-q+2*p*q),r("P(A only)",p*(1-q)),r("P(B only)",(1-p)*q),r("P(A)",p),r("P(B)",q)],note:""};
+ }};
+
+/* cfg: s (steps written as x, left limit at x, height at x, x, …), pw (power of the curve between steps, 1 = straight), at (marked values), xl */
+VIZ["cdf"]={
+ title:"A distribution function and its jumps",
+ init:c=>({s:(c.s||[0,0,0.5,1,1,1]).map(vnum),pw:c.pw||1,at:(c.at||[0]).map(vnum),xl:c.xl||"x"}),
+ controls:()=>[],
+ draw(st){
+   const S=[];for(let i=0;i<st.s.length;i+=3)S.push(st.s.slice(i,i+3));
+   const n=S.length,seg=(i,x)=>S[i][2]+(S[i+1][1]-S[i][2])*Math.pow((x-S[i][0])/(S[i+1][0]-S[i][0]),st.pw);
+   const F=x=>{if(x<S[0][0])return S[0][1];for(let i=n-1;i>=0;i--)if(x>=S[i][0])return i===n-1?S[i][2]:seg(i,x)};
+   const Fl=x=>{const i=S.findIndex(r=>Math.abs(r[0]-x)<1e-12);return i<0?F(x):S[i][1]};
+   const w=(S[n-1][0]-S[0][0])||1,x0=S[0][0]-w*0.25,x1=S[n-1][0]+w*0.25,p=plot(()=>0,x0,x1,{ymin:0,ymax:1.08}),pt=(x,y)=>p.X(x).toFixed(1)+" "+p.Y(y).toFixed(1);
+   let s="",line=d=>s+='<path d="'+d+'" class="vcurve"/>';
+   line("M"+pt(x0,S[0][1])+" L"+pt(S[0][0],S[0][1]));
+   S.forEach((r,i)=>{if(i===n-1)line("M"+pt(r[0],r[2])+" L"+pt(x1,r[2]));
+     else{let d="M"+pt(r[0],r[2]);for(let k=1;k<=40;k++){const x=r[0]+(S[i+1][0]-r[0])*k/40;d+=" L"+pt(x,seg(i,x))}line(d)}});
+   s+=st.at.map(x=>vline(p,x,"vmark","")).join("");
+   S.forEach(r=>{if(Math.abs(r[2]-r[1])>1e-9){const X=p.X(r[0]).toFixed(1);
+     s+='<circle cx="'+X+'" cy="'+p.Y(r[1]).toFixed(1)+'" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><circle cx="'+X+'" cy="'+p.Y(r[2]).toFixed(1)+'" r="5" fill="var(--accent)"/>'}});
+   const read=[];st.at.forEach(x=>{const l=vdec(x).replace("-","−");read.push(["F("+l+")",vval(F(x)),F(x)],["left limit at "+l,vval(Fl(x)),Fl(x)],["jump at "+l,vval(F(x)-Fl(x)),F(x)-Fl(x)])});
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Graph of the distribution function, with open and filled circles at each jump">'+axes(p,st.xl+" (height of the graph: F(x))","",S.map(r=>r[0]))+s+
+     [0.5,1].map(y=>'<text x="'+(VP.l-5)+'" y="'+(p.Y(y)+5).toFixed(1)+'" text-anchor="end" class="vt">'+y+'</text>').join("")+'</svg>',read:read,note:""};
+ }};
+
+/* cfg: o (observed counts, row by row), e (expected counts or a ratio; left out for a table: then row total × column total ÷ n),
+   c (columns of the table), g (column or class names), h (row names), est (parameters estimated), y:1 (Yates' correction), t (index of a marked cell), xl */
+VIZ["counts"]={
+ title:"Observed counts beside the expected ones",
+ init:c=>({o:(c.o||[12,18]).map(vnum),e:c.e?c.e.map(vnum):null,c:c.c||0,g:c.g||[],h:c.h||[],est:c.est||0,y:c.y?1:0,t:c.t===undefined?null:c.t,xl:c.xl||"class"}),
+ controls:()=>[],
+ draw(st){
+   const o=st.o,N=o.reduce((a,b)=>a+b,0),C=st.c||o.length,R=o.length/C,sum=f=>o.reduce((a,v,i)=>a+(f(i)?v:0),0);
+   const es=st.e?st.e.reduce((a,b)=>a+b,0):0,E=o.map((v,i)=>st.e?st.e[i]*N/es:sum(j=>Math.floor(j/C)===Math.floor(i/C))*sum(j=>j%C===i%C)/N);
+   const T=o.map((v,i)=>{const d=Math.max(0,Math.abs(v-E[i])-(st.y?0.5:0));return d*d/E[i]}),X=T.reduce((a,b)=>a+b,0),df=st.e?o.length-1-st.est:(R-1)*(C-1),P=1-chi2cdf(X,df);
+   const L=16,W=588,top=30,H=170,M=Math.max(...o,...E)*1.02,Y=v=>top+H*(1-v/M),gap=R>1?14:0,cw=(W-gap*(R-1))/o.length,bw=Math.min(34,cw*0.36);let s="";
+   o.forEach((v,i)=>{const r=Math.floor(i/C),x=L+cw*(i+0.5)+gap*r,rc=(a,w,f)=>'<rect x="'+a.toFixed(1)+'" y="'+Y(w).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(top+H-Y(w)).toFixed(1)+'" fill="'+f+'"/>';
+     s+=rc(x-bw-1,v,i===st.t?"var(--bad)":"var(--accent)")+rc(x+1,E[i],"var(--ochre)")+'<text x="'+x.toFixed(1)+'" y="'+(top+H+20)+'" text-anchor="middle" class="vt">'+svgText(st.g[i%C]===undefined?i%C+1:st.g[i%C])+'</text>'});
+   if(R>1)for(let r=0;r<R;r++)s+='<text x="'+(L+cw*C*(r+0.5)+gap*r).toFixed(1)+'" y="'+(top+H+44)+'" text-anchor="middle" class="vt">'+svgText(st.h[r]===undefined?"row "+(r+1):st.h[r])+'</text>';
+   const b=top+H+(R>1?70:46),k=Math.max.apply(null,T);
+   s='<line x1="'+L+'" y1="'+(top+H)+'" x2="'+(L+W)+'" y2="'+(top+H)+'" stroke="var(--line2)"/>'+s+'<text x="310" y="'+(b-2)+'" text-anchor="middle" class="vt">'+svgText(st.xl)+' (left bar observed, right bar expected)</text>';
+   const read=[["χ²",v4(X),X],["degrees of freedom",String(df),df],["P(χ² this large or larger)",v4(P),P],["largest term",v4(k),k],["√(χ²/n)",v4(Math.sqrt(X/N)),Math.sqrt(X/N)],["sum of O − E","0",o.reduce((a,v,i)=>a+v-E[i],0)]];
+   if(st.t!==null)read.push(["observed count",v4(o[st.t]),o[st.t]],["expected count",v4(E[st.t]),E[st.t]]);
+   return {svg:'<svg viewBox="0 0 620 '+(b+6)+'" class="viz" role="img" aria-label="Pairs of bars, the observed count beside the expected count, for each '+svgText(st.xl)+'">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* cfg: m (mean, for Markov's bound m ÷ a) or v (variance, for Chebyshev's bound v ÷ c²), c (the value asked about), top (right end), level (a wanted bound),
+   tr (true chance: "exp" for an exponential with mean m, "norm" for a normal with variance v), xl */
+VIZ["bound"]={
+ title:"An upper bound for a tail probability",
+ init:c=>({m:c.m===undefined?null:vnum(c.m),v:c.v===undefined?null:vnum(c.v),c:vnum(c.c===undefined?2:c.c),top:c.top===undefined?0:vnum(c.top),level:c.level===undefined?null:vnum(c.level),tr:c.tr||"",xl:c.xl||"distance"}),
+ controls:st=>[{k:"c",label:"the value asked about",min:+(st.top/20||0.1).toFixed(2),max:st.top||4*st.c,step:0.1,val:st.c,fmt:v=>+v.toFixed(2)}],
+ draw(st){
+   const mk=st.m!==null,B=x=>x<=0?1:Math.min(1,mk?st.m/x:st.v/x/x),t=x=>st.tr==="exp"?Math.exp(-x/st.m):2*(1-nphi(x/Math.sqrt(st.v))),top=st.top||2.2*st.c;
+   const p=plot(B,0,top,{ymin:0,ymax:1.1}),q=st.tr?plot(t,0,top,{ymin:0,ymax:1.1}):null,y=p.Y(B(st.c)).toFixed(1);
+   const read=[["upper bound",vval(B(st.c)),B(st.c)],["lower bound for the rest",vval(1-B(st.c)),1-B(st.c)]];
+   if(st.tr)read.push(["true chance",v4(t(st.c)),t(st.c)]);
+   if(st.level!==null){const x=mk?st.m/st.level:Math.sqrt(st.v/st.level);read.push(["bound reaches "+vdec(st.level)+" at",vval(x),x])}
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="'+(mk?"Markov":"Chebyshev")+' bound against the value asked about, with that value marked">'+axes(p,st.xl+(st.tr?" (dashed: true chance)":""),"bound",niceTicks(0,top))+
+     '<path d="'+p.d+'" class="vcurve"/>'+(q?'<path d="'+q.d+'" class="vcurve alt"/>':"")+(st.level===null?"":'<line x1="'+VP.l+'" y1="'+p.Y(st.level).toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+p.Y(st.level).toFixed(1)+'" class="vhline"/>')+
+     vline(p,st.c,"vmark","")+'<circle cx="'+p.X(st.c).toFixed(1)+'" cy="'+y+'" r="6" fill="var(--bad)"/></svg>',read:read,note:""};
+ }};
+
+/* cfg: p (chance of a step up), N (upper barrier), i (start), t: 1 to draw the mean number of steps instead of the chance of reaching N */
+VIZ["barriers"]={
+ title:"A walk between two barriers, 0 and N",
+ init:c=>({p:vnum(c.p===undefined?0.5:c.p),N:c.N||10,i:c.i||4,t:c.t?1:0}),
+ controls:st=>[{k:"p",label:"chance of a step up p",min:0.05,max:0.95,step:0.01,val:st.p,fmt:v=>+v.toFixed(3)},{k:"i",label:"start",min:0,max:st.N,step:1,val:st.i,fmt:v=>v}],
+ draw(st){
+   const p=st.p,q=1-p,N=st.N,fair=Math.abs(p-q)<1e-9,u=i=>fair?i/N:(1-Math.pow(q/p,i))/(1-Math.pow(q/p,N)),m=i=>fair?i*(N-i):(i-N*u(i))/(q-p),g=st.t?m:u;
+   const ym=st.t?Math.max(...Array.from({length:N+1},(_,i)=>m(i)))*1.15:1.08,pl=plot(g,0,N,{ymin:0,ymax:ym});let d="";
+   for(let k=0;k<=N;k++)d+='<circle cx="'+pl.X(k).toFixed(1)+'" cy="'+pl.Y(g(k)).toFixed(1)+'" r="'+(k===st.i?7:4)+'" fill="'+(k===st.i?"var(--bad)":"var(--accent)")+'"/>';
+   const e=Math.max(1,Math.ceil(N/8)),tk=[];for(let k=0;k<=N;k+=e)tk.push(k);const r=(l,v)=>[l,vval(v),v];
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="'+(st.t?"Mean number of steps until a barrier":"Chance of reaching the upper barrier first")+' for each starting point">'+
+       axes(pl,"starting point",st.t?"mean steps":"chance",tk)+'<path d="'+pl.d+'" class="vcurve aux"/>'+d+'</svg>',
+     read:[r("P(reach "+N+" before 0)",u(st.i)),r("P(reach 0 before "+N+")",1-u(st.i)),r("mean number of steps",m(st.i))],note:""};
+ }};
+
+/* cfg: a (chances of 0, 1, 2, … offspring), n (generations to draw as a staircase) */
+VIZ["branch"]={
+ title:"Extinction of a branching process: where the curve f(s) meets the line s",
+ init:c=>({a:(c.a||[0.25,0.25,0.5]).map(vnum),n:c.n||6}),
+ controls:st=>[{k:"n",label:"generations",min:1,max:30,step:1,val:st.n,fmt:v=>v}],
+ draw(st){
+   const f=s=>st.a.reduceRight((z,p)=>z*s+p,0),m=st.a.reduce((z,p,k)=>z+k*p,0),g=s=>f(s)-s;
+   // f(s) − s is convex and zero at 1: with mean above 1 it has one more zero below 1
+   let e=1;if(st.a[0]===0)e=0;else if(m>1+1e-12){let lo=0,hi=1;for(let k=0;k<200;k++){const c=(lo+hi)/2;const d=st.a.reduce((z,p,j)=>z+(j?j*p*Math.pow(c,j-1):0),0)-1;if(d<0&&g(c)>0)lo=c;else hi=c}e=lo}
+   const P=plot(f,0,1,{ymin:0,ymax:1.04}),X=v=>P.X(v).toFixed(1),Y=v=>P.Y(v).toFixed(1);let d="M"+X(0)+" "+Y(0),s=0;const Q=[0];
+   for(let k=1;k<=st.n;k++){const t=f(s);d+=" L"+X(s)+" "+Y(t)+" L"+X(t)+" "+Y(t);s=t;Q.push(s)}
+   const r=(l,v)=>[l,vval(v),v];
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Generating function of the offspring number with the diagonal; the staircase climbs to the extinction probability">'+
+       axes(P,"s","f(s)",[0,0.25,0.5,0.75,1])+'<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(1)+'" y2="'+Y(1)+'" stroke="var(--fg3)" stroke-width="1.5" stroke-dasharray="6 5"/><path d="'+P.d+'" class="vcurve"/>'+
+       '<path d="'+d+'" fill="none" stroke="var(--ochre)" stroke-width="2"/><circle cx="'+X(e)+'" cy="'+Y(e)+'" r="7" fill="var(--bad)"/></svg>',
+     read:[r("mean number of offspring",m),r("extinct by generation 1",f(0)),r("extinct by generation "+Math.max(2,st.n),Array.from({length:Math.max(2,st.n)}).reduce(z=>f(z),0)),r("extinct in the end",e)],note:""};
  }};

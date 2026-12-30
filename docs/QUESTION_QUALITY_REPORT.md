@@ -39,7 +39,7 @@ The lowest score is 88. "Complete" is the audit's own mark: it counts which part
 | At least three solution steps | 5,078 | 0 |
 | At least three steps that are all full sentences (five words or more) | 5,078 | 0 |
 | Its own chart or statement table | 987 | 4,091 |
-| "What is given" and "what can be ignored" as separate parts | 0 | 5,078 |
+| "What is given" and "what to find" as separate parts (section P) | 318 | 4,760 |
 
 The original paper was compared only for the June 2026 key and 173 CSIR questions.
 
@@ -172,3 +172,37 @@ Poisson and without-replacement counts (`pmf`), shaded areas under a density and
 (`causes`), and two dice (`dice2`). They are listed in `teach/question-charts.json`. `tools/question-charts.js` refuses a chart whose own numbers do not lead to
 the keyed answer, and `tests/explain.test.js` repeats that check on the built bank. The check covers the numbers, not the wording of the captions, which was read once.
 Most of the other questions still have only the drawing in the lesson they link to; many of them ask for a fact or a proof, where a chart would add little.
+
+## N. More charts, and lost labels restored, 29 December 2026
+
+176 more Statistics questions have a chart, so 814 of the 6,376 questions have one. No answer, step or note changed. New drawings: two independent events as a
+unit square (`square`), the number of independent events that happen (`pmf` with `events`), a walk between two barriers (`barriers`) and the extinction of a
+branching process (`branch`). State diagrams (`markov`) can now also show a chance after k steps and a mean number of steps. Each chart is held against the keyed
+answer as in section M. Charts marked "Drawn for ..." use example numbers, because the question is general.
+
+One fault was found on the way: the function that keeps labels inside a drawing read the size of an arrowhead instead of the size of the drawing, so all state
+diagrams in the bank, 78 of them already live, had lost their labels. It is corrected, and `tests/explain.test.js` now checks every state diagram for it.
+
+## O. Order statistics, intervals, observed counts and bounds, 29 December 2026
+
+190 more Statistics questions have a chart, so 1,004 of the 6,376 questions have one. No answer, step or note changed. The area chart (`area`) has eleven more
+densities, among them beta, t, F, Laplace, Weibull, Cauchy and the largest of n exponential values. It now covers order statistics, sampling
+distributions, and the pivot behind a confidence interval. New drawings: a distribution function with its jumps (`cdf`), observed beside expected counts with
+the chi-square value (`counts`), and the bounds of Markov and Chebyshev (`bound`). Each chart is held against the keyed answer as in section M, and
+`tests/explain.test.js` also checks every density against its distribution function, mean and spread. The captions were read once and are not checked by machine.
+
+## P. Long questions taken apart (29 December 2026)
+
+318 Statistics questions with a long text (265 characters or more) now open their answer with "Given", "Find" and, where the text states
+something the solution does not use, "Not needed". All of them were written by hand. A script that copied the facts out of the text was
+tried first and dropped: it repeated short questions and took statements that were to be judged for facts. Each "Not needed" was read next
+to the worked solution. `tools/question-reads.js check` refuses a number that is neither in the question nor in its solution.
+Matching questions and lists of statements to judge do not have these parts, and short questions do not either: their text already is the list.
+
+## Q. Practice for topics that had no question (29 December 2026)
+
+16 new Statistics questions, so the bank holds 6,392. They cover four syllabus topics that a lesson teaches and no question asked about: inter-block
+analysis and recovery of information, `seq()` and `rep()`, character strings in R, and fitting a time series model by likelihood and AIC. Each topic has its own
+concept card. They are practice questions written for this app, not past-paper questions, and are labelled as practice. Every figure and every R output was
+confirmed by running `verify_syllabus_practice.R`. Midzuno sampling, McNemar's test, Mallows' Cp, analysis of covariance and MANOVA still have no question,
+because no lesson has a teaching section on them yet.

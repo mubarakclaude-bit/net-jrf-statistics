@@ -16,6 +16,8 @@ const STEPS = [
   ["tests/content.test.js", 8, true],           // the content tool, against a made-up content set
   ["tools/content.js check", 5],                // the real seed files agree with each other
   ["tools/teach.js check", 1],                  // teaching notes still match their questions, and their arithmetic holds
+  ["tools/coverage.js check", 3],               // every word of the official syllabus has subtopics, and their sections still teach them
+  ["tests/coverage.test.js", 4, true],          // the coverage matrix tool itself
   ["tools/question-numbers.js", 4],             // question numbers are permanent: none repeated, none moved since main
   ["tools/personal-text.js", 7],                // no lesson or pool text says which option a candidate marked
   ["tests/personal-text.test.js", 1, true],     // the marked-answer phrasing check itself

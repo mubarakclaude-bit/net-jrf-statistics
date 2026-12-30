@@ -250,6 +250,24 @@ check("every question chart still draws at both ends of each slider", !sliderBad
 const QC = require("../tools/question-charts"), charts = JSON.parse(fs.readFileSync(QC.FILE, "utf8")), bankQ = Object.fromEntries(Object.values(S.bank).flat().map(q => [q.id, q]));
 const chartBad = QC.check(charts, id => bankQ[id]).concat(charts.filter(e => bankQ[e.id] && JSON.stringify(bankQ[e.id].viz) !== JSON.stringify(e.viz)).map(e => e.id + ": the bank holds another chart"));
 check("each listed question chart agrees with the keyed answer (" + charts.length + " charts)", charts.length > 0 && !chartBad.length, chartBad.slice(0, 5).join("; "));
+// teach/question-reads.json: given, find and not needed, for long question texts
+const QR = require("../tools/question-reads"), reads = JSON.parse(fs.readFileSync(QR.FILE, "utf8"));
+const readBad = QR.check(reads, id => bankQ[id]).concat(reads.filter(e => bankQ[e.id] && !QR.same(bankQ[e.id], e)).map(e => e.id + ": the bank holds another text"));
+check("each long question taken apart matches its text and is in the bank (" + reads.length + " questions)", reads.length > 0 && !readBad.length, readBad.slice(0, 5).join("; "));
+const oneRead = bankQ[reads.find(e => e.skip).id], readOut = api.explainQ(oneRead);
+check("the answer shows what is given, what to find and what is not needed", />Given<.*>Find<.*>Not needed<.*How to start\./s.test(readOut) && !/What is asked/.test(readOut), readOut.slice(0, 200));
+const tidy = QC.library().vizTidy, CHAIN = QC.library().VIZ.markov, inBox = svg => {   // labels stay where the drawing put them, on a phone too
+  const [x0, , w] = /viewBox="([^"]+)"/.exec(svg)[1].split(" ").map(Number), t = [...tidy(svg, 23).matchAll(/<text x="([-\d.]+)" y="[-\d.]+" text-anchor="middle" class="vt/g)].map(m => +m[1]);
+  return t.length > 3 && t.every(x => x > x0 && x < x0 + w) && new Set(t.map(Math.round)).size > 1; };
+const chains = Object.values(bankQ).filter(q => q.viz && q.viz.type === "markov"), astray = chains.filter(q => !inBox(CHAIN.draw(CHAIN.init(q.viz)).svg));
+check("the labels of the state diagrams stay inside the drawing (" + chains.length + " diagrams)", chains.length > 0 && !astray.length, astray.length + " with stray labels, such as " + astray.slice(0, 3).map(q => q.id).join(" "));
+// each density of the "area" chart: its slope of F is f, F runs from 0 to 1, and the stated mean and spread come out of f
+const DEN = QC.library().VDENS, TRY = { norm: [1, 2], exp: [2], gamma: [3, 0.5], unif: [1, 4], umax: [4, 2], beta: [3, 2, 0, 2], t: [5], f: [5, 10], cauchy: [0, 1], lap: [1, 2], weib: [2, 3, 1], emax: [7, 1], gumbel: [], norm2: [-1], pareto: [5, 1, 1], lines: [0, 0, 1, 0.5, 1, 0.5, 2, 0.5, 2, 0.5, 3, 0] };
+const denBad = Object.keys(DEN).filter(k => { const D = DEN[k], a = TRY[k]; if (!a) return true; const [lo, hi] = D.span(a), h = (hi - lo) / 4000; let sum = 0, m = 0, q = 0, off = 0;
+  for (let i = -20000; i < 24000; i++) { const x = lo + (i + 0.5) * h, w = D.f(x, a) * h; sum += w; m += x * w; q += x * x * w; off = Math.max(off, Math.abs(w - D.F(x + h / 2, a) + D.F(x - h / 2, a))); }
+  return off > 2e-3 || Math.abs(sum - D.F(lo + 24000 * h, a) + D.F(lo - 20000 * h, a)) > 1e-3 || (k !== "cauchy" && (Math.abs(m - D.mean(a)) > 0.01 || Math.abs(Math.sqrt(q - m * m) - D.sd(a)) > 0.02)); });
+check("every density of the area chart agrees with its distribution function, mean and spread (" + Object.keys(DEN).length + " densities)", !denBad.length, denBad.join(" "));
+check("the t and F tails agree with the printed tables", Math.abs(DEN.t.F(2.131, [15]) - 0.975) < 1e-4 && Math.abs(DEN.t.F(-1.812, [10]) - 0.05) < 1e-4 && Math.abs(DEN.f.F(10.128, [1, 3]) - 0.95) < 1e-4 && Math.abs(DEN.f.F(3.326, [5, 10]) - 0.95) < 1e-3, "");
 const wrongP = charts.filter(e => e.viz.type === "causes").map(e => ({ ...e, viz: { ...e.viz, l: e.viz.l.map(() => 0.123) } }));
 check("a chart with wrong numbers is refused", QC.check(wrongP, id => bankQ[id]).length >= wrongP.length, String(QC.check(wrongP, id => bankQ[id]).length));
 

@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Design-based estimation → Horvitz–Thompson",
   "engine": "B",
   "engineName": "The Horvitz–Thompson estimator weights each observed unit by the inverse of its chance of selection.",
-  "version": "1.8",
+  "version": "1.9",
   "status": "review",
-  "estMin": 95,
+  "estMin": 99,
   "overview": {
     "idea": "Estimate a total fairly when some units were more likely to be chosen than others.",
     "why": "Large official surveys use unequal chances and rely on this estimator.",
@@ -79,7 +79,8 @@
     "Construct the Horvitz–Thompson estimator of a finite-population total.",
     "Explain design-unbiasedness using indicator variables.",
     "Compute and interpret the design variance and its unbiased estimator when pairwise inclusion probabilities are positive.",
-    "Diagnose when an unbiased variance estimator cannot be computed from the observed sample."
+    "Diagnose when an unbiased variance estimator cannot be computed from the observed sample.",
+    "Check inclusion probabilities by their sum and make them proportional to size."
   ],
   "prereq": [
     {
@@ -332,7 +333,7 @@
     {
       "kind": "theory",
       "id": "s3",
-      "mins": 10,
+      "mins": 14,
       "title": "Inclusion probabilities and the HT total",
       "objective": "Define πᵢ and derive the estimator.",
       "blocks": [
@@ -355,6 +356,21 @@
           "t": "def",
           "h": "Mean estimator",
           "body": "When N is known, the HT estimator of the population mean is ȳ_HT=Ŷ_HT/N. Do not divide by the sample size n."
+        },
+        {
+          "t": "formula",
+          "h": "The inclusion probabilities add up to n",
+          "body": "The sample size is ΣIᵢ, so Σπᵢ = E(sample size). For a design of fixed size n,\n    Σπᵢ = n.\nFor one unit i, the joint probabilities πᵢⱼ with all the OTHER units add up to (n − 1)πᵢ.\nUnder SRSWOR πᵢ = n/N, and N such terms add up to n. Use this sum to check any list of πᵢ."
+        },
+        {
+          "t": "step",
+          "h": "Probabilities proportional to size",
+          "body": "To make πᵢ proportional to a size xᵢ, take πᵢ = n xᵢ/Σx.\nFor sizes 10, 20, 30, 40 and n = 2 this gives 0.2, 0.4, 0.6, 0.8, with sum 2.\nSuppose y = 3x exactly, so Y = 300. Then every yᵢ/πᵢ is 150, and any two units give 150 + 150 = 300. The better x predicts y in this way, the smaller the variance."
+        },
+        {
+          "t": "trap",
+          "h": "A result above 1",
+          "body": "For sizes 10, 10, 20, 60 and n = 2 the rule gives 2 × 60/100 = 1.2 for the last unit. That is not a probability. Take this unit with certainty (π = 1) and share the remaining n − 1 = 1 among the others: 0.25, 0.25, 0.5. The sum is again 2."
         }
       ],
       "flow": {
@@ -896,7 +912,9 @@
       "Design variance: ΣᵢΣⱼ(πᵢⱼ−πᵢπⱼ)(yᵢ/πᵢ)(yⱼ/πⱼ).",
       "Usual unbiased variance estimator requires relevant πᵢⱼ>0.",
       "A single realised estimate need not equal the target.",
-      "An unbiased variance estimator may be negative for a realised sample."
+      "An unbiased variance estimator may be negative for a realised sample.",
+      "Fixed size n: Σπᵢ = n and Σⱼ≠ᵢ πᵢⱼ = (n − 1)πᵢ.",
+      "Fixed size n: Σπᵢ = n, and the πᵢⱼ of unit i with all other units add up to (n − 1)πᵢ."
     ],
     "cards": [
       [
@@ -996,5 +1014,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
+  "provenance": "v1.9, December 2026: added the sum of the inclusion probabilities, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
 }

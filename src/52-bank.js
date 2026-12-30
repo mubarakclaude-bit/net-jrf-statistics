@@ -230,9 +230,15 @@ function examHTML(q){
     '<p><b>Spot it.</b> '+richText(c.spot)+'</p>'+(c.shortcut?'<p><b>Shortcut.</b> '+richText(c.shortcut)+'</p>':"")+
     '<p><b>Common mistakes.</b></p><ul>'+(c.mistakes||[]).map(m=>'<li>'+richText(m)+'</li>').join("")+'</ul>'+examLine(q,c)+'</div>';
 }
+/* a long question text taken apart: the facts it gives, what to find, and what it states but nobody needs */
+function readHTML(q){
+  if(!(q.given&&q.find))return "";
+  return '<dl class="xread"><dt>Given</dt><dd><ul>'+q.given.map(t=>'<li>'+richText(t)+'</li>').join("")+'</ul></dd><dt>Find</dt><dd>'+richText(q.find)+'</dd>'+
+    (q.skip?'<dt>Not needed</dt><dd>'+richText(q.skip)+'</dd>':"")+'</dl>';
+}
 function introHTML(q){
   const c=conceptOf(q);
-  return (q.asked?'<p class="xasked"><b>What is asked.</b> '+richText(q.asked)+'</p>':"")+
+  return readHTML(q)+(q.asked?'<p class="xasked"><b>'+(q.given?"How to start.":"What is asked.")+'</b> '+richText(q.asked)+'</p>':"")+
     (c?'<div class="xconcept"><b>'+richText(c.name)+'</b><p>'+richText(c.idea)+'</p></div>':"");
 }
 const LONGBODY=320;
