@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Definite and improper integration",
  "engine": "B",
  "engineName": "Mathematics — accumulation, limits and convergence",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
  "estMin": 113,
  "overview": {
@@ -73,7 +73,8 @@
   "Evaluate definite integrals using the Fundamental Theorem of Calculus.",
   "Define improper integrals through limits at infinite or singular endpoints.",
   "Apply p-integral convergence criteria at zero and infinity.",
-  "Use comparison tests and split at interior singularities."
+  "Use comparison tests and split at interior singularities.",
+  "Evaluate gamma and beta integrals."
  ],
  "prereq": [
   {
@@ -113,7 +114,8 @@
    "p=1 gives logarithmic divergence at both boundaries.",
    "Interior singularity: split and test both sides separately.",
    "Direct comparison can prove convergence or divergence.",
-   "A vanishing integrand need not have finite total integral."
+   "A vanishing integrand need not have finite total integral.",
+   "Γ(a + 1) = aΓ(a), Γ(1/2) = √π, B(a, b) = Γ(a)Γ(b)/Γ(a + b). The power in the integral is one less than the parameter."
   ],
   "cards": [
    [
@@ -217,7 +219,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include p-integrals at zero and infinity, FTC evaluation and an interior singularity. Not production-approved.",
+ "provenance": "v1.9, December 2026: added the gamma and beta integrals (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: area to R, p-integral animations (infinity and zero), comparison, interior singularity; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include p-integrals at zero and infinity, FTC evaluation and an interior singularity. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2433,6 +2435,156 @@
      "caption": "Area under the dashed curve is 1 (finite), so the area under the solid curve, which is trapped beneath it, is finite. It equals π/4 = 0.7854."
     }
    ]
+  },
+  {
+   "kind": "theory",
+   "id": "gammabeta",
+   "mins": 8,
+   "title": "The gamma and beta integrals",
+   "objective": "Recognise a gamma or beta integral and write down its value.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The gamma function",
+     "body": "For a > 0,\n    Γ(a) = ∫(0 to ∞) x^(a−1) e^(−x) dx.\nThe integral converges at 0 because a > 0, and at ∞ because e^(−x) falls faster than any power grows."
+    },
+    {
+     "t": "formula",
+     "h": "Values you need",
+     "body": "    Γ(a + 1) = aΓ(a)\n    Γ(n) = (n − 1)! for a whole number n ≥ 1\n    Γ(1/2) = √π.\nThe first line comes from integration by parts. It gives the half values: Γ(5/2) = (3/2)(1/2)√π = 1.329."
+    },
+    {
+     "t": "formula",
+     "h": "With a rate",
+     "body": "    ∫(0 to ∞) x^(a−1) e^(−λx) dx = Γ(a)/λᵃ,  λ > 0.\nExample: in ∫(0 to ∞) x³ e^(−2x) dx the power is 3, so a = 4. The value is 3!/2⁴ = 0.375.\nThis is why the gamma density has the constant λᵃ/Γ(a)."
+    },
+    {
+     "t": "step",
+     "h": "A square in the exponent",
+     "body": "To find ∫(0 to ∞) x² e^(−x²/2) dx, put u = x²/2. Then x = √(2u) and x dx = du, and the integral becomes\n    √2 ∫(0 to ∞) u^(1/2) e^(−u) du = √2 Γ(3/2) = √(π/2) = 1.253.\nThis is the mean of the density x e^(−x²/2) on (0, ∞), called the Rayleigh distribution."
+    },
+    {
+     "t": "formula",
+     "h": "The beta function",
+     "body": "For a > 0 and b > 0,\n    B(a, b) = ∫(0 to 1) x^(a−1)(1 − x)^(b−1) dx\n    B(a, b) = Γ(a)Γ(b)/Γ(a + b).\nExample:\n    ∫(0 to 1) x²(1 − x)³ dx = B(3, 4)\n    B(3, 4) = (2! × 3!)/6! = 1/60."
+    },
+    {
+     "t": "formula",
+     "h": "The same function on (0, ∞)",
+     "body": "    ∫(0 to ∞) x^(a−1)/(1 + x)^(a+b) dx = B(a, b).\nExample: for ∫(0 to ∞) x/(1 + x)⁴ dx, a = 2 and a + b = 4, so b = 2. The value is B(2, 2) = 1/6."
+    },
+    {
+     "t": "trap",
+     "h": "The power is one less than the parameter",
+     "body": "x³ means a = 4, not 3. Read each power, add 1, and only then write the gamma functions."
+    }
+   ],
+   "ask": {
+    "q": "What is ∫(0 to 1) x(1 − x) dx as a beta function, and what is its value?",
+    "nudge": "Both powers are 1, so a = b = 2, and B(2, 2) = (1! × 1!)/3! = 1/6."
+   },
+   "visuals": [
+    {
+     "id": "gamma-curve",
+     "kind": "chart",
+     "title": "The gamma function joins the factorials",
+     "alt": "Curve of the gamma function from 0.3 to 4. It is high near 0, falls to about 0.886 near 1.46, passes through 1 at x = 1 and x = 2, 2 at x = 3 and 6 at x = 4.",
+     "at": 1,
+     "type": "line",
+     "x": [
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+     ],
+     "series": [
+      {
+       "label": "Γ(a)",
+       "y": [
+        2.992,
+        2.218,
+        1.772,
+        1.489,
+        1.298,
+        1.164,
+        1.069,
+        1.0,
+        0.951,
+        0.918,
+        0.897,
+        0.887,
+        0.886,
+        0.894,
+        0.909,
+        0.931,
+        0.962,
+        1.0,
+        1.046,
+        1.102,
+        1.167,
+        1.242,
+        1.329,
+        1.43,
+        1.545,
+        1.676,
+        1.827,
+        2.0,
+        2.198,
+        2.424,
+        2.683,
+        2.981,
+        3.323,
+        3.717,
+        4.171,
+        4.694,
+        5.299,
+        6.0
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "a",
+     "ylab": "Γ(a)",
+     "ymin": 0,
+     "ymax": 6.5,
+     "caption": "Γ(1) = 1, Γ(2) = 1, Γ(3) = 2 and Γ(4) = 6. The curve grows without bound near 0, where the integral stops converging."
+    }
+   ],
+   "ext": true
   },
   {
    "kind": "recall",

@@ -6,9 +6,9 @@
  "breadcrumb": "Non-parametric methods → Test selection → Match test to design",
  "engine": "B",
  "engineName": "Design first, target second, test last.",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
- "estMin": 96,
+ "estMin": 103,
  "overview": {
   "idea": "How to choose a nonparametric test from the way the data were collected.",
   "why": "The design of the study decides which test is the right one.",
@@ -75,7 +75,8 @@
   "Select Mann–Whitney, signed-rank or sign test for two-sample designs.",
   "Select Kruskal–Wallis or Friedman for several groups or treatments.",
   "Distinguish rank association, distributional fit and sequence randomness procedures.",
-  "Justify a test choice using its design and key assumptions."
+  "Justify a test choice using its design and key assumptions.",
+  "Test paired yes/no data with McNemar's test."
  ],
  "prereq": [
   {
@@ -114,7 +115,8 @@
    "Randomness in a two-label sequence: runs test.",
    "Kruskal–Wallis and Friedman are omnibus; post-hoc comparisons locate differences.",
    "Signed-rank uses absolute nonzero differences and average ranks for ties.",
-   "Sign test omits zeros and uses only the signs."
+   "Sign test omits zeros and uses only the signs.",
+   "McNemar, paired yes/no: χ² = (b − c)²/(b + c) with 1 df, from the two cells of change only."
   ],
   "cards": [
    [
@@ -214,7 +216,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
+ "provenance": "v1.9, December 2026: added McNemar's test (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
  "scenes": [
   {
    "kind": "foundation",
@@ -826,6 +828,81 @@
       }
      ],
      "caption": "Match the question to the statistic. These are not substitutes for one another."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "mcnemar",
+   "mins": 7,
+   "title": "McNemar's test: paired yes/no data",
+   "objective": "Test whether a proportion changed when the same people answer twice.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "When to use it",
+     "body": "The same people (or matched pairs) give a yes or no answer twice, for example before and after a campaign. The two answers are dependent, so the usual test for two independent proportions is not valid."
+    },
+    {
+     "t": "step",
+     "h": "Only the changes count",
+     "body": "Put the pairs in a 2 × 2 table: a said yes both times, b changed from yes to no, c changed from no to yes, d said no both times.\nThe proportions of yes are (a + b)/n and (a + c)/n. They are equal exactly when b = c. The pairs in a and d say nothing about a change."
+    },
+    {
+     "t": "formula",
+     "h": "The statistic",
+     "body": "H₀: the proportion of yes is the same both times.\n    χ² = (b − c)²/(b + c),  1 df.\nIn words: under H₀ each change is equally likely in either direction, so b is Binomial(b + c, 1/2)."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "100 people: a = 40, b = 8, c = 22, d = 30. The proportion of yes rises from 48% to 62%.\n    χ² = (8 − 22)²/30 = 6.53\nThe 5% point is 3.841, so the change is significant."
+    },
+    {
+     "t": "assume",
+     "h": "Few changes: use the exact test",
+     "body": "If b + c is small (a common limit is 25), use the binomial distribution directly. In the example the exact two-sided P-value is 2P(X ≤ 8) = 0.016, for X ~ Binomial(30, 1/2). This is the sign test applied to the changes.\nWith the continuity correction the statistic is (|b − c| − 1)²/(b + c) = 5.63."
+    },
+    {
+     "t": "trap",
+     "h": "Not the chi-square test of independence",
+     "body": "On the same table the test of independence gives 17.83. It answers another question: are the two answers related? They nearly always are, because the same person gives both.\nFor three or more yes/no answers from each person, use Cochran's Q test. With two answers it equals McNemar's statistic."
+    }
+   ],
+   "ask": {
+    "q": "In a paired study 60 people do not change their answer, 12 change to yes and 4 change to no. What is McNemar's statistic?",
+    "nudge": "The 60 do not count. (12 − 4)²/(12 + 4) = 4."
+   },
+   "visuals": [
+    {
+     "id": "paired-table",
+     "kind": "grid",
+     "title": "The paired table: the two cells that count",
+     "alt": "Rows: before yes, before no. Columns: after yes, after no. Cells 40, 8, 22, 30. The cells 8 and 22 are marked as changes.",
+     "at": 3,
+     "colh": [
+      "after: yes",
+      "after: no"
+     ],
+     "rowh": [
+      "before: yes",
+      "before: no"
+     ],
+     "rows": [
+      [
+       "40",
+       "8"
+      ],
+      [
+       "22",
+       "30"
+      ]
+     ],
+     "tones": {
+      "8": "och",
+      "22": "och"
+     },
+     "caption": "The test uses only 8 and 22, the people who changed."
     }
    ]
   },

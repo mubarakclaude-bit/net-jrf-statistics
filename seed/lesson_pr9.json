@@ -6,9 +6,9 @@
  "breadcrumb": "Probability → Convergence and limit theorems",
  "engine": "B",
  "engineName": "Probability — convergence, laws and normal limits",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
- "estMin": 114,
+ "estMin": 123,
  "overview": {
   "idea": "What happens to a sample average as the sample grows, and how the remaining error is distributed.",
   "why": "Consistency, large-sample tests and most confidence intervals rest on these results.",
@@ -82,7 +82,8 @@
   "Use Chebyshev's inequality to establish convergence in probability.",
   "Apply the central limit theorem to sample means and sums.",
   "Interpret the CLT as an asymptotic law for scaled errors, not an exact finite-sample identity.",
-  "Test a sequence for convergence in mean square and compare it with the other modes."
+  "Test a sequence for convergence in mean square and compare it with the other modes.",
+  "Use Slutsky's theorem and the delta method to find limit distributions."
  ],
  "prereq": [
   {
@@ -119,7 +120,8 @@
    "SLLN: X̄_n→μ almost surely.",
    "CLT: √n(X̄_n−μ)/σ⇒N(0,1).",
    "SE of X̄_n is σ/√n.",
-   "Mean square: E(Xₙ − c)² = Var(Xₙ) + (E(Xₙ) − c)² → 0. It implies convergence in probability; it neither implies nor follows from almost sure convergence."
+   "Mean square: E(Xₙ − c)² = Var(Xₙ) + (E(Xₙ) − c)² → 0. It implies convergence in probability; it neither implies nor follows from almost sure convergence.",
+   "Slutsky: Xₙ ⇒ X and Yₙ → c give Xₙ + Yₙ ⇒ X + c and XₙYₙ ⇒ cX. Delta method: the limit variance is multiplied by g′(θ)²."
   ],
   "cards": [
    [
@@ -212,7 +214,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.8, December 2026: added convergence in mean and the Borel–Cantelli lemmas, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
+ "provenance": "v1.9, December 2026: added Slutsky's theorem, continuous mapping and the delta method (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: added convergence in mean and the Borel–Cantelli lemmas, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -3928,6 +3930,136 @@
       "Use σ/√n for a mean. Using σ is the usual slip"
      ]
     ]
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "slutsky",
+   "mins": 9,
+   "title": "Slutsky's theorem and the delta method",
+   "objective": "Find the limit distribution of a function of an average.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Slutsky's theorem",
+     "body": "Let Xₙ ⇒ X in distribution, and let Yₙ → c in probability, where c is a CONSTANT. Then\n    Xₙ + Yₙ ⇒ X + c\n    XₙYₙ ⇒ cX\n    Xₙ/Yₙ ⇒ X/c, if c ≠ 0.\nIn words: a quantity that settles at a constant may be replaced by that constant."
+    },
+    {
+     "t": "step",
+     "h": "Why the t statistic becomes normal",
+     "body": "The central limit theorem has σ in the denominator, but you only know S. Since S → σ in probability, σ/S → 1. So\n    √n(X̄ − μ)/S ⇒ N(0, 1).\nThis holds for any distribution with a finite positive variance."
+    },
+    {
+     "t": "trap",
+     "h": "Yₙ must settle at a constant",
+     "body": "Let Z be standard normal, Xₙ = Z and Yₙ = −Z. Each has the N(0, 1) distribution. But Xₙ + Yₙ = 0 always, not N(0, 2).\nTwo separate limits in distribution do not give the limit of the sum."
+    },
+    {
+     "t": "formula",
+     "h": "Continuous mapping theorem",
+     "body": "If g is continuous, then Xₙ → X implies g(Xₙ) → g(X). This is true for convergence almost surely, in probability and in distribution.\nExample: if Zₙ ⇒ N(0, 1), then Zₙ² ⇒ χ² with 1 degree of freedom."
+    },
+    {
+     "t": "formula",
+     "h": "The delta method",
+     "body": "Suppose √n(Tₙ − θ) ⇒ N(0, τ²), and g has a derivative g′(θ) ≠ 0. Then\n    √n(g(Tₙ) − g(θ)) ⇒ N(0, g′(θ)²τ²).\nIn words: near θ the curve g is almost its tangent line, so the standard deviation is multiplied by |g′(θ)|."
+    },
+    {
+     "t": "step",
+     "h": "Example: estimating a rate",
+     "body": "X₁, …, Xₙ are exponential with rate λ. The mean is μ = 1/λ and the variance is 1/λ². Use g(x) = 1/x, so g′(μ) = −1/μ² = −λ².\nThe limit variance is λ⁴ × 1/λ² = λ². So 1/X̄ is approximately N(λ, λ²/n). For λ = 2 and n = 100 its standard deviation is about 0.2."
+    },
+    {
+     "t": "def",
+     "h": "Transformations that fix the variance",
+     "body": "Choose g so that g′(θ)²τ² does not depend on θ. The approximate variances are then:\n    Poisson, √X̄: 1/(4n)\n    proportion, arcsin √p̂: 1/(4n)\n    exponential, ln X̄: 1/n.\nIf g′(θ) = 0 the rule above gives only 0, and you need the next term of the Taylor expansion."
+    }
+   ],
+   "ask": {
+    "q": "√n(X̄ − μ) ⇒ N(0, σ²) with μ = 3. What is the limit variance of √n(X̄² − 9)?",
+    "nudge": "g(x) = x², so g′(3) = 6. Multiply σ² by 6² = 36."
+   },
+   "visuals": [
+    {
+     "id": "three-tools",
+     "kind": "compare",
+     "title": "Which result do you need?",
+     "alt": "Three columns. Slutsky: combine a limit in distribution with a quantity that tends to a constant, example replace σ by S. Continuous mapping: apply a continuous function to the limit itself, example Z squared. Delta method: a function of an estimator centred at θ, example 1/X̄.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Slutsky",
+       "tone": "ac",
+       "items": [
+        "Combine with something that tends to a constant",
+        "Example: S in place of σ"
+       ]
+      },
+      {
+       "h": "Continuous mapping",
+       "tone": "ok",
+       "items": [
+        "Apply g to the limit itself",
+        "Example: Zₙ² tends to χ²"
+       ]
+      },
+      {
+       "h": "Delta method",
+       "tone": "och",
+       "items": [
+        "g of an estimator, centred at g(θ)",
+        "Example: 1/X̄ for a rate"
+       ]
+      }
+     ],
+     "caption": "In the delta method the centred difference is multiplied by √n."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "deltaw",
+   "mins": 8,
+   "ext": true,
+   "title": "Worked: an interval for a proportion from the log odds",
+   "objective": "Use the delta method to build an interval that stays between 0 and 1.",
+   "problem": "In a sample of 100 people, 20 have a certain condition. Use the log odds ln(p/(1 − p)) to find an approximate 95% interval for p.",
+   "steps": [
+    {
+     "say": "Name the estimator and its variance.",
+     "math": "p̂ = 0.2\nvariance of p̂ is about p(1 − p)/100",
+     "why": "The central limit theorem gives √n(p̂ − p) ⇒ N(0, p(1 − p))."
+    },
+    {
+     "say": "Differentiate g.",
+     "math": "g(p) = ln p − ln(1 − p)\ng′(p) = 1/p + 1/(1 − p) = 1/(p(1 − p))",
+     "why": "The delta method needs the derivative at the true value."
+    },
+    {
+     "say": "Find the variance of g(p̂).",
+     "math": "g′(p)² × p(1 − p)/n = 1/(np(1 − p))",
+     "why": "One factor p(1 − p) cancels."
+    },
+    {
+     "say": "Put in the numbers.",
+     "math": "g(0.2) = ln 0.25 = −1.386\nvariance = 1/(100 × 0.2 × 0.8) = 1/16\nstandard error = 0.25",
+     "why": "p̂ replaces p in the variance. Slutsky's theorem allows this."
+    },
+    {
+     "say": "Interval for the log odds.",
+     "math": "−1.386 ± 1.96 × 0.25\nfrom −1.876 to −0.896",
+     "why": "On this scale the normal approximation is used."
+    },
+    {
+     "say": "Go back to p.",
+     "math": "p = eᵛ/(1 + eᵛ)\nfrom 0.133 to 0.290",
+     "why": "Here v is the log odds. The function is increasing, so the ends stay in order."
+    }
+   ],
+   "after": "The interval is 0.133 to 0.290. It is not symmetric about 0.2, and by this method the ends can never go below 0 or above 1.",
+   "ask": {
+    "q": "Where in this solution was Slutsky's theorem used?",
+    "nudge": "Look for the step where an unknown quantity was replaced by its estimate."
    }
   },
   {

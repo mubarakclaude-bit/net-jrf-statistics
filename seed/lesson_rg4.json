@@ -6,9 +6,9 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.4 R², adjusted R² and model comparison",
  "engine": "B",
  "engineName": "Interpret explained variation, derive adjusted R-squared, and compare nested regression models without confusing fit with complexity.",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
- "estMin": 100,
+ "estMin": 107,
  "overview": {
   "idea": "How well a model fits, and how to charge it for every extra variable.",
   "why": "Models of different sizes cannot be compared by R² alone.",
@@ -69,7 +69,8 @@
   "Derive and calculate adjusted R² using consistent parameter-count conventions.",
   "Interpret negative adjusted R² and distinguish it from ordinary R².",
   "Compare models while accounting for sample size and number of estimated parameters.",
-  "Recognize limitations of R² and adjusted R² as model-selection criteria."
+  "Recognize limitations of R² and adjusted R² as model-selection criteria.",
+  "Choose a subset of regressors with Mallows' Cp."
  ],
  "prereq": [
   {
@@ -131,7 +132,7 @@
    "why": "Supports the distinction between in-sample fit measures and predictive validation."
   }
  ],
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s12, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg4.py): the R-squared anatomy, RSS across seven nested models, the adjusted R-squared anatomy with exact 19/55, adjusted R-squared against k and against R-squared (zero at 3/11), a three-yardstick comparison and the break-even at |t| = 1. Asserts RSS never rises, adjusted R-squared 0.51 at k = 5, the zero at 3/11 and the exact break-even at t squared = 1. The repository's June 2026 Q9 variant cluster includes an adjusted-R² calculation (n=50, k=5, R²=0.55; answer 0.51), the possibility of negative adjusted R², the effect of adding an irrelevant predictor, and the definition of R². These are related practice variants linked to Q9, not the direct official Q9 stem. The direct official Q9 asks for the overall F statistic. This lesson does not mislabel the adjusted-R² variants as the direct PYQ.",
+ "provenance": "v1.10, December 2026: added Mallows' Cp (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: learning outcomes shortened to one glance each (teach_outcomes.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s12, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg4.py): the R-squared anatomy, RSS across seven nested models, the adjusted R-squared anatomy with exact 19/55, adjusted R-squared against k and against R-squared (zero at 3/11), a three-yardstick comparison and the break-even at |t| = 1. Asserts RSS never rises, adjusted R-squared 0.51 at k = 5, the zero at 3/11 and the exact break-even at t squared = 1. The repository's June 2026 Q9 variant cluster includes an adjusted-R² calculation (n=50, k=5, R²=0.55; answer 0.51), the possibility of negative adjusted R², the effect of adding an irrelevant predictor, and the definition of R². These are related practice variants linked to Q9, not the direct official Q9 stem. The direct official Q9 asks for the overall F statistic. This lesson does not mislabel the adjusted-R² variants as the direct PYQ.",
  "anchors": [
   {
    "paper": "j26",
@@ -149,7 +150,8 @@
    "Adjusted R² can be negative; ordinary in-sample R² with an intercept is between 0 and 1.",
    "For p predictors excluding intercept, use k=p+1 and residual df=n−p−1.",
    "Compare models on the same response and same observations; otherwise the comparison may be misleading.",
-   "Neither R² nor adjusted R² establishes causality or guarantees out-of-sample performance."
+   "Neither R² nor adjusted R² establishes causality or guarantees out-of-sample performance.",
+   "Mallows: Cp = RSS_p/σ̂² − n + 2p, with σ̂² from the full model. Without bias Cp is about p."
   ],
   "cards": [
    [
@@ -1005,6 +1007,93 @@
       }
      ],
      "caption": "Move down a column to see what the measure is for; move across a row to see why the three can disagree."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "mallows",
+   "mins": 7,
+   "title": "Mallows' Cp: choosing a subset of regressors",
+   "objective": "Compute Cp and use it to choose between subsets.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The problem",
+     "body": "Too few regressors give bias. Too many give extra variance. Cp estimates the total prediction error of a subset model, so it balances the two."
+    },
+    {
+     "t": "formula",
+     "h": "The statistic",
+     "body": "    Cp = RSS_p/σ̂² − n + 2p\nRSS_p is the residual sum of squares of the subset model, and p counts its coefficients, WITH the intercept. σ̂² is the residual mean square of the FULL model."
+    },
+    {
+     "t": "step",
+     "h": "Why Cp should be near p",
+     "body": "If the subset leaves out nothing important, E(RSS_p) = (n − p)σ². Then Cp is about\n    (n − p) − n + 2p = p.\nAn omitted regressor adds bias to RSS_p, and Cp rises above p."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "n = 30, and the full model has 5 coefficients with RSS = 500. So σ̂² = 500/25 = 20.\n    p = 2, RSS 900: Cp = 45 − 30 + 4 = 19\n    p = 3, RSS 540: Cp = 27 − 30 + 6 = 3\n    p = 4, RSS 520: Cp = 26 − 30 + 8 = 4\n    p = 5, RSS 500: Cp = 25 − 30 + 10 = 5\nChoose the model with p = 3. Its Cp is the smallest and equals p. The model with p = 2 has a large bias."
+    },
+    {
+     "t": "trap",
+     "h": "Two easy mistakes",
+     "body": "The full model always has Cp = p, whatever the data. That is not evidence for it.\nUsing σ̂² from the subset model instead of the full model gives Cp = p every time, which tells you nothing."
+    },
+    {
+     "t": "def",
+     "h": "Its relatives",
+     "body": "Suppose the subset drops q regressors, and F tests that all q coefficients are 0. Then\n    Cp = p + q(F − 1).\nIf σ² is known and the errors are normal, Cp and AIC put the models in the same order."
+    }
+   ],
+   "ask": {
+    "q": "n = 25, σ̂² = 4 from the full model, and a subset with p = 3 has RSS = 92. What is Cp, and does the subset look biased?",
+    "nudge": "92/4 − 25 + 6 = 4, only a little above p = 3."
+   },
+   "visuals": [
+    {
+     "id": "cp-plot",
+     "kind": "chart",
+     "title": "Cp against the number of coefficients",
+     "alt": "Points of Cp at p = 2, 3, 4, 5: 19, 3, 4, 5. A straight line Cp = p. The point at 2 is far above the line; the others lie on it.",
+     "at": 3,
+     "type": "line",
+     "x": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "series": [
+      {
+       "label": "Cp of the best subset",
+       "y": [
+        19,
+        3,
+        4,
+        5
+       ],
+       "style": "main",
+       "dots": true
+      },
+      {
+       "label": "Cp = p",
+       "y": [
+        2,
+        3,
+        4,
+        5
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "p, coefficients with the intercept",
+     "ylab": "Cp",
+     "ymin": 0,
+     "ymax": 20,
+     "caption": "Look for a small Cp that lies close to the line Cp = p."
     }
    ]
   },
