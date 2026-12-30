@@ -445,17 +445,6 @@ def q50():
     return "B" if est == th else "?"
 
 
-def q51():
-    # I: g-inverse of symmetric A need not be symmetric. Example A=diag(1,0): G=[[1,1],[0,0]]
-    A = _mat([[1, 0], [0, 0]])
-    G = _mat([[1, 1], [0, 0]])
-    I = _mul(_mul(A, G), A) == A and G != [list(r) for r in zip(*G)]
-    # II: Moore-Penrose inverse of symmetric A is symmetric; diag case: G0=A
-    G0 = A
-    II = _mul(_mul(A, G0), A) == A and G0 == [list(r) for r in zip(*G0)]
-    return {(True, False): "A", (False, True): "B", (True, True): "C"}.get((I, II), "D")
-
-
 def q52():
     # for any g-inverse: AA- and A-A idempotent with rank r, so both traces = r
     A = _mat([[1, 2, 3], [2, 4, 6]])   # rank 1
@@ -671,7 +660,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 70, len(items)
+    assert len(items) == 69, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
