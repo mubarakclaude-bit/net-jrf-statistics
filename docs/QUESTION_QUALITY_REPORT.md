@@ -206,3 +206,10 @@ analysis and recovery of information, `seq()` and `rep()`, character strings in 
 concept card. They are practice questions written for this app, not past-paper questions, and are labelled as practice. Every figure and every R output was
 confirmed by running `verify_syllabus_practice.R`. Midzuno sampling, McNemar's test, Mallows' Cp, analysis of covariance and MANOVA still have no question,
 because no lesson has a teaching section on them yet.
+
+## R. Practice for five more topics (29 December 2026)
+
+20 new Statistics questions, so the bank holds 6,412: four each on Midzuno sampling, McNemar's test, Mallows' Cp, analysis of covariance and MANOVA. Each
+topic has its own concept card. The questions are written for this app and labelled as practice. Every figure was confirmed by `verify_syllabus_practice2.R`,
+which lists all samples for the Midzuno scheme and compares the others with R's own tests and model fits. The official UGC NET text does not name these topics,
+so the cards make no syllabus claim. This closes the list of question gaps in section Q. The lesson sections are a separate change.
