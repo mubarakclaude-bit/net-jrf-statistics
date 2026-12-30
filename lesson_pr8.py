@@ -655,7 +655,7 @@ I.append(q(17, "multi", "hard",
              "Bonferroni's bound can exceed 1 and so be vacuous.",
              "When independence is doubtful, 1 − ∏P(Aᵢᶜ) is a safe conservative approximation."],
  verdicts=verd(
-  (True, "True. It is inclusion–exclusion truncated after the first sum; the discarded overlap terms are non-negative, so the truncation over-estimates whatever the dependence."),
+  (True, "True. ΣP(Aᵢ) counts an outcome once for every event it lies in, so it can only count the union too often, whatever the dependence."),
   (True, "True. Hypotheses in a real study share outcomes, covariates or subjects, so the product rule is unavailable while the bound still holds. The cost is slight conservatism: 0.0025 per test against the exact 0.00256 at α = 0.05, m = 20."),
   (True, "True. Seven events at probability 0.2 give a bound of 1.4 against an exact 0.7903 — valid and useless. The bound is only informative when overlaps are small."),
   (False, "False, and the error is directional rather than safe. With positively dependent events, P(none) EXCEEDS the product and the route overstates the union; with negative dependence it understates. It is simply wrong without independence, not conservative."))))

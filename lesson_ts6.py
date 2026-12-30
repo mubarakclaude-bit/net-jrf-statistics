@@ -699,7 +699,7 @@ I.append(q(19, "single", "hard",
  "The k-step error is the sum of the next k shocks, so its variance is kσ² and the interval widens like √k forever. For a stationary process the forecast error variance rises to a ceiling, namely the process variance σ²/(1 − φ²). That contrast is the practical cost of a unit root: long-horizon forecasts from a random walk carry no useful precision."))
 
 I.append(q(20, "single", "hard",
- "A forecaster differences every series by default. One model then shows residual lag-1 autocorrelation near −0.5 and an estimated MA coefficient near 1. The best reading is:",
+ "A forecaster differences every series by default. One differenced series then shows lag-1 autocorrelation near −0.5, and an MA(1) fitted to it has a coefficient near 1. The best reading is:",
  ["the series was already stationary and has been over-differenced",
   "a second differencing is needed", "the model needs an extra AR term",
   "the shocks are not white noise"],
