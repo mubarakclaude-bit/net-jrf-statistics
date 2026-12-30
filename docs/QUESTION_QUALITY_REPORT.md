@@ -233,3 +233,17 @@ past-paper question. Each new question has its steps, a check and a note on ever
 general opening line.
 
 A quotient written `ln 0.1/ln 0.8` was drawn with the wrong fraction. It is now `ln(0.1)/ln(0.8)`, also in three older questions that had the same form.
+
+## U. More charts: joint densities, likelihoods and shock weights (30 December 2026)
+
+96 more Statistics questions have a chart. Three kinds are new:
+
+- **A joint density on its region** (26 questions). The region is drawn, darker where the density is larger. A red line marks the given value, and the conditional density on that line is drawn below it.
+- **A likelihood curve** (33 questions) with its highest allowed point. Values of the parameter that are not allowed are grey, and an unbiased estimate is marked where the question compares the two.
+- **The weights of past shocks** (16 questions) with the forecast error variance rising to the variance of the series.
+
+The other 21 use the charts for autocorrelations, the stationarity triangle and the spectrum that lessons already had. `tools/question-charts.js` ties every chart
+to the keyed answer: it reads the numbers from the drawing and compares them. It also checks that each joint density adds up to 1. In ISS 2016 Paper I Q23 the
+printed density adds up to 1/2. The chart uses the corrected constant, and the answer is the same, because the constant cancels.
+
+Older charts cut off the lower edge of their axis title. The drawings are now a little taller, so the title is whole.
