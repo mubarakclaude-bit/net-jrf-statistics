@@ -1100,6 +1100,16 @@ function runPython(script, cwd) {
   }
   return { ok: r.status === 0, out: ((r.stdout || "") + (r.stderr || "") + (r.error ? r.error.message : "")).trim() };
 }
+/* A single-choice or numeric question may list numbered statements beside its stem. The bank has no field that shows them as
+   printed (`items` are lettered A, B, C, and `statements` belong to the multi format), so they go into the stem, one per
+   line, numbered unless the options call them by letter. Before 30 Dec 2026 `statements` were dropped without a word. */
+function stemWithList(q) {
+  const list = ["match", "order", "multi"].includes(q.format) ? null : (q.statements && q.statements.length ? q.statements : q.items);
+  if (!list || !list.length) return q.stem;
+  const letters = (q.options || []).some(o => /\b[A-F]\b(\)|,| and| only)/.test(o)), stem = q.stem.trim(), plain = list.map(t => String(t).trim().replace(/^\(?(\d{1,2}|[A-Fa-f]|[ivx]{1,4})[.)]\s+/, ""));
+  if (stem.includes(plain[0])) return stem;   // some worksheets give the list in both places
+  return stem + "\n" + plain.map((t, k) => (letters ? String.fromCharCode(65 + k) : k + 1) + ". " + t).join("\n");
+}
 function build(id, opts, S) {
   const name = opts.name;
   if (!/^[a-z][a-z0-9_]{2,40}$/.test(name || "")) throw new Error("--name must be a short snake_case name for the bank, e.g. jam_probability_assignment");
@@ -1116,9 +1126,9 @@ function build(id, opts, S) {
   const outs = {};
   kept.forEach(q => { const m = S.topics[q.topic].module; outs[m] = "seed/" + m + "_" + name + ".json"; });
   const data = kept.map(q => {
-    const d = { n: q.n, format: q.format, module: S.topics[q.topic].module, topic: q.topic, stem: q.stem, answer: String(q.answer), explanation: withKeyNote(q) };
+    const d = { n: q.n, format: q.format, module: S.topics[q.topic].module, topic: q.topic, stem: stemWithList(q), answer: String(q.answer), explanation: withKeyNote(q) };
     if (["single", "match", "order"].includes(q.format)) d.options = q.options;
-    if (q.items) d.items = q.items;
+    if (q.items && ["match", "order"].includes(q.format)) d.items = q.items;
     if (q.format === "match") d.pairs = q.pairs;
     if (q.format === "multi") { d.statements = q.statements; d.whys = q.whys; }
     if (q.format === "numeric") d.check = q.check;
@@ -1216,6 +1226,9 @@ function build(id, opts, S) {
     "    _check()", ""].join("\n"));
   const b = runPython(bankPy, ROOT);
   if (!b.ok) throw new Error(bankPy + " failed:\n" + b.out.slice(-1500));
+  // CI refuses a question with no concept card (tools/coverage.js check); each gets the one that fits its topic and wording
+  const cards = !fs.existsSync(path.join(ROOT, "teach")) ? { status: 0 } : spawnSync(process.execPath, [path.join(ROOT, "tools", "teach.js"), "cards", ...Object.values(outs).map(f => path.basename(f, ".json"))], { cwd: ROOT, encoding: "utf8", timeout: 5 * 60 * 1000, windowsHide: true });
+  if (cards.status !== 0) throw new Error("giving the questions their concept cards failed:\n" + (cards.stdout + cards.stderr).slice(-1500));
   const v = runPython(verifyPy, ROOT);
   if (!v.ok) throw new Error(verifyPy + " failed:\n" + v.out.slice(-1500));
   // register the source in a file of its own (see loadRegister), so open content PRs never touch the same file
@@ -1377,4 +1390,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { letterSet, statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };
+module.exports = { stemWithList, letterSet, statedOnly, withKeyNote, draftedBy, endsEarly, splitPages, keyAgrees, keptDefs, actor, taskText, nearRepeats, bankName, autobuild, add, wsDir, KINDS, VERIFY_WORK, alsoOnPage, digestPage, matterPage, pageFlags, skim, lessonMap, finish, topicLines,nearTopics, catalogTopics, outline, pagesText, nextBatch, FIELD_GUIDE, loadRegister, explainStatus, sameAnswer, verifyFunctions, tokens, jaccard, indexItems, nearest, checkQuestions, checkConcepts, loadSeed, symbolsLost, symbolsMangled, classify, plan };

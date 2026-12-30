@@ -26,4 +26,8 @@ t("the stated accuracy is the one in the marked sample", () => { const s = sampl
 t("the real matrix is sound, and its report gives each measure separately", () => {
   const M = build(); assert.deepStrictEqual(M.errors, []); assert(M.rows.length > 250 && M.questions.length > 5000);
   const s = readme(M, measures(M)); for (let i = 1; i <= 10; i++) assert(s.includes("\n## " + i + ". "), "report " + i); assert(!/undefined|\| NaN \||\[object/.test(s)); });
+t("every topic's cards have exactly one default, so tools/teach.js cards can give a new question its card", () => {
+  const fs = require("fs"), path = require("path"), T = require("../tools/teach"), n = {};
+  for (const f of fs.readdirSync(T.DIR).filter(f => f.endsWith(".txt"))) for (const c of T.parse(path.join(T.DIR, f)).concepts) n[c.topic] = (n[c.topic] || 0) + (c.match ? 0 : 1);
+  assert.deepStrictEqual(Object.keys(n).filter(k => n[k] !== 1), []); });
 console.log("coverage: " + n + " checks passed");
