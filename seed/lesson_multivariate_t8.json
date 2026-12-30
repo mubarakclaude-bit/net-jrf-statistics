@@ -6,9 +6,9 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Mahalanobis distance, discriminant analysis and MANOVA",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.9",
+ "version": "1.10",
  "status": "review",
- "estMin": 75,
+ "estMin": 84,
  "overview": {
   "idea": "Distance that allows for spread and correlation, and how it classifies observations.",
   "why": "Outlier detection, LDA and MANOVA all use it.",
@@ -69,7 +69,8 @@
   "Calculate and interpret squared Mahalanobis distance.",
   "Explain how covariance adjusts distance for scale and correlation.",
   "Distinguish linear and quadratic discriminant analysis.",
-  "Explain the purpose of MANOVA and recognise its four common criteria."
+  "Explain the purpose of MANOVA and recognise its four common criteria.",
+  "Compute Wilks' lambda and the other MANOVA criteria from H and E."
  ],
  "prereq": [
   {
@@ -106,7 +107,8 @@
    "Common criteria: Wilks' lambda, Pillai's trace, Hotelling–Lawley trace and Roy's largest root.",
    "With H and E denoting hypothesis and error sum-of-products matrices, Wilks' Λ=|E|/|E+H|.",
    "Pillai's trace, Hotelling–Lawley trace and Roy's largest root are alternative MANOVA criteria.",
-   "Ordinary ANOVA has one response; MANOVA tests a response vector and its joint group effect."
+   "Ordinary ANOVA has one response; MANOVA tests a response vector and its joint group effect.",
+   "MANOVA: Λ = |E|/|H + E|, and small values reject. With two groups it is Hotelling's T²."
   ],
   "cards": [
    [
@@ -202,7 +204,7 @@
   "note": "Platform mastery settings; not an NTA rule."
  },
  "anchors": [],
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: added misclassification probability and the effect of priors, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py Authored 11 November 2026 from catalog topic multivariate-t8. June 2026 Paper 2 source bank was searched for Mahalanobis distance, discriminant analysis and MANOVA; no directly matching question was found, so no PYQ anchor is claimed. Scope is introductory definitions, interpretation and method selection; advanced derivations are excluded.",
+ "provenance": "v1.10, December 2026: added the MANOVA matrices and criteria (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.3, December 2026: added misclassification probability and the effect of priors, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: along vs across a cloud, D² chi-square animation, LDA and QDA boundaries; every number computed in visuals_mv8.py Authored 11 November 2026 from catalog topic multivariate-t8. June 2026 Paper 2 source bank was searched for Mahalanobis distance, discriminant analysis and MANOVA; no directly matching question was found, so no PYQ anchor is claimed. Scope is introductory definitions, interpretation and method selection; advanced derivations are excluded.",
  "scenes": [
   {
    "kind": "foundation",
@@ -3351,6 +3353,84 @@
     "q": "What is one cost of QDA?",
     "nudge": "Consider the number of covariance parameters that must be estimated."
    }
+  },
+  {
+   "kind": "theory",
+   "id": "manova",
+   "mins": 9,
+   "title": "MANOVA: the matrices and the four criteria",
+   "objective": "Build Wilks' lambda and the other criteria from H and E.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The hypothesis",
+     "body": "There are g groups and p responses on each unit, N units in all. H₀: the g mean VECTORS are equal.\nEach group is a sample from a multivariate normal distribution, and all groups have the same covariance matrix. Box's M tests that condition."
+    },
+    {
+     "t": "formula",
+     "h": "Two matrices instead of two sums of squares",
+     "body": "    H = Σᵢ nᵢ(ȳᵢ − ȳ)(ȳᵢ − ȳ)′,  g − 1 df\n    E = the within-group sums of squares and products,  N − g df.\nTheir sum H + E is the total matrix. For p = 1 they are the two sums of squares of the one-way ANOVA."
+    },
+    {
+     "t": "formula",
+     "h": "Wilks' lambda",
+     "body": "    Λ = |E|/|H + E|,  between 0 and 1.\nIn words: the share of the generalised variance that is left inside the groups. SMALL values reject H₀."
+    },
+    {
+     "t": "formula",
+     "h": "The four criteria",
+     "body": "Let λ₁ ≥ λ₂ ≥ … be the eigenvalues of E⁻¹H. At most min(p, g − 1) of them are not 0.\n    Wilks: the product of 1/(1 + λᵢ)\n    Pillai: the sum of λᵢ/(1 + λᵢ)\n    Lawley–Hotelling: the sum of λᵢ\n    Roy: the largest root λ₁\nLarge values reject H₀ for the last three. Some books define Roy's root as λ₁/(1 + λ₁)."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "Take g = 3, p = 2, N = 15. E has rows (10, 2) and (2, 8), and H has rows (12, 6) and (6, 5).\n    |E| = 80 − 4 = 76\n    |H + E| = 22 × 13 − 8² = 222\n    Λ = 76/222 = 0.342\nThe eigenvalues are 1.376 and 0.230. Pillai's trace is 0.766 and the Lawley–Hotelling trace is 1.605."
+    },
+    {
+     "t": "formula",
+     "h": "The test",
+     "body": "For p = 2 there is an exact F with 2(g − 1) and 2(N − g − 1) df:\n    F = (1 − √Λ)/√Λ × (N − g − 1)/(g − 1).\nHere √Λ = 0.585 and F = 3.90 on 4 and 22 df. The 5% point is 2.817, so H₀ is rejected.\nIn general, −(N − 1 − (p + g)/2) ln Λ is approximately χ² with p(g − 1) df. Here it is 12.33, above 9.488."
+    },
+    {
+     "t": "step",
+     "h": "Two groups",
+     "body": "With g = 2 there is only one eigenvalue, so all four criteria give the same test. It is Hotelling's two-sample T²:\n    Λ = 1/(1 + T²/(N − 2))."
+    }
+   ],
+   "ask": {
+    "q": "MANOVA gives Λ = 0.95 in one study and Λ = 0.30 in another study of the same size. Which shows clearer differences between the groups?",
+    "nudge": "Λ is the share left inside the groups."
+   },
+   "visuals": [
+    {
+     "id": "anova-manova",
+     "kind": "compare",
+     "title": "From ANOVA to MANOVA",
+     "alt": "Two columns. ANOVA: one response, sums of squares, F large rejects. MANOVA: p responses, matrices H and E, Wilks' lambda small rejects.",
+     "at": 2,
+     "cols": [
+      {
+       "h": "ANOVA",
+       "tone": "ac",
+       "items": [
+        "One response",
+        "Sums of squares: between and within",
+        "A LARGE F rejects"
+       ]
+      },
+      {
+       "h": "MANOVA",
+       "tone": "och",
+       "items": [
+        "p responses together",
+        "Matrices H and E",
+        "A SMALL Wilks' Λ rejects"
+       ]
+      }
+     ],
+     "caption": "For p = 1, Λ is the within sum of squares divided by the total sum of squares."
+    }
+   ]
   },
   {
    "kind": "trapcheck",
