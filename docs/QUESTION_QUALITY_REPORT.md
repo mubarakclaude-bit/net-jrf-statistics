@@ -97,7 +97,7 @@ under "About the printed answer key".
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 52 concept cards belong to Physical Education units that have no lesson.
 - State SET syllabuses are not mapped.
-- 54 questions repeat another one. Their answers agree.
+- 54 questions repeat another one. Their answers agree. (The 49 in Statistics have been replaced: section T.)
 
 ## F. Delivery
 
@@ -222,3 +222,14 @@ The other twelve get three questions each: continuity and uniqueness of characte
 analysis of a BIBD, intervals for a proportion, mixed estimation, random regressors, sample autocorrelations, the spectral distribution, the sample mean vector
 and R arithmetic. Eight new concept cards go with them. They are labelled as practice, and `verify_syllabus_practice3.R` confirms every figure. The matrix still
 marks the first topic as thin, because it links those questions to the section that defines characteristic functions.
+
+## T. Fresh questions in the mastery tests (30 December 2026)
+
+49 Statistics questions stood in the bank twice with the same text. In all but one pair, one copy was in a lesson's mastery test and the
+other in a practice set or the June 2026 paper, so a learner could meet the test question before the test. The mastery copy now has a new question on the same
+concept, most of them with numbers to work out instead of a fact to recall. Ids, options per question and answer letters are unchanged, and so is every
+past-paper question. Each new question has its steps, a check and a note on every wrong option. The two questions with a chart have a new chart.
+`verify_mastery_fresh.R` confirms the figures. The five repeats that `tools/question-audit.js` still lists are in Physical Education. Most of them share only a
+general opening line.
+
+A quotient written `ln 0.1/ln 0.8` was drawn with the wrong fraction. It is now `ln(0.1)/ln(0.8)`, also in three older questions that had the same form.

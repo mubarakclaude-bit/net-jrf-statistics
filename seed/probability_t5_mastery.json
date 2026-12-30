@@ -55,32 +55,32 @@
    "id": "pr-t5-m-02",
    "format": "single",
    "topic": "probability-t5",
-   "diff": "easy",
-   "stem": "The only discrete distribution possessing the memoryless property is:",
+   "diff": "moderate",
+   "stem": "A fair die is rolled until the first six. There was no six in the first 10 rolls. What is the probability that at least 3 more rolls are needed?",
    "options": [
-    "Poisson",
-    "Geometric",
-    "Negative binomial",
-    "Binomial"
+    "0.579",
+    "0.694",
+    "0.112",
+    "0.306"
    ],
    "answer": "B",
-   "explanation": "P(X > m + n | X > m) = qⁿ = P(X > n) for the geometric, and the functional equation G(m+n) = G(m)G(n) forces G(n) = qⁿ, so no other discrete distribution can have the property. The exponential is its unique continuous counterpart.",
-   "work": [
-    "Let G(n) = P(X > n). Memoryless means G(m + n) = G(m)G(n).",
-    "Then G(2) = G(1)², G(3) = G(1)³, and so on, so G(n) = qⁿ.",
-    "This is the geometric distribution, and no other discrete law fits."
-   ],
+   "explanation": "At least 3 more rolls are needed when the next 2 rolls are not sixes. The probability is (5/6)² = 0.694.",
    "concept": "probability-t5.waiting",
-   "asked": "Look for a waiting law that forgets the past.",
-   "optNotes": {
-    "A": "Counts in one interval have no such rule.",
-    "C": "Waiting for several successes depends on how many are already seen.",
-    "D": "A fixed number of trials runs out."
-   },
+   "asked": "Forget the 10 rolls, and translate \"at least 3 more\".",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The rolls are independent, so the first 10 rolls do not matter.",
+    "At least 3 more rolls are needed exactly when rolls 11 and 12 are both not a six.",
+    "The probability is (5/6)² = 25/36 = 0.694."
+   ],
+   "optNotes": {
+    "A": "This is the probability that more than 3 further rolls are needed.",
+    "C": "This counts the 10 rolls that are already known.",
+    "D": "This is the probability of a six in the next 2 rolls."
    }
   },
   {
@@ -119,64 +119,64 @@
    "id": "pr-t5-m-04",
    "format": "single",
    "topic": "probability-t5",
-   "diff": "easy",
-   "stem": "For a binomial distribution, the variance is:",
+   "diff": "moderate",
+   "stem": "A binomial variable has mean 6 and variance 2.4. How many trials are there?",
    "options": [
-    "greater than the mean",
-    "equal to the mean",
-    "equal to n",
-    "less than the mean"
+    "15",
+    "4",
+    "2.5",
+    "10"
    ],
    "answer": "D",
-   "explanation": "The variance npq divided by the mean np is exactly q, which is strictly below 1 for any non-degenerate p. So a binomial is always underdispersed and can never be mistaken for a Poisson on this criterion.",
-   "work": [
-    "The mean is np and the variance is npq.",
-    "Their ratio is npq/np = q.",
-    "q = 1 − p is less than 1, so the variance is less than the mean."
-   ],
-   "concept": "probability-t5.poisson",
-   "asked": "Divide npq by np.",
-   "optNotes": {
-    "A": "This describes a negative binomial.",
-    "B": "This describes a Poisson law.",
-    "C": "The variance is at most n/4."
-   },
+   "explanation": "The variance divided by the mean is 1 − p = 0.4. So p = 0.6 and n = 6/0.6 = 10.",
+   "concept": "probability-t5.binomial",
+   "asked": "Divide the variance by the mean.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The mean is np = 6, and the variance is np(1 − p) = 2.4.",
+    "The ratio gives 1 − p = 2.4/6 = 0.4, so p = 0.6.",
+    "n = 6/0.6 = 10."
+   ],
+   "optNotes": {
+    "A": "This divides by 1 − p and not by p.",
+    "B": "This is the expected number of failures.",
+    "C": "This is the mean divided by the variance."
    }
   },
   {
    "id": "pr-t5-m-05",
    "format": "single",
    "topic": "probability-t5",
-   "diff": "easy",
-   "stem": "The negative binomial with r = 1 becomes:",
+   "diff": "moderate",
+   "stem": "Independent trials have success probability 0.25. What is the variance of the number of trials needed for the third success?",
    "options": [
-    "Uniform",
-    "Geometric",
-    "Binomial",
-    "Poisson"
+    "12",
+    "36",
+    "108",
+    "48"
    ],
    "answer": "B",
-   "explanation": "Waiting for the first success is waiting for the rᵗʰ with r = 1. The moments agree: rq/p and rq/p² become q/p and q/p², the geometric's moments on the failures convention. Simulated at p = 0.3, both gave a mean of about 2.333.",
-   "work": [
-    "The negative binomial waits for the r-th success.",
-    "With r = 1 it waits for the first success.",
-    "That waiting time is the geometric distribution."
-   ],
+   "explanation": "The wait is a sum of three independent geometric waits, each with variance 0.75/0.0625 = 12. The total is 36.",
    "concept": "probability-t5.waiting",
-   "asked": "Put r = 1.",
-   "optNotes": {
-    "A": "The probabilities fall with each trial.",
-    "C": "No number of trials is fixed.",
-    "D": "A Poisson law counts events in an interval."
-   },
+   "asked": "Split the wait into three separate waits.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The wait for one success is geometric, with variance (1 − p)/p² = 0.75/0.0625 = 12.",
+    "The third success needs three such waits, one after the other, and they are independent.",
+    "The variances add: 3 × 12 = 36."
+   ],
+   "optNotes": {
+    "A": "This is the variance of the wait for the first success.",
+    "C": "This is the variance of three times one wait. Here three different waits are added.",
+    "D": "The factor 1 − p is missing."
    }
   },
   {
@@ -294,31 +294,31 @@
    "format": "single",
    "topic": "probability-t5",
    "diff": "moderate",
-   "stem": "Sampling n items without replacement from a finite population and counting successes gives:",
+   "stem": "A box has 10 bulbs, and 4 of them are defective. Three bulbs are taken without replacement. What is the variance of the number of defective bulbs taken?",
    "options": [
-    "Binomial",
-    "Geometric",
-    "Hypergeometric",
-    "Poisson"
+    "0.72",
+    "0.24",
+    "0.56",
+    "0.93"
    ],
    "answer": "C",
-   "explanation": "The binomial needs independent trials. Without replacement, drawing a success leaves proportionally fewer, so the draws are negatively dependent and the variance shrinks by the factor (N − n)/(N − 1). The MEANS of the two models agree, which is what lets the error survive casual checking.",
-   "work": [
-    "Without replacement, each draw changes what is left, so the draws are not independent.",
-    "The binomial needs independent draws, so it does not fit.",
-    "Counting samples directly gives C(K, x)C(N − K, n − x)/C(N, n), the hypergeometric law."
-   ],
+   "explanation": "The number is hypergeometric. Its variance is 3 × 0.4 × 0.6 × (10 − 3)/(10 − 1) = 0.56.",
    "concept": "probability-t5.waiting",
-   "asked": "Notice that the draws are not independent.",
-   "optNotes": {
-    "A": "This needs replacement, or an unlimited population.",
-    "B": "This counts trials up to a success.",
-    "D": "This is a limit for rare events."
-   },
+   "asked": "Start from the binomial variance and correct it for a small box.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "With replacement the variance would be npq = 3 × 0.4 × 0.6 = 0.72.",
+    "Without replacement it is multiplied by (N − n)/(N − 1) = 7/9.",
+    "0.72 × 7/9 = 0.56."
+   ],
+   "optNotes": {
+    "A": "This is the binomial variance, for drawing with replacement.",
+    "B": "This is the variance for a single bulb.",
+    "D": "The correction factor is upside down. Drawing without replacement makes the variance smaller."
    }
   },
   {
@@ -358,31 +358,31 @@
    "format": "single",
    "topic": "probability-t5",
    "diff": "moderate",
-   "stem": "For the negative binomial, the variance relative to the mean is:",
+   "stem": "The number of failures before the rth success has a negative binomial distribution with mean μ and variance μ + μ²/r. The mean is 4 and the variance is 12. What is r?",
    "options": [
-    "smaller",
-    "larger",
-    "equal",
-    "zero"
+    "3",
+    "2",
+    "1.33",
+    "8"
    ],
    "answer": "B",
-   "explanation": "The ratio is (rq/p²) ÷ (rq/p) = 1/p, which exceeds 1 for every p in (0,1) and does not involve r at all. The negative binomial is therefore always overdispersed, which is why it is the standard model for count data too variable for a Poisson.",
-   "work": [
-    "Counting failures, the mean is rq/p and the variance is rq/p².",
-    "So their ratio is equal to 1/p.",
-    "p is less than 1, so 1/p > 1 and the variance is larger than the mean."
-   ],
+   "explanation": "4 + 16/r = 12 gives 16/r = 8, so r = 2.",
    "concept": "probability-t5.waiting",
-   "asked": "Divide the variance by the mean.",
-   "optNotes": {
-    "A": "This describes a binomial.",
-    "C": "This describes a Poisson law.",
-    "D": "A variance of zero needs a constant."
-   },
+   "asked": "Put the two numbers into the variance formula.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "12 = 4 + 4²/r.",
+    "The excess over the mean is 16/r = 8.",
+    "r = 16/8 = 2."
+   ],
+   "optNotes": {
+    "A": "This is the variance divided by the mean, which is 1 + μ/r.",
+    "C": "The mean is not taken away from the variance first.",
+    "D": "This is the excess μ²/r itself."
    }
   },
   {

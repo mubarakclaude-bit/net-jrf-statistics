@@ -104,35 +104,34 @@
   },
   {
    "id": "ts-t5-m-04",
-   "format": "numeric",
+   "format": "single",
    "topic": "timeseries-t5",
    "diff": "easy",
-   "stem": "An ARIMA(2, 1, 0) process becomes stationary after:",
+   "stem": "A series satisfies (1 − B)²(1 − 0.4B)yₜ = εₜ, where B is the backshift operator. Which ARIMA model is this?",
    "options": [
-    "two differencings",
-    "one differencing",
-    "no differencing",
-    "taking logarithms"
+    "ARIMA(3, 0, 0)",
+    "ARIMA(1, 2, 0)",
+    "ARIMA(2, 1, 0)",
+    "ARIMA(1, 0, 2)"
    ],
    "answer": "B",
-   "explanation": "The middle number of ARIMA(p, d, q) is d, the number of differencings required — here 1. The 2 is the AR order of what remains, so after one differencing the series is a stationary AR(2). Confusing p with d is the standard error.",
-   "check": "Read the middle number. It is d, not the AR order and not the MA order.",
-   "work": [
-    "In ARIMA(p, d, q), the middle number d is the number of differences needed to reach stationarity.",
-    "Here p = 2, d = 1 and q = 0, so the differenced series is a stationary AR(2).",
-    "So the process becomes stationary after one differencing."
-   ],
+   "explanation": "The factor (1 − B)² is two differences, so d = 2. The factor 1 − 0.4B is a stationary AR part of order 1.",
    "concept": "timeseries-t5.arima",
-   "asked": "Read the middle number.",
-   "optNotes": {
-    "A": "The first number is the AR order.",
-    "C": "The middle number is not 0.",
-    "D": "Logarithms are not part of the order."
-   },
+   "asked": "Give each factor its place: p, d or q.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "(1 − B)² means that the series is differenced twice, so d = 2.",
+    "1 − 0.4B has its root 2.5 outside the unit circle, so it is a stationary AR part with p = 1.",
+    "Only εₜ stands on the right, so q = 0. The model is ARIMA(1, 2, 0)."
+   ],
+   "optNotes": {
+    "A": "The polynomial has degree 3, but two of its roots are 1. They count as differences.",
+    "C": "The two numbers are exchanged.",
+    "D": "The factors (1 − B) stand on the left, with yₜ. They are not an MA part."
    }
   },
   {
@@ -171,33 +170,32 @@
    "id": "ts-t5-m-06",
    "format": "single",
    "topic": "timeseries-t5",
-   "diff": "easy",
-   "stem": "The Dickey–Fuller test is used to test for:",
+   "diff": "moderate",
+   "stem": "The regression Δyₜ = α + δyₜ₋₁ + eₜ gives δ̂ = −0.12 with standard error 0.05. The 5% point of the Dickey–Fuller distribution is −2.86, and that of the normal distribution is −1.645. What do you conclude at the 5% level?",
    "options": [
-    "normality",
-    "autocorrelation of residuals",
-    "heteroscedasticity",
-    "a unit root"
+    "The unit root is rejected, because −2.4 is below −1.645.",
+    "The unit root is rejected, because δ̂ is negative.",
+    "The series is stationary, because δ̂ is close to 0.",
+    "The unit root is not rejected, because −2.4 is above −2.86."
    ],
    "answer": "D",
-   "explanation": "It tests whether a series has a unit root, and the unit root is its NULL hypothesis — so failing to reject points towards differencing the series. The alternative is stationarity.",
-   "work": [
-    "Write the model yₜ = φyₜ₋₁ + εₜ and subtract yₜ₋₁ from both sides.",
-    "This gives Δyₜ = (φ − 1)yₜ₋₁ + εₜ.",
-    "A unit root means φ = 1, so the test is of H₀: φ − 1 = 0.",
-    "Rejecting H₀ points to stationarity; not rejecting points to differencing."
-   ],
+   "explanation": "The statistic is −0.12/0.05 = −2.4. It must be compared with the Dickey–Fuller point −2.86, and it is not below it.",
    "concept": "timeseries-t5.arima",
-   "asked": "Recall the null hypothesis of this test.",
-   "optNotes": {
-    "A": "Other tests do that.",
-    "B": "Other tests do that.",
-    "C": "Other tests do that."
-   },
+   "asked": "Find the statistic and choose the right table.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The statistic is −0.12/0.05 = −2.4.",
+    "Under a unit root it does not have a normal or t distribution, so the Dickey–Fuller point is used.",
+    "The unit root is rejected only for values below −2.86. −2.4 is not, so it is not rejected."
+   ],
+   "optNotes": {
+    "A": "The normal table is wrong here. Under a unit root the statistic is shifted to the left.",
+    "B": "A negative estimate is usual even with a unit root. Its size must be judged.",
+    "C": "δ close to 0 is what a unit root looks like, not stationarity."
    }
   },
   {
@@ -237,31 +235,31 @@
    "format": "single",
    "topic": "timeseries-t5",
    "diff": "moderate",
-   "stem": "For yₜ = 1.2yₜ₋₁ − 0.2yₜ₋₂ + εₜ, the differenced series Δyₜ is:",
+   "stem": "yₜ = 1.5yₜ₋₁ − 0.5yₜ₋₂ + εₜ, and εₜ is white noise with variance 3. What is the variance of the differenced series Δyₜ, once it is stationary?",
    "options": [
-    "MA(1)",
-    "AR(1) with φ = −0.2",
-    "white noise",
-    "AR(1) with φ = 0.2"
+    "3",
+    "6",
+    "12",
+    "4"
    ],
    "answer": "D",
-   "explanation": "The coefficients sum to 1.2 − 0.2 = 1, so there is a unit root. Factoring: 1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B), so (1 − 0.2B)Δyₜ = εₜ and therefore Δyₜ = +0.2Δyₜ₋₁ + εₜ. The sign comes from the factor (1 − 0.2B); reading −0.2 off the original equation gives the wrong answer.",
-   "work": [
-    "Sum 1.2 − 0.2 = 1: unit root.",
-    "1 − 1.2B + 0.2B² = (1 − B)(1 − 0.2B).",
-    "Δyₜ = +0.2Δyₜ₋₁ + εₜ."
-   ],
+   "explanation": "Δyₜ = 0.5Δyₜ₋₁ + εₜ is an AR(1), and its variance is 3/(1 − 0.25) = 4.",
    "concept": "timeseries-t5.arima",
-   "asked": "Take out the factor 1 − B.",
-   "optNotes": {
-    "A": "No MA part appears.",
-    "B": "The sign is wrong.",
-    "C": "The second factor remains."
-   },
+   "asked": "Rewrite the equation for the differences.",
    "checked": {
     "status": "verified",
     "how": "computed",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "Take yₜ₋₁ from both sides: Δyₜ = 0.5yₜ₋₁ − 0.5yₜ₋₂ + εₜ = 0.5Δyₜ₋₁ + εₜ.",
+    "This is an AR(1) with φ = 0.5.",
+    "Its variance is σ²/(1 − φ²) = 3/0.75 = 4."
+   ],
+   "optNotes": {
+    "A": "This is the variance of the noise.",
+    "B": "φ is not squared.",
+    "C": "This divides by φ² and not by 1 − φ²."
    }
   },
   {
