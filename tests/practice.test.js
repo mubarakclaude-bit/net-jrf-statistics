@@ -65,6 +65,17 @@ const N = require("../tools/question-numbers.js"), set = (stem, source, ids) => 
 const k1 = N.missing(N.wanted([set("b", "variant", ["b1"]), set("a", "mastery", ["a1"])], cat), []), k2 = k1.concat(N.missing(N.wanted([set("0new", "pyq", ["n1"]), set("b", "variant", ["b0", "b1"]), set("a", "mastery", ["a1"])], cat), k1));
 check("new questions take the next numbers and old ones keep theirs", k1.join() === "b1,a1" && k2.slice(0, 2).join() === "b1,a1" && k2.length === 4);
 
+/* the set counter: a question answered in an earlier sitting is not answered in this set */
+{
+  const known = { S, esc: String, richText: String, attOf: () => ({ n: 7, o: 1 }), modById: id => ({ id, name: id }), matchLists: () => null, isFree: () => false, FMT: { single: { n: "", hint: "" } },
+    refOf: q => q.id, progressKeyOf: q => q.id, pc: (a, b) => a / b, bar: () => "" };
+  const drill = Function("known", "with(new Proxy(known,{has:(o,k)=>typeof k==='string'&&(k in o||!(k in globalThis)),get:(o,k)=>typeof k==='symbol'?undefined:k in o?o[k]:()=>''})){" + fs.readFileSync(path.join(ROOT, "src", "53-drill.js"), "utf8") + ";return drillHTML}")(known);
+  const q = { id: "q1", moduleId: "m", format: "single", stem: "s", options: ["1", "2", "3", "4"], answer: "A", explanation: "e" };
+  const counter = log => { S.drill = { list: [q, { ...q, id: "q2" }], i: 0, pick: null, verd: {}, mp: {}, log, seen: {}, shown: false, sum: false }; return (/(\d+ \/ \d+) answered/.exec(drill()) || [])[1]; };
+  const a = counter({}), b = counter({ 0: false });
+  check("a new set starts at 0 answered, whatever was answered before, and counts this sitting", a === "0 / 2" && b === "1 / 2", a + ", " + b);
+}
+
 const failed = results.filter(x => !x).length;
 console.log(failed ? "\nFAILED: " + failed + " of " + results.length : "\nAll " + results.length + " practice checks passed.");
 process.exit(failed ? 1 : 0);
