@@ -26,7 +26,7 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
   (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
   read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts, remindHTML};")(S, () => "");
+  "\nreturn {esc, richText, formulaHTML, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts, remindHTML};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -134,7 +134,7 @@ const SUBS = {
   "N_hS_h": "N‹h›S‹h›", "W_hȳ_h": "W‹h›ȳ‹h›", "X′P_ZX": "X′P‹Z›X", "M_XM_Y": "M‹X›M‹Y›", "S_XY/S_XX": "[S‹XY› over S‹XX›]",
   "SS_Total": "SS‹Total›", "MS_Tr/MS_E": "[MS‹Tr› over MS‹E›]", "β̂_2SLS": "β̂‹2SLS›", "π_iπ_j−π_ij": "π‹i›π‹j›−π‹ij›", "R_j²": "R‹j›²",
   "pu_{i+1}+qu_{i−1}": "pu‹i+1›+qu‹i−1›", "sup_θ R": "sup‹θ› R", "x_i^2": "x‹i›^2",
-  "(X′P_ZX)⁻¹σ²_N/n": "[(X′P‹Z›X)⁻¹σ²‹N› over n]", "Σ(−1)ⁿ⁺¹/n": "[Σ(−1)ⁿ⁺¹ over n]", "Σ⁻¹/²WΣ⁻¹/²": "Σ⁻¹/²WΣ⁻¹/²",
+  "(X′P_ZX)⁻¹σ²_N/n": "[(X′P‹Z›X)⁻¹σ²‹N› over n]", "Σ(−1)ⁿ⁺¹/n": "Σ[(−1)ⁿ⁺¹ over n]", "Σ⁻¹/²WΣ⁻¹/²": "Σ⁻¹/²WΣ⁻¹/²",
   "M|x−a|ⁿ⁺¹/(n+1)!": "M|x−a|ⁿ⁺¹/(n+1)!", "3ⁿ/3ⁿ⁺¹": "[3ⁿ over 3ⁿ⁺¹]", "V(ȳ_st)/S_h²": "[V(ȳ‹st›) over S‹h›²]", "nR²_aux": "nR²‹aux›", "λ̃/x̃": "[λ̃ over x̃]", "∫_ℝ": "∫‹ℝ›",
   "X₍ₙ/₂₎": "X₍ₙ/₂₎", "X₍(n+1)/2₎": "X₍(n+1)/2₎", "∫₀ˣ(y/x)": "∫₀ˣ[y over x]", "∫₀^(1/2)x²/4": "∫₀^[1 over 2][x² over 4]", "∫₀^∞x/2": "∫₀^∞[x over 2]", "∫_{−∞}^{∞}x/2": "∫‹−∞›^∞[x over 2]", "∫₁/₂¹12x/5": "∫₁/₂¹[12x over 5]", "|1−θe^(−iω)|²/2": "|1−θe^−iω|²/2", "(1/n)²": "([1 over n])²", "(q/p)^i": "([q over p])^i",
   "nN_hS_h/(Σ_g N_gS_g)": "[nN‹h›S‹h› over (Σ‹g› N‹g›S‹g›)]",
@@ -153,6 +153,19 @@ const eachText = (v, f) => { if (typeof v === "string") f(v); else if (v && type
 for (const k of Object.keys(docs).filter(k => /^(qsets|lessons)\//.test(k)))
   eachText(docs[k], t => { if (t.includes("_") && api.mathBare(api.mathVis(api.richText(t))) !== api.mathBare(t)) subLost.push(k + ": " + t.slice(0, 60)); });
 check("no lesson or question text loses a character to a subscript", !subLost.length, subLost.slice(0, 3).join("; "));
+
+/* 4c2: a sum of fractions keeps its sign in front of the bar; a sum over a fixed number, a ratio of sums and a matrix Σ do not change */
+const SUMS = {
+  "Σ1/n": "Σ[1 over n]", "Σ1/(n(n+1))": "Σ[1 over n(n+1)]", "Σ(O − E)²/E": "Σ[(O − E)² over E]", "Σ(Oᵢ − Eᵢ)²/Eᵢ": "Σ[(Oᵢ − Eᵢ)² over Eᵢ]", "Σxⁿ/n!": "Σ[xⁿ over n!]",
+  "Σyᵢ/πᵢ": "Σ[yᵢ over πᵢ]", "ΣW_h²S_h²/n_h": "Σ[W‹h›²S‹h›² over n‹h›]", "n(n+2)Σrⱼ²/(n−j)": "n(n+2)Σ[rⱼ² over (n−j)]", "∏1/(1 + xᵢ²)": "∏[1 over (1 + xᵢ²)]", "Σx^n/n!": "Σ[x^n over n!]",
+  "(Σ1/n)²": "(Σ[1 over n])²", "½Σ1/n": "½Σ[1 over n]",
+  "Σxᵢ/n": "[Σxᵢ over n]", "Σ(xᵢ − x̄)²/(n − 1)": "[Σ(xᵢ − x̄)² over (n − 1)]", "Σxy/Σx²": "[Σxy over Σx²]", "ΣXᵢYᵢ/ΣXᵢ²": "[ΣXᵢYᵢ over ΣXᵢ²]", "6Σd²/(n(n² − 1))": "[6Σd² over (n(n² − 1))]",
+  "Σ/n": "[Σ over n]", "Σ⁻¹/(m − p − 1)": "[Σ⁻¹ over (m − p − 1)]", "t′Σₙt/2": "[t′Σₙt over 2]", "Σ₁₁/n": "[Σ₁₁ over n]", "nΣ̂/(n − 1)": "[nΣ̂ over (n − 1)]",
+};
+const sumSaid = t => plainSub(t).replace(/\((n\(n\+1\))\)/, "$1"), sumBad = Object.keys(SUMS).filter(t => sumSaid(t) !== SUMS[t]).map(t => t + " → " + sumSaid(t));
+check("the sign of a sum of fractions stands in front of the fraction, and no other sum moves (" + Object.keys(SUMS).length + " forms)", !sumBad.length, sumBad.join("; "));
+const spacedSum = t => api.mathVis(api.formulaHTML(t).replace(/<span class="fnum">/g, "[").replace(/<span class="fden">/g, " over "));
+check("a spaced slash follows the same rule", spacedSum("Σ (Oᵢ − Eᵢ)² / Eᵢ").startsWith("Σ [") && spacedSum("Σ(xᵢ − x̄)² / n").startsWith("[Σ"), spacedSum("Σ (Oᵢ − Eᵢ)² / Eᵢ") + "; " + spacedSum("Σ(xᵢ − x̄)² / n"));
 
 /* 4d: what makes an answer readable: equations on their own line, limits above and below, one idea, an elimination grid */
 const lim = api.richText("(n−1)/(∑ᵢ₌₁ⁿ ln Xᵢ) and Σ₁₁⁻¹");

@@ -25,9 +25,9 @@ const esc = s => String(s == null ? "" : s)
 
 const ctx = {};
 new Function("ctx", "const esc=ctx.esc;" + fs.readFileSync("src/32-math.js", "utf8") +
-  ";ctx.mathTree=mathTree;ctx.mathBare=mathBare;ctx.mathVis=mathVis;ctx.MOPEN=MOPEN;ctx.richText=richText;ctx.escSub=escSub;ctx.subHTML=subHTML;ctx.subText=subText;ctx.raisedNext=raisedNext;")(
+  ";ctx.mathTree=mathTree;ctx.mathBare=mathBare;ctx.mathVis=mathVis;ctx.MOPEN=MOPEN;ctx.richText=richText;ctx.escSub=escSub;ctx.subHTML=subHTML;ctx.subText=subText;ctx.raisedNext=raisedNext;ctx.sumCutText=sumCutText;")(
   Object.assign(ctx, { esc }));
-const { mathTree, mathBare, mathVis, MOPEN, escSub, subHTML, subText, raisedNext } = ctx;
+const { mathTree, mathBare, mathVis, MOPEN, escSub, subHTML, subText, raisedNext, sumCutText } = ctx;
 
 /* ---- print HTML: inline-table fractions, which WeasyPrint stacks correctly ---- */
 function printHTML(nodes) {
@@ -113,7 +113,8 @@ function render(src, mode) {
       plain += p;
       const sp = splitSeg(p);
       if (sp) {
-        const [num, den] = sp;
+        const den = sp[1], cut = sumCutText(sp[0], den), num = cut ? cut.num : sp[0];
+        if (cut) cur += piece(cut.head, mode) + " ";
         cur += mode === "print"
           ? '<span class="pfrac wide"><span class="pnum">' + piece(num, mode) +
             '</span><span class="pden">' + piece(den, mode) + "</span></span>"
