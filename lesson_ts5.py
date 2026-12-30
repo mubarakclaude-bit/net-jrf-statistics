@@ -628,14 +628,14 @@ I.append(q(12, "multi", "moderate",
  "Consider a series with a unit root.",
  ["A, B and D only", "A and C only", "B and C only", "A, B and C only"],
  "A",
- "A is true — the variance of a random walk is tσ²ε. B is true: with no finite variance there is nothing to divide the autocovariances by. C is false — a unit root is the boundary case, and it is roots INSIDE the unit circle that give explosive behaviour. D is true, and it is the practical hazard the regression literature is built around.",
+ "A is true — the variance of a random walk is tσ²ε. B is true: the correlation of yₜ and yₜ₊ₖ depends on t, so there is no function of the lag alone. C is false — a unit root is the boundary case, and it is roots INSIDE the unit circle that give explosive behaviour. D is true, and it is the practical hazard the regression literature is built around.",
  statements=["The variance grows without limit as t increases.",
              "There is no autocorrelation function.",
              "The process is explosive, with values growing geometrically.",
              "Regressing one such series on another can produce a spurious relationship."],
  verdicts=verd(
   (True, "True. For a random walk Var(yₜ) = tσ²ε, which grows linearly in t and has no limit."),
-  (True, "True. The ACF divides autocovariances by the variance, and there is no finite variance to divide by."),
+  (True, "True. The correlation of yₜ and yₜ₊ₖ changes with t, so it is not a function of the lag k alone."),
   (False, "False. A unit root sits exactly ON the unit circle and gives a wandering, not an exploding, series. Explosive behaviour needs a root strictly inside the circle, as in an AR(1) with |φ| > 1."),
   (True, "True. Two independent random walks that both happen to drift produce a strong apparent relationship, and the problem worsens as the sample grows."))))
 

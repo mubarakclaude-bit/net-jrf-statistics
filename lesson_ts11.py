@@ -636,14 +636,14 @@ I.append(q(11, "multi", "moderate",
  ["A, B and C only", "A and C only", "B and D only", "A, B, C and D"],
  "A",
  "A is true — each horizon adds σ²ψₖ₋₁² and the total converges to γ₀. B is true: the error at one step is εₜ₊₁ whatever the model. C is true, and the factor is 1/√(1 − φ²) for an AR(1). D is false — an MA(q) is forecastable for exactly q steps.",
- statements=["The forecast error variance increases with the horizon and converges to γ₀.",
+ statements=["The forecast error variance never falls as the horizon grows, and it converges to γ₀.",
              "The one-step error variance is σ² for any model with ψ₀ = 1.",
-             "A prediction interval must widen with the horizon.",
+             "A prediction interval never gets narrower as the horizon grows.",
              "An MA(2) process is forecastable three steps ahead."],
  verdicts=verd(
   (True, "True. Each extra horizon contributes a non-negative σ²ψₖ₋₁², and the total tends to σ²Σψⱼ² = γ₀ — at φ = 0.7 the values for one to five steps are 1.00, 1.49, 1.73, 1.85 and 1.91, settling at 1.9608."),
   (True, "True: the error is ψ₀εₜ₊₁ = εₜ₊₁, so the variance is σ². The next shock cannot be anticipated by any model, which makes this the irreducible floor."),
-  (True, "True, except for white noise, where the limit is attained at the first step. For an AR(1) the fan-out factor is 1/√(1 − φ²): 1.40 at φ = 0.7 and 2.29 at φ = 0.9."),
+  (True, "True, because the error variance never falls. It stops growing at step 1 for white noise and at step q + 1 for an MA(q). For an AR(1) the fan-out factor is 1/√(1 − φ²): 1.40 at φ = 0.7 and 2.29 at φ = 0.9."),
   (False, "False — exactly TWO steps. At three steps yₜ₊₃ = εₜ₊₃ − θ₁εₜ₊₂ − θ₂εₜ₊₁ involves only future shocks, so the forecast is the mean and the error variance is γ₀ exactly."))))
 
 I.append(q(12, "numeric", "moderate",
@@ -696,7 +696,7 @@ I.append(q(17, "multi", "hard",
  verdicts=verd(
   (True, "True: 1.0000/1.9608 = 51% at one step, 76% at two, 88% at three and 97% by five. The band fans out sharply and then flattens, so most of the eventual uncertainty appears immediately."),
   (True, "True. The forecast satisfies ŷₜ(k) = φ₁ŷₜ(k−1) + φ₂ŷₜ(k−2), whose characteristic equation z² − φ₁z − φ₂ = 0 gives a damped sine when the roots are complex. The oscillation looks odd on a chart and is what the model implies."),
-  (True, "True — it treats the coefficients and σ² as known when both are estimated, and reflects no model uncertainty at all. The parameter effect is proportionally largest at short horizons and in small samples."),
+  (True, "True — it treats the coefficients and σ² as known when both are estimated, and reflects no model uncertainty at all. The effect of estimating the parameters is largest in small samples."),
   (False, "False. They satisfy the same recursion but start differently: the ACF starts at ρ₀ = 1 and ρ₁ = φ₁/(1 − φ₂), while the forecast starts from the observed values. For an AR(1) the forecast multiplier does equal ρₖ, but that is special to that case."))))
 
 I.append(q(18, "numeric", "hard",

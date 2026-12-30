@@ -528,7 +528,7 @@ def g_pacf():            # 55125114607
         else: corr = CAT[0]; model = "white noise"; reason = "white noise has no correlation at any lag, so every α(h) is zero"
         assert tri(f1, f2)
         dis = [c for c in CAT if c != corr]
-        stem = TSM + "If Φ₁ = %s, Φ₂ = %s, θ₁ = %s, θ₂ = 0, and α(h) is the partial autocorrelation at lag h, then" % (fr(f1), fr(f2), fr(t1))
+        stem = TSM + "If Φ₁ = %s, Φ₂ = %s, θ₁ = %s, θ₂ = 0, and α(h) is the partial autocorrelation at lag h, then the strongest true statement below is" % (fr(f1), fr(f2), fr(t1))
         why = ("With these values the model is %s. The partial autocorrelation cuts off after lag p for an AR(p): %s. "
                "Trap: it is the ACF, not the PACF, that cuts off for a moving average.") % (model, reason)
         out.append((stem, corr, dis, why))
