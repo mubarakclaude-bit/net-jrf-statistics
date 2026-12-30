@@ -399,6 +399,9 @@ expect("a function that only states its answer is found; one that computes is no
   expect("a numeric answer may not simply be stated; a definition may", T.explainStatus(sh, "def q1():\n    return 3\n\ndef q2():\n    return 'A'\n", 30).problems.length === 1 && !T.explainStatus(sh, "def q1():\n    return 1 + 2\n\ndef q2():\n    return 'A'\n", 30).problems.length); }
 expect("an answer that differs from the printed key is said so in the explanation, once", /printed key gives C/.test(T.withKeyNote({ format: "single", answer: "B", printedKey: "C", keyNote: "n", explanation: "So B." })) &&
   T.withKeyNote({ format: "single", answer: "B", printedKey: "B", explanation: "So B." }) === "So B." && T.withKeyNote({ format: "single", answer: "B", printedKey: "C", keyNote: "n", explanation: "The printed key says C, but B." }) === "The printed key says C, but B.");
+{ const q = { format: "single", stem: "Which is correct?", statements: ["1. One.", "Two."], options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"] }, w = o => T.stemWithList({ ...q, ...o });
+  expect("numbered statements of a single-choice question reach the bank in its stem, once, and lettered when the options say so", w() === "Which is correct?\n1. One.\n2. Two." && w({ stem: "Which? 1. One. 2. Two." }) === "Which? 1. One. 2. Two." &&
+    w({ statements: undefined, items: ["x", "y"], options: ["A only", "B only", "A and B only", "none"] }) === "Which is correct?\nA. x\nB. y" && w({ format: "multi" }) === q.stem && w({ statements: undefined }) === q.stem); }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log((total - failed) + "/" + total + " intake checks passed");
 process.exit(failed ? 1 : 0);
