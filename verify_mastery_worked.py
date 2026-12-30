@@ -1029,7 +1029,7 @@ add("inf-t9-m-14", [f"Effect size: power 0.60 at n = 25 gives δ = (1.645 + {dec
                     f"Target 0.85: √n = (1.645 + {dec(zq(0.15), 3)})/{dec(d14, 4)}, so n ≈ {dec(n14, 1)}.",
                     "So about 50. Power grows with √n, not n."], L="B")
 
-add("inf-t9-m-15", ["Discrete statistic: only finitely many sizes are attainable.",
+add("inf-t9-m-15", ["Discrete statistic: the attainable sizes go down in jumps.",
                     "Rejecting with probability γ on the boundary hits α exactly.",
                     "It does not beat the Neyman–Pearson bound."], L="C")
 

@@ -120,7 +120,7 @@ S.append({
   {"t": "def", "h": "The joint density of all n together",
    "body": "f(x₁, …, xₙ) = n! · f(x₁) f(x₂) ⋯ f(xₙ),   for x₁ < x₂ < ⋯ < xₙ,\nand zero otherwise. The n! counts the orderings of the original sample that produce the same sorted vector, and the restriction to an increasing region is what the sorting imposes. This is the answer to the variant asking for the joint density, and it is also the cleanest starting point for deriving anything else in the topic."},
   {"t": "step", "h": "What sorting costs: independence",
-   "body": "The original observations are independent; the order statistics are not, and cannot be — X₍₂₎ ≤ X₍₃₎ always holds, which no pair of independent continuous variables satisfies. Any calculation that multiplies marginal densities of order statistics is wrong. Use the joint density above instead."}],
+   "body": "The original observations are independent; the order statistics are not, and cannot be — X₍₂₎ ≤ X₍₃₎ always holds, so once X₍₂₎ is above x, X₍₃₎ cannot be below x. Any calculation that multiplies marginal densities of order statistics is wrong. Use the joint density above instead."}],
  "table": {
   "caption": "All five order statistics of a sample of 5 from U(0,1). Means equally spaced; variances largest in the middle.",
   "head": ["r", "distribution", "E(X₍ᵣ₎)", "Var(X₍ᵣ₎)", "sd"],
@@ -624,7 +624,7 @@ I.append(q(12, "multi", "moderate",
              "P(X₍₁₎ ≤ x) = 1 − [F(x)]ⁿ."],
  verdicts=verd(
   (True, "True. The maximum is at most x exactly when all n observations are, and independence of the sample makes that a product."),
-  (False, "False. Order statistics are never independent: X₍₁₎ ≤ X₍ₙ₎ always holds, which no pair of independent continuous variables satisfies."),
+  (False, "False. Order statistics are never independent: X₍₁₎ ≤ X₍ₙ₎ always holds, so once the minimum is above x, the maximum cannot be below x."),
   (True, "True. Expectation is linear, so the mean of a difference is the difference of the means whatever the dependence. Only the VARIANCE of the range needs the covariance."),
   (False, "False. That expression is P(not all observations are at most x) = P(X₍ₙ₎ > x), a different event. The minimum's cdf is 1 − [1 − F(x)]ⁿ."))))
 

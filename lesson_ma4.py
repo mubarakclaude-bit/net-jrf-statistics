@@ -350,7 +350,7 @@ S.append({
   {"t": "step", "h": "Infinite discrete distributions",
    "body": "A pmf on 0, 1, 2, … must sum to 1, so every such distribution IS a convergent series. The Poisson's normalisation is the exponential series Σλᵏ/k! = e^λ, and the geometric's is Σqᵏ = 1/(1−q). Checking that a proposed pmf sums to 1 is a series computation, usually geometric or exponential."},
   {"t": "step", "h": "The p-series as a counterexample machine",
-   "body": "Σ1/n diverging while Σ1/n² converges is the standard way to show that a moment may fail to exist. A distribution with tail probabilities behaving like 1/n has no mean; one behaving like 1/n² has a mean but no variance. The p-series boundary p > 1 is exactly the boundary for the existence of moments."},
+   "body": "Σ1/n diverging while Σ1/n² converges is the standard way to show that a moment may fail to exist. A distribution with tail probabilities behaving like 1/n has no mean; one behaving like 1/n² has a mean but no variance. For tails like 1/nᵖ, the p-series boundary p > 1 is exactly the boundary for a mean to exist; the kth moment needs p > k."},
   {"t": "def", "h": "The common thread",
    "body": "Wherever a statistical method expands something in powers, there is a radius, and the method is valid only inside it. The pure-maths question 'find the interval of convergence' and the applied question 'when is this approximation valid' are the same question."}],
  "ask": {
@@ -456,7 +456,7 @@ LES = {
   "sheet": [
    "Radius: R = lim |aₙ/aₙ₊₁| (ratio test), or 1/R = lim sup |aₙ|^(1/n) (root test).",
    "Inside |x − c| < R convergence is ABSOLUTE; outside, divergence; AT |x − c| = R the ratio test is silent.",
-   "Coefficient patterns: 1/n! → R = ∞; n! → R = 0; rational in n → R = 1; rⁿ → R = 1/r.",
+   "Coefficient patterns: 1/n! → R = ∞; n! → R = 0; rational in n → R = 1; rⁿ → R = 1/|r| for r ≠ 0.",
    "June 2026 Q28: Σ|x−5|ⁿ/((n+1)(n+2)). Put t = |x−5|; (n+3)/(n+1) → 1 so R = 1 about 5 → option C, (4, 6).",
    "Q28's endpoints: at t = 1 the series is Σ1/((n+1)(n+2)), which telescopes to exactly 1 and CONVERGES — so the true convergence set is [4, 6]. The options do not distinguish it; know the difference.",
    "Σ(x−2)ⁿ/n: R = 1 about 2; x = 1 gives Σ(−1)ⁿ/n, converges; x = 3 gives Σ1/n, diverges → [1, 3).",
@@ -491,7 +491,7 @@ LES = {
    "Substitute each endpoint and NAME the series you get: p-series, alternating, geometric or telescoping.",
    "If an endpoint gives terms of modulus 1, it diverges immediately by the nᵗʰ-term test — no further work.",
    "Use the root test whenever the coefficients are themselves nᵗʰ powers.",
-   "An absolute value such as |x − c| makes the picture symmetric about c. The convergence is automatically absolute only when no term is negative."],
+   "An absolute value such as |x − c| makes the picture symmetric about c. When no term is negative, convergence is automatically absolute."],
   "shortcuts": [
    "(n+3)/(n+1) → 1, and any ratio of equal-degree polynomials → ratio of leading coefficients.",
    "Σ1/((n+1)(n+2)) and Σ1/(n(n+1)) are both exactly 1 — recognise the telescoping shape.",
