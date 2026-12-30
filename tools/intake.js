@@ -1216,6 +1216,9 @@ function build(id, opts, S) {
     "    _check()", ""].join("\n"));
   const b = runPython(bankPy, ROOT);
   if (!b.ok) throw new Error(bankPy + " failed:\n" + b.out.slice(-1500));
+  // CI refuses a question with no concept card (tools/coverage.js check); each gets the one that fits its topic and wording
+  const cards = !fs.existsSync(path.join(ROOT, "teach")) ? { status: 0 } : spawnSync(process.execPath, [path.join(ROOT, "tools", "teach.js"), "cards", ...Object.values(outs).map(f => path.basename(f, ".json"))], { cwd: ROOT, encoding: "utf8", timeout: 5 * 60 * 1000, windowsHide: true });
+  if (cards.status !== 0) throw new Error("giving the questions their concept cards failed:\n" + (cards.stdout + cards.stderr).slice(-1500));
   const v = runPython(verifyPy, ROOT);
   if (!v.ok) throw new Error(verifyPy + " failed:\n" + v.out.slice(-1500));
   // register the source in a file of its own (see loadRegister), so open content PRs never touch the same file

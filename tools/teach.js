@@ -3,6 +3,7 @@
  *
  *   node tools/teach.js apply teach/<file>.txt     check the file, then write its notes into the seeds
  *   node tools/teach.js cards                      write every concept card, and give each question that has none its card
+ *   node tools/teach.js cards <set> [<set> ...]    the same, writing to the named sets only (a new bank: tools/intake.js build)
  *   node tools/teach.js check                      re-check every file in teach/ against the seeds as they are now (CI)
  *
  * A note about a wrong option says which slip leads there. Notes like that are easy to make up, so a number is never taken
@@ -134,15 +135,17 @@ const pyJson = v => Array.isArray(v) ? "[" + v.map(pyJson).join(", ") + "]" : v 
    resolves to are tried in order: first any card whose pattern matches, then the first topic's default card. */
 const R_CODE = /<-|\bfunction\(|\b(c|prod|sum|seq|rep|cumsum|factorial|matrix|table|any|all|is\.na|mean|length)\([^)]*\).* (returns|gives):$|\bIn R,|%\*%/;
 const allFiles = () => fs.readdirSync(DIR).filter(f => f.endsWith(".txt")).map(f => path.join(DIR, f));
-function cards(known) {
+function cards(known, only = []) {
   const byTopic = {}, named = new Set(); let errs = [];
   for (const f of allFiles()) { const F = check(f, load, new Map([...known, ...allFiles().flatMap(g => parse(g).concepts).map(c => [c.id, c])])); errs = errs.concat(F.errs);
     F.items.forEach(i => named.add(i.id)); for (const c of F.concepts) { (byTopic[c.topic] = byTopic[c.topic] || []).push(c); const { at, match, ...k } = c; known.set(c.id, k); } }
   for (const t in byTopic) if (byTopic[t].filter(c => !c.match).length !== 1) errs.push(t + ": exactly one card must have no % pattern, the default; it has " + byTopic[t].filter(c => !c.match).length);
   const defined = new Set(Object.values(byTopic).flat().map(c => c.id)); for (const id of known.keys()) if (!defined.has(id)) known.delete(id);
+  const absent = only.filter(s => !load(s)); if (absent.length) errs.push("no such set: " + absent.join(", "));
   if (errs.length) { console.log("FAILED (nothing written)\n  " + errs.join("\n  ")); return 1; }
   const touched = new Set(), n = {}; let none = [];
   for (const r of require("./question-audit").run()) {
+    if (only.length && !only.includes(r.set)) continue;
     const q = load(r.set).items.find(x => x.id === r.id); if (named.has(q.id)) { n[q.concept] = (n[q.concept] || 0) + 1; continue; }
     const text = [q.stem, ...(q.statements || []), ...(q.options || []), q.explanation].join(" ").replace(/none of (these|the above)/gi, ""), T = r.topics.filter(t => byTopic[t]);
     // a variant inherits its source question's lessons, but an R question needs an R card whatever its source was about
@@ -153,10 +156,10 @@ function cards(known) {
     n[c.id] = (n[c.id] || 0) + 1; if (q.concept !== c.id) { q.concept = c.id; touched.add(r.set); }
   }
   touched.forEach(write);
-  fs.writeFileSync(CONCEPTS, JSON.stringify({ concepts: [...known.values()].sort((a, b) => a.id < b.id ? -1 : 1) }, null, 1) + "\n");
+  if (!only.length) fs.writeFileSync(CONCEPTS, JSON.stringify({ concepts: [...known.values()].sort((a, b) => a.id < b.id ? -1 : 1) }, null, 1) + "\n");
   console.log(known.size + " cards; " + Object.values(n).reduce((a, b) => a + b, 0) + " questions have one, " + none.length + " have none");
   if (process.env.VERBOSE) console.log(Object.entries(n).sort().map(x => x.join(" ")).join("\n") + "\nnone: " + none.slice(0, 400).join(" "));
-  const unused = [...known.keys()].filter(k => !n[k]); if (unused.length) console.log("no question uses: " + unused.join(", "));
+  const unused = [...known.keys()].filter(k => !n[k]); if (unused.length && !only.length) console.log("no question uses: " + unused.join(", "));
   return 0;
 }
 
@@ -165,7 +168,7 @@ module.exports = { parse, check, calc, numbers, matches, save, DIR };
 if (require.main === module) {
   const [cmd, ...files] = process.argv.slice(2), known = new Map(readConcepts().map(c => [c.id, c]));
   const list = cmd === "check" ? fs.readdirSync(DIR).filter(f => f.endsWith(".txt")).map(f => path.join(DIR, f)) : files;
-  if (cmd === "cards") process.exit(cards(known));
+  if (cmd === "cards") process.exit(cards(known, files));
   if (!["apply", "check"].includes(cmd) || !list.length) { console.log("usage: teach.js apply <file>... | teach.js check"); process.exit(cmd === "check" ? 0 : 2); }
   for (const f of allFiles()) for (const c of parse(f).concepts) if (!known.has(c.id)) { const { at, match, ...k } = c; known.set(c.id, k); }
   let nq = 0, exprs = 0, failed = false;
