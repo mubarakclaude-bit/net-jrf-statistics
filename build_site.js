@@ -44,7 +44,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, "data.json"), JSON.stringify(docs));
 // Pieces of about 250 kB (about 65 kB on the wire). A document's piece depends only on its key, so editing one lesson
 // renames one piece and returning visitors download only that one.
-const pieceDir = path.join(OUT, "data"), PIECES = 40;
+const pieceDir = path.join(OUT, "data"), PIECES = 60;
 fs.rmSync(pieceDir, { recursive: true, force: true });
 fs.mkdirSync(pieceDir);
 const md5 = s => require("crypto").createHash("md5").update(s).digest("hex");
