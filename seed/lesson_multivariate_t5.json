@@ -6,9 +6,9 @@
  "breadcrumb": "Module 8 · Multivariate Analysis · Wishart distribution",
  "engine": "B",
  "engineName": "NET JRF Statistics lesson engine",
- "version": "1.9",
+ "version": "1.10",
  "status": "review",
- "estMin": 97,
+ "estMin": 104,
  "overview": {
   "idea": "The distribution of a covariance matrix computed from normal data.",
   "why": "It is the matrix version of chi-square and supports every multivariate test.",
@@ -213,7 +213,7 @@
    "q": 17
   }
  ],
- "provenance": "v1.9, December 2026: added tests about a covariance matrix, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: symbols set as they are written on paper (teach_notation.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q17 (j26-q17). The question’s two whitened X columns are independent N4(0,I4), giving W4(2,I4); its three whitened Y columns give W4(3,I4). Independence and common identity scale yield W4(5,I4), official option B. A separate verifier checks degrees of freedom, dimensions and transformation arithmetic.",
+ "provenance": "v1.10, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.9, December 2026: added tests about a covariance matrix, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: symbols set as they are written on paper (teach_notation.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.1, December 2026: visuals added: chi-square over n, W/n ellipse, W notation anatomy, addition anatomy; every number computed in visuals_mv5.py Authored 11 November 2026. Anchored to June 2026 Paper 2 Q17 (j26-q17). The question’s two whitened X columns are independent N4(0,I4), giving W4(2,I4); its three whitened Y columns give W4(3,I4). Independence and common identity scale yield W4(5,I4), official option B. A separate verifier checks degrees of freedom, dimensions and transformation arithmetic.",
  "scenes": [
   {
    "kind": "foundation",
@@ -3668,6 +3668,46 @@
      "caption": "Count the free entries of Σ in general, and take away the number still free under H₀."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "covw",
+   "mins": 7,
+   "title": "Worked: three hypotheses about a covariance matrix",
+   "objective": "Compute three likelihood ratio statistics from one matrix.",
+   "ask": {
+    "q": "Which of the three hypotheses would survive if the covariance 0.8 were 0?",
+    "nudge": "Independence would hold exactly, with statistic 0. The variances 2 and 1 would still have to be compared."
+   },
+   "problem": "A sample of 31 normal vectors gives S = [[2, 0.8], [0.8, 1]], so ν = 30. Test H₀: Σ = I, then sphericity, then independence, each at the 5% level.",
+   "steps": [
+    {
+     "say": "Compute the pieces.",
+     "math": "tr S = 3\n|S| = 2 × 1 − 0.8² = 1.36\nr² = 0.64/2 = 0.32",
+     "why": "All three statistics use only these numbers."
+    },
+    {
+     "say": "Test H₀: Σ = I.",
+     "math": "30(3 − ln 1.36 − 2) = 20.78",
+     "why": "df = 3, and the 5% point is 7.815. Reject."
+    },
+    {
+     "say": "Test sphericity, H₀: Σ = σ²I.",
+     "math": "W = 1.36/1.5² = 0.604\n−30 ln 0.604 = 15.10",
+     "why": "df = 2, and the 5% point is 5.991. Reject: a different scale does not explain S."
+    },
+    {
+     "say": "Test independence, H₀: Σ is diagonal.",
+     "math": "−30 ln(1 − 0.32) = 11.57",
+     "why": "df = 1, and the 5% point is 3.841. Reject."
+    },
+    {
+     "say": "Compare the three.",
+     "math": "20.78 > 15.10 > 11.57\ndf 3, 2 and 1",
+     "why": "Each hypothesis allows more than the one before, so the statistic falls."
+    }
+   ],
+   "after": "The two variables are correlated, and that alone rules out both of the stricter hypotheses. When you test about Σ, start from what each H₀ leaves free: nothing, one variance, or all the variances."
   },
   {
    "kind": "guided",

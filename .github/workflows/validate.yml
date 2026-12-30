@@ -64,6 +64,15 @@ jobs:
           fi
           if [ -n "$BASE" ] && git cat-file -e "$BASE" 2>/dev/null; then
             git diff --name-only --diff-filter=AM "$BASE" HEAD -- 'seed/lesson_*.json' > .changed.txt
+            # a changed mastery pool is judged together with its lesson, so that lesson is checked too
+            git diff --name-only --diff-filter=AM "$BASE" HEAD -- 'seed/*_mastery.json' > .pools.txt
+            node -e '
+              const fs = require("fs"), pools = new Set(fs.readFileSync(".pools.txt", "utf8").split("\n").filter(Boolean));
+              for (const f of fs.readdirSync("seed").filter(f => /^lesson_.*\.json$/.test(f))) {
+                const id = JSON.parse(fs.readFileSync("seed/" + f, "utf8")).topicId;
+                if (pools.has("seed/" + id.replace(/-/g, "_") + "_mastery.json")) console.log("seed/" + f);
+              }' >> .changed.txt
+            sort -u -o .changed.txt .changed.txt
           else
             : > .changed.txt
           fi
