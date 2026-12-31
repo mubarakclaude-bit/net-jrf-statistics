@@ -463,7 +463,7 @@ function scenePane(){
       (S.aideOpen?"":'<button class="btn sm gh" data-aide="1" title="Show the assistance panel">✦</button>')+
       '<button class="btn sm gh" data-sc="-99" title="Leave the lesson">✕</button>'+
       '<i class="scprog" style="width:'+pc(L.i+1,tot)+'%"></i>'+
-    '</div>'+
+    '</div>'+backBar()+
     '<div class="schead"><span class="chip och">'+SCENEKIND[sc.kind].i+' '+SCENEKIND[sc.kind].n+'</span>'+
       (sc.mins?'<span class="chip dim">'+sc.mins+' min</span>':"")+
       (sc.ext?'<span class="chip ext">✦ JRF extension · optional</span>':"")+'</div>'+
@@ -551,12 +551,24 @@ function examCard(les){
     '<div class="row tight" style="margin-top:12px"><button class="btn sm" data-ovbank="'+tid+'">Practise questions on this topic</button></div>'+
     fold("weight","How the importance is judged","",weightNote(tid))+'</div>';
 }
+/* The ideas a lesson assumes, each with the section that teaches it (p.links, from tools/syllabus/prereqs-107.txt). Another
+   lesson opens with a way back; a section of this lesson simply opens. */
+function prereqHTML(les){
+  const T=(S.lessonIdx&&S.lessonIdx.topics)||{};
+  return les.prereq.map(p=>'<div class="trow"><div class="tn"><b>'+esc(p.name)+'</b><div class="note">'+richText(p.why)+'</div>'+
+    ((p.links||[]).length?'<div class="row tight xlearn prel">'+p.links.map(l=>{
+      const own=l.t===les.topicId,k=own?les.scenes.findIndex(x=>x.id===l.s):-1;
+      return own?(k<0?"":'<button class="btn sm" data-sc="'+k+'">In this lesson: '+escSub(l.h)+' ›</button>')
+        :T[l.t]?'<button class="btn sm" data-prereq="'+esc(l.t)+'" data-scene="'+esc(l.s)+'" title="'+esc("Open the lesson "+T[l.t].title+" at this section")+'">'+esc(topNo(l.t)?topNo(l.t)+" · ":"")+escSub(l.h)+' ›</button>':""}).join("")+'</div>':"")+
+    '</div></div>').join("");
+}
+const backBar=()=>{const b=S.learn.back,l=b&&S.lessons[b.topicId];return l?'<div class="lback"><button class="btn sm" data-lback="1">‹ Back to '+esc(topNo(b.topicId)?topNo(b.topicId)+" · ":"")+escSub(l.title)+'</button></div>':""};
 function overviewPane(les){
   const tid=les.topicId,r=mrec(tid),pol=les.mastery,O=les.overview||{};
   const core=les.scenes.filter(x=>x.kind!=="quiz"&&!x.ext),ext=les.scenes.map((x,k)=>({x:x,k:k})).filter(o=>o.x.ext),qz=quizAt(les);
   const sum=a=>a.reduce((n,x)=>n+(x.mins||0),0),sits=sittings(les),nx=nextUnread(les);
   const plural=(n,w)=>n+" "+w+(n===1?"":"s"),idx=id=>les.scenes.findIndex(x=>x.id===id);
-  return '<div class="pane ovw">'+
+  return '<div class="pane ovw">'+backBar()+
     '<div class="row tight ovbar">'+
       '<button class="btn sm" data-nav-toggle="1">'+(S.navOpen?"‹ hide path":"☰ path")+'</button>'+
       unitTag(les.moduleId)+
@@ -589,8 +601,8 @@ function overviewPane(les){
       '<div class="scenelist">'+sceneRow(les,{x:les.scenes[qz],k:qz})+'</div></div>'+
     '<div class="card ovmore"><h2>More about this lesson</h2>'+
       fold("pre","Before you start",plural(les.prereq.length,"idea")+" to know",
-        les.prereq.map(p=>'<div class="trow"><div class="tn"><b>'+esc(p.name)+'</b><div class="note">'+richText(p.why)+'</div></div></div>').join("")+
-        '<p class="note" style="margin-top:8px">If one of these feels unsure, the first section has a short refresher.</p>')+
+        prereqHTML(les)+
+        '<p class="note" style="margin-top:8px">If one of these feels unsure, open its section. A button there brings you back here.</p>')+
       fold("pass","Passing the mastery test",pol.pass+"% overall",
         '<div class="trow"><div class="tn">'+pol.minQ+' unseen questions, '+pol.pass+'% overall</div></div>'+
         Object.keys(pol.fmtMin).map(f=>'<div class="trow"><div class="tn">'+esc(FMT[f]?FMT[f].n:f)+' at least '+pol.fmtMin[f]+'%</div></div>').join("")+
@@ -827,9 +839,9 @@ function scFoundation(sc,les){
       ? '<div class="expl '+(shaky.length?"och":"ok")+'" style="margin-top:14px"><h4>'+
           (shaky.length?shaky.length+' of '+items.length+' to shore up':'All '+items.length+' solid')+'</h4>'+
           (shaky.length
-            ? 'Those refreshers are enough to follow this lesson — go on. Nothing here is a gate, and a lesson built to the house standard rebuilds its own ground as it goes. If you would rather shore things up first, the prerequisite topics are listed on the overview.'
+            ? 'Those refreshers are enough to follow this lesson — go on. Nothing here is a gate, and a lesson built to the house standard rebuilds its own ground as it goes. To go back further, open the section that teaches an idea; a button there brings you back here.'
             : 'Nothing here will be assumed without warning. Go on to the lesson proper.')+
-        '</div>'
+        '</div>'+(shaky.length&&les.prereq?'<div class="lpre">'+fold("prelinks","Where each idea is taught","",prereqHTML(les))+'</div>':"")
       : '<p class="note" style="margin-top:12px">'+marked+' of '+items.length+' answered. Be honest — marking something shaky costs you one minute now and saves twenty later.</p>');
 }
 function scIntuition(sc){

@@ -65,14 +65,22 @@ function gotoScene(i){
   if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});
 }
 /* sid: open the lesson at this section instead of at its first page */
-function openTopic(tid,sid){
-  captureText();resetLearn(tid);
+function openTopic(tid,sid,back){
+  captureText();resetLearn(tid);if(back)S.learn.back=back;
   if(narrow()){S.navOpen=false;S.aideOpen=false}   // the drawer is full-screen here — get out of the way
   const at=()=>{const les=S.lessons[tid],i=les&&sid?(les.scenes||[]).findIndex(x=>x.id===sid):-1;
     if(i>=0&&S.learn.topicId===tid&&S.learn.i<0)gotoScene(i);else render()};
   if(S.lessons[tid]===undefined)loadLesson(tid).then(()=>{if(S.route==="learn")at()});
   go("learn");
   if(sid&&S.lessons[tid])at();
+}
+/* An idea a lesson assumes, opened where it is taught. The lesson left behind is kept whole, so going back restores the
+   page, the answers given on it and the place on the screen. */
+function openPrereq(tid,sid){const from=S.learn;from.y=window.scrollY;openTopic(tid,sid,from)}
+function backToLesson(){
+  const b=S.learn.back;if(!b)return;
+  captureText();Object.assign(b.seen,((S.topics[b.topicId]||{}).seen||[]).reduce((o,id)=>(o[id]=1,o),{}));
+  S.learn=b;render();window.scrollTo(0,b.y||0);
 }
 /* Draw a paper from the topic's pool: hold the difficulty mix the policy asks for,
    prefer items this profile has not met, and pull back anything recently got wrong. */
@@ -208,6 +216,8 @@ function wireAll(){
   on("[data-paper]",e=>{const v=e.dataset.paper;
     S.paper=(v==="all")?"all":+v;S.cfg.paper=S.paper;saveCfg();render()});
   on("[data-mod]",e=>{const id=e.dataset.mod;S.open[id]=!S.open[id];render()});
+  on("[data-prereq]",e=>openPrereq(e.dataset.prereq,e.dataset.scene));
+  on("[data-lback]",backToLesson);
   on("[data-topic]",e=>openTopic(e.dataset.topic,e.dataset.scene));
   on("[data-mix]",e=>practiseMixup(e.dataset.mix));
   on("[data-nav-toggle]",()=>{S.navOpen=!S.navOpen;savePanels();render()});

@@ -63,7 +63,7 @@ function gates(M, docs, src = {}) {
     add("B", "Every subtopic that these subtopics rest on is taught", rows.flatMap(r => r.needs).length, rows.flatMap(r => r.needs.filter(n => rowOf[n].taught !== "yes").map(n => r.id + " rests on " + n)));
     if (extra.length) add("B", "Subtopics the syllabus does not name but the questions need are taught", extra.length, extra.filter(r => r.taught !== "yes").map(name));
     add("B", "The opening section of a lesson refreshes as many ideas as the lesson assumes", ls.length, ls.filter(l => l.scenes.filter(s => s.kind === "foundation").flatMap(s => s.items || []).length < (l.prereq || []).length).map(l => l.topicId));
-    add("B", "Each idea a lesson assumes is linked to the lesson that teaches it", ls.flatMap(l => l.prereq || []).length, ls.flatMap(l => (l.prereq || []).filter(p => !p.topic).map(p => l.topicId + ": " + p.name)));
+    add("B", "Each idea a lesson assumes is linked to the section that teaches it", ls.flatMap(l => l.prereq || []).length, ls.flatMap(l => (l.prereq || []).filter(p => !(p.links || []).length).map(p => l.topicId + ": " + p.name)));
 
     const au = q => audited[q.set + "::" + q.id] || { need: "not audited", q: {} };
     add("C", "Every question names its concept and leads to a section of the lesson", qs.length, qs.filter(q => !q.card || !q.teach).map(q => q.id));

@@ -90,6 +90,19 @@ const { chromium } = require('playwright');
       (stuck ? '   <-- STUCK' : ''));
     if (end.seen === 0) bad(tid + ': nothing recorded as seen after clicking through');
   }
+  // an idea a lesson assumes opens where it is taught, and the way back restores the page that was left
+  await p.evaluate(() => { resetLearn(null); render(); openTopic('maths-t14'); });
+  await p.waitForSelector('[data-ovf="pre"] summary', { timeout: 15000 });
+  await p.click('[data-ovf="pre"] summary');
+  const goal = await p.evaluate(() => { const e = document.querySelector('[data-ovf="pre"] [data-prereq]'); return e && { t: e.dataset.prereq, s: e.dataset.scene }; });
+  if (!goal) bad('maths-t14: no link under Before you start');
+  else {
+    await p.click('[data-ovf="pre"] [data-prereq]');
+    const there = await p.waitForFunction(g => S.learn.topicId === g.t && S.lessons[g.t] && S.learn.i >= 0 && S.lessons[g.t].scenes[S.learn.i].id === g.s && !!document.querySelector('[data-lback]'), goal, { timeout: 15000 }).then(() => 1, () => 0);
+    if (!there) bad('the link to ' + goal.t + ':' + goal.s + ' did not open that section with a way back');
+    else { await p.click('[data-lback]'); await p.waitForTimeout(300);
+      if (!await p.evaluate(() => S.learn.topicId === 'maths-t14' && S.learn.i < 0 && !document.querySelector('[data-lback]') && !!document.querySelector('[data-ovf="pre"][open] [data-prereq]'))) bad('going back did not restore the page that was left'); }
+  }
   console.log('\nerrors: ' + (errs.join(' | ') || 'none'));
   console.log(fails ? 'FAILURES: ' + fails : 'every authored lesson starts and advances by clicking');
   await b.close(); process.exit(fails || errs.length ? 1 : 0);
