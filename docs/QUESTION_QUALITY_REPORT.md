@@ -268,3 +268,18 @@ and the M/M/s queue. `node tools/state-set.js` lists them, and the bank shows th
 
 **Not mapped.** The syllabus was not confirmed from an official source for Andhra Pradesh, Assam and the North East, Chhattisgarh, Himachal Pradesh, Karnataka,
 Madhya Pradesh, Tamil Nadu and West Bengal.
+
+## W. Charts for regression, ANOVA, the bivariate normal and curves (31 December 2026)
+
+141 more questions have a chart, 1,241 in all. Four kinds of drawing are new:
+
+| Chart | Questions | What it shows |
+|---|---|---|
+| Two variables that move together | 43 | ellipses that hold 50% and 95%, both regression lines, and the mean and spread of one variable once the other is known |
+| How a design shares out its degrees of freedom | 52 | one bar for the sum of squares and one for the degrees of freedom, split by source; also before and after a change of the design |
+| A curve and its slope | 19 | the tangent, the chord, the highest and lowest value, or a comparison with eˣ, sin x and cos x |
+| The least squares line | 8 | the points, the line and the gaps it leaves |
+
+The other 19 are shaded densities. Where a question has no numbers, the caption says for which example the chart is drawn.
+
+`node tools/question-charts.js check` reads the numbers from each drawing and compares them with the keyed answer. No key was changed.
