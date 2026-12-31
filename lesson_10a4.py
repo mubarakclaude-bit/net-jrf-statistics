@@ -398,7 +398,7 @@ SC.append(dict(
    dict(say="(a) The CPI linking factor is defined as the new series mean over the old series mean in the overlap year "
             "2025, so it converts old to new by multiplication. The combined factor is 0.5267.",
      math="LF(combined) = GM(new, 2025) / GM(old, 2025) = 0.5267"),
-   dict(say="Multiply the old-base figure by it.",
+   dict(say="Multiply the old-base figure by it. For the old index 189.4, 189.4 × 0.5267 = 99.757, which rounds to 99.76 on base 2024 = 100.",
      math="189.4 × 0.5267 = 99.76 on base 2024 = 100"),
    dict(say="A sanity check: the answer is just under 100, and 100 is the 2024 average. An old-base figure of 189.4 "
             "therefore sits a shade below the new base period, which is consistent.",

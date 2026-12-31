@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.7 Autocorrelation and Durbin–Watson",
  "engine": "B",
  "engineName": "Understand serial correlation in regression disturbances, derive its consequences for OLS inference, and apply the Durbin–Watson diagnostic.",
- "version": "4.10",
+ "version": "4.11",
  "status": "approved",
  "estMin": 100,
  "overview": {
@@ -142,7 +142,7 @@
    "why": "Time-series background for lag dependence and residual autocorrelation."
   }
  ],
- "provenance": "v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
+ "provenance": "v4.11, December 2026: explanations added where a new reader would get stuck. v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
  "revision": {
   "sheet": [
    "Autocorrelation: Cov(uₜ,uₛ|X)≠0 for some t≠s; first-order AR(1): uₜ=ρuₜ₋₁+εₜ.",
@@ -253,7 +253,7 @@
      "refresh": [
       "The word first-order refers to lag one: compare uₜ with uₜ₋₁.",
       "It is a statement about dependence across observations, not about the marginal variance at each time point.",
-      "A common representation is the AR(1) disturbance equation uₜ=ρuₜ₋₁+εₜ."
+      "A common representation is the AR(1) disturbance equation uₜ=ρuₜ₋₁+εₜ. Here εₜ is the new shock arriving at time t, the part not carried forward from the previous disturbance. In the usual model it has mean zero and is unrelated to earlier shocks."
      ]
     }
    ],
@@ -801,7 +801,7 @@
     {
      "h": "Coefficient properties",
      "t": "note",
-     "body": "If the conditional mean is correctly specified and regressors are exogenous, serial correlation alone need not bias OLS coefficients. However, OLS is generally inefficient relative to a correctly specified GLS estimator."
+     "body": "If the conditional mean is correctly specified and regressors are exogenous, serial correlation alone need not bias OLS coefficients. However, OLS is generally inefficient relative to a correctly specified GLS estimator. With zero conditional mean, the OLS error in the coefficient is a fixed linear combination of the errors. Its conditional average is therefore zero, even when errors at different times are related."
     },
     {
      "h": "Inference",
@@ -963,7 +963,7 @@
     {
      "h": "Approximation",
      "t": "formula",
-     "body": "Expanding the numerator and using the endpoint approximation gives DW≈2(1−r̂₁), where r̂₁ is the sample lag-one residual autocorrelation. This makes DW near 0 a sign of positive correlation, near 2 a sign of little first-order correlation, and near 4 a sign of negative correlation."
+     "body": "Expanding the numerator and using the endpoint approximation gives DW≈2(1−r̂₁), where r̂₁ is the sample lag-one residual autocorrelation. This makes DW near 0 a sign of positive correlation, near 2 a sign of little first-order correlation, and near 4 a sign of negative correlation.\nFor each pair, the squared difference is the two squared residuals minus twice their product. Summing gives about twice the total squared residuals minus twice the lag-one cross-products; after dividing by the total, the cross-product ratio is the sample lag-one correlation."
     },
     {
      "h": "Range",
@@ -1310,7 +1310,7 @@
     {
      "h": "Higher-order serial correlation",
      "t": "note",
-     "body": "DW is designed for first-order serial correlation. A Breusch–Godfrey LM test can test higher-order alternatives and is suitable in many dynamic regression settings."
+     "body": "DW is designed for first-order serial correlation. A Breusch–Godfrey LM test can test higher-order alternatives and is suitable in many dynamic regression settings. LM means Lagrange multiplier. In this test, the residuals are checked for association with their lagged values while keeping the original regressors in the auxiliary regression."
     },
     {
      "h": "Durbin's h",

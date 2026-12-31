@@ -6,7 +6,7 @@
   "breadcrumb": "Sampling theory → Design-based estimation → Horvitz–Thompson",
   "engine": "B",
   "engineName": "The Horvitz–Thompson estimator weights each observed unit by the inverse of its chance of selection.",
-  "version": "1.9",
+  "version": "1.10",
   "status": "review",
   "estMin": 99,
   "overview": {
@@ -162,7 +162,7 @@
       "objective": "Build the inverse-probability weighting idea before writing the estimator.",
       "body": [
         "Suppose a survey deliberately samples some units more often than others. A raw sample sum over-represents units with high selection chances. The correction is to give a selected unit more weight when its chance of inclusion is small.",
-        "A unit selected with probability 1/2 represents two population units in the weighted total. A unit selected with probability 1 represents itself. The weight is the reciprocal of the unit's inclusion probability."
+        "A unit selected with probability 1/2 represents two population units in the weighted total. A unit selected with probability 1 represents itself. The weight is the reciprocal of the unit's inclusion probability. A unit contributes 0 when missed and yᵢ/πᵢ when selected. Its average contribution is πᵢ(yᵢ/πᵢ)=yᵢ, so the weighting repairs the low chance of observing it."
       ],
       "scenario": {
         "teaser": "A small business survey oversamples large firms.",
@@ -241,7 +241,7 @@
       "body": [
         "Take three population values 10, 20 and 30. Under simple random sampling without replacement of size two, every pair has probability 1/3. Each unit has first-order inclusion probability 2/3.",
         "The HT estimate for a selected pair is the sum of its observed values divided by 2/3. The possible estimates are 45, 60 and 75. Their average is 60, the true population total.",
-        "The spread of these estimates is the design variance. A single estimate is not expected to equal 60 every time."
+        "The spread of these estimates is the design variance. A single estimate is not expected to equal 60 every time. To measure this spread, find each estimate's distance from the design average, square those distances, and average them using the sample probabilities. Squaring stops a high estimate and a low estimate from cancelling each other."
       ],
       "ask": {
         "q": "What is the HT estimate for the sample containing units with values 10 and 30?",
@@ -350,7 +350,7 @@
         {
           "t": "step",
           "h": "Why it is design-unbiased",
-          "body": "Eₚ(Ŷ_HT)=Σᵢ yᵢEₚ(Iᵢ)/πᵢ=Σᵢ yᵢπᵢ/πᵢ=Σᵢyᵢ=Y."
+          "body": "Eₚ(Ŷ_HT)=Σᵢ yᵢEₚ(Iᵢ)/πᵢ=Σᵢ yᵢπᵢ/πᵢ=Σᵢyᵢ=Y. For a fixed unit, Iᵢ is 1 with probability πᵢ and 0 otherwise, so its average weighted contribution is πᵢ(yᵢ/πᵢ)=yᵢ. Adding that fact over all units gives the fixed total Y."
         },
         {
           "t": "def",
@@ -360,7 +360,7 @@
         {
           "t": "formula",
           "h": "The inclusion probabilities add up to n",
-          "body": "The sample size is ΣIᵢ, so Σπᵢ = E(sample size). For a design of fixed size n,\n    Σπᵢ = n.\nFor one unit i, the joint probabilities πᵢⱼ with all the OTHER units add up to (n − 1)πᵢ.\nUnder SRSWOR πᵢ = n/N, and N such terms add up to n. Use this sum to check any list of πᵢ."
+          "body": "The sample size is ΣIᵢ, so Σπᵢ = E(sample size). For a design of fixed size n,\n    Σπᵢ = n.\nFor one unit i, the joint probabilities πᵢⱼ with all the OTHER units add up to (n − 1)πᵢ.\nUnder SRSWOR πᵢ = n/N, and N such terms add up to n. Use this sum to check any list of πᵢ. Across samples that contain i, exactly n−1 other units are present. The sum of the indicators for those other units is therefore n−1 whenever i is selected and 0 otherwise; averaging gives (n−1)πᵢ."
         },
         {
           "t": "step",
@@ -370,7 +370,7 @@
         {
           "t": "trap",
           "h": "A result above 1",
-          "body": "For sizes 10, 10, 20, 60 and n = 2 the rule gives 2 × 60/100 = 1.2 for the last unit. That is not a probability. Take this unit with certainty (π = 1) and share the remaining n − 1 = 1 among the others: 0.25, 0.25, 0.5. The sum is again 2."
+          "body": "For sizes 10, 10, 20, 60 and n = 2 the rule gives 2 × 60/100 = 1.2 for the last unit. That is not a probability. Take this unit with certainty (π = 1) and share the remaining n − 1 = 1 among the others: 0.25, 0.25, 0.5. The sum is again 2.\nAfter the size-60 unit is certain, one more unit must be selected. The remaining sizes total 40, so assigning that one slot in proportion to sizes gives 10/40, 10/40, and 20/40."
         }
       ],
       "flow": {
@@ -630,7 +630,7 @@
         {
           "t": "formula",
           "h": "Unbiased estimator of the variance",
-          "body": "V̂ₚ(Ŷ_HT)=Σ_{i∈s} Σ_{j∈s} [(πᵢⱼ−πᵢπⱼ)/πᵢⱼ] (yᵢ/πᵢ)(yⱼ/πⱼ), when the required πᵢⱼ are positive.\nIn words: Only sampled pairs are seen, so each is divided by its own chance πᵢⱼ of being seen."
+          "body": "V̂ₚ(Ŷ_HT)=Σ_{i∈s} Σ_{j∈s} [(πᵢⱼ−πᵢπⱼ)/πᵢⱼ] (yᵢ/πᵢ)(yⱼ/πⱼ), when the required πᵢⱼ are positive.\nIn words: Only sampled pairs are seen, so each is divided by its own chance πᵢⱼ of being seen. In the population variance sum, a pair's term is present whether or not the pair is sampled. Its pair indicator has mean πᵢⱼ, so multiplying the observed pair term by its indicator divided by πᵢⱼ makes its average equal the full population term."
         },
         {
           "t": "trap",
@@ -685,7 +685,7 @@
         "Substitute into the double-sum estimator; include both diagonal and off-diagonal terms.",
         "For each sample, use the two selected units and their HT weights 15, 30 or 45."
       ],
-      "answer": "For samples {1,2}, {1,3}, {2,3}, the unbiased variance estimates are 75, 300 and 75 respectively. Their average is 150, the true design variance.",
+      "answer": "For samples {1,2}, {1,3}, {2,3}, the unbiased variance estimates are 75, 300 and 75 respectively. Their average is 150, the true design variance. For {1,3}, the weighted values are 15 and 45. The two diagonal terms total (15²+45²)/3=750, and the two off-diagonal terms total −2(15×45)/3=−450, giving 300.",
       "check": "The average of the variance estimates over the three equally likely samples must equal 150. If it does not, check the off-diagonal terms and remember that the double sum includes both (i,j) and (j,i).",
       "scenario": {
         "teaser": "A survey team must report uncertainty, not just a weighted total.",
@@ -1014,5 +1014,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.9, December 2026: added the sum of the inclusion probabilities, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
+  "provenance": "v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: added the sum of the inclusion probabilities, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.8, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: raw vs HT bars, HT anatomy, pi vs pi_ij compare; verified by enumeration of all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A (Sampling Theory), topic sampling-t1. The exact June 2026 Paper 2 Q8 anchor is transcribed in seed/sampling_question_bank.json and seed/pyq_j26_full.json; it is not relabelled as newly authored practice. Worked SRSWOR values, the three possible HT totals, their design mean and variance, and the three HT variance estimates are independently recomputed with exact rational arithmetic in verify_sampling.py. The positivity distinction for first- and second-order inclusion probabilities is stated separately."
 }

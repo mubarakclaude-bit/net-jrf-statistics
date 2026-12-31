@@ -112,7 +112,7 @@ S.append({
   {"t": "formula", "h": "The two extremes first",
    "body": "P(X₍ₙ₎ ≤ x) = [F(x)]ⁿ,            density  n[F(x)]ⁿ⁻¹ f(x)\nP(X₍₁₎ ≤ x) = 1 − [1 − F(x)]ⁿ,     density  n[1 − F(x)]ⁿ⁻¹ f(x)\nThe maximum is below x when all are; the minimum is above x when all are. Everything else in this lesson is a generalisation of these two lines."},
   {"t": "formula", "h": "The general density",
-   "body": "f₍ᵣ₎(x) = [ n! / ((r−1)! (n−r)!) ] · [F(x)]^(r−1) · [1 − F(x)]^(n−r) · f(x)\nRead it as a multinomial count: r − 1 observations fall below x, one sits at x, and n − r fall above. The factorials count the ways of choosing which. Putting r = n or r = 1 recovers the two formulas above."},
+   "body": "f₍ᵣ₎(x) = [ n! / ((r−1)! (n−r)!) ] · [F(x)]^(r−1) · [1 − F(x)]^(n−r) · f(x)\nRead it as a multinomial count: r − 1 observations fall below x, one sits at x, and n − r fall above. The factorials count the ways of choosing which. Putting r = n or r = 1 recovers the two formulas above. For a very short interval of width h around x, one observation lands there with probability about f(x) times h. Dividing by h to get a density leaves the factor f(x)."},
   {"t": "step", "h": "The uniform case, which is most of the exam",
    "body": "For U(0,1), F(x) = x and f(x) = 1 on (0,1), so the density collapses to\n    f₍ᵣ₎(x) = [n!/((r−1)!(n−r)!)] x^(r−1) (1 − x)^(n−r),\nwhich is exactly the Beta(r, n − r + 1) density — the constant n!/((r−1)!(n−r)!) is precisely 1/B(r, n−r+1). So\n    X₍ᵣ₎ ~ Beta(r, n − r + 1).\nAt n = 5, r = 3 the constant is 30, and Beta(3,3) is the density of June 2026's median."},
   {"t": "formula", "h": "Mean and variance for the uniform",
@@ -238,7 +238,7 @@ S.append({
   {"t": "formula", "h": "The sample range",
    "body": "R = X₍ₙ₎ − X₍₁₎. Expectation is just the difference of two expectations, since expectation is linear whether or not the two are independent:\n    E(R) = E(X₍ₙ₎) − E(X₍₁₎).\nFor U(0,1) that is n/(n+1) − 1/(n+1) = (n − 1)/(n + 1) — one of the practice variants. It gives 1/3 at n = 2, 2/3 at n = 5, 0.818 at n = 10 and 0.905 at n = 20: the range creeps towards the full interval, never reaching it."},
   {"t": "step", "h": "Why the range needs the joint density and the mean does not",
-   "body": "E(R) needs only linearity, so the dependence between X₍₁₎ and X₍ₙ₎ is irrelevant. Var(R) is a different matter: Var(R) = Var(X₍ₙ₎) + Var(X₍₁₎) − 2Cov(X₍₁₎, X₍ₙ₎), and that covariance is NOT zero, so the joint density is needed. Treating order statistics as independent is the standard error in this topic, and it bites on variances, never on means."},
+   "body": "E(R) needs only linearity, so the dependence between X₍₁₎ and X₍ₙ₎ is irrelevant. Var(R) is a different matter: Var(R) = Var(X₍ₙ₎) + Var(X₍₁₎) − 2Cov(X₍₁₎, X₍ₙ₎), and that covariance is NOT zero, so the joint density is needed. Treating order statistics as independent is the standard error in this topic, and it bites on variances, never on means.\nIf the minimum is unusually high, the whole sample is shifted upward, so the maximum also tends to be high. This shared movement makes their covariance positive."},
   {"t": "def", "h": "Quantiles, for large n",
    "body": "Fix a proportion p and track X₍ᵣ₎ with r ≈ np. For large n this sample quantile is approximately normal about the population quantile ξₚ with variance p(1 − p)/(n f(ξₚ)²). Two readings: precision improves at the usual rate 1/n, and it is worst where the density is low — which is why extreme quantiles are hard to estimate however much data there is."}],
  "ask": {

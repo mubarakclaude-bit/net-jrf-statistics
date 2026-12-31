@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.8 Endogeneity and instrumental variables",
  "engine": "B",
  "engineName": "Diagnose endogeneity and use valid instruments to identify a causal regression coefficient.",
- "version": "1.8",
+ "version": "1.9",
  "status": "approved",
  "estMin": 92,
  "overview": {
@@ -133,7 +133,7 @@
    "why": "Applied interpretation of instrument relevance, exclusion and local causal effects."
   }
  ],
- "provenance": "v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
+ "provenance": "v1.9, December 2026: explanations added where a new reader would get stuck. v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: filler words such as clearly and obviously replaced by what they stood for (teach_passages.py). v1.1, December 2026: visuals added (visuals_rg8.py): the OLS probability limit against Cov(X, u), the IV ratio anatomy, relevance against exclusion, OLS against IV averages and an animated histogram of IV estimates as the first stage weakens (400 and 3,000 simulated samples, fixed seeds). Asserts the OLS average against 2 + Cov/Var, the IV average against 2, and the interquartile range rising as the instrument weakens. Authored for UGC NET Statistics Paper 2 Unit VI. The lesson separates the two testable IV requirements: relevance and exclusion. The worked numerical anchors are original practice examples and are verified exactly in verify_regression_t8.py. The June 2026 regression bank contains Q9, Q11 and Q38 clusters; none is represented as a direct endogeneity/IV PYQ. Mastery questions are original practice.",
  "revision": {
   "sheet": [
    "OLS requires exogeneity: E(u|X)=0; E(u)=0 alone is insufficient.",
@@ -643,7 +643,7 @@
     {
      "t": "def",
      "h": "Relevance",
-     "body": "For one endogenous regressor, relevance requires Cov(Z,X)≠0 after partialling out included exogenous controls. In a first-stage regression, the excluded instrument coefficients must contain predictive variation."
+     "body": "For one endogenous regressor, relevance requires Cov(Z,X)≠0 after partialling out included exogenous controls. In a first-stage regression, the excluded instrument coefficients must contain predictive variation. First remove from both Z and X the parts that the controls W predict, then compare the leftovers. Relevance means those leftover parts still move together, so Z adds information about X beyond what W already explains."
     },
     {
      "t": "def",
@@ -736,7 +736,7 @@
    "body": [
     "A policy rule can create variation in an endogenous treatment. For example, distance to a college may predict schooling. But distance may also proxy for local labour markets, urban amenities or family background.",
     "The instrument argument is credible only if those other routes are addressed by the design and controls. Relevance is an empirical first-stage question; exclusion is a substantive identifying assumption.",
-    "The IV estimate uses the part of schooling moved by the instrument. If treatment effects vary, the interpretation may be local to people whose schooling responds to that instrument."
+    "The IV estimate uses the part of schooling moved by the instrument. If treatment effects vary, the interpretation may be local to people whose schooling responds to that instrument. For example, a distance based instrument cannot reveal the schooling effect for someone whose schooling would stay the same at every distance. It speaks to people whose schooling changes because the instrument changes, under the IV assumptions."
    ],
    "scenario": {
     "teaser": "Distance as an instrument for schooling",
@@ -1181,7 +1181,7 @@
     {
      "say": "The first-stage F statistic is low by common diagnostic rules of thumb.",
      "math": "F=3.2",
-     "why": "A common rule of thumb asks for F of about 10 or more. At 3.2 the instrument hardly moves the regressor."
+     "why": "A common rule of thumb asks for F of about 10 or more. At 3.2 the instrument hardly moves the regressor. Treat 10 as a rough warning line, not a mathematical cutoff: a low first-stage F suggests the estimated movement in X may be mostly noise. That makes division by the first-stage effect unstable, so use weak-instrument methods and report the uncertainty."
     },
     {
      "say": "Weak first-stage variation can make IV estimates imprecise and finite-sample biased toward OLS in many settings.",
@@ -1323,7 +1323,7 @@
     {
      "t": "formula",
      "h": "Just-identified moment condition",
-     "body": "With one endogenous regressor and one excluded instrument, E[Z(Y−βX)]=0 gives β=E[ZY]/E[ZX] when E[ZX]≠0, after centring or conditioning on included exogenous controls."
+     "body": "With one endogenous regressor and one excluded instrument, E[Z(Y−βX)]=0 gives β=E[ZY]/E[ZX] when E[ZX]≠0, after centring or conditioning on included exogenous controls.\nThe expression Y−βX is the disturbance u in this equation. The condition says Z has zero average product with that disturbance; expanding gives E[ZY]−βE[ZX]=0, and dividing by the nonzero E[ZX] gives the ratio."
     },
     {
      "t": "step",

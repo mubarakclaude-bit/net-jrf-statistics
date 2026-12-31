@@ -78,7 +78,7 @@ S.append({
  "title": "Why the variance is amplified, and by how much",
  "objective": "See what σ²/(1 − φ²) is really saying.",
  "body": [
-  "For an AR(1), the variance is σ²/(1 − φ²), which is always LARGER than the shock variance σ². The process has more variability than the shocks that drive it, and the reason is that shocks accumulate: topic 7.1's expansion yₜ = Σφʲεₜ₋ⱼ shows yₜ as a weighted sum of every past shock, so its variance is σ²Σφ^(2j).",
+  "For an AR(1), the variance is σ²/(1 − φ²), which is always LARGER than the shock variance σ². The process has more variability than the shocks that drive it, and the reason is that shocks accumulate: topic 7.1's expansion yₜ = Σφʲεₜ₋ⱼ shows yₜ as a weighted sum of every past shock, so its variance is σ²Σφ^(2j).\nThe shocks at different times are uncorrelated, so the variance of their weighted sum is the sum of each weight squared times σ². For example, the first three terms contribute σ²(1 + φ² + φ⁴).",
   "The amplification factor 1/(1 − φ²) grows sharply as |φ| approaches 1: it is 1.33 at φ = 0.5, 2.78 at 0.8, 10.26 at 0.95, and unbounded at 1. A highly persistent series is far more variable than its shocks, which is why a near-unit-root series wanders so widely.",
   "Note what the factor does NOT depend on: the sign of φ. At φ = −0.7 the variance is the same as at +0.7, because 1 − φ² is unchanged. The sign changes the ACF's pattern, making it alternate, but not the variance. Sign affects shape, modulus affects magnitude — a distinction worth keeping clean throughout.",
   "For an AR(2) the amplification is messier, because the two lags can reinforce or oppose each other. At (0.5, 0.3) the variance is 2.2436σ², larger than the 1.3333σ² an AR(1) with φ = 0.5 would give, because the second lag adds persistence. The closed form in section 3 makes this precise, and it is worth being able to use rather than derive under exam pressure."],
@@ -252,7 +252,7 @@ S.append({
   {"t": "formula", "h": "The general solution",
    "body": "The recursion ρₖ = φ₁ρₖ₋₁ + φ₂ρₖ₋₂ is a linear difference equation with characteristic equation z² − φ₁z − φ₂ = 0. If its roots z₁ and z₂ are distinct,\n    ρₖ = Az₁ᵏ + Bz₂ᵏ,\nwith A and B set by ρ₀ = 1 and ρ₁ = φ₁/(1 − φ₂). Note these z are the RECIPROCALS of the AR-polynomial roots of topic 7.1, so stationarity means |z| < 1 here and the solution decays."},
   {"t": "step", "h": "Three regimes",
-   "body": "Two distinct real roots give a sum of two decaying exponentials — a smooth decay dominated by the larger root at long lags. A repeated real root gives (A + Bk)zᵏ. A complex conjugate pair gives a DAMPED SINE WAVE, ρₖ = Crᵏ sin(ωk + δ) with r = √|φ₂|, which crosses zero repeatedly. All three are AR(2) processes with a PACF cutting off at lag 2."},
+   "body": "Two distinct real roots give a sum of two decaying exponentials — a smooth decay dominated by the larger root at long lags. A repeated real root gives (A + Bk)zᵏ. A complex conjugate pair gives a DAMPED SINE WAVE, ρₖ = Crᵏ sin(ωk + δ) with r = √|φ₂|, which crosses zero repeatedly. All three are AR(2) processes with a PACF cutting off at lag 2. A complex root can be written r(cos ω + i sin ω); its kth power has angle kω and size rᵏ. Combining the conjugate pair cancels the imaginary parts and leaves a real cosine wave whose size shrinks like rᵏ."},
   {"t": "step", "h": "What this says about identification",
    "body": "An oscillating ACF is a root-structure phenomenon, not evidence of an MA component — the point topic 7.2 makes from the plots and this section explains. The damping factor r = √|φ₂| also ties back to topic 7.1, where the complex-root modulus was 1/√|φ₂|: the reciprocal, as it must be."},
   {"t": "formula", "h": "The AR(1) as the degenerate case",
@@ -413,7 +413,7 @@ S.append({
   {"t": "step", "h": "The factorisation",
    "body": "The denominator factors as (1 + φ₂)(1 − φ₂ − φ₁)(1 − φ₂ + φ₁), since (1−φ₂)² − φ₁² is a difference of squares. The three factors are positive exactly when |φ₂| < 1, φ₁ + φ₂ < 1 and φ₂ − φ₁ < 1 — the three stationarity conditions of topic 7.1. So the variance is positive if and only if the process is stationary, which makes the formula a stationarity test in disguise."},
   {"t": "step", "h": "The degenerate checks",
-   "body": "At φ₂ = 0 the formula gives σ²/(1 − φ₁²), the AR(1) result, as it must. At φ₁ = 0 it gives σ²/(1 − φ₂²), which is the AR(1) formula in φ₂ — correct, since yₜ = φ₂yₜ₋₂ + εₜ is two interleaved AR(1) processes. Both checks are worth running on any derivation of this kind."}],
+   "body": "At φ₂ = 0 the formula gives σ²/(1 − φ₁²), the AR(1) result, as it must. At φ₁ = 0 it gives σ²/(1 − φ₂²), which is the AR(1) formula in φ₂ — correct, since yₜ = φ₂yₜ₋₂ + εₜ is two interleaved AR(1) processes. Both checks are worth running on any derivation of this kind.\nLook only at even times: y_2 depends on y_0, y_4 on y_2, and so on, each by multiplying the previous even value by φ₂ and adding a new shock. The odd times form a separate sequence with the same rule."}],
  "ask": {
   "q": "The formula reduces correctly at both φ₂ = 0 and φ₁ = 0. Why is the second check less obvious than the first?",
   "nudge": "What does yₜ = φ₂yₜ₋₂ + εₜ look like if you follow only the even-numbered times?"}})

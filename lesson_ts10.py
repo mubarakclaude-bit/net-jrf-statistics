@@ -250,7 +250,7 @@ S.append({
   {"t": "step", "h": "Uncorrelated, not independent",
    "body": "The Wold shocks are uncorrelated with mean zero and constant variance — nothing more. They need not be independent, and need not be identically distributed. So a Wold representation captures all the LINEAR dependence in a process and may leave non-linear dependence entirely unaccounted for. A series whose level is unpredictable but whose volatility clusters has a perfectly good Wold representation with white-noise shocks that are plainly not independent."},
   {"t": "step", "h": "Why that matters",
-   "body": "It explains how a model can pass every linear diagnostic and still miss something important. Financial returns are the standard case: close to uncorrelated, so the Wold weights are nearly trivial, yet their squares are strongly autocorrelated. Modelling that requires leaving the linear framework, which is what the ARCH and GARCH families do. Nothing in Wold is violated; the theorem simply was never about that structure."},
+   "body": "It explains how a model can pass every linear diagnostic and still miss something important. Financial returns are the standard case: close to uncorrelated, so the Wold weights are nearly trivial, yet their squares are strongly autocorrelated.\nUncorrelated means the average product of the two centred values is zero; it does not mean one cannot help predict the other. For example, if X is equally likely to be −1, 0 or 1 and Y = X², then Cov(X, Y) = E(X³) − E(X)E(X²) = 0, even though Y is completely determined by X. Modelling that requires leaving the linear framework, which is what the ARCH and GARCH families do. Nothing in Wold is violated; the theorem simply was never about that structure."},
   {"t": "step", "h": "Existence, not construction",
    "body": "The theorem guarantees the weights exist. It does not say what they are, and for an arbitrary stationary process there is no formula. Fitting an ARMA model is choosing a parsimonious parametric family for the weight sequence and estimating within it — which is why finite ARMA models matter even though the general form is MA(∞): they make an infinite object estimable from finite data."},
   {"t": "step", "h": "The deterministic part is usually dropped",
@@ -403,7 +403,7 @@ S.append({
  "objective": "See where φ^(j−1)(φ − θ) comes from.",
  "blocks": [
   {"t": "step", "h": "Setting up",
-   "body": "An ARMA(1,1) under the minus convention is (1 − φB)yₜ = (1 − θB)εₜ. The Wold weights are the coefficients of the power series ψ(B) = (1 − θB)/(1 − φB), so the task is to expand that ratio."},
+   "body": "An ARMA(1,1) under the minus convention is (1 − φB)yₜ = (1 − θB)εₜ. The Wold weights are the coefficients of the power series ψ(B) = (1 − θB)/(1 − φB), so the task is to expand that ratio.\nHere B is the backshift: By_t means y_(t−1), so each extra B moves a value one step further into the past. The denominator expands by the geometric-series rule 1/(1 − r) = 1 + r + r² + ⋯ with r = φB."},
   {"t": "formula", "h": "The expansion",
    "body": "    (1 − θB)/(1 − φB) = (1 − θB)(1 + φB + φ²B² + ⋯)\n                      = 1 + (φ − θ)B + (φ² − φθ)B² + (φ³ − φ²θ)B³ + ⋯\nso ψ₀ = 1 and ψⱼ = φ^(j−1)(φ − θ) for j ≥ 1. The geometric expansion of 1/(1 − φB) needs |φ| < 1, which is the stationarity condition."},
   {"t": "step", "h": "The cumulative sum",
