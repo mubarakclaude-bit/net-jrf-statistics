@@ -143,12 +143,20 @@ C The largest value is not a function of ΣXᵢ, and its mean is above λ.
 D Its mean is nλ; divide by n.
 # w1c22
 Q Correct the bias of the largest value.
+W For U(0, θ), the maximum X₍ₙ₎ has mean nθ/(n + 1), a little below θ.
+W Multiply by (n + 1)/n: E[((n + 1)/n)X₍ₙ₎] = θ, so this estimator is unbiased.
+W X₍ₙ₎ is complete and sufficient. By the Lehmann–Scheffé theorem, an unbiased function of a complete sufficient statistic is the unique UMVUE.
+W So the UMVUE is ((n + 1)/n)X₍ₙ₎.
 = [2,5].every(n => near((n+1)/n*integ(x => x*n*x**(n-1), 0, 1), 1))
 A Its mean is nθ/(n + 1), which is below θ.
 C This is unbiased, but it is not a function of X₍ₙ₎, so its variance is larger.
 D Its mean is n²θ/(n + 1), far above θ.
 # w1c23
 Q Find the constant that makes a multiple of 1/ΣXᵢ unbiased.
+W Let T = ΣXᵢ. Then T ~ Gamma(n, rate θ), and T is complete sufficient.
+W E(1/T) = θ/(n − 1) for n > 1: dividing by t lowers the power in the gamma integral by one, and Γ(n − 1)/Γ(n) = 1/(n − 1).
+W So E[(n − 1)/T] = θ. By the Lehmann–Scheffé theorem this unbiased function of T is the UMVUE.
+W n/T is the MLE; its mean is nθ/(n − 1), so it is biased.
 = [3,5].every(n => near(integ(t => t**(n-2)*exp(-t)/fact(n-1), 0, 60), 1/(n-1), 1e-6))
 A This estimates the mean 1/θ, not the rate θ.
 B This is the MLE. Its mean is nθ/(n − 1), above θ.
@@ -222,6 +230,9 @@ B A χ² variable is never negative, but the error can have either sign.
 C The error θ̂ − θ is centred at 0, not at θ.
 # w1c33
 Q Find the expectation of n/ΣXᵢ.
+W S = ΣXᵢ is Gamma(n, rate θ), and the MLE of the rate is θ̂ = 1/X̄ = n/S.
+W For n > 1, E(1/S) = θΓ(n − 1)/Γ(n) = θ/(n − 1): dividing by s lowers the power in the gamma integral by one.
+W So E(θ̂) = nE(1/S) = nθ/(n − 1), which is above θ.
 = [3,5].every(n => near(n*integ(t => t**(n-2)*exp(-t)/fact(n-1), 0, 60), n/(n-1), 1e-6))
 B The estimator is biased: 1/X̄ is convex in X̄, so its mean is above θ.
 C The fraction is upside down; the mean is above θ, not below.
@@ -311,6 +322,9 @@ Q Find the variance of the largest value and scale it.
 = near((7/6)**2*(6/8-(6/7)**2), 1/48)
 # w1n10
 Q Divide the same sum of squares by n and by n − 1.
+W The normal likelihood with μ unknown is largest at μ̂ = x̄ and σ̂² = Σ(xᵢ − x̄)²/n, so the MLE is 36/10 = 3.6.
+W Estimating μ by x̄ costs one degree of freedom: E[Σ(Xᵢ − X̄)²] = (n − 1)σ². So dividing by n − 1 is unbiased.
+W That estimator is a function of the complete sufficient statistic, so it is the UMVUE: 36/9 = 4.
 = near(36/10, 3.6) && near(36/9, 4)
 # w1n11
 Q Put p = 0.25 into 1/[p(1 − p)].
@@ -338,24 +352,37 @@ Q Set the mean α/β equal to x̄.
 = near(5*3/30, 0.5)
 # w1n18
 Q Notice that μ is known, so no degree of freedom is lost.
+W Given μ = 5 and n = 8, the normal likelihood with known μ is maximised by σ̂² = Σ(xᵢ − 5)²/8, since differentiating the log-likelihood in σ² gives this value.
+W For each observation, E[(Xᵢ − 5)²] = Var(Xᵢ) = σ² because the given mean is the true known mean.
+W Linearity of expectation gives E[Σ(Xᵢ − 5)²/8] = σ², so the MLE is also unbiased.
+W Using the given squared-deviation total 40 gives both estimates 40/8 = 5.
 = near(40/8, 5)
 # w1n19
 Q Add variance and squared bias for the divisor n, and compare with S².
 = near(18/100 + 0.1**2, 0.19) && near(2/9, 0.222, 0.001) && 0.19 < 2/9
 # w1n20
 Q Compare the variance of X̄ with the Cramér–Rao bound.
+W For n independent Bernoulli observations the Fisher information is n/[p(1 − p)].
+W The Cramér–Rao bound is one over this: p(1 − p)/n.
+W Var(X̄) = p(1 − p)/n, which is the bound itself.
+W Efficiency = bound/variance = 1. The data Σxᵢ = 5 are not needed.
 = near((0.25*0.75/20)/(1/(20*(1/(0.25*0.75)))), 1)
 # w1n21
 Q Estimate the rate, then put it into e^(−2θ).
 = near(6/15, 0.4) && near(exp(-0.8), 0.449, 0.001)
 # w1n22
 Q Put n and the total into ((n − 1)/n)^Σxᵢ.
-W The indicator of X₁ = 0 is unbiased for e^(−λ).
-W Given ΣXᵢ = t, X₁ ~ Bin(t, 1/n), so its conditional mean is ((n − 1)/n)ᵗ, the UMVUE.
+W The indicator of X₁ = 0 has expectation P(X₁ = 0) = e^(−λ), so it is an unbiased starting estimator.
+W T = ΣXᵢ is complete sufficient. Averaging the indicator given T keeps it unbiased, and by the Lehmann–Scheffé theorem the result is the UMVUE.
+W Given T = t, X₁ ~ Bin(t, 1/n), so P(X₁ = 0 | T = t) = ((n − 1)/n)ᵗ.
 W With n = 4 and t = 6: (3/4)⁶ = 729/4096 ≈ 0.178.
 = near((3/4)**6, 0.178, 0.001)
 # w1n23
 Q Work out the three estimates from the largest value and the mean.
+W For a sample from Uniform(0, θ), the likelihood is zero unless θ ≥ x₍ₙ₎ and decreases with θ, so the MLE is x₍ₙ₎ = 10.
+W The uniform maximum has E[X₍ₙ₎] = nθ/(n+1), so multiplying by (n+1)/n removes its bias and gives the UMVUE.
+W With n = 4 and x₍ₙ₎ = 10, the UMVUE is (5/4)×10 = 12.5.
+W The method of moments sets x̄ = E[X] = θ/2, so θ̂ = 2x̄ = 2×5.5 = 11.
 = near(5/4*10, 12.5) && near(2*5.5, 11)
 # w1n24
 Q Add the information 1/λ over 20 observations, then invert it.
