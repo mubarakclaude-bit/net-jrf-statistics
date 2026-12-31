@@ -23,6 +23,8 @@ const STEPS = [
   ["tests/prereqs.test.js", 3, true],           // every idea a lesson assumes opens a section that teaches it
   ["tools/knowledge-map.js check", 3],          // every link of the knowledge graph has a reason, and its lesson still says it
   ["tests/knowledge-map.test.js", 3, true],     // the graph tool itself, and what the app is given
+  ["tools/levels.js check", 2],                 // every question level is well formed, and how many questions have none
+  ["tests/levels.test.js", 2, true],            // the level tool itself, and what a reader's answer must hold
   ["tools/gates.js check", 6],                  // the module gates: their hand-written evidence and reading records still fit
   ["tests/gates.test.js", 7, true],             // the gate tool itself, on a made-up course and on the real one
   ["tools/state-set.js check", 2],              // the State SET syllabus map: its lessons still teach what it says

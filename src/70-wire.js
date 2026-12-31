@@ -481,9 +481,9 @@ function wireAll(){
   }
 
   /* --- bank --- */
-  ["fMod","fTopic","fFmt","fSrc","fExam","fSt"].forEach(id=>{const el=V.querySelector("#"+id);if(!el)return;
+  ["fMod","fTopic","fFmt","fSrc","fLv","fExam","fSt"].forEach(id=>{const el=V.querySelector("#"+id);if(!el)return;
     el.onchange=async()=>{const tp=V.querySelector("#fTopic"),mod=V.querySelector("#fMod").value;S.filt={mod:mod,topic:tp&&mod===S.filt.mod?tp.value:"",q:(V.querySelector("#fQ")||{value:""}).value.trim(),fmt:V.querySelector("#fFmt").value,
-      src:V.querySelector("#fSrc").value,exam:(V.querySelector("#fExam")||{value:""}).value,st:V.querySelector("#fSt").value,paper:S.filt.paper};
+      src:V.querySelector("#fSrc").value,lv:(V.querySelector("#fLv")||{value:""}).value,exam:(V.querySelector("#fExam")||{value:""}).value,st:V.querySelector("#fSt").value,paper:S.filt.paper};
       if(S.filt.mod)await ensure([S.filt.mod]);else await ensure(mods().map(m=>m.id).filter(id=>loadedCount(id)));
       render()}});
   on("[data-q]",e=>{const key=e.dataset.q,at=l=>l.findIndex(q=>progressKeyOf(q)===key);

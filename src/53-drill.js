@@ -48,7 +48,7 @@ function drillHTML(){
       '<button class="btn sm" data-flag="'+esc(progressKeyOf(q))+'">'+(a.f?"★ flagged":"☆ flag")+'</button></div></div>'+
   '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span class="lbl">this set</span><b>'+done+' / '+total+' answered</b></div>'+bar(pc(done,total),"ac",true)+'</div>'+
   '<div class="card">'+
-    '<p class="note" style="margin-bottom:8px">'+esc(F.hint)+'</p>'+
+    '<p class="note" style="margin-bottom:8px">'+levelChip(q)+(q.level?" ":"")+esc(F.hint)+'</p>'+
     '<div class="stem">'+stemHTML(ML?ML.lead:q.stem)+'</div>'+
     (q.needsReview?'<div class="expl bad"><h4>Options need repair</h4>'+richText(q.reviewNote||'')+'</div>':"")+
     pairs+seq+

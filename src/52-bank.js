@@ -20,6 +20,7 @@ function vBank(){
   const shown=allQ().length;
   allQ().forEach(q=>{counts[statusOf(q)]++;if(isFlagged(q))counts.flag++;if(isQDone(q))counts.done++;if(isDue(attOf(q),t0))counts.due++});
   const sel=(id,cur,opts)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';
+  const lv=levelChoices(f.mod?(S.bank[f.mod]||[]):allQ());
   return '<div class="hd"><h1>Question bank</h1><p>'+tot.toLocaleString("en-IN")+' questions: previous years and their variants.'+
       (inLessons?' Another '+inLessons.toLocaleString("en-IN")+' are in the lesson tests, which makes '+(tot+inLessons).toLocaleString("en-IN")+' in all.':'')+'</p>'+
     '<div class="sp row tight">'+(list.length?'<button class="btn p sm" id="drillAll">Drill these '+list.length+'</button>':'')+'</div></div>'+
@@ -37,6 +38,7 @@ function vBank(){
     (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
     '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+fmtMix(k)+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
+    (lv.length?'<div><label class="fl" for="fLv">Level</label>'+sel("fLv",f.lv||"",[["","Any level"]].concat(lv))+'</div>':"")+
     examFilter(f.exam||"")+
     '<div><label class="fl">My progress</label>'+sel("fSt",f.st,[["","Any"],["todo","Not done yet ("+(shown-counts.done)+")"],["done","Marked done ("+counts.done+")"],["unseen","Not tried ("+counts.unseen+")"],["tried","Tried ("+(counts.correct+counts.wrong)+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
   '</div></div>'+(f.exam?examNote(f.exam,list.length):"")+

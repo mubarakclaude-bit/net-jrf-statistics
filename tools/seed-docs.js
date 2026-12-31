@@ -14,6 +14,7 @@
  *   meta/misconceptions       seed/meta_misconceptions.json (common mix-ups; written by tools/misconceptions.js)
  *   ... its `on` list         seed/meta_exams.json (the exams whose published syllabus names the concept)
  *   q.no on every question    seed/meta_numbers.json (permanent numbers; written by tools/question-numbers.js)
+ *   q.level on a Statistics question  tools/syllabus/levels-107.txt (1 to 6; none until somebody has read it: tools/levels.js)
  *   prereq[].links on a lesson   tools/syllabus/prereqs-107.txt (where each idea it assumes is taught)
  *   meta/catalog, meta/syllabus   seed/catalog.json, seed/meta_syllabus.json
  *
@@ -108,7 +109,8 @@ function buildDocs() {
   for (const l of seeds.lessons) if (l.data) for (const p of l.data.prereq || []) {
     const to = pre[l.data.topicId + " | " + p.name]; if (to) p.links = to.map(a => { const [t, s] = a.split(":"); return { t, s, h: heads[a] || "" }; }); }
   const byStem = require("./question-numbers.js").numbered(seeds.qsets);   // q.no, the permanent number a learner can quote
-  for (const q of seeds.qsets) docs["qsets/" + q.stem] = byStem[q.stem];
+  const level = require("./levels.js").load().level;
+  for (const q of seeds.qsets) { docs["qsets/" + q.stem] = byStem[q.stem]; for (const it of byStem[q.stem].items) if (level[it.id]) it.level = level[it.id]; }
   return { docs, seeds, index, problems, warnings };
 }
 

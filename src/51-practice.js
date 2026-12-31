@@ -53,6 +53,13 @@ function practiceCard(){
 }
 
 /* ---------- finding questions ---------- */
+/* The six levels, by how much reasoning a question needs (tools/syllabus/levels-107.txt). A question nobody has read has none. */
+const QLEVELS=["Foundation","Conceptual","Standard application","NET level","Advanced NET/JRF","Independent mastery"];
+function levelChip(q){return QLEVELS[q.level-1]?'<span class="chip dim" title="How much reasoning it needs: level '+q.level+' of 6">Level '+q.level+' · '+QLEVELS[q.level-1]+'</span>':""}
+function levelChoices(qs){
+  const n=[0,0,0,0,0,0];qs.forEach(q=>{if(q.level)n[q.level-1]++});
+  return n.some(x=>x)?QLEVELS.map((t,i)=>[String(i+1),(i+1)+" · "+t+" ("+n[i]+")"]):[];
+}
 /* The bank's filters, in one place: the list on screen, "Drill these" and opening a row all use it. */
 function bankList(){
   const f=S.filt;
@@ -60,6 +67,7 @@ function bankList(){
   if(f.paper)l=l.filter(q=>{const m=modById(q.moduleId);return m&&String(m.paper)===f.paper});
   if(f.fmt==="free")l=l.filter(isFree);else if(f.fmt)l=l.filter(q=>q.format===f.fmt&&!isFree(q));
   if(f.src)l=l.filter(q=>q.source===f.src);
+  if(f.lv)l=l.filter(q=>String(q.level||"")===f.lv);
   if(f.exam)l=l.filter(q=>{const c=conceptOf(q);return !!c&&(c.on||[]).indexOf(f.exam)>=0});
   if(f.st){const t=now();l=l.filter(q=>f.st==="flag"?isFlagged(q):f.st==="done"?isQDone(q):f.st==="todo"?!isQDone(q):f.st==="tried"?statusOf(q)!=="unseen":f.st==="due"?isDue(attOf(q),t):statusOf(q)===f.st)}
   if(f.mod&&f.topic)l=l.filter(q=>lessonsFor(q).some(e=>e[0]===f.topic));
@@ -82,6 +90,13 @@ function searchText(q){let s=SEARCHED.get(q);
   return s}
 
 /* ---------- the end of a set ---------- */
+/* How the set went at each level, easiest first: where the marks stop is the level to practise. */
+function levelSummary(D,idx){
+  const by={};idx.forEach(i=>{const v=D.list[i].level;if(!v)return;const b=by[v]=by[v]||{n:0,c:0};b.n++;if(D.log[i])b.c++});
+  const vs=Object.keys(by).sort();if(vs.length<2)return"";
+  return '<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">By level</h3>'+vs.map(v=>'<div style="margin-bottom:8px"><div class="kv"><span>'+v+' · '+QLEVELS[v-1]+'</span><b>'+by[v].c+' / '+by[v].n+'</b></div>'+
+    bar(pc(by[v].c,by[v].n),by[v].c===by[v].n?"ok":by[v].c?"mid":"bad",true)+'</div>').join("")+'</div>';
+}
 /* D.log[i] is true or false once question i of this sitting is marked. */
 function setSummary(D){
   const idx=Object.keys(D.log).map(Number).sort((a,b)=>a-b),right=idx.filter(i=>D.log[i]).length,missed=idx.filter(i=>!D.log[i]);
@@ -98,6 +113,7 @@ function setSummary(D){
     '<div class="trow"><div class="tn"><b>'+esc(tid[id].t.title)+'</b><div class="note">'+tid[id].n+' missed here</div></div><button class="btn sm" data-topic="'+esc(id)+'">Open</button></div>').join("")+'</div>':"")+
   '<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:8px">By module</h3>'+Object.keys(by).sort((a,b)=>pc(by[a].c,by[a].n)-pc(by[b].c,by[b].n)).map(id=>{const m=modById(id),b=by[id];
     return '<div style="margin-bottom:8px"><div class="kv"><span>'+esc(m?m.name:id)+'</span><b>'+b.c+' / '+b.n+'</b></div>'+bar(pc(b.c,b.n),b.c===b.n?"ok":b.c?"mid":"bad",true)+'</div>'}).join("")+'</div>'+
+  levelSummary(D,idx)+
   (missed.length?'<div class="card"><h3 style="margin-bottom:8px">Missed</h3>'+missed.map(i=>'<button class="qrow" data-back="'+i+'"><span class="chip bad" style="flex:0 0 auto">✗</span><span class="qs">'+
     escSub(String(D.list[i].stem||"").replace(/\s+/g," "))+'</span></button>').join("")+'</div>':"");
 }
