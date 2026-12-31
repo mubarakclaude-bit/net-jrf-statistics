@@ -466,13 +466,15 @@ function scenePane(){
     '</div>'+backBar()+
     '<div class="schead"><span class="chip och">'+SCENEKIND[sc.kind].i+' '+SCENEKIND[sc.kind].n+'</span>'+
       (sc.mins?'<span class="chip dim">'+sc.mins+' min</span>':"")+
-      (sc.ext?'<span class="chip ext">✦ JRF extension · optional</span>':"")+'</div>'+
+      (sc.ext?'<span class="chip ext">✦ '+(sc.forExam?esc(sc.forExam):"JRF extension")+' · optional</span>':"")+'</div>'+
     '<h1>'+richText(sc.title)+'</h1>'+
     (sc.objective?'<p class="lead">'+richText(sc.objective)+'</p>':"")+
     (sc.ext?'<div class="expl och"><h4>Optional — come back to this</h4>'+
+       (sc.forExam?'This topic is on the '+esc(sc.forExam)+' syllabus. Read it if you prepare for that exam. Otherwise you can '+
+       'skip it: the lesson will not count it against you.':
        'This section is beyond what a pass requires. It is here because JRF is decided by the '+
        'harder theory questions. Skipping it still completes the topic, and the lesson will not '+
-       'count it against you.</div>':"")+
+       'count it against you.')+'</div>':"")+
     body(sc,les)+
     visualsAt(sc,null)+
     (sc.table?tableHTML(sc.table):"")+

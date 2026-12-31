@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Bayes theorem and conditional probability",
  "engine": "B",
  "engineName": "Probability — conditioning, partitions and posterior updating",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 95,
  "overview": {
@@ -121,7 +121,8 @@
    "Specificity=P(−|Dᶜ).",
    "False-positive rate=1−specificity.",
    "PPV=P(D|+); NPV=P(Dᶜ|−).",
-   "X is a random variable for G when {X ≤ x} is in G for every x; for a G made of parts, X must be constant on each part."
+   "X is a random variable for G when {X ≤ x} is in G for every x; for a G made of parts, X must be constant on each part.",
+   "lim sup Aₙ: in infinitely many. lim inf Aₙ: in all but finitely many. Lebesgue integral: sum of value × size of the set. A limit may go inside for growing non-negative functions, or under one integrable bound."
   ],
   "cards": [
    [
@@ -218,7 +219,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.9, December 2026: explanations added where a new reader would get stuck. v1.8, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: added σ-fields and random variables as an optional scene, which two GATE 2023 questions need (teach_gaps3.py; numbers asserted in verify_lesson_gaps3.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
+ "provenance": "v1.10, December 2026: added the optional sections “Limits of sets, rings and monotone classes”, “Measure and the Lebesgue integral”, “Convergence theorems, and integrals with respect to F” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v1.9, December 2026: explanations added where a new reader would get stuck. v1.8, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: added σ-fields and random variables as an optional scene, which two GATE 2023 questions need (teach_gaps3.py; numbers asserted in verify_lesson_gaps3.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1857,6 +1858,1106 @@
    ],
    "after": "Y uses only what the pair tells you, so it is a random variable here. X needs more information. With the σ-field of ALL subsets of the die, both would be random variables.",
    "ext": true
+  },
+  {
+   "kind": "theory",
+   "id": "setlimits",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 9,
+   "title": "Limits of sets, rings and monotone classes",
+   "objective": "Find the upper and lower limit of a sequence of sets, and tell a ring from a field and a σ-field.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Infinitely often, and from some point on",
+     "body": "Let A₁, A₂, A₃, … be sets.\nlim sup Aₙ holds the points that lie in INFINITELY MANY of the Aₙ. lim inf Aₙ holds the points that lie in ALL BUT FINITELY MANY of them.\nA point that is in all sets from some n on is in infinitely many. So lim inf Aₙ is always inside lim sup Aₙ. If the two are equal, that set is the limit."
+    },
+    {
+     "t": "formula",
+     "h": "The same with unions and intersections",
+     "body": "    lim sup Aₙ = ∩ₙ (Aₙ ∪ Aₙ₊₁ ∪ Aₙ₊₂ ∪ …)\n    lim inf Aₙ = ∪ₙ (Aₙ ∩ Aₙ₊₁ ∩ Aₙ₊₂ ∩ …).\nRead the first line as: for every n, the point is in some later set."
+    },
+    {
+     "t": "step",
+     "h": "Example: two sets that take turns",
+     "body": "Let Aₙ = [0, 1] for odd n and Aₙ = [1/2, 2] for even n.\nEvery point of [0, 2] is in one of the two, and each comes back infinitely often. So lim sup Aₙ = [0, 2].\nOnly the points in both are in all sets from some n on. So lim inf Aₙ = [1/2, 1]. There is no limit."
+    },
+    {
+     "t": "formula",
+     "h": "Monotone sequences always have a limit",
+     "body": "If the sets grow, the limit is their union. If they shrink, it is their intersection.\n    (0, 1 − 1/n] grows to (0, 1)\n    [0, 1/n) shrinks to {0}.\nFor a probability, P(Aₙ) then converges to P(limit). This is called continuity of probability."
+    },
+    {
+     "t": "def",
+     "h": "Ring, field, σ-ring, σ-field",
+     "body": "A ring is a non-empty collection of sets that is closed under unions and differences of two sets. A field is a ring that contains the whole space Ω.\nWith COUNTABLE unions in place of finite ones they become a σ-ring and a σ-field."
+    },
+    {
+     "t": "step",
+     "h": "Examples on the natural numbers",
+     "body": "The finite subsets form a ring. It is not a field, since the set of all natural numbers is infinite.\nThe sets that are finite or have a finite complement form a field. It is not a σ-field: the even numbers are a countable union of single points, but neither they nor the odd numbers are finite."
+    },
+    {
+     "t": "formula",
+     "h": "The monotone class theorem",
+     "body": "A monotone class is a collection of sets that contains the limit of each of its growing and shrinking sequences.\n    The smallest monotone class that contains a field is the σ-field generated by that field.\nUse: to prove a statement for every set of a σ-field, prove it for the sets of a field, and show that it survives monotone limits."
+    },
+    {
+     "t": "trap",
+     "h": "Lim sup is not the union",
+     "body": "A point that lies only in A₁ and A₂ is in the union of the sets, but not in lim sup Aₙ. Finitely many visits do not count."
+    }
+   ],
+   "ask": {
+    "q": "Aₙ = {1, 2, 3} for odd n and Aₙ = {2, 4, 6} for even n. What are lim sup and lim inf?",
+    "nudge": "In at least one of the two, and in both."
+   },
+   "visuals": [
+    {
+     "id": "turns",
+     "kind": "grid",
+     "title": "Which points come back for ever?",
+     "alt": "Rows are the points 1/4, 3/4 and 3/2. Columns are A1 to A6. The point 1/4 is in the odd sets, 3/2 in the even sets, and 3/4 in all of them.",
+     "at": 2,
+     "rows": [
+      [
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✗",
+        "tone": "bad"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✗",
+        "tone": "bad"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✗",
+        "tone": "bad"
+       }
+      ],
+      [
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       }
+      ],
+      [
+       {
+        "t": "✗",
+        "tone": "bad"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✗",
+        "tone": "bad"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       },
+       {
+        "t": "✗",
+        "tone": "bad"
+       },
+       {
+        "t": "✓",
+        "tone": "ok"
+       }
+      ]
+     ],
+     "rowh": [
+      "1/4",
+      "3/4",
+      "3/2"
+     ],
+     "colh": [
+      "A₁",
+      "A₂",
+      "A₃",
+      "A₄",
+      "A₅",
+      "A₆"
+     ],
+     "caption": "All three points are in lim sup. Only 3/4 is in every set, so only 3/4 is in lim inf."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "measure",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 9,
+   "title": "Measure and the Lebesgue integral",
+   "objective": "Calculate a Lebesgue integral of a simple function, and say when it agrees with the Riemann integral.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "A measure",
+     "body": "A measure μ gives sizes to the sets of a σ-field. The empty set has size 0. For sets that do not overlap, sizes add up, even for countably many sets:\n    μ(A₁ ∪ A₂ ∪ …) = μ(A₁) + μ(A₂) + ….\nThree examples: length on the line (Lebesgue measure), the number of points (counting measure), and a probability, for which the whole space has measure 1."
+    },
+    {
+     "t": "def",
+     "h": "Sets of measure zero",
+     "body": "A single point has length 0. So a countable set has length 0 too, for example the set of all rational numbers.\nA statement holds ALMOST EVERYWHERE if it fails only on a set of measure 0."
+    },
+    {
+     "t": "step",
+     "h": "Cut the heights, not the base",
+     "body": "Riemann cuts the x-axis into pieces and asks for the height above each piece. Lebesgue asks for each height: how large is the set where f has this value?\nFor a function with finitely many values a₁, …, aₖ, taken on the sets A₁, …, Aₖ,\n    ∫ f dμ = a₁μ(A₁) + … + aₖμ(Aₖ).\nIf f is 2 on [0, 3) and 5 on [3, 4], the integral is 2 × 3 + 5 × 1 = 11."
+    },
+    {
+     "t": "def",
+     "h": "Other functions",
+     "body": "For f ≥ 0, the integral is the largest value (the supremum) that such simple functions reach from below.\nFor a function with both signs, integrate the positive part and the negative part, and subtract. f is integrable if ∫ |f| dμ is finite."
+    },
+    {
+     "t": "step",
+     "h": "A function that Riemann cannot integrate",
+     "body": "Let f = 1 on the rationals in [0, 1] and f = 0 elsewhere. Every interval contains both kinds of points, so all upper sums are 1 and all lower sums are 0.\nLebesgue needs one line: 1 × 0 + 0 × 1 = 0, since the rationals have length 0."
+    },
+    {
+     "t": "formula",
+     "h": "When the two integrals agree",
+     "body": "A bounded function on [a, b] is Riemann integrable exactly when its points of discontinuity form a set of measure 0. Then both integrals have the same value."
+    },
+    {
+     "t": "trap",
+     "h": "Integrals that converge only by cancelling",
+     "body": "The improper integral of (sin x)/x over (0, ∞) converges to π/2. But the integral of |sin x|/x is infinite. So this function is NOT Lebesgue integrable on (0, ∞)."
+    }
+   ],
+   "ask": {
+    "q": "f is 3 at the irrational points and 7 at the rational points of [0, 2]. What is its Lebesgue integral?",
+    "nudge": "What is the length of the set where f = 7?"
+   },
+   "visuals": [
+    {
+     "id": "heights",
+     "kind": "chart",
+     "title": "Building the integral of x² by cutting the heights",
+     "alt": "A staircase below the curve x² on [0, 1]. With 2, 4, 8 and 32 height levels the staircase comes closer to the curve, and its area rises to 1/3.",
+     "at": 3,
+     "type": "line",
+     "series": [
+      {
+       "label": "f(x) = x²",
+       "x": [
+        0.0,
+        0.025,
+        0.05,
+        0.075,
+        0.1,
+        0.125,
+        0.15,
+        0.175,
+        0.2,
+        0.225,
+        0.25,
+        0.275,
+        0.3,
+        0.325,
+        0.35,
+        0.375,
+        0.4,
+        0.425,
+        0.45,
+        0.475,
+        0.5,
+        0.525,
+        0.55,
+        0.575,
+        0.6,
+        0.625,
+        0.65,
+        0.675,
+        0.7,
+        0.725,
+        0.75,
+        0.775,
+        0.8,
+        0.825,
+        0.85,
+        0.875,
+        0.9,
+        0.925,
+        0.95,
+        0.975,
+        1.0
+       ],
+       "y": [
+        0.0,
+        0.000625,
+        0.0025,
+        0.005625,
+        0.01,
+        0.015625,
+        0.0225,
+        0.030625,
+        0.04,
+        0.050625,
+        0.0625,
+        0.075625,
+        0.09,
+        0.105625,
+        0.1225,
+        0.140625,
+        0.16,
+        0.180625,
+        0.2025,
+        0.225625,
+        0.25,
+        0.275625,
+        0.3025,
+        0.330625,
+        0.36,
+        0.390625,
+        0.4225,
+        0.455625,
+        0.49,
+        0.525625,
+        0.5625,
+        0.600625,
+        0.64,
+        0.680625,
+        0.7225,
+        0.765625,
+        0.81,
+        0.855625,
+        0.9025,
+        0.950625,
+        1.0
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "simple function",
+       "x": [
+        0.0,
+        0.707107,
+        0.707107,
+        1.0
+       ],
+       "y": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "style": "main"
+      }
+     ],
+     "xlab": "x",
+     "ylab": "height",
+     "ymin": 0,
+     "ymax": 1,
+     "ms": 1300,
+     "frames": [
+      {
+       "label": "2 height levels",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.000625,
+          0.0025,
+          0.005625,
+          0.01,
+          0.015625,
+          0.0225,
+          0.030625,
+          0.04,
+          0.050625,
+          0.0625,
+          0.075625,
+          0.09,
+          0.105625,
+          0.1225,
+          0.140625,
+          0.16,
+          0.180625,
+          0.2025,
+          0.225625,
+          0.25,
+          0.275625,
+          0.3025,
+          0.330625,
+          0.36,
+          0.390625,
+          0.4225,
+          0.455625,
+          0.49,
+          0.525625,
+          0.5625,
+          0.600625,
+          0.64,
+          0.680625,
+          0.7225,
+          0.765625,
+          0.81,
+          0.855625,
+          0.9025,
+          0.950625,
+          1.0
+         ],
+         "x": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8,
+          0.825,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.5,
+          0.5
+         ],
+         "x": [
+          0.0,
+          0.707107,
+          0.707107,
+          1.0
+         ]
+        }
+       ],
+       "note": "Area under the staircase: 0.1464."
+      },
+      {
+       "label": "4 height levels",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.000625,
+          0.0025,
+          0.005625,
+          0.01,
+          0.015625,
+          0.0225,
+          0.030625,
+          0.04,
+          0.050625,
+          0.0625,
+          0.075625,
+          0.09,
+          0.105625,
+          0.1225,
+          0.140625,
+          0.16,
+          0.180625,
+          0.2025,
+          0.225625,
+          0.25,
+          0.275625,
+          0.3025,
+          0.330625,
+          0.36,
+          0.390625,
+          0.4225,
+          0.455625,
+          0.49,
+          0.525625,
+          0.5625,
+          0.600625,
+          0.64,
+          0.680625,
+          0.7225,
+          0.765625,
+          0.81,
+          0.855625,
+          0.9025,
+          0.950625,
+          1.0
+         ],
+         "x": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8,
+          0.825,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.25,
+          0.25,
+          0.5,
+          0.5,
+          0.75,
+          0.75
+         ],
+         "x": [
+          0.0,
+          0.5,
+          0.5,
+          0.707107,
+          0.707107,
+          0.866025,
+          0.866025,
+          1.0
+         ]
+        }
+       ],
+       "note": "Area under the staircase: 0.2317."
+      },
+      {
+       "label": "8 height levels",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.000625,
+          0.0025,
+          0.005625,
+          0.01,
+          0.015625,
+          0.0225,
+          0.030625,
+          0.04,
+          0.050625,
+          0.0625,
+          0.075625,
+          0.09,
+          0.105625,
+          0.1225,
+          0.140625,
+          0.16,
+          0.180625,
+          0.2025,
+          0.225625,
+          0.25,
+          0.275625,
+          0.3025,
+          0.330625,
+          0.36,
+          0.390625,
+          0.4225,
+          0.455625,
+          0.49,
+          0.525625,
+          0.5625,
+          0.600625,
+          0.64,
+          0.680625,
+          0.7225,
+          0.765625,
+          0.81,
+          0.855625,
+          0.9025,
+          0.950625,
+          1.0
+         ],
+         "x": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8,
+          0.825,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.125,
+          0.125,
+          0.25,
+          0.25,
+          0.375,
+          0.375,
+          0.5,
+          0.5,
+          0.625,
+          0.625,
+          0.75,
+          0.75,
+          0.875,
+          0.875
+         ],
+         "x": [
+          0.0,
+          0.353553,
+          0.353553,
+          0.5,
+          0.5,
+          0.612372,
+          0.612372,
+          0.707107,
+          0.707107,
+          0.790569,
+          0.790569,
+          0.866025,
+          0.866025,
+          0.935414,
+          0.935414,
+          1.0
+         ]
+        }
+       ],
+       "note": "Area under the staircase: 0.2794."
+      },
+      {
+       "label": "32 height levels",
+       "series": [
+        {
+         "y": [
+          0.0,
+          0.000625,
+          0.0025,
+          0.005625,
+          0.01,
+          0.015625,
+          0.0225,
+          0.030625,
+          0.04,
+          0.050625,
+          0.0625,
+          0.075625,
+          0.09,
+          0.105625,
+          0.1225,
+          0.140625,
+          0.16,
+          0.180625,
+          0.2025,
+          0.225625,
+          0.25,
+          0.275625,
+          0.3025,
+          0.330625,
+          0.36,
+          0.390625,
+          0.4225,
+          0.455625,
+          0.49,
+          0.525625,
+          0.5625,
+          0.600625,
+          0.64,
+          0.680625,
+          0.7225,
+          0.765625,
+          0.81,
+          0.855625,
+          0.9025,
+          0.950625,
+          1.0
+         ],
+         "x": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8,
+          0.825,
+          0.85,
+          0.875,
+          0.9,
+          0.925,
+          0.95,
+          0.975,
+          1.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.03125,
+          0.03125,
+          0.0625,
+          0.0625,
+          0.09375,
+          0.09375,
+          0.125,
+          0.125,
+          0.15625,
+          0.15625,
+          0.1875,
+          0.1875,
+          0.21875,
+          0.21875,
+          0.25,
+          0.25,
+          0.28125,
+          0.28125,
+          0.3125,
+          0.3125,
+          0.34375,
+          0.34375,
+          0.375,
+          0.375,
+          0.40625,
+          0.40625,
+          0.4375,
+          0.4375,
+          0.46875,
+          0.46875,
+          0.5,
+          0.5,
+          0.53125,
+          0.53125,
+          0.5625,
+          0.5625,
+          0.59375,
+          0.59375,
+          0.625,
+          0.625,
+          0.65625,
+          0.65625,
+          0.6875,
+          0.6875,
+          0.71875,
+          0.71875,
+          0.75,
+          0.75,
+          0.78125,
+          0.78125,
+          0.8125,
+          0.8125,
+          0.84375,
+          0.84375,
+          0.875,
+          0.875,
+          0.90625,
+          0.90625,
+          0.9375,
+          0.9375,
+          0.96875,
+          0.96875
+         ],
+         "x": [
+          0.0,
+          0.176777,
+          0.176777,
+          0.25,
+          0.25,
+          0.306186,
+          0.306186,
+          0.353553,
+          0.353553,
+          0.395285,
+          0.395285,
+          0.433013,
+          0.433013,
+          0.467707,
+          0.467707,
+          0.5,
+          0.5,
+          0.53033,
+          0.53033,
+          0.559017,
+          0.559017,
+          0.586302,
+          0.586302,
+          0.612372,
+          0.612372,
+          0.637377,
+          0.637377,
+          0.661438,
+          0.661438,
+          0.684653,
+          0.684653,
+          0.707107,
+          0.707107,
+          0.728869,
+          0.728869,
+          0.75,
+          0.75,
+          0.770552,
+          0.770552,
+          0.790569,
+          0.790569,
+          0.810093,
+          0.810093,
+          0.829156,
+          0.829156,
+          0.847791,
+          0.847791,
+          0.866025,
+          0.866025,
+          0.883883,
+          0.883883,
+          0.901388,
+          0.901388,
+          0.918559,
+          0.918559,
+          0.935414,
+          0.935414,
+          0.951972,
+          0.951972,
+          0.968246,
+          0.968246,
+          0.984251,
+          0.984251,
+          1.0
+         ]
+        }
+       ],
+       "note": "Area under the staircase: 0.3188."
+      }
+     ],
+     "caption": "Each step is a set of x-values on which the simple function has one height. The areas grow towards 1/3."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "lebconv",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 9,
+   "title": "Convergence theorems, and integrals with respect to F",
+   "objective": "Decide when a limit may be taken inside an integral, and integrate with respect to a distribution function.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Why a rule is needed",
+     "body": "Let fₙ = n on the interval (0, 1/n) and 0 elsewhere. Each integral is n × 1/n = 1.\nBut at every fixed x > 0, fₙ(x) = 0 as soon as 1/n ≤ x. So the limit function is 0 there and its integral is 0. The limit of the integrals is 1, not 0."
+    },
+    {
+     "t": "formula",
+     "h": "Monotone convergence",
+     "body": "If 0 ≤ f₁ ≤ f₂ ≤ … and fₙ → f, then\n    lim ∫ fₙ dμ = ∫ f dμ.\nBoth sides may be infinite. For non-negative random variables this gives E(ΣXₙ) = ΣE(Xₙ), also for infinitely many of them."
+    },
+    {
+     "t": "formula",
+     "h": "Fatou's lemma",
+     "body": "If all fₙ ≥ 0, then\n    ∫ lim inf fₙ dμ ≤ lim inf ∫ fₙ dμ.\nIn the first example this reads 0 ≤ 1. Area can be lost in the limit, but it cannot appear."
+    },
+    {
+     "t": "formula",
+     "h": "Dominated convergence",
+     "body": "If fₙ → f almost everywhere, and one integrable function g satisfies |fₙ| ≤ g for every n, then\n    lim ∫ fₙ dμ = ∫ f dμ.\nIn the first example no integrable g lies above all the fₙ. This theorem does not apply there."
+    },
+    {
+     "t": "step",
+     "h": "Example of dominated convergence",
+     "body": "Let fₙ(x) = nx/(1 + n²x²) on [0, 1]. For every x the limit is 0. Since 2nx ≤ 1 + n²x², all values are at most 1/2. The constant 1/2 is integrable on [0, 1], so the integrals tend to 0.\nCheck: the integral is ln(1 + n²)/(2n). It is 0.231 for n = 10 and 0.046 for n = 100."
+    },
+    {
+     "t": "def",
+     "h": "The Lebesgue–Stieltjes integral",
+     "body": "Let F be a function that never falls and is continuous from the right. It gives the interval (a, b] the measure F(b) − F(a). The integral with respect to this measure is written ∫ g dF.\nWhere F jumps, add g(x) × jump. Where F has a density f, integrate g(x)f(x)."
+    },
+    {
+     "t": "step",
+     "h": "Example with a jump",
+     "body": "F jumps by 1/4 at 0 and has the density 3/4 on (0, 1). Then\n    ∫ x dF = 0 × 1/4 + 3/4 × 1/2 = 3/8\n    ∫ x² dF = 0 × 1/4 + 3/4 × 1/3 = 1/4.\nOne formula covers discrete, continuous and mixed variables: E g(X) = ∫ g dF."
+    },
+    {
+     "t": "trap",
+     "h": "Convergence at every point is not enough",
+     "body": "Before you move a limit inside, name the theorem: growing non-negative functions, or one integrable bound for all n."
+    }
+   ],
+   "ask": {
+    "q": "Which theorem shows that ∫ xⁿ dx over [0, 1] tends to 0, and which bound do you use?",
+    "nudge": "For every n, 0 ≤ xⁿ ≤ 1 on [0, 1], and the limit is 0 except at x = 1."
+   },
+   "visuals": [
+    {
+     "id": "tall-boxes",
+     "kind": "chart",
+     "title": "The area stays 1, but the function goes to 0",
+     "alt": "Boxes of height n over the interval from 0 to 1/n, for n = 1, 2, 4, 8. Each has area 1, and the box gets narrower and taller.",
+     "at": 0,
+     "type": "line",
+     "series": [
+      {
+       "label": "fₙ",
+       "x": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+       ],
+       "y": [
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       "style": "main",
+       "fill": true
+      }
+     ],
+     "xlab": "x",
+     "ylab": "fₙ(x)",
+     "ymin": 0,
+     "ymax": 8,
+     "ms": 1300,
+     "frames": [
+      {
+       "label": "n = 1",
+       "series": [
+        {
+         "y": [
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+         ]
+        }
+       ],
+       "note": "Height 1, width 1/1, area 1."
+      },
+      {
+       "label": "n = 2",
+       "series": [
+        {
+         "y": [
+          0.0,
+          2.0,
+          2.0,
+          0.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          0.0,
+          0.5,
+          0.5,
+          1.0
+         ]
+        }
+       ],
+       "note": "Height 2, width 1/2, area 1."
+      },
+      {
+       "label": "n = 4",
+       "series": [
+        {
+         "y": [
+          0.0,
+          4.0,
+          4.0,
+          0.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          0.0,
+          0.25,
+          0.25,
+          1.0
+         ]
+        }
+       ],
+       "note": "Height 4, width 1/4, area 1."
+      },
+      {
+       "label": "n = 8",
+       "series": [
+        {
+         "y": [
+          0.0,
+          8.0,
+          8.0,
+          0.0,
+          0.0
+         ],
+         "x": [
+          0.0,
+          0.0,
+          0.125,
+          0.125,
+          1.0
+         ]
+        }
+       ],
+       "note": "Height 8, width 1/8, area 1."
+      }
+     ],
+     "caption": "Fix any x > 0. After some n the box no longer reaches x, so the limit at x is 0."
+    }
+   ]
   },
   {
    "kind": "quiz",

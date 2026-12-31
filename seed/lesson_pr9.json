@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Convergence and limit theorems",
  "engine": "B",
  "engineName": "Probability — convergence, laws and normal limits",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 123,
  "overview": {
@@ -121,7 +121,8 @@
    "CLT: √n(X̄_n−μ)/σ⇒N(0,1).",
    "SE of X̄_n is σ/√n.",
    "Mean square: E(Xₙ − c)² = Var(Xₙ) + (E(Xₙ) − c)² → 0. It implies convergence in probability; it neither implies nor follows from almost sure convergence.",
-   "Slutsky: Xₙ ⇒ X and Yₙ → c give Xₙ + Yₙ ⇒ X + c and XₙYₙ ⇒ cX. Delta method: the limit variance is multiplied by g′(θ)²."
+   "Slutsky: Xₙ ⇒ X and Yₙ → c give Xₙ + Yₙ ⇒ X + c and XₙYₙ ⇒ cX. Delta method: the limit variance is multiplied by g′(θ)².",
+   "Independent events: infinitely many occur with probability 1 if ΣP(Aₙ) is infinite, and with probability 0 if it is finite."
   ],
   "cards": [
    [
@@ -214,7 +215,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: added Slutsky's theorem, continuous mapping and the delta method (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: added convergence in mean and the Borel–Cantelli lemmas, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
+ "provenance": "v1.11, December 2026: added the optional sections “The Borel zero–one law” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: added Slutsky's theorem, continuous mapping and the delta method (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: added convergence in mean and the Borel–Cantelli lemmas, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.7, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: checked against the redesign brief: a five-part comparison table added; drawings added (visuals_prompt.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr9.py): the mean of n exponentials narrowing and its scaled form settling onto the normal curve, Chebyshev against the exact and CLT values for P(|X-bar - 1| >= 0.1), seeded coin-toss running means, and the largest cdf gap to the normal for exponential and uniform parents. Asserts the Gamma mean and sd, Chebyshev's bound above the truth at every n, and the skewed parent's gap above the symmetric one from n = 2. Original syllabus-aligned lesson authored 12 November 2026. Standard errors, Chebyshev bounds and CLT standardisations were checked algebraically. The X_n=(-1)^nX example is a direct counterexample to the converse from distributional to probability convergence. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -4061,6 +4062,205 @@
     "q": "Where in this solution was Slutsky's theorem used?",
     "nudge": "Look for the step where an unknown quantity was replaced by its estimate."
    }
+  },
+  {
+   "kind": "theory",
+   "id": "zeroone",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 7,
+   "title": "The Borel zero–one law",
+   "objective": "Decide whether an event happens infinitely often.",
+   "blocks": [
+    {
+     "t": "step",
+     "h": "Two lemmas in one line",
+     "body": "Let A₁, A₂, … be events. \"Aₙ infinitely often\" means that infinitely many of them occur.\nThe first Borel–Cantelli lemma says: if ΣP(Aₙ) is finite, this has probability 0. The second says: if ΣP(Aₙ) is infinite AND the events are independent, it has probability 1."
+    },
+    {
+     "t": "formula",
+     "h": "The law",
+     "body": "If the events Aₙ are independent, P(Aₙ infinitely often) is 0 or 1. It is\n    0 when ΣP(Aₙ) is finite\n    1 when ΣP(Aₙ) is infinite.\nNothing between 0 and 1 is possible."
+    },
+    {
+     "t": "step",
+     "h": "Why independence gives 1",
+     "body": "The chance that none of Aₙ, …, Aₘ occurs is the product of the numbers 1 − P(Aₖ). Since 1 − p ≤ e^(−p), it is at most\n    e^(−(P(Aₙ) + … + P(Aₘ))).\nIf the sum has no bound, this tends to 0 as m grows. So after every n another event occurs, with probability 1."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "Let the events be independent.\nWith P(Aₙ) = 1/n the series diverges, so infinitely many occur, with probability 1.\nWith P(Aₙ) = 1/n² the series converges, so only finitely many occur, with probability 1.\nBoth probabilities tend to 0. Only their SPEED matters."
+    },
+    {
+     "t": "formula",
+     "h": "Kolmogorov's zero–one law",
+     "body": "Let X₁, X₂, … be independent. A tail event is one that does not change when you change finitely many of the Xₙ. Every tail event has probability 0 or 1.\nExample: \"the averages converge\" is a tail event. So for independent variables the averages converge with probability 1 or with probability 0."
+    },
+    {
+     "t": "trap",
+     "h": "Without independence the law fails",
+     "body": "Toss one coin, and let every Aₙ be the event that this same toss is a head. Then ΣP(Aₙ) = 1/2 + 1/2 + … is infinite. But \"infinitely often\" means that the one toss was a head, which has probability 1/2.\nThe case of a finite sum needs no independence."
+    }
+   ],
+   "ask": {
+    "q": "A fair coin is tossed for ever. What is the probability that a block of 100 heads in a row occurs infinitely often?",
+    "nudge": "Cut the tosses into separate blocks of 100. The blocks are independent, and all have the same positive probability."
+   },
+   "visuals": [
+    {
+     "id": "none-yet",
+     "kind": "chart",
+     "title": "The chance that none of the events A₂, …, Aₘ has occurred",
+     "alt": "Two falling curves against m. For P = 1/n the chance is 1/m and tends to 0. For P = 1/n² it tends to 1/2.",
+     "at": 3,
+     "type": "line",
+     "series": [
+      {
+       "label": "P(Aₙ) = 1/n",
+       "y": [
+        0.5,
+        0.333333,
+        0.25,
+        0.2,
+        0.166667,
+        0.142857,
+        0.125,
+        0.111111,
+        0.1,
+        0.090909,
+        0.083333,
+        0.076923,
+        0.071429,
+        0.066667,
+        0.0625,
+        0.058824,
+        0.055556,
+        0.052632,
+        0.05,
+        0.047619,
+        0.045455,
+        0.043478,
+        0.041667,
+        0.04,
+        0.038462,
+        0.037037,
+        0.035714,
+        0.034483,
+        0.033333,
+        0.032258,
+        0.03125,
+        0.030303,
+        0.029412,
+        0.028571,
+        0.027778,
+        0.027027,
+        0.026316,
+        0.025641,
+        0.025
+       ],
+       "style": "main"
+      },
+      {
+       "label": "P(Aₙ) = 1/n²",
+       "y": [
+        0.75,
+        0.666667,
+        0.625,
+        0.6,
+        0.583333,
+        0.571429,
+        0.5625,
+        0.555556,
+        0.55,
+        0.545455,
+        0.541667,
+        0.538462,
+        0.535714,
+        0.533333,
+        0.53125,
+        0.529412,
+        0.527778,
+        0.526316,
+        0.525,
+        0.52381,
+        0.522727,
+        0.521739,
+        0.520833,
+        0.52,
+        0.519231,
+        0.518519,
+        0.517857,
+        0.517241,
+        0.516667,
+        0.516129,
+        0.515625,
+        0.515152,
+        0.514706,
+        0.514286,
+        0.513889,
+        0.513514,
+        0.513158,
+        0.512821,
+        0.5125
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0
+     ],
+     "xlab": "m",
+     "ylab": "chance of none",
+     "ymin": 0,
+     "ymax": 1,
+     "hline": [
+      {
+       "y": 0.5,
+       "label": "1/2"
+      }
+     ],
+     "caption": "With 1/n an event is certain to come. With 1/n² there is a chance of 1/2 that none ever comes."
+    }
+   ]
   },
   {
    "kind": "guided",

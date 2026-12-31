@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Calculus → Continuity, derivatives and mean value theorems",
  "engine": "B",
  "engineName": "Mathematics — limits, slopes and existence theorems",
- "version": "1.13",
+ "version": "1.14",
  "status": "approved",
  "estMin": 118,
  "overview": {
@@ -110,7 +110,8 @@
    "Cauchy MVT compares f′(c)/g′(c) with endpoint change ratio.",
    "MVT guarantees existence, not uniqueness.",
    "Check every hypothesis before invoking a theorem.",
-   "Intermediate Value Theorem: f continuous on [a, b] takes every value between f(a) and f(b). A change of sign gives a root."
+   "Intermediate Value Theorem: f continuous on [a, b] takes every value between f(a) and f(b). A change of sign gives a root.",
+   "Metric spaces: closed means that all limit points are inside. In ℝⁿ, compact means closed and bounded (Heine–Borel)."
   ],
   "cards": [
    [
@@ -214,7 +215,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.13, December 2026: added the rules of differentiation to the opening section (teach_prereq_refresh.py; checked in verify_prereq_refresh.py). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: added the Intermediate Value Theorem, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
+ "provenance": "v1.14, December 2026: added the optional sections “Metric spaces: distance, open sets and completeness”, “Compact sets and the Heine–Borel theorem” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v1.13, December 2026: added the rules of differentiation to the opening section (teach_prereq_refresh.py; checked in verify_prereq_refresh.py). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: added the Intermediate Value Theorem, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: statements corrected after a second reading of every lesson. v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: difference quotients, discontinuity types, Rolle, MVT, theorem nesting; computed with numpy. GPT-authored draft, 12 November 2026. Exact examples include |x| at zero, piecewise continuity at 2, and MVT for x² on [1,3]. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -2387,6 +2388,346 @@
       }
      ],
      "caption": "f = x² on [1, 3]: the average slope is 8/2 = 4, and f′(c) = 2c = 4 gives c = 2."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "metric",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 8,
+   "title": "Metric spaces: distance, open sets and completeness",
+   "objective": "Decide whether a set is open or closed, and whether a space is complete.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Distance on any set",
+     "body": "A metric d gives a distance between any two points of a set X. It must satisfy three rules.\n    d(x, y) ≥ 0, and d(x, y) = 0 only when x = y\n    d(x, y) = d(y, x)\n    d(x, z) ≤ d(x, y) + d(y, z).\nA set with a metric is a metric space. The points may be numbers, vectors or functions."
+    },
+    {
+     "t": "step",
+     "h": "Several distances on the same set",
+     "body": "On the line, the usual distance is |x − y|. In the plane there are three common choices for the distance from (0, 0) to (x, y):\n    √(x² + y²), |x| + |y| and max(|x|, |y|).\nOn any set, the discrete metric puts d(x, y) = 1 for every two different points."
+    },
+    {
+     "t": "def",
+     "h": "Balls, open sets and closed sets",
+     "body": "The ball B(a, r) is the set of points whose distance from a is less than r.\nA set is OPEN if around each of its points there is a ball that stays inside the set. A set is CLOSED if its complement is open.\nOn the line (0, 1) is open, [0, 1] is closed, and [0, 1) is neither. The empty set and the whole space are both."
+    },
+    {
+     "t": "def",
+     "h": "Limit points",
+     "body": "x is a limit point of A if every ball around x contains a point of A other than x. A set is closed exactly when it contains all its limit points.\nTake A = {1, 1/2, 1/3, 1/4, …}. Its only limit point is 0, which is not in A. So A is not closed, but A together with 0 is closed."
+    },
+    {
+     "t": "formula",
+     "h": "Unions and intersections",
+     "body": "Any union of open sets is open. The intersection of FINITELY many open sets is open.\nInfinitely many can fail. The intervals (−1/n, 1/n), for n = 1, 2, 3, …, have only the point 0 in common, and {0} is not open."
+    },
+    {
+     "t": "def",
+     "h": "Completeness",
+     "body": "A space is complete if every Cauchy sequence converges to a point OF THE SPACE.\nThe real line is complete. The rational numbers are not: 1, 1.4, 1.41, 1.414, … is a Cauchy sequence of rationals, but its limit √2 is not rational. The interval (0, 1) is not complete either, because 1/n leaves it in the limit."
+    },
+    {
+     "t": "trap",
+     "h": "Open and closed depend on the space",
+     "body": "Inside the space X = [0, 2], the set [0, 1) is open. A small ball around 0 contains only points of X, and none of them is negative.\n\"Not open\" does not mean closed. A set can be both, or neither."
+    }
+   ],
+   "ask": {
+    "q": "Is the set of all integers closed in the real line? Is it open?",
+    "nudge": "Look for limit points, and for a small ball around 3."
+   },
+   "visuals": [
+    {
+     "id": "balls",
+     "kind": "chart",
+     "title": "The points at distance 1 from the centre, in three metrics",
+     "alt": "Three closed curves around (0, 0): a circle, a square standing on a corner, and a square with sides parallel to the axes. The curves are nested and meet at (1, 0), (0, 1), (−1, 0) and (0, −1).",
+     "at": 1,
+     "type": "line",
+     "series": [
+      {
+       "label": "√(x² + y²) = 1",
+       "x": [
+        1.0,
+        0.996195,
+        0.984808,
+        0.965926,
+        0.939693,
+        0.906308,
+        0.866025,
+        0.819152,
+        0.766044,
+        0.707107,
+        0.642788,
+        0.573576,
+        0.5,
+        0.422618,
+        0.34202,
+        0.258819,
+        0.173648,
+        0.087156,
+        0.0,
+        -0.087156,
+        -0.173648,
+        -0.258819,
+        -0.34202,
+        -0.422618,
+        -0.5,
+        -0.573576,
+        -0.642788,
+        -0.707107,
+        -0.766044,
+        -0.819152,
+        -0.866025,
+        -0.906308,
+        -0.939693,
+        -0.965926,
+        -0.984808,
+        -0.996195,
+        -1.0,
+        -0.996195,
+        -0.984808,
+        -0.965926,
+        -0.939693,
+        -0.906308,
+        -0.866025,
+        -0.819152,
+        -0.766044,
+        -0.707107,
+        -0.642788,
+        -0.573576,
+        -0.5,
+        -0.422618,
+        -0.34202,
+        -0.258819,
+        -0.173648,
+        -0.087156,
+        -0.0,
+        0.087156,
+        0.173648,
+        0.258819,
+        0.34202,
+        0.422618,
+        0.5,
+        0.573576,
+        0.642788,
+        0.707107,
+        0.766044,
+        0.819152,
+        0.866025,
+        0.906308,
+        0.939693,
+        0.965926,
+        0.984808,
+        0.996195,
+        1.0
+       ],
+       "y": [
+        0.0,
+        0.087156,
+        0.173648,
+        0.258819,
+        0.34202,
+        0.422618,
+        0.5,
+        0.573576,
+        0.642788,
+        0.707107,
+        0.766044,
+        0.819152,
+        0.866025,
+        0.906308,
+        0.939693,
+        0.965926,
+        0.984808,
+        0.996195,
+        1.0,
+        0.996195,
+        0.984808,
+        0.965926,
+        0.939693,
+        0.906308,
+        0.866025,
+        0.819152,
+        0.766044,
+        0.707107,
+        0.642788,
+        0.573576,
+        0.5,
+        0.422618,
+        0.34202,
+        0.258819,
+        0.173648,
+        0.087156,
+        0.0,
+        -0.087156,
+        -0.173648,
+        -0.258819,
+        -0.34202,
+        -0.422618,
+        -0.5,
+        -0.573576,
+        -0.642788,
+        -0.707107,
+        -0.766044,
+        -0.819152,
+        -0.866025,
+        -0.906308,
+        -0.939693,
+        -0.965926,
+        -0.984808,
+        -0.996195,
+        -1.0,
+        -0.996195,
+        -0.984808,
+        -0.965926,
+        -0.939693,
+        -0.906308,
+        -0.866025,
+        -0.819152,
+        -0.766044,
+        -0.707107,
+        -0.642788,
+        -0.573576,
+        -0.5,
+        -0.422618,
+        -0.34202,
+        -0.258819,
+        -0.173648,
+        -0.087156,
+        -0.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "|x| + |y| = 1",
+       "x": [
+        1.0,
+        0.0,
+        -1.0,
+        0.0,
+        1.0
+       ],
+       "y": [
+        0.0,
+        1.0,
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "style": "alt"
+      },
+      {
+       "label": "max(|x|, |y|) = 1",
+       "x": [
+        1.0,
+        1.0,
+        -1.0,
+        -1.0,
+        1.0
+       ],
+       "y": [
+        -1.0,
+        1.0,
+        1.0,
+        -1.0,
+        -1.0
+       ],
+       "style": "aux"
+      }
+     ],
+     "equal": true,
+     "xlab": "x",
+     "ylab": "y",
+     "caption": "A ball is round only for the usual distance. All three metrics have the same open sets."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "heineborel",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 7,
+   "title": "Compact sets and the Heine–Borel theorem",
+   "objective": "Recognise a compact set, and use what compactness gives.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Covering a set with open sets",
+     "body": "An open cover of K is a collection of open sets that together contain K. K is COMPACT if from every open cover you can keep finitely many of the sets and still cover K."
+    },
+    {
+     "t": "formula",
+     "h": "The Heine–Borel theorem",
+     "body": "For a set K of real numbers, or of points in ℝⁿ:\n    K is compact exactly when K is closed AND bounded.\nSo [0, 1] is compact, and so is [0, 1] ∪ [3, 4]."
+    },
+    {
+     "t": "step",
+     "h": "Bounded, but not closed",
+     "body": "Cover (0, 1] by the open intervals (1/n, 2), for n = 1, 2, 3, …. Every point of (0, 1] lies in one of them.\nKeep finitely many, and let N be the largest n you kept. Together they give only (1/N, 2), and the point 1/(2N) is missing. So (0, 1] is not compact."
+    },
+    {
+     "t": "step",
+     "h": "Closed, but not bounded",
+     "body": "Cover [0, ∞) by the intervals (−1, n). Finitely many of them reach only up to the largest n. So [0, ∞) is not compact."
+    },
+    {
+     "t": "formula",
+     "h": "What compactness gives",
+     "body": "Let K be compact and f continuous on K. Then f is bounded, f takes a largest and a smallest value on K, and f is uniformly continuous on K.\nEvery sequence in K also has a subsequence that converges to a point of K.\nIn words: nothing can escape, neither to infinity nor to a missing end point."
+    },
+    {
+     "t": "trap",
+     "h": "The theorem is about ℝⁿ",
+     "body": "In every metric space a compact set is closed and bounded. The reverse can fail outside ℝⁿ.\nTake an infinite set with the discrete metric. It is closed, and no distance is above 1, so it is bounded. Cover it by its single points, which are open sets here. No finite part covers it."
+    }
+   ],
+   "ask": {
+    "q": "Which of these is compact: [0, 1] ∪ [3, 4], the set {1, 1/2, 1/3, …}, or the rationals in [0, 1]?",
+    "nudge": "All three are bounded. Which one contains all its limit points?"
+   },
+   "visuals": [
+    {
+     "id": "three-sets",
+     "kind": "compare",
+     "title": "Which of the three is compact?",
+     "alt": "Three columns. [0, 1] is closed and bounded, so compact. (0, 1] is bounded but not closed. [0, ∞) is closed but not bounded.",
+     "at": 3,
+     "cols": [
+      {
+       "h": "[0, 1]",
+       "tone": "ok",
+       "items": [
+        "closed",
+        "bounded",
+        "compact"
+       ]
+      },
+      {
+       "h": "(0, 1]",
+       "tone": "bad",
+       "items": [
+        "not closed: 0 is missing",
+        "bounded",
+        "not compact"
+       ]
+      },
+      {
+       "h": "[0, ∞)",
+       "tone": "bad",
+       "items": [
+        "closed",
+        "not bounded",
+        "not compact"
+       ]
+      }
+     ],
+     "caption": "Compact needs both conditions."
     }
    ]
   },

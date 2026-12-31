@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → MGFs, cumulants and central moments",
  "engine": "B",
  "engineName": "Probability — moments and generating functions",
- "version": "1.11",
+ "version": "1.12",
  "status": "approved",
  "estMin": 116,
  "overview": {
@@ -116,7 +116,8 @@
    "μ₄=κ₄+3κ₂².",
    "M_{aX+b}(t)=e^{bt}M_X(at).",
    "Poisson cumulants all equal λ.",
-   "Data (divisor n): variance = mean of squares − square of mean; |mean − median| ≤ s ≤ R/2."
+   "Data (divisor n): variance = mean of squares − square of mean; |mean − median| ≤ s ≤ R/2.",
+   "Power series family: P(X = x) = aₓθˣ/f(θ), mean μ = θf′/f, variance θ dμ/dθ."
   ],
   "cards": [
    [
@@ -209,7 +210,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.11, December 2026: added a worked mean and variance to the opening section (teach_prereq_refresh.py; checked in verify_prereq_refresh.py). v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: added the mean, median and spread of a data set, with an exercise, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
+ "provenance": "v1.12, December 2026: added the optional sections “The power series family” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v1.11, December 2026: added a worked mean and variance to the opening section (teach_prereq_refresh.py; checked in verify_prereq_refresh.py). v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: added the mean, median and spread of a data set, with an exercise, which its questions need (teach_gaps2.py; numbers asserted in verify_lesson_gaps2.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr4.py): cumulants against central moments for the exponential, the additivity of Poisson cumulant functions, the exponential MGF up to its pole and the standardised fourth cumulant of five laws. Asserts kappa = 1, 1, 2, 6 and mu = 0, 1, 2, 9 with mu4 = kappa4 + 3 kappa2^2, K additivity, and the uniform value -6/5. Original syllabus-aligned lesson authored 12 November 2026. Poisson, binomial, exponential and normal anchors were derived by differentiating the relevant log-MGFs. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1507,6 +1508,189 @@
       }
      ],
      "caption": "Poisson(3): every cumulant is 3, so the fourth central moment is 3 + 3 × 3² = 30."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "powerseries",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 8,
+   "title": "The power series family",
+   "objective": "Write a count distribution as a power series and read off its mean and variance.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "One form for many distributions",
+     "body": "Take numbers a₀, a₁, a₂, … that are not negative, and let f(θ) = Σ aₓθˣ be finite for some θ > 0. Then\n    P(X = x) = aₓθˣ/f(θ)\nfor x = 0, 1, 2, … is a power series distribution. f(θ) is the sum that makes the total 1."
+    },
+    {
+     "t": "formula",
+     "h": "Mean and variance from f",
+     "body": "    E(X) = μ = θf′(θ)/f(θ)\n    Var(X) = θ dμ/dθ.\nIn words: differentiate, then multiply by θ. The moment generating function is f(θeᵗ)/f(θ)."
+    },
+    {
+     "t": "step",
+     "h": "The Poisson case",
+     "body": "f(θ) = e^θ, with aₓ = 1/x!. Then μ = θe^θ/e^θ = θ, and Var(X) = θ × 1 = θ."
+    },
+    {
+     "t": "step",
+     "h": "The binomial case",
+     "body": "f(θ) = (1 + θ)ⁿ, with aₓ equal to the binomial coefficient. Here θ = p/(1 − p) is the ODDS.\n    μ = nθ/(1 + θ) = np.\nFor n = 10 and θ = 1/3, p = 1/4 and the mean is 2.5."
+    },
+    {
+     "t": "step",
+     "h": "A new member: the logarithmic series",
+     "body": "f(θ) = −ln(1 − θ), with aₓ = 1/x for x = 1, 2, 3, … and 0 < θ < 1. For θ = 0.5, f = 0.6931.\n    P(X = 1) = 0.5/0.6931 = 0.721\n    μ = θ/((1 − θ)f(θ)) = 1/0.6931 = 1.443.\nIt is used for the number of individuals found per species."
+    },
+    {
+     "t": "formula",
+     "h": "Estimation",
+     "body": "For a sample of size n, the sum of the observations is sufficient for θ, since the likelihood is a constant times θ^(sum)/f(θ)ⁿ. The family is a one-parameter exponential family with natural parameter ln θ.\nThe maximum likelihood estimate solves μ(θ) = x̄."
+    },
+    {
+     "t": "trap",
+     "h": "θ is not always the usual parameter",
+     "body": "For the binomial θ is the odds p/(1 − p). For the geometric and the negative binomial, counting failures, θ = 1 − p. Change back to p at the end."
+    }
+   ],
+   "table": {
+    "caption": "Members of the power series family",
+    "head": [
+     "Distribution",
+     "f(θ)",
+     "θ",
+     "Mean"
+    ],
+    "rows": [
+     [
+      "Poisson",
+      "e^θ",
+      "the mean λ",
+      "θ"
+     ],
+     [
+      "Binomial",
+      "(1 + θ)ⁿ",
+      "p/(1 − p)",
+      "nθ/(1 + θ)"
+     ],
+     [
+      "Negative binomial, failures before the r-th success",
+      "(1 − θ)^(−r)",
+      "1 − p",
+      "rθ/(1 − θ)"
+     ],
+     [
+      "Logarithmic series",
+      "−ln(1 − θ)",
+      "θ",
+      "θ/((1 − θ)f(θ))"
+     ]
+    ]
+   },
+   "ask": {
+    "q": "For which f(θ) are the mean and the variance equal for every θ?",
+    "nudge": "Var = θ dμ/dθ must equal μ. Try μ = cθ."
+   },
+   "visuals": [
+    {
+     "id": "log-series",
+     "kind": "chart",
+     "title": "The logarithmic series distribution",
+     "alt": "Bars for x = 1 to 8. With θ = 0.5 the first bar is 0.721. With θ = 0.8 the first bar is lower and the tail is longer.",
+     "at": 4,
+     "type": "bar",
+     "series": [
+      {
+       "label": "P(X = x)",
+       "y": [
+        0.721348,
+        0.180337,
+        0.060112,
+        0.022542,
+        0.009017,
+        0.003757,
+        0.00161,
+        0.000704
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0
+     ],
+     "xlab": "x",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.9,
+     "ms": 1300,
+     "frames": [
+      {
+       "label": "θ = 0.3",
+       "series": [
+        {
+         "y": [
+          0.841102,
+          0.126165,
+          0.025233,
+          0.005677,
+          0.001363,
+          0.000341,
+          8.8e-05,
+          2.3e-05
+         ]
+        }
+       ],
+       "note": "P(X = 1) = 0.841 and the mean is 1.20."
+      },
+      {
+       "label": "θ = 0.5",
+       "series": [
+        {
+         "y": [
+          0.721348,
+          0.180337,
+          0.060112,
+          0.022542,
+          0.009017,
+          0.003757,
+          0.00161,
+          0.000704
+         ]
+        }
+       ],
+       "note": "P(X = 1) = 0.721 and the mean is 1.44."
+      },
+      {
+       "label": "θ = 0.8",
+       "series": [
+        {
+         "y": [
+          0.497068,
+          0.198827,
+          0.106041,
+          0.063625,
+          0.04072,
+          0.027147,
+          0.018615,
+          0.01303
+         ]
+        }
+       ],
+       "note": "P(X = 1) = 0.497 and the mean is 2.49."
+      }
+     ],
+     "caption": "A larger θ gives more weight to large values. The most likely value is always 1."
     }
    ]
   },

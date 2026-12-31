@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Two independent samples → Mann–Whitney U",
  "engine": "B",
  "engineName": "Pool observations, rank together, compare rank sums.",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 96,
  "overview": {
@@ -115,7 +115,8 @@
    "E(U)=n₁n₂/2; no-tie Var(U)=n₁n₂(N+1)/12.",
    "Tie correction factor: 1−Σ(t³−t)/(N³−N).",
    "Z=(U−E(U))/√Var(U), with continuity correction if specified.",
-   "Median/location interpretation needs similarly shaped distributions."
+   "Median/location interpretation needs similarly shaped distributions.",
+   "Median test: count above the overall median in each sample, then chi-square with k − 1 df."
   ],
   "cards": [
    [
@@ -215,7 +216,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70. June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
+ "provenance": "v1.11, December 2026: added the optional sections “The median test” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: long answers, problems and explanations cut into short paragraphs (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design compare, pooled ranking grid, pair-count grid, exam-data strip, E(U) steps, exact U null; verified rank sums 9.5 and 11.5, U1 3.5 and U2 5.5, exam rank sums add to 465, exact null mean 8, variance 12, P(U<=1)=2/70. June 2026 Paper 2 Q42 anchor: two independent groups of 15 executives. Full 30 scores are ranked together using average ranks for ties. Exact-rank computation gives R_ES=152.5, R_LC=312.5, U_ES=32.5, U_LC=192.5 and min(U)=32.5. Checks: pooled rank total 465 and U sum 225. Verification independently sorts and assigns rational average ranks. Null mean, no-tie variance and tie correction are asserted. Candidate response details are excluded. The Q42 anchor tests the independent two-sample design and the U statistic. The ten module variants cover the observed U value, U sum, null moments, ties, pooled rank total, paired-test contrast, Kruskal–Wallis contrast, rank-sum conversion and ordinal scale. Q33 is a parametric test-matching item and is not treated as a Non-parametric anchor.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1468,6 +1469,88 @@
      ],
      "caption": "The stronger statement needs the stronger condition. Write the condition down.",
      "at": 2
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "mediantest",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 8,
+   "title": "The median test",
+   "objective": "Compare the centres of two or more samples by counting above and below.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The idea",
+     "body": "H₀: the samples come from populations with the same median. Pool all observations and find the overall median. In each sample count how many lie above it. Under H₀ about half of each sample should."
+    },
+    {
+     "t": "step",
+     "h": "Example: the counts",
+     "body": "Sample A: 12, 15, 17, 18, 21, 24, 25, 28. Sample B: 9, 10, 11, 13, 14, 16, 19, 20.\nThe 16 values in order have 16 and 17 in the middle, so the overall median is 16.5.\nAbove it: 6 of the 8 values of A and 2 of the 8 values of B."
+    },
+    {
+     "t": "formula",
+     "h": "The statistic",
+     "body": "The counts above and not above form a 2 × 2 table, tested by chi-square with 1 df:\n    χ² = N(ad − bc)²/(product of the four margins) = 16(6 × 6 − 2 × 2)²/8⁴ = 4.0.\nThe 5% point is 3.841."
+    },
+    {
+     "t": "assume",
+     "h": "Small samples: use the exact test",
+     "body": "With 8 values per sample the chi-square approximation is rough. With the continuity correction χ² is 2.25. Given the margins, the count above in A is hypergeometric. The exact two-sided P-value is 0.132.\nSo the difference is NOT significant at 5%, although 4.0 is above 3.841."
+    },
+    {
+     "t": "step",
+     "h": "Several samples",
+     "body": "With k samples, use a 2 × k table with k − 1 df. Three samples of 10 have 8, 5 and 2 values above the overall median, where 5 are expected.\n    χ² = 2 × (9 + 0 + 9)/5 = 7.2 with 2 df.\nThe 5% point is 5.991, so the medians differ."
+    },
+    {
+     "t": "step",
+     "h": "Compared with the Mann–Whitney test",
+     "body": "The median test uses only \"above or below\". The Mann–Whitney test uses the ranks, and so more of the information. On these data U = 52 and its exact two-sided P-value is 0.038.\nFor normal populations the asymptotic relative efficiency, compared with the t test, is 2/π = 0.64 for the median test and 3/π = 0.95 for Mann–Whitney. The median test does better when the tails are very heavy, or when extreme values are known only as \"large\"."
+    },
+    {
+     "t": "trap",
+     "h": "Values equal to the median",
+     "body": "Count them as \"not above\", and do so in every sample. Decide this before you look at the result."
+    }
+   ],
+   "ask": {
+    "q": "Two samples of 20 have 14 and 6 values above the overall median. What is χ² without a correction?",
+    "nudge": "The table is 14, 6 and 6, 14, with N = 40 and all margins 20."
+   },
+   "visuals": [
+    {
+     "id": "above",
+     "kind": "grid",
+     "title": "Counts above and not above the overall median 16.5",
+     "alt": "A 2 by 2 table. Sample A has 6 above and 2 not above. Sample B has 2 above and 6 not above.",
+     "at": 1,
+     "rows": [
+      [
+       "6",
+       "2"
+      ],
+      [
+       "2",
+       "6"
+      ]
+     ],
+     "rowh": [
+      "A",
+      "B"
+     ],
+     "colh": [
+      "above",
+      "not above"
+     ],
+     "tones": {
+      "6": "ac",
+      "2": "och"
+     },
+     "caption": "Under H₀ each cell should be near 4."
     }
    ]
   },
