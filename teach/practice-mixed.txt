@@ -1,0 +1,247 @@
+// Mixed-topic questions: each needs ideas from two modules. They are new practice, not past questions. verify_mixed_practice.R checks every figure.
+== probability_mixed_practice
+# mix-probability-1 probability-t1.order
+Q Find the multiple that makes the mean equal to θ, then the variance of that multiple.
+W X₍₄₎/θ is the 4th of 5 uniform order statistics, so it is Beta(4, 5 − 4 + 1) = Beta(4, 2).
+W Its mean is 4/6 = 2/3, so (3/2)X₍₄₎ is unbiased for θ.
+W The variance of Beta(4, 2) is 4 × 2/(6² × 7) = 8/252 = 2/63.
+W The variance of the estimator is (3/2)² × (2/63)θ² = θ²/14.
+= 2.25*4*2/(36*7)
+A [4*2/(36*7)] This is the variance of X₍₄₎ itself. The unbiased estimator is 3/2 times X₍₄₎.
+B [1/(5*7)] This is the variance of the unbiased estimator (6/5) × the largest value, not of the one built on X₍₄₎.
+D [1.5*2/63] The variance is multiplied by 3/2 only once. A constant comes out of a variance squared.
+# mix-probability-2 probability-t8.joint
+Q Draw the part of the triangle x < y that lies below the line x + y = 1, then integrate the density over it.
+W In the region y is above x and below 1 − x, which needs x < 1/2.
+W Integrate over y first: ∫ 8xy dy from x to 1 − x is 4x[(1 − x)² − x²] = 4x(1 − 2x).
+W Integrate over x from 0 to 1/2: 4[1/8 − 2/24] = 4 × 1/24 = 1/6.
+= integ(x=>4*x*((1-x)**2-x*x),0,0.5)
+B [8/24] This integrates over the whole triangle x + y ≤ 1. Only the half with x < y carries density.
+C [1/4] This is the area of the region. The density is not constant, so area is not probability.
+D [0.25/0.5] This is the region's share of the area of the triangle x < y, which would be right for a uniform density.
+== inference_mixed_practice
+# mix-inference-1 inference-t3.umvue
+Q Start from an indicator that is unbiased, then average it given the sufficient statistic.
+W The indicator of X₁ = 1 is unbiased for λe^(−λ).
+W T = X₁ + X₂ + X₃ is complete and sufficient, so the UMVUE is P(X₁ = 1 | T).
+W Given T = 4, each of the 4 events falls in X₁ with probability 1/3, so X₁ is Binomial(4, 1/3).
+W P(X₁ = 1 | T = 4) = 4 × (1/3) × (2/3)³ = 32/81.
+= C(4,1)*(1/3)*(2/3)**3
+A [(2/3)**4] This is P(X₁ = 0 | total 4), which estimates e^(−λ).
+B [(1/3)*(2/3)**3] The binomial coefficient 4 is missing: any one of the 4 events may be the one in X₁.
+C [C(4,2)*(1/3)**2*(2/3)**2] This is P(X₁ = 2 | total 4), which estimates P(X = 2).
+# mix-inference-2 inference-t4.mle
+Q Write the part of the log-likelihood that contains the means, then minimise it on the line μ₁ + μ₂ = 6.
+W Up to constants, −2 log L = (3 − μ₁)²/1 + (5 − μ₂)²/4.
+W Lagrange's condition gives (3 − μ₁)/1 = (5 − μ₂)/4 = k.
+W Then 3 − μ₁ = k and 5 − μ₂ = 4k. Adding them, 8 − 6 = 5k, so k = 0.4.
+W μ₁ = 3 − 0.4 = 2.6 and μ₂ = 5 − 1.6 = 3.4, which add up to 6.
+= 3-(3+5-6)*1/(1+4)
+A [3-(3+5-6)/2] This takes half of the excess 2 from each value. Y has the larger variance, so it should give up more.
+C [3-2*4/5] The shares are the wrong way round: this takes 4/5 of the excess from X.
+D [3] This ignores the restriction. With μ₂ = 5 the means would add up to 8.
+== regression_mixed_practice
+# mix-regression-1 regression-t1.chisq
+Q Use the mean of a quadratic form: a trace part and a part from the mean.
+W For y with mean m and covariance σ²I, E(y′Hy) = σ² trace(H) + m′Hm.
+W H is symmetric and idempotent, so trace(H) = rank(H) = 4, and the first part is 2 × 4 = 8.
+W HX = X, so m′Hm = (Xβ)′(Xβ) = 30.
+W The sum is 8 + 30 = 38.
+= 2*4+30
+B [2*4] This is only the error part σ² × rank. The mean Xβ also contributes.
+C [4+30] The error variance 2 is missing from the first part.
+D [2*10+30] This is E(y′y). The trace of H is its rank 4, not the number of observations.
+# mix-regression-2 multivariate-t1.mvn
+Q Find the conditional variance of Y given both X₁ and X₂.
+W The regression of Y on X₁ and X₂ is the conditional mean, with slopes b that solve b₁ + 0.5b₂ = 0.8 and 0.5b₁ + b₂ = 0.7.
+W Solving gives b₁ = (0.8 − 0.35)/0.75 = 0.6 and b₂ = (0.7 − 0.4)/0.75 = 0.4.
+W The explained variance is 0.6 × 0.8 + 0.4 × 0.7 = 0.76. Since Var(Y) = 1, this is also R².
+W The error variance is 1 − 0.76 = 0.24.
+= det([[1,0.8,0.7],[0.8,1,0.5],[0.7,0.5,1]])/det([[1,0.5],[0.5,1]])
+A [0.6*0.8+0.4*0.7] This is the part explained, R². The error variance is what is left of 1.
+B [1-0.8**2] This uses X₁ alone. X₂ explains some more.
+D [1-0.7**2] This uses X₂ alone. X₁ explains some more.
+== stochastic_mixed_practice
+# mix-stochastic-1 stochastic-t1.nstep
+Q Write the n-step probability with the two eigenvalues, then put n = 3.
+W Every entry of Pⁿ has the form a + b × 0.5ⁿ, because the eigenvalues are 1 and 0.5.
+W As n grows, p₁₁(n) tends to a, the stationary probability 0.2/(0.2 + 0.3) = 0.4.
+W At n = 0, p₁₁ = 1, so b = 0.6.
+W p₁₁(3) = 0.4 + 0.6 × 0.125 = 0.475.
+= mul(mul([[0.7,0.3],[0.2,0.8]],[[0.7,0.3],[0.2,0.8]]),[[0.7,0.3],[0.2,0.8]])[0][0]
+A [0.7**3] This is the chance of never leaving state 1 in 3 steps. The chain may leave and come back.
+C [0.2/(0.2+0.3)] This is the long-run probability. After 3 steps the start still matters.
+D [0.4+0.6*0.5**2] This is the probability after 2 steps.
+# mix-stochastic-2 stochastic-t5.poisson
+Q Find the distribution of the waiting time T, then choose c so that E(c/T) = λ.
+W The time of the 5th event is the sum of 5 independent exponential gaps, so T is gamma with shape 5 and rate λ.
+W For shape 5, E(1/T) = λ/(5 − 1) = λ/4.
+W So c = 4 makes E(c/T) = λ.
+W The estimate is 4/10 = 0.4.
+= 1/(integ(t=>t**3*exp(-t)/24,0,60)*10)
+A [5/10] This is the maximum likelihood estimate 5/T. Its mean is 5λ/4, which is too large.
+B [10/5] This is the average gap between events, which estimates 1/λ.
+C [10/4] This is 10/4 upside down. The 4 belongs on top.
+== timeseries_mixed_practice
+# mix-timeseries-1 timeseries-t4.acvf
+Q Find the variance of the series itself, then standardise 5.
+W A stationary AR(1) has variance σ²/(1 − φ²) = 16/0.64 = 25.
+W Xₜ is a sum of normal shocks, so it is N(0, 25), with standard deviation 5.
+W P(Xₜ > 5) = P(Z > 5/5) = P(Z > 1).
+= 5/sqrt(16/(1-0.36))
+B [5/4] This uses the standard deviation 4 of the shock eₜ. The series itself varies more.
+C [(5-0.6*5)/4] This is the probability when Xₜ₋₁ = 5 is known. Nothing is given about the past here.
+D [5/sqrt(16/(1-0.6))] This divides 16 by 1 − 0.6. The variance divides by 1 − 0.6².
+# mix-timeseries-2 multivariate-t3.covariance
+Q Find the variance and the covariance of neighbours, then add up all the terms of the variance of a sum.
+W The variance is γ₀ = 1 + 0.5² = 1.25.
+W Neighbours share one shock, so γ₁ = 0.5. Values two or more apart share none.
+W The sum has variance 4 × 1.25 + 2 × 3 × 0.5 = 5 + 3 = 8, because there are 3 neighbouring pairs.
+W The average has variance 8/16 = 0.5.
+= total(mul([[1,1,1,1]],[[1.25,0.5,0,0],[0.5,1.25,0.5,0],[0,0.5,1.25,0.5],[0,0,0.5,1.25]])[0])/16
+A [1.25/4] This is γ₀/4, which would be right if the four values were uncorrelated.
+B [(4*1.25+3*0.5)/16] Each covariance is counted once. In the variance of a sum it appears twice.
+C [(4*1.25+2*4*0.5)/16] This counts 4 neighbouring pairs. Four values in a row have 3.
+== maths_mixed_practice
+# mix-maths-1 probability-t8.classical
+Q Turn “singular” into a condition on the four entries, then find its probability.
+W With rows (a, b) and (c, d), the matrix is singular when ad − bc = 0, that is ad = bc.
+W ad = 1 needs both entries to be 1, so P(ad = 1) = 1/4. The same holds for bc, and the two products are independent.
+W P(both 0) = (3/4)² = 9/16 and P(both 1) = (1/4)² = 1/16.
+W The sum is 10/16 = 5/8.
+= [0,1].flatMap(a=>[0,1].flatMap(b=>[0,1].flatMap(c=>[0,1].map(d=>a*d===b*c?1:0)))).reduce((x,y)=>x+y)/16
+A [2*(1/4)*(3/4)] This is the probability that the determinant is not zero.
+B [(3/4)**2] This counts only ad = bc = 0. The case ad = bc = 1 is also singular.
+D [1/2] This treats each product as a fair coin. A product is 1 only with probability 1/4.
+# mix-maths-2 probability-t9.clt
+Q See the expression as a probability, then use its limiting distribution.
+W e⁻ⁿnᵏ/k! is the probability that a Poisson variable with mean n equals k.
+W So the expression is P(S ≤ n), where S is Poisson with mean n.
+W S is a sum of n independent Poisson(1) variables, so (S − n)/√n tends to a standard normal Z.
+W P(S ≤ n) = P((S − n)/√n ≤ 0), which tends to P(Z ≤ 0) = 1/2.
+= Phi(0)
+A [1] The full series for eⁿ would give 1. Here the sum stops at the term nⁿ/n!, and the terms after it do not become negligible.
+C [0] Each single term tends to 0, but the number of terms grows with n.
+D This would come from a single factor such as (1 − 1/n)ⁿ. No such factor is in this sum.
+== multivariate_mixed_practice
+# mix-multivariate-1 multivariate-t3.pca
+Q Write the variance as a quadratic form in (a, b) and maximise it over unit vectors.
+W The variance is 5a² + 4ab + 2b², the quadratic form of the covariance matrix [[5, 2], [2, 2]].
+W Over unit vectors its largest value is the largest eigenvalue.
+W The eigenvalues have sum 7 and product 10 − 4 = 6, so they are 6 and 1.
+W The largest variance is 6, reached at (a, b) = (2, 1)/√5. Check: (5 × 4 + 4 × 2 + 2 × 1)/5 = 30/5 = 6.
+= max(...Array.from({length:20001},(_,i)=>{const t=PI*i/20000;return 5*cos(t)**2+4*sin(t)*cos(t)+2*sin(t)**2}))
+B [5] This puts all the weight on X₁. Some weight on X₂ does better, because the two move together.
+C [(5+2+2*2)/2] This uses equal weights a = b = 1/√2, which is not the best direction.
+D [5+2+2*2] This is the variance of X₁ + X₂, where a² + b² = 2.
+# mix-multivariate-2 multivariate-t8.discriminant
+Q Find how far apart the means are in standard-deviation units, then how far the boundary is from one mean.
+W Δ² = 6²/4 + 12²/9 = 9 + 16 = 25, so Δ = 5.
+W With equal priors and costs, the best rule picks the nearer mean, so the boundary is halfway.
+W Along the line joining the means, the score of an individual is normal with standard deviation 1 on the Δ scale.
+W The error is P(Z > Δ/2) = P(Z > 2.5).
+= sqrt(36/4+144/9)/2
+A [sqrt(36/4+144/9)] This uses the whole distance Δ = 5. The boundary lies halfway between the means.
+B [25/4] This divides Δ² = 25 by 4. The rule needs Δ/2, with Δ and not its square.
+C [(6/2+12/3)/2] This adds the two standardised differences 3 and 4. They combine as √(3² + 4²) = 5.
+== rprog_mixed_practice
+# mix-rprog-1 rprog-t4.matrix
+Q Write out the matrix row by row, then find the two-step probability from state 1 to state 2.
+W byrow = TRUE fills the rows: the first row is (0.5, 0.5) and the second is (0.2, 0.8).
+W P %*% P is the matrix product, which holds the two-step probabilities.
+W Entry [1, 2] is 0.5 × 0.5 + 0.5 × 0.8 = 0.25 + 0.4 = 0.65.
+= mul([[0.5,0.5],[0.2,0.8]],[[0.5,0.5],[0.2,0.8]])[0][1]
+A [0.5*0.5] This is (P * P)[1, 2]. The operator * multiplies entry by entry.
+B [0.5*0.2+0.2*0.8] This fills the matrix by columns, as R does without byrow = TRUE.
+D [0.5] This is P[1, 2], the probability for one step.
+# mix-rprog-2 rprog-t2.loops
+Q Say what one pass of the loop adds to s, then find the mean of that quantity.
+W Each pass adds the largest of 4 uniform numbers to s.
+W After the loop, s/10000 is the average of 10000 such values. By the law of large numbers it is close to their mean.
+W The largest of n uniform numbers has mean n/(n + 1), which is 4/5 = 0.8.
+= integ(x=>x*4*x**3,0,1)
+A [1/2] This is the mean of a single uniform number. The code keeps the largest of 4.
+C [1/5] This is the mean of the smallest of 4, which min would give.
+D [3/5] This is the mean of the second largest of 4.
+== sampling_mixed_practice
+# mix-sampling-1 sampling-t10.srs
+Q Find the standard error of ȳ for sampling without replacement, then carry it through the function log.
+W The sampling fraction is 36/100, so the correction factor is 1 − 0.36 = 0.64.
+W Var(ȳ) = 0.64 × 900/36 = 16, so the standard error of ȳ is 4.
+W The delta method multiplies by the derivative of log at the mean, 1/50.
+W The result is 4/50 = 0.08.
+= sqrt((1-36/100)*900/36)/50
+B [30/sqrt(36)/50] The finite population correction is missing. More than a third of the population is in the sample.
+C [sqrt(0.64*900/36)] This is the standard error of ȳ itself. The delta method then divides by the mean.
+D [30/50] This is S divided by the mean, for a single unit and not for the average of 36.
+# mix-sampling-2 sampling-t2.stratified
+Q Minimise the variance with the cost held fixed. That gives the ratio of the two sizes.
+W The variance is Σ W²S²/n (leaving out terms without n), and the cost is Σ cn.
+W Lagrange's condition is W²S²/n² = kc in every stratum, so n is proportional to WS/√c.
+W The first stratum gives 0.6 × 10/√1 = 6, and the second gives 0.4 × 30/√4 = 6.
+W The ratio is 1 : 1, so 120 units split into 60 and 60.
+= 120*(0.6*10/1)/(0.6*10/1+0.4*30/2)
+A [120*0.6] This is proportional allocation. It ignores the spread and the cost.
+B [120*6/(6+12)] This is Neyman allocation, which ignores the cost.
+D [120*6/(6+12/4)] This divides by the cost itself. The minimum divides by its square root.
+== design_mixed_practice
+# mix-design-1 design-t4.bibd
+Q Write down the entries of NN′, then multiply its eigenvalues.
+W A diagonal entry of NN′ counts the blocks with one treatment, r = 3. Any other entry counts the blocks with a pair, λ = 1.
+W So NN′ = 2I + J, where J is the matrix of ones.
+W The vector of ones has eigenvalue 2 + 4 = 6. The other three eigenvalues are 2.
+W The determinant is the product of the eigenvalues: 6 × 2³ = 48.
+= det([[3,1,1,1],[1,3,1,1],[1,1,3,1],[1,1,1,3]])
+A [(3-1)**3] The factor rk = 6, the eigenvalue that belongs to the vector of ones, is missing.
+C [6*(3-1)**4] The eigenvalue r − λ is used 4 times. It occurs v − 1 = 3 times.
+D [3**4] This multiplies the diagonal entries only, as if the entries λ off the diagonal were 0.
+# mix-design-2 design-t1.df
+Q See R² as the treatment share of the total sum of squares, then form the F ratio.
+W The fitted values of this regression are the treatment means, so its sum of squares is the treatment sum of squares.
+W R² = 0.4 is the treatment share of the total sum of squares, and 0.6 is the error share.
+W The treatments have 4 − 1 = 3 degrees of freedom, and the error has 20 − 4 = 16.
+W F = (0.4/3)/(0.6/16) = 0.13333/0.0375 = 3.56.
+= (0.4/3)/(0.6/16)
+A [(0.4/4)/(0.6/16)] This divides the treatment part by 4. Four treatments have 3 degrees of freedom.
+B [0.4/0.6] This is the ratio of the sums of squares, without dividing by the degrees of freedom.
+C [(0.4/3)/(0.6/19)] This uses the total degrees of freedom 19 for the error. The error has 20 − 4 = 16.
+== official_mixed_practice
+# mix-official-1 official-t5.census
+Q Read each person's 10-year survival chance from the table, then use “at least one” = 1 − “none”.
+W The 50-year-old survives 10 years with probability l₆₀/l₅₀ = 64000/80000 = 0.8.
+W The 60-year-old survives 10 years with probability l₇₀/l₆₀ = 48000/64000 = 0.75.
+W Both die with probability 0.2 × 0.25 = 0.05.
+W At least one is alive with probability 1 − 0.05 = 0.95.
+= 0.8+0.75-0.8*0.75
+B [(64000/80000)*(48000/64000)] This is the probability that both are alive.
+C [0.8*0.25+0.2*0.75] This is the probability that exactly one is alive.
+D [1-(1-0.8)**2] This uses the chance of the 50-year-old for both people.
+# mix-official-2 sampling-t10.srs
+Q See the rate as 1000 times a sample proportion, then find the standard error of the proportion.
+W The proportion is p = 392/19600 = 0.02, and the rate is 1000p = 20.
+W The region is large, so no finite population correction is needed, and the standard error of p is √(0.02 × 0.98/19600) = √0.000001 = 0.001.
+W The rate is 1000 times p, so its standard error is 1000 × 0.001 = 1 per 1000.
+= 1000*sqrt((392/19600)*(1-392/19600)/19600)
+A [1000*sqrt(0.02*0.98/1000)] This uses 1000 as the sample size. The 1000 is only the unit of the rate; the sample has 19600 people.
+C [1000*sqrt(0.02*0.98)] This is the standard deviation for one person. It must be divided by √19600 = 140.
+D [sqrt(0.02*0.98/19600)] This is the standard error per person. The rate is per 1000.
+== nonparam_mixed_practice
+# mix-nonparam-1 nonparam-t2.signedrank
+Q Count the sign patterns that give a rank sum of 14 or 15.
+W Under the hypothesis each of the 5 ranks gets a plus or a minus sign with probability 1/2, independently.
+W That makes 2⁵ = 32 equally likely patterns.
+W The largest sum is 1 + 2 + 3 + 4 + 5 = 15, with all signs plus. The sum is 14 when only the rank 1 is negative.
+W So the probability is 2/32 = 1/16.
+= Array.from({length:32},(_,m)=>[1,2,3,4,5].reduce((s,r,i)=>s+(m>>i&1?r:0),0)).filter(w=>w>=14).length/32
+A [1/2**5] This counts only W⁺ = 15. The value 14 also belongs to the event.
+B [3/2**5] This also counts W⁺ = 13, where the rank 2 is the only negative one.
+D [2*2/2**5] This is the two-sided probability. The question asks about large values only.
+# mix-nonparam-2 probability-t1.order
+Q Say what must be true of the number of sample values below the median, then use the binomial distribution.
+W Each value is below the median with probability 1/2, so the number below, B, is Binomial(6, 1/2).
+W X₍₂₎ is below the median when B ≥ 2, and X₍₅₎ is above it when B ≤ 4.
+W P(2 ≤ B ≤ 4) = (15 + 20 + 15)/64 = 50/64 = 25/32.
+= sum(2,4,k=>C(6,k))/64
+A [1-2/64] This is for the wider interval from X₍₁₎ to X₍₆₎.
+B [1-7/64] This takes away one tail only. The median can also lie above X₍₅₎.
+C [(C(6,3)+C(6,4))/64] This leaves out the case of exactly 2 values below the median, where X₍₂₎ is still below it.

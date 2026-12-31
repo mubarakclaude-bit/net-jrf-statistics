@@ -1,0 +1,98 @@
+{
+ "moduleId": "rprog",
+ "topicId": null,
+ "source": "variant",
+ "label": "R programming with another topic — mixed practice",
+ "count": 2,
+ "joins": [
+  "rprog",
+  "stochastic",
+  "probability"
+ ],
+ "items": [
+  {
+   "id": "mix-rprog-1",
+   "format": "single",
+   "topic": "rprog-t4 · stochastic-t1",
+   "diff": "moderate",
+   "stem": "In R, P <- matrix(c(0.5, 0.5, 0.2, 0.8), nrow = 2, byrow = TRUE) holds the transition matrix of a Markov chain. What does (P %*% P)[1, 2] give?",
+   "options": [
+    "0.25",
+    "0.26",
+    "0.65",
+    "0.5"
+   ],
+   "answer": "C",
+   "explanation": "%*% is matrix multiplication, so the result is the two-step probability from state 1 to state 2: 0.5 × 0.5 + 0.5 × 0.8 = 0.65.",
+   "parts": [
+    {
+     "topic": "rprog-t4",
+     "gives": "%*% multiplies matrices and * multiplies entries, and byrow decides where each number goes."
+    },
+    {
+     "topic": "stochastic-t1",
+     "gives": "The Chapman–Kolmogorov equations say that two-step probabilities are the entries of P²."
+    }
+   ],
+   "concept": "rprog-t4.matrix",
+   "asked": "Write out the matrix row by row, then find the two-step probability from state 1 to state 2.",
+   "work": [
+    "byrow = TRUE fills the rows: the first row is (0.5, 0.5) and the second is (0.2, 0.8).",
+    "P %*% P is the matrix product, which holds the two-step probabilities.",
+    "Entry [1, 2] is 0.5 × 0.5 + 0.5 × 0.8 = 0.25 + 0.4 = 0.65."
+   ],
+   "optNotes": {
+    "A": "This is (P * P)[1, 2]. The operator * multiplies entry by entry.",
+    "B": "This fills the matrix by columns, as R does without byrow = TRUE.",
+    "D": "This is P[1, 2], the probability for one step."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  },
+  {
+   "id": "mix-rprog-2",
+   "format": "single",
+   "topic": "rprog-t2 · probability-t1",
+   "diff": "moderate",
+   "stem": "In R, runif(4) gives 4 independent uniform numbers on (0, 1). The code s <- 0; for (i in 1:10000) s <- s + max(runif(4)); s/10000 gives a number close to which value?",
+   "options": [
+    "0.5",
+    "0.8",
+    "0.2",
+    "0.6"
+   ],
+   "answer": "B",
+   "explanation": "The loop averages 10000 values of the largest of 4 uniform numbers. That average is close to the mean of the maximum, 4/(4 + 1) = 0.8.",
+   "parts": [
+    {
+     "topic": "rprog-t2",
+     "gives": "The loop adds up one value for each pass, so dividing by the number of passes gives an average."
+    },
+    {
+     "topic": "probability-t1",
+     "gives": "The largest of 4 uniform numbers is an order statistic with mean 4/5."
+    }
+   ],
+   "concept": "rprog-t2.loops",
+   "asked": "Say what one pass of the loop adds to s, then find the mean of that quantity.",
+   "work": [
+    "Each pass adds the largest of 4 uniform numbers to s.",
+    "After the loop, s/10000 is the average of 10000 such values. By the law of large numbers it is close to their mean.",
+    "The largest of n uniform numbers has mean n/(n + 1), which is 4/5 = 0.8."
+   ],
+   "optNotes": {
+    "A": "This is the mean of a single uniform number. The code keeps the largest of 4.",
+    "C": "This is the mean of the smallest of 4, which min would give.",
+    "D": "This is the mean of the second largest of 4."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  }
+ ]
+}

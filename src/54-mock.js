@@ -23,6 +23,7 @@ function vMock(){
     '<button class="btn p" id="mkStart">Start mock</button>'+
     '<p class="note" style="margin-top:8px">Pick the time you have and the question count follows at exam pace ('+PACE+'s each); choose \u201cno limit\u201d to set the count yourself. Answers stay hidden until you submit. Each question you answer also counts toward its module in the bank, so a mock is never wasted practice. Write-in numericals are left out of mocks — they cannot be scored at pace — so drill those from the bank.</p>'+
   '</div>'+
+  mixedCard()+
   (hist.length?'<div class="card"><h3 style="margin-bottom:8px">History</h3><div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Scope</th><th>Score</th><th>%</th><th>Pace</th><th>Modules at pass</th></tr></thead><tbody>'+
     hist.map(k=>'<tr><td class="mono">'+esc(dayStr(k.ts))+'</td><td>'+esc(k.scope||"P2")+'</td><td class="num">'+k.c+'/'+k.n+'</td>'+
       '<td><span class="chip '+(pc(k.c,k.n)>=(k.pass||80)?"ok":pc(k.c,k.n)>=60?"mid":"bad")+' num">'+pc(k.c,k.n)+'%</span></td>'+
@@ -43,6 +44,34 @@ function mockSpark(){
    '<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>'+
    pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.5" fill="var(--accent)"/>').join("")+
    '</svg><div class="note">dashed line = 80%</div></div>';
+}
+/* ---------- mixed-topic test ----------
+   Questions that need two modules at once. Each carries parts:[{topic,gives}]; they sit in the sets <module>_mixed_practice. */
+const MIXN=12;
+function mixedSets(){const I=(S.index&&S.index.modules)||{};return mods(2).filter(m=>((I[m.id]||{}).sets||[]).some(s=>/_mixed_practice$/.test(s.id))).map(m=>m.id)}
+function mixedQs(){return mixedSets().reduce((a,id)=>a.concat((S.bank[id]||[]).filter(q=>(q.parts||[]).length>1)),[])}
+function mixedCard(){
+  if(!mixedSets().length)return "";
+  const all=mixedQs(),A=all.map(q=>attOf(q)).filter(a=>a&&a.n),ok=A.filter(a=>a.o).length;
+  return '<div class="card" id="mixCard" style="margin-bottom:12px"><h3 style="margin-bottom:6px">Mixed-topic test</h3>'+
+    '<p>Each question needs ideas from two modules, for example order statistics with unbiased estimation. The answers show what each topic brings.</p>'+
+    '<p class="note" style="margin:6px 0 10px">'+MIXN+' questions, no time limit. New practice questions, not from past papers.'+
+      (A.length?' You have tried '+A.length+' of '+all.length+', and '+ok+(ok===1?' was':' were')+' right the last time.':'')+'</p>'+
+    '<button class="btn p" id="mixStart">Start mixed-topic test</button></div>';
+}
+/* one question from each module before a second from any; within a module the untried first, then the wrong, then the oldest */
+function buildMixed(n){
+  const by={},rank=q=>{const a=attOf(q)||{};return !a.n?0:!a.o?1:2+(a.t||0)/1e14};
+  mixedQs().forEach(q=>(by[q.moduleId]||(by[q.moduleId]=[])).push(q));
+  const L=Object.keys(by).map(id=>shuf(by[id]).sort((a,b)=>rank(a)-rank(b))),out=[];
+  for(let k=0;out.length<n&&L.some(l=>l[k]);k++)out.push.apply(out,shuf(L.filter(l=>l[k]).map(l=>l[k])).sort((a,b)=>rank(a)-rank(b)));
+  return shuf(out.slice(0,n));
+}
+function shuf(l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+/* each mixed question counts for both of its modules here */
+function mixedRows(M){
+  const by={};M.list.forEach((q,k)=>[...new Set(q.parts.map(p=>p.topic.split("-")[0]))].forEach(id=>{const b=by[id]||(by[id]={n:0,c:0});b.n++;if(M.ans[k]===q.answer)b.c++}));
+  return by;
 }
 function buildMock(n,scope,pass){
   const paper=scope==="all"?null:2;
@@ -95,7 +124,7 @@ function mockRun(){
   return '<div class="hd"><h1 style="font-size:1.15rem">Mock · '+total+' questions</h1>'+
     '<div class="sp row tight">'+(M.timed?'<span class="clock'+(left<0?" over":"")+'" id="mkClock">'+(left<0?"+":"")+hhmm(Math.abs(left))+'</span>':'<span class="chip dim">untimed</span>')+
     '<button class="btn sm" id="mkSubmit">Submit</button></div></div>'+
-  '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
+  '<div class="card flat" style="margin-bottom:10px"><div class="kv"><span>'+Object.keys(M.ans).length+' of '+total+' answered</span><span class="note">'+esc(M.scope==="mixed"?"Mixed topics":m?shortName(m):"")+' · '+esc(F.s)+'</span></div>'+
     bar(pc(Object.keys(M.ans).length,total),"ac",true)+'</div>'+
   '<div class="card"><div class="qno num">'+esc(refOf(q))+'</div><div class="stem">'+(M.i+1)+'. '+stemHTML(ML?ML.lead:q.stem)+'</div>'+pairs+seq+
     stmtsHTML(q)+
@@ -122,12 +151,13 @@ function submitMock(){
     const b=byModule[q.moduleId]||(byModule[q.moduleId]={n:0,c:0});b.n++;if(ok)b.c++;
   });
   M.done=true;M.c=c;M.n=M.list.length;M.secs=Math.round((now()-M.t0)/1000);M.byModule=byModule;
-  S.mocks.push({ts:now(),subject:S.subject,n:M.n,c:c,pass:M.pass,scope:M.scope==="all"?"P1+P2":M.scope==="weak"?"weak":M.scope==="wrong"?"redo":"P2",secs:M.secs,byModule:byModule});
+  S.mocks.push({ts:now(),subject:S.subject,n:M.n,c:c,pass:M.pass,scope:M.scope==="all"?"P1+P2":M.scope==="weak"?"weak":M.scope==="wrong"?"redo":M.scope==="mixed"?"mixed":"P2",secs:M.secs,byModule:byModule});
   saveMocks();if(M.tick)clearInterval(M.tick);render();window.scrollTo(0,0);
 }
 function mockResult(){
   const M=S.mock,p=pc(M.c,M.n),pass=p>=M.pass;
-  const rows=Object.keys(M.byModule).map(id=>{const b=M.byModule[id],m=modById(id);
+  const mixed=M.scope==="mixed",byM=mixed?mixedRows(M):M.byModule,lost=mixed?M.list.filter((q,k)=>M.ans[k]!==q.answer):[];
+  const rows=Object.keys(byM).map(id=>{const b=byM[id],m=modById(id);
     return{id:id,name:m?m.name:id,marks:m?m.marks:0,n:b.n,c:b.c,p:pc(b.c,b.n)}}).sort((a,b)=>b.marks-a.marks);
   const newGreen=rows.filter(r=>r.n>=4&&r.p>=M.pass);
   const byF={};M.list.forEach((q,k)=>{const f=byF[q.format]||(byF[q.format]={n:0,c:0});f.n++;if(M.ans[k]===q.answer)f.c++});
@@ -139,16 +169,17 @@ function mockResult(){
     '<div><div class="lbl">Pass mark</div><div class="big" style="font-size:1.4rem;color:var(--fg3)">'+M.pass+'<small>%</small></div></div>'+
     '<div style="margin-left:auto"><span class="chip '+(pass?"ok":"bad")+'">'+(pass?"passed":"below pass")+'</span></div></div>'+
     bar(p,pass?"ok":p>=60?"mid":"bad")+
-    (newGreen.length?'<p class="note" style="margin-top:8px"><b>'+newGreen.length+' module'+(newGreen.length>1?"s":"")+'</b> cleared '+M.pass+'% here ('+esc(newGreen.map(r=>r.name).join(", "))+'). They go green once their bank accuracy also holds.</p>':
+    (mixed?'<p class="note" style="margin-top:8px">This test shows whether you can join topics. It does not turn a module green.</p>':newGreen.length?'<p class="note" style="margin-top:8px"><b>'+newGreen.length+' module'+(newGreen.length>1?"s":"")+'</b> cleared '+M.pass+'% here ('+esc(newGreen.map(r=>r.name).join(", "))+'). They go green once their bank accuracy also holds.</p>':
       '<p class="note" style="margin-top:8px">No module cleared '+M.pass+'% on at least 4 questions, so nothing turns green from this paper.</p>')+
   '</div>'+
   '<div class="grid g2" style="margin-bottom:12px">'+
-    '<div class="card"><h3 style="margin-bottom:8px">By module</h3><div class="scroll"><table class="tbl"><thead><tr><th>Module</th><th>Marks</th><th>Score</th><th>%</th></tr></thead><tbody>'+
-      rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.marks+'</td><td class="num">'+r.c+'/'+r.n+'</td><td><span class="chip '+(r.p>=M.pass?"ok":r.p>=60?"mid":"bad")+' num">'+r.p+'%</span></td></tr>').join("")+
+    '<div class="card"><h3 style="margin-bottom:8px">By module</h3>'+(mixed?'<p class="note" style="margin-bottom:8px">Each question counts for both of its modules.</p>':"")+'<div class="scroll"><table class="tbl"><thead><tr><th>Module</th>'+(mixed?"":"<th>Marks</th>")+'<th>Score</th><th>%</th></tr></thead><tbody>'+
+      rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+(mixed?"":'<td class="num">'+r.marks+'</td>')+'<td class="num">'+r.c+'/'+r.n+'</td><td><span class="chip '+(r.p>=M.pass?"ok":r.p>=60?"mid":"bad")+' num">'+r.p+'%</span></td></tr>').join("")+
       '</tbody></table></div></div>'+
+    (mixed?'<div class="card" id="mixLost"><h3 style="margin-bottom:8px">Links to revise</h3>'+(lost.length?lost.map(q=>'<div style="margin-bottom:10px"><b>'+esc([...new Set(q.parts.map(p=>{const m=modById(p.topic.split("-")[0]);return m?shortName(m):p.topic}))].join(" + "))+'</b>'+learnRow(q)+'</div>').join(""):'<p>You answered every question correctly.</p>')+'</div>':
     '<div class="card"><h3 style="margin-bottom:8px">By format</h3>'+FORDER.filter(f=>byF[f]).map(f=>{const b=byF[f];
       return '<div style="margin-bottom:8px"><div class="kv"><span>'+esc(FMT[f].n)+' <span class="note">(June: '+FMT[f].base[0]+'/'+FMT[f].base[1]+')</span></span><b>'+b.c+'/'+b.n+'</b></div>'+
-        bar(pc(b.c,b.n),pc(b.c,b.n)>=M.pass?"ok":pc(b.c,b.n)>=60?"mid":"bad",true)+'</div>'}).join("")+'</div>'+
+        bar(pc(b.c,b.n),pc(b.c,b.n)>=M.pass?"ok":pc(b.c,b.n)>=60?"mid":"bad",true)+'</div>'}).join("")+'</div>')+
   '</div>'+
   '<div class="card"><div class="row" style="margin-bottom:8px"><h3>Review every question</h3><span class="sp"></span>'+
       (M.c<M.n?'<button class="btn sm" id="mkRedo">Redo the '+(M.n-M.c)+' missed or left</button>':"")+'</div>'+

@@ -1,0 +1,100 @@
+{
+ "moduleId": "regression",
+ "topicId": null,
+ "source": "variant",
+ "label": "Regression with another topic — mixed practice",
+ "count": 2,
+ "joins": [
+  "regression",
+  "maths",
+  "multivariate"
+ ],
+ "items": [
+  {
+   "id": "mix-regression-1",
+   "format": "single",
+   "topic": "regression-t1 · maths-t16",
+   "diff": "moderate",
+   "stem": "In y = Xβ + ε there are 10 observations, X has rank 4, and the errors are uncorrelated with mean 0 and variance 2. H is the hat matrix, and (Xβ)′(Xβ) = 30. What is E(y′Hy)?",
+   "options": [
+    "38",
+    "8",
+    "34",
+    "50"
+   ],
+   "answer": "A",
+   "explanation": "E(y′Hy) = σ² trace(H) + (Xβ)′H(Xβ). H is idempotent, so its trace is its rank 4, and HXβ = Xβ. The value is 2 × 4 + 30 = 38.",
+   "parts": [
+    {
+     "topic": "regression-t1",
+     "gives": "y′Hy is the sum of squares of the fitted values, and H leaves Xβ unchanged."
+    },
+    {
+     "topic": "maths-t16",
+     "gives": "The trace turns the average of a quadratic form into one number, and for an idempotent matrix the trace is the rank."
+    }
+   ],
+   "concept": "regression-t1.chisq",
+   "asked": "Use the mean of a quadratic form: a trace part and a part from the mean.",
+   "work": [
+    "For y with mean m and covariance σ²I, E(y′Hy) = σ² trace(H) + m′Hm.",
+    "H is symmetric and idempotent, so trace(H) = rank(H) = 4, and the first part is 2 × 4 = 8.",
+    "HX = X, so m′Hm = (Xβ)′(Xβ) = 30.",
+    "The sum is 8 + 30 = 38."
+   ],
+   "optNotes": {
+    "B": "This is only the error part σ² × rank. The mean Xβ also contributes.",
+    "C": "The error variance 2 is missing from the first part.",
+    "D": "This is E(y′y). The trace of H is its rank 4, not the number of observations."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  },
+  {
+   "id": "mix-regression-2",
+   "format": "single",
+   "topic": "multivariate-t1 · regression-t4",
+   "diff": "hard",
+   "stem": "(Y, X₁, X₂) is trivariate normal and each variable has variance 1. The covariances are Cov(X₁, X₂) = 0.5, Cov(Y, X₁) = 0.8 and Cov(Y, X₂) = 0.7. What is the error variance when Y is regressed on X₁ and X₂?",
+   "options": [
+    "0.76",
+    "0.36",
+    "0.24",
+    "0.51"
+   ],
+   "answer": "C",
+   "explanation": "The slopes are 0.6 and 0.4. The explained part is 0.6 × 0.8 + 0.4 × 0.7 = 0.76, so the error variance is 1 − 0.76 = 0.24.",
+   "parts": [
+    {
+     "topic": "multivariate-t1",
+     "gives": "For a normal vector, the conditional variance is Σ₁₁ − Σ₁₂Σ₂₂⁻¹Σ₂₁, and it does not depend on the values given."
+    },
+    {
+     "topic": "regression-t4",
+     "gives": "That conditional variance is the regression's error variance, so it equals (1 − R²)Var(Y)."
+    }
+   ],
+   "concept": "multivariate-t1.mvn",
+   "asked": "Find the conditional variance of Y given both X₁ and X₂.",
+   "work": [
+    "The regression of Y on X₁ and X₂ is the conditional mean, with slopes b that solve b₁ + 0.5b₂ = 0.8 and 0.5b₁ + b₂ = 0.7.",
+    "Solving gives b₁ = (0.8 − 0.35)/0.75 = 0.6 and b₂ = (0.7 − 0.4)/0.75 = 0.4.",
+    "The explained variance is 0.6 × 0.8 + 0.4 × 0.7 = 0.76. Since Var(Y) = 1, this is also R².",
+    "The error variance is 1 − 0.76 = 0.24."
+   ],
+   "optNotes": {
+    "A": "This is the part explained, R². The error variance is what is left of 1.",
+    "B": "This uses X₁ alone. X₂ explains some more.",
+    "D": "This uses X₂ alone. X₁ explains some more."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  }
+ ]
+}

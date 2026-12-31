@@ -12,6 +12,7 @@
     "label": { "type": "string", "minLength": 1 },
     "count": { "type": "integer", "minimum": 1, "$comment": "must equal items.length (checked by tools/validate-contracts.js)" },
     "clean": { "type": "integer" },
+    "joins": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z]+$" }, "$comment": "the modules that the questions of a mixed-topic set join. tools/gates.js reads it; tests/mixed.test.js checks it against the questions" },
     "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } }
   },
   "allOf": [
@@ -83,6 +84,7 @@
         "given": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string", "minLength": 1 }, "$comment": "the facts a long question states, in plain words. given, find and skip are written through tools/question-reads.js from teach/question-reads.json" },
         "find": { "type": "string", "minLength": 1, "$comment": "what the question wants" },
         "skip": { "type": "string", "minLength": 1, "$comment": "something the question states and the solution does not use" },
+        "parts": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "object", "required": ["topic", "gives"], "additionalProperties": false, "properties": { "topic": { "type": "string", "pattern": "^[a-z0-9]+-t[0-9]+$" }, "gives": { "type": "string", "minLength": 1 } } }, "$comment": "a question that joins topics of different modules: what each topic brings to the solution. topic names the same lessons, joined by ' · '" },
         "optNotes": { "type": "object", "propertyNames": { "enum": ["A", "B", "C", "D"] }, "additionalProperties": { "type": "string", "minLength": 1 }, "$comment": "why each wrong option is wrong. Written through tools/teach.js, which computes every numeric claim; never holds the keyed letter" },
         "checked": { "type": "object", "required": ["status", "how", "on"], "additionalProperties": false, "properties": { "status": { "enum": ["verified", "manual"] }, "how": { "type": "string", "minLength": 1 }, "on": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\d$" } }, "$comment": "the answer was re-solved independently (how: computed or reasoned), or could not be settled and needs a person (manual, how says why)" },
         "statements": { "$ref": "#/$defs/strs" }, "verdicts": { "$ref": "#/$defs/verdicts" },
