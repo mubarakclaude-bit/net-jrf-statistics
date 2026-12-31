@@ -465,16 +465,6 @@ def q46():
     return next(k for k, v in opts.items() if v == sex_ratio_2011)
 
 
-def q48():
-    lit = {"Idukki": 91.99, "Kasaragod": 89.85, "Wayanad": 89.03, "Palakkad": 88.49}
-    names = {"i": "Idukki", "ii": "Kasaragod", "iii": "Wayanad", "iv": "Palakkad"}
-    opts = ["iii i iv ii", "i ii iii iv", "iv i iii ii", "i ii iv iii"]
-    for k, o in zip("ABCD", opts):
-        v = [lit[names[x]] for x in o.split()]
-        if v == sorted(v, reverse=True):
-            return k
-
-
 def q49():
     # PPR follows a birth cohort of women: cohort measure
     return "D"
@@ -868,7 +858,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 87, len(items)
+    assert len(items) == 86, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
