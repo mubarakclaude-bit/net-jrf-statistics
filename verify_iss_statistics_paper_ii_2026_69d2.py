@@ -81,11 +81,6 @@ def q8():
     return _L(min(range(4), key=lambda i: abs(opts[i] - power)))
 
 
-def q9():
-    # exponential mean theta: factorisation depends on sum x_i only
-    return "D"
-
-
 def q10():
     # score = -n/(2s2) + sum x^2/(2 s2^2) = n/(2 s2^2) (sum x^2/n - s2): linear in sum x^2/n
     return "A"
@@ -204,13 +199,6 @@ def q27():
 
 def q29():
     return "B"
-
-
-def q30():
-    n = 4
-    p0, p1 = F(2,5), F(3,5)
-    lr = [ (p1/p0)**s * ((1-p1)/(1-p0))**(n-s) for s in range(n+1)]
-    return "A" if all(lr[i] < lr[i+1] for i in range(n)) else "?"
 
 
 def q31():
@@ -619,7 +607,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 66, len(items)
+    assert len(items) == 64, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
