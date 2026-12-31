@@ -62,6 +62,9 @@ C k is 2, and x²·k/(1 + x)³ behaves like 2/x for large x, so the variance is 
 D k is right, but ∫2/x dx diverges, so E(X²) and the variance are infinite.
 # topic-wise-test-series-1-q011
 Q Find the mean and variance of the size of X, ignoring its sign.
+W For 0 < u < 1, both X = u and X = −u give |X| = u. Add their densities: |X| has density 3u² on (0, 1).
+W E|X| = ∫₀¹ 3u³ du = 3/4 and E|X|² = ∫₀¹ 3u⁴ du = 3/5.
+W Var = 3/5 − (3/4)² = 3/5 − 9/16 = 3/80.
 = [integ(x => abs(x)*1.5*x*x, 0, 1)*2, 3/5 - 9/16]
 A The mean is 3/4: 2∫₀¹(3/2)x³ dx = 3/4. The variance is also wrong.
 B The mean is right, but 3/5 − 9/16 = 3/80, not 1/80.
@@ -107,12 +110,18 @@ C Its area is 8 × 8/3 = 64/3.
 D Its area is (4/3)(8/3) = 32/9.
 # topic-wise-test-series-1-q017
 Q Find the point with probability 1/2 on each side.
+W F(x) = ∫₀ˣ (t/8)e^(−t²/16) dt. The derivative of −e^(−t²/16) is (t/8)e^(−t²/16), so F(x) = 1 − e^(−x²/16).
+W The median m has half the probability below it: F(m) = 1/2, so e^(−m²/16) = 1/2.
+W Take logs: m²/16 = ln 2, so m = 4√(ln 2).
 = near(1 - exp(-pow(4*sqrt(log(2)), 2)/16), 0.5)
 A Here m²/16 = (ln 2)/4, so F(m) is about 0.16, not 1/2.
 B Here m²/16 = (ln 4)/4 = (ln 2)/2, so F(m) is about 0.29.
 C Here m²/16 = (ln 2)/16, so F(m) is about 0.04.
 # topic-wise-test-series-1-q018
 Q Find the largest r for which E(Xʳ) is finite.
+W E(Xʳ) = ∫₂^∞ 896 x^(r − 8) dx.
+W An integral of xᵃ up to infinity is finite only when a < −1.
+W So r − 8 < −1, that is r < 7. The highest whole number is 6.
 = [4,5,6,7].filter(r => r - 8 < -1).pop()
 A [4] The fourth moment exists, but so do the fifth and sixth.
 B [5] The fifth moment exists, but so does the sixth.
@@ -131,6 +140,10 @@ C At t → 0 this also tends to 4, not 1.
 D The correct function is in the list, and it tends to 1 at t = 0.
 # topic-wise-test-series-1-q024
 Q Write Y(Y + 1) with powers of 2 and read both means off the MGF.
+W Y(Y + 1) = Y² + Y = 4^X + 2^X, because Y = 2^X.
+W Since a^X = e^(X ln a), E(a^X) is the MGF at t = ln a. There eᵗ = a.
+W E(4^X) = (3 + 4)²/16 = 49/16 and E(2^X) = (3 + 2)²/16 = 25/16.
+W The sum is 74/16 = 37/8.
 = pow(3+4, 2)/16 + pow(3+2, 2)/16
 A [pow(3+4, 2)/16] This is E(Y²) alone. E(Y) must be added.
 B [(49+25)/32] This is half of the sum of the two means.
@@ -155,6 +168,9 @@ B ~ A probability cannot exceed 1.
 C ~ A probability cannot exceed 1.
 # topic-wise-test-series-1-q028
 Q Find the reciprocal of E(1/X).
+W The density must integrate to 1: k∫₀¹ x(1 − x) dx = k(1/2 − 1/3) = k/6, so k = 6.
+W The harmonic mean is 1/E(1/X).
+W E(1/X) = 6∫₀¹ (1 − x) dx = 3, so the harmonic mean is 1/3.
 = 1/integ(x => 6*(1-x), 0, 1)
 A [integ(x => 6*x*x*(1-x), 0, 1)] This is the ordinary mean E(X).
 B ~ E(1/X) is 3, so its reciprocal is 1/3.

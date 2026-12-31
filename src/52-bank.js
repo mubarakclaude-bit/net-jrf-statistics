@@ -37,8 +37,9 @@ function vBank(){
     (f.mod?'<div><label class="fl">Topic</label>'+sel("fTopic",f.topic||"",[["","All topics"]].concat(topicChoices(f.mod)))+'</div>':"")+
     '<div><label class="fl">Format</label>'+sel("fFmt",f.fmt,[["","All formats"]].concat(FORDER.map(k=>[k,FMT[k].n+" · "+fmtMix(k)+"% of paper"])).concat([["free","Write-in · nothing to guess from"]]))+'</div>'+
     '<div><label class="fl">Source</label>'+sel("fSrc",f.src,[["","Everything"],["pyq","Previous year only"],["variant","Variants only"]])+'</div>'+
+    examFilter(f.exam||"")+
     '<div><label class="fl">My progress</label>'+sel("fSt",f.st,[["","Any"],["todo","Not done yet ("+(shown-counts.done)+")"],["done","Marked done ("+counts.done+")"],["unseen","Not tried ("+counts.unseen+")"],["tried","Tried ("+(counts.correct+counts.wrong)+")"],["due","Due for review ("+counts.due+")"],["wrong","Wrong ("+counts.wrong+")"],["correct","Correct ("+counts.correct+")"],["flag","Flagged ("+counts.flag+")"]])+'</div>'+
-  '</div></div>'+
+  '</div></div>'+(f.exam?examNote(f.exam,list.length):"")+
   (list.length?'<p class="note" style="margin:0 0 8px">Tap ✓ beside a question to mark it done. Tap it again to undo.</p>'+list.slice(0,220).map(qrow).join("")+(list.length>220?'<p class="note" style="text-align:center">Showing the first 220. Narrow the filters, or hit “Drill these” to walk the whole set.</p>':"")
     :'<div class="empty"><h3>Nothing matches</h3><p>'+(tot?"Loosen a filter.":"No questions in the store yet — the Content tab has the prompt that loads a module.")+'</p></div>');
 }
@@ -222,7 +223,26 @@ function examLine(q,c){
   // where this question came from, which exams have really asked the topic, and whose syllabus names it are three different claims
   return line("This question",q.source==="mastery"?"written for this lesson, not from a past paper.":q.setLabel?esc(q.setLabel)+".":"")+
     line("Asked before",k.length?k.map(x=>esc(x)+" ("+e[x]+")").join(", ")+". Real past questions on this topic in this bank.":"")+
-    line("On the syllabus of",(c.on||[]).length?c.on.map(esc).join(", ")+".":"");
+    line("On the syllabus of",(c.on||[]).filter(n=>!setExam(n)).map(esc).join(", ").replace(/.$/,"$&."))+line("State SET",setLine(c.on||[]));
+}
+/* State SET papers: S.exams holds each paper's source, the exam whose syllabus it uses, and the topics no lesson teaches */
+function setExam(n){return (S.exams||[]).find(e=>e.name===n&&e.set)}
+function setLine(on){
+  const by={};on.map(setExam).filter(Boolean).forEach(e=>{(by[e.paper]=by[e.paper]||[]).push(e.set)});
+  return Object.keys(by).map(p=>esc(p)+" paper of "+by[p].map(esc).join(", ")).join("; ").replace(/.$/,"$&.");
+}
+function examFilter(cur){
+  const E=(S.exams||[]).filter(e=>!/Physical Education/.test(e.name));if(subj().id!=="statistics"||!E.length)return"";
+  const opt=e=>'<option value="'+esc(e.name)+'"'+(cur===e.name?" selected":"")+'>'+esc(e.name)+'</option>';
+  return '<div><label class="fl" for="fExam">On the syllabus of</label><select id="fExam"><option value="">Any exam</option><optgroup label="National">'+E.filter(e=>!e.set).map(opt).join("")+
+    '</optgroup><optgroup label="State SET">'+E.filter(e=>e.set).map(opt).join("")+'</optgroup></select></div>';
+}
+function examNote(name,n){
+  const e=(S.exams||[]).find(x=>x.name===name);if(!e)return"";
+  return '<div class="card flat exnote"><p><b>'+esc(e.name)+'.</b> '+n.toLocaleString("en-IN")+' questions here are on topics its syllabus names.'+(e.set?' They come from other exams or were written for this course, not from past State SET papers.':'')+'</p>'+
+    (e.same?'<p>This paper uses the '+esc(e.same)+' syllabus.</p>':"")+
+    ((e.missing||[]).length?'<details><summary>'+e.missing.length+' topics on this syllabus have no lesson here</summary><ul>'+e.missing.map(m=>'<li>'+esc(m)+'</li>').join("")+'</ul></details>':"")+
+    '<p class="note">Source: '+esc(e.source)+(e.url?'. <a href="'+esc(e.url)+'" target="_blank" rel="noopener">Open it</a>':"")+'</p></div>';
 }
 function examHTML(q){
   const c=conceptOf(q);if(!c)return "";

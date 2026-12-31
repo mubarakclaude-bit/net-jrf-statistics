@@ -274,9 +274,9 @@ W The total must be 1: c × 1/2 = 1, so c = 2.
 = 1/(1/2)
 # gate-statistics-paper-2019-with-an-q018
 Q Find where the sample mean settles.
-W By the law of large numbers, the average tends to the mean, 4.
-W 4.0006 is larger than 4, even if only slightly.
-W So the probability that the average exceeds it tends to 0.
+W By the weak law of large numbers, the average converges in probability to the mean, 4.
+W If the average exceeds 4.0006, its distance from 4 is more than 0.0006, a fixed positive amount.
+W The probability of a distance larger than any fixed positive amount tends to 0, so the limit is 0.
 = round((1-Phi(0.0006*sqrt(1e10)))*1e6)/1e6
 # gate-statistics-paper-2019-with-an-q027
 Q Use that a 0–1 variable does not change under powers.
@@ -304,6 +304,10 @@ C This forgets the variance: E(X²) is θ + θ², not θ².
 D The limit is θ/(θ + θ²), and θ cancels on top.
 # gate-statistics-paper-2019-with-an-q036
 Q Find the conditional density of Y given X = x.
+W Marginal of X: ∫ₓ^∞ e^(−y) dy = e^(−x).
+W The conditional density is the joint density divided by the marginal: e^(−y)/e^(−x) = e^(−(y − x)) for y > x.
+W So, given X = x, Y − x is exponential with mean 1.
+W Therefore E(Y | X) = X + 1.
 = near(integ(y => y*exp(-(y-2)), 2, 50), 3, 1e-5)
 B Y is larger than X, so its mean given X cannot be below X.
 C The regression on X is a function of X, not of Y.
@@ -341,6 +345,10 @@ C This counts two coefficients; the intercept is the third.
 D This counts one coefficient; three are estimated.
 # gate-statistics-paper-2019-with-an-q010
 Q Find the two least squares estimates and add them.
+W The errors are independent with equal variance, so by the Gauss–Markov theorem the BLUE is least squares.
+W x̄ = (1 + 1 − 2)/3 = 0 and ȳ = 3.5/3 = 7/6. Then Sxx = 1 + 1 + 4 = 6.
+W Sxy = Σxᵢyᵢ = 0.5 + 2.5 − 1 = 2, so β̂ = 2/6 = 1/3.
+W α̂ = ȳ − β̂x̄ = 7/6, so α̂ + β̂ = 7/6 + 1/3 = 1.5.
 = mean([0.5,2.5,0.5]) + ss([1,1,-2],[0.5,2.5,0.5])/ss([1,1,-2])
 B ~ The estimates are 7/6 and 1/3, and they add to 3/2.
 C ~ The estimates are 7/6 and 1/3, and they add to 3/2.
@@ -484,6 +492,10 @@ Q Fill the region from the largest ratio f₁/f₀ until the level is used.
 = 0.72*0.1/0.6
 # gate-statistics-paper-2020-with-an-q050 regression-t2.blue
 Q Find the slope and the mean, then predict at x = 5.
+W For ordinary least squares with an intercept, the slope is b = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², because this minimizes the sum of squared vertical residuals.
+W Here x̄ = 0 and ȳ = 7; the centred products sum to (−2)(−4)+(−1)(−2)+0(1)+1(2)+2(3) = 18, and the centred x squares sum to 4+1+0+1+4 = 10.
+W So b = 18/10 = 1.8 and the intercept is a = ȳ−b x̄ = 7.
+W At x = 5, the fitted line gives ŷ = a+bx = 7+1.8×5 = 16.
 = mean([3,5,8,9,10]) + 5*ss([-2,-1,0,1,2], [3,5,8,9,10])/ss([-2,-1,0,1,2])
 == nonparam_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q049
@@ -577,6 +589,10 @@ W A normal variable with mean 0 and positive variance is symmetric about 0, so t
 = det([[1,0.7,0.6,0.4],[0.7,1,0.5,0.8],[0.6,0.5,1,0.7],[0.4,0.8,0.7,1]]) > 0 ? Phi(0) : 0
 # gate-statistics-paper-2020-with-an-q022
 Q Find the eigenvalues of an equal-correlation matrix.
+W Here Σ has diagonal 1 and off-diagonal 0.5, so Σ = 0.5I+0.5J, where J is the 4×4 all-ones matrix.
+W The matrix J has eigenvalue 4 in the all-ones direction and eigenvalue 0 in the three perpendicular directions.
+W Therefore Σ has eigenvalues 0.5+0.5(4) = 2.5 and 0.5+0.5(0) = 0.5 three times.
+W Total variation is tr(Σ) = 4; the first two components explain (2.5+0.5)/4 = 0.75.
 = ((1+3*0.5)+(1-0.5))/4
 # gate-statistics-paper-2020-with-an-q033
 Q Compare x₁ + x₂ with its value at the midpoint.
@@ -633,9 +649,9 @@ B This gives each term 1 degree of freedom; an exponential variable with mean 2 
 C Each of the 20 terms has 2 degrees of freedom, so they add to 40.
 # gate-statistics-paper-2020-with-an-q016
 Q Recognise the characteristic function of a uniform law.
-W Since sin t cos t = (sin 2t)/2, the function is sin(2t)/(2t).
-W This is the characteristic function of the uniform law on (−2, 2).
-W P(|X| ≤ 3/2) = 3/4 = 0.75.
+W A uniform law on (−a, a) has characteristic function (1/2a)∫ e^(itx) dx over (−a, a) = sin(at)/(at).
+W Since sin t cos t = (sin 2t)/2, the given function is sin(2t)/(2t). It matches with a = 2.
+W So X is uniform on (−2, 2). The interval from −3/2 to 3/2 has length 3 out of 4, and the probability is 0.75.
 = 1.5/2
 # gate-statistics-paper-2020-with-an-q019
 Q Add the chances of exactly two and of all three.
@@ -685,9 +701,9 @@ Q Recognise the density of three ordered values.
 == regression_gate_statistics_paper_2020_with_an
 # gate-statistics-paper-2020-with-an-q024
 Q Use the covariance −σ²x̄/Sxx.
-W The covariance of the two estimators is −σ²x̄/Sxx.
-W Here Σxᵢ = 0, so x̄ = 0.
-W The covariance is 0, and so is the correlation; the sums with y are not needed.
+W The errors are uncorrelated with equal variance σ², so Cov(α̂, β̂) = −σ²x̄/Sxx.
+W Here Σxᵢ = 0, so x̄ = 0 and the covariance is 0.
+W Correlation is covariance divided by the two standard deviations, so it is also 0. The sums with y are not needed.
 = 0/28
 # gate-statistics-paper-2020-with-an-q036
 Q Find the degrees of freedom of one quadratic form, then add ten.
