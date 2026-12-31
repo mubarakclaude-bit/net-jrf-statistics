@@ -254,9 +254,9 @@ Seven papers of five State SETs are mapped, each from the site of the body that 
 
 | Paper | Syllabus | Questions |
 |---|---|---|
-| Kerala SET Statistics | its own, mapped by hand in 106 topics | 4,357 |
-| Gujarat and Rajasthan SET Statistics | UGC NET Statistics | 6,243 |
-| Gujarat, Maharashtra and Goa, Rajasthan, Telangana SET Mathematical Sciences | CSIR NET Mathematical Sciences | 3,881 |
+| Kerala SET Statistics | its own, mapped by hand in 106 topics | 4,413 |
+| Gujarat and Rajasthan SET Statistics | UGC NET Statistics | 6,307 |
+| Gujarat, Maharashtra and Goa, Rajasthan, Telangana SET Mathematical Sciences | CSIR NET Mathematical Sciences | 3,909 |
 
 A question counts when its concept card is on that syllabus. The count includes lesson test questions. It does not mean that a State SET asked the question.
 Gujarat's Statistics text was compared with the UGC NET text word by word: only the unit headings and drawn symbols differ.
