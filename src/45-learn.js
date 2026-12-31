@@ -602,7 +602,8 @@ function overviewPane(les){
     '<div class="card ovmore"><h2>More about this lesson</h2>'+
       fold("pre","Before you start",plural(les.prereq.length,"idea")+" to know",
         prereqHTML(les)+
-        '<p class="note" style="margin-top:8px">If one of these feels unsure, open its section. A button there brings you back here.</p>')+
+        '<p class="note" style="margin-top:8px">If one of these feels unsure, open its section. A button there brings you back here.</p>'+
+        (mapHere()?'<div class="row tight" style="margin-top:10px"><button class="btn sm" data-mapof="'+esc(tid)+'">See this lesson on the topic map ›</button></div>':""))+
       fold("pass","Passing the mastery test",pol.pass+"% overall",
         '<div class="trow"><div class="tn">'+pol.minQ+' unseen questions, '+pol.pass+'% overall</div></div>'+
         Object.keys(pol.fmtMin).map(f=>'<div class="trow"><div class="tn">'+esc(FMT[f]?FMT[f].n:f)+' at least '+pol.fmtMin[f]+'%</div></div>').join("")+

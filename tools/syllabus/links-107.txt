@@ -1,0 +1,470 @@
+# The knowledge graph of Statistics: why its subtopics are connected. Written by hand; read by tools/knowledge-map.js.
+#
+#   a < b | reason
+#       a needs b first. These are exactly the needs of topics-107.txt: each has one line here that says what a uses b for.
+#       Change a need there, and its line here changes with it (node tools/knowledge-map.js check names what is missing).
+#   a ~ b | reason | lesson:section | pattern ; pattern
+#       a and b are connected in a way neither lesson order shows: one result behind both, or a special case. The section is
+#       where a lesson says so, and every pattern (a regular expression) must occur in it. Without such a section there is
+#       no link: write it in the lesson first. Never add a link for decoration.
+#
+# Indirect links are not written: the app finds them by following the needs.
+
+# ---- I. Probability
+prob-axioms < prob-space | Unions and complements are taken of events, which are sets of outcomes in the sample space.
+prob-cond < prob-space | Conditioning on B keeps only the outcomes in B and rescales their probabilities to add to 1.
+prob-total < prob-cond | Each term is P(A | Bᵢ)P(Bᵢ), the multiplication rule applied to one piece of the partition.
+prob-bayes < prob-total | The denominator P(A) of Bayes' theorem is computed by the law of total probability.
+prob-indep < prob-cond | Independence says that conditioning changes nothing: P(A | B) = P(A).
+prob-rv < prob-space | A random variable gives a number to every outcome of the sample space.
+prob-cdf < prob-rv | F(x) is the probability of the event X ≤ x, so there must be a random variable first.
+prob-cdf < int-riemann | For a continuous variable, F is the integral of the density, and the density is the derivative of F.
+prob-exp < prob-rv | The mean weighs each value of the random variable by its probability.
+prob-mgf < prob-exp | The function is itself an expectation, M(t) = E(e^(tX)).
+prob-mgf < calc-taylor | Expanding e^(tX) in powers of t shows why the derivatives at 0 are the moments.
+prob-cum < prob-mgf | Cumulants are the coefficients in the expansion of ln M(t).
+dist-bin < prob-exp | Its mean np and variance npq come from adding the expectations of n Bernoulli trials.
+dist-pois < dist-bin | The Poisson is the limit of the binomial when n grows and np stays fixed.
+dist-pois < calc-taylor | Its probabilities add to 1 because Σλᵏ/k! is the expansion of e^λ.
+dist-geom < dist-bin | It uses the same independent trials, but counts them until a success instead of fixing their number.
+dist-geom < ser-conv | Its probabilities p, qp, q²p, … form a geometric series with sum 1.
+dist-hyper < dist-bin | It counts successes as the binomial does, but draws without replacement; for a large population the two agree.
+dist-multi < dist-bin | The multinomial counts several categories at once; each single count is binomial.
+dist-unif < prob-cdf | Both are defined by a density, and probabilities are areas under it.
+dist-unif < int-gammabeta | The beta integral is the constant that makes the beta density integrate to 1.
+dist-exp < prob-cdf | Lack of memory is read from the tail 1 − F(x) = e^(−λx).
+dist-exp < int-gammabeta | The gamma function is the constant that makes the gamma density integrate to 1.
+dist-norm < prob-cdf | Normal probabilities are values of its distribution function after standardising.
+dist-heavy < dist-norm | X is lognormal exactly when ln X is normal.
+dist-heavy < dist-exp | Divide a Pareto variable by its smallest possible value: the logarithm is exponential.
+dist-cauchy < prob-exp | It has no mean because the integral that would define E|X| diverges.
+joint-dist < prob-cdf | The joint distribution does for two variables what the distribution function does for one.
+joint-dist < calc-double | Probabilities of a pair are double integrals of the joint density over a region.
+joint-cov < joint-dist | E(XY) can only be found from the joint distribution, not from the two separate ones.
+joint-cov < prob-exp | Covariance is an expectation: E(XY) − E(X)E(Y).
+joint-marg < joint-dist | A marginal density is the joint density with the other variable integrated or summed out.
+joint-cond < joint-marg | The conditional density is the joint density divided by the marginal one.
+joint-tower < joint-cond | E(Y | X) is the mean of the conditional distribution, and the variance splits around it.
+ineq-cheb < prob-exp | Both inequalities bound a probability using only a mean or a variance.
+samp-chi < dist-norm | A chi-square variable is a sum of squares of independent standard normals; t and F are ratios built from it.
+samp-chi < dist-exp | Chi-square with ν degrees of freedom is the gamma with shape ν/2 and rate 1/2.
+samp-normal < samp-chi | (n − 1)S²/σ² has a chi-square distribution, and that leads to the t statistic.
+trans-jac < joint-dist | It turns the joint density of (X, Y) into that of the new pair (U, V).
+trans-jac < calc-triple | The factor |J| is the one used when variables are changed in a multiple integral.
+trans-sum < trans-jac | Take U = X + Y or U = X/Y as a new variable, then integrate the other one out.
+cf-def < prob-mgf | φ(t) = E(e^(itX)) follows the same idea as the moment generating function, but always exists.
+cf-thm < cf-def | The theorems say what the characteristic function determines: the moments, the distribution and its limits.
+conv-modes < prob-cdf | Convergence in distribution means that the distribution functions converge where the limit is continuous.
+conv-modes < ineq-cheb | Chebyshev's inequality turns a variance that goes to 0 into convergence in probability.
+conv-bc < conv-modes | The lemmas decide whether infinitely many large deviations occur, which settles almost sure convergence.
+conv-bc < prob-indep | The second lemma, where the sum of the probabilities is infinite, needs independent events.
+conv-slutsky < conv-modes | It combines one sequence that converges in distribution with another that converges in probability.
+lln < conv-modes | The weak law is convergence in probability of the sample mean; the strong law is almost sure convergence.
+clt < conv-modes | The theorem states convergence in distribution.
+clt < dist-norm | The limit of the standardised mean is the standard normal distribution.
+clt-delta < clt | It carries the normal limit of an average over to a smooth function of that average.
+clt-delta < calc-taylor | The function is replaced by its first-order Taylor expansion at the mean.
+
+# ---- II. Real analysis, calculus and matrices
+seq-mono < seq-conv | A bounded monotone sequence is shown to have a limit.
+seq-cauchy < seq-conv | It tests for a limit without knowing the limit: the terms come close to each other.
+ser-conv < seq-conv | The sum of a series is the limit of the sequence of its partial sums.
+ser-tests < ser-conv | Each test decides whether the partial sums converge without finding the sum.
+ser-alt < ser-conv | The partial sums of an alternating series close in on the limit from both sides.
+ser-abs < ser-alt | A series that converges only because its signs alternate is conditionally convergent.
+ser-power < ser-tests | The ratio or root test gives the radius; the two endpoints need a test each.
+calc-cont < seq-conv | f is continuous at a exactly when f(xₙ) → f(a) for every sequence xₙ → a.
+calc-mono < calc-diff | On an interval, the sign of the derivative tells whether the function goes up or down.
+calc-unif < calc-cont | It strengthens continuity: one δ must work for every point at once.
+calc-diff < calc-cont | The derivative is a limit, and a function must be continuous where it has one.
+calc-rolle < calc-diff | It finds a point where the derivative is 0.
+calc-mvt < calc-rolle | Subtract the chord from the function and apply Rolle's theorem.
+calc-taylor < calc-mvt | With no terms beyond f(a), Taylor's theorem with remainder is the mean value theorem.
+calc-lhop < calc-mvt | The rule is proved with Cauchy's form of the mean value theorem.
+int-riemann < calc-cont | A continuous function on a closed interval is integrable, and its integral has a derivative.
+int-improper < int-riemann | An improper integral is a limit of ordinary integrals.
+int-gammabeta < int-improper | The gamma integral runs to infinity, so it must first be shown to converge.
+two-limit < calc-cont | The definition is the same, but the point can now be approached along any path.
+two-partial < two-limit | Equal mixed partial derivatives are guaranteed when they are continuous in both variables.
+two-partial < calc-diff | A partial derivative is an ordinary derivative with the other variable held fixed.
+two-total < two-partial | The total change adds each partial derivative times the change in its variable.
+two-ext < two-partial | Critical points solve fₓ = fᵧ = 0, and the Hessian holds the second partial derivatives.
+two-ext < one-ext | It extends the rule f′ = 0 and the second-derivative test to two variables.
+one-ext < calc-diff | At an interior maximum or minimum the derivative, if it exists, is 0.
+two-saddle < two-ext | A saddle is a critical point where the Hessian determinant is negative.
+two-lagr < two-ext | It finds critical points when the variables must satisfy a constraint.
+calc-double < int-riemann | Fubini's theorem computes a double integral as two ordinary integrals, one inside the other.
+calc-triple < calc-double | It adds one more variable; the order of integration is chosen in the same way.
+calc-triple < mat-det | The Jacobian that scales the volume is a determinant of partial derivatives.
+calc-intapp < calc-double | Area, volume and mass are double integrals of 1, of a height and of a density.
+vec-span < vec-sub | The span of a set of vectors is the smallest subspace that contains them.
+vec-basis < vec-span | A basis is a set that spans the space and is linearly independent.
+mat-spaces < vec-basis | The rows and the columns each span a subspace, and its dimension is found from a basis.
+mat-rank < mat-spaces | The rank is the common dimension of the row space and the column space.
+mat-rref < mat-spaces | Row operations keep the row space, so the nonzero rows of the reduced form are a basis of it.
+mat-inv < mat-det | A square matrix has an inverse exactly when its determinant is not 0; the adjugate formula divides by it.
+mat-ginv < mat-inv | A generalised inverse does the work of the inverse when there is no ordinary one.
+mat-ginv < mat-rank | A square matrix of full rank has only its inverse as generalised inverse; any other matrix has many.
+mat-sys < mat-rref | The reduced form shows at once whether there are no, one or many solutions.
+mat-sys < mat-rank | Ax = b has a solution exactly when A and (A | b) have the same rank.
+mat-gs < vec-basis | It turns any basis into an orthogonal basis of the same space.
+eig-def < mat-det | The characteristic roots solve det(A − λI) = 0.
+eig-def < mat-sys | The vectors of a root λ are the nonzero solutions of (A − λI)x = 0.
+eig-poly < eig-def | The trace and the determinant are the sum and the product of the roots of the polynomial.
+eig-ch < eig-poly | The theorem says that a matrix satisfies its own characteristic equation.
+eig-sym < eig-def | It says what the roots and vectors look like when the matrix equals its transpose.
+eig-idem < eig-def | From A² = A every root is 0 or 1.
+eig-idem < mat-trace | The trace adds the roots, so it counts the ones, and that number is the rank.
+eig-orth < eig-def | Since Qx has the same length as x, every root has modulus 1.
+eig-orth < mat-gs | The columns of an orthogonal matrix are an orthonormal basis, as Gram–Schmidt produces.
+qf-def < eig-sym | The form is positive definite exactly when all roots of its symmetric matrix are positive.
+qf-def < mat-det | Sylvester's criterion checks the signs of the leading principal minors, which are determinants.
+qf-canon < qf-def | The signature counts the positive and negative squares, and that decides definiteness.
+
+# ---- III. Sampling and design
+srs-est < prob-exp | Unbiasedness and variance are expectations over all the samples that could be drawn.
+srs-prop < srs-est | A proportion is the mean of a variable that takes only the values 0 and 1.
+strat-est < srs-est | A simple random sample is taken in each stratum, and the stratum means are combined with weights.
+strat-alloc < strat-est | An allocation is chosen to make the variance of the stratified estimator small.
+strat-alloc < two-lagr | Neyman and cost-optimal allocation minimise a variance under a fixed total size or cost.
+sys < srs-est | It is judged by comparing its variance with that of a simple random sample of the same size.
+ratio-est < srs-est | It multiplies the simple mean ȳ by X̄/x̄, so ȳ is the estimator it has to beat.
+ratio-est < joint-cov | It has the smaller variance only when the correlation of x and y is high enough.
+reg-est < ratio-est | It also uses a known mean of x, but adjusts by a slope instead of a proportion.
+clus-equal < srs-est | The clusters are chosen by simple random sampling, with the cluster means as the data.
+clus-uneq < clus-equal | It drops the assumption that all clusters have the same size.
+clus-uneq < ratio-est | With sizes that vary, the total is divided by an estimated size, which gives a ratio estimator.
+dbl < srs-est | Each phase or stage is itself a random sample, and the variances of the stages add.
+dbl < ratio-est | The first phase estimates the mean of x that a ratio estimator needs.
+pps-wr < srs-est | It replaces equal chances by chances proportional to size, and weighs each value to stay unbiased.
+pps-wor < pps-wr | Without replacement the draw probabilities change, so inclusion probabilities take their place.
+pps-midzuno < pps-wor | Its first draw uses unequal chances and the rest are simple random, which fixes the inclusion probabilities.
+pps-midzuno < ratio-est | The scheme is built so that the ratio estimator, biased under simple sampling, becomes unbiased.
+var-syg < pps-wor | It estimates the variance of the Horvitz–Thompson estimator from pairs of inclusion probabilities.
+ord-est < pps-wor | They are other estimators for the same draws without replacement; Des Raj's uses the order of the draws.
+aov-one < samp-chi | The test statistic is a ratio of two independent chi-squares, each over its degrees of freedom: an F.
+aov-one < qf-def | Each sum of squares is a quadratic form in the observations.
+aov-two < aov-one | A second factor takes its own sum of squares out of the error.
+aov-inter < aov-two | With repeated cells, the part not explained by adding the two effects can be tested.
+aov-mult < aov-one | A significant F says that some means differ; the comparisons then ask which.
+aov-cov < aov-one | It is an analysis of variance after the response is adjusted for a measured variable.
+aov-cov < lm-model | The adjustment uses a regression slope, so treatments and slope are fitted in one linear model.
+des-crd < aov-one | Its data are analysed by one-way analysis of variance.
+des-crd < des-princ | It uses replication and randomisation, but no local control.
+des-rbd < aov-two | Treatments and blocks are the two factors of its analysis.
+des-rbd < des-princ | Blocking is local control: it takes a known source of variation out of the error.
+des-lsd < des-rbd | It blocks in two directions at once, by rows and by columns.
+des-miss < des-rbd | The missing value is chosen to make the error sum of squares of the block design smallest.
+des-miss < des-lsd | The same method gives the formula for a missing plot of a Latin square.
+fac-22 < aov-inter | It is a two-way layout with two levels each, and the AB effect is the interaction.
+fac-23 < fac-22 | A third factor doubles the table of signs; each effect is still one contrast.
+fac-conf < fac-23 | When a block is too small for all eight runs, one of the effects is mixed with the blocks.
+ibd-intra < des-rbd | It keeps the block model, but not every treatment occurs in every block.
+ibd-intra < mat-ginv | The reduced matrix C is singular, so its equations are solved with a generalised inverse.
+ibd-inter < ibd-intra | It uses the block totals, the information the intra-block analysis leaves out.
+ibd-conn < ibd-intra | Connectedness asks which contrasts the reduced normal equations can estimate.
+ibd-conn < mat-rank | A design with v treatments is connected exactly when C has rank v − 1.
+ibd-orth < ibd-intra | In an orthogonal design the adjusted and the unadjusted treatment estimates agree.
+bibd-par < ibd-intra | Balance gives C a simple form in which every pair of treatments is compared equally well.
+bibd-an < bibd-par | The adjusted totals are divided by λv/k, and the efficiency λv/(rk) uses the same parameters.
+bibd-rec < bibd-an | It starts from the intra-block estimate of the treatment effects.
+bibd-rec < ibd-inter | It averages the intra-block and inter-block estimates, each weighted by its precision.
+
+# ---- IV. Inference
+est-unb < prob-exp | Bias is E(T) − θ, and the mean square error is the variance plus the squared bias.
+est-cons < est-unb | Bias and variance both going to 0 is a sufficient condition for consistency.
+est-cons < conv-modes | Consistency is convergence in probability of the estimator to the parameter.
+est-mom < prob-exp | It sets the moments of the distribution equal to those of the sample.
+est-mle < one-ext | The estimate is the value of θ where the likelihood has its maximum.
+est-mle < joint-dist | The likelihood is the joint density of the sample, read as a function of θ.
+est-mleprop < est-mle | The properties belong to the estimator that maximises the likelihood.
+est-mleprop < fisher | Its large-sample variance is 1/(nI(θ)).
+est-mleprop < clt | The score is a sum of independent terms, so its normal limit comes from the central limit theorem.
+est-eff < crlb | An efficient estimator is one whose variance equals the Cramér–Rao bound.
+est-umvue < est-rb | Conditioning any unbiased estimator on a sufficient statistic is one way to find it.
+est-umvue < est-ls | The theorem proves that the estimator found is the only best one.
+fisher < est-mle | The score is the derivative of the log-likelihood; its variance is the information.
+crlb < fisher | For estimating θ itself, the bound is 1 divided by the information in the sample.
+crlb < est-unb | It bounds the variance of unbiased estimators; a biased one needs another form.
+suff < joint-cond | T is sufficient when the conditional distribution of the sample given T is free of θ.
+suff-fact < suff | It finds a sufficient statistic without computing that conditional distribution.
+suff-min < suff-fact | Two samples share the minimal statistic when the ratio of their densities is free of θ.
+ancil < suff | It is the opposite case: its distribution carries nothing about θ.
+compl < suff | Completeness is asked of a sufficient statistic, so that it gives only one unbiased estimator.
+est-rb < suff | E(δ | T) can be computed without knowing θ only because T is sufficient.
+est-rb < joint-tower | The law of total variance shows that conditioning cannot increase the variance.
+est-rb < est-unb | It starts from an unbiased estimator and returns another one.
+est-ls < est-rb | The improved estimator is a function of the sufficient statistic.
+est-ls < compl | Completeness leaves only one unbiased function of that statistic, so it must be the best.
+basu < compl | The theorem needs a complete sufficient statistic.
+basu < ancil | It says that this statistic is independent of every ancillary one.
+ci-pivot < samp-chi | For normal samples the pivots have t, chi-square or F distributions.
+ci-one < ci-pivot | The interval is found by solving the pivot for the parameter.
+ci-one < samp-normal | (X̄ − μ)/(S/√n) has a t distribution because X̄ and S² are independent.
+ci-two < ci-one | A paired design becomes one sample of differences; two samples replace S by a pooled or Welch form.
+ci-ratio < ci-one | Each variance has its own chi-square pivot, and the ratio of the two gives an F.
+ci-large < ci-pivot | The pivot is only approximately free of the parameter, but it is solved in the same way.
+ci-large < clt | The estimator is close to normal in a large sample.
+ord-one < trans-jac | The density of the r-th smallest value comes from the density and distribution function of one observation.
+ord-one < dist-unif | For a uniform sample the r-th order statistic is Beta(r, n − r + 1).
+ord-one < dist-bin | X₍ᵣ₎ ≤ x means that at least r of the n observations are ≤ x, and that count is binomial.
+ord-joint < ord-one | The range and the median of an even sample use two order statistics together.
+edf < prob-cdf | It estimates the distribution function by the share of observations that are ≤ x.
+edf < lln | At each x this share converges to F(x) by the law of large numbers.
+edf < dist-bin | nFₙ(x) counts the observations ≤ x, so it is binomial with success probability F(x).
+rc-spear < joint-cov | It is the ordinary correlation, computed from ranks.
+rc-kend < rc-spear | It also keeps only the order of the data, but counts pairs that agree or disagree.
+
+# ---- V. Tests
+tst-basic < prob-cond | Size and power are probabilities of rejecting H₀, one computed under H₀ and the other under H₁.
+tst-pval < tst-basic | It is the smallest size at which the data would lead to rejection.
+np < tst-basic | Among all tests of the same size, it finds the one with the greatest power.
+mlr < np | The best region of the lemma becomes "T is large" when the ratio increases with T.
+ump < mlr | With a monotone ratio the same region is best against every one-sided alternative.
+umpu < ump | Two-sided problems usually have no UMP test, so only unbiased tests are compared.
+umpi < ump | Here only tests that do not change under a group of transformations are compared.
+lrt < est-mle | Each of the two likelihoods is evaluated at its maximum likelihood estimate.
+lrt < np | It extends the lemma's ratio to composite hypotheses.
+lrt-one < lrt | The general ratio is worked out for one normal sample.
+lrt-one < samp-normal | The ratio reduces to a function of t or of a chi-square, whose laws are known.
+lrt-two < lrt-one | The same steps for two samples give the pooled t and the F test.
+lrt-two < ci-two | It uses the same pooled t statistic as the interval for the difference of the means.
+sprt < np | It follows the same likelihood ratio, but computes it again after every observation.
+sprt-oc < sprt | It gives the probability that the sequential test accepts H₀, for each value of θ.
+sprt-asn < sprt | The number of observations is random, and this is its mean.
+chi-gof < samp-chi | The statistic Σ(O − E)²/E is approximately chi-square in a large sample.
+chi-gof < tst-basic | It is a test: a size is fixed and large values reject H₀.
+chi-gof < dist-multi | The observed counts are multinomial, and the expected ones are npᵢ.
+chi-ind < chi-gof | Independence gives the expected counts, with the margins estimated from the table.
+chi-mcnemar < chi-ind | Paired answers break the independence that the ordinary table test assumes.
+chi-hom < chi-ind | The formula is the same, but the row totals are fixed by the design.
+np-sign < dist-bin | Under H₀ the number of plus signs is Binomial(m, 1/2).
+np-sign < tst-basic | Its critical region and size are found from that binomial tail.
+np-wsr < np-sign | It adds the sizes of the differences, through their ranks, to their signs.
+np-mw < tst-basic | It compares two samples by a statistic whose law under H₀ comes from the ranks alone.
+np-linloc < np-mw | The rank-sum test is the linear rank test whose scores are the ranks themselves.
+np-linscale < np-linloc | Only the scores change: they grow away from the middle instead of from left to right.
+np-kw < np-mw | It extends the rank-sum comparison from two samples to several.
+np-kw < aov-one | It follows the one-way analysis, with ranks in place of the observations.
+
+# ---- VI. Linear models and econometrics
+lm-model < joint-cov | The assumptions are about means and covariances: E(ε) = 0 and Var(ε) = σ²I.
+lm-gm < lm-ols | The theorem compares the least squares estimator with every other linear unbiased one.
+lm-gm < est-unb | "Best" means the smallest variance among unbiased estimators.
+lm-ols < lm-model | It chooses β to make the sum of squared errors of the model smallest.
+lm-ols < mat-inv | With full column rank, the normal equations are solved by the inverse of X′X.
+lm-ols < mat-gs | The fitted values are the projection of y onto the column space of X.
+lm-ml < lm-ols | With normal errors, maximising the likelihood is minimising the sum of squares.
+lm-ml < est-mle | It writes the likelihood of the model and maximises it over β and σ².
+lm-t < lm-ml | The normal errors assumed there give the estimated slope a normal distribution.
+lm-t < samp-chi | Dividing by the estimated standard error turns the normal into a t.
+lm-aov < lm-ols | Least squares splits the total sum of squares into a fitted part and a residual part.
+lm-aov < aov-one | The table and the F ratio have the same form as in the one-way analysis.
+lm-r2 < lm-aov | R² is the regression sum of squares divided by the total.
+lm-cp < lm-r2 | R² always favours more regressors; Cp adds a price for each of them.
+lm-linhyp < lm-aov | The overall F test is the case where R picks out every slope and r = 0.
+lm-gls < lm-gm | When the errors have covariance σ²Ω, ordinary least squares is generally not best, and this repairs it.
+lm-gls < qf-def | Ω must be positive definite, so that a matrix C with C′C = Ω⁻¹ exists.
+lm-wls < lm-gls | It is the case where Ω is diagonal, so each observation gets its own weight.
+lm-dummy < lm-model | A category enters the model through columns of zeros and ones.
+lm-mc < lm-ols | When columns of X are nearly dependent, X′X is close to singular and the estimates are unstable.
+lm-mc < lm-t | The large standard errors show up as small t values beside a significant F.
+lm-het < lm-gm | Unequal variances break an assumption of the theorem: least squares stays unbiased but is not best.
+lm-ac < lm-gm | Correlated errors break the assumption that the errors are uncorrelated.
+lm-ac < ts-acvf | The errors form a series, and its autocorrelations describe their dependence.
+lm-dw < lm-ac | It tests for correlation between neighbouring errors.
+lm-logit < lm-model | The linear predictor stays, but it now gives the log-odds instead of the mean.
+lm-logit < est-mle | There are no normal equations to solve, so the likelihood is maximised numerically.
+res-exact < lm-linhyp | It imposes Rβ = r instead of testing it.
+res-exact < two-lagr | The sum of squares is minimised subject to a constraint.
+res-mixed < res-exact | The restriction now holds only with an error, r = Rβ + v.
+res-mixed < lm-gls | The data and the restriction are stacked into one model with unequal variances.
+eco-stoch < lm-gm | It asks which of the results survive when X is random and not fixed.
+eco-stoch < est-cons | When unbiasedness is lost, consistency is the property that can still hold.
+eco-eiv < eco-stoch | The error in measuring x makes the observed regressor correlated with the error term.
+eco-iv < eco-stoch | An instrument is needed when the random regressor is correlated with the error.
+eco-sem < eco-iv | In a system of equations, a variable explained by one equation is endogenous in another.
+eco-ident < eco-sem | It asks whether the structural coefficients can be recovered from the reduced form.
+eco-ident < mat-rank | The rank condition is about the matrix of coefficients of the excluded variables.
+eco-2sls < eco-iv | The fitted values of the first stage serve as the instrument.
+eco-2sls < eco-ident | It gives an answer only for an identified equation.
+eco-k < eco-2sls | Two-stage least squares is the member with k = 1.
+
+# ---- VII. Time series
+ts-comp < prob-exp | Smoothing averages out the irregular part, whose mean is 0.
+ts-acvf < joint-cov | It is the covariance of the series with itself, h steps apart.
+ts-pacf < ts-acvf | It is computed from the autocorrelations up to the same lag.
+ts-pacf < mv-pcor | It is the partial correlation of yₜ and yₜ₋ₖ with the values between them held fixed.
+ts-corr < ts-acvf | The sample version estimates each autocorrelation from the data.
+ts-stat < ts-acvf | Weak stationarity asks that the autocovariance depend on the lag alone.
+ts-erg < ts-stat | It asks whether one long stretch of a stationary series is enough to find its mean.
+ts-erg < lln | It is a law of large numbers for observations that are dependent.
+ts-glp < ts-stat | It builds a stationary series as a weighted sum of white noise.
+ts-glp < ser-abs | When the weights are absolutely summable, the infinite sum converges.
+ts-wold < ts-glp | It says that every stationary series, apart from a predictable part, has this form.
+ts-ma < ts-glp | Only the first q weights are not zero.
+ts-ar < ts-glp | A stationary autoregression can be written as an infinite sum of past shocks.
+ts-arma < ts-ma | It adds moving average terms, and these cut off after q lags.
+ts-arma < ts-ar | It adds autoregressive terms, and these make the autocorrelation decay.
+ts-roots < ts-arma | The conditions are read from the two polynomials of the model.
+ts-roots < ser-power | 1/φ(z) has a convergent power series for |z| ≤ 1 only if no root lies on or inside the unit circle.
+ts-yw < ts-ar | Multiply the model by a past value and take expectations.
+ts-yw < mat-sys | The result is a system of p linear equations in the p coefficients.
+ts-ident < ts-pacf | A partial autocorrelation that cuts off at lag p suggests an autoregression of order p.
+ts-ident < ts-corr | The cut-off is judged by the bands of the correlogram.
+ts-est < ts-yw | The Yule–Walker estimates are the simplest ones, and often the starting values.
+ts-est < est-mle | The other estimates maximise the likelihood, and AIC adds a penalty to it.
+ts-fore < ts-roots | Under the root condition the series is an infinite sum of past shocks, and that form gives the forecast errors.
+ts-fore < joint-tower | The best forecast is the conditional mean given the past.
+ts-rw < ts-stat | Its variance grows with time, so it is the standard example that is not stationary.
+ts-arima < ts-rw | Differencing a random walk once leaves white noise.
+ts-arima < ts-arma | After d differences the series follows an ARMA model.
+ts-arimaest < ts-arima | The order of differencing is chosen before anything is estimated.
+ts-arimaest < ts-est | The differenced series is fitted as an ARMA model.
+sp-rep < ts-stat | The autocovariance of a stationary series can be written as an integral over frequencies.
+sp-rep < cf-def | The autocovariances come from the spectral distribution just as a characteristic function comes from F.
+sp-dens < sp-rep | It is the derivative of the spectral distribution function.
+sp-dens < ts-arma | Its formula is a ratio of the two polynomials of the model.
+sp-pgram < sp-dens | It is the sample version of the spectral density.
+sp-pgram < samp-chi | At a fixed frequency it behaves like the density times a chi-square with 2 df over 2, however long the series.
+sp-est < sp-pgram | Averaging neighbouring ordinates brings the variance down.
+
+# ---- VIII. Multivariate analysis
+mvn-marg < joint-marg | Integrating out some components of a normal vector leaves a normal vector.
+mvn-marg < qf-def | The exponent is a quadratic form, and Σ must be positive definite for a density to exist.
+mvn-cond < mvn-marg | The vector is split into two parts, each of them normal.
+mvn-cond < joint-cond | The conditional density is the joint density divided by the marginal one.
+mvn-cond < mat-inv | The conditional mean and covariance use the inverse of one block of Σ.
+mvn-qf < mvn-marg | The vector is standardised first, by a linear transformation that stays normal.
+mvn-qf < eig-idem | z′Az is chi-square exactly when the symmetric matrix A is idempotent, and its rank gives the degrees of freedom.
+mvn-qf < samp-chi | The result is a sum of squares of independent standard normals.
+mvn-mle < mvn-marg | The likelihood is a product of multivariate normal densities.
+mvn-mle < est-mle | It is maximised over a mean vector and a covariance matrix.
+mvn-xbar < mvn-mle | The estimate of μ is the sample mean vector, whose law is N(μ, Σ/n).
+wish < mvn-mle | It is the distribution of the matrix of sums of squares and products behind the estimate of Σ.
+wish < samp-chi | With one variable, the Wishart matrix is σ² times a chi-square.
+mv-r < samp-chi | For ρ = 0, r√(n − 2)/√(1 − r²) has a t distribution with n − 2 degrees of freedom.
+mv-r < joint-cov | r estimates the correlation of the two variables.
+mv-pcor < mvn-cond | It is the correlation in the conditional distribution, given the other variables.
+mv-mcor < mv-pcor | Partial correlation holds the other variables fixed; this one uses them all together to predict.
+mv-mcor < lm-r2 | Its square is the R² of the regression on those variables.
+mv-rtest < mv-r | The test of a partial correlation is the simple one with fewer degrees of freedom.
+mv-rtest < mv-mcor | The test of a multiple correlation is the overall F test of the regression.
+mv-infer < hot | The confidence region is the set of mean vectors that Hotelling's test does not reject.
+mv-sigma < wish | The sample covariance matrix in the test statistics has a Wishart distribution.
+mv-sigma < lrt | The statistics are likelihood ratios with a chi-square limit.
+hot < mvn-xbar | It measures how far the sample mean vector is from μ₀.
+hot < wish | S is independent of the mean and has a Wishart law, and this makes a multiple of T² an F.
+hot-manova < hot | It compares several mean vectors; with two groups it reduces to Hotelling's T².
+hot-manova < aov-one | The between and within sums of squares become matrices.
+mv-disc < mvn-marg | Each group is described by a multivariate normal density.
+mv-disc < prob-bayes | An observation goes to the group with the largest posterior probability.
+mv-pca < eig-sym | The components are the characteristic vectors of the covariance matrix, and the roots are their variances.
+mv-pca < joint-cov | It looks for uncorrelated combinations of correlated variables.
+mv-pca < two-lagr | The variance is maximised over vectors of length 1, which is a constraint.
+mv-cca < mv-mcor | A multiple correlation has one variable on one side; here both sides are sets.
+mv-cca < eig-def | The squared canonical correlations are characteristic roots.
+
+# ---- IX. Stochastic processes
+mc-def < prob-cond | The Markov property is a statement about conditional probabilities given the past.
+mc-count < mc-class | With infinitely many states a recurrent state may be positive or null.
+mc-class < mc-ck | States communicate when some n-step probability in each direction is positive.
+mc-first < mc-class | A finite mean return time separates positive from null recurrence.
+mc-first < prob-exp | Conditioning on the first step gives equations for the expected time.
+mc-ck < mc-def | The Markov property lets the probabilities of the steps be multiplied and added, which gives Pⁿ.
+mc-lim < mc-stat | When the limit exists, each row of Pⁿ tends to the stationary distribution.
+mc-lim < mc-class | The limit needs an irreducible, aperiodic and positive recurrent chain.
+mc-stat < mc-ck | A distribution that one step leaves unchanged is unchanged after n steps.
+mc-stat < mat-sys | πP = π together with Σπᵢ = 1 is a system of linear equations.
+rw-ruin < mc-first | It asks which of two absorbing states is reached first, and how long it takes.
+rw-simple < mc-class | Whether the walk is sure to return depends on whether its states are recurrent.
+rw-simple < dist-bin | The number of steps up among n is binomial, and that gives the position.
+pp-def < dist-pois | The number of events in an interval of length t is Poisson with mean λt.
+pp-split < pp-def | Independent streams with rates λ₁ and λ₂ join into one Poisson process, and one can be split the same way.
+pp-inter < pp-def | No event before t means N(t) = 0, which has probability e^(−λt).
+pp-inter < dist-exp | That tail is the tail of the exponential distribution.
+pp-wait < pp-inter | The time of the k-th event is the sum of k independent gaps.
+pp-wait < trans-sum | Adding k independent exponential variables gives a gamma.
+bd < pp-def | The Poisson process is the birth process with a constant rate and no deaths.
+bd < mc-stat | The balance equations play the part of πP = π for a chain in continuous time.
+mm1 < bd | It is the birth–death process with constant rates λ and μ.
+mm1 < dist-geom | The number in the system has a geometric distribution with ratio ρ = λ/μ.
+
+# ---- X. Official statistics and computing
+iss-nsc < iss-mospi | The Commission advises on the official statistics that the Ministry's offices produce.
+iss-nso < iss-mospi | The Office is the statistical wing of the Ministry.
+iss-census < iss-mospi | The Census is run by the Ministry of Home Affairs, not by MoSPI, and questions test that difference.
+iss-vital < iss-census | The census supplies the population that a birth or death rate is divided by.
+iss-surveys < iss-nso | The Office runs these surveys through its divisions.
+iss-index < iss-surveys | The household expenditure survey supplies the weights of the consumer price index.
+r-matrix < r-calc | A matrix is filled from a vector, and * works element by element as it does on vectors.
+r-matrix < mat-inv | solve(A) returns the inverse, so it fails when A is singular.
+r-builtin < r-calc | The functions take a vector and return a summary of it.
+r-na < r-builtin | mean() and sum() return NA when a value is missing, unless na.rm = TRUE.
+r-logic < r-calc | A comparison of a vector gives a vector of TRUE and FALSE.
+r-if < r-logic | if needs one TRUE or FALSE; ifelse works along a whole vector of them.
+r-loop < r-logic | while goes on as long as its condition is TRUE.
+r-seq < r-calc | Both functions build vectors.
+r-sort < r-calc | order() returns the positions that would sort a vector, and a vector is indexed with them.
+r-str < r-calc | Strings are the elements of a character vector.
+r-list < r-calc | A list holds elements of different types, which a vector cannot.
+r-factor < r-list | A factor carries extra parts, its levels, beside the values.
+r-format < r-calc | The functions print numbers and vectors in a chosen form.
+r-df < r-list | A data frame is a list of columns with equal length.
+r-io < r-df | read.csv() returns a data frame.
+r-plot < r-df | The variables to draw are usually columns of a data frame.
+r-fun < r-loop | The body of a function often holds a loop or a condition.
+r-script < r-fun | source() runs a file that defines functions and calls them.
+
+# ---- Links across the syllabus that the lesson order does not show
+dist-unif ~ dist-exp | If U is uniform on (0, 1), then −ln(U)/λ is exponential with rate λ. This is how exponential values are generated. | probability-t10:s11 | ln\(U\) ; [Ee]xponential
+dist-exp ~ trans-sum | The sum of n independent exponentials with the same rate is a gamma, and their minimum is exponential again, with rate nλ. | probability-t10:s3 | Sum of n iid ; Minimum of n iid
+dist-geom ~ dist-exp | Both have no memory. The geometric is the only law on the counts 1, 2, 3, … with this property, and the exponential is its continuous partner. | probability-t5:s7 | only discrete memoryless ; continuous counterpart
+dist-geom ~ dist-pois | Let a Poisson mean vary by a gamma law: the count becomes negative binomial, with a variance larger than its mean. | probability-t3:s6 | Poisson mixture ; [Nn]egative binomial
+dist-bin ~ pp-split | Given the total of two independent Poisson counts, each single count is binomial. | probability-t10:s7 | Poisson ; [Bb]inomial
+dist-hyper ~ chi-ind | Fix all margins of a 2×2 table and one cell becomes hypergeometric. That gives Fisher's exact test, for tables too small for chi-square. | probability-t10:s11 | Fisher's exact ; hypergeometric
+dist-hyper ~ srs-prop | The number of successes in a simple random sample without replacement is hypergeometric, so both have the factor (N − n)/(N − 1). | probability-t5:s11 | hypergeometric IS
+dist-multi ~ ord-one | The density of an order statistic is a multinomial count: r − 1 values below x, one at x and n − r above. | probability-t1:s3 | multinomial
+dist-cauchy ~ lln | The mean of n Cauchy values has the same distribution as one value, so averaging gains nothing: the law of large numbers needs a finite mean. | probability-t6:cauchy | law of large numbers ; SAME distribution
+dist-cauchy ~ cf-thm | A Cauchy variable has no moments, but its characteristic function e^(−|t|) exists and gives the law of the average at once. | probability-t6:cauchy | characteristic function
+cf-thm ~ clt | The classical proof of the central limit theorem shows that the characteristic functions tend to e^(−t²/2). The continuity theorem does the rest. | probability-t11:s1 | CLT proof ; continuity theorem
+joint-tower ~ mat-gs | E(Y | X) is a projection: it is the function of X closest to Y in mean square, and what is left over is uncorrelated with every function of X. | probability-t3:s13 | Pythagor ; E\(Y \| X\)
+joint-tower ~ aov-one | The analysis of variance splits a sum of squares as the law of total variance splits a variance: between groups and within groups. | probability-t3:s10 | Analysis of variance
+joint-tower ~ clus-equal | The intraclass correlation is the between part of the total variance, as a share of the whole. | probability-t3:s10 | intraclass correlation
+calc-mono ~ prob-cdf | Every distribution function is monotone, so it can only have jumps, and only countably many of them. | maths-t9:monotone | distribution function ; countably many
+calc-taylor ~ est-mleprop | The normal limit of the maximum likelihood estimator comes from expanding the score about the true value. | maths-t4:s11 | expands the score
+two-ext ~ qf-def | The Hessian test for a minimum asks whether a quadratic form is positive definite. | maths-t11:s4 | Positive definite Hessian
+eig-def ~ mc-stat | πP = π says that π is a left characteristic vector of P for the root 1, scaled so that its entries add to 1. | stochastic-t2:s3 | eigenvector ; πP = π
+eig-idem ~ lm-ols | The hat matrix is idempotent with trace k. That is why the residuals have n − k degrees of freedom. | maths-t1:s6 | hat matrix ; idempotent
+mat-rank ~ lm-ols | X′X has the same rank as X, so it has an inverse exactly when no column of X depends on the others. | maths-t1:s6 | full column rank
+mat-ginv ~ lm-ols | X⁺y solves the normal equations even when X′X has no inverse, and the fitted values stay the same projection. | maths-t8:s10 | projector ; fitted values
+mat-inv ~ mv-pcor | The inverse of the covariance matrix holds the partial correlations: an entry of 0 means none, given all other variables. | multivariate-t2:s9 | [Pp]recision matri
+qf-def ~ ts-acvf | A sequence can be an autocovariance function only if all the matrices built from it are non-negative definite. | timeseries-t1:s16 | non-negative definite ; even
+basu ~ samp-normal | Basu's theorem gives the independence of X̄ and S² in a normal sample without working with the joint density. | inference-t2:s9 | Basu ; S² ; independent
+est-mle ~ ord-one | For Uniform(0, θ) the likelihood falls as θ grows, so the estimate is the largest observation, an order statistic. | inference-t4:s9 | largest observation
+suff-fact ~ ord-one | When the range of the data depends on θ, the indicator in the density carries it, and the largest value is sufficient. | inference-t1:s5 | indicator ; Uniform\(0, θ\)
+crlb ~ ord-one | For Uniform(0, θ) the range depends on θ, so the Cramér–Rao bound does not apply to estimators built on the largest value. | inference-t6:s7 | support depends on θ ; U\(0,θ\)
+mlr ~ compl | One-parameter exponential families give both: a complete sufficient statistic, and a monotone likelihood ratio in it when the natural parameter increases. | inference-t9:s7 | exponential family
+clt-delta ~ ci-large | An interval for a proportion can be built for its log odds with the delta method and turned back, so it stays between 0 and 1. | probability-t9:deltaw | log odds ; delta method
+lrt ~ samp-chi | −2 ln λ is approximately chi-square in a large sample, with as many degrees of freedom as H₀ has constraints. | probability-t13:s11 | log λ ; number of constraints
+lrt ~ lm-logit | Two nested logistic models are compared by the drop in deviance, which is a likelihood ratio statistic. | regression-t12:s6 | Likelihood-ratio tests ; [Dd]eviance
+np-sign ~ chi-mcnemar | McNemar's test is the sign test applied to the pairs whose answer changed. | nonparam-t5:mcnemar | sign test
+lm-r2 ~ lm-mc | Regress one regressor on the others: with that R², its variance inflation factor is 1/(1 − R²). | regression-t5:s3 | VIF ; [Tt]olerance
+lm-dw ~ ts-corr | The Durbin–Watson statistic is about 2(1 − r₁), where r₁ is the first autocorrelation of the residuals. | regression-t6:s5 | 2\(1 ?− ?r̂₁\)
+lm-ols ~ mvn-cond | In a normal vector the conditional mean is linear, and its coefficients are the regression coefficients. | multivariate-t1:s5 | regression coefficients
+lm-ols ~ mv-pcor | A partial correlation is the correlation of two sets of residuals, after both variables are regressed on the third. | multivariate-t2:s3 | residual ; [Rr]egress
+lm-ols ~ eco-2sls | Two-stage least squares is least squares after the regressors are projected onto the space of the instruments. | regression-t10:s6 | projected
+eco-eiv ~ eco-iv | An instrument that is unrelated to the measurement error removes the shrinkage of the slope. | regression-t14:s6 | instrument
+ts-pacf ~ lm-ols | The k-th partial autocorrelation is the last coefficient when yₜ is predicted linearly from its k previous values. | timeseries-t2:s14 | best linear predictor
+ts-yw ~ est-mom | Yule–Walker is the method of moments: the autocorrelations of the model are set equal to those of the sample. | timeseries-t3:s11 | method-of-moments
+ts-acvf ~ sp-dens | The spectral density is the Fourier transform of the autocovariances, so the area under it is the variance γ₀. | timeseries-t4:s11 | Fourier transform ; γ₀
+ts-glp ~ sp-dens | The weights ψⱼ of a linear process give its spectral density directly, as (σ²/2π)|ψ(e^(−iω))|². | timeseries-t10:s11 | spectral density of a general linear process
+mc-first ~ mc-stat | In an irreducible chain with stationary distribution π, the mean time to return to state i is 1/πᵢ. | stochastic-t3:s2 | [Mm]ean return time and the stationary
+eig-def ~ mc-lim | When P can be diagonalised, Pⁿ uses the n-th powers of its characteristic roots, and roots smaller than 1 in size die out. | maths-t2:s7 | Aᵏ=PDᵏP⁻¹
+pp-split ~ ord-joint | Given that n events occurred by time t, their times behave like n independent uniform values put in order. | stochastic-t5:split | uniform ; in order
+hot ~ mv-disc | Both measure distance in the same way, as Mahalanobis distance: T² for a mean vector, the discriminant rule for one observation. | multivariate-t4:s1 multivariate-t8:s6 | Mahalanobis ; nearer mean
+iss-pcm ~ mv-disc | P. C. Mahalanobis introduced the distance that discriminant analysis uses. | official-t3:s2 | Mahalanobis distance
+iss-rao ~ crlb | C. R. Rao's name is in the Cramér–Rao bound. | official-t3:s3 | Cramér–Rao
+iss-rao ~ est-rb | C. R. Rao's name is in the Rao–Blackwell theorem. | official-t3:s3 | Rao–Blackwell
+iss-bose ~ bibd-par | R. C. Bose, with K. R. Nair, introduced the partially balanced incomplete block designs. | official-t3:s6 | partially balanced
+r-matrix ~ mat-sys | solve(A, b) gives the solution of Ax = b when A is nonsingular. | rprog-t4:s7 | solve\(A,b\)

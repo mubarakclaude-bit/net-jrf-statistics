@@ -220,6 +220,8 @@ function wireAll(){
   on("[data-lback]",backToLesson);
   on("[data-topic]",e=>openTopic(e.dataset.topic,e.dataset.scene));
   on("[data-mix]",e=>practiseMixup(e.dataset.mix));
+  on("[data-maptry]",e=>practiseTopic(e.dataset.maptry));
+  on("[data-mapof]",e=>{S.mapAt=e.dataset.mapof;go("f-map")});
   on("[data-nav-toggle]",()=>{S.navOpen=!S.navOpen;savePanels();render()});
   on("[data-alltopics]",()=>{resetLearn(null);S.route="learn";
     if(!narrow())S.navOpen=true;        // never land on a page with no way to navigate

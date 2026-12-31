@@ -15,6 +15,7 @@ const { buildDocs } = require("./tools/seed-docs");
 const built = buildDocs();
 if (built.problems.length) { built.problems.forEach(p => console.error("PROBLEM " + p)); console.error("FAILED: the seeds have problems"); process.exit(1); }
 const docs = built.docs;
+docs["meta/map"] = require("./tools/knowledge-map").mapDoc(docs);   // the knowledge graph; the app reads it when the topic map is opened
 
 // scrub the candidate's own answers out of EVERY full past paper (seed/pyq_<paperId>_full.json with source "pyq"), not one
 // named file: a paper added later is covered the moment its file exists (tools/papers.js). Practice banks that merely carry

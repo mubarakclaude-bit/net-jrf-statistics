@@ -32,9 +32,11 @@ function readme(M, measures) {
   p("## 6. Question bank", "", table(["Measure", "Count"], [["Statistics questions", Q.length], ["Linked to a section", Q.filter(q => q.teach).length], ["Where the first two sections are nearly tied", tied], ["Leading first to a section that no subtopic names", Q.filter(q => q.teach && !R.some(r => r.where.some(w => w.lesson === q.lesson && w.section === q.teach))).length]]),
     "### Subtopics with fewer than 3 questions leading to them first", "", table(["Unit", "Subtopic", "First", "Possible"], R.filter(r => r.questions.length < 3).map(r => [r.unit, name(r.id), r.questions.length, r.maybe.length])),
     "## 7. Across units", "", "Direct links between units, from the prerequisites. Links between questions of different topics are not mapped yet.", "");
+  const hidden = require("./knowledge-map").parse(fs.readFileSync(path.join(__dirname, "syllabus/links-107.txt"), "utf8")).hidden.filter(h => by[h.a] && by[h.b]);
   const cross = {}; for (const r of R) for (const n of r.needs) if (by[n].unit !== r.unit) { const k = by[n].unit + " → " + r.unit; (cross[k] = cross[k] || []).push(n + " → " + r.id); }
   p(table(["Units", "Links", "Which"], Object.entries(cross).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => [k, v.length, v.join("; ")])),
-    "## 8. Relationships", "", "Mapped: " + R.reduce((a, r) => a + r.needs.length, 0) + " direct prerequisite links, written by hand. Following them gives the indirect ones. Not mapped: relationships of other kinds (special case, limit, generalisation, hidden links).", "",
+    "## 8. Relationships", "", "Mapped: " + R.reduce((a, r) => a + r.needs.length, 0) + " direct prerequisite links, written by hand, each with its reason in `tools/syllabus/links-107.txt`. Following them gives the indirect ones. The links below are the ones the lesson order does not show; a section of a lesson states each. They are the ones found so far, not a complete list.", "",
+    table(["Subtopic", "Linked to", "Why", "Stated in"], hidden.map(h => [name(h.a), name(h.b), h.why.replace(/\|/g, "\\|"), h.at.map(w => w.t + ":" + w.s).join(" ")])),
     "## 9. Pictures and worked problems", "", "No picture: " + (R.filter(r => r.where.length && !r.pictures.length).map(r => name(r.id)).join("; ") || "none") + ".", "", "Taught, but the lesson has no worked or guided problem on it:", "",
     table(["Unit", "Subtopic", "Sections"], R.filter(r => r.taught === "yes" && !r.worked.length).map(r => [r.unit, name(r.id), at(r)])),
     "## 10. Returning after a gap", "");

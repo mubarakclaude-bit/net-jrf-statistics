@@ -21,6 +21,8 @@ const STEPS = [
   ["tools/coverage.js check", 3],               // every word of the official syllabus has subtopics, and their sections still teach them
   ["tests/mixed.test.js", 2, true],             // the mixed-topic questions: two modules each, explained and checked
   ["tests/prereqs.test.js", 3, true],           // every idea a lesson assumes opens a section that teaches it
+  ["tools/knowledge-map.js check", 3],          // every link of the knowledge graph has a reason, and its lesson still says it
+  ["tests/knowledge-map.test.js", 3, true],     // the graph tool itself, and what the app is given
   ["tools/gates.js check", 6],                  // the module gates: their hand-written evidence and reading records still fit
   ["tests/gates.test.js", 7, true],             // the gate tool itself, on a made-up course and on the real one
   ["tools/state-set.js check", 2],              // the State SET syllabus map: its lessons still teach what it says
