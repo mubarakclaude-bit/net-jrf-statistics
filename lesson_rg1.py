@@ -195,8 +195,8 @@ S.append({"kind":"summary","id":"s13","mins":3,"title":"What you should now be a
 S.append({"kind":"theory","id":"s14","mins":8,"ext":True,"title":"Extension — the chi-square result in full",
  "objective":"Prove that u′Mu/σ² is chi-square with n − k degrees of freedom.",
  "blocks":[
-  {"t":"step","h":"Diagonalise M","body":"M is symmetric, so M = QΛQ′ with Q orthogonal and Λ diagonal. Its eigenvalues are 0 or 1, and exactly n − k of them equal 1 because the trace is n − k."},
-  {"t":"step","h":"Rotate the errors","body":"Let w = Q′u. If u ~ N(0, σ²I) then Var(w) = Q′(σ²I)Q = σ²I, so the w_i are independent N(0, σ²). Since Q′ is orthogonal the rotation does not change the distribution."},
+  {"t":"step","h":"Diagonalise M","body":"M is symmetric, so M = QΛQ′ with Q orthogonal and Λ diagonal. Its eigenvalues are 0 or 1, and exactly n − k of them equal 1 because the trace is n − k. If Mv=λ v for a nonzero vector v, then M² v=λ² v. Since M²=M, λ²=λ, so λ(λ−1)=0 and λ is 0 or 1."},
+  {"t":"step","h":"Rotate the errors","body":"Let w = Q′u. If u ~ N(0, σ²I) then Var(w) = Q′(σ²I)Q = σ²I, so the w_i are independent N(0, σ²). Since Q′ is orthogonal the rotation does not change the distribution. A vector of independent equal-variance normal errors has a density that depends only on its squared length. An orthogonal rotation preserves that length, so the rotated vector has the same joint normal distribution and its coordinates remain independent."},
   {"t":"step","h":"Read off the sum","body":"u′Mu = u′QΛQ′u = w′Λw = Σλ_i w_i². Exactly n − k of the λ_i are 1 and the rest are 0, so u′Mu = (a sum of n − k independent squares of N(0, σ²)). Dividing by σ² gives a sum of n − k independent squared standard normals, which is chi-square with n − k degrees of freedom."}],
  "ask":{"q":"Which two properties of M are used in this proof?","nudge":"One decides the eigenvalues, the other counts them."}})
 

@@ -37,7 +37,7 @@ S.append({
   "q": "You want P(at least one of twenty events). Would you rather add twenty terms or multiply twenty?",
   "nudge": "Inclusion–exclusion on twenty events has over a million terms. What does the complement give you?"},
  "body": [
-  "Almost every question in this topic asks for the probability that AT LEAST ONE of several events occurs. Computed directly that is a union, and a union of n events expands by inclusion–exclusion into 2ⁿ − 1 terms — hopeless beyond three or four.",
+  "Almost every question in this topic asks for the probability that AT LEAST ONE of several events occurs. Computed directly that is a union, and a union of n events expands by inclusion–exclusion into 2ⁿ − 1 terms — hopeless beyond three or four. Each term corresponds to a non-empty choice of which events to intersect. There are 2^n possible subsets in total, and removing the empty subset leaves 2^n − 1 terms.",
   "Computed through the complement it is one product. 'At least one occurs' fails exactly when ALL of them fail, so\n    P(at least one) = 1 − P(none) = 1 − P(A₁ᶜ)P(A₂ᶜ)⋯P(Aₙᶜ),\nwhere the product step needs independence. That one line answers June 2026's question and five of its nine variants.",
   "The second thing the topic tests is whether independence is being confused with mutual exclusivity. They are nearly opposite: independent events can happen together, and mutually exclusive events cannot — which makes mutually exclusive events strongly DEPENDENT.",
   "Four checks before starting."],

@@ -127,7 +127,7 @@ S.append({
   {"t": "formula", "h": "Simple exponential smoothing",
    "body": "    Ŝₜ = αyₜ + (1 − α)Ŝₜ₋₁,   0 < α < 1.\nUnrolling: Ŝₜ = αΣ(j≥0)(1 − α)ʲyₜ₋ⱼ, with weights α(1 − α)ʲ summing to exactly 1 (verified to 8 dp at α = 0.1, 0.3, 0.5). The one-step forecast is ŷₜ₊₁ = Ŝₜ, and the k-step forecast is the SAME value for every k — a flat forecast, since the method carries no trend."},
   {"t": "formula", "h": "Two summaries of the weights",
-   "body": "HALF-LIFE, the lag at which the weight has halved: ln(0.5)/ln(1 − α).\n    α = 0.1 → 6.579;   α = 0.3 → 1.943;   α = 0.5 → 1.000.\nAVERAGE AGE of the weighted observations: (1 − α)/α.\n    α = 0.1 → 9.000;   α = 0.3 → 2.333;   α = 0.5 → 1.000.\nSo α = 0.1 behaves roughly like a nineteen-term moving average, and α = 0.5 like a three-term one. These give a feel for what a given α is doing."},
+   "body": "HALF-LIFE, the lag at which the weight has halved: ln(0.5)/ln(1 − α).\n    α = 0.1 → 6.579;   α = 0.3 → 1.943;   α = 0.5 → 1.000.\nAVERAGE AGE of the weighted observations: (1 − α)/α.\n    α = 0.1 → 9.000;   α = 0.3 → 2.333;   α = 0.5 → 1.000.\nSo α = 0.1 behaves roughly like a nineteen-term moving average, and α = 0.5 like a three-term one. These give a feel for what a given α is doing. The weight j steps back is the current weight times (1 − α)ʲ. Set that factor equal to 0.5 and take logs: at α = 0.3, j = log 0.5 / log 0.7 = 1.943 periods."},
   {"t": "def", "h": "The extensions, briefly",
    "body": "Simple exponential smoothing has no trend and no seasonality, so its forecasts are flat. HOLT's method adds a smoothed trend term with its own parameter β, giving a linear forecast. HOLT–WINTERS adds a seasonal term with parameter γ, in additive or multiplicative form. The three together are the standard exponential-smoothing family, and the syllabus expects the simple case in detail and the others by name."},
   {"t": "step", "h": "The ARIMA equivalence",
@@ -251,7 +251,7 @@ S.append({
  "objective": "Understand the method rather than just applying it.",
  "blocks": [
   {"t": "step", "h": "Discounted least squares",
-   "body": "Simple exponential smoothing is the solution to minimising Σ(1 − α)ʲ(yₜ₋ⱼ − S)² over S — a least-squares problem in which older observations are discounted geometrically. So it is a local level estimate that takes recent data more seriously, which is the right thing to do when the level itself moves."},
+   "body": "Simple exponential smoothing is the solution to minimising Σ(1 − α)ʲ(yₜ₋ⱼ − S)² over S — a least-squares problem in which older observations are discounted geometrically. So it is a local level estimate that takes recent data more seriously, which is the right thing to do when the level itself moves.\nFor a fixed time t, call the unknown level S and differentiate the weighted sum of squared errors with respect to S. Setting the derivative to zero gives S as the weighted average of past observations, with weights α(1 − α)ʲ, exactly the smoothing weights."},
   {"t": "formula", "h": "The error-correction form",
    "body": "Rewriting the recursion:\n    Ŝₜ = Ŝₜ₋₁ + α(yₜ − Ŝₜ₋₁) = Ŝₜ₋₁ + αeₜ,\nwhere eₜ is the one-step forecast error. So the method adjusts the previous estimate by a fraction α of the error it just made. That is the form in which the method generalises — Holt and Holt–Winters both add further error-correction terms."},
   {"t": "step", "h": "Why the forecast is flat",

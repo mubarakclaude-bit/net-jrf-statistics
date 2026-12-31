@@ -125,7 +125,7 @@ S.append({
  "objective": "State ergodicity properly and get the calculation that tests it.",
  "blocks": [
   {"t": "def", "h": "Ergodicity for the mean",
-   "body": "A stationary process is ERGODIC FOR THE MEAN if its sample mean converges in probability to the process mean: ȳₙ → μ as n → ∞. Equivalently, since ȳₙ is unbiased for μ, if Var(ȳₙ) → 0. That equivalence is what makes the property computable: ergodicity for the mean is a statement about one variance."},
+   "body": "A stationary process is ERGODIC FOR THE MEAN if its sample mean converges in probability to the process mean: ȳₙ → μ as n → ∞. Equivalently, since ȳₙ is unbiased for μ, if Var(ȳₙ) → 0. That equivalence is what makes the property computable: ergodicity for the mean is a statement about one variance.\nOne caution: a variance tending to zero guarantees convergence in probability, by Chebyshev's inequality. The reverse needs an extra condition that rules out rare, very large errors; it holds for a Gaussian series."},
   {"t": "formula", "h": "The variance of the sample mean",
    "body": "    Var(ȳₙ) = (1/n²) Σᵢ Σⱼ γ|ᵢ₋ⱼ|\n            = (γ₀/n) [ 1 + 2 Σ(k=1..n−1) (1 − k/n) ρₖ ].\nThe second form collects terms by lag: there are n − k pairs at lag k, giving the weight (1 − k/n). With independence every ρₖ is zero and the expression reduces to γ₀/n, the familiar result."},
   {"t": "def", "h": "The sufficient condition",
@@ -254,7 +254,7 @@ S.append({
  "objective": "Connect the concept to practice.",
  "blocks": [
   {"t": "step", "h": "Standard errors",
-   "body": "The commonest consequence of ignoring autocorrelation is a standard error computed as σ̂/√n when the true value is √(long-run variance/n). At φ = 0.8 that understates the standard error by a factor of 3 and the variance by 9, so a nominal 95% interval has far less than 95% coverage. Long-run variance estimators — Newey–West and its relatives — exist precisely to correct this."},
+   "body": "The commonest consequence of ignoring autocorrelation is a standard error computed as σ̂/√n when the true value is √(long-run variance/n). At φ = 0.8 that understates the standard error by a factor of 3 and the variance by 9, so a nominal 95% interval has far less than 95% coverage. Long-run variance estimators — Newey–West and its relatives — exist precisely to correct this. The long-run variance adds the variance at lag zero to twice the covariances at positive lags. Newey-West estimates this total from the sample, so the standard error includes the extra uncertainty caused by serial dependence."},
   {"t": "step", "h": "The near-unit-root case",
    "body": "As φ approaches 1 the long-run variance σ²/(1 − φ)² diverges, so the sample mean becomes uninformative. At a unit root the process is not stationary at all and has no mean to estimate: the sample mean of a random walk does not converge to anything, as topic 7.6 shows. Ergodicity fails in the limit, and the near-unit-root case is where its failure is approached."},
   {"t": "step", "h": "Individual effects",

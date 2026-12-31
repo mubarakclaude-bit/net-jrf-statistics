@@ -47,7 +47,7 @@ VIS["s3"] = [chart("circ-means", "bar", "Twelve possible circular samples, twelv
 assert comb(20, 4) == 4845
 VIS["s7"] = [compare("sys-vs-srs", "Same first-order probability, very different designs",
     "Two columns comparing simple random sampling without replacement of 4 from 20, which allows 4845 samples, with linear systematic sampling, which allows 5. Both give each unit probability 1/5.",
-    [("SRSWOR of 4 from 20", "ac", ["C(20, 4) = 4845 possible samples.", "Every pair can occur: πᵢⱼ > 0.", "πᵢ = 4/20 = 1/5.", "Variance does not depend on the order of the list."]),
+    [("SRSWOR of 4 from 20", "ac", ["C(20, 4) = 4845 possible samples. C(20,4) means the number of ways to choose 4 different units from 20 when order does not matter. It equals 20·19·18·17 divided by 4·3·2·1, which is 4,845; systematic sampling allows only its 5 start-based samples.", "Every pair can occur: πᵢⱼ > 0.", "πᵢ = 4/20 = 1/5.", "Variance does not depend on the order of the list."]),
      ("Systematic, k = 5", "ok", ["5 possible samples, one per start.", "Only pairs 5 apart can occur; other πᵢⱼ = 0.", "πᵢ = 1/5 as well.", "Variance depends on how values are ordered."])], at=1)]
 # periodic vs trending frame, N=60, k=5, n=12
 N3, k3, n3 = 60, 5, 12

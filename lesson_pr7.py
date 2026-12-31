@@ -427,7 +427,7 @@ S.append({
   {"t": "step", "h": "Cauchy–Schwarz",
    "body": "For any real t, 0 ≤ E((X − tY)²) = E(X²) − 2tE(XY) + t²E(Y²). A quadratic in t that is never negative has non-positive discriminant, so 4(E(XY))² − 4E(X²)E(Y²) ≤ 0, giving (E(XY))² ≤ E(X²)E(Y²). Equality needs the quadratic to have a repeated root, that is E((X − tY)²) = 0 for some t, which means X = tY almost surely."},
   {"t": "step", "h": "The tail identity",
-   "body": "For X ≥ 0 with density f, write E(X) = ∫₀^∞ x f(x)dx = ∫₀^∞ (∫₀^x dy) f(x)dx and swap the order of integration: = ∫₀^∞ (∫_y^∞ f(x)dx) dy = ∫₀^∞ P(X > y)dy. For the nth moment, replace ∫₀^x dy by ∫₀^x n y^(n−1)dy, which gives the n x^(n−1) factor. The discrete version swaps a double sum in the same way."}],
+   "body": "For X ≥ 0 with density f, write E(X) = ∫₀^∞ x f(x)dx = ∫₀^∞ (∫₀^x dy) f(x)dx and swap the order of integration: = ∫₀^∞ (∫_y^∞ f(x)dx) dy = ∫₀^∞ P(X > y)dy. For the nth moment, replace ∫₀^x dy by ∫₀^x n y^(n−1)dy, which gives the n x^(n−1) factor. The discrete version swaps a double sum in the same way.\nPicture the region under the density: it contains points with 0 ≤ y ≤ x. Integrating by x first gives the tail area for each y, namely the probability that X is above y; integrating those tail areas gives the same total area."}],
  "ask": {
   "q": "Three of these four proofs are two or three lines. Does that make the results weak?",
   "nudge": "Compare how much each assumes with how much it concludes."}})

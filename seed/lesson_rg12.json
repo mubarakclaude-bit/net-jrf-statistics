@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.12 Logistic regression",
  "engine": "B",
  "engineName": "Model binary outcomes through log-odds, odds ratios, fitted probabilities and likelihood-based inference.",
- "version": "1.6",
+ "version": "1.7",
  "status": "approved",
  "estMin": 92,
  "overview": {
@@ -138,7 +138,7 @@
    "why": "Clear treatment of odds, odds ratios and binary-response likelihood."
   }
  ],
- "provenance": "v1.6, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
+ "provenance": "v1.7, December 2026: explanations added where a new reader would get stuck. v1.6, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
  "revision": {
   "sheet": [
    "For binary Y, logistic regression models p(x)=P(Y=1|X=x).",
@@ -236,7 +236,7 @@
      "ask": "What is maximum likelihood estimation?",
      "recall": "Choose parameter values that maximise the likelihood of the observed data.",
      "refresh": [
-      "For independent binary observations, the likelihood is the product of Bernoulli probabilities.",
+      "For independent binary observations, the likelihood is the product of Bernoulli probabilities. For one observation, use p if its value is 1 and 1−p if its value is 0. Independence means the probability of seeing all observed values is the product of those chosen terms; taking a logarithm turns that product into a sum.",
       "The log-likelihood is easier to optimise because it converts the product into a sum.",
       "Logistic regression coefficients are obtained by maximising this log-likelihood, usually numerically."
      ]
@@ -485,7 +485,7 @@
     {
      "t": "step",
      "h": "Invert the logit",
-     "body": "Solving for p gives p_i=exp(η_i)/(1+exp(η_i))=1/(1+exp(−η_i)). This is always between zero and one for finite η_i."
+     "body": "Solving for p gives p_i=exp(η_i)/(1+exp(η_i))=1/(1+exp(−η_i)). This is always between zero and one for finite η_i. Start with p/(1−p)=exp(η). Multiply by 1−p, then collect the terms containing p: p[1+exp(η)]=exp(η). Dividing gives p=exp(η)/[1+exp(η)]."
     },
     {
      "t": "note",
@@ -739,7 +739,7 @@
     {
      "t": "note",
      "h": "Deviance and tests",
-     "body": "Deviance is −2 times the log-likelihood ratio between the fitted model and the saturated model. Likelihood-ratio tests compare nested models using differences in deviance."
+     "body": "Deviance is −2 times the log-likelihood ratio between the fitted model and the saturated model. Likelihood-ratio tests compare nested models using differences in deviance. The saturated model is a benchmark flexible enough to fit each observed outcome as well as possible. Deviance measures how much worse the fitted model log-likelihood is than that benchmark, multiplied by two, so a smaller value means less lost fit."
     }
    ],
    "ask": {
@@ -1802,7 +1802,7 @@
     {
      "say": "The likelihood can improve as the separating coefficient grows in magnitude.",
      "math": "|β̂|→∞",
-     "why": "Each increase in the slope pushes the fitted probabilities closer to 0 and 1, and so raises the likelihood. It never reaches a maximum."
+     "why": "Each increase in the slope pushes the fitted probabilities closer to 0 and 1, and so raises the likelihood. It never reaches a maximum. Each larger separating coefficient makes fitted probabilities approach zero or one and improves the likelihood. The best fit is approached only as the coefficient grows without bound, so no finite coefficient attains it."
     },
     {
      "say": "A finite ordinary MLE may not exist.",

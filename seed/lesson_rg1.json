@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.1 Hat matrix, residual maker and quadratic forms",
  "engine": "B",
  "engineName": "Derive the OLS projection and residual operators, then use their matrix properties to solve regression questions.",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 100,
  "overview": {
@@ -140,7 +140,7 @@
    "why": "Geometric and algebraic treatment of linear models."
   }
  ],
- "provenance": "v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
+ "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
  "anchors": [
   {
    "paper": "j26",
@@ -294,7 +294,7 @@
      "Why it matters"
     ],
     "q": "Which matrix produces the residual vector from y?\nThen try: the model has only an intercept and y = (2, 4, 9). Find the fitted vector, the residual vector, and check the split of the squared length.",
-    "answer": "M=I−H.\nThe fitted vector is (5, 5, 5) and the residual vector is (−3, −1, 4). Their inner product is 5 × 0 = 0.\nThe squared lengths add up: 101 = 75 + 26."
+    "answer": "M=I−H.\nThe fitted vector is (5, 5, 5) and the residual vector is (−3, −1, 4). Their inner product is 5 × 0 = 0. Multiply matching entries and add: 5(−3) + 5(−1) + 5(4) = −15 − 5 + 20 = 0. So the fitted vector and residual are perpendicular.\nThe squared lengths add up: 101 = 75 + 26."
    },
    "ask": {
     "q": "What is the relationship between the fitted and residual components?",
@@ -878,12 +878,12 @@
     {
      "t": "formula",
      "h": "Rank and trace of M",
-     "body": "M=I−H projects onto a space of dimension n−k, so rank(M)=tr(M)=n−k.\nIn words: These are the n−k df left for the residuals."
+     "body": "M=I−H projects onto a space of dimension n−k, so rank(M)=tr(M)=n−k.\nIn words: These are the n−k df left for the residuals. Degrees of freedom count independent directions that can vary. The model uses k directions for fitted values, leaving n−k perpendicular directions for residuals."
     },
     {
      "t": "step",
      "h": "Trace calculation",
-     "body": "tr(H)=tr[X(X′X)⁻¹X′]=tr[(X′X)⁻¹X′X]=tr(Iₖ)=k, using cyclic rearrangement."
+     "body": "tr(H)=tr[X(X′X)⁻¹X′]=tr[(X′X)⁻¹X′X]=tr(Iₖ)=k, using cyclic rearrangement. For compatible matrices A and B, tr(AB) = tr(BA): both sides add the same terms AᵢⱼBⱼᵢ in a different order. This is what lets X move from the front to the back here."
     },
     {
      "t": "note",
@@ -1552,12 +1552,12 @@
     {
      "t": "step",
      "h": "Diagonalise M",
-     "body": "M is symmetric, so M = QΛQ′ with Q orthogonal and Λ diagonal. Its eigenvalues are 0 or 1, and exactly n − k of them equal 1 because the trace is n − k."
+     "body": "M is symmetric, so M = QΛQ′ with Q orthogonal and Λ diagonal. Its eigenvalues are 0 or 1, and exactly n − k of them equal 1 because the trace is n − k. If Mv=λ v for a nonzero vector v, then M² v=λ² v. Since M²=M, λ²=λ, so λ(λ−1)=0 and λ is 0 or 1."
     },
     {
      "t": "step",
      "h": "Rotate the errors",
-     "body": "Let w = Q′u. If u ~ N(0, σ²I) then Var(w) = Q′(σ²I)Q = σ²I, so the w_i are independent N(0, σ²). Since Q′ is orthogonal the rotation does not change the distribution."
+     "body": "Let w = Q′u. If u ~ N(0, σ²I) then Var(w) = Q′(σ²I)Q = σ²I, so the w_i are independent N(0, σ²). Since Q′ is orthogonal the rotation does not change the distribution. A vector of independent equal-variance normal errors has a density that depends only on its squared length. An orthogonal rotation preserves that length, so the rotated vector has the same joint normal distribution and its coordinates remain independent."
     },
     {
      "t": "step",

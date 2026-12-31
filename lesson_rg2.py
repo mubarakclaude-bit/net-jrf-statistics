@@ -197,7 +197,7 @@ S.append({"kind":"theory","id":"s14","mins":8,"ext":True,"title":"Extension — 
  "objective":"See the variance split a′a + d′d numerically.",
  "blocks":[
   {"t":"step","h":"The null direction","body":"For Q11, X′ is 2×3, so its null space is one-dimensional. The vector z = (1, −1, 1)/√3 satisfies X′z = 0: its first entry gives (1 − 2 + 1)/√3 = 0 and its second gives (1 − 1)/√3 = 0."},
-  {"t":"step","h":"All competitors for β₁","body":"Any linear unbiased estimator of β₁ has weights c = (1,2,1)/6 + tz. Its variance is σ²c′c = σ²(1/6 + t²), because the OLS weights are orthogonal to z."},
+  {"t":"step","h":"All competitors for β₁","body":"Any linear unbiased estimator of β₁ has weights c = (1,2,1)/6 + tz. Its variance is σ²c′c = σ²(1/6 + t²), because the OLS weights are orthogonal to z. Write a = (1,2,1)/6. Then c′c = a′a + 2t a′z + t² z′z, with a′z = 0, z′z = 1 and a′a = (1 + 4 + 1)/36 = 1/6."},
   {"t":"step","h":"Read off","body":"At t = 0 the variance is σ²/6, the smallest. At t = 1 it is 7σ²/6, at t = 2 it is 25σ²/6. Every competitor is OLS plus a term that adds variance and nothing else."}],
  "ask":{"q":"Why is the cross term 2a′d zero?","nudge":"d is built to satisfy d′X = 0."}})
 
