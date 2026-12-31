@@ -280,9 +280,9 @@
    "check": "divisor n versus n − 1. The MLE is always the smaller.",
    "options": [],
    "work": [
-    "Read: μ is unknown, so the sum of squares is about x̄.",
-    "MLE divides by n: 36/10 = 3.6.",
-    "UMVUE divides by n − 1: 36/9 = 4."
+    "The normal likelihood with μ unknown is largest at μ̂ = x̄ and σ̂² = Σ(xᵢ − x̄)²/n, so the MLE is 36/10 = 3.6.",
+    "Estimating μ by x̄ costs one degree of freedom: E[Σ(Xᵢ − X̄)²] = (n − 1)σ². So dividing by n − 1 is unbiased.",
+    "That estimator is a function of the complete sufficient statistic, so it is the UMVUE: 36/9 = 4."
    ],
    "concept": "inference-t4.mle",
    "asked": "Divide the same sum of squares by n and by n − 1.",
@@ -498,9 +498,10 @@
    "check": "when μ is known, no degree of freedom is spent, so the divisor is n for both.",
    "options": [],
    "work": [
-    "Read: μ = 5 is known, so no degree of freedom is spent on it.",
-    "The MLE is Σ(xᵢ − 5)²/n, and its expectation is exactly σ².",
-    "Both estimates are 40/8 = 5."
+    "Given μ = 5 and n = 8, the normal likelihood with known μ is maximised by σ̂² = Σ(xᵢ − 5)²/8, since differentiating the log-likelihood in σ² gives this value.",
+    "For each observation, E[(Xᵢ − 5)²] = Var(Xᵢ) = σ² because the given mean is the true known mean.",
+    "Linearity of expectation gives E[Σ(Xᵢ − 5)²/8] = σ², so the MLE is also unbiased.",
+    "Using the given squared-deviation total 40 gives both estimates 40/8 = 5."
    ],
    "concept": "inference-t4.mle",
    "asked": "Notice that μ is known, so no degree of freedom is lost.",
@@ -556,9 +557,10 @@
    "check": "efficiency can never exceed 1 under the regularity conditions.",
    "options": [],
    "work": [
-    "Var(X̄) = p(1 − p)/n.",
-    "CRLB = 1/[nI(p)] = p(1 − p)/n, the same.",
-    "Efficiency = CRLB/Var = 1; the data Σxᵢ = 5 are not needed."
+    "For n independent Bernoulli observations the Fisher information is n/[p(1 − p)].",
+    "The Cramér–Rao bound is one over this: p(1 − p)/n.",
+    "Var(X̄) = p(1 − p)/n, which is the bound itself.",
+    "Efficiency = bound/variance = 1. The data Σxᵢ = 5 are not needed."
    ],
    "concept": "inference-t6.crlb",
    "asked": "Compare the variance of X̄ with the Cramér–Rao bound.",
@@ -613,8 +615,9 @@
    "check": "compare the MLE exp(−1.5) = 0.223. The UMVUE is the smaller here.",
    "options": [],
    "work": [
-    "The indicator of X₁ = 0 is unbiased for e^(−λ).",
-    "Given ΣXᵢ = t, X₁ ~ Bin(t, 1/n), so its conditional mean is ((n − 1)/n)ᵗ, the UMVUE.",
+    "The indicator of X₁ = 0 has expectation P(X₁ = 0) = e^(−λ), so it is an unbiased starting estimator.",
+    "T = ΣXᵢ is complete sufficient. Averaging the indicator given T keeps it unbiased, and by the Lehmann–Scheffé theorem the result is the UMVUE.",
+    "Given T = t, X₁ ~ Bin(t, 1/n), so P(X₁ = 0 | T = t) = ((n − 1)/n)ᵗ.",
     "With n = 4 and t = 6: (3/4)⁶ = 729/4096 ≈ 0.178."
    ],
    "concept": "inference-t3.umvue",
@@ -635,9 +638,10 @@
    "check": "all three must be at least 10. Here they are, but only by luck for MoM.",
    "options": [],
    "work": [
-    "MLE: the sample maximum, 10.",
-    "UMVUE: ((n + 1)/n) × maximum = (5/4) × 10 = 12.5.",
-    "Method of moments: 2x̄ = 2 × 5.5 = 11."
+    "For a sample from Uniform(0, θ), the likelihood is zero unless θ ≥ x₍ₙ₎ and decreases with θ, so the MLE is x₍ₙ₎ = 10.",
+    "The uniform maximum has E[X₍ₙ₎] = nθ/(n+1), so multiplying by (n+1)/n removes its bias and gives the UMVUE.",
+    "With n = 4 and x₍ₙ₎ = 10, the UMVUE is (5/4)×10 = 12.5.",
+    "The method of moments sets x̄ = E[X] = θ/2, so θ̂ = 2x̄ = 2×5.5 = 11."
    ],
    "concept": "inference-t3.umvue",
    "asked": "Work out the three estimates from the largest value and the mean.",

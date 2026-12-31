@@ -60,6 +60,9 @@ C ~ P(both) = 0.35, and 0.35/0.4 is 7/8.
 D ~ That would need P(both) = 0.4, but it is 0.35.
 # probability-assignment-315-q222 probability-t5.waiting
 Q Find the chance that a sum of 5 comes before a sum of 7.
+W On one roll, P(5) = 4/36 and P(7) = 6/36. Any other sum only delays the decision.
+W So look at the roll that decides: it is a 5 or a 7, in the ratio 4 to 6.
+W P(5 comes first) = 4/(4 + 6) = 2/5.
 = 4/(4 + 6)
 A ~ A sum of 5 has 4 results and a sum of 7 has 6, so the chance is 4/10.
 C ~ A sum of 7 is more likely than 5, so 5 comes first less than half the time.
@@ -120,6 +123,9 @@ C ~ The condition has chance 0.1 + 0.32 = 0.42, so the ratio is 10/42.
 D 5/21 is listed.
 # probability-assignment-315-q231 probability-t12.conditional
 Q Given an even face, find the chance of face 2 or 4.
+W We are told the face is even, so only the even faces count: 0.24 + 0.18 + 0.14 = 0.56.
+W Faces 2 and 4 are both even and have probability 0.24 + 0.18 = 0.42.
+W P(2 or 4 | even) = 0.42/0.56 = 0.75, which is not among the listed values.
 = near((0.24 + 0.18)/(0.24 + 0.18 + 0.14), 0.75)
 A [0.14/0.56] This is the chance of face 6 given an even face.
 B [0.24 + 0.18] This is not divided by the chance of an even face, 0.56.
@@ -471,6 +477,9 @@ B ~ The variance is npq with n = 5 and p = q = 1/2, which is 5/4.
 C [1/(5/4)] This is the variance turned upside down.
 # probability-assignment-315-q279 probability-t5.binomial
 Q Find the chance of three successes or four in four trials, with success chance 2/3.
+W Success is twice as likely as failure and the two add to 1, so p = 2/3 and q = 1/3.
+W The 4 trials are independent with the same p, so the number of successes is binomial. At least three means 3 or 4.
+W P = 4(2/3)³(1/3) + (2/3)⁴ = 32/81 + 16/81 = 48/81 = 16/27.
 = C(4,3)*(2/3)**3*(1/3) + (2/3)**4
 A ~ The two parts are 32/81 and 16/81, which add to 16/27.
 B ~ The two parts are 32/81 and 16/81, which add to 16/27.
@@ -546,6 +555,9 @@ C ~ Ten fair results give a denominator that divides 1024, and 205 does not.
 D ~ C(10, 5)/1024 = 252/1024 = 63/256; this is 144/1024.
 # probability-assignment-315-q288 probability-t5.binomial
 Q Find the chance that three or more of six dice show 3, 4, 5 or 6.
+W A die shows at least 3 with probability 4/6 = 2/3. The number X of such dice among 6 is binomial with p = 2/3.
+W P(X = k) = C(6, k) 2ᵏ/3⁶, so P(X ≤ 2) = (1 + 6 × 2 + 15 × 4)/729 = 73/729.
+W At least half means X ≥ 3: 1 − 73/729 = 656/729 = 41 × 2⁴/3⁶.
 = near(sum(3, 6, k => C(6,k)*2**k)/3**6, 41*2**4/3**6)
 B This leaves out the factor 41, so it is far too small.
 C The four terms 160 + 240 + 192 + 64 add to 656 = 41 × 16, not 20 × 16.
@@ -561,9 +573,9 @@ C Eight throws are made, so the denominator is 6⁸.
 D The correct value is listed.
 # probability-assignment-315-q290 probability-t5.binomial
 Q Find n from the equal chances, then the chance of two heads.
-W Equal probabilities for 7 and 9 heads mean C(n, 7) = C(n, 9), so n = 7 + 9 = 16.
-W P(2 heads) = C(16, 2)/2¹⁶ = 120/2¹⁶.
-W Divide both by 8: 15/2¹³.
+W For a fair coin P(X = k) = C(n, k)/2ⁿ, so equal chances for 7 and 9 heads mean C(n, 7) = C(n, 9).
+W Since C(n, k) = C(n, n − k), this holds when 9 = n − 7, so n = 16.
+W P(2 heads) = C(16, 2)/2¹⁶ = 120/2¹⁶ = 15/2¹³.
 = near(C(16,2)/2**16, 15/2**13)
 A n = 7 + 9 = 16, so the denominator starts as 2¹⁶ and reduces to 2¹³, not 2⁸.
 B ~ n = 7 + 9 = 16, and 120/65536 is about 0.0018, far below this.
@@ -728,6 +740,10 @@ C This is the chance that the product ends in 2, 4, 6 or 8: no factor ends in 0 
 D (2/5)ⁿ is listed.
 # probability-assignment-315-q314 probability-t5.binomial
 Q Find the smallest n for which at least two hits have a chance above 0.9.
+W Each of n bombs hits or misses with probability 1/2, so all 2ⁿ patterns are equally likely.
+W The bridge survives with no hit (1 pattern) or exactly one hit (n patterns): probability (n + 1)/2ⁿ.
+W This must be below 0.1. For n = 6 it is 7/64 = 0.109, too big. For n = 7 it is 8/128 = 0.0625.
+W The least number is 7.
 = [5,6,7,8,9].find(n => 1 - (1+n)/2**n > 0.9)
 A ~ Eight bombs work, but seven already give 0.9375.
 C ~ Six bombs give 1 − 7/64 = 0.8906, below 0.9.
