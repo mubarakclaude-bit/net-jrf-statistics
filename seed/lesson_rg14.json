@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.14 Errors in variables",
  "engine": "B",
  "engineName": "Distinguish measurement error in regressors and outcomes, derive attenuation and understand IV correction.",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 107,
  "overview": {
@@ -144,7 +144,7 @@
    "why": "Classical and alternative measurement-error formulations."
   }
  ],
- "provenance": "v1.10, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.9, December 2026: added stochastic regressors, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
+ "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.9, December 2026: added stochastic regressors, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.8, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.7, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.6, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.5, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). Corrected: the IV moment condition uses the observed W. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg14.py): an animated naive line flattening as the regressor's noise grows (n = 120, fixed seed), the attenuation curve beta*lambda (lambda = 1/2 at Var(v) = Var(X)), a 600-sample simulation of error in X against error in Y, a comparison of the two, a classical against Berkson card and attenuation from both signs. Asserts sample slopes within 0.3 of 2*lambda and simulated averages within 0.08 of theory. Authored for UGC NET Statistics Paper 2 Unit VI. The reliability-ratio and attenuation examples are original practice material and are verified exactly in verify_regression_t14.py. No June 2026 question is claimed as a direct errors-in-variables PYQ.",
  "revision": {
   "sheet": [
    "Classical measurement error in a regressor: W=X+v, with v mean zero and independent of X and u.",
@@ -1718,7 +1718,7 @@
     {
      "t": "step",
      "h": "The variance is an average",
-     "body": "Let σ² = 4 and one regressor, where Sₓₓ is 10 or 40 with probability 1/2 each.\n    Var(β̂) = ½ × 4/10 + ½ × 4/40 = 0.25.\nPutting the average Sₓₓ = 25 in the formula gives 4/25 = 0.16, which is too small."
+     "body": "Let σ² = 4 and one regressor, where Sₓₓ is 10 or 40 with probability 1/2 each.\n    Var(β̂) = ½ × 4/10 + ½ × 4/40 = 0.25.\nPutting the average Sₓₓ = 25 in the formula gives 4/25 = 0.16, which is too small. For each sample, the variance uses 4 divided by that sample's Sxx, so average 4/10 and 4/40 to get 0.25. Inverting the average Sxx instead gives 4/25; averaging first and then inverting is a different operation."
     },
     {
      "t": "step",
@@ -1830,7 +1830,7 @@
     {
      "t": "step",
      "h": "Covariance numerator",
-     "body": "Cov(W,Y)=Cov(X+v,βX+u)=βVar(X) under the classical independence and exogeneity assumptions."
+     "body": "Cov(W,Y)=Cov(X+v,βX+u)=βVar(X) under the classical independence and exogeneity assumptions. Expanding gives βVar(X) + Cov(X, u) + βCov(v, X) + Cov(v, u). The assumptions make the last three terms zero."
     },
     {
      "t": "step",
@@ -2211,7 +2211,7 @@
     {
      "t": "step",
      "h": "Multiple regressors",
-     "body": "With several correlated regressors, measurement error in one variable can affect multiple coefficient estimates. The scalar reliability-ratio attenuation result is not a general multivariate formula."
+     "body": "With several correlated regressors, measurement error in one variable can affect multiple coefficient estimates. The scalar reliability-ratio attenuation result is not a general multivariate formula. When two regressors move together, the regression uses both to divide up the same outcome variation. Noisy measurement changes that division, so the estimated effect of the other regressor can change too."
     }
    ],
    "ask": {
@@ -2293,7 +2293,7 @@
    "objective": "Understand the difference between two measurement structures.",
    "body": [
     "Classical error treats the observed measure as true value plus noise: W=X+v. Berkson error often treats the true value as an assigned or observed value plus deviation: X=W+v.",
-    "In a simple linear model with independent mean-zero Berkson error, regression on W need not have the same attenuation bias as classical error. The conditional structure differs, so the formulas must not be interchanged."
+    "In a simple linear model with independent mean-zero Berkson error, regression on W need not have the same attenuation bias as classical error. The conditional structure differs, so the formulas must not be interchanged. Write X as W + v in Y = α + β X + u. If v and u are both unrelated to W, their contributions are extra outcome noise, while the part of Y that moves with W still has slope β."
    ],
    "scenario": {
     "teaser": "Assigned exposure level versus noisy self-report",
@@ -2490,7 +2490,7 @@
     {
      "say": "Then Z can isolate variation in X not contaminated by v.",
      "math": "IV moment condition E[Z(Y−βW)]=0",
-     "why": "The usable condition contains the observed W. Its error is Y − βW = u − βv, and Z is uncorrelated with both u and v, so the condition holds at the true β. (Variables are measured from their means.)"
+     "why": "The usable condition contains the observed W. Its error is Y − βW = u − βv, and Z is uncorrelated with both u and v, so the condition holds at the true β. (Variables are measured from their means.)\nSubstitute W = X + v and Y = α + β X + u: Y − β W equals α + u − β v. After centering the variables, α drops out, and the two zero covariances make the instrument moment equal zero."
     }
    ],
    "ask": {

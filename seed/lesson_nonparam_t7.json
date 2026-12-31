@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Empirical distribution function → Definition and properties",
  "engine": "B",
  "engineName": "Count observations at or below x, then divide by n.",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 96,
  "overview": {
@@ -211,7 +211,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added: staircase for 2, 3, 3, 4, 6, Glivenko-Cantelli frames, variance arches, pointwise vs uniform compare; verified Fn(3) = 3/5, Fn(3-) = 1/5, jump 2/5, variance peaks 1/(4n) at F = 0.5, sup gap falls across the frames. The empirical distribution function topic is included in the 2026 syllabus audit. The inspected June 2026 nonparametric Q33/Q42 variants do not contain a direct EDF-theorem stem; the lesson therefore teaches the syllabus definition, jump properties, unbiasedness, variance, inverse-CDF quantiles and Glivenko–Cantelli result. Added an optional DKW confidence-band example from Nonparametric Bayesian Methods, p. 636; its n=50, alpha=0.05 margin is recomputed in verify_nonparam_t7_dkw.py.",
+ "provenance": "v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.2, December 2026: visuals added: staircase for 2, 3, 3, 4, 6, Glivenko-Cantelli frames, variance arches, pointwise vs uniform compare; verified Fn(3) = 3/5, Fn(3-) = 1/5, jump 2/5, variance peaks 1/(4n) at F = 0.5, sup gap falls across the frames. The empirical distribution function topic is included in the 2026 syllabus audit. The inspected June 2026 nonparametric Q33/Q42 variants do not contain a direct EDF-theorem stem; the lesson therefore teaches the syllabus definition, jump properties, unbiasedness, variance, inverse-CDF quantiles and Glivenko–Cantelli result. Added an optional DKW confidence-band example from Nonparametric Bayesian Methods, p. 636; its n=50, alpha=0.05 margin is recomputed in verify_nonparam_t7_dkw.py.",
  "scenes": [
   {
    "kind": "foundation",
@@ -448,12 +448,12 @@
     {
      "t": "formula",
      "h": "Pointwise moments",
-     "body": "For an iid sample, E[Fₙ(x)]=F(x) and Var[Fₙ(x)]=F(x){1−F(x)}/n.\nIn words: At a fixed x each observation is a yes or no with chance F(x). So this is the mean and variance of a sample proportion."
+     "body": "For an iid sample, E[Fₙ(x)]=F(x) and Var[Fₙ(x)]=F(x){1−F(x)}/n.\nIn words: At a fixed x each observation is a yes or no with chance F(x). So this is the mean and variance of a sample proportion. Iid means independent and identically distributed: the observations do not affect one another, and each comes from the same population distribution F. These formulas rely on that common, independent sampling setup."
     },
     {
      "t": "step",
      "h": "Uniform convergence",
-     "body": "The Glivenko–Cantelli theorem states supₓ|Fₙ(x)−F(x)|→0 almost surely as n→∞. The empirical CDF converges uniformly to the population CDF."
+     "body": "The Glivenko–Cantelli theorem states supₓ|Fₙ(x)−F(x)|→0 almost surely as n→∞. The empirical CDF converges uniformly to the population CDF. Almost surely means with probability one across repeated samples: the chance of the stated convergence failing is zero. It does not promise that a particular small sample already matches F closely."
     }
    ],
    "flow": {
@@ -1934,12 +1934,12 @@
     {
      "t": "formula",
      "h": "Variance",
-     "body": "Var[Fₙ(x)]=F(x){1−F(x)}/n. The variance decreases as n increases.\nIn words: It is largest where F(x) = 1/2, in the middle of the distribution."
+     "body": "Var[Fₙ(x)]=F(x){1−F(x)}/n. The variance decreases as n increases.\nIn words: It is largest where F(x) = 1/2, in the middle of the distribution. Let p=F(x). The product p(1−p) is largest when p and 1−p are equal: moving either one away from one half makes their product smaller. This is why uncertainty in the sample proportion is greatest near the middle, not near either tail."
     },
     {
      "t": "def",
      "h": "Empirical quantile",
-     "body": "For 0<p≤1, define Fₙ⁻¹(p)=inf{x:Fₙ(x)≥p}. With ordered observations this is X_(ceil(np)) under the inverse-CDF convention."
+     "body": "For 0<p≤1, define Fₙ⁻¹(p)=inf{x:Fₙ(x)≥p}. With ordered observations this is X_(ceil(np)) under the inverse-CDF convention. The infimum here is the smallest threshold x where the step curve has reached p or more. Since the curve jumps at observed values, that threshold is the first ordered observation whose cumulative proportion is at least p."
     },
     {
      "t": "step",

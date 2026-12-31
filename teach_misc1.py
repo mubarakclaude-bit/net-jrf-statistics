@@ -16,7 +16,7 @@ with lesson("seed/lesson_rprog_t3.json", "1.2", N3 + "one stock hint shown under
     L["s0.items.2.refresh"] = ["The names point to objects: numbers, vectors, functions. The parent link says where to look next.", "Draw it as a box with a list of names and one arrow going out to the parent box. Scoping questions become a matter of following arrows."]
     L["s0.ask.nudge"] = "Which one does R reach first?"
     L["s1.body.0"] = ("Two environments are easy to confuse.\nEnclosing: where the function was created.\nCalling: where the function was used.\n"
-                      "R looks up free names through the enclosing one. Who called the function makes no difference. This rule is called lexical scoping.")
+                      "R looks up free names through the enclosing one. Who called the function makes no difference. This rule is called lexical scoping. A free name is a name the function uses but does not get as an argument or create locally. For example, if the function uses tax_rate without defining it, tax_rate is free.")
     L["s1.ask.nudge"] = "Was it fixed when the function was written, or when it was called?"
     L["s2.blocks.0.body"] = "Follow the search in order.\nFirst: the arguments and names made inside the function.\nThen: the environment where the function was created.\nThen: that environment's parent, and so on up to the global environment and the loaded packages."
     L["s2.blocks.1.body"] = "Draw a box for each environment, write its names inside, and draw the arrow to its parent. Then follow the arrows and stop at the first box that holds the name."
@@ -88,7 +88,7 @@ with lesson("seed/lesson_rprog_t9.json", "1.3", N3 + "the LaTeX commands had los
     L["s5.blocks.1.body"] = "For an equation on its own line, use \\[ and \\]. If you need a number to refer to, use the equation environment instead."
     L["s5.blocks.2.body"] = "Three commands to know:\n\\frac{a}{b} makes a fraction\n\\sum makes a summation sign\n\\int makes an integral sign"
     L["s1.scenario.body"] = ["A scholar is writing a note with numbered sections, equations and references. In the first draft Equation 4 is mentioned six times. Then a new equation is added before it.",
-        "Typed by hand, all six mentions are now wrong. In LaTeX the scholar gives the equation a name with \\label and refers to it with \\ref. The numbers are worked out each time the file is compiled, so they correct themselves.",
+        "Typed by hand, all six mentions are now wrong. In LaTeX the scholar gives the equation a name with \\label and refers to it with \\ref. The numbers are worked out each time the file is compiled, so they correct themselves. Give the equation an identifier, for example \\label{eq:mean}, beside the equation. Write \\ref{eq:mean} where you need its number; LaTeX fills in the number when it compiles.",
         "All of this sits inside the same simple skeleton: a document class, the preamble, and the document environment. A longer paper adds content, not a new structure."]
     L["s8.scenario.body"] = ["A supervisor returns a thesis chapter. Some sentences have been changed, two paragraphs have questions beside them, and the reference list mixes three styles.",
         "Track Changes shows every edit, and the student can accept or reject each one. Comments hold the questions without touching the text. A citation manager stores each source once and prints the whole list in one chosen style.",

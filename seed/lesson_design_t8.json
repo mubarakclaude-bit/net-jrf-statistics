@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Block-design structure",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.12",
+  "version": "4.13",
   "status": "approved",
   "estMin": 109,
   "overview": {
@@ -226,7 +226,7 @@
       "Equating connectedness with orthogonality."
     ]
   },
-  "provenance": "v4.12, December 2026: added inter-block analysis and recovery of inter-block information, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: adjusted treatment totals and the reduced normal equations for non-orthogonal data (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 340-354). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
+  "provenance": "v4.13, December 2026: explanations added where a new reader would get stuck. v4.12, December 2026: added inter-block analysis and recovery of inter-block information, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: adjusted treatment totals and the reduced normal equations for non-orthogonal data (verify_design_shalabh1.py; Shalabh, Analysis of Variance and Design of Experiments, pp. 340-354). v4.9, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: a playable visual added to s4, where the learner changes one thing and watches the result (visuals_play.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: teaching rewrite (teach_de2.py): connectedness shown first with numbers (a chain of within-block differences), the C matrix worked out for a two-block design, orthogonality shown as a sum that cancels; stock reasons, hints and repeated paragraphs replaced; guided solutions show their working. v4.2, December 2026: visuals added: concurrence graphs of a connected and a disconnected design, C matrix with rank v - c, chain-design pair counts, complete RBD proportional counts, Latin square; verified components by union-find, rank(C) = 4 for both designs by exact elimination, row sums of C zero, and zero cross-products for treatment against block, row and column contrasts. Original GPT-authored lesson for design-t8. No official PYQ is claimed. Covers treatment concurrence graphs, the adjusted information matrix C=R−NK⁻¹N′, rank-based connectedness, and orthogonality in complete RBD and Latin-square layouts. Matrix orientation and estimability statements are explicit.",
   "anchors": [],
   "scenes": [
     {
@@ -283,7 +283,7 @@
       "objective": "Translate block incidence into a graph.",
       "body": [
         "Draw one dot for each treatment. Join two dots if the two treatments share a block. This is the concurrence graph.",
-        "Inside a block, the difference of two readings does not contain the block effect. So each line in the graph is a fair comparison. Follow lines from one dot to another, add the differences, and you have compared treatments that never met."
+        "Inside a block, the difference of two readings does not contain the block effect. So each line in the graph is a fair comparison. Follow lines from one dot to another, add the differences, and you have compared treatments that never met. For a reading in block j, write yᵢⱼ = μ + τᵢ + βⱼ + error. Subtracting two readings from that same block cancels the shared βⱼ, leaving the treatment difference plus the two plot errors."
       ],
       "scenario": {
         "teaser": "Blocks are {1,2}, {2,3} and {3,4}.",
@@ -566,12 +566,12 @@
         {
           "t": "formula",
           "h": "Eliminate block effects",
-          "body": "    C = R − NK⁻¹N′\nRead it as a subtraction. R is the information from all the plots. NK⁻¹N′ is the part used up in estimating the block effects. C is what remains for comparing treatments."
+          "body": "    C = R − NK⁻¹N′\nRead it as a subtraction. R is the information from all the plots. NK⁻¹N′ is the part used up in estimating the block effects. C is what remains for comparing treatments. N has one row per treatment and one column per block; its entry is 1 when that treatment is in that block, otherwise 0. K⁻¹ is diagonal with entries 1 divided by each block size, so NK⁻¹N′ is treatment-by-treatment, like R and C."
         },
         {
           "t": "assume",
           "h": "Equal block size",
-          "body": "If all blocks have size k, then C = R − (1/k)NN′.\nTake blocks {1,2} and {2,3}. Then R has diagonal 1, 2, 1, and k = 2, which gives\n    C = [[1/2, −1/2, 0], [−1/2, 1, −1/2], [0, −1/2, 1/2]]\nThe 0 says treatments 1 and 3 never meet. Every row adds to zero. That is always true, so C can never have full rank."
+          "body": "If all blocks have size k, then C = R − (1/k)NN′.\nTake blocks {1,2} and {2,3}. Then R has diagonal 1, 2, 1, and k = 2, which gives\n    C = [[1/2, −1/2, 0], [−1/2, 1, −1/2], [0, −1/2, 1/2]]\nThe 0 says treatments 1 and 3 never meet. Every row adds to zero. That is always true, so C can never have full rank.\nHere N = [[1,0],[1,1],[0,1]]. Thus NN′/2 has diagonal (1/2, 1, 1/2), with −1/2 where two treatments share a block; subtracting it from R gives the displayed C."
         }
       ],
       "ask": {
@@ -1195,7 +1195,7 @@
         {
           "t": "formula",
           "h": "Balanced layouts",
-          "body": "In a complete RBD every treatment appears once in every block. Take 3 treatments in 2 blocks. Treatment 1 against 2 has signs 1, −1, 0 in each block. Block 1 against block 2 has signs 1, 1, 1 and then −1, −1, −1.\n    Products: 1 − 1 + 0 − 1 + 1 + 0 = 0\nSo treatments and blocks are orthogonal."
+          "body": "In a complete RBD every treatment appears once in every block. Take 3 treatments in 2 blocks. Treatment 1 against 2 has signs 1, −1, 0 in each block. Block 1 against block 2 has signs 1, 1, 1 and then −1, −1, −1.\n    Products: 1 − 1 + 0 − 1 + 1 + 0 = 0\nSo treatments and blocks are orthogonal. For each block, multiply its block-contrast sign by the treatment-contrast sum in that block. The treatment signs (1, −1, 0) sum to 0 in each block, so the two block contributions are 1×0 and −1×0, totaling 0."
         },
         {
           "t": "assume",
@@ -1453,12 +1453,12 @@
         {
           "t": "formula",
           "h": "The intra-block estimate in a BIBD",
-          "body": "τ̂ᵢ = kQᵢ/(λv), where Qᵢ is the adjusted treatment total.\nThe variance of a difference between two treatments is\n    2kσ²/(λv).\nOnly the plot error σ² enters, because the block effects cancel inside a block."
+          "body": "τ̂ᵢ = kQᵢ/(λv), where Qᵢ is the adjusted treatment total.\nThe variance of a difference between two treatments is\n    2kσ²/(λv).\nOnly the plot error σ² enters, because the block effects cancel inside a block. Here r is the number of blocks containing each treatment, λ is the number of blocks shared by each pair, and v is the number of treatments. Qᵢ is treatment i's total after removing the block contribution; the factor k/(λv) converts that adjusted total to an estimate on the treatment-effect scale."
         },
         {
           "t": "step",
           "h": "The inter-block estimate",
-          "body": "Let Pᵢ be the sum of the totals of the r blocks that contain treatment i, and G the grand total. Least squares on the b block totals gives\n    τ̃ᵢ = (Pᵢ − rG/b)/(r − λ).\nA block total has variance k(σ² + kσ_b²), so a difference has variance\n    2k(σ² + kσ_b²)/(r − λ).\nThis is larger, because the block effects do not cancel."
+          "body": "Let Pᵢ be the sum of the totals of the r blocks that contain treatment i, and G the grand total. Least squares on the b block totals gives\n    τ̃ᵢ = (Pᵢ − rG/b)/(r − λ).\nA block total has variance k(σ² + kσ_b²), so a difference has variance\n    2k(σ² + kσ_b²)/(r − λ).\nThis is larger, because the block effects do not cancel.\nHere b is the total number of blocks, and Pᵢ adds the totals of the blocks containing treatment i. The term rG/b removes the overall average block-total level, so the remaining numerator measures whether those blocks are high or low relative to that average."
         },
         {
           "t": "formula",
@@ -1620,7 +1620,7 @@
         {
           "say": "Adjusted treatment totals.",
           "math": "Qᵢ = Tᵢ − Σⱼ nᵢⱼBⱼ/kⱼ = (−3.667, 0.833, 2.833). They sum to 0.",
-          "why": "Qᵢ removes from each treatment total the blocks it happened to land in; a good treatment placed in a high block would otherwise look better."
+          "why": "Qᵢ removes from each treatment total the blocks it happened to land in; a good treatment placed in a high block would otherwise look better. For treatment 1, subtract B₁/2 and B₃/3: 23−24/2−44/3=−3.667. Do the same for each treatment using only the blocks where it appears: Q₂=42−24/2−29/2−44/3=0.833 and Q₃=32−29/2−44/3=2.833."
         },
         {
           "say": "Reduced normal equations.",
@@ -1635,7 +1635,7 @@
         {
           "say": "They do not add to the total.",
           "math": "Adjusted treatments plus adjusted blocks = 14.50 + 3.83 = 18.33, but SSTotal − SSE = 24.19. Unadjusted blocks + adjusted treatments = 9.69 + 14.50 = 24.19.",
-          "why": "With orthogonal data the order is irrelevant. Here each adjusted sum of squares is a different slice, and only a sequential pair adds up."
+          "why": "With orthogonal data the order is irrelevant. Here each adjusted sum of squares is a different slice, and only a sequential pair adds up. Each adjusted sum asks for the extra variation explained by one factor after the other is already fitted, so the two can share explanatory variation. Here the full model explains 24.19; treatment adds 14.50 beyond blocks, while blocks add 3.83 beyond treatments. These are separate conditional gains, not two non-overlapping pieces."
         }
       ],
       "after": "In a non-orthogonal layout, the adjusted sums of squares for A and for B need not add to the model total.",
