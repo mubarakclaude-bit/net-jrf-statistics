@@ -241,13 +241,14 @@ function examFilter(cur){
   const E=(S.exams||[]).filter(e=>!/Physical Education/.test(e.name));if(subj().id!=="statistics"||!E.length)return"";
   const opt=e=>'<option value="'+esc(e.name)+'"'+(cur===e.name?" selected":"")+'>'+esc(e.name)+'</option>';
   return '<div><label class="fl" for="fExam">On the syllabus of</label><select id="fExam"><option value="">Any exam</option><optgroup label="National">'+E.filter(e=>!e.set).map(opt).join("")+
-    '</optgroup><optgroup label="State SET">'+E.filter(e=>e.set).map(opt).join("")+'</optgroup></select></div>';
+    '</optgroup><optgroup label="State SET">'+E.filter(e=>e.set).sort((a,b)=>a.name.localeCompare(b.name)).map(opt).join("")+'</optgroup></select></div>';
 }
 function examNote(name,n){
   const e=(S.exams||[]).find(x=>x.name===name);if(!e)return"";
+  const f=(e.same&&(S.exams||[]).find(x=>x.name===e.same))||e,miss=f.missing||[];   // a paper that follows another exam has that exam's gaps
   return '<div class="card flat exnote"><p><b>'+esc(e.name)+'.</b> '+n.toLocaleString("en-IN")+' questions here are on topics its syllabus names.'+(e.set?' They come from other exams or were written for this course, not from past State SET papers.':'')+'</p>'+
-    (e.same?'<p>This paper uses the '+esc(e.same)+' syllabus.</p>':"")+
-    ((e.missing||[]).length?'<details><summary>'+e.missing.length+' topics on this syllabus have no lesson here</summary><ul>'+e.missing.map(m=>'<li>'+esc(m)+'</li>').join("")+'</ul></details>':"")+
+    (e.same?'<p>This paper uses the '+esc(e.same)+' syllabus.</p>':"")+(f.part?'<p>'+esc(f.part)+'</p>':"")+
+    (miss.length?'<details><summary>'+miss.length+' topics on this syllabus have no lesson here</summary><ul>'+miss.map(m=>'<li>'+esc(m)+'</li>').join("")+'</ul></details>':"")+
     '<p class="note">Source: '+esc(e.source)+(e.url?'. <a href="'+esc(e.url)+'" target="_blank" rel="noopener">Open it</a>':"")+'</p></div>';
 }
 function examHTML(q){

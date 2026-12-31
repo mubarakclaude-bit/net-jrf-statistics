@@ -26,7 +26,7 @@ for (const k of Object.keys(docs).filter(k => k.startsWith("qsets/")))
   (S.bank[docs[k].moduleId] = S.bank[docs[k].moduleId] || []).push(...docs[k].items.map(q => ({ ...q, source: docs[k].source })));
 const api = Function("S", "topNo",
   read("12-utils.js").split("\n")[2] + "\n" + read("32-math.js") + "\n" + read("30-viz.js") + "\n" + read("52-bank.js").slice(read("52-bank.js").indexOf("const XTAGS")) +
-  "\nreturn {esc, richText, formulaHTML, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts, remindHTML};")(S, () => "");
+  "\nreturn {esc, richText, formulaHTML, mathBare, mathVis, explSplit, explHTML, srcKeyOf, lessonsFor, learnRow, workHTML, vizHTML, vizShow, explainQ, VIZ, ESTK, displayText, stemHTML, elimHTML, optionSet, workParts, remindHTML, examNote};")(S, () => "");
 
 /* 1 */
 const T = S.lessonIdx.topics;
@@ -302,8 +302,14 @@ check("every exam in the syllabus map gives its source and names real concepts",
 const umvue = named.find(q => q.concept === "inference-t3.umvue"), dw = named.find(q => q.concept === "regression-t6.dw");
 check("syllabus relevance is shown apart from where the question came from", /On the syllabus of:<\/b> UGC NET Statistics, GATE Statistics/.test(show(umvue)) && !/On the syllabus of:[^.]*GATE/.test(show(dw)) && /This question:<\/b> written for this lesson/.test(show({ ...umvue, source: "mastery" })));
 const setLine = q => (/State SET:<\/b> ([^<]*)/.exec(show(q)) || [])[1] || "";
-check("State SET papers have a line of their own, by paper", setLine(umvue) === "Statistics paper of Kerala, Gujarat, Rajasthan." && setLine(dw) === "Statistics paper of Gujarat, Rajasthan." && !/On the syllabus of:[^.]*SET/.test(show(umvue)), setLine(umvue) + " / " + setLine(dw));
+check("State SET papers have a line of their own, by paper", setLine(umvue) === "Statistics paper of Kerala, Gujarat, Rajasthan; Mathematical Sciences paper of West Bengal." && setLine(dw) === "Statistics paper of Gujarat, Rajasthan." && !/On the syllabus of:[^.]*SET/.test(show(umvue)), setLine(umvue) + " / " + setLine(dw));
 check("every State SET paper gives a link and either its own map or the exam it follows", exams.filter(e => e.set).length > 5 && exams.filter(e => e.set).every(e => /^https:/.test(e.url) && !!e.same !== !!e.concepts));
+{
+  const note = n => api.examNote(n, 1), csir = exams.find(e => e.name === "CSIR NET Mathematical Sciences"), wb = exams.find(e => e.name === "West Bengal SET Mathematical Sciences");
+  const lists = (html, e) => html.includes(e.missing.length + " topics on this syllabus have no lesson here") && e.missing.every(m => html.includes("<li>" + api.esc(m))) && html.includes(e.part);
+  const states = ["Andhra Pradesh", "Assam and North East", "Chhattisgarh", "Himachal Pradesh", "Karnataka", "Madhya Pradesh", "Tamil Nadu"];
+  check("a State SET that follows CSIR NET shows CSIR's untaught topics, West Bengal its own", csir.missing.length > 0 && states.every(s => lists(note(s + " SET Mathematical Sciences"), csir)) && lists(note(csir.name), csir) && lists(note(wb.name), wb) && !/undefined/.test(note(wb.name)));
+}
 const SS = require("../tools/state-set.js"), setRow = l => SS.checkRows(SS.parse("== I. x\n" + l).rows, { "a-t1": { scenes: [{ id: "s1", kind: "build", title: "Rank", paras: ["rank"] }] } }, new Set(["a-t1.x"])).length;
 check("the State SET map refuses a missing card, lesson or idea", setRow("1 | t | a-t1.x | a-t1 | rank") === 0 && setRow("1 | t | a-t1.y | a-t1 | rank") === 1 && setRow("1 | t | a-t1.x | a-t2 | rank") > 0 && setRow("1 | t | a-t1.x | a-t1 | trace") === 1 && setRow("!1 | t | a-t1.x | - |") === 1);
 const lacking = Object.entries(require("../tools/lesson-coverage").coverage(docs)).filter(([, c]) => c.adequate === "not assessed").map(x => x[0]);
