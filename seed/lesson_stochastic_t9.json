@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Renewal processes",
  "engine": "B",
  "engineName": "Track repeated renewals using inter-arrival times, renewal counts and long-run averages.",
- "version": "4.12",
+ "version": "4.13",
  "status": "approved",
  "estMin": 95,
  "overview": {
@@ -130,7 +130,7 @@
    "why": "Inter-renewal distributions and elementary renewal results."
   }
  ],
- "provenance": "v4.12, December 2026: explanations added where a new reader would get stuck. v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py Supplementary enrichment from repository backlog item stochastic-t9. Renewal processes are not explicitly named in the official UGC NET Statistics Unit IX syllabus shared for this project. All practice questions are original, not official PYQs. The production revision adds the standard learner mastery policy and stores foundation rebuilds and guided solutions in the typed structures required by the current lesson contract.",
+ "provenance": "v4.13, December 2026: added the optional sections “Pure birth processes and the Yule process” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v4.12, December 2026: explanations added where a new reader would get stuck. v4.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v4.2, December 2026: visuals added: renewal path, same-mean different-law bars, m(t)/t convergence, reward anatomy; verified in visuals_st9.py Supplementary enrichment from repository backlog item stochastic-t9. Renewal processes are not explicitly named in the official UGC NET Statistics Unit IX syllabus shared for this project. All practice questions are original, not official PYQs. The production revision adds the standard learner mastery policy and stores foundation rebuilds and guided solutions in the typed structures required by the current lesson contract.",
  "revision": {
   "sheet": [
    "X₁,X₂,… are iid positive inter-renewal times with mean μ=E[X₁].",
@@ -140,7 +140,8 @@
    "Elementary renewal theorem: m(t)/t→1/μ.",
    "Long-run renewal rate is 1/μ.",
    "Renewal-reward rate is E[R]/E[X].",
-   "Exponential iid gaps give a Poisson process."
+   "Exponential iid gaps give a Poisson process.",
+   "Yule process from one individual: geometric with success probability e^(−λt), mean e^(λt)."
   ],
   "cards": [
    [
@@ -1405,6 +1406,159 @@
       }
      ],
      "caption": "Both examples have mean gap 1/2, so both have long-run rate 2. They differ at small t. For gaps uniform on (0, 1), the probability of at least n renewals by time 1 is the volume of the region x₁ + ⋯ + xₙ ≤ 1 in the unit cube, which is 1/n!. Thus m(1) = Σ 1/n! over n ≥ 1, which is e − 1 ≈ 1.718, not 2."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "purebirth",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 8,
+   "title": "Pure birth processes and the Yule process",
+   "objective": "Use the birth rates to find the distribution of the population size.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Only births",
+     "body": "In state n the next birth comes at rate λₙ. There are no deaths, so the size never falls. The wait in state n is exponential with mean 1/λₙ."
+    },
+    {
+     "t": "formula",
+     "h": "The equations",
+     "body": "Let Pₙ(t) be the probability of n individuals at time t.\n    Pₙ′(t) = −λₙPₙ(t) + λₙ₋₁Pₙ₋₁(t).\nIn words: probability leaves state n through a birth, and enters it from state n − 1.\nIf all rates are equal, λₙ = λ, this is the Poisson process."
+    },
+    {
+     "t": "formula",
+     "h": "The Yule process",
+     "body": "Each individual splits at rate λ, independently, so λₙ = nλ. Start with one individual. Then\n    Pₙ(t) = e^(−λt)(1 − e^(−λt))^(n−1).\nThis is a geometric distribution with success probability e^(−λt). Its mean is e^(λt)."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "Let λ = 0.5 per hour and t = 2 hours, so λt = 1.\n    P(still 1) = e^(−1) = 0.368\n    P(exactly 3) = 0.368 × 0.632² = 0.147\n    mean = e = 2.72."
+    },
+    {
+     "t": "step",
+     "h": "The time to reach a size",
+     "body": "The waits in the states 1, 2 and 3 add up. The mean time from 1 to 4 individuals is\n    1/λ + 1/(2λ) + 1/(3λ) = (1 + 0.5 + 0.333)/0.5 = 3.67 hours."
+    },
+    {
+     "t": "trap",
+     "h": "Too many births",
+     "body": "If the rates grow very fast, the mean waits can have a finite sum. For λₙ = n² the sum is π²/6 = 1.64, and infinitely many births occur in a finite time. The probabilities Pₙ(t) then add up to less than 1.\nThe process is free of this exactly when Σ1/λₙ is infinite. The Yule process is safe, since Σ1/(nλ) diverges."
+    }
+   ],
+   "ask": {
+    "q": "In a Yule process with λ = 1, what is the mean size at time t = ln 5?",
+    "nudge": "The mean is e^(λt)."
+   },
+   "visuals": [
+    {
+     "id": "yule",
+     "kind": "chart",
+     "title": "The size of a Yule population with λ = 0.5",
+     "alt": "Bars for sizes 1 to 10. At t = 1 the bar for size 1 is 0.607. At t = 2 it is 0.368, and at t = 4 it is 0.135 with a long tail.",
+     "at": 3,
+     "type": "bar",
+     "series": [
+      {
+       "label": "P(size = n)",
+       "y": [
+        0.367879,
+        0.232544,
+        0.146996,
+        0.092919,
+        0.058736,
+        0.037128,
+        0.02347,
+        0.014836,
+        0.009378,
+        0.005928
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0
+     ],
+     "xlab": "size n",
+     "ylab": "probability",
+     "ymin": 0,
+     "ymax": 0.7,
+     "ms": 1300,
+     "frames": [
+      {
+       "label": "t = 1 hours",
+       "series": [
+        {
+         "y": [
+          0.606531,
+          0.238651,
+          0.093902,
+          0.036948,
+          0.014538,
+          0.00572,
+          0.002251,
+          0.000886,
+          0.000348,
+          0.000137
+         ]
+        }
+       ],
+       "note": "P(still 1) = 0.607 and the mean size is 1.65."
+      },
+      {
+       "label": "t = 2 hours",
+       "series": [
+        {
+         "y": [
+          0.367879,
+          0.232544,
+          0.146996,
+          0.092919,
+          0.058736,
+          0.037128,
+          0.02347,
+          0.014836,
+          0.009378,
+          0.005928
+         ]
+        }
+       ],
+       "note": "P(still 1) = 0.368 and the mean size is 2.72."
+      },
+      {
+       "label": "t = 4 hours",
+       "series": [
+        {
+         "y": [
+          0.135335,
+          0.11702,
+          0.101183,
+          0.087489,
+          0.075649,
+          0.065411,
+          0.056558,
+          0.048904,
+          0.042286,
+          0.036563
+         ]
+        }
+       ],
+       "note": "P(still 1) = 0.135 and the mean size is 7.39."
+      }
+     ],
+     "caption": "The most likely size is always 1, but the mean grows like e^(λt)."
     }
    ]
   },
