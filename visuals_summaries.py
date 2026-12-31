@@ -152,7 +152,7 @@ put("multivariate_t8", "s10", "LDA, QDA or MANOVA?", "The first two classify a n
 near(1 - .8 ** 2, .36); near(1.6 / 2, .8); assert (6 - 2, 6 - 1, F(4 + 5, 2)) == (4, 5, F(9, 2))
 put("multivariate_t9", "s11", "Factor analysis, PCA or clustering?", "The first two work on variables, the third on observations.",
     ("Factor analysis", ["Groups: variables, through hidden factors", "Models: shared variance, Σ = ΛΛ′ + Ψ", "Example: one factor, loading 0.8 gives communality 0.64, uniqueness 0.36", "Trap: orthogonal rotation changes loadings, not communalities"]),
-    ("PCA", ["Replaces: variables by uncorrelated combinations", "Explains: total variance", "Example: two variables with r = 0.6 have roots 1.6 and 0.4, so the first explains 80%", "Trap: it has no error term"]),
+    ("PCA", ["Replaces: variables by uncorrelated combinations", "Explains: total variance", "Example: two variables with r = 0.6 have roots 1.6 and 0.4, so the first explains 80%\nFor two standardised variables, total variance is 1+1=2, and PCA's eigenvalues (roots) split that total. The first share is 1.6/2=0.8, or 80 percent.", "Trap: it has no error term"]),
     ("Clustering", ["Groups: observations", "Uses: distances between points", "Example: from {1, 2} to 6, single 4, complete 5, average 4.5", "Trap: standardise first when scales differ"]))
 # ---------- nonparametric ----------
 near(1 + 50 / 10, 6); near(50 * 40 / (100 * 9), 2.22, 2)
@@ -232,7 +232,7 @@ put("stochastic_t7", "s13", "In the system, or in the queue?", "M/M/1 with λ = 
     ("System: L and W", ["Counts: waiting and in service", "L = ρ/(1 − ρ) = 3", "W = 1/(μ − λ) = 1", "Little: L = λW, 3 = 3 × 1"]),
     ("Queue: L_q and W_q", ["Counts: waiting only", "L_q = ρ²/(1 − ρ) = 2.25", "W_q = ρ/(μ − λ) = 0.75", "Trap: L − L_q = ρ = 0.75, not 1"]))
 near(exp(1) - 1, 1.718, 3)
-put("stochastic_t9", "s13", "Poisson process or general renewal?", "Both examples have mean gap 1/2, so both have long-run rate 2. They differ at small t.",
+put("stochastic_t9", "s13", "Poisson process or general renewal?", "Both examples have mean gap 1/2, so both have long-run rate 2. They differ at small t. For gaps uniform on (0, 1), the probability of at least n renewals by time 1 is the volume of the region x₁ + ⋯ + xₙ ≤ 1 in the unit cube, which is 1/n!. Thus m(1) = Σ 1/n! over n ≥ 1, which is e − 1 ≈ 1.718, not 2.",
     ("Poisson process", ["Gaps: exponential, rate λ", "m(t) = λt, exactly, for every t", "Example λ = 2: m(1) = 2", "Memoryless: the next gap ignores the time already waited"]),
     ("General renewal", ["Gaps: any iid positive law with mean μ", "m(t)/t → 1/μ, only in the long run", "Example U(0, 1) gaps: m(1) = e − 1 = 1.718", "Trap: time already waited does matter"]))
 

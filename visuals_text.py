@@ -97,7 +97,7 @@ put("t14", "s11", chart("look-1", "bar", "A steady drift and a jumble with the s
     caption="Both give (100 + 25 + 0 + 25 + 100)/50 = 5. The drift is a clear trend, and the statistic cannot see it."))
 put("t2", "s3", steps("look-1", "The route, run once: the largest of two U(0, θ) values", "Four steps showing that T, the maximum of two uniform values, is complete: write the integral, drop the constant, differentiate, conclude.",
     [("Write the expectation", "The density of T is 2t/θ² on (0, θ).", "E[g(T)] = ∫₀^θ g(t)·2t/θ² dt"), ("Drop what does not involve t", "The factor 2/θ² is never 0, so it can go.", "∫₀^θ g(t)·t dt = 0 for all θ > 0"),
-     ("Differentiate in θ", "The integral is 0 for every upper limit, so its derivative is 0.", "g(θ)·θ = 0"), ("Conclude", "θ > 0, so g(θ) = 0 at every θ, except perhaps on a set of probability 0. T is complete.", None)],
+     ("Differentiate in θ", "The integral is 0 for every upper limit, so its derivative is 0. If the accumulated area from 0 to θ is always zero, increasing the endpoint by a tiny amount cannot add nonzero area. The fundamental theorem of calculus makes this precise: the derivative is g(θ) times θ^(n−1), which is zero for almost every θ; the density is positive there, so the maximum lands in the exceptional set with probability zero.", "g(θ)·θ = 0"), ("Conclude", "θ > 0, so g(θ) = 0 at every θ, except perhaps on a set of probability 0. T is complete.", None)],
     at=3, caption="Knowing the integral is 0 at one θ would allow no differentiation. The words 'for all θ' do the work in step 3."))
 table("ts1", "s11", "result", "Stationarity is about the process. Invertibility is about recovering its shocks from what you observed.",
     ["stationarity", "invertibility"],

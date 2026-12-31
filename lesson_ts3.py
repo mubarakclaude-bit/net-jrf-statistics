@@ -229,7 +229,7 @@ S.append({
   {"t": "def", "h": "What stationarity means here",
    "body": "A process is (weakly) stationary if its mean and variance do not change with time and its autocovariance γₖ depends only on the gap k, not on where in time you look. Everything in this lesson has assumed it: the ACF is only well defined if the process is stationary, and Yule–Walker estimation presumes an ACF to match."},
   {"t": "formula", "h": "The condition in general",
-   "body": "Write the AR polynomial φ(B) = 1 − φ₁B − φ₂B² − … − φₚBᵖ, where B is the backshift operator. The process is stationary if and only if every root of φ(z) = 0 lies strictly OUTSIDE the unit circle — that is, every root has modulus greater than 1."},
+   "body": "Write the AR polynomial φ(B) = 1 − φ₁B − φ₂B² − … − φₚBᵖ, where B is the backshift operator. The process is stationary if and only if every root of φ(z) = 0 lies strictly OUTSIDE the unit circle — that is, every root has modulus greater than 1.\nSolving the AR recurrence produces terms whose size is controlled by powers of the reciprocal roots. Roots outside the unit circle have reciprocals smaller than 1, so those powers shrink over time instead of growing."},
   {"t": "formula", "h": "The AR(1) and AR(2) conditions spelled out",
    "body": "AR(1):  |φ| < 1.\nAR(2):  all three of\n    φ₁ + φ₂ < 1,\n    φ₂ − φ₁ < 1,\n    |φ₂| < 1.\nThose three inequalities describe a triangle in the (φ₁, φ₂) plane with vertices at (2, −1), (−2, −1) and (0, 1), and the parameter pair must lie inside it."},
   {"t": "step", "h": "What the triangle lets you see at once",

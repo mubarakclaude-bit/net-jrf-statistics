@@ -24,7 +24,7 @@ VIS["s4"] = [steps("gs-run", "Gram–Schmidt on v₁ = (1,1,0), v₂ = (1,0,1), 
     "Three steps: u1 equals v1; u2 is v2 minus its projection on u1; u3 is v3 minus its projections on u1 and u2. Then divide each by its length to get orthonormal vectors.",
     [("u₁ = v₁", None, "u₁ = %s,  ‖u₁‖² = %s" % (fm(U[0]), fs(F(U[0] @ U[0]).limit_denominator(100)))),
      ("u₂ = v₂ − proj onto u₁", "Coefficient (v₂·u₁)/(u₁·u₁) = %s." % fs(F(V[1] @ U[0] / (U[0] @ U[0])).limit_denominator(100)), "u₂ = %s" % fm(U[1])),
-     ("u₃ = v₃ − proj onto u₁ − proj onto u₂", "Subtract both; the result is perpendicular to u₁ and u₂.", "u₃ = %s" % fm(U[2])),
+     ("u₃ = v₃ − proj onto u₁ − proj onto u₂", "Subtract both; the result is perpendicular to u₁ and u₂. Here the coefficient along u1 is 1/2 and the coefficient along u2 is 1/3. Thus u3 = (0,1,1) − (1/2)(1,1,0) − (1/3)(1/2,−1/2,1) = (−2/3, 2/3, 2/3).", "u₃ = %s" % fm(U[2])),
      ("Normalise", "Divide each by its length.", "lengths: %s" % ", ".join("%.4f" % np.linalg.norm(w) for w in U)),
      ("Check", "Every pair of the q's has dot product 0 and every q has length 1.", "QQᵀ = I (every entry off by less than 10⁻¹²)" if np.abs(Q @ Q.T - np.eye(3)).max() < 1e-12 else None)], at=1)]
 th = np.radians(np.arange(0, 361, 10)); Qr = np.array([[np.cos(np.radians(30)), -np.sin(np.radians(30))], [np.sin(np.radians(30)), np.cos(np.radians(30))]]); A = np.array([[2., 0], [0, 1]])

@@ -74,9 +74,9 @@ S.append({
  "title": "A process with no level to return to",
  "objective": "See what 'non-stationary' means concretely before the algebra.",
  "body": [
-  "Take a stationary AR(1), yₜ = φyₜ₋₁ + εₜ with |φ| < 1. A shock arrives, moves the series, and then fades: its effect at k steps later is φᵏ, which decays geometrically. The series has a mean it returns to and a variance it keeps.",
+  "Take a stationary AR(1), yₜ = φyₜ₋₁ + εₜ with |φ| < 1. A shock arrives, moves the series, and then fades: its effect at k steps later is φᵏ, which decays geometrically. The series has a mean it returns to and a variance it keeps.\nA shock first enters with weight 1. One step later it is multiplied by φ, and after k steps it has been multiplied k times. For example, with φ = 0.5 the weights are 1, 0.5, 0.25, 0.125.",
   "Now set φ = 1. The shock's effect at k steps later is 1ᵏ = 1 — undiminished, forever. Nothing fades, so nothing is returned to. The series is a random walk, and its variance grows as tσ² without limit.",
-  "That is the whole distinction, and it is a knife edge. At φ = 0.99 the process is stationary, with a variance of σ²/(1 − 0.99²) ≈ 50σ² — large, but finite, and the series does eventually revert. At φ = 1 the variance is infinite and reversion never happens. A difference of 0.01 in a coefficient changes the qualitative behaviour completely.",
+  "That is the whole distinction, and it is a knife edge. At φ = 0.99 the process is stationary, with a variance of σ²/(1 − 0.99²) ≈ 50σ² — large, but finite, and the series does eventually revert. At φ = 1 the variance is infinite and reversion never happens. A difference of 0.01 in a coefficient changes the qualitative behaviour completely. More exactly, a random walk started at a fixed value has variance tσ² at time t: finite at every t, but growing without limit.",
   "The practical importance is that the two look alike in a short sample. A stationary series with φ = 0.99 and a random walk are nearly indistinguishable over a hundred observations, which is why formal tests exist and why eyeballing a plot is not enough — topic 7.5's Dickey–Fuller test is the standard one."],
  "scenario": {
   "teaser": "Two unrelated random walks are regressed on each other and the relationship is highly significant.",

@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Matrix algebra → Generalized inverses and linear models",
  "engine": "B",
  "engineName": "Mathematics — inverse identities beyond full rank",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 105,
  "overview": {
@@ -222,7 +222,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
+ "provenance": "v1.10, December 2026: explanations added where a new reader would get stuck. v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: statements corrected after a second reading of every lesson. v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: g-inverse ladder, Penrose anatomy, least squares fit, projector eigenvalues, formula by rank; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include the Moore–Penrose inverse of diag(1,0), full-rank formulas, projection identities and null-space estimability. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -749,7 +749,7 @@
     {
      "say": "Write the formula.",
      "math": "A⁺ = (AᵀA)⁻¹Aᵀ",
-     "why": "It is the matrix that gives the least-squares solution of Ax = b."
+     "why": "It is the matrix that gives the least-squares solution of Ax = b. Least squares chooses x to make the squared residual length ‖b − Ax‖² as small as possible. Setting its derivative to zero gives AᵀAx = Aᵀb, and solving this equation gives the displayed formula."
     },
     {
      "say": "Check it.",
@@ -776,7 +776,7 @@
     {
      "t": "formula",
      "h": "Full row rank",
-     "body": "For A of order m×n with rank m, A⁺=Aᵀ(AAᵀ)⁻¹ and AA⁺=Iₘ.\nIn words: The rows are independent, so AAᵀ can be inverted. This gives a right inverse, and it picks the shortest solution of Ax = b."
+     "body": "For A of order m×n with rank m, A⁺=Aᵀ(AAᵀ)⁻¹ and AA⁺=Iₘ.\nIn words: The rows are independent, so AAᵀ can be inverted. This gives a right inverse, and it picks the shortest solution of Ax = b. If Ax=b has several solutions, their differences lie in Null(A). The displayed solution lies in Row(A), which is perpendicular to Null(A), so adding any nonzero null-space vector makes its squared length larger."
     },
     {
      "t": "formula",
@@ -886,7 +886,7 @@
     {
      "say": "Require it to be unbiased for cᵀβ.",
      "math": "(Xᵀa)ᵀβ = cᵀβ for every β ⟹ c = Xᵀa",
-     "why": "The equality must hold for all β, so the coefficients must match."
+     "why": "The equality must hold for all β, so the coefficients must match. Subtract the two sides and call the difference d. If dᵀβ is zero for every β, choose β = d; then dᵀd = 0, which is possible only when d = 0."
     },
     {
      "say": "State the condition.",
@@ -998,7 +998,7 @@
    },
    "body": [
     "The Moore–Penrose solution β̂=X⁺y gives fitted values Xβ̂=XX⁺y. The matrix XX⁺ is symmetric and idempotent, so it is the orthogonal projector onto the column space of X.",
-    "The residual y−XX⁺y is orthogonal to every column of X. This is the normal-equation condition Xᵀ(y−Xβ̂)=0, and it holds even when the coefficient vector is not unique."
+    "The residual y−XX⁺y is orthogonal to every column of X. This is the normal-equation condition Xᵀ(y−Xβ̂)=0, and it holds even when the coefficient vector is not unique. At a minimum of ‖y − Xβ‖², changing β slightly in any direction cannot lower the squared error. Differentiating in each coefficient direction gives Xᵀ(y − Xβ) = 0: the residual has zero dot product with every column of X."
    ],
    "scenario": {
     "teaser": "The fitted values remain unique despite non-unique coefficients.",
@@ -1080,7 +1080,7 @@
     {
      "say": "Use orthogonality to the null space.",
      "math": "cᵀ(1,−1)=1−1=0",
-     "why": "c is orthogonal to the null space, so c lies in Row(X) and is estimable."
+     "why": "c is orthogonal to the null space, so c lies in Row(X) and is estimable. Every row of X is perpendicular to every z with Xz=0, because that row's dot product with z is one component of Xz. The row space and the perpendicular complement of the null space have the same dimension, so they are the same subspace."
     },
     {
      "say": "Check d.",

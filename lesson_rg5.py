@@ -199,7 +199,7 @@ S.append({"kind":"theory","id":"s14","mins":8,"ext":True,"title":"Extension — 
  "objective":"Derive Var(b_j) = σ²/[S_jj(1 − R_j²)].",
  "blocks":[
   {"t":"step","h":"Partial out the others","body":"Let x̃_j be the residual of x_j after regressing it on the other regressors. The coefficient b_j equals the slope of y on x̃_j, by the Frisch–Waugh result."},
-  {"t":"step","h":"Variance of that slope","body":"Var(b_j) = σ²/Σx̃_ij². The residual sum of squares of the auxiliary regression is Σx̃_ij² = S_jj(1 − R_j²), because R_j² is the share of S_jj that the others explain."},
+  {"t":"step","h":"Variance of that slope","body":"Var(b_j) = σ²/Σx̃_ij². The residual sum of squares of the auxiliary regression is Σx̃_ij² = S_jj(1 − R_j²), because R_j² is the share of S_jj that the others explain. The slope divides a weighted error sum by the predictor sum of squares. The error sum has variance σ² times that sum of squares; dividing by the squared denominator leaves σ² divided by the predictor sum of squares."},
   {"t":"step","h":"Check","body":"For two standardised regressors with r = 0.99 and n = 50: S_jj = 50 and R_j² = 0.9801, so Var(b_j) = 1/(50 × 0.0199) = 1.0050, matching the diagonal of (X′X)⁻¹."}],
  "ask":{"q":"Why does more spread in x_j help?","nudge":"S_jj sits in the denominator."}})
 

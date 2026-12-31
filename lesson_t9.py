@@ -147,7 +147,7 @@ scene(kind="theory", title="The lemma, and how to actually use it", mins=9,
   "note":"The last diamond is the bridge from Neyman–Pearson to UMP. If the critical region does not depend on which θ₁ you used, the one test is simultaneously most powerful against all of them — which is what 'uniformly' means."},
  blocks=L(
   {"t":"def","h":"Size, power and the power function",
-   "body":"The size of a test is α = P(reject H₀ | H₀ true). Its power at a particular alternative θ is β(θ) = P(reject H₀ | θ), and the power FUNCTION is that probability read as a function of θ. At θ = θ₀ the power function equals the size."},
+   "body":"The size of a test is α = P(reject H₀ | H₀ true). Its power at a particular alternative θ is β(θ) = P(reject H₀ | θ), and the power FUNCTION is that probability read as a function of θ. At θ = θ₀ the power function equals the size.\nHere β(θ) names the whole power curve; at one fixed alternative, the Type II error is instead 1 − β(θ). For example, power 0.8 at that value means a 0.2 chance of missing it."},
   {"t":"formula","h":"The Neyman–Pearson lemma",
    "body":"To test simple H₀: θ = θ₀ against simple H₁: θ = θ₁, the test that rejects when\n       Λ(x) = L(θ₁ | x) / L(θ₀ | x)  >  k,\nwith k chosen so that P(Λ > k | θ₀) = α, is MOST POWERFUL among all tests of size α."},
   {"t":"step","h":"How to use it, in the order that works",

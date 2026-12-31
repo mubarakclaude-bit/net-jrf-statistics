@@ -27,7 +27,7 @@ VIS["s3"] = [steps("sylvester-run", "Sylvester's criterion on a 3 × 3 matrix",
     "Three steps computing the leading minors 2, 3 and 4 of a tridiagonal matrix with 2 on the diagonal and -1 beside it, all positive, so it is positive definite.",
     [("Top-left 1 × 1", "Just the first entry.", "Δ₁ = %d" % D[0]), ("Top-left 2 × 2", None, "Δ₂ = %d" % D[1]), ("Whole matrix", None, "Δ₃ = %d" % D[2]),
      ("All positive: positive definite", "Check against the eigenvalues: %s." % np.round(np.linalg.eigvalsh(A3), 3).tolist(), None)], at=0,
-    caption="Use the top-left minors in this order. The matrix is [[2,−1,0],[−1,2,−1],[0,−1,2]].")]
+    caption="Use the top-left minors in this order. The matrix is [[2,−1,0],[−1,2,−1],[0,−1,2]]. The first minor is 2. The second is 2·2−(−1)²=3; expanding the full determinant along row 1 gives 2·3−(−1)·(−2)=4.")]
 VIS["s5"] = [anatomy("spectral-q", "Q after the orthogonal change of axes",
     "Q of x equals y transpose Lambda y, which is lambda 1 y1 squared plus lambda 2 y2 squared; for [[2,1],[1,2]] the eigenvalues are 1 and 3.",
     [("xᵀAx", "the form in the original axes", "dim"), ("=", None, None), ("1·y₁² + 3·y₂²", "eigenvalues 1 and 3 as coefficients", "ac"), ("with", None, None), ("y = Qᵀx", "rotated axes, no stretching", "ok")], at=0,

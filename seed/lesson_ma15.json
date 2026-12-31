@@ -6,7 +6,7 @@
  "breadcrumb": "Mathematics → Linear algebra → Orthogonality and orthonormal bases",
  "engine": "B",
  "engineName": "Mathematics — projections and orthogonal coordinates",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 113,
  "overview": {
@@ -223,7 +223,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA-prescribed difficulty distribution."
  },
- "provenance": "v1.10, December 2026: added characteristic roots of orthogonal and skew-symmetric matrices, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). Corrected: the length of (1, 1) is √2. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
+ "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added characteristic roots of orthogonal and skew-symmetric matrices, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s1, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: one-step solutions split into steps with reasons (teach_steps_maths.txt). Corrected: the length of (1, 1) is √2. v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: closest-point projection, Gram-Schmidt run, length preservation, rotation vs reflection; computed with numpy. GPT-authored draft, 12 November 2026. Exact anchors include projection, Gram–Schmidt in R² and orthogonal-matrix verification. Not production-approved.",
  "scenes": [
   {
    "kind": "foundation",
@@ -397,7 +397,7 @@
     {
      "t": "formula",
      "h": "Projection",
-     "body": "projᵤ(v)=((v·u)/(u·u))u, for u≠0.\nIn words: This is the shadow of v on the line through u. The fraction says how many copies of u are in it."
+     "body": "projᵤ(v)=((v·u)/(u·u))u, for u≠0.\nIn words: This is the shadow of v on the line through u. The fraction says how many copies of u are in it. The coefficient is signed: 4/2 = 2 means the shadow is 2u, while a negative coefficient would put it in the opposite direction. For v = (−1, 1) and u = (1, 0), the coefficient is −1, so the projection is (−1, 0)."
     },
     {
      "t": "formula",
@@ -703,7 +703,7 @@
     {
      "t": "formula",
      "h": "General step",
-     "body": "uₖ=vₖ−Σⱼ₌₁ᵏ⁻¹projᵤⱼ(vₖ), where u₁,…,uₖ₋₁ are mutually orthogonal.\nIn words: From each new vector remove its shadow on every earlier one. What remains is new direction only."
+     "body": "uₖ=vₖ−Σⱼ₌₁ᵏ⁻¹projᵤⱼ(vₖ), where u₁,…,uₖ₋₁ are mutually orthogonal.\nIn words: From each new vector remove its shadow on every earlier one. What remains is new direction only. For any earlier u_k, the part removed along u_k has exactly the same dot product with u_k as the new vector had. The other removed projections have dot product zero with u_k, because the earlier u vectors are perpendicular, so the remainder has dot product zero with u_k too."
     },
     {
      "t": "step",
@@ -806,7 +806,7 @@
       },
       {
        "h": "u₃ = v₃ − proj onto u₁ − proj onto u₂",
-       "body": "Subtract both; the result is perpendicular to u₁ and u₂.",
+       "body": "Subtract both; the result is perpendicular to u₁ and u₂. Here the coefficient along u1 is 1/2 and the coefficient along u2 is 1/3. Thus u3 = (0,1,1) − (1/2)(1,1,0) − (1/3)(1/2,−1/2,1) = (−2/3, 2/3, 2/3).",
        "math": "u₃ = (-2/3, 2/3, 2/3)"
       },
       {
@@ -1081,7 +1081,7 @@
     {
      "t": "step",
      "h": "Odd order gives a real root",
-     "body": "Complex roots of a real matrix come in conjugate pairs. So a 3×3 orthogonal matrix has at least one real root, 1 or −1. If det Q = 1, then 1 is a root: a rotation in space has an axis.\nThe trace gives the angle, since trace = 1 + 2cos θ. For the matrix that moves x to y, y to z and z to x the trace is 0, so cos θ = −1/2 and θ = 120°."
+     "body": "Complex roots of a real matrix come in conjugate pairs. So a 3×3 orthogonal matrix has at least one real root, 1 or −1. If det Q = 1, then 1 is a root: a rotation in space has an axis.\nIf two roots are non-real, they are conjugates and their product is 1 because each has modulus 1; the third root must then equal det Q = 1. If all three roots are real, each is 1 or −1, and product 1 means at least one is 1.\nThe trace gives the angle, since trace = 1 + 2cos θ. For the matrix that moves x to y, y to z and z to x the trace is 0, so cos θ = −1/2 and θ = 120°."
     },
     {
      "t": "def",
@@ -1281,7 +1281,7 @@
      "What software uses"
     ],
     "q": "Apply Gram–Schmidt to a = (1, 1) and b = (1, 1.1). How large is the second vector, and why is that a warning?",
-    "answer": "The projection of b onto a is (2.1/2)(1, 1) = (1.05, 1.05). What is left is (−0.05, 0.05).\nIt still spans the plane together with a. But it is very small, so a rounding error in b becomes a large error in its direction."
+    "answer": "The projection of b onto a is (2.1/2)(1, 1) = (1.05, 1.05). What is left is (−0.05, 0.05).\nIt still spans the plane together with a. But it is very small, so a rounding error in b becomes a large error in its direction. Because b is the sum of its projection on a and the nonzero remainder (−0.05, 0.05), and that remainder is perpendicular to a, it supplies a second independent direction. Its length is √(0.005), about 0.0707, so small rounding changes can noticeably turn that direction."
    },
    "visuals": [
     {

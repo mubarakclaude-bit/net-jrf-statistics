@@ -98,7 +98,7 @@ scene(kind="explore", title="Watch the peak sharpen as the sample grows", mins=6
 scene(kind="theory", title="Score, information, and the conditions that make it work", mins=8,
  objective="Get both formulas for I(θ) and know exactly when they are allowed.",
  blocks=L(
-  {"t":"def","h":"Score function","body":"U(θ) = ∂ℓ(θ)/∂θ, the derivative of the log-likelihood. Under regularity it has mean zero: E_θ[U(θ)] = 0. Setting U = 0 is how you found the MLE, so the score is already familiar."},
+  {"t":"def","h":"Score function","body":"U(θ) = ∂ℓ(θ)/∂θ, the derivative of the log-likelihood. Under regularity it has mean zero: E_θ[U(θ)] = 0. Setting U = 0 is how you found the MLE, so the score is already familiar. For a discrete model, the probabilities sum to 1 for every parameter, so differentiating gives a sum of zero. Each probability derivative is that probability times its score, so the probability-weighted average score is zero; for a continuous model the same argument uses an integral."},
   {"t":"formula","h":"Fisher information — two equal forms",
    "body":"I(θ) = Var( U(θ) ) = E[ (∂ℓ/∂θ)² ]  =  − E[ ∂²ℓ/∂θ² ]"},
   {"t":"note","h":"Which form to use","body":"Almost always the second. Differentiating twice and taking an expectation is shorter than squaring a score and expanding it. The two agree only under regularity — the equality is itself a consequence of being allowed to swap differentiation and integration."},
