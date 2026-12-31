@@ -147,6 +147,10 @@ describes the whole format.
 
 - **Which exams cover a concept** is `seed/meta_exams.json`, taken from each exam's published syllabus, with its source. The app shows
   three separate facts: where the question came from, which exams have really asked the topic, and whose syllabus names it.
+- **State SET papers** are in the same file, marked `set`. Most use the UGC NET or CSIR NET syllabus (`same`). Kerala has its own,
+  mapped by hand in `tools/syllabus/kerala-set.txt`; after changing it run `node tools/state-set.js write`. A topic marked `!` there has
+  no lesson, and the bank says so to a Kerala candidate. Take the mark away when a lesson teaches it. Add a State SET only with a
+  link to its own site.
 - **Whether a lesson teaches what its questions need** is measured by `node tools/lesson-coverage.js`, from the ideas listed per
   concept in `tools/lesson-needs.txt`. A new card needs a line there; `--write` refreshes `reports/lesson_coverage.csv`.
 - **Whether the official syllabus is covered** is measured by `node tools/coverage.js`: official words, subtopic, lesson, section,

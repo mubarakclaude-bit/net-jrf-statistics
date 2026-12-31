@@ -60,6 +60,7 @@ function bankList(){
   if(f.paper)l=l.filter(q=>{const m=modById(q.moduleId);return m&&String(m.paper)===f.paper});
   if(f.fmt==="free")l=l.filter(isFree);else if(f.fmt)l=l.filter(q=>q.format===f.fmt&&!isFree(q));
   if(f.src)l=l.filter(q=>q.source===f.src);
+  if(f.exam)l=l.filter(q=>{const c=conceptOf(q);return !!c&&(c.on||[]).indexOf(f.exam)>=0});
   if(f.st){const t=now();l=l.filter(q=>f.st==="flag"?isFlagged(q):f.st==="done"?isQDone(q):f.st==="todo"?!isQDone(q):f.st==="tried"?statusOf(q)!=="unseen":f.st==="due"?isDue(attOf(q),t):statusOf(q)===f.st)}
   if(f.mod&&f.topic)l=l.filter(q=>lessonsFor(q).some(e=>e[0]===f.topic));
   // "#127" or "127" goes to that question; "#127 130" lists both

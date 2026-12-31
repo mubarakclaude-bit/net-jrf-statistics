@@ -87,7 +87,8 @@ function buildDocs() {
   docs["meta/lessons"] = index;
   try { docs["meta/concepts"] = readSeed("meta_concepts.json"); } catch (e) { docs["meta/concepts"] = { concepts: [] }; }
   let exams = []; try { exams = readSeed("meta_exams.json").exams; } catch (e) {}
-  for (const c of docs["meta/concepts"].concepts) c.on = exams.filter(x => x.concepts.includes(c.id)).map(x => x.name);
+  for (const c of docs["meta/concepts"].concepts) c.on = exams.filter(x => (x.same ? exams.find(y => y.name === x.same) : x).concepts.includes(c.id)).map(x => x.name);
+  docs["meta/concepts"].exams = exams.map(({ concepts, ...e }) => e);   // the app needs the sources and the topics not taught; the concepts are in `on`
   for (const [t, ex] of Object.entries(examCounts(seeds))) if (index.topics[t]) index.topics[t].exams = ex;
   docs["meta/app"] = { url: "", title: "NET JRF Statistics", v: 4 };
   for (const l of seeds.lessons) if (l.data && l.data.id && Array.isArray(l.data.scenes)) docs["lessons/" + l.data.id] = l.data;

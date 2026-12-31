@@ -96,7 +96,7 @@ under "About the printed answer key".
 - Steps often say what is done without naming the theorem or the reason.
 - "What is given" and "what can be ignored" are not shown as separate parts.
 - 52 concept cards belong to Physical Education units that have no lesson.
-- State SET syllabuses are not mapped.
+- Eight or more State SETs could not be read from their own site, so they are not mapped (section V).
 - 54 questions repeat another one. Their answers agree. (The 49 in Statistics have been replaced: section T.)
 
 ## F. Delivery
@@ -247,3 +247,24 @@ to the keyed answer: it reads the numbers from the drawing and compares them. It
 printed density adds up to 1/2. The chart uses the corrected constant, and the answer is the same, because the constant cancels.
 
 Older charts cut off the lower edge of their axis title. The drawings are now a little taller, so the title is whole.
+
+## V. State SET papers (31 December 2026)
+
+Seven papers of five State SETs are mapped, each from the site of the body that holds the test:
+
+| Paper | Syllabus | Questions |
+|---|---|---|
+| Kerala SET Statistics | its own, mapped by hand in 106 topics | 4,302 |
+| Gujarat and Rajasthan SET Statistics | UGC NET Statistics | 6,183 |
+| Gujarat, Maharashtra and Goa, Rajasthan, Telangana SET Mathematical Sciences | CSIR NET Mathematical Sciences | 3,834 |
+
+A question counts when its concept card is on that syllabus. The count includes lesson test questions. It does not mean that a State SET asked the question.
+Gujarat's Statistics text was compared with the UGC NET text word by word: only the unit headings and drawn symbols differ.
+
+The question bank can now be filtered by syllabus, and each explanation names the State SET papers that cover its topic.
+
+**Kerala.** 88 of the 106 topics have a lesson. 18 have none, among them metric spaces, Lebesgue integrals, the inversion theorem, 3ⁿ factorial experiments
+and the M/M/s queue. `node tools/state-set.js` lists them, and the bank shows the list to anyone who chooses the Kerala paper.
+
+**Not mapped.** The syllabus was not confirmed from an official source for Andhra Pradesh, Assam and the North East, Chhattisgarh, Himachal Pradesh, Karnataka,
+Madhya Pradesh, Tamil Nadu and West Bengal.
