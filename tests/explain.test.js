@@ -285,7 +285,7 @@ const wrongP = charts.filter(e => e.viz.type === "causes").map(e => ({ ...e, viz
 check("a chart with wrong numbers is refused", QC.check(wrongP, id => bankQ[id]).length >= wrongP.length, String(QC.check(wrongP, id => bankQ[id]).length));
 
 /* The teaching layer: concept cards, option notes, the reminder before the options */
-S.concepts = Object.fromEntries(docs["meta/concepts"].concepts.map(c => [c.id, c]));
+S.concepts = Object.fromEntries(docs["meta/concepts"].concepts.map(c => [c.id, c]));  S.exams = docs["meta/concepts"].exams;
 const allQ = Object.values(S.bank).flat(), show = q => api.explainQ(q), txt = h => h.replace(/<[^>]+>/g, "");
 const noted = allQ.filter(q => q.optNotes);
 check("no option note argues against the keyed answer", noted.length > 0 && noted.every(q => !(q.answer in q.optNotes)), noted.filter(q => q.answer in q.optNotes).map(q => q.id).join(" "));
@@ -298,9 +298,14 @@ check("an open reminder never contains the keyed option", open_.length > 0 && !l
 const doubtful = allQ.filter(q => q.checked && q.checked.status === "manual");
 check("an answer in doubt says so, and no other answer does", [...doubtful, { ...noted[0], checked: { status: "manual", how: "h" } }].every(q => /This answer is in doubt/.test(show(q))) && !allQ.some(q => !doubtful.includes(q) && /in doubt/.test(show(q))));
 const exams = JSON.parse(fs.readFileSync(path.join(ROOT, "seed/meta_exams.json"), "utf8")).exams;
-check("every exam in the syllabus map gives its source and names real concepts", exams.every(e => e.source && e.concepts.length && e.concepts.every(c => S.concepts[c])), exams.flatMap(e => e.concepts.filter(c => !S.concepts[c])).join(" "));
+check("every exam in the syllabus map gives its source and names real concepts", exams.every(e => e.source && (e.same ? exams.some(x => x.name === e.same && x.concepts) : e.concepts.length && e.concepts.every(c => S.concepts[c]))), exams.flatMap(e => (e.concepts || []).filter(c => !S.concepts[c])).join(" "));
 const umvue = named.find(q => q.concept === "inference-t3.umvue"), dw = named.find(q => q.concept === "regression-t6.dw");
 check("syllabus relevance is shown apart from where the question came from", /On the syllabus of:<\/b> UGC NET Statistics, GATE Statistics/.test(show(umvue)) && !/On the syllabus of:[^.]*GATE/.test(show(dw)) && /This question:<\/b> written for this lesson/.test(show({ ...umvue, source: "mastery" })));
+const setLine = q => (/State SET:<\/b> ([^<]*)/.exec(show(q)) || [])[1] || "";
+check("State SET papers have a line of their own, by paper", setLine(umvue) === "Statistics paper of Kerala, Gujarat, Rajasthan." && setLine(dw) === "Statistics paper of Gujarat, Rajasthan." && !/On the syllabus of:[^.]*SET/.test(show(umvue)), setLine(umvue) + " / " + setLine(dw));
+check("every State SET paper gives a link and either its own map or the exam it follows", exams.filter(e => e.set).length > 5 && exams.filter(e => e.set).every(e => /^https:/.test(e.url) && !!e.same !== !!e.concepts));
+const SS = require("../tools/state-set.js"), setRow = l => SS.checkRows(SS.parse("== I. x\n" + l).rows, { "a-t1": { scenes: [{ id: "s1", kind: "build", title: "Rank", paras: ["rank"] }] } }, new Set(["a-t1.x"])).length;
+check("the State SET map refuses a missing card, lesson or idea", setRow("1 | t | a-t1.x | a-t1 | rank") === 0 && setRow("1 | t | a-t1.y | a-t1 | rank") === 1 && setRow("1 | t | a-t1.x | a-t2 | rank") > 0 && setRow("1 | t | a-t1.x | a-t1 | trace") === 1 && setRow("!1 | t | a-t1.x | - |") === 1);
 const lacking = Object.entries(require("../tools/lesson-coverage").coverage(docs)).filter(([, c]) => c.adequate === "not assessed").map(x => x[0]);
 check("every concept card has its lesson assessed", !lacking.length, lacking.join(" "));
 const bareQ = { id: "x", format: "single", stem: "s", options: ["1", "2", "3", "4"], answer: "A", explanation: "Because." };
