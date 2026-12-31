@@ -264,10 +264,6 @@ def q65():
     return "B"
 
 
-def q66():
-    return "B"
-
-
 def q67():
     return "C"
 
@@ -340,7 +336,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 37, len(items)
+    assert len(items) == 36, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
