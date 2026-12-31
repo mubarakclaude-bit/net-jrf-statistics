@@ -19,6 +19,8 @@ const STEPS = [
   ["tools/misconceptions.js check", 3],         // every common mix-up is complete, and its lessons, options and questions exist
   ["tests/misconceptions.test.js", 1, true],    // the mix-up tool itself, against made-up entries
   ["tools/coverage.js check", 3],               // every word of the official syllabus has subtopics, and their sections still teach them
+  ["tools/gates.js check", 6],                  // the module gates: their hand-written evidence and reading records still fit
+  ["tests/gates.test.js", 7, true],             // the gate tool itself, on a made-up course and on the real one
   ["tools/state-set.js check", 2],              // the State SET syllabus map: its lessons still teach what it says
   ["tests/coverage.test.js", 4, true],          // the coverage matrix tool itself
   ["tools/question-numbers.js", 4],             // question numbers are permanent: none repeated, none moved since main
