@@ -26,6 +26,7 @@ piece lives, what is missing, and how to tune it. `npm run content -- topic <id>
 | Add **visuals** to a lesson (charts, animations, steps, trees, formula anatomies, comparisons) | [`docs/VISUALS.md`](docs/VISUALS.md) | `npm run visuals -- check <topicId>`, then `npm run lesson -- check <topicId>` |
 | Turn a **source PDF** (past paper, compilation, textbook, notes) into questions or lesson improvements | [`docs/SOURCE_INTAKE.md`](docs/SOURCE_INTAKE.md) (the flow: [`docs/INTAKE_ARCHITECTURE.md`](docs/INTAKE_ARCHITECTURE.md)) | `npm run intake -- check <id>`, then the lesson or bank route above |
 | Add or change a **common mix-up** (a misconception, shown after a wrong answer) | the head of `tools/misconceptions.js`; the text is in `misconceptions/*.txt` | `node tools/misconceptions.js build`, then `links` to reread every linked option, `python verify_misconceptions.py`, `npm run check` |
+| See what a Statistics **module still lacks**, or record that a lesson was read | the head of `tools/gates.js` (gates A to I); hand-written evidence is in `tools/syllabus/gates-107.txt` | `node tools/gates.js`, `node tools/gates.js module <id>`; never record a reading that did not happen |
 | Change a **contract** (a schema, the storage paths) | `contracts/README.md` | `npm run check`, and the owner's approval |
 | Change a **built-in view** (Home, Learn, Question bank, Mock tests, Admin) or `src/` outside `src/features/` | [C. Core changes](#c-core-changes) | `npm test`, and the owner's review |
 
