@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.3 ANOVA decomposition and overall F test",
  "engine": "B",
  "engineName": "Decompose total variation into explained and residual parts, then derive the overall regression F test and its expression through R².",
- "version": "1.10",
+ "version": "1.11",
  "status": "approved",
  "estMin": 109,
  "overview": {
@@ -144,7 +144,7 @@
    "why": "Matrix basis for sums-of-squares decomposition."
   }
  ],
- "provenance": "v1.10, December 2026: added the t test for one slope and maximum likelihood, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.11, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.10, December 2026: added the t test for one slope and maximum likelihood, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -1362,6 +1362,42 @@
      "caption": "The residuals are −0.2, −0.1, 1, −0.9 and 0.2. Their squares add to 1.9."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "tcoefw",
+   "mins": 6,
+   "title": "Worked: t tests and intervals from regression output",
+   "objective": "Read a coefficient table and test two different hypotheses.",
+   "ask": {
+    "q": "Is the coefficient 2.4 larger than −1.1 in importance?",
+    "nudge": "The sizes depend on the units of x₁ and x₂. Compare the t values or standardised coefficients, not the raw numbers."
+   },
+   "problem": "A regression with 25 observations has 4 coefficients. The output gives 2.4 with standard error 0.8 for x₁, and −1.1 with standard error 0.7 for x₂. Test each coefficient, find 95% intervals, and test H₀: β₁ = 1.",
+   "steps": [
+    {
+     "say": "Find the degrees of freedom.",
+     "math": "25 − 4 = 21\nt point: 2.080",
+     "why": "Subtract the number of coefficients, with the intercept."
+    },
+    {
+     "say": "Test the first coefficient.",
+     "math": "t = 2.4/0.8 = 3\ninterval: 2.4 ± 2.080 × 0.8\nfrom 0.74 to 4.06",
+     "why": "3 is above 2.080, so β₁ = 0 is rejected. The interval does not contain 0."
+    },
+    {
+     "say": "Test the second coefficient.",
+     "math": "t = −1.1/0.7 = −1.57\ninterval: −1.1 ± 2.080 × 0.7\nfrom −2.56 to 0.36",
+     "why": "1.57 is below 2.080, and the interval contains 0. There is no clear effect of x₂, given x₁ and the other regressor."
+    },
+    {
+     "say": "Test a value that is not 0.",
+     "math": "H₀: β₁ = 1\nt = (2.4 − 1)/0.8 = 1.75",
+     "why": "This is not significant. It agrees with the interval, which contains 1."
+    }
+   ],
+   "after": "The printed t value always tests the value 0. For any other value, subtract it first, or look whether it lies in the interval.",
+   "ext": true
   },
   {
    "kind": "guided",

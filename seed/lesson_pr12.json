@@ -6,7 +6,7 @@
  "breadcrumb": "Probability → Bayes theorem and conditional probability",
  "engine": "B",
  "engineName": "Probability — conditioning, partitions and posterior updating",
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
  "estMin": 95,
  "overview": {
@@ -218,7 +218,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule."
  },
- "provenance": "v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: added σ-fields and random variables as an optional scene, which two GATE 2023 questions need (teach_gaps3.py; numbers asserted in verify_lesson_gaps3.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
+ "provenance": "v1.8, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.7, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.6, December 2026: added σ-fields and random variables as an optional scene, which two GATE 2023 questions need (teach_gaps3.py; numbers asserted in verify_lesson_gaps3.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a playable visual added to s6, where the learner changes one thing and watches the result (visuals_play.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_pr12.py): the screening tree, Bayes' theorem as an anatomy, the four moves of a Bayes question and the positive predictive value against prevalence. Asserts the leaf probabilities sum to 1, P(+) = 0.1085, PPV = 0.0876 at 1% and above 0.9 at 50%. Original syllabus-aligned lesson authored 12 November 2026. The diagnostic PPV and machine-origin posterior values were checked by total-probability and Bayes calculations. No PYQ attribution is claimed.",
  "scenes": [
   {
    "kind": "foundation",
@@ -1816,6 +1816,47 @@
      "caption": "X has one value inside part b. Y has two, so Y splits a part that G cannot split."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "rvw",
+   "mins": 7,
+   "title": "Worked: which function is a random variable?",
+   "objective": "Test two functions against a σ-field, and use a conditional probability.",
+   "ask": {
+    "q": "Is Y² a random variable with respect to G?",
+    "nudge": "Y² takes the values 1, 4 and 9 on the same three pairs."
+   },
+   "problem": "A fair die is rolled. You are told only the pair: {1, 2}, {3, 4} or {5, 6}. Let Y be the number of the pair (1, 2 or 3), and let X = 1 if the roll is even, 0 if it is odd. Which of X and Y is a random variable for what you know? Then find P(Y = 3 | Y ≥ 2).",
+   "steps": [
+    {
+     "say": "List the events you can decide.",
+     "math": "all unions of {1, 2}, {3, 4}, {5, 6}\n2³ = 8 sets",
+     "why": "This list is the σ-field G. You can say whether each of these sets happened."
+    },
+    {
+     "say": "Test Y.",
+     "math": "{Y ≤ 1} = {1, 2}\n{Y ≤ 2} = {1, 2, 3, 4}\n{Y ≤ 3} = Ω",
+     "why": "Each set is in G. So Y is a random variable with respect to G."
+    },
+    {
+     "say": "Test X.",
+     "math": "{X ≤ 0} = {1, 3, 5}",
+     "why": "This set splits every pair, so it is not in G. X is not a random variable with respect to G: the pair does not tell you whether the roll was even."
+    },
+    {
+     "say": "Write the conditional probability.",
+     "math": "P(A | B) = P(A ∩ B)/P(B)\nA = {Y = 3}, B = {Y ≥ 2}",
+     "why": "Here A lies inside B, so A ∩ B = A."
+    },
+    {
+     "say": "Put in the numbers.",
+     "math": "P(Y = 3 | Y ≥ 2) = (1/3)/(2/3) = 1/2",
+     "why": "The multiplication rule checks it: P(B) × P(A | B) = 2/3 × 1/2 = 1/3."
+    }
+   ],
+   "after": "Y uses only what the pair tells you, so it is a random variable here. X needs more information. With the σ-field of ALL subsets of the die, both would be random variables.",
+   "ext": true
   },
   {
    "kind": "quiz",

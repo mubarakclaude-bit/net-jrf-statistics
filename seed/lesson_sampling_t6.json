@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Unequal probability sampling → PPS methods and estimators",
   "engine": "B",
   "engineName": "Use size-related selection chances with the estimator matched to replacement status.",
-  "version": "1.13",
+  "version": "1.14",
   "status": "review",
-  "estMin": 103,
+  "estMin": 116,
   "overview": {
     "idea": "Give larger units a larger chance of selection, then correct for it.",
     "why": "Factories, farms and villages differ hugely in size.",
@@ -686,6 +686,51 @@
       }
     },
     {
+      "kind": "worked",
+      "id": "drawpps",
+      "mins": 6,
+      "title": "Worked: draw units with probability proportional to size",
+      "objective": "Select units by cumulative totals and by Lahiri's method.",
+      "ask": {
+        "q": "With the random number 5, which unit do the cumulative totals select?",
+        "nudge": "5 is the last number that unit 2 owns."
+      },
+      "problem": "Three units have sizes 2, 3 and 5. Draw one unit with probability proportional to size, first by cumulative totals with the random number 7, then by Lahiri's method with the random pairs (2, 4) and (1, 2).",
+      "steps": [
+        {
+          "say": "Write the cumulative totals.",
+          "math": "2, 5, 10",
+          "why": "Unit 1 owns the number range 1 to 2, unit 2 owns 3 to 5, and unit 3 owns 6 to 10."
+        },
+        {
+          "say": "Use the random number.",
+          "math": "7 lies between 6 and 10\nselect unit 3",
+          "why": "Choose a random number from 1 to 10. Each unit owns as many numbers as its size, so the chances are 0.2, 0.3 and 0.5."
+        },
+        {
+          "say": "Set up Lahiri's method.",
+          "math": "unit number: from 1 to 3\nsecond number: from 1 to 5",
+          "why": "The second number runs up to the largest size. Accept the unit if this number is not above its size. No totals are needed."
+        },
+        {
+          "say": "Try the first pair, (2, 4).",
+          "math": "4 > 3: reject",
+          "why": "Unit 2 has size 3. After a rejection, draw a completely new pair."
+        },
+        {
+          "say": "Try the second pair, (1, 2).",
+          "math": "2 ≤ 2: select unit 1",
+          "why": "Unit 1 has size 2, so it is accepted."
+        },
+        {
+          "say": "Check the chances.",
+          "math": "P(accept on one try) = (2 + 3 + 5)/(3 × 5) = 2/3\nP(unit 1 | accept) = (2/15)/(2/3) = 0.2",
+          "why": "The accepted unit has probability proportional to its size, as in the first method."
+        }
+      ],
+      "after": "Both methods give the same probabilities. For a second draw with replacement, repeat the whole procedure with new random numbers. The Hansen–Hurwitz estimator then divides each value by its draw probability."
+    },
+    {
       "kind": "theory",
       "id": "s7",
       "mins": 8,
@@ -939,6 +984,46 @@
           "caption": "Size matters only at the first draw."
         }
       ]
+    },
+    {
+      "kind": "worked",
+      "id": "midzunow",
+      "mins": 7,
+      "title": "Worked: one Midzuno sample",
+      "objective": "Find the probability of a sample, the estimate and the inclusion probabilities.",
+      "ask": {
+        "q": "What would P(s) be for this sample under SRSWOR?",
+        "nudge": "All C(4, 2) = 6 samples are equally likely, so 1/6."
+      },
+      "problem": "Four villages have sizes 1, 2, 3 and 4. A Midzuno sample of 2 villages gives the second and the fourth, with values 5 and 12. Find the probability of this sample, the ratio estimate of the total, and the inclusion probabilities of the two villages.",
+      "steps": [
+        {
+          "say": "Find the first-draw probabilities.",
+          "math": "X = 1 + 2 + 3 + 4 = 10\np₂ = 0.2\np₄ = 0.4",
+          "why": "Only the first draw depends on size."
+        },
+        {
+          "say": "Find the probability of the sample.",
+          "math": "P(s) = (0.2 + 0.4)/C(3, 1) = 0.2",
+          "why": "Either village can be the first. The other one then has probability 1/3."
+        },
+        {
+          "say": "Compute the ratio estimate.",
+          "math": "10 × (5 + 12)/(2 + 4) = 28.33",
+          "why": "Under this design the ratio estimator of the total is unbiased."
+        },
+        {
+          "say": "Find the inclusion probabilities.",
+          "math": "πᵢ = ((N − n)pᵢ + n − 1)/(N − 1) = (2pᵢ + 1)/3\nπ₂ = 1.4/3 = 0.467\nπ₄ = 1.8/3 = 0.6",
+          "why": "Over all four villages they add up to n = 2."
+        },
+        {
+          "say": "Compare with the sizes.",
+          "math": "size ratio: 4/2 = 2\nratio of inclusion probabilities: 0.6/0.467 = 1.29",
+          "why": "Midzuno sampling does not make πᵢ proportional to size."
+        }
+      ],
+      "after": "Suppose the other two values are 3 and 10, so the true total is 30. Then the six possible estimates, weighted by their probabilities, average exactly 30."
     },
     {
       "kind": "guided",
@@ -1265,5 +1350,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.13, December 2026: added Midzuno sampling (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.7, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
+  "provenance": "v1.14, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.13, December 2026: added Midzuno sampling (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.7, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: p vs pi bars, PPSWOR tree, cumulative and Lahiri steps, PPS variance comparison, HH vs HT compare; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t6. Practice items are original, not official PYQs. PPSWR worked arithmetic is independently recomputed in verify_sampling_t6.py. The HH variance assumes independent draws with replacement; the HT variance is stated in terms of final first- and second-order inclusion probabilities."
 }

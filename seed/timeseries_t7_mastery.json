@@ -43,31 +43,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "easy",
-   "stem": "The spectral density function is the Fourier transform of the:",
+   "stem": "A stationary series has γ₀ = 3, γ₁ = γ₋₁ = 1, and all other autocovariances 0. With f(ω) = (1/2π) × the sum of γₖe^(−iωk) over all k, what is 2πf(0)?",
    "options": [
-    "sample mean",
-    "partial autocorrelation function",
-    "residuals",
-    "autocovariance function"
+    "3",
+    "4",
+    "1",
+    "5"
    ],
    "answer": "D",
-   "explanation": "f(ω) = (1/2π)Σₖ γₖe^(−iωk), and inverting recovers the autocovariances — so the two descriptions carry exactly the same information. Because γₖ = γ₋ₖ the density is real and even, which is why plotting it on [0, π] loses nothing.",
-   "work": [
-    "The spectral density is f(ω) = (1/2π)Σγₖe^(−iωk).",
-    "A sum of values times e^(−iωk) is a Fourier transform.",
-    "The values here are the γₖ, so it is the transform of the autocovariance function."
-   ],
+   "explanation": "At ω = 0 every exponential is 1, so 2πf(0) is the sum of all autocovariances: 1 + 3 + 1 = 5.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask what is split by frequency.",
-   "optNotes": {
-    "A": "One number has no spectrum.",
-    "B": "That finds the AR order.",
-    "C": "These belong to a fitted model."
-   },
+   "asked": "Put ω = 0 into the sum.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "At ω = 0 each factor e^(−iωk) is 1.",
+    "So 2πf(0) is the sum of γₖ over k = −1, 0 and 1.",
+    "The sum is 1 + 3 + 1 = 5."
+   ],
+   "optNotes": {
+    "A": "This is γ₀ alone, the variance.",
+    "B": "This leaves out the lag k = −1.",
+    "C": "This is the value at ω = π, where the factor at k = 1 and k = −1 is −1."
    }
   },
   {
@@ -75,31 +75,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "easy",
-   "stem": "The spectral density of a white noise process is:",
+   "stem": "A white noise process has spectral density f(ω) = 0.5 for every ω between −π and π. The integral of f over this range is the variance. What is the variance of the process?",
    "options": [
-    "linear in ω",
-    "peaked at zero",
-    "constant over all frequencies",
-    "zero everywhere"
+    "0.50",
+    "1.57",
+    "3.14",
+    "6.28"
    ],
    "answer": "C",
-   "explanation": "Only γ₀ = σ² is non-zero, so the transform has a single term and f(ω) = σ²/(2π) at every frequency — 0.159155 when σ² = 1. Equal variance at every frequency is where the name 'white' comes from, by analogy with white light.",
-   "work": [
-    "The spectral density is built from the autocovariances, and white noise has only γ₀ = σ² different from zero.",
-    "So only one term is left, and f(ω) = σ²/(2π) for every ω.",
-    "This value does not depend on ω, so the density is constant over all frequencies."
-   ],
+   "explanation": "The variance is the area under the constant density: 0.5 × 2π = 3.14.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask which covariances are not 0.",
-   "optNotes": {
-    "A": "There is no slope.",
-    "B": "No frequency stands out.",
-    "D": "The area must equal the variance."
-   },
+   "asked": "Find the area under a constant.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The range from −π to π has length 2π = 6.283.",
+    "The density has the constant height 0.5.",
+    "The variance is 0.5 × 6.283 = 3.14."
+   ],
+   "optNotes": {
+    "A": "This is the height of the density, not the area.",
+    "B": "This covers only half of the range.",
+    "D": "This is the length of the range."
    }
   },
   {
@@ -138,32 +138,42 @@
    "id": "ts-t7-m-05",
    "format": "single",
    "topic": "timeseries-t7",
-   "diff": "easy",
-   "stem": "For an AR(1) with φ = 0.8, the spectral density is largest at:",
+   "diff": "moderate",
+   "stem": "An AR(1) process has φ = 0.5, so that f(ω) is proportional to 1/|1 − 0.5e^(−iω)|². What is f(0)/f(π)?",
    "options": [
-    "ω = π/2",
-    "low frequencies",
-    "high frequencies",
-    "it is flat"
+    "3",
+    "9",
+    "1/9",
+    "4"
    ],
    "answer": "B",
-   "explanation": "The denominator 1 − 2φcos ω + φ² = 1.64 − 1.6cos ω is smallest at ω = 0, where it is (1 − 0.8)² = 0.04. So f(0) = 3.9789 against f(π) = 0.0491, a ratio of 81. Positive autocorrelation means slow smooth movement, which is low-frequency behaviour.",
-   "work": [
-    "Denominator 1 − 1.6cos ω + 0.64.",
-    "Smallest at ω = 0: (1 − 0.8)² = 0.04.",
-    "Peak at low frequencies: B."
-   ],
+   "explanation": "At ω = 0 the bottom is (1 − 0.5)² = 0.25, and at ω = π it is (1 + 0.5)² = 2.25. The ratio is 2.25/0.25 = 9.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Find where the denominator is smallest.",
-   "optNotes": {
-    "A": "The denominator is larger there.",
-    "C": "The denominator is largest there.",
-    "D": "Only white noise is flat."
-   },
+   "asked": "Find the bottom of the fraction at both frequencies.",
    "checked": {
     "status": "verified",
     "how": "computed",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "At ω = 0, e^(−iω) = 1, and the bottom is 0.5² = 0.25.",
+    "At ω = π, e^(−iω) = −1, and the bottom is 1.5² = 2.25.",
+    "f(0)/f(π) = 2.25/0.25 = 9. Low frequencies dominate when φ is positive."
+   ],
+   "optNotes": {
+    "A": "The square is missing.",
+    "C": "This is f(π)/f(0).",
+    "D": "This compares f(0) with the white noise, not with f(π)."
+   },
+   "viz": {
+    "type": "spectral",
+    "kind": 1,
+    "phi": 0.5,
+    "cap": "For φ = 0.5 the curve is highest at ω = 0. Its height there is 9 times the height at π.",
+    "show": [
+     "f(0)",
+     "f(π)"
+    ]
    }
   },
   {
@@ -171,31 +181,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "easy",
-   "stem": "Bartlett, Tukey–Hanning and Parzen are names of:",
+   "stem": "A periodogram is smoothed by averaging over neighbouring frequencies. The band of frequencies in each average is made wider. What happens to the estimate of the spectral density?",
    "options": [
-    "ARIMA models",
-    "tests for stationarity",
-    "sampling schemes",
-    "spectral windows"
+    "The variance rises and the bias falls.",
+    "Both the variance and the bias fall.",
+    "Both the variance and the bias rise.",
+    "The variance falls and the bias rises."
    ],
    "answer": "D",
-   "explanation": "They are the standard weighting schemes for smoothing a periodogram — equivalently lag windows, since weighting neighbouring frequencies corresponds to tapering the sample autocovariances. They differ in how sharply they cut off and therefore in how much they smear genuine peaks.",
-   "work": [
-    "The raw periodogram is too rough, so nearby frequencies are averaged with weights.",
-    "A set of such weights is called a spectral window.",
-    "Bartlett, Tukey–Hanning and Parzen are the standard choices."
-   ],
+   "explanation": "Averaging more ordinates lowers the variance. A wider band also mixes in frequencies where the density is different, and this usually raises the bias.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask what smooths a periodogram.",
-   "optNotes": {
-    "A": "Those are written with three numbers.",
-    "B": "Those have other names.",
-    "C": "Those choose units from a population."
-   },
+   "asked": "Think of the average: how many terms, and how similar are they?",
    "checked": {
     "status": "verified",
     "how": "reasoned",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "Neighbouring periodogram ordinates are nearly independent, so averaging more of them lowers the variance.",
+    "A wider band reaches frequencies where the density has another value. Peaks are flattened, and the bias grows.",
+    "The choice of the window width balances the two."
+   ],
+   "optNotes": {
+    "A": "This is the effect of a narrower band.",
+    "B": "More averaging has a price. Peaks and valleys are blurred.",
+    "C": "The variance of an average falls with the number of terms."
    }
   },
   {
@@ -203,31 +213,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "moderate",
-   "stem": "The periodogram as an estimator of the spectral density is:",
+   "stem": "The length of a stationary series grows from 200 to 2000. What happens to the variance of the periodogram, as an estimate of the spectral density at a fixed frequency between 0 and π?",
    "options": [
-    "consistent",
-    "asymptotically unbiased but inconsistent",
-    "biased and inconsistent",
-    "unbiased and consistent"
+    "It becomes about ten times smaller.",
+    "It stays about the same.",
+    "It becomes about 100 times smaller.",
+    "It becomes about ten times larger."
    ],
    "answer": "B",
-   "explanation": "At a fixed frequency I(ω) is asymptotically f(ω)·χ²₂/2, so its mean tends to f(ω) but its variance tends to f(ω)², which does not involve n. Verified over 4,000 replications of white noise: the mean ran 0.156 to 0.162 against the true 0.159155 while the standard deviation stayed at 0.156 to 0.162 across n = 64 to 16,384.",
-   "work": [
-    "As n grows, the mean of the periodogram I(ω) tends to f(ω), so it is asymptotically unbiased.",
-    "At a fixed frequency between 0 and π, its variance tends to f(ω)², which does not go to zero as n grows.",
-    "A consistent estimator needs a variance that vanishes, so the periodogram is asymptotically unbiased but inconsistent."
-   ],
+   "explanation": "The variance of a periodogram ordinate is about f(ω)², whatever the length of the series is. So the periodogram is not consistent.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Test bias and variance one by one.",
-   "optNotes": {
-    "A": "The spread never shrinks.",
-    "C": "The bias goes away.",
-    "D": "The spread never shrinks."
-   },
+   "asked": "Recall how a periodogram ordinate is distributed.",
    "checked": {
     "status": "verified",
     "how": "reasoned",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "For large n an ordinate at a fixed frequency between 0 and π is about f(ω)/2 times a chi-square variable with 2 degrees of freedom.",
+    "Its mean is about f(ω), and its variance is about f(ω)².",
+    "Neither depends on n. More data give more frequencies, not more precise ordinates. Smoothing is needed."
+   ],
+   "optNotes": {
+    "A": "This is how the variance of a sample mean behaves.",
+    "C": "No average over 2000 terms is formed at one frequency, so nothing shrinks.",
+    "D": "The ordinate is already scaled as a density, so it does not grow with n."
    }
   },
   {
@@ -235,31 +245,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "moderate",
-   "stem": "To obtain a consistent estimator of the spectral density one:",
+   "stem": "The spectral density is estimated by the plain average of 9 neighbouring periodogram ordinates. They are nearly independent, and each has standard deviation about f(ω). What is the standard deviation of the average, as a multiple of f(ω)?",
    "options": [
-    "differences the series",
-    "increases the sample size only",
-    "smooths the periodogram with a window",
-    "uses the PACF"
+    "1/9",
+    "1",
+    "1/3",
+    "3"
    ],
    "answer": "C",
-   "explanation": "More data gives ordinates at more frequencies rather than better precision at any one, since each ordinate carries two degrees of freedom whatever n is. Averaging over m neighbouring ordinates reduces the standard deviation as 1/√m — verified as 0.152, 0.070, 0.035 and 0.018 at m = 1, 5, 21 and 81. Consistency requires m → ∞ with m/n → 0.",
-   "work": [
-    "The variance of a single periodogram ordinate does not go to zero, even when the sample size grows.",
-    "Averaging m neighbouring ordinates reduces the standard deviation in proportion to 1/√m.",
-    "So smoothing the periodogram with a window gives consistency, when m → ∞ and m/n → 0."
-   ],
+   "explanation": "An average of 9 independent terms has a standard deviation √9 = 3 times smaller.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask how to reduce the spread.",
-   "optNotes": {
-    "A": "That changes the series.",
-    "B": "More data gives more frequencies, not more precision.",
-    "D": "That works by lag."
-   },
+   "asked": "Use the rule for the standard deviation of an average.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "Each ordinate has variance about f(ω)².",
+    "The average of 9 independent terms has variance f(ω)²/9.",
+    "The standard deviation is f(ω)/3."
+   ],
+   "optNotes": {
+    "A": "This is the factor for the variance.",
+    "B": "This is one ordinate, without averaging.",
+    "D": "This multiplies by √9. An average varies less than one term, so divide."
    }
   },
   {
@@ -292,38 +302,48 @@
     "status": "verified",
     "how": "computed",
     "on": "2026-12-25"
+   },
+   "viz": {
+    "type": "spectral",
+    "kind": 2,
+    "phi": 0.7,
+    "cap": "For θ = 0.7 the curve rises from (1.49 − 1.4)/2π at ω = 0 to (1.49 + 1.4)/2π at π.",
+    "show": [
+     "f(0)",
+     "f(π)"
+    ]
    }
   },
   {
    "id": "ts-t7-m-10",
    "format": "single",
    "topic": "timeseries-t7",
-   "diff": "moderate",
-   "stem": "The PACF is primarily used to:",
+   "diff": "easy",
+   "stem": "A monthly series has a strong cycle that repeats every year. At which angular frequency, in radians per month, does its spectrum have a peak?",
    "options": [
-    "estimate the spectrum",
-    "identify the order of an AR process",
-    "test stationarity",
-    "estimate the mean"
+    "0.083",
+    "0.524",
+    "0.262",
+    "12"
    ],
    "answer": "B",
-   "explanation": "The PACF cuts off after lag p for an AR(p), which is what identifies the order; the ACF cuts off after lag q for an MA(q). Neither estimates a spectrum — that is the periodogram's job, and offering both as distractors is exactly what June 2026's question did.",
-   "work": [
-    "The PACF at lag k is the effect of yₜ₋ₖ after the shorter lags are allowed for.",
-    "For an AR(p) it is 0 after lag p.",
-    "So the last lag with a clear spike gives the order of the AR process."
-   ],
+   "explanation": "A cycle with a period of 12 months has frequency 2π/12 = 0.524 radians per month.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask which model makes it stop.",
-   "optNotes": {
-    "A": "The periodogram does that.",
-    "C": "Other tests do that.",
-    "D": "The sample mean does that."
-   },
+   "asked": "Turn the period into an angular frequency.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The period is 12 months.",
+    "One full cycle is 2π radians, so ω = 2π/12.",
+    "ω = π/6 = 0.524."
+   ],
+   "optNotes": {
+    "A": "This is the frequency in cycles per month.",
+    "C": "One cycle is 2π, not π. This frequency has a period of 24 months.",
+    "D": "This is the period."
    }
   },
   {
@@ -331,31 +351,31 @@
    "format": "single",
    "topic": "timeseries-t7",
    "diff": "moderate",
-   "stem": "The cumulative periodogram is used to test whether a series is:",
+   "stem": "The normalised cumulative periodogram of the residuals of a fitted model stays close to the straight line from 0 to 1. What does this suggest?",
    "options": [
-    "invertible",
-    "seasonal",
-    "stationary",
-    "white noise"
+    "The residuals still contain a trend.",
+    "The residuals still contain a strong cycle.",
+    "The residuals do not have a normal distribution.",
+    "There is no evidence against white noise residuals."
    ],
    "answer": "D",
-   "explanation": "Under white noise the spectral density is flat, so the cumulative sum of periodogram ordinates should rise linearly in frequency; the maximum departure from that line is compared with Kolmogorov–Smirnov-type bounds. It is the frequency-domain counterpart of the Ljung–Box test and is applied to residuals after fitting.",
-   "work": [
-    "White noise has a flat spectrum: every frequency has the same share of the variance.",
-    "So the cumulative periodogram should rise along a straight line.",
-    "A large departure from the line is evidence against white noise."
-   ],
+   "explanation": "White noise spreads its variance evenly over all frequencies, so its cumulative periodogram rises along a straight line.",
    "concept": "timeseries-t7.spectral",
-   "asked": "Ask when the running total is a straight line.",
-   "optNotes": {
-    "A": "Invertibility is about MA roots.",
-    "B": "A season is one way to depart from the line, not the thing tested.",
-    "C": "Other tests do that."
-   },
+   "asked": "Think of how white noise fills the frequencies.",
    "checked": {
     "status": "verified",
     "how": "reasoned",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "White noise has a constant spectral density.",
+    "Adding up the periodogram then gives a nearly straight line from 0 to 1.",
+    "The residuals look like this, so there is no sign against white noise."
+   ],
+   "optNotes": {
+    "A": "A trend puts the variance at low frequencies, so the curve would rise steeply at the start.",
+    "B": "A cycle would show as a sudden jump at its frequency.",
+    "C": "The curve is about dependence over time. It does not test the normal distribution."
    }
   },
   {
@@ -505,6 +525,16 @@
     "status": "verified",
     "how": "computed",
     "on": "2026-12-25"
+   },
+   "viz": {
+    "type": "spectral",
+    "kind": 1,
+    "phi": -0.6,
+    "cap": "For φ = −0.6 the curve is highest at ω = π: the series jumps up and down from step to step.",
+    "show": [
+     "f(0)",
+     "f(π)"
+    ]
    }
   },
   {

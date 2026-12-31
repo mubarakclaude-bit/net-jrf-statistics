@@ -126,14 +126,14 @@ const Q = `const off=S.bank.official.find(q=>q.id==="j26v-q36-01"),smp=S.bank.sa
     const ind = await page.evaluate(new Function(Q + `
       record(off,true);flagQ(off);
       const afterOff={sOff:statusOf(off),sSmp:statusOf(smp),fOff:isFlagged(off),fSmp:isFlagged(smp)};
-      startDrill([off,smp],0);const drill1=/1 \\/ 2 answered/.test(drillHTML());
+      startDrill([off,smp],0);const drill0=/0 \\/ 2 answered/.test(drillHTML());S.drill.log[0]=true;const drill1=/1 \\/ 2 answered/.test(drillHTML());
       record(smp,false);
-      const drill2=/2 \\/ 2 answered/.test(drillHTML());S.drill=null;
+      S.drill.log[1]=false;const drill2=/2 \\/ 2 answered/.test(drillHTML());S.drill=null;
       const rows=[qrow(off),qrow(smp)].map(h=>/data-q="([^"]+)"/.exec(h)[1]);
       const pick=drawPaper([off,smp],{draw:1},[progressKeyOf(off)]).map(progressKeyOf);
       const wrongFirst=drawPaper([off,smp],{draw:3,diffMix:null},[]).map(progressKeyOf);
       const csv=exportCsv().split("\\n").filter(l=>l.indexOf('"j26v-q36-01"')>=0);
-      return {afterOff,drill1,drill2,rows,pick,csv,sOff:statusOf(off),sSmp:statusOf(smp),fSmp:isFlagged(smp),
+      return {afterOff,drill0,drill1,drill2,rows,pick,csv,sOff:statusOf(off),sSmp:statusOf(smp),fSmp:isFlagged(smp),
               mst:(()=>{const a=mstat(modById("official")),b=mstat(modById("sampling"));return [a.att,b.att]})()}`));
     check("an attempt and a flag on the Official question leave the Sampling question untouched",
       ind.afterOff.sOff === "correct" && ind.afterOff.sSmp === "unseen" && ind.afterOff.fOff && !ind.afterOff.fSmp, JSON.stringify(ind.afterOff));
@@ -148,7 +148,7 @@ const Q = `const off=S.bank.official.find(q=>q.id==="j26v-q36-01"),smp=S.bank.sa
     check("the done mark on one question sets, shows and undoes itself, touching nothing else",
       dn.rows === 1 && dn.on && !dn.other && dn.label === "true" && dn.back && dn.same && /^#\d+$/.test(dn.ref) && dn.bare === "x-1", JSON.stringify(dn));
     check("each question keeps its own result", ind.sOff === "correct" && ind.sSmp === "wrong" && !ind.fSmp);
-    check("the drill counts each question separately", ind.drill1 && ind.drill2);
+    check("the drill counts each question of this set separately, and starts at 0 whatever was answered before", ind.drill0 && ind.drill1 && ind.drill2);
     check("bank rows open the right question (distinct data-q keys)", ind.rows[0] === OFF + "::j26v-q36-01" && ind.rows[1] === SMP + "::j26v-q36-01", ind.rows.join(" "));
     check("mastery-draw history: a question served last time yields to the other one with the same id", same(ind.pick, [SMP + "::j26v-q36-01"]), ind.pick.join(","));
     check("the CSV export lists both questions with their own key and result",

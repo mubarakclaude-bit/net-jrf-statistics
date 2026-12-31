@@ -14,7 +14,7 @@ function drillHTML(){
   const a=attOf(q)||{};
   const free=isFree(q);
   const total=D.list.length;
-  const done=D.list.filter(x=>(attOf(x)||{}).n).length;
+  const done=Object.keys(D.log||{}).length;   // marked in this sitting: answers from earlier sittings belong to the bank, not to this set
   let gated=false,gateMsg="";
   if(q.format==="multi"){const n=Object.keys(D.verd).length;gated=n<(q.statements||[]).length;gateMsg="Give every statement a verdict first — "+n+" of "+(q.statements||[]).length+" done."}
   if(q.format==="numeric"){gated=!(D.wrote&&D.checked);gateMsg="Work it on paper, then confirm both boxes."}

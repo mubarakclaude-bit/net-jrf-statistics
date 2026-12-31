@@ -6,7 +6,7 @@
  "breadcrumb": "Non-parametric methods → Test selection → Match test to design",
  "engine": "B",
  "engineName": "Design first, target second, test last.",
- "version": "1.9",
+ "version": "1.10",
  "status": "approved",
  "estMin": 103,
  "overview": {
@@ -216,7 +216,7 @@
   "retestDays": 7,
   "note": "Proposed platform settings, not an NTA rule. Overall 80%, with 70% floors on numerical and multi-statement items, answered without hints."
  },
- "provenance": "v1.9, December 2026: added McNemar's test (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
+ "provenance": "v1.10, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.9, December 2026: added McNemar's test (teach_needed_subtopics.py; numbers asserted in verify_needed_subtopics.py). v1.8, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s3, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.3, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added: design-by-target table, run-count row, three-target compare, checklist steps; verified the run decomposition PPP, FF, P, FF (4 runs from 8 symbols). No direct June 2026 test-selection anchor beyond Q42's independent two-sample Mann–Whitney problem. That question supplies the reference case for independent groups; the lesson's decision matrix contrasts it with paired, blocked, multi-group, distributional and association procedures. Other examples are constructed to test the design-first selection rule.",
  "scenes": [
   {
    "kind": "foundation",
@@ -905,6 +905,47 @@
      "caption": "The test uses only 8 and 22, the people who changed."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "mcnemarw",
+   "mins": 6,
+   "title": "Worked: two tests on the same patients",
+   "objective": "Carry out McNemar's test, with the correction and the exact version.",
+   "ask": {
+    "q": "If 50 more patients tested positive on both, what would happen to the statistic?",
+    "nudge": "Only the 15 and the 5 enter it, so it does not change."
+   },
+   "problem": "Eighty patients take two diagnostic tests. Both tests are positive for 30, only test 1 for 15, only test 2 for 5, and neither for 30. Do the two tests give a positive result equally often?",
+   "steps": [
+    {
+     "say": "See that the data are paired.",
+     "math": "each patient takes both tests",
+     "why": "The two proportions come from the same people, so a test for independent samples is not valid."
+    },
+    {
+     "say": "Find the two proportions.",
+     "math": "test 1: 45/80 = 0.5625\ntest 2: 35/80 = 0.4375",
+     "why": "The 30 double positives are in both. The difference comes only from 15 and 5."
+    },
+    {
+     "say": "Apply McNemar's test.",
+     "math": "χ² = (15 − 5)²/(15 + 5) = 5",
+     "why": "It has 1 df, and the 5% point is 3.841. H₀ is rejected."
+    },
+    {
+     "say": "Check with the continuity correction.",
+     "math": "(|15 − 5| − 1)²/20 = 4.05",
+     "why": "This is still above 3.841."
+    },
+    {
+     "say": "Check with the exact test.",
+     "math": "2P(X ≤ 5) = 0.041, X ~ Binomial(20, 1/2)",
+     "why": "With only 20 changes the exact version is the safest. It agrees at the 5% level."
+    }
+   ],
+   "after": "Test 1 gives more positive results. That does not make it the better test: you need the true diagnosis to know that.",
+   "ext": true
   },
   {
    "kind": "guided",

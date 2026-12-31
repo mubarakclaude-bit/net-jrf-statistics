@@ -74,31 +74,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "easy",
-   "stem": "Weak stationarity requires the autocovariance to depend on:",
+   "stem": "εₜ is white noise with variance 1. Which of these series is weakly stationary?",
    "options": [
-    "t only",
-    "both t and the lag",
-    "the lag only",
-    "neither"
+    "yₜ = tεₜ",
+    "yₜ = ε₁ + ε₂ + … + εₜ",
+    "yₜ = εₜ + 0.5εₜ₋₁",
+    "yₜ = 0.1t + εₜ"
    ],
    "answer": "C",
-   "explanation": "Together with a constant mean and a constant finite variance, that is the definition. The random walk's Corr(yₜ, yₜ₊ₖ) = √(t/(t+k)) depends on t as well as the lag, which is precisely why it fails.",
-   "work": [
-    "Weak stationarity asks for a constant mean and a constant finite variance.",
-    "It also asks that Cov(yₜ, yₜ₊ₖ) be the same wherever the pair is placed in time.",
-    "So the autocovariance may depend on the lag k, but not on t."
-   ],
+   "explanation": "yₜ = εₜ + 0.5εₜ₋₁ has mean 0, variance 1.25, and an autocovariance of 0.5 at lag 1 and 0 beyond. None of these depends on t.",
    "concept": "timeseries-t6.walk",
-   "asked": "Ask what may change with time.",
-   "optNotes": {
-    "A": "That would change with time.",
-    "B": "That would change with time.",
-    "D": "It may differ from lag to lag."
-   },
+   "asked": "Check the mean and the variance of each series for a t.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "Weak stationarity needs a constant mean, a constant variance, and an autocovariance that depends on the lag only.",
+    "yₜ = εₜ + 0.5εₜ₋₁ has mean 0 and variance 1 + 0.25 = 1.25 at every t.",
+    "Its autocovariance is 0.5 at lag 1 and 0 at larger lags, at every t."
+   ],
+   "optNotes": {
+    "A": "Its variance is t², which grows with t.",
+    "B": "This is a random walk with variance t.",
+    "D": "Its mean 0.1t moves with t."
    }
   },
   {
@@ -106,31 +106,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "easy",
-   "stem": "A random walk becomes stationary after:",
+   "stem": "A random walk starts at 0, and its steps are independent with variance 4. What is the variance of y₉ − y₅?",
    "options": [
-    "differencing twice",
-    "taking logarithms",
-    "squaring",
-    "differencing once"
+    "36",
+    "20",
+    "4",
+    "16"
    ],
    "answer": "D",
-   "explanation": "Δyₜ = yₜ − yₜ₋₁ = μ + εₜ, which is white noise plus a constant and therefore stationary. Differencing twice would over-difference, introducing a non-invertible moving-average component.",
-   "work": [
-    "Take the first difference: Δyₜ = yₜ − yₜ₋₁ = μ + εₜ.",
-    "This is a constant plus white noise.",
-    "Its mean and variance do not change with t, so one differencing is enough."
-   ],
+   "explanation": "y₉ − y₅ is the sum of the four steps 6, 7, 8 and 9, so its variance is 4 × 4 = 16.",
    "concept": "timeseries-t6.walk",
-   "asked": "Take yₜ₋₁ from both sides.",
-   "optNotes": {
-    "A": "Once is enough.",
-    "B": "Logarithms do not remove the sum.",
-    "C": "Squaring does not remove the sum."
-   },
+   "asked": "Count the steps between the two times.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "y₉ − y₅ = ε₆ + ε₇ + ε₈ + ε₉.",
+    "These are 4 independent steps with variance 4 each.",
+    "The variance is 16. It depends on the distance 4 only, not on where the walk stands."
+   ],
+   "optNotes": {
+    "A": "This is the variance of y₉.",
+    "B": "This is the variance of y₅.",
+    "C": "This is the variance of one step."
    }
   },
   {
@@ -170,31 +170,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "easy",
-   "stem": "ARIMA(0, 1, 0) describes:",
+   "stem": "yₜ = 0.5 + yₜ₋₁ + εₜ is a random walk with drift, and y₁₀ = 7. What is the best forecast of y₁₄, made at time 10?",
    "options": [
-    "white noise",
-    "an MA(1)",
-    "a random walk",
-    "an AR(1)"
+    "7",
+    "7.5",
+    "9",
+    "12"
    ],
    "answer": "C",
-   "explanation": "No AR terms, one difference, no MA terms. Differencing once leaves Δyₜ = εₜ, which is white noise, so the series is integrated of order 1 with nothing else in the model.",
-   "work": [
-    "In ARIMA(p, d, q), p counts AR terms, d counts differences and q counts MA terms.",
-    "Here p = 0, d = 1 and q = 0, so one difference leaves only the shock, Δyₜ = εₜ.",
-    "This means yₜ = yₜ₋₁ + εₜ, which is a random walk."
-   ],
+   "explanation": "Each step adds 0.5 on average. After 4 steps the forecast is 7 + 4 × 0.5 = 9.",
    "concept": "timeseries-t6.walk",
-   "asked": "Read the three numbers.",
-   "optNotes": {
-    "A": "Then all three are 0.",
-    "B": "Then the middle one is 0.",
-    "D": "Then the first one is 1."
-   },
+   "asked": "Start from the last value and add the drift.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "y₁₄ = y₁₀ + 4 × 0.5 + the four future shocks.",
+    "The shocks have mean 0, and the past says nothing about them.",
+    "The forecast is 7 + 2 = 9."
+   ],
+   "optNotes": {
+    "A": "This is the forecast without drift.",
+    "B": "This is the forecast for one step ahead.",
+    "D": "This adds the drift for the 10 steps that are already in y₁₀."
    }
   },
   {
@@ -202,31 +202,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "moderate",
-   "stem": "For a random walk, Corr(yₜ, yₜ₊ₖ) equals:",
+   "stem": "A random walk starts at 0 and has independent steps with equal variance. What is the correlation between y₄ and y₁₆?",
    "options": [
+    "0.25",
     "1",
-    "φᵏ",
     "0",
-    "√(t/(t+k))"
+    "0.5"
    ],
    "answer": "D",
-   "explanation": "Cov(yₜ, yₜ₊ₖ) = tσ², since the two sums share their first t shocks, and dividing by √(tσ² · (t+k)σ²) gives √(t/(t+k)). Option B is the stationary AR(1)'s autocorrelation. Simulated: t = 10, k = 5 gave 0.8164 against 0.8165; t = 20, k = 20 gave 0.7070 against 0.7071.",
-   "work": [
-    "The values yₜ and yₜ₊ₖ share their first t shocks, so Cov(yₜ, yₜ₊ₖ) = tσ².",
-    "Their variances are tσ² and (t + k)σ², so the correlation is tσ²/√(tσ² × (t + k)σ²).",
-    "This simplifies to Corr(yₜ, yₜ₊ₖ) = √(t/(t + k))."
-   ],
+   "explanation": "The covariance is 4σ², and the variances are 4σ² and 16σ². So the correlation is 4/√(4 × 16) = 0.5.",
    "concept": "timeseries-t6.walk",
-   "asked": "Divide the covariance by the two standard deviations.",
-   "optNotes": {
-    "A": "They are not perfectly linked.",
-    "B": "That is for an AR(1).",
-    "C": "They share t shocks."
-   },
+   "asked": "Find the steps that both values share.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "y₄ is the sum of the first 4 steps, and all of them are also in y₁₆. The covariance is 4σ².",
+    "The standard deviations are 2σ and 4σ.",
+    "The correlation is 4σ²/(2σ × 4σ) = 0.5."
+   ],
+   "optNotes": {
+    "A": "The square root is missing.",
+    "B": "y₁₆ contains 12 further steps that y₄ does not have, so the correlation is below 1.",
+    "C": "The steps are uncorrelated, but the sums share the first 4 steps."
    }
   },
   {
@@ -267,31 +267,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "moderate",
-   "stem": "The series yₜ = 5 + 0.2t + εₜ is:",
+   "stem": "yₜ = 5 + 0.2t + εₜ, where the εₜ are iid with variance 1. The series is differenced once. What is the variance of Δyₜ?",
    "options": [
-    "difference-stationary",
-    "stationary",
-    "trend-stationary",
-    "a random walk"
+    "1",
+    "0.2",
+    "2",
+    "2.04"
    ],
    "answer": "C",
-   "explanation": "Its mean 5 + 0.2t is not constant, so it is not stationary; but its variance is σ² throughout and its autocovariance depends only on the lag, so subtracting the deterministic line leaves a stationary series. The correct repair is to de-trend, not to difference — differencing would over-difference.",
-   "work": [
-    "A series is trend-stationary if it becomes stationary after a fixed function of time is subtracted.",
-    "Here the mean 5 + 0.2t changes with time, but subtracting this line leaves only the stationary shock εₜ.",
-    "So the series is trend-stationary, and removing the trend is the correct treatment."
-   ],
+   "explanation": "Δyₜ = 0.2 + εₜ − εₜ₋₁, and its variance is 1 + 1 = 2.",
    "concept": "timeseries-t6.walk",
-   "asked": "Ask what is left without the line.",
-   "optNotes": {
-    "A": "Its shocks do not build up.",
-    "B": "The mean rises with time.",
-    "D": "Its shocks do not build up."
-   },
+   "asked": "Write the difference and see what is left.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "Δyₜ = 0.2 + εₜ − εₜ₋₁.",
+    "The constant 0.2 has no variance.",
+    "The two errors are independent, so the variance is 1 + 1 = 2, twice that of the errors. Subtracting the trend line would leave variance 1."
+   ],
+   "optNotes": {
+    "A": "This is the variance around the trend line, without differencing.",
+    "B": "This is the mean of Δyₜ.",
+    "D": "This is the mean of (Δyₜ)², not the variance."
    }
   },
   {
@@ -299,31 +299,31 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "moderate",
-   "stem": "Over-differencing a stationary series produces:",
+   "stem": "White noise εₜ is differenced once although it is already stationary. What is the lag 1 autocorrelation of εₜ − εₜ₋₁?",
    "options": [
-    "white noise",
-    "a unit root in the AR part",
-    "a better model",
-    "a non-invertible MA component"
+    "0",
+    "0.5",
+    "−1",
+    "−0.5"
    ],
    "answer": "D",
-   "explanation": "Differencing white noise gives Δyₜ = εₜ − εₜ₋₁, an MA(1) with θ = 1 — exactly on the invertibility boundary |θ| < 1. The variance doubles to 2σ² and a lag-1 autocorrelation of −0.5 appears. Simulated: variance 2.0102 against 2, and ρ₁ = −0.4998 against −0.5.",
-   "work": [
-    "Take the simplest stationary series, white noise εₜ.",
-    "Its difference is εₜ − εₜ₋₁, an MA(1) with θ = 1.",
-    "Invertibility needs |θ| < 1, so this MA part is not invertible."
-   ],
+   "explanation": "The difference has variance 2σ² and lag 1 autocovariance −σ², so the autocorrelation is −0.5.",
    "concept": "timeseries-t6.walk",
-   "asked": "Difference white noise and look.",
-   "optNotes": {
-    "A": "It has dependence at lag 1.",
-    "B": "The root lands on the MA side.",
-    "C": "It adds noise."
-   },
+   "asked": "Find the shock that neighbouring differences share.",
    "checked": {
     "status": "verified",
-    "how": "reasoned",
-    "on": "2026-12-25"
+    "how": "computed",
+    "on": "2026-12-30"
+   },
+   "work": [
+    "The variance of εₜ − εₜ₋₁ is 2σ².",
+    "εₜ − εₜ₋₁ and εₜ₋₁ − εₜ₋₂ share εₜ₋₁, with signs − and +. The covariance is −σ².",
+    "The autocorrelation is −σ²/(2σ²) = −0.5. A value near −0.5 at lag 1 is a sign of too much differencing."
+   ],
+   "optNotes": {
+    "A": "This is the value for the white noise itself. The differencing creates the dependence.",
+    "B": "The sign is lost. The shared shock enters with opposite signs.",
+    "C": "This is the autocovariance divided by σ². The variance of the difference is 2σ²."
    }
   },
   {
@@ -331,31 +331,32 @@
    "format": "single",
    "topic": "timeseries-t6",
    "diff": "moderate",
-   "stem": "For a Gaussian process, weak stationarity implies:",
+   "stem": "The yₜ are independent. For odd t, yₜ is N(0, 1). For even t, yₜ = Eₜ − 1, where Eₜ is exponential with mean 1. What kind of stationarity does the series have?",
    "options": [
-    "ergodicity only",
-    "strict stationarity",
-    "independence",
-    "nothing further"
+    "Strictly stationary, but not weakly",
+    "Weakly stationary, but not strictly",
+    "Both weakly and strictly stationary",
+    "Neither"
    ],
    "answer": "B",
-   "explanation": "A Gaussian process is completely determined by its mean function and its autocovariance function, so if both are shift-invariant then every joint distribution is too. For a non-Gaussian process weak stationarity implies nothing further — the skewness, for instance, could still change with t.",
-   "work": [
-    "Weak stationarity means that the mean and the covariances do not change with time.",
-    "A Gaussian process is completely described by its means and covariances.",
-    "So all its joint distributions stay the same too, which is strict stationarity."
-   ],
+   "explanation": "Every yₜ has mean 0 and variance 1, and different times are uncorrelated. But the distribution changes between odd and even times.",
    "concept": "timeseries-t6.walk",
-   "asked": "Ask what fixes a Gaussian process.",
-   "optNotes": {
-    "A": "Ergodicity is a separate property.",
-    "C": "The values can be correlated.",
-    "D": "For Gaussian processes more follows."
-   },
+   "asked": "Check first the mean and the variance, then the whole distribution.",
    "checked": {
     "status": "verified",
     "how": "reasoned",
-    "on": "2026-12-25"
+    "on": "2026-12-30"
+   },
+   "work": [
+    "For odd t the mean is 0 and the variance is 1. For even t the mean is 1 − 1 = 0, and the variance is 1.",
+    "The values are independent, so all autocovariances are 0. The series is weakly stationary.",
+    "The distribution is normal at odd times and exponential, moved by 1, at even times. So the series is not strictly stationary.",
+    "For a Gaussian series the two ideas agree, because mean and covariances fix the whole distribution. This series is not Gaussian."
+   ],
+   "optNotes": {
+    "A": "With finite variance, strict stationarity would imply weak stationarity.",
+    "C": "The distribution of y₁ differs from that of y₂.",
+    "D": "The mean, the variance and the autocovariances do not depend on t."
    }
   },
   {

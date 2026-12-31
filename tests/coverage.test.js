@@ -22,8 +22,16 @@ t("an idea that only the test mentions does not count", () => says(run(swap("s1 
 t("a lesson that loses an idea is noticed", () => { const d = docs(); d["lessons/x"].scenes[1].blocks = [{ text: "Counts." }]; says(run(rows, d), "no longer teach variance"); });
 t("a known gap is allowed, and a filled one must be unmarked", () => { const M = run(swap("tail | theorem | Markov | m-t1:s1 | Markov", "!+tail | theorem | Markov | - | Chernoff")); assert.deepStrictEqual(M.errors, []); assert.strictEqual(M.rows[0].taught, "no"); assert.strictEqual(M.rows[0].beyond, true); says(run(swap("tail | theorem", "!tail | theorem")), "gap is filled"); });
 t("prerequisites may not form a circle or name nothing", () => { says(run(swap("s1 | Markov |", "s1 | Markov | pois")), "circle"); says(run(swap("variance | tail", "variance | nothing")), "unknown subtopic"); });
+t("practice in another lesson counts only when a hand-checked line names a solved problem", () => {
+  const go = practice => build(docs(), { official: off, topics: rows, practice }); assert.deepStrictEqual(go([]).rows[0].worked, []);
+  const M = go(["tail | m-t1:s3"]); assert.deepStrictEqual(M.errors, []); assert.deepStrictEqual(M.rows[0].worked, ["m-t1:s3"]);
+  says(go(["tail | m-t1:s1"]), "not a solved problem"); says(go(["tail | m-t1:s9"]), "not a solved problem"); says(go(["nothing | m-t1:s3"]), "cannot use this line"); });
 t("the stated accuracy is the one in the marked sample", () => { const s = sample(); assert.deepStrictEqual(s, { of: 60, first: 47, either: 53 }); });
 t("the real matrix is sound, and its report gives each measure separately", () => {
   const M = build(); assert.deepStrictEqual(M.errors, []); assert(M.rows.length > 250 && M.questions.length > 5000);
   const s = readme(M, measures(M)); for (let i = 1; i <= 10; i++) assert(s.includes("\n## " + i + ". "), "report " + i); assert(!/undefined|\| NaN \||\[object/.test(s)); });
+t("every topic's cards have exactly one default, so tools/teach.js cards can give a new question its card", () => {
+  const fs = require("fs"), path = require("path"), T = require("../tools/teach"), n = {};
+  for (const f of fs.readdirSync(T.DIR).filter(f => f.endsWith(".txt"))) for (const c of T.parse(path.join(T.DIR, f)).concepts) n[c.topic] = (n[c.topic] || 0) + (c.match ? 0 : 1);
+  assert.deepStrictEqual(Object.keys(n).filter(k => n[k] !== 1), []); });
 console.log("coverage: " + n + " checks passed");
