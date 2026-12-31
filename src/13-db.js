@@ -37,9 +37,9 @@ async function afterDb(){
   const rd=async p=>{try{const s=await S.db.doc(p).get();return s.exists?s.data():null}
     catch(e){S.readErr=(e&&e.code)||"error";return null}};
   try{
-    const [cat,idx,app,les,per,syl,con]=await Promise.all(
-      ["meta/catalog","meta/index","meta/app","meta/lessons","meta/personal","meta/syllabus","meta/concepts"].map(rd));
-    S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;setCatalog(cat);S.concepts={};((con&&con.concepts)||[]).forEach(c=>{S.concepts[c.id]=c});
+    const [cat,idx,app,les,per,syl,con,mix]=await Promise.all(
+      ["meta/catalog","meta/index","meta/app","meta/lessons","meta/personal","meta/syllabus","meta/concepts","meta/misconceptions"].map(rd));
+    S.index=idx;S.app=app;S.lessonIdx=les;S.personal=per;S.syl=syl;setCatalog(cat);S.concepts={};((con&&con.concepts)||[]).forEach(c=>{S.concepts[c.id]=c});S.mixups=(mix&&mix.misconceptions)||[];
   }catch(e){S.dbMsg="read-failed: "+((e&&e.code)||e)}
   await loadUsers();
   try{if(S.user&&S.user.me){const me=await S.user.me();S.ownerName=(me&&me.name)||""}}catch(e){}

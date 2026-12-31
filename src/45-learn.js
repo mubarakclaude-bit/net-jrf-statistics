@@ -1214,7 +1214,7 @@ function quizResult(Q,les){
         (isFree(r.q)?'<div class="expl"><h4>Answer</h4><b>'+richText(r.q.answer)+'</b><br>'+explainQ(r.q)+'</div>'
           :(r.q.options||[]).map((o,j)=>{const Lt=String.fromCharCode(65+j);
              return '<div class="opt'+(Lt===r.q.answer?" right":Lt===r.picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+Lt+'</span><span>'+richText(o)+'</span></div>'}).join("")+
-            '<div class="expl"><h4>Why '+esc(r.q.answer)+'</h4>'+explainQ(r.q)+'</div>')+
+            '<div class="expl"><h4>Why '+esc(r.q.answer)+'</h4>'+explainQ(r.q)+'</div>'+mixCardHTML(r.q,r.picked))+
         (r.q.check?'<div class="expl och"><h4>Terminal check</h4>'+richText(r.q.check)+'</div>':"")+
         (r.q.verdicts?'<div class="vlist">'+Object.keys(r.q.verdicts).sort().map(Lt=>{const v=r.q.verdicts[Lt];
           const tf=(v.tf===true||v.tf==="T")?"T":"F";

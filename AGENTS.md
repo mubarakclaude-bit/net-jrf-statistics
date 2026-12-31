@@ -25,6 +25,7 @@ piece lives, what is missing, and how to tune it. `npm run content -- topic <id>
 | Create or change an **application feature** | [B. Features](#b-features) | `npm run build && node tests/features.test.js --only <id> && npm run check` |
 | Add **visuals** to a lesson (charts, animations, steps, trees, formula anatomies, comparisons) | [`docs/VISUALS.md`](docs/VISUALS.md) | `npm run visuals -- check <topicId>`, then `npm run lesson -- check <topicId>` |
 | Turn a **source PDF** (past paper, compilation, textbook, notes) into questions or lesson improvements | [`docs/SOURCE_INTAKE.md`](docs/SOURCE_INTAKE.md) (the flow: [`docs/INTAKE_ARCHITECTURE.md`](docs/INTAKE_ARCHITECTURE.md)) | `npm run intake -- check <id>`, then the lesson or bank route above |
+| Add or change a **common mix-up** (a misconception, shown after a wrong answer) | the head of `tools/misconceptions.js`; the text is in `misconceptions/*.txt` | `node tools/misconceptions.js build`, then `links` to reread every linked option, `python verify_misconceptions.py`, `npm run check` |
 | Change a **contract** (a schema, the storage paths) | `contracts/README.md` | `npm run check`, and the owner's approval |
 | Change a **built-in view** (Home, Learn, Question bank, Mock tests, Admin) or `src/` outside `src/features/` | [C. Core changes](#c-core-changes) | `npm test`, and the owner's review |
 
@@ -108,7 +109,7 @@ A feature is a folder, `src/features/<id>/`. Adding or changing one edits **no s
    `wire(ctx, el)` attaches behaviour. Use only `ctx`: `ctx.store.get/set/remove`, `ctx.esc`, `ctx.toast`,
    `ctx.rerender`, `ctx.profile`, `ctx.uid`, and `ctx.app`, the host interface (version 2): `settings.get/set` (the
    learner's exam date and target, the same ones Settings and the header use: never keep your own copy), `lessons()`,
-   `learnProgress()`, `overall(paper)`, `navigate(route)`, plus the helpers Progress uses (`src/14-features.js`, `appApi()`).
+   `learnProgress()`, `overall(paper)`, `navigate(route)`, `mixups()`, plus the helpers Progress uses (`src/14-features.js`, `appApi()`).
    If you need something it lacks, that is a core change (section C): add it there, named and tested, never reach for `S`. `ctx.store` refuses any key not declared in `storage` and writes to a path
    the storage contract allows, separately per learner and per profile.
    **Keys must be written out:** call `ctx.store.get/set/remove("key")` directly with a string literal that is listed in
