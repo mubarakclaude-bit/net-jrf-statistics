@@ -75,7 +75,8 @@ Hard floors, all validator-enforced:
 - every non-self-check scene carries `ask: {q, nudge}`
 
 A scene may set `"ext": True` to mark it optional; it is then excluded from the core count and
-from `estMin`. Use it for a derivation the learner can skip.
+from `estMin`. Use it for a derivation the learner can skip. An optional scene for one exam only names it, as in
+`"forExam": "Kerala SET"`, and the page then says so.
 
 **A factual subject** (Physical Education) keeps the same shape with two differences. `engine: "A"` allows a lesson with no
 `worked` scene when the topic has nothing to calculate, and `estMin` is the honest sum of its scenes, usually 80 to 95.

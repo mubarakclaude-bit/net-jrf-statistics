@@ -6,7 +6,7 @@
   "breadcrumb": "Unit III · Design of Experiments · Core principles",
   "engine": "B",
   "engineName": "NET JRF Statistics lesson engine",
-  "version": "4.12",
+  "version": "4.13",
   "status": "approved",
   "estMin": 88,
   "overview": {
@@ -157,7 +157,8 @@
       "Blocking explains systematic nuisance variation rather than leaving it in residual error.",
       "CRD: no blocks; RBD: one blocking factor; Latin square: row and column blocking.",
       "Blocks must be formed before treatment allocation; randomise treatments within the permitted structure.",
-      "Repeated measurements on one unit are not automatically independent replicates."
+      "Repeated measurements on one unit are not automatically independent replicates.",
+      "Graeco-Latin square: error df (n − 1)(n − 3); none for n = 2 or 6. 3ⁿ: a main effect has 2 df, a two-factor interaction 4."
     ],
     "cards": [
       [
@@ -222,7 +223,7 @@
       "Claiming randomisation removes all error."
     ]
   },
-  "provenance": "v4.12, December 2026: explanations added where a new reader would get stuck. v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s9, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and repeated paragraphs replaced; the guided solution now shows its working; added a computed example of what blocking protects against (24 against a true 4) and of what replication buys. v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
+  "provenance": "v4.13, December 2026: added the optional sections “Graeco-Latin squares”, “Factors at three levels: the 3ⁿ experiment” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v4.12, December 2026: explanations added where a new reader would get stuck. v4.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v4.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.7, December 2026: a playable visual added to s9, where the learner changes one thing and watches the result (visuals_play.py). v4.6, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.3, December 2026: teaching rewrite (teach_de2.py): stock reasons, hints and repeated paragraphs replaced; the guided solution now shows its working; added a computed example of what blocking protects against (24 against a true 4) and of what replication buys. v4.2, December 2026: visuals added: replication vs repeated readings, randomisation spread over 70 allocations, three-principles comparison, randomised RBD and Latin square layouts, a broken layout; verified error df 15 vs 0, 70 allocations with mean difference exactly 0, row and column properties of the randomised Latin square. Original GPT-authored lesson for design-t5. No official PYQ is claimed. Covers Fisher's principles, experimental units, allocation, nuisance variation, blocking and selection among CRD/RBD/Latin square. Numerical mastery questions use elementary counts and design logic; no official PYQ is reproduced.",
   "anchors": [],
   "scenes": [
     {
@@ -2643,6 +2644,230 @@
             }
           ],
           "caption": "Three pots per treatment, each measured four times, give 3 replicates, not 12."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "graeco",
+      "ext": true,
+      "forExam": "Kerala SET",
+      "mins": 8,
+      "title": "Graeco-Latin squares",
+      "objective": "Lay out a design with three blocking factors, and complete its analysis of variance.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Two squares on top of each other",
+          "body": "A Latin square controls two nuisance factors, rows and columns. To control a third one, put a second Latin square with Greek letters on top of the first.\nThe two squares must be ORTHOGONAL: each Latin letter meets each Greek letter exactly once."
+        },
+        {
+          "t": "formula",
+          "h": "Model and degrees of freedom",
+          "body": "    y = μ + row + column + treatment (Latin) + Greek + e.\nFor an n × n square, each of the four sources has n − 1 df.\n    Error: (n² − 1) − 4(n − 1) = (n − 1)(n − 3)."
+        },
+        {
+          "t": "step",
+          "h": "Example with n = 5",
+          "body": "The sums of squares are: rows 40, columns 60, treatments 120, Greek letters 28, total 288. So\n    error = 288 − 248 = 40, with 4 × 2 = 8 df and mean square 5.\n    F for treatments = (120/4)/5 = 6.\nThe 5% point of F with 4 and 8 df is 3.838, so the treatments differ."
+        },
+        {
+          "t": "step",
+          "h": "How to build one when n is prime",
+          "body": "Number rows and columns 0, 1, …, n − 1. In row i and column j put\n    the Latin letter i + j\n    the Greek letter i + 2j,\nboth taken modulo n. For n = 3, 5 and 7 this gives two orthogonal squares."
+        },
+        {
+          "t": "formula",
+          "h": "Which sizes exist",
+          "body": "A Graeco-Latin square exists for every n ≥ 3 except n = 6. There is none for n = 2.\nAt most n − 1 Latin squares of size n can be orthogonal in pairs. This number is reached when n is a prime or a power of a prime."
+        },
+        {
+          "t": "trap",
+          "h": "Small squares leave no error",
+          "body": "For n = 3 the error has 2 × 0 = 0 df, so nothing can be tested without repeating the square. For n = 4 it has only 3 df.\nThe model also assumes that the four factors do not interact. If they do, the interaction is mixed into the other effects."
+        }
+      ],
+      "ask": {
+        "q": "A 7 × 7 Graeco-Latin square is used. How many error degrees of freedom are there?",
+        "nudge": "(n − 1)(n − 3)."
+      },
+      "visuals": [
+        {
+          "id": "four",
+          "kind": "grid",
+          "title": "A 4 × 4 Graeco-Latin square",
+          "alt": "A 4 by 4 grid. Each cell has a Latin and a Greek letter. All 16 pairs occur exactly once.",
+          "at": 1,
+          "rows": [
+            [
+              "Aα",
+              "Bβ",
+              "Cγ",
+              "Dδ"
+            ],
+            [
+              "Bγ",
+              "Aδ",
+              "Dα",
+              "Cβ"
+            ],
+            [
+              "Cδ",
+              "Dγ",
+              "Aβ",
+              "Bα"
+            ],
+            [
+              "Dβ",
+              "Cα",
+              "Bδ",
+              "Aγ"
+            ]
+          ],
+          "rowh": [
+            "Row 1",
+            "Row 2",
+            "Row 3",
+            "Row 4"
+          ],
+          "colh": [
+            "Col 1",
+            "Col 2",
+            "Col 3",
+            "Col 4"
+          ],
+          "caption": "Each letter of either kind occurs once in every row and once in every column. Each of the 16 pairs occurs once."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "threelevels",
+      "ext": true,
+      "forExam": "Kerala SET",
+      "mins": 9,
+      "title": "Factors at three levels: the 3ⁿ experiment",
+      "objective": "Split the degrees of freedom of a 3ⁿ experiment and calculate linear and quadratic effects.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Why three levels",
+          "body": "Two levels show only whether the response rises or falls. A third level shows a CURVE. The levels are written 0, 1, 2. With n factors there are 3ⁿ treatment combinations."
+        },
+        {
+          "t": "formula",
+          "h": "Degrees of freedom",
+          "body": "A main effect has 2 df. An interaction of two factors has 2 × 2 = 4, and one of three factors has 8.\n    3²: A 2, B 2, AB 4, in all 8\n    3³: main effects 3 × 2 = 6, two-factor interactions 3 × 4 = 12, ABC 8, in all 26.\nWith r replicates and no blocks, the error has 3ⁿ(r − 1) df."
+        },
+        {
+          "t": "formula",
+          "h": "Linear and quadratic parts",
+          "body": "Let T₀, T₁, T₂ be the totals at equally spaced levels, each from m observations.\n    linear: L = T₂ − T₀\n    SS = L²/(2m)\n    quadratic: Q = T₀ − 2T₁ + T₂\n    SS = Q²/(6m).\nThe two parts add up to the sum of squares of the main effect."
+        },
+        {
+          "t": "step",
+          "h": "Example",
+          "body": "A 3² experiment with 2 replicates gives the totals 30, 42, 48 for the levels of A, so m = 6.\n    L = 18\n    SS = 324/12 = 27\n    Q = 30 − 84 + 48 = −6\n    SS = 36/36 = 1.\nTogether 28. Directly: (30² + 42² + 48²)/6 − 120²/18 = 828 − 800 = 28. The effect of A is almost a straight line."
+        },
+        {
+          "t": "step",
+          "h": "The two parts of an interaction",
+          "body": "The 4 df of AB split into two parts with 2 df each, called AB and AB². AB compares the groups with x₁ + x₂ = 0, 1, 2 (mod 3). AB² does the same with x₁ + 2x₂.\nIn all there are (3ⁿ − 1)/2 such parts with 2 df each: 4 for n = 2 and 13 for n = 3."
+        },
+        {
+          "t": "step",
+          "h": "Confounding in blocks of three",
+          "body": "Run a 3² experiment in 3 blocks of 3, and give up AB². Put the combinations with the same value of x₁ + 2x₂ (mod 3) in one block.\n    block 0: 00, 11, 22\n    block 1: 02, 10, 21\n    block 2: 01, 12, 20.\nThe main effects and the part AB stay free of block differences."
+        },
+        {
+          "t": "trap",
+          "h": "Names with a square",
+          "body": "The first letter is written without a power. A²B is the same part as AB²: square it, and A⁴B² is AB² modulo 3. Do not count it twice.\nAlso, AB² does not mean \"A times the quadratic effect of B\"."
+        }
+      ],
+      "ask": {
+        "q": "A 3³ experiment has 2 replicates and no blocks. How many degrees of freedom does the error have?",
+        "nudge": "There are 27 combinations, and each gives 2 − 1 df."
+      },
+      "visuals": [
+        {
+          "id": "three-means",
+          "kind": "chart",
+          "title": "The three means of factor A, with the straight line through the first and last",
+          "alt": "Means 5, 7 and 8 at the levels 0, 1 and 2. The straight line from 5 to 8 passes 6.5 at level 1.",
+          "at": 3,
+          "type": "line",
+          "series": [
+            {
+              "label": "means 5, 7, 8",
+              "y": [
+                5.0,
+                7.0,
+                8.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "straight line",
+              "y": [
+                5.0,
+                6.5,
+                8.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "xlab": "level of A",
+          "ylab": "mean",
+          "ymin": 4,
+          "ymax": 9,
+          "caption": "The linear part is the rise from 5 to 8. The quadratic part is the small bend at level 1."
+        },
+        {
+          "id": "conf",
+          "kind": "grid",
+          "title": "The nine combinations in three blocks",
+          "alt": "Rows are the levels of A and columns the levels of B. The cells show the block: 0, 2, 1 in the first row, 1, 0, 2 in the second and 2, 1, 0 in the third.",
+          "at": 5,
+          "rows": [
+            [
+              "0",
+              "2",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "0"
+            ]
+          ],
+          "rowh": [
+            "A = 0",
+            "A = 1",
+            "A = 2"
+          ],
+          "colh": [
+            "B = 0",
+            "B = 1",
+            "B = 2"
+          ],
+          "tones": {
+            "0": "ac",
+            "1": "ok",
+            "2": "och"
+          },
+          "check": "latin",
+          "caption": "The number is the block. Each block has every level of A once and every level of B once, so both main effects are free of block differences."
         }
       ]
     },

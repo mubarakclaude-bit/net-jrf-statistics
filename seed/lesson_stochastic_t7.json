@@ -6,7 +6,7 @@
  "breadcrumb": "Stochastic processes → Birth–death processes → M/M/1 queues",
  "engine": "B",
  "engineName": "Track one-step births and deaths, find equilibrium probabilities, then translate the birth–death model into queueing measures.",
- "version": "4.10",
+ "version": "4.11",
  "status": "approved",
  "estMin": 103,
  "overview": {
@@ -142,7 +142,7 @@
    "why": "A foundational reference for queueing systems and steady-state performance."
   }
  ],
- "provenance": "v4.10, December 2026: explanations added where a new reader would get stuck. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
+ "provenance": "v4.11, December 2026: added the optional sections “The M/M/s queue: several servers” for the Kerala SET syllabus (teach_kerala_topics.py; numbers asserted in verify_kerala_topics.py). v4.10, December 2026: explanations added where a new reader would get stuck. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v4.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v4.3, December 2026: visuals added: birth-death rate diagram, balance anatomy, geometric stationary law, L blow-up; verified in visuals_st7.py Original teaching material aligned to the Birth and death processes and M/M/1 queues items in UGC NET Statistics Unit IX. Practice questions are original and are not represented as official UGC NET PYQs. The v4.1 revision adds a third foundation check, a longer M/M/1 clinic scenario, a queue-performance transfer exercise, a summary and mastery test. Guided solutions use the repository's typed step structure. Version 4.2 adds the extinction criterion for state-dependent birth–death chains, and queue reversibility with Burke’s theorem in original wording, prompted by gaps found against the learning source \"Markov Chains (2)\", pages 13, 46 and 47. Numerical examples are checked by verify_markov_chains_2.py.",
  "revision": {
   "sheet": [
    "A birth–death process moves n→n+1 at rate λ_n and n→n−1 at rate μ_n.",
@@ -156,7 +156,8 @@
    "W=1/(μ−λ); W_q=ρ/(μ−λ)=λ/[μ(μ−λ)].",
    "Little’s law: L=λW and L_q=λW_q.",
    "Discrete birth–death chain, γᵢ=(q₁⋯qᵢ)/(p₁⋯pᵢ): extinction certain ⇔ Σγⱼ=∞; otherwise hᵢ is the tail sum from i divided by the total sum.",
-   "Burke: a stationary M/M/1 queue has Poisson departures at rate λ."
+   "Burke: a stationary M/M/1 queue has Poisson departures at rate λ.",
+   "M/M/s: departure rate min(n, s)μ, C = Pₛ/(1 − ρ), L_q = Cρ/(1 − ρ)."
   ],
   "cards": [
    [
@@ -1572,6 +1573,126 @@
      ],
      "caption": "The idle time pulls the rate of 5 down to 3.",
      "at": 3
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "mms",
+   "ext": true,
+   "forExam": "Kerala SET",
+   "mins": 9,
+   "title": "The M/M/s queue: several servers",
+   "objective": "Calculate the chance of waiting and the mean queue with s servers.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The model",
+     "body": "Customers arrive in a Poisson process at rate λ. There are s servers, each serving at rate μ, and one common line. With n customers present, the number of busy servers is n or s, whichever is smaller. So the rate of departure is\n    nμ for n ≤ s\n    sμ for n ≥ s."
+    },
+    {
+     "t": "formula",
+     "h": "Load",
+     "body": "    a = λ/μ, the mean number of busy servers\n    ρ = λ/(sμ), the share of time each server is busy.\nA steady state needs ρ < 1."
+    },
+    {
+     "t": "formula",
+     "h": "The probabilities",
+     "body": "From the balance equations λPₙ₋₁ = (departure rate in n) × Pₙ:\n    Pₙ = P₀aⁿ/n! for n ≤ s\n    Pₙ = Pₛρ^(n−s) for n ≥ s\n    1/P₀ = [1 + a + a²/2! + … + a^(s−1)/(s−1)!] + aˢ/(s!(1 − ρ))."
+    },
+    {
+     "t": "formula",
+     "h": "Waiting",
+     "body": "    C = P(an arrival must wait) = Pₛ/(1 − ρ)\n    L_q = Cρ/(1 − ρ)\n    W_q = L_q/λ\n    L = L_q + a.\nC is called Erlang's C formula. With s = 1 it gives C = ρ, as in the M/M/1 queue."
+    },
+    {
+     "t": "step",
+     "h": "Example with two servers",
+     "body": "λ = 6 an hour, μ = 4 an hour, s = 2. Then a = 1.5 and ρ = 0.75.\n    1/P₀ = 1 + 1.5 + 1.5²/(2 × 0.25) = 7\n    P₀ = 1/7\n    P₂ = 1.125/7 = 0.161\n    C = 0.161/0.25 = 0.643\n    L_q = 0.643 × 3 = 1.93\n    W_q = 1.93/6 hours = 19.3 minutes\n    L = 1.93 + 1.5 = 3.43."
+    },
+    {
+     "t": "step",
+     "h": "Two servers, or one that is twice as fast?",
+     "body": "One server with rate 8 has the same ρ = 0.75. The M/M/1 formulas give L = 3 and L_q = 2.25.\nThe fast server has fewer customers in the system (3 against 3.43), but a longer line (2.25 against 1.93). With only one customer present, the second slow server has nothing to do."
+    },
+    {
+     "t": "formula",
+     "h": "No limit on servers",
+     "body": "With infinitely many servers nobody waits. The number present is Poisson with mean a = λ/μ."
+    },
+    {
+     "t": "trap",
+     "h": "The rate sμ is not always reached",
+     "body": "Only when all servers are busy do customers leave at rate sμ. With one customer and two servers the rate is μ. Putting sμ in every state turns the model into M/M/1."
+    }
+   ],
+   "ask": {
+    "q": "λ = 4 and μ = 3 an hour, with s = 2 servers. What is P₀?",
+    "nudge": "a = 4/3 and ρ = 2/3. Add 1, a and a²/(2(1 − ρ))."
+   },
+   "visuals": [
+    {
+     "id": "two-servers",
+     "kind": "states",
+     "title": "The queue with two servers",
+     "alt": "States 0, 1, 2, 3 in a row. Every arrival moves one step right at rate λ. Departures move left at rate μ from state 1, and at rate 2μ from the states 2 and 3.",
+     "at": 2,
+     "layout": "row",
+     "nodes": [
+      {
+       "id": "0",
+       "label": "0",
+       "tone": "dim"
+      },
+      {
+       "id": "1",
+       "label": "1",
+       "tone": "ok"
+      },
+      {
+       "id": "2",
+       "label": "2",
+       "tone": "ac"
+      },
+      {
+       "id": "3",
+       "label": "3",
+       "tone": "ac"
+      }
+     ],
+     "edges": [
+      {
+       "from": "0",
+       "to": "1",
+       "label": "λ"
+      },
+      {
+       "from": "1",
+       "to": "2",
+       "label": "λ"
+      },
+      {
+       "from": "2",
+       "to": "3",
+       "label": "λ"
+      },
+      {
+       "from": "1",
+       "to": "0",
+       "label": "μ"
+      },
+      {
+       "from": "2",
+       "to": "1",
+       "label": "2μ"
+      },
+      {
+       "from": "3",
+       "to": "2",
+       "label": "2μ"
+      }
+     ],
+     "caption": "From state 2 on both servers are busy, so the rate of departure stays at 2μ."
     }
    ]
   },

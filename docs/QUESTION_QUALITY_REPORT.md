@@ -263,8 +263,7 @@ Gujarat's Statistics text was compared with the UGC NET text word by word: only 
 
 The question bank can now be filtered by syllabus, and each explanation names the State SET papers that cover its topic.
 
-**Kerala.** 88 of the 106 topics have a lesson. 18 have none, among them metric spaces, Lebesgue integrals, the inversion theorem, 3ⁿ factorial experiments
-and the M/M/s queue. `node tools/state-set.js` lists them, and the bank shows the list to anyone who chooses the Kerala paper.
+**Kerala.** All 106 topics have a lesson. 18 of them were added later the same day (section X).
 
 **Not mapped.** The syllabus was not confirmed from an official source for Andhra Pradesh, Assam and the North East, Chhattisgarh, Himachal Pradesh, Karnataka,
 Madhya Pradesh, Tamil Nadu and West Bengal.
@@ -283,3 +282,19 @@ Madhya Pradesh, Tamil Nadu and West Bengal.
 The other 19 are shaded densities. Where a question has no numbers, the caption says for which example the chart is drawn.
 
 `node tools/question-charts.js check` reads the numbers from each drawing and compares them with the keyed answer. No key was changed.
+
+## X. The 18 Kerala SET topics that had no lesson (31 December 2026)
+
+22 new sections in 16 existing lessons teach them. All are optional: they carry the label "Kerala SET" and do not count towards finishing the lesson.
+
+| Lessons | New sections |
+|---|---|
+| Mathematics | metric spaces, compact sets and Heine–Borel, linear transformations, normed spaces |
+| Probability | limits of sets, measure and the Lebesgue integral, convergence theorems, Radon–Nikodym, distribution functions as measures, inversion, Liapunov's inequality, the Borel zero–one law, power series distributions, logistic, Laplace and Weibull laws, non-central laws |
+| Other units | the median test, Graeco-Latin squares, 3ⁿ experiments, kinds of process, pure birth, the M/M/s queue, tests for index numbers |
+
+42 new practice questions and 20 new concept cards go with them. The questions are written for this course and are not past questions.
+Six existing questions now point to a new, better fitting card. No key was changed.
+
+`verify_kerala_topics.py` recomputes the numbers in the sections and in the practice questions that need more than one line of arithmetic.
+`node tools/state-set.js check` fails if a topic loses its section. Nobody outside the project has reviewed the new text.
