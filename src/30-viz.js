@@ -106,7 +106,7 @@ VIZ["exp-likelihood"]={
    const p=plot(rel,0.001,x1,{ymin:0,ymax:1.24});
    const tk=ticks(0,x1,5);
    const cur=cl(st.lam,0.001,x1);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Normalised likelihood against the rate parameter">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Normalised likelihood against the rate parameter">'+
      axes(p,"candidate rate λ","likelihood ÷ its peak",tk)+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,hat,"vmark","λ̂ = "+hat.toFixed(3))+
@@ -140,7 +140,7 @@ VIZ["mle-sampling"]={
    const sd=n>=3?n*lam/((n-1)*Math.sqrt(n-2)):NaN;
    const x1=Math.max(lam*3.2,(isFinite(mean)?mean:lam)*2.2);
    const p=plot(dens,0.0001,x1,{ymin:0,pad:1.22});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of the maximum likelihood estimator">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Density of the maximum likelihood estimator">'+
      axes(p,"value of λ̂","density",ticks(0,x1,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,lam,"vmark2","true λ")+
@@ -175,7 +175,7 @@ VIZ["unif-likelihood"]={
    const x1=Math.max(12,m*2.2);
    const p=plot(rel,0.01,x1,{ymin:0,ymax:1.24});
    const cur=cl(st.th,0.01,x1);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Likelihood for the uniform model, a cliff then a decreasing curve">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Likelihood for the uniform model, a cliff then a decreasing curve">'+
      axes(p,"candidate θ","likelihood ÷ its peak",ticks(0,x1,6))+
      '<path d="'+p.d+'" class="vcurve"/>'+
      vline(p,m,"vmark","θ̂ = x₍ₙ₎ = "+m.toFixed(1))+
@@ -230,7 +230,7 @@ VIZ["np-power"]={
      return "M"+p0.X(a).toFixed(1)+" "+p0.Y(0).toFixed(1)+" L"+pts.join(" L")+
             " L"+p0.X(b).toFixed(1)+" "+p0.Y(0).toFixed(1)+" Z";
    };
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Null and alternative distributions of the sample mean with the rejection region shaded">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Null and alternative distributions of the sample mean with the rejection region shaded">'+
      axes(p0,"x̄ − μ₀","density",ticks(lo,hi,5))+
      '<path d="'+area(f0,c,hi)+'" class="aErr"/>'+
      '<path d="'+area(f1,lo,c)+'" class="bErr"/>'+
@@ -309,7 +309,7 @@ VIZ["beta-posterior"]={
    // (widths are sized for the phone font, 23 units, the larger of the two)
    const ends=[],marks=[[pm,"vmark alt","prior mean"],[mle,"vmark aux","MLE"],[postm,"vmark","posterior mean"]].sort((u,v)=>u[0]-v[0])
      .map(([x,c,l])=>{const px=pp.X(x),hw=l.length*6.5;let r=0;while(ends[r]!==undefined&&ends[r]>px-hw)r++;ends[r]=px+hw;return vline(pp,x,c,l,r*26)}).join("");
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Beta prior, rescaled binomial likelihood and Beta posterior densities on the unit interval">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Beta prior, rescaled binomial likelihood and Beta posterior densities on the unit interval">'+
      axes(pp,"θ","density",ticks(0,1,5))+
      '<path d="'+pr.d+'" class="vcurve alt"/>'+
      '<path d="'+pl.d+'" class="vcurve aux"/>'+
@@ -347,7 +347,7 @@ VIZ["chisq-tail"]={
    const area=(a,b)=>{const N=110,pts=[];
      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;pts.push(p.X(x).toFixed(1)+" "+p.Y(f(x)).toFixed(1))}
      return "M"+p.X(a).toFixed(1)+" "+p.Y(0).toFixed(1)+" L"+pts.join(" L")+" L"+p.X(b).toFixed(1)+" "+p.Y(0).toFixed(1)+" Z"};
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Chi-square density with the rejection region and the observed statistic marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Chi-square density with the rejection region and the observed statistic marked">'+
      axes(p,"statistic","density",ticks(0,hi,5))+
      '<path d="'+area(crit,hi)+'" class="aErr"/>'+
      '<path d="'+p.d+'" class="vcurve"/>'+
@@ -390,7 +390,7 @@ VIZ["risk-curves"]={
    const pM=plot(rMean,lo,hi,{ymin:0,ymax:ymax});
    const pC=plot(rConst,lo,hi,{ymin:0,ymax:ymax});
    const pS=plot(rShrink,lo,hi,{ymin:0,ymax:ymax});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Risk functions of the sample mean, a constant estimator and a shrinkage estimator against the parameter">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Risk functions of the sample mean, a constant estimator and a shrinkage estimator against the parameter">'+
      axes(pM,"θ","risk  E(θ̂ − θ)²",ticks(lo,hi,5))+
      '<path d="'+pC.d+'" class="vcurve alt"/>'+
      '<path d="'+pS.d+'" class="vcurve aux"/>'+
@@ -435,7 +435,7 @@ VIZ["sprt"]={
      return '<line x1="'+VP.l+'" y1="'+py.toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+py.toFixed(1)+'" class="'+cls+'"/>'+
             '<text x="'+(VW-VP.r-4)+'" y="'+(py-4).toFixed(1)+'" text-anchor="end" class="vt vl">'+svgText(lab)+'</text>'};
    const hit=Math.abs(drift)<1e-9?null:(drift>0?A/drift:B/drift);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Cumulative log likelihood ratio against sample size, with the SPRT acceptance and rejection boundaries">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Cumulative log likelihood ratio against sample size, with the SPRT acceptance and rejection boundaries">'+
      axes(p,"observations n","cumulative log likelihood ratio",ticks(0,nmax,5))+
      hline(A,"vhline","accept H₁  (A)")+
      hline(B,"vhline alt","accept H₀  (B)")+
@@ -475,7 +475,7 @@ VIZ["ci-coverage"]={
      return s};
    const p=plot(cover,0.01,0.99,{ymin:0,ymax:1.04});
    const at=cover(st.p);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Actual coverage probability of the Wald interval for a binomial proportion against the true proportion, with the stated level marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Actual coverage probability of the Wald interval for a binomial proportion against the true proportion, with the stated level marked">'+
      axes(p,"true p","actual coverage",ticks(0,1,5))+
      '<line x1="'+VP.l+'" y1="'+p.Y(st.conf).toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+p.Y(st.conf).toFixed(1)+'" class="vhline alt"/>'+
      '<path d="'+p.d+'" class="vcurve"/>'+
@@ -521,7 +521,7 @@ VIZ["ar-acf"]={
      // No ACF exists: say so on the chart rather than drawing a sequence that does not converge.
      const fail=!c1?"φ₁ + φ₂ = "+sum.toFixed(2)+(Math.abs(sum-1)<1e-9?" — a unit root":" ≥ 1")
                 :!c2?"φ₂ − φ₁ = "+(p2-p1).toFixed(2)+" ≥ 1":"|φ₂| = "+Math.abs(p2).toFixed(2)+" ≥ 1";
-     const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="No autocorrelation function: the process is not stationary">'+
+     const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="No autocorrelation function: the process is not stationary">'+
        frame+zero+
        '<text x="'+(VP.l+W/2)+'" y="'+(VP.t+H/2-6)+'" text-anchor="middle" class="vt vl" style="font-size:13px">'+
          'not stationary — no ACF exists</text>'+
@@ -553,7 +553,7 @@ VIZ["ar-acf"]={
      const x=X(k).toFixed(1);
      stems+="M"+x+" "+Y(0).toFixed(1)+"L"+x+" "+Y(r[k]).toFixed(1)+" ";
      dots+='<circle cx="'+x+'" cy="'+Y(r[k]).toFixed(1)+'" r="3" class="vdot"/>'}
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Autocorrelation function of an autoregressive process, drawn as stems at each lag">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Autocorrelation function of an autoregressive process, drawn as stems at each lag">'+
      frame+zero+
      '<path d="'+stems.trim()+'" class="vcurve"/>'+dots+
      '</svg>';
@@ -617,7 +617,7 @@ VIZ["r-null"]={
      note="The teal curve is the density of r when ρ = "+rho.toFixed(2)+", obtained from Fisher's z: z = ½ln((1+r)/(1−r)) is near-normal with mean ½ln((1+ρ)/(1−ρ)) and variance 1/(n−3), and r = tanh(z). The curve is skewed even though the density of z is symmetric, because tanh squeezes the upper tail against the hard boundary at 1 — which is why the skew grows as ρ approaches 1, and why z, not r, is the right scale for a confidence interval.";
    }
    parts+=vline(p0,rc,"vmark","+r crit")+vline(p0,-rc,"vmark","−r crit");
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of the sample correlation coefficient on minus one to one, with the five percent critical values marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Density of the sample correlation coefficient on minus one to one, with the five percent critical values marked">'+
      axes(p0,"r","density",ticks(-1,1,5))+parts+'</svg>';
    return {svg:svg, read:read, note:note};
  }};
@@ -644,7 +644,7 @@ VIZ["ord-beta"]={
    if(r!==1) parts+='<path d="'+plot(fmin,0,1,{ymin:0,ymax:p.ymax}).d+'" class="vcurve aux"/>';
    if(r!==n) parts+='<path d="'+plot(fmax,0,1,{ymin:0,ymax:p.ymax}).d+'" class="vcurve alt"/>';
    parts+=vline(p,mean,"vmark","E = "+mean.toFixed(3));
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of the r-th order statistic from a uniform sample on the unit interval, with the smallest and largest shown faintly for contrast">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Density of the r-th order statistic from a uniform sample on the unit interval, with the smallest and largest shown faintly for contrast">'+
      axes(p,"x","density",ticks(0,1,5))+parts+'</svg>';
    return {svg:svg,
      read:[["distribution of X₍"+r+"₎","Beta("+A+", "+B+")"],
@@ -704,7 +704,7 @@ VIZ["disc-pmf"]={
                  ? (f===1 ? "exactly 1 — the Poisson signature"
                           : "exactly 1 here, which for the geometric happens only at p = 0.5")
                  : ratio<1 ? "below 1 — underdispersed" : "above 1 — overdispersed";
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Probability mass function of the selected discrete distribution, drawn as stems, with the mean marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Probability mass function of the selected discrete distribution, drawn as stems, with the mean marked">'+
      axes(p0,"k","P(X = k)",ticks(support0,K,Math.min(6,K-support0+1)))+stems+
      vline(p0,mean,"vmark","mean "+mean.toFixed(2))+'</svg>';
    return {svg:svg,
@@ -749,7 +749,7 @@ VIZ["series-conv"]={
    const p=plot(x=>clamp(SN(x)),SER.x0,SER.x1,{ymin:YL,ymax:YH});
    let marks="";
    if(SER.lo!==null) marks+=vline(p,SER.lo,"vmark","x = "+SER.lo)+vline(p,SER.hi,"vmark","x = "+SER.hi);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Partial sum of the selected power series plotted against x, with the endpoints of the interval of convergence marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Partial sum of the selected power series plotted against x, with the endpoints of the interval of convergence marked">'+
      axes(p,"x","S_N(x)",ticks(SER.x0,SER.x1,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+marks+'</svg>';
    return {svg:svg,
@@ -779,7 +779,7 @@ VIZ["gamma-sum"]={
    parts+=vline(p,mean,"vmark","mean "+mean.toFixed(2));
    // skewness of a Gamma is 2/sqrt(n): the CLT arriving, at a rate you can watch
    const skew=2/Math.sqrt(n);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of the sum of n independent exponential variables, with a normal curve of the same mean and variance for comparison">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Density of the sum of n independent exponential variables, with a normal curve of the same mean and variance for comparison">'+
      axes(p,"s","density",ticks(0,hi,5))+parts+'</svg>';
    return {svg:svg,
      read:[["distribution of the sum", n===1?("Exponential("+lam.toFixed(2)+")"):("Gamma("+n+", "+lam.toFixed(2)+")")],
@@ -833,7 +833,7 @@ VIZ["spectral"]={
    // where the exact answer is 1, which reads like a discrepancy rather than a rounding.
    const area=(()=>{const M=2000,h=Math.PI/M;let s=f(0)+f(Math.PI);
      for(let i=1;i<M;i++)s+=f(i*h)*(i%2?4:2); return 2*s*h/3;})();
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Spectral density of the selected process plotted against frequency from zero to pi">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Spectral density of the selected process plotted against frequency from zero to pi">'+
      axes(p,"ω  in radians, 0 to π","f(ω)",ticks(0,Math.PI,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+'</svg>';
    return {svg:svg,
@@ -885,7 +885,7 @@ VIZ["ineq-bounds"]={
    const p=plot(bound,1,4,{ymin:0,ymax:1.05});
    const pt=plot(tail,1,4,{ymin:0,ymax:p.ymax});
    const tv=tail(kk), bv=bound(kk);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Chebyshev upper bound one over k squared plotted against the true tail probability of the selected distribution, as a function of k">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Chebyshev upper bound one over k squared plotted against the true tail probability of the selected distribution, as a function of k">'+
      axes(p,"k (standard deviations)","P(|X − μ| ≥ kσ)",ticks(1,4,7))+
      '<path d="'+p.d+'" class="vcurve"/>'+
      '<path d="'+pt.d+'" class="vcurve alt"/>'+
@@ -958,7 +958,7 @@ VIZ["rank-null"]={
      const x=-1.08+2.16*i/200, y=nap(x)/napmax*ymax;
      napd+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(y).toFixed(1)+" ";
    }
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Exact null distribution of Spearman rank correlation for n ranked pairs, drawn as stems over every permutation, with a normal approximation and the observed value marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Exact null distribution of Spearman rank correlation for n ranked pairs, drawn as stems over every permutation, with a normal approximation and the observed value marked">'+
      axes(p0,"ρ","P(ρ = value)",ticks(-1,1,5))+
      '<path d="'+napd.trim()+'" class="vcurve alt"/>'+stems+
      vline(p0,robs,"vmark","observed ρ = "+robs.toFixed(3))+'</svg>';
@@ -1016,7 +1016,7 @@ VIZ["ar2-triangle"]={
    const ma=st.ma?'<circle cx="'+X(st.t1).toFixed(1)+'" cy="'+Y(st.t2).toFixed(1)+'" r="7" fill="none" stroke="var(--ok)" stroke-width="2.6"/>':"";
    const leg='<circle cx="'+(L+8)+'" cy="16" r="6" class="vdot"/><text x="'+(L+20)+'" y="21" class="vt vl">AR (φ₁, φ₂) = ('+f(st.p1)+', '+f(st.p2)+'): '+(st1?'stationary':'not stationary')+'</text>'+
      (st.ma?'<circle cx="'+(L+8)+'" cy="42" r="6" fill="none" stroke="var(--ok)" stroke-width="2.4"/><text x="'+(L+20)+'" y="47" class="vt" style="fill:var(--ok);font-weight:700">MA (θ₁, θ₂) = ('+f(st.t1)+', '+f(st.t2)+'): '+(iv?'invertible':'not invertible')+'</text>':"");
-   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="The triangle of stationary AR(2) coefficients, with the process AR point'+(st.ma?' and MA point':'')+' marked">'+
+   const svg='<svg viewBox="0 0 '+TW+' '+(TH+6)+'" class="viz" role="img" aria-label="The triangle of stationary AR(2) coefficients, with the process AR point'+(st.ma?' and MA point':'')+' marked">'+
      leg+ax+tri+'<path d="'+par.trim()+'" class="vcurve aux"/>'+ar+ma+'</svg>';
    const read=[["AR: φ₁ + φ₂",f(st.p1+st.p2)],["AR: φ₂ − φ₁",f(st.p2-st.p1)],["AR: |φ₂|",f(Math.abs(st.p2))],["stationary",st1?"yes":"no"]];
    if(st.ma)read.push(["MA: θ₁ + θ₂",f(st.t1+st.t2)],["MA: θ₂ − θ₁",f(st.t2-st.t1)],["MA: |θ₂|",f(Math.abs(st.t2))],["invertible",iv?"yes":"no"]);
@@ -1051,7 +1051,7 @@ VIZ["arma-acf"]={
        s+='<circle cx="'+x+'" cy="'+Y(v).toFixed(1)+'" r="3.5" class="vdot"/>'+
           '<text x="'+x+'" y="'+(top+PH+20)+'" text-anchor="middle" class="vt">'+k+'</text>'}
      return '<path d="'+d.trim()+'" class="vcurve"/>'+s};
-   const svg='<svg viewBox="0 0 '+TW+' '+TH+'" class="viz" role="img" aria-label="Theoretical autocorrelation function above, partial autocorrelation function below, drawn as stems by lag">'+
+   const svg='<svg viewBox="0 0 '+TW+' '+(TH+6)+'" class="viz" role="img" aria-label="Theoretical autocorrelation function above, partial autocorrelation function below, drawn as stems by lag">'+
      panel(T0,a.r,0,"ACF ρ(k)")+panel(T0+PH+G,a.pac,1,"PACF α(k)")+
      '<text x="'+(L+PW/2)+'" y="'+(TH-2)+'" text-anchor="middle" class="vt">lag k</text></svg>';
    const cut=v=>{for(let k=v.length;k>=1;k--)if(Math.abs(v[k-1])>1e-9)return k===v.length?"does not cut off":"after lag "+k;return "zero at every lag"};
@@ -1131,7 +1131,7 @@ VIZ["exp-tail"]={
    const l=st.lam,f=x=>l*Math.exp(-l*x),x1=st.t+Math.max(st.t-st.s,1/l)*1.2;
    const p=plot(f,0,x1,{ymin:0,pad:1.12});
    const area=(a)=>{let d="M"+p.X(a).toFixed(1)+" "+p.Y(0).toFixed(1);for(let i=0;i<=80;i++){const x=a+(x1-a)*i/80;d+=" L"+p.X(x).toFixed(1)+" "+p.Y(f(x)).toFixed(1)}return d+" L"+p.X(x1).toFixed(1)+" "+p.Y(0).toFixed(1)+"Z"};
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Exponential density with the tails beyond s and beyond t shaded">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Exponential density with the tails beyond s and beyond t shaded">'+
      '<path d="'+area(st.s)+'" fill="var(--accent)" fill-opacity=".12"/><path d="'+area(st.t)+'" fill="var(--accent)" fill-opacity=".35"/>'+
      axes(p,"waiting time","density",[0,st.s,st.t])+'<path d="'+p.d+'" class="vcurve"/>'+vline(p,st.s,"vmark","s = "+(+st.s.toFixed(3)))+vline(p,st.t,"vmark3","t = "+(+st.t.toFixed(3)))+'</svg>';
    const e=x=>"e^(−"+vfrac(x)+")";
@@ -1147,7 +1147,7 @@ VIZ["ruin"]={
    const pl=plot(r,0,K,{ymin:0,ymax:1.08});
    let dots="";for(let k=0;k<=K;k++)dots+='<circle cx="'+pl.X(k).toFixed(1)+'" cy="'+pl.Y(r(k)).toFixed(1)+'" r="2.6" class="vdot"/>';
    const fair=plot(()=>1,0,K,{ymin:0,ymax:1.08});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Probability of ultimate ruin plotted against starting capital">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Probability of ultimate ruin plotted against starting capital">'+
      axes(pl,"starting capital (Rs.)","P(ruin)",ticks(0,K,Math.min(K,8)))+'<path d="'+fair.d+'" class="vcurve aux"/>'+dots+
      (st.i<=K?vline(pl,st.i,"vmark","start "+st.i):"")+'</svg>';
    return {svg:svg,read:[["q/p",p>q?vfrac(q/p):"≥ 1"],["P(ruin) from "+st.i,p>q?"("+vfrac(q/p)+")^"+st.i:"1"]],
@@ -1165,7 +1165,7 @@ VIZ["binom-k"]={
      s+='<rect x="'+(X(k)-w/2).toFixed(1)+'" y="'+Y(f(k)).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(f(k))).toFixed(1)+'" fill="'+(hi?"var(--accent)":"var(--line2)")+'"/>'+
         '<text x="'+X(k).toFixed(1)+'" y="'+(Y(0)+18)+'" text-anchor="middle" class="vt">'+k+'</text>'+
         (hi?'<text x="'+X(k).toFixed(1)+'" y="'+(Y(f(k))-6).toFixed(1)+'" text-anchor="middle" class="vt vl">'+vfrac(f(k))+'</text>':"")}
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Binomial probability bars with the requested value highlighted">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Binomial probability bars with the requested value highlighted">'+
      '<line x1="'+VP.l+'" y1="'+Y(0)+'" x2="'+(VP.l+W)+'" y2="'+Y(0)+'" stroke="var(--line2)"/>'+s+
      '<text x="'+(VP.l+W/2)+'" y="'+(VH-2)+'" text-anchor="middle" class="vt">count from the first process</text></svg>';
    return {svg:svg,read:[["n",n],["p",vfrac(p)],["P(k = "+st.k+")",vfrac(f(st.k))]],note:"Given the total, the split between the two processes is binomial."};
@@ -1177,7 +1177,7 @@ VIZ["laplace"]={
  draw(st){
    const l=st.lam,R=4/l,f=x=>l/2*Math.exp(-l*Math.abs(x)),g=x=>x<0?null:l*Math.exp(-l*x);
    const p=plot(f,-R,R,{ymin:0,ymax:l*1.12}),p2=plot(g,-R,R,{ymin:0,ymax:l*1.12});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Laplace density, symmetric about zero, with the exponential density of the absolute value">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Laplace density, symmetric about zero, with the exponential density of the absolute value">'+
      axes(p,"x","density",ticks(-R,R,4))+'<path d="'+p2.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
      '<text x="'+(p.X(R*0.45)).toFixed(1)+'" y="'+(p.Y(l*0.85)).toFixed(1)+'" class="vt vl aux">|X|: λe<tspan dy="-4" font-size=".75em">−λy</tspan></text></svg>';
    return {svg:svg,read:[["E(X)","0"],["Var(X) = 2/λ²",vfrac(2/l/l)],["E|X| = 1/λ",vfrac(1/l)],["Var|X| = 1/λ²",vfrac(1/l/l)]],
@@ -1190,7 +1190,7 @@ VIZ["normal-mom"]={
  draw(st){
    const m=st.mu,s=Math.sqrt(st.s2),f=x=>Math.exp(-(x-m)*(x-m)/(2*st.s2))/(s*Math.sqrt(2*Math.PI));
    const p=plot(f,m-3.6*s,m+3.6*s,{ymin:0,pad:1.15});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Normal density with the mean and one standard deviation either side marked">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Normal density with the mean and one standard deviation either side marked">'+
      axes(p,"x","density",[m-2*s,m-s,m,m+s,m+2*s])+'<path d="'+p.d+'" class="vcurve"/>'+vline(p,m,"vmark","μ = "+vfrac(m))+vline(p,m-s,"vmark3","")+vline(p,m+s,"vmark3","")+'</svg>';
    return {svg:svg,read:[["μ",vfrac(m)],["σ²",vfrac(st.s2)],["μ₃",0],["μ₄ = 3σ⁴",vfrac(3*st.s2*st.s2)],["E(X²) = σ² + μ²",vfrac(st.s2+m*m)]],
      note:"Symmetry about μ makes every odd central moment zero."};
@@ -1225,7 +1225,7 @@ VIZ["shift-exp"]={
  draw(st){
    const l=st.lam,n=st.n,x1=4/l,top=l*1.7,fX=x=>l*Math.exp(-l*x),fM=x=>Math.min(n*l*Math.exp(-n*l*x),top);
    const p=plot(fX,0,x1,{ymin:0,ymax:top}),q=plot(fM,0,x1,{ymin:0,ymax:top});
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Density of one observation and of the sample minimum, both starting at theta">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Density of one observation and of the sample minimum, both starting at theta">'+
      axes(p,"x − θ","density",ticks(0,x1,4))+'<path d="'+q.d+'" class="vcurve aux"/><path d="'+p.d+'" class="vcurve"/>'+
      vline(p,1/l,"vmark","E(X)")+vline(p,1/(n*l),"vmark3","E(min)")+'</svg>';
    return {svg:svg,read:[["E(X)","θ + "+vfrac(1/l)],["Var(X)",vfrac(1/(l*l))],["Var(X̄ₙ)",vfracN(1/(l*l))],["E(min)","θ + "+vfracN(1/l)]],
@@ -1292,7 +1292,7 @@ VIZ["adj-r2"]={
    const r=st.r2,n=st.n,k=st.k,km=Math.min(n-2,Math.max(2*k,10)),f=x=>1-(1-r)*(n-1)/(n-x);
    const p=plot(f,1,km,{ymax:1,ymin:Math.max(-0.2,Math.min(f(km),r)-0.1)});
    const py=p.Y(r).toFixed(1);
-   const svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Adjusted R squared against the number of columns of X">'+
+   const svg='<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Adjusted R squared against the number of columns of X">'+
      axes(p,"columns of X (k)","adjusted R²",ticks(1,km,Math.min(km-1,6)).map(Math.round))+
      '<line x1="'+VP.l+'" y1="'+py+'" x2="'+(VW-VP.r)+'" y2="'+py+'" class="vhline"/><path d="'+p.d+'" class="vcurve"/>'+
      '<circle cx="'+p.X(k).toFixed(1)+'" cy="'+p.Y(f(k)).toFixed(1)+'" r="4" class="vdot"/>'+vline(p,k,"vmark","k = "+k)+'</svg>';
@@ -1334,7 +1334,7 @@ VIZ["fcurve"]={
        if(st.base)read.push(["exponent at x = "+lab(x),vm(g(x))]);
        else read.push(["f′("+lab(x)+")",vm(D(st.c,x))],["f″("+lab(x)+")",vm(D2(st.c,x))]);});
    }
-   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Graph of the function on its interval with the key points marked">'+s+'</svg>',read:read,
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Graph of the function on its interval with the key points marked">'+s+'</svg>',read:read,
      note:pw?"The two pieces meet at x = "+lab(st.j)+(st.level?". The dashed line joins the two end values.":".")+" A jump shows as an open circle; a corner shows as a sudden change of slope.":
        st.base?"The base is above 1, so the curve rises and falls with its exponent.":st.level?"The dashed line joins the two end values. Where the tangent is flat inside the interval, f′ = 0.":"Marked: the points where the tangent is flat."};
  }};
@@ -1518,7 +1518,7 @@ VIZ["power-lik"]={
  controls:st=>[{k:"th",label:"candidate θ",min:0.01,max:0.99,step:0.01,val:st.th,fmt:v=>(+v).toFixed(2)}],
  draw(st){
    const l=t=>st.a*Math.log(t)+st.b*Math.log(1-st.k*t),pk=st.a/(st.k*(st.a+st.b)),f=t=>Math.exp(l(t)-l(pk)),p=plot(f,0.001,0.999,{ymin:0,ymax:1.2}),t=st.th;
-   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Likelihood curve with its peak">'+axes(p,"candidate θ","likelihood ÷ its peak",ticks(0,1,5))+
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Likelihood curve with its peak">'+axes(p,"candidate θ","likelihood ÷ its peak",ticks(0,1,5))+
      '<path d="'+p.d+'" class="vcurve"/>'+vline(p,pk,"vmark","peak "+vdec4(pk))+'<circle cx="'+p.X(t).toFixed(1)+'" cy="'+p.Y(f(t)).toFixed(1)+'" r="5" class="vdot"/></svg>',
      read:[["your θ",(+t).toFixed(2)],["likelihood ÷ peak",(100*f(t)).toFixed(1)+"%"],["peak at",vfrac(pk)]],note:""};
  }};
@@ -1533,7 +1533,7 @@ VIZ["hyper-lik"]={
    const C=(a,b)=>lgamma(a+1)-lgamma(b+1)-lgamma(a-b+1),l=N=>C(N-st.m,st.n-st.x)-C(N,st.n),pk=Math.floor(st.m*st.n/st.x),lo=st.m+st.n-st.x;
    const f=N=>Math.exp(l(N)-l(pk)),p=plot(f,lo,260,{ymin:0,ymax:1.25}),N=st.N,r=(N+1-st.m)*(N+1-st.n)/((N+1-st.m-st.n+st.x)*(N+1));
    const tie=Math.abs(l(pk)-l(pk-1))<1e-9;
-   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Likelihood of the population size">'+axes(p,"candidate N","likelihood ÷ its peak",ticks(lo,260,5).map(Math.round))+
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Likelihood of the population size">'+axes(p,"candidate N","likelihood ÷ its peak",ticks(lo,260,5).map(Math.round))+
      '<path d="'+p.d+'" class="vcurve"/>'+vline(p,pk,"vmark",tie?(pk-1)+" and "+pk+" tie":"peak "+pk)+'<circle cx="'+p.X(N).toFixed(1)+'" cy="'+p.Y(f(N)).toFixed(1)+'" r="5" class="vdot"/></svg>',
      read:[["your N",String(N)],["likelihood ÷ peak",(100*f(N)).toFixed(2)+"%"],["L(N + 1)/L(N)",r.toFixed(4)+(Math.abs(r-1)<1e-9?" (level)":r>1?" (still rising)":" (falling)")]],note:""};
  }};
@@ -1551,7 +1551,7 @@ VIZ["scatter-fit"]={
    const line=(f,a,b,c,w)=>'<line x1="'+p.X(a).toFixed(1)+'" y1="'+p.Y(f.a+f.b*a).toFixed(1)+'" x2="'+p.X(b).toFixed(1)+'" y2="'+p.Y(f.a+f.b*b).toFixed(1)+'" stroke="'+c+'" stroke-width="2"'+(w?' stroke-dasharray="6 5"':"")+'/>';
    const dots=(x,y,c)=>x.map((v,i)=>'<circle cx="'+p.X(v).toFixed(1)+'" cy="'+p.Y(y[i]).toFixed(1)+'" r="5" fill="'+c+'"/>').join("");
    const f1=fit(st.x,st.y),f2=two?fit(st.x2,st.y2):null;
-   return {svg:'<svg viewBox="0 0 '+VW+' '+VH+'" class="viz" role="img" aria-label="Scatter of the points with fitted lines">'+axes(p,"x","y",(k=>Array.from({length:Math.floor((x1-x0)/k)+1},(_,i)=>x0+i*k))(Math.max(1,Math.ceil((x1-x0)/6))))+
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Scatter of the points with fitted lines">'+axes(p,"x","y",(k=>Array.from({length:Math.floor((x1-x0)/k)+1},(_,i)=>x0+i*k))(Math.max(1,Math.ceil((x1-x0)/6))))+
      (two?line(f1,x0-d,Math.max(...st.x)+d,"var(--accent)")+line(f2,Math.min(...st.x2)-d,x1+d,"var(--ok)")+line(q,x0,x1,"var(--bad)",1):line(q,x0-d,x1+d,"var(--accent)"))+
      dots(st.x,st.y,"var(--accent)")+dots(st.x2,st.y2,"var(--ok)")+'</svg>',
      read:two?[["slope in set 1",vdec4(f1.b)],["slope in set 2",vdec4(f2.b)],["slope of all points together",vdec4(q.b)]]:[["slope",vdec4(q.b)],["height at x = 0",vdec4(q.a)]],note:""};
@@ -1817,4 +1817,120 @@ VIZ["branch"]={
        axes(P,"s","f(s)",[0,0.25,0.5,0.75,1])+'<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(1)+'" y2="'+Y(1)+'" stroke="var(--fg3)" stroke-width="1.5" stroke-dasharray="6 5"/><path d="'+P.d+'" class="vcurve"/>'+
        '<path d="'+d+'" fill="none" stroke="var(--ochre)" stroke-width="2"/><circle cx="'+X(e)+'" cy="'+Y(e)+'" r="7" fill="var(--bad)"/></svg>',
      read:[r("mean number of offspring",m),r("extinct by generation 1",f(0)),r("extinct by generation "+Math.max(2,st.n),Array.from({length:Math.max(2,st.n)}).reduce(z=>f(z),0)),r("extinct in the end",e)],note:""};
+ }};
+
+/* ---- a joint density on its region ----
+   cfg: x [from, to], lo and hi: the lower and upper limit of y as polynomials in x ([0, 1] is x, [1] is 1); null for no upper end;
+   f: the density as terms [c, i, j, …] for c·xⁱ·yʲ, times e^(−ax−by) with e: [a, b]; ev: [a, b, c] shades ax + by < c;
+   at: ["x", v] or ["y", v], the slice at a given value; cut: a value on the slice; top: where an endless region is cut off in the drawing */
+function rgInfo(st){
+  const pol=(c,x)=>c.reduceRight((s,v)=>s*x+v,0),G=[[0,128/225],[0.5384693101056831,0.47862867049936647],[-0.5384693101056831,0.47862867049936647],[0.906179845938664,0.23692688505618908],[-0.906179845938664,0.23692688505618908]];
+  const quad=(g,a,b,m)=>{let s=0;const h=(b-a)/m/2;if(!(b>a))return 0;for(let k=0;k<m;k++)for(const q of G)s+=q[1]*h*g(a+h*(2*k+1+q[0]));return s};
+  const f=(x,y)=>{let s=0;for(let i=0;i<st.f.length;i+=3)s+=st.f[i]*Math.pow(x,st.f[i+1])*Math.pow(y,st.f[i+2]);return s*Math.exp(-st.e[0]*x-st.e[1]*y)};
+  const FAR=45,X1=st.x[1]===null?st.x[0]+FAR/(st.e[0]||st.e[1]):st.x[1],lo=x=>pol(st.lo,x),hi=x=>st.hi===null?lo(x)+FAR/st.e[1]:pol(st.hi,x);
+  const my=st.hi===null?24:st.f.some((v,i)=>i%3===2&&v<0)?10:2,mx=st.x[1]===null?300:240;
+  const R={area:0,total:0,x:0,y:0,xx:0,yy:0,xy:0,vy:0,ev:0};
+  const over=(x,a,b,g)=>quad(y=>g(y)*f(x,y),a,b,my);
+  const add=(k,g)=>{R[k]=quad(g,st.x[0],X1,mx)};
+  const p0=new Map(),col=x=>{let v=p0.get(x);if(!v){const a=lo(x),b=hi(x);v=[over(x,a,b,()=>1),over(x,a,b,y=>y),over(x,a,b,y=>y*y)];p0.set(x,v)}return v};
+  add("total",x=>col(x)[0]);add("x",x=>x*col(x)[0]);add("xx",x=>x*x*col(x)[0]);add("y",x=>col(x)[1]);add("yy",x=>col(x)[2]);add("xy",x=>x*col(x)[1]);
+  add("vy",x=>{const c=col(x);return c[0]>0?c[2]-c[1]*c[1]/c[0]:0});
+  if(st.x[1]!==null&&st.hi!==null)add("area",x=>hi(x)-lo(x));
+  // the part of the column at x where ax + by < c
+  const part=(x,H)=>{const a=lo(x),b=H===undefined?hi(x):H,E=st.ev;if(!E)return [a,b];const r=E[2]-E[0]*x;if(!E[1])return r>0?[a,b]:[a,a];const y=r/E[1];return E[1]>0?[a,Math.max(a,Math.min(b,y))]:[Math.min(b,Math.max(a,y)),b]};
+  if(st.ev)add("ev",x=>{const w=part(x);return over(x,w[0],w[1],()=>1)});
+  let s=null;
+  if(st.at){const v=st.at[1],onX=st.at[0]==="x",iv=[];
+    if(onX)iv.push([lo(v),hi(v)]);
+    else{const inn=x=>lo(x)<v&&v<hi(x),N=900,cr=(a,b)=>{const ia=inn(a);for(let i=0;i<50;i++){const m=(a+b)/2;if(inn(m)===ia)a=m;else b=m}return (a+b)/2};let open=null,pv=st.x[0]+1e-9;if(inn(pv))open=st.x[0];
+      for(let i=1;i<=N;i++){const x=st.x[0]+(X1-st.x[0])*i/N-(i===N?1e-9:0);if(inn(x)!==inn(pv)){const c=cr(pv,x);if(inn(x))open=c;else{iv.push([open,c]);open=null}}pv=x}
+      if(open!==null)iv.push([open,X1])}
+    const g=u=>onX?f(v,u):f(u,v),I=h=>iv.reduce((z,w)=>z+quad(u=>h(u)*g(u),w[0],w[1],60),0),m=I(()=>1),e=I(u=>u)/m;
+    s={iv:iv,m:m,mean:e,vari:I(u=>u*u)/m-e*e,c:u=>iv.some(w=>u>w[0]&&u<w[1])?g(u)/m:0,below:c=>iv.reduce((z,w)=>z+quad(g,w[0],Math.min(w[1],Math.max(w[0],c)),60),0)/m}}
+  return {R:R,f:f,lo:lo,hi:hi,part:part,slice:s};
+}
+VIZ["region"]={
+ title:"A joint density on its region",
+ init:c=>{const N=a=>a===undefined||a===null?null:a.map(v=>v===null?null:vnum(v));
+   return {x:N(c.x)||[0,1],lo:N(c.lo)||[0],hi:c.hi===null?null:N(c.hi)||[1],f:N(c.f)||[1,0,0],e:N(c.e)||[0,0],ev:N(c.ev),at:c.at?[c.at[0],vnum(c.at[1])]:null,cut:c.cut===undefined?null:vnum(c.cut),top:c.top?vnum(c.top):4,n:c.n||["X","Y"]}},
+ controls:st=>st.at?[{k:"v",label:"the given value of "+(st.at[0]==="x"?st.n[0]:st.n[1]),min:+((st.at[0]==="x"?st.x[0]:0)+0.05).toFixed(2),max:+((st.at[0]==="x"?(st.x[1]===null?st.top:st.x[1]):(st.hi===null||st.x[1]===null?st.top:Math.max(...[0,0.25,0.5,0.75,1].map(t=>st.hi.reduceRight((s,c)=>s*(st.x[0]+(st.x[1]-st.x[0])*t)+c,0)))))-0.05).toFixed(2),step:0.05,val:st.v===undefined?st.at[1]:st.v,fmt:v=>+(+v).toFixed(2)}]:[],
+ draw(st){
+   if(st.v!==undefined)st=Object.assign({},st,{at:[st.at[0],+st.v]});
+   const I=rgInfo(st),R=I.R,T=R.total,[A,B]=st.n,top=st.top,xe=st.x[1]===null?top:st.x[1],hiD=x=>st.hi===null?top:Math.min(I.hi(x),st.x[1]===null?top:1/0);
+   const n=36,xs=Array.from({length:n+1},(_,i)=>st.x[0]+(xe-st.x[0])*i/n),yM=Math.max(...xs.map(hiD)),ym=Math.min(0,...xs.map(I.lo)),x0=Math.min(0,st.x[0]);
+   const H=300,W=Math.min(400,Math.max(240,(xe-x0)/(yM-ym)*250)),L=310-W/2,X=x=>L+(x-x0)/(xe-x0)*W*0.94,Y=y=>H-40-(y-ym)/(yM-ym)*(H-80),pt=(x,y)=>X(x).toFixed(1)+","+Y(y).toFixed(1);
+   const flat=st.f.length===3&&!st.f[1]&&!st.f[2]&&!st.e[0]&&!st.e[1],J=14,cells=[];let mx=0,s="";
+   const loD=x=>Math.min(I.lo(x),hiD(x));
+   const edge=xs.map(x=>pt(x,hiD(x))).concat(xs.slice().reverse().map(x=>pt(x,loD(x)))).join(" ");
+   if(flat)s+='<polygon points="'+edge+'" fill="var(--accent)" fill-opacity=".2"/>';
+   else{for(let i=0;i<n;i+=2)for(let j=0;j<J;j++){const a=xs[i],b=xs[i+2],y=(x,k)=>loD(x)+(hiD(x)-loD(x))*k/J,m=xs[i+1],v=I.f(m,y(m,j+0.5));mx=Math.max(mx,v);cells.push([[pt(a,y(a,j)),pt(b,y(b,j)),pt(b,y(b,j+1)),pt(a,y(a,j+1))].join(" "),v])}
+     const cap=cells.map(c=>c[1]).sort((a,b)=>a-b)[Math.floor(cells.length*0.97)]||mx;
+     s+=cells.map(c=>'<polygon points="'+c[0]+'" fill="var(--accent)" fill-opacity="'+(0.05+0.6*Math.min(1,c[1]/cap)).toFixed(2)+'"/>').join("")}
+   if(st.ev){const q=Array.from({length:161},(_,i)=>st.x[0]+(xe-st.x[0])*i/160).map(x=>[x,I.part(x,Math.max(hiD(x),loD(x)))]).filter(w=>w[1][1]-w[1][0]>1e-9);
+     s+='<polygon points="'+q.map(w=>pt(w[0],w[1][1])).concat(q.reverse().map(w=>pt(w[0],w[1][0]))).join(" ")+'" fill="var(--ochre)" fill-opacity=".45" stroke="var(--ochre)" stroke-width="2"/>'}
+   s+='<polygon points="'+edge+'" fill="none" stroke="var(--accent)" stroke-width="2"'+(st.x[1]===null||st.hi===null?' stroke-dasharray="6 5"':"")+'/>';
+   s+='<line x1="'+X(x0).toFixed(1)+'" y1="'+Y(0).toFixed(1)+'" x2="'+(X(xe)+22).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--line2)"/><line x1="'+X(0).toFixed(1)+'" y1="'+Y(ym).toFixed(1)+'" x2="'+X(0).toFixed(1)+'" y2="'+(Y(yM)-24).toFixed(1)+'" stroke="var(--line2)"/>'+
+     '<text x="'+(X(xe)+34).toFixed(1)+'" y="'+(Y(0)+7).toFixed(1)+'" class="vt">'+svgText(A.toLowerCase())+'</text><text x="'+(X(0)+10).toFixed(1)+'" y="'+(Y(yM)-10).toFixed(1)+'" class="vt">'+svgText(B.toLowerCase())+'</text>'+
+     [...new Set([x0,xe])].filter(v=>v!==0||x0===0).map(v=>'<text x="'+X(v).toFixed(1)+'" y="'+(Y(ym)+22).toFixed(1)+'" text-anchor="middle" class="vt">'+vdec(v).replace("-","−")+'</text>').join("")+'<text x="'+(X(x0)-8).toFixed(1)+'" y="'+(Y(yM)+7).toFixed(1)+'" text-anchor="end" class="vt">'+vdec(yM)+'</text>';
+   const S=I.slice,read=[["total probability",vval(T),T]];let h=H;
+   if(R.area)read.push(["area of the region",vval(R.area),R.area]);
+   const mX=R.x/T,mY=R.y/T,V=(l,v)=>read.push([l,vval(Math.abs(v)<1e-7?0:v),v]);
+   V("E("+A+")",mX);V("E("+B+")",mY);V("Var("+A+")",R.xx/T-mX*mX);V("Var("+B+")",R.yy/T-mY*mY);V("E("+A+B+")",R.xy/T);V("Cov("+A+", "+B+")",R.xy/T-mX*mY);
+   V("mean of Var("+B+" | "+A+")",R.vy/T);
+   if(st.ev)V("probability of the marked part",R.ev/T);
+   if(S){const onX=st.at[0]==="x",g=onX?A:B,o=onX?B:A,l=vdec(st.at[1]),end=w=>[w[0],Math.min(w[1],top)];
+     s+=S.iv.map(end).map(w=>{const a=onX?[st.at[1],w[0]]:[w[0],st.at[1]],b=onX?[st.at[1],w[1]]:[w[1],st.at[1]];return '<line x1="'+X(a[0]).toFixed(1)+'" y1="'+Y(a[1]).toFixed(1)+'" x2="'+X(b[0]).toFixed(1)+'" y2="'+Y(b[1]).toFixed(1)+'" stroke="var(--bad)" stroke-width="4"/>'}).join("");
+     const u0=onX?ym:x0,u1=onX?yM:xe;let mxs=0;for(let i=0;i<=200;i++)mxs=Math.max(mxs,S.c(u0+(u1-u0)*(i+0.5)/201));
+     const p=plot(S.c,u0,u1,{ymin:0,ymax:mxs*1.2}),fl=S.iv.map(end).map(w=>{let d="M"+p.X(w[0]).toFixed(1)+" "+p.Y(0).toFixed(1);for(let i=0;i<=80;i++){const u=w[0]+(w[1]-w[0])*Math.min(1-1e-9,Math.max(1e-9,i/80));d+=" L"+p.X(u).toFixed(1)+" "+p.Y(S.c(u)).toFixed(1)}return d+" L"+p.X(w[1]).toFixed(1)+" "+p.Y(0).toFixed(1)});
+     s+='<g transform="translate(0 '+(H+4)+')">'+axes(p,o.toLowerCase()+" on the red line ("+g+" = "+l+")","density",niceTicks(u0,u1))+fl.map(d=>'<path d="'+d+'" fill="var(--bad)" fill-opacity=".14" stroke="var(--bad)" stroke-width="2.4"/>').join("")+vline(p,S.mean,"vmark","mean")+(st.cut===null?"":vline(p,st.cut,"vmark3",vdec(st.cut)))+'</g>';h=H+VH+8;
+     V("density of "+g+" at "+l,S.m/T);V("mean of "+o+" given "+g+" = "+l,S.mean);V("variance of "+o+" given "+g+" = "+l,S.vari);
+     if(st.cut!==null)V("P("+o+" < "+vdec(st.cut)+" given "+g+" = "+l+")",S.below(st.cut))}
+   return {svg:'<svg viewBox="0 0 620 '+h+'" class="viz" role="img" aria-label="The region where the joint density is positive, darker where the density is larger'+(S?", and the conditional density along one line across it":"")+'">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* ---- a likelihood and the values it may use ----
+   cfg: k with a: "beta" θᵃ(1−θ)ᵇ, "gamma" θᵃe^(−bθ), "inv" θ^(−a)e^(−b/θ), "norm" peak a and variance b, "max" θ^(−a) for θ ≥ b;
+   r [from, to]: the allowed θ (null for no limit); pts: the only allowed θ; h: a value to mark; w [from, to]: the part drawn; t: the letter */
+function lkInfo(st){
+  const [a,b]=st.a,l={beta:t=>t>0&&t<1?a*Math.log(t)+b*Math.log(1-t):(t===0&&a===0)||(t===1&&b===0)?0:-1/0,gamma:t=>t>0?a*Math.log(t)-b*t:-1/0,inv:t=>t>0?-a*Math.log(t)-b/t:-1/0,norm:t=>-(t-a)*(t-a)/(2*b),max:t=>t>=b-1e-12?-a*Math.log(t/b):-1/0}[st.k];
+  const peak={beta:a/(a+b),gamma:a/b,inv:b/a,norm:a,max:b}[st.k];let best=peak;
+  if(st.r){if(st.r[0]!==null)best=Math.max(best,st.r[0]);if(st.r[1]!==null)best=Math.min(best,st.r[1])}
+  if(st.pts)best=st.pts.reduce((m,t)=>l(t)>l(m)?t:m,st.pts[0]);
+  return {l:l,peak:peak,best:best,rel:t=>Math.exp(l(t)-l(peak))};
+}
+VIZ["like"]={
+ title:"The likelihood and its highest allowed point",
+ init:c=>({k:c.k||"gamma",a:(c.a||[12,5]).map(vnum),r:c.r?c.r.map(v=>v===null?null:vnum(v)):null,pts:c.pts?c.pts.map(vnum):null,h:c.h===undefined?null:vnum(c.h),w:c.w?c.w.map(vnum):null,t:c.t||"θ"}),
+ controls:st=>{const I=lkInfo(st),w=st.w||[0,2.5*I.peak];return st.pts?[]:[{k:"th",label:"candidate "+st.t,min:w[0],max:w[1],step:+((w[1]-w[0])/200).toPrecision(1),val:st.th===undefined?I.best:st.th,fmt:v=>+(+v).toFixed(3)}]},
+ draw(st){
+   const I=lkInfo(st),w=st.w||[0,st.k==="beta"?1:2.5*I.peak],rel=t=>{const v=I.rel(t);return isFinite(v)?v:0},p=plot(rel,w[0],w[1],{ymin:0,ymax:1.25}),th=st.th===undefined?I.best:+st.th;
+   const bar=(a,b)=>b>a?'<rect x="'+p.X(a).toFixed(1)+'" y="'+VP.t+'" width="'+(p.X(b)-p.X(a)).toFixed(1)+'" height="'+(VH-VP.t-VP.b)+'" fill="var(--line2)" fill-opacity=".35"/>':"";
+   let s="";if(st.r)s+=(st.r[0]===null?"":bar(w[0],Math.max(w[0],st.r[0])))+(st.r[1]===null?"":bar(Math.min(w[1],st.r[1]),w[1]));
+   s+=axes(p,"candidate "+st.t+(st.r?" (grey: not allowed)":st.pts?" (dots: the allowed values)":""),"likelihood",niceTicks(w[0],w[1]));
+   if(st.k==="max"){let d="M"+p.X(w[0]).toFixed(1)+" "+p.Y(0).toFixed(1)+" L"+p.X(I.peak).toFixed(1)+" "+p.Y(0).toFixed(1)+" L"+p.X(I.peak).toFixed(1)+" "+p.Y(1).toFixed(1);for(let i=1;i<=120;i++){const t=I.peak+(w[1]-I.peak)*i/120;d+=" L"+p.X(t).toFixed(1)+" "+p.Y(rel(t)).toFixed(1)}s+='<path d="'+d+'" class="vcurve"/>'}
+   else s+='<path d="'+p.d+'" class="vcurve'+(st.pts?" aux":"")+'"/>';
+   if(st.pts)s+=st.pts.filter(t=>t>=w[0]&&t<=w[1]).map(t=>'<line x1="'+p.X(t).toFixed(1)+'" y1="'+p.Y(0).toFixed(1)+'" x2="'+p.X(t).toFixed(1)+'" y2="'+p.Y(rel(t)).toFixed(1)+'" stroke="var(--line2)" stroke-width="2"/><circle cx="'+p.X(t).toFixed(1)+'" cy="'+p.Y(rel(t)).toFixed(1)+'" r="6" fill="'+(t===I.best?"var(--bad)":"var(--accent)")+'"/>').join("");
+   s+=vline(p,I.best,"vmark","highest at "+vdec4(I.best))+(st.h===null?"":vline(p,st.h,"vmark3",""))+(st.pts?"":'<circle cx="'+p.X(th).toFixed(1)+'" cy="'+p.Y(rel(th)).toFixed(1)+'" r="5" class="vdot"/>');
+   const read=[["estimate",vval(I.best),I.best],["peak of the whole curve",vval(I.peak),I.peak],["your "+st.t,vtiny(th),th],["likelihood ÷ peak",vtiny(rel(th)),rel(th)]];
+   if(st.h!==null)read.push(["height at "+vdec4(st.h),vtiny(rel(st.h)),rel(st.h)]);
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(VH+6)+'" class="viz" role="img" aria-label="Likelihood curve with its highest allowed point marked">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* ---- the weights of past shocks, and the variance they add up to ----
+   cfg: p1, p2 (AR coefficients), t1 (MA coefficient, minus convention), s2 (shock variance), h (steps ahead to mark), K (weights drawn) */
+VIZ["psi"]={
+ title:"How long a shock lasts, and the variance it builds up",
+ init:c=>({p1:c.p1||0,p2:c.p2||0,t1:c.t1||0,s2:c.s2||1,h:c.h||0,K:c.K||12}),
+ controls:st=>[{k:"p1",label:"φ₁",min:-0.95,max:0.95,step:0.05,val:st.p1,fmt:v=>(+v).toFixed(2)},{k:"t1",label:"θ₁",min:-0.95,max:0.95,step:0.05,val:st.t1,fmt:v=>(+v).toFixed(2)}],
+ draw(st){
+   const w=[1,st.p1-st.t1],ok=st.p1+st.p2<1&&st.p2-st.p1<1&&Math.abs(st.p2)<1;for(let j=2;j<6000;j++)w.push(st.p1*w[j-1]+st.p2*w[j-2]);
+   if(!ok)return {svg:'<svg viewBox="0 0 '+VW+' 60" class="viz" role="img" aria-label="Not stationary"><text x="310" y="34" text-anchor="middle" class="vt">not stationary: the variance has no limit</text></svg>',read:[["variance of the series","no limit"]],note:""};
+   const sum=w.reduce((a,b)=>a+b,0),sq=w.reduce((a,b)=>a+b*b,0),V=st.s2*sq,K=st.K,cum=[];let c=0;for(let j=0;j<=K;j++){c+=w[j]*w[j]*st.s2;cum.push(c)}
+   const mn=Math.min(0,...w.slice(0,K+1)),p=plot(()=>0,-0.6,K+0.6,{ymin:mn*1.15,ymax:1.15}),q=plot(()=>0,0.4,K+1.6,{ymin:0,ymax:V*1.2}),bars=(P,a,f,x0)=>a.map((v,j)=>'<rect x="'+(P.X(j+x0)-11).toFixed(1)+'" y="'+Math.min(P.Y(0),P.Y(v)).toFixed(1)+'" width="22" height="'+Math.abs(P.Y(v)-P.Y(0)).toFixed(1)+'" fill="'+f(j)+'"/>').join("");
+   const ax=Array.from({length:Math.floor(K/2)+1},(_,i)=>2*i);
+   const s=axes(p,"steps since the shock","weight",ax)+(mn<0?'<line x1="'+VP.l+'" y1="'+p.Y(0).toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+p.Y(0).toFixed(1)+'" stroke="var(--line2)"/>':"")+bars(p,w.slice(0,K+1),()=>"var(--accent)",0)+
+     '<g transform="translate(0 '+(VH+10)+')">'+axes(q,"steps ahead (line: variance of the series)","error variance",ax.map(v=>v+1))+bars(q,cum,j=>j+1===st.h?"var(--bad)":"var(--ochre)",1)+'<line x1="'+VP.l+'" y1="'+q.Y(V).toFixed(1)+'" x2="'+(VW-VP.r)+'" y2="'+q.Y(V).toFixed(1)+'" class="vhline"/></g>';
+   const read=[["weight at step 1",v4(w[1]),w[1]],["sum of the weights",v4(sum),sum],["sum of the squared weights",v4(sq),sq],["variance of the series",v4(V),V],["σ² × (sum of the weights)²",v4(st.s2*sum*sum),st.s2*sum*sum]];
+   if(st.h){const e=cum[st.h-1];read.push(["error variance "+st.h+" steps ahead",v4(e),e],["share of the limit",v4(e/V),e/V])}
+   return {svg:'<svg viewBox="0 0 '+VW+' '+(2*VH+16)+'" class="viz" role="img" aria-label="Bars for the weight of a shock after each number of steps, and bars for the forecast error variance rising to its limit">'+s+'</svg>',read:read,note:""};
  }};
