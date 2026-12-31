@@ -265,8 +265,7 @@ The question bank can now be filtered by syllabus, and each explanation names th
 
 **Kerala.** All 106 topics have a lesson. 18 of them were added later the same day (section X).
 
-**Not mapped.** The syllabus was not confirmed from an official source for Andhra Pradesh, Assam and the North East, Chhattisgarh, Himachal Pradesh, Karnataka,
-Madhya Pradesh, Tamil Nadu and West Bengal.
+**The eight states missing here** were confirmed and added on 1 January 2027 (section Y).
 
 ## W. Charts for regression, ANOVA, the bivariate normal and curves (31 December 2026)
 
@@ -298,3 +297,26 @@ Six existing questions now point to a new, better fitting card. No key was chang
 
 `verify_kerala_topics.py` recomputes the numbers in the sections and in the practice questions that need more than one line of arithmetic.
 `node tools/state-set.js check` fails if a topic loses its section. Nobody outside the project has reviewed the new text.
+
+## Y. The eight State SETs that were not confirmed (1 January 2027)
+
+Each now has a document from the body that holds the test. None of the eight lists a separate Statistics paper; Statistics is part of Mathematical Sciences.
+
+| State SET | Document | Result |
+|---|---|---|
+| Andhra Pradesh | the file for subject 18 on the APSET site | the CSIR NET text, compared word by word |
+| Karnataka | the file for subject 26 on the KSET 2026 page | the CSIR NET text, compared word by word |
+| Himachal Pradesh | the Commission's file of 2019, in the Internet Archive | the CSIR NET text, compared word by word |
+| Madhya Pradesh | the file for SET 2025 | the CSIR NET text; the scan reads badly, the differences are reading errors |
+| Assam and the North East | the scan for subject 33 | the CSIR NET text, compared by eye |
+| Chhattisgarh | the scan for SET 2026 | the CSIR NET text, compared by eye |
+| Tamil Nadu | the notification for TNSET 2024, in the Internet Archive | says the syllabus is the same as in UGC NET and CSIR NET |
+| West Bengal | the Commission's file of 2012 | a syllabus of its own |
+
+**West Bengal** is mapped by hand in `tools/syllabus/west-bengal-set.txt`: 113 topics, of which the lessons teach 88. The 25 others are listed to the candidate in the
+question bank. The file still divides the subject into Papers II and III, although the test has only one paper on the subject. Its pure mathematics is left out.
+
+**CSIR NET.** Its list was checked again, because twelve State SET papers now rest on it. Seven concept cards that its syllabus names were added. Eight topics have no lesson
+and are now listed: among them linear programming, inventory models and the M/G/1 queue. Before this, the bank did not say so.
+
+**Weak points.** The Himachal Pradesh and Tamil Nadu files are archived copies, since the test websites no longer show them. Nobody outside the project has checked the maps.
