@@ -2,7 +2,7 @@
 /* The module gates (tools/gates.js): what must keep a gate shut, on a made-up course of one module, and the real one. */
 const assert = require("assert"), { gates, readme, print, notes, GATES } = require("../tools/gates");
 let n = 0; const t = (name, f) => { try { f(); } catch (e) { e.message = name + ": " + e.message; throw e; } n++; };
-const lesson = () => ({ topicId: "m-t1", moduleId: "m", title: "L", status: "approved", overview: {}, prereq: [{ name: "Sums", topic: "m-t1" }], scenes: [
+const lesson = () => ({ topicId: "m-t1", moduleId: "m", title: "L", status: "approved", overview: {}, prereq: [{ name: "Sums", links: [{ t: "m-t1", s: "a" }] }], scenes: [
   { id: "a", kind: "foundation", items: [{ ask: "Add" }] }, { id: "b", kind: "intuition", body: ["Idea"] }, { id: "c", kind: "theory", blocks: [{ t: "def", body: "Mean" }], visuals: [{}] },
   { id: "d", kind: "worked", steps: ["One"] }, { id: "e", kind: "guided", solution: "Two" }, { id: "f", kind: "trapcheck", items: [] }, { id: "g", kind: "summary", body: ["End"] }, { id: "q", kind: "quiz", setId: "pool" }] });
 /* a world in which every countable condition holds */
@@ -20,8 +20,8 @@ const shut = (g, words, f) => t(g + ": " + words, () => { const { m } = run(f); 
 t("with nothing left to count, only what nobody has confirmed holds a gate back", () => { const { X, m } = run(); assert.deepStrictEqual(X.errors, []);
   assert.deepStrictEqual(m.state, { A: "passed", B: "passed", C: "unproven", D: "passed", E: "unproven", F: "passed", G: "passed", H: "unproven", I: "passed" }); assert.strictEqual(m.overall, "In progress"); assert.strictEqual(m.statuses.complete, false); });
 shut("A", "official syllabus", w => { w.M.rows[0].taught = "partly"; });
-shut("B", "refreshes as many ideas", w => { w.l.prereq.push({ name: "Logs", topic: "m-t1" }); });
-shut("B", "is linked to the lesson", w => { delete w.l.prereq[0].topic; });
+shut("B", "refreshes as many ideas", w => { w.l.prereq.push({ name: "Logs", links: [{ t: "m-t1", s: "a" }] }); });
+shut("B", "is linked to the section", w => { w.l.prereq[0].links = []; });
 shut("C", "a note on each wrong option", w => { w.src.audit[0].need = "other options"; });
 shut("C", "every idea listed for each concept", w => { w.src.cards.k.adequate = "partly"; });
 shut("D", "recorded solution", w => { w.src.audit[1].q.checked = undefined; });

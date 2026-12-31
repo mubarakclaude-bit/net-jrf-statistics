@@ -14,6 +14,7 @@
  *   meta/misconceptions       seed/meta_misconceptions.json (common mix-ups; written by tools/misconceptions.js)
  *   ... its `on` list         seed/meta_exams.json (the exams whose published syllabus names the concept)
  *   q.no on every question    seed/meta_numbers.json (permanent numbers; written by tools/question-numbers.js)
+ *   prereq[].links on a lesson   tools/syllabus/prereqs-107.txt (where each idea it assumes is taught)
  *   meta/catalog, meta/syllabus   seed/catalog.json, seed/meta_syllabus.json
  *
  * Contract: tools/seed-docs.js is read-only. It never writes into seed/.
@@ -78,6 +79,13 @@ function examCounts(seeds) {
   return out;
 }
 
+/* tools/syllabus/prereqs-107.txt, written by hand: "lesson | idea as the lesson names it | lesson:section ..." */
+function prereqLinks() {
+  const out = {}; let s = ""; try { s = fs.readFileSync(path.join(ROOT, "tools", "syllabus", "prereqs-107.txt"), "utf8"); } catch (e) {}
+  for (const line of s.split(/\r?\n/)) { if (!line.trim() || line[0] === "#") continue; const f = line.split(" | "); out[f[0] + " | " + f[1]] = String(f[2] || "").trim().split(/\s+/); }
+  return out;
+}
+
 /* All store documents the app reads, built from seed/. */
 function buildDocs() {
   const seeds = listSeeds();
@@ -96,9 +104,12 @@ function buildDocs() {
   for (const l of seeds.lessons) if (l.data && l.data.id && Array.isArray(l.data.scenes)) docs["lessons/" + l.data.id] = l.data;
   const heads = {}; for (const l of seeds.lessons) if (l.data && Array.isArray(l.data.scenes)) for (const s of l.data.scenes) heads[l.data.topicId + ":" + s.id] = s.title;
   for (const m of docs["meta/misconceptions"].misconceptions) for (const l of m.lessons) l.h = heads[l.t + ":" + l.s] || "";   // the section's own title, on its button
+  const pre = prereqLinks();   // each idea a lesson assumes gets the sections that teach it: p.links = [{t, s, h}]
+  for (const l of seeds.lessons) if (l.data) for (const p of l.data.prereq || []) {
+    const to = pre[l.data.topicId + " | " + p.name]; if (to) p.links = to.map(a => { const [t, s] = a.split(":"); return { t, s, h: heads[a] || "" }; }); }
   const byStem = require("./question-numbers.js").numbered(seeds.qsets);   // q.no, the permanent number a learner can quote
   for (const q of seeds.qsets) docs["qsets/" + q.stem] = byStem[q.stem];
   return { docs, seeds, index, problems, warnings };
 }
 
-module.exports = { ROOT, SEED, readSeed, listSeeds, lessonIndex, buildDocs };
+module.exports = { ROOT, SEED, prereqLinks, readSeed, listSeeds, lessonIndex, buildDocs };
