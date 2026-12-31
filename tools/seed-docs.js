@@ -11,6 +11,7 @@
  *   qsets/<file stem>         every other seed/*.json that has an items array
  *   meta/lessons              GENERATED here from the lesson seeds (never committed)
  *   meta/concepts             seed/meta_concepts.json (teaching cards that questions share; written by tools/teach.js)
+ *   meta/misconceptions       seed/meta_misconceptions.json (common mix-ups; written by tools/misconceptions.js)
  *   ... its `on` list         seed/meta_exams.json (the exams whose published syllabus names the concept)
  *   q.no on every question    seed/meta_numbers.json (permanent numbers; written by tools/question-numbers.js)
  *   meta/catalog, meta/syllabus   seed/catalog.json, seed/meta_syllabus.json
@@ -86,12 +87,15 @@ function buildDocs() {
   docs["meta/syllabus"] = readSeed("meta_syllabus.json");
   docs["meta/lessons"] = index;
   try { docs["meta/concepts"] = readSeed("meta_concepts.json"); } catch (e) { docs["meta/concepts"] = { concepts: [] }; }
+  try { docs["meta/misconceptions"] = readSeed("meta_misconceptions.json"); } catch (e) { docs["meta/misconceptions"] = { misconceptions: [] }; }
   let exams = []; try { exams = readSeed("meta_exams.json").exams; } catch (e) {}
   for (const c of docs["meta/concepts"].concepts) c.on = exams.filter(x => (x.same ? exams.find(y => y.name === x.same) : x).concepts.includes(c.id)).map(x => x.name);
   docs["meta/concepts"].exams = exams.map(({ concepts, ...e }) => e);   // the app needs the sources and the topics not taught; the concepts are in `on`
   for (const [t, ex] of Object.entries(examCounts(seeds))) if (index.topics[t]) index.topics[t].exams = ex;
   docs["meta/app"] = { url: "", title: "NET JRF Statistics", v: 4 };
   for (const l of seeds.lessons) if (l.data && l.data.id && Array.isArray(l.data.scenes)) docs["lessons/" + l.data.id] = l.data;
+  const heads = {}; for (const l of seeds.lessons) if (l.data && Array.isArray(l.data.scenes)) for (const s of l.data.scenes) heads[l.data.topicId + ":" + s.id] = s.title;
+  for (const m of docs["meta/misconceptions"].misconceptions) for (const l of m.lessons) l.h = heads[l.t + ":" + l.s] || "";   // the section's own title, on its button
   const byStem = require("./question-numbers.js").numbered(seeds.qsets);   // q.no, the permanent number a learner can quote
   for (const q of seeds.qsets) docs["qsets/" + q.stem] = byStem[q.stem];
   return { docs, seeds, index, problems, warnings };

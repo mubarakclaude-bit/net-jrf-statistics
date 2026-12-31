@@ -14,6 +14,7 @@ function render(ctx) {
   const et={};errs.forEach(e=>et[e.type]=(et[e.type]||0)+1);
   const emax=Math.max(1,...Object.values(et));
   const loadedAny=app.bankLoaded();
+  const mix=app.mixups(),mixBad=mix.filter(x=>x.wrong).length;
   return '<div class="hd"><h1>Progress</h1><p>The diagnostic view: marks at stake against marks you can currently defend.</p>'+
     '<div class="sp"><button class="btn sm" id="loadAllBtn">Load every module</button></div></div>'+
   '<div class="grid g2" style="margin-bottom:12px">'+
@@ -46,6 +47,8 @@ function render(ctx) {
         "\n\nFind the pattern underneath these, not a restatement of the counts. Name the single habit that would remove the most of them, and give one concrete drill, five minutes long, to build that habit. Under 180 words, plain text.","complex"):"")+
     '</div>'+
   '</div>'+
+  (mix.length?'<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:4px">Common mix-ups</h3><p class="note" style="margin-bottom:10px">'+mix.length+' ideas that are easy to confuse, each with a counterexample and an exercise.'+
+    (mixBad?' You have wrong answers on '+mixBad+' of them.':'')+'</p><button class="btn sm" id="mixOpen">Open the list ›</button></div>':"")+
   '<div class="card"><h3 style="margin-bottom:8px">Every module, one table</h3><div class="scroll"><table class="tbl"><thead><tr>'+
     '<th>Module</th><th>P</th><th>Marks</th>'+(june?'<th>June</th>':'')+'<th>Bank</th><th>Answered</th><th>Accuracy</th><th>Mock</th><th>Projected</th><th>Status</th></tr></thead><tbody>'+
     o2.ms.concat(o1.ms).map(x=>'<tr><td>'+nTag(modNo(x.m.id))+esc(x.m.name)+'</td><td class="num">'+x.m.paper+'</td><td class="num">'+x.m.marks+'</td>'+
@@ -64,6 +67,8 @@ function wire(ctx, el) {
     await app.loadAll((i, n) => { la.textContent = "Loading " + i + "/" + n; });
     la.textContent = "Loaded"; ctx.rerender();
   };
+  const mo = el.querySelector("#mixOpen");
+  if (mo) mo.onclick = () => app.navigate("f-mixups");
   const ec = el.querySelector("#errClear");
   if (ec) ec.onclick = () => {
     if (ec.dataset.c) { app.clearErrors(); ctx.rerender(); }

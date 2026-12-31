@@ -159,7 +159,7 @@ function mockResult(){
       (q.options||[]).map((o,j)=>{const L=String.fromCharCode(65+j);
         return '<div class="opt'+(L===q.answer?" right":L===picked?" wrong":"")+'" style="pointer-events:none"><span class="ol">'+L+'</span><span>'+richText(o)+'</span></div>'}).join("")+
       matchKeyHTML(q,picked)+
-      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+verdictsHTML(q)+learnRow(q)+
+      '<div class="expl"><h4>Why '+esc(q.answer)+'</h4>'+(q.explanation?explainQ(q):"No explanation loaded.")+'</div>'+verdictsHTML(q)+mixCardHTML(q,picked)+learnRow(q)+
       '<button class="btn sm" data-q="'+esc(progressKeyOf(q))+'">Open in the bank</button></div></details>'}).join("")+
   '</div>'+
   askBox("ask-mock","Ask Claude what this result says about my preparation",

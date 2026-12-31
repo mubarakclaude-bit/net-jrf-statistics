@@ -1,0 +1,287 @@
+# Misconceptions: probability and statistical inference. The format is explained in tools/misconceptions.js.
+
+@ rate-scale | The rate and the mean of an exponential
+W The number in an exponential density is the mean, whichever way the density is written.
+R In λe^(−λx) the number λ is a rate and the mean is 1/λ. In (1/θ)e^(−x/θ) the number θ is a scale, and it is the mean.
+Y Books use both forms, often with the same letter, and both are called the exponential with parameter θ.
+X With rate 2 per hour the mean wait is 1/2 hour, not 2 hours.
+M ∫ x·λe^(−λx) dx from 0 to ∞ = 1/λ. A larger rate means shorter waits, so the rate and the mean move in opposite directions.
+L probability-t6:s2 inference-t4:s3
+T X has density 5e^(−5x) for x > 0. Give the mean, the variance and the maximum likelihood estimate of the rate when x̄ = 0.25.
+A The mean is 1/5 = 0.2 and the variance is 1/25 = 0.04. The estimate of the rate is 1/x̄ = 4.
+Q w1c23:A j26v-q40-02:D j26v-q40-10:A j26v-q40-14:D phd-bhu-2019-88ca-q077:D uppsc-gdc-2017-q039:A inf-t3-m-08:B uppsc-gdc-2017-q068
+
+@ uncorrelated-independent | Uncorrelated and independent
+W If the correlation is 0, the variables are independent.
+R Independent variables with finite variances are uncorrelated, but not the other way round. Zero correlation only says that there is no straight-line relation. For jointly normal variables the two do mean the same.
+Y The normal case is taught first and used most, and there zero correlation does give independence.
+X Let X be −1, 0 or 1 with chance 1/3 each, and Y = X². Then Cov(X, Y) = 0, but Y is fixed as soon as X is known.
+M Independence needs P(X = x, Y = y) = P(X = x)·P(Y = y) at every point. Zero covariance is the single equation E(XY) = E(X)·E(Y). In the example P(X = 0, Y = 0) = 1/3, while P(X = 0)·P(Y = 0) = 1/9.
+L probability-t8:s2 multivariate-t1:s8
+T X is uniform on (−1, 1) and Y = X². Find Cov(X, Y), and say whether X and Y are independent.
+A E(X) = 0 and E(XY) = E(X³) = 0, so the covariance is 0. They are not independent, because X = 0.5 forces Y = 0.25.
+Q j26v-q19-08:A j26v-q03-03:B mv-t5-m-14:D j26v-id114512-09
+
+@ exclusive-independent | Mutually exclusive and independent
+W Events that cannot happen together have nothing to do with each other, so they are independent.
+R If both events have positive probability, exclusive events are always dependent: once one happens, the other has probability 0.
+Y Both words suggest that the events are kept apart.
+X Roll a die. A is "1" and B is "2". They are exclusive, and P(B | A) = 0, while P(B) = 1/6.
+M Exclusive means P(A ∩ B) = 0. Independent means P(A ∩ B) = P(A)·P(B). Both hold only when P(A) or P(B) is 0.
+L probability-t8:s2 probability-t8:s6
+T P(A) = 0.3 and P(B) = 0.4. Find P(A ∪ B) when A and B are exclusive, and again when they are independent.
+A Exclusive: 0.3 + 0.4 = 0.7. Independent: 0.7 − 0.12 = 0.58.
+Q jamprob-q03:A probability-assignment-315-q001:A probability-assignment-315-q002:B probability-assignment-315-q004:A probability-assignment-315-q140:C probability-assignment-315-q144:A probability-assignment-315-q185:B j26v-q34-04:A pr-t12-m-10:A pr-t8-m-02:A pr-t2-m-09:C iss-statistics-paper-i-2025-q-a664-q011
+
+@ condition-swap | P(A | B) and P(B | A)
+W P(A | B) is the same as P(B | A), or the condition can be left out.
+R They have the same top part, P(A ∩ B), but different divisors: P(B) for the first and P(A) for the second.
+Y In ordinary speech "the chance of a positive test if ill" and "the chance of being ill if positive" sound alike.
+X A disease has rate 1%. The test is positive for 99% of ill people and for 5% of healthy people. Then P(positive | ill) = 0.99, but P(ill | positive) = 0.0099/0.0594 = 1/6.
+M P(A | B) = P(B | A)·P(A)/P(B). The two agree only when P(A) = P(B), or when both are 0.
+L probability-t12:s2 probability-t12:s3
+T P(A) = 0.5, P(B) = 0.2 and P(A ∩ B) = 0.1. Find P(A | B) and P(B | A).
+A P(A | B) = 0.1/0.2 = 0.5 and P(B | A) = 0.1/0.5 = 0.2.
+Q jamprob-q30:C jamprob-q31 slq-d23-03 jamprob-q47:AB probability-assignment-315-q207:D probability-assignment-315-q021:D csir-uni-21:D gate-statistics-paper-2024-wi-8fa4-q041:C
+
+@ pairwise-mutual | Pairwise and mutual independence
+W If every pair among three events is independent, the three events are mutually independent.
+R Mutual independence also needs P(A ∩ B ∩ C) = P(A)·P(B)·P(C). Pairs say nothing about all three together.
+Y With two events there is only one condition, so checking pairs seems to cover everything.
+X Toss two fair coins. A: the first is heads. B: the second is heads. C: both show the same side. Every pair is independent, but A and B together force C.
+M Here P(A ∩ B ∩ C) = 1/4, while P(A)·P(B)·P(C) = 1/8. For three events there are four conditions to check: three pairs and one triple.
+L probability-t8:s2 probability-t8:s6
+T How many conditions are needed for the mutual independence of 4 events?
+A One for every group of two or more: 6 pairs, 4 triples and 1 group of four, so 11.
+Q pr-t8-m-10:A gate-statistics-paper-2020-with-an-q032:A j26v-q35-02:D probability-assignment-315-q237
+
+@ memoryless-past | Lack of memory
+W An exponential wait that has already lasted a long time should end soon.
+R For an exponential wait the time already spent changes nothing. The remaining wait has the same distribution as a new one.
+Y Most real waits, such as a bus with a timetable, do become shorter as time passes.
+X A lamp has an exponential life with mean 10 hours. After 5 hours of use its expected remaining life is still 10 hours.
+M P(X > s + t | X > s) = e^(−λ(s + t))/e^(−λs) = e^(−λt), which does not contain s. Among continuous laws only the exponential has this property, and among laws on 0, 1, 2, … only the geometric.
+L probability-t6:s1 stochastic-t5:s6
+T Calls come at rate 2 per minute. There has been no call for 4 minutes. What is the chance of no call in the next 2 minutes?
+A e^(−2 × 2) = e^(−4), about 0.018. The first 4 minutes do not matter.
+Q pr-t10-m-05:C phd-bhu-2019-88ca-q079:D j26v-q40-14:A iss-statistics-paper-i-2023-q-36ac-q003:B j26-id114581 j26v-q26-01 j26v-q25-05
+
+@ variance-subtract | The variance of a difference
+W Var(X − Y) = Var(X) − Var(Y).
+R For independent variables Var(X − Y) = Var(X) + Var(Y). In general it is Var(X) + Var(Y) − 2Cov(X, Y).
+Y The means do subtract, so the same is expected of the variances.
+X X and Y are independent with variances 4 and 9. Subtracting gives 4 − 9 = −5, and a variance is never negative. The correct value is 13.
+M The minus sign is squared: Var(−Y) = (−1)²·Var(Y) = Var(Y). A second source of uncertainty can only add spread when the two are independent.
+L multivariate-t1:s2 probability-t4:s2
+T X and Y are independent with variances 2 and 3. Find Var(2X − 3Y).
+A 4 × 2 + 9 × 3 = 35.
+Q iss-statistics-paper-i-2016-q-67c7-q022:A iss-statistics-paper-i-2018-q-2f72-q017:A iss-statistics-paper-i-2019-q-5fcb-q023:BC pr-t3-m-10:D iss-statistics-paper-i-2017-q-9b4b-q019
+
+@ density-probability | A density is not a probability
+W f(x) is the probability that X = x, so a density can never be above 1.
+R For a continuous variable P(X = x) = 0. Only an area under the density is a probability, and the density itself may be above 1.
+Y For a discrete variable p(x) really is a probability, and the two formulas look alike.
+X The uniform density on (0, 1/2) is 2 at every point, and the total area is 2 × 1/2 = 1.
+M P(a < X < b) = ∫ f(x) dx from a to b. For a short interval of length h the probability is about f(x)·h, which is small even when f(x) is large.
+L probability-t6:s15 probability-t2:s2
+T f(x) = c on (0, 0.2) and 0 elsewhere. Find c and P(X < 0.05).
+A c = 1/0.2 = 5, and P(X < 0.05) = 5 × 0.05 = 0.25.
+Q csir-uni-05 csir-uni-31
+
+@ convergence-modes | Convergence in probability and in mean
+W If Xₙ converges to 0 in probability or almost surely, then E(Xₙ) and E(Xₙ²) also converge to 0.
+R Convergence in probability, or almost surely, does not control the mean. Rare but huge values can keep E(Xₙ) large.
+Y In most textbook examples the variables are bounded, and then the means do converge.
+X Let Xₙ = n with chance 1/n and 0 otherwise. Then P(Xₙ ≠ 0) = 1/n tends to 0, but E(Xₙ) = 1 for every n.
+M Mean square convergence gives convergence in probability by Chebyshev, since P(|Xₙ| > ε) ≤ E(Xₙ²)/ε². The step cannot be reversed without a bound on the size of Xₙ.
+L probability-t9:meansq probability-t9:s2
+T Xₙ = √n with chance 1/n and 0 otherwise. Does Xₙ go to 0 in probability? Does E(Xₙ²)?
+A Yes in probability, because 1/n tends to 0. No in mean square: E(Xₙ²) = n × (1/n) = 1.
+Q pr-t9-m-01:B gate-statistics-paper-2023-wi-ab6e-q021:B phd-bhu-2021-q044:A
+
+@ mean-of-function | The mean of a function
+W E[g(X)] = g(E[X]); for example, E(1/X) = 1/E(X).
+R This is true for a straight-line g. For a convex g, Jensen's inequality gives E[g(X)] ≥ g(E[X]), and for a concave g the sign is reversed.
+Y E(aX + b) = aE(X) + b is used so often that it is carried over to every function.
+X X is 1 or 3 with equal chance. Then E(1/X) = 2/3, but 1/E(X) = 1/2.
+M For g(x) = x² the gap is E(X²) − [E(X)]² = Var(X), which is 0 only for a constant. So the two sides differ whenever X really varies.
+L probability-t7:s1 probability-t7:s3
+T X is 2 or 4 with equal chance. Find E(X²) and [E(X)]².
+A E(X²) = (4 + 16)/2 = 10 and [E(X)]² = 9. The difference 1 is the variance.
+Q j26v-q30-11:D j26v-q40-07:B j26v-q30-13:B w1c24:A
+
+@ clt-raw-data | What the central limit theorem says
+W When the sample is large, the data themselves settle at the mean or become normal.
+R The sample mean, not the data, becomes nearly normal. The data keep the shape of the population however many there are.
+Y The theorem is often shortened to "large samples are normal".
+X Take 10000 tosses of a fair coin. Every value is still 0 or 1, but the share of heads over many such samples has a normal shape.
+M √n(X̄ − μ)/σ tends to N(0, 1) in distribution when σ is finite. The theorem says nothing about the distribution of a single X.
+L probability-t9:s6 probability-t9:s1
+T Waiting times have mean 10, standard deviation 10 and a skewed shape. For n = 100, find the approximate chance that x̄ is above 12. Can the same method give the chance that one wait is above 12?
+A The standard error is 10/√100 = 1, so z = 2 and the chance is about 0.023. No: one wait does not follow the normal law.
+Q pr-t9-m-16:B iss-statistics-paper-i-2023-q-36ac-q034
+
+@ normal-marginals | Normal marginals and joint normality
+W If X and Y are each normal, the pair (X, Y) is bivariate normal.
+R Joint normality is stronger. It needs every combination aX + bY to be normal.
+Y The other direction is true: a joint normal pair always has normal marginals.
+X Let X ~ N(0, 1) and Y = SX, where S is +1 or −1 with equal chance, independently of X. Both are N(0, 1), but X + Y equals 0 with chance 1/2, so it is not normal.
+M In the example Cov(X, Y) = E(S)·E(X²) = 0, yet |X| = |Y| always. So normal marginals with zero correlation do not give independence either.
+L multivariate-t1:s2 multivariate-t1:s8
+T In the example above, find Var(X + Y), and say why N(0, 2) is wrong for X + Y.
+A Var(X + Y) = 1 + 1 + 0 = 2. The law is not normal, because a normal variable never takes the single value 0 with chance 1/2.
+Q j26v-q19-08:A csir-mv-60
+
+@ sufficient-complete | Sufficient and complete
+W A sufficient statistic is complete, or a minimal sufficient statistic is.
+R Sufficient means that T keeps all the information on θ. Complete means that only the zero function of T has mean 0 for every θ. Neither gives the other.
+Y In the usual exponential families ΣXᵢ has both properties, so they are always seen together.
+X For U(θ, θ + 1) the pair (X₍₁₎, X₍ₙ₎) is minimal sufficient. But X₍ₙ₎ − X₍₁₎ − (n − 1)/(n + 1) has mean 0 for every θ and is not 0, so the pair is not complete.
+M Lehmann–Scheffé needs both: sufficiency removes θ from E(h | T), and completeness makes the unbiased function of T unique.
+L inference-t2:s3 inference-t2:s7
+T X₁, X₂ are independent N(θ, 1). Show that T = (X₁, X₂) is sufficient but not complete.
+A The whole sample is always sufficient. g(T) = X₁ − X₂ has mean 0 for every θ but is not 0, so T is not complete.
+Q w1c4:C w1c11:A w1c13:C w1c17:B w1c19:A w1c12 csir-est-q30
+
+@ unbiased-consistent | Unbiased and consistent
+W An unbiased estimator is consistent, and a consistent estimator is unbiased.
+R Unbiased is about the average at one fixed n. Consistent is about being close to θ when n is large. Either can hold without the other.
+Y The sample mean has both properties, and both words mean something like "correct".
+X X₁ alone is unbiased for μ at every n but never improves, so it is not consistent. The estimator X̄ + 1/n is biased but consistent.
+M Mean square error = variance + bias². If both parts tend to 0, the estimator is consistent. Zero bias alone leaves the variance free.
+L inference-t4:s7 inference-t4:s8
+T For a normal sample, σ̂² = Σ(Xᵢ − X̄)²/n. Is it unbiased? Is it consistent?
+A It is biased: its mean is (n − 1)σ²/n. It is consistent, because the bias −σ²/n and the variance 2(n − 1)σ⁴/n² both tend to 0.
+Q uppsc-gdc-2017-q062:C iss-statistics-paper-ii-2016-f130-q036:CD iss-statistics-paper-ii-2016-f130-q044
+
+@ mle-umvue | The MLE and the UMVUE
+W The maximum likelihood estimator is unbiased, so it is the UMVUE.
+R The MLE maximises the likelihood and is often biased. The UMVUE has the least variance among unbiased estimators. They can be different.
+Y For a normal mean, a Poisson mean and a binomial proportion the two are the same.
+X For a normal sample with unknown mean, the MLE of σ² divides by n and the UMVUE divides by n − 1.
+M For a sample from U(0, θ) the MLE is X₍ₙ₎, with mean nθ/(n + 1), which is below θ. Multiplying by (n + 1)/n removes the bias and gives the UMVUE.
+L inference-t3:s7 inference-t4:s9
+T A sample of 5 from U(0, θ) has maximum 10. Give the MLE and the UMVUE of θ.
+A The MLE is 10 and the UMVUE is 10 × 6/5 = 12.
+Q w1c29:B w1c20:B w1c23:BD w1c24:A w1c28:BC j26v-q40-08:B csir-est-q64:D inf-t2-m-06:A inf-t3-m-04:A inf-t3-m-06:A inf-t3-m-08:A mle-m-11:B iss-statistics-paper-ii-2018-3b1b-q030
+
+@ unbiased-transform | Unbiased estimators do not transform
+W If T is unbiased for θ, then g(T) is unbiased for g(θ); for example, S is unbiased for σ.
+R Unbiasedness is kept only by straight-line functions. It is maximum likelihood estimators that keep their name under any g.
+Y The invariance of the MLE and the continuity property of consistent estimators look like the same rule.
+X X̄ is unbiased for μ, but E(X̄²) = μ² + σ²/n, so X̄² is too large on average.
+M E(T²) = [E(T)]² + Var(T). The extra Var(T) is the bias of T² as an estimator of θ².
+L inference-t4:s7 probability-t7:s1
+T X̄ comes from a sample of 10 with variance σ² = 20. Find the bias of X̄² as an estimator of μ².
+A σ²/n = 20/10 = 2.
+Q iss-statistics-paper-ii-2016-f130-q045:AC gate-statistics-paper-2022-with-an-q013:AC inf-t2-m-06:A inf-t3-m-04:A
+
+@ sd-standard-error | Standard deviation and standard error
+W The standard deviation of the data is used where the standard error of the mean is needed.
+R σ measures the spread of single values. The standard error σ/√n measures the spread of the sample mean, and only it becomes smaller as n grows.
+Y Both are called a standard deviation, and software prints them side by side.
+X Heights have σ = 10. For n = 100 the mean has standard error 1, so a sample mean 3 above μ is very unusual, though one person 3 above μ is not.
+M Var(X̄) = nσ²/n² = σ²/n, because the variances of n independent values add and the divisor n is squared.
+L inference-t13:s1 probability-t9:s3
+T σ = 12 and n = 36. Give the standard error of the mean. What n makes it half as large?
+A 12/6 = 2. To halve it, n must be 4 times as large: 144.
+Q gdc-2026-q073:A iss-statistics-paper-i-2016-q-67c7-q038 inf-t13-m-07:D iss-statistics-paper-i-2023-q-36ac-q034 pr-t9-m-07:B
+
+@ type1-type2 | The two errors, size and power
+W A type I error is keeping a false null hypothesis, or power is the chance of rejecting a true one.
+R Type I: rejecting a true H₀; its largest chance is the size α. Type II: keeping a false H₀; its chance is β. Power is 1 − β, the chance of rejecting a false H₀.
+Y The names I and II say nothing, and both errors contain the words "true", "false" and "reject".
+X A court takes "not guilty" as H₀. Convicting an innocent person is a type I error. Freeing a guilty person is a type II error.
+M α is computed with the distribution under H₀, and β with the one under H₁. So α + β need not be 1.
+L inference-t12:s1 inference-t12:s3
+T X has density θe^(−θx), and H₀: θ = 2 is rejected against θ = 1 when x ≥ 1. Find the size and the power.
+A Size = e^(−2), about 0.135. Power = e^(−1), about 0.368.
+Q phd-bhu-2019-q020:A j26v-q39-06:B j26v-q49-04:AB j26v-q49-11:D j26v-q39-08:D j26v-q39-13:C gdc-2026-q089:D iss-statistics-paper-ii-2016-f130-q060:C iss-statistics-paper-ii-2016-f130-q071:B phd-bhu-2021-q096:D gate-statistics-paper-2024-wi-8fa4-q025:CD inf-t12-m-01:C inf-t12-m-02:C inf-t12-m-03:B
+
+@ p-value-null | What a p-value is
+W The p-value is the probability that H₀ is true, or it is the same as the level α.
+R The p-value is computed as if H₀ were true. It is the chance of data at least as extreme as those observed.
+Y The number is small when H₀ looks bad, so it is read as the chance of H₀.
+X A coin from a shop gives 5 heads in 5 tosses. The one-sided p-value is 1/32, about 0.03. That does not make it 97% sure that the coin is unfair.
+M The p-value is P(data at least this extreme | H₀). The chance of H₀ given the data would need a prior probability and Bayes' theorem. The level α is different again: it is chosen before the data are seen.
+L inference-t15:s3 inference-t15:s7
+T In a test with n large, z = 2.33 and the alternative is one-sided. Give the p-value, and the decision at α = 0.05 and at α = 0.005.
+A p is about 0.01. H₀ is rejected at 0.05 and not rejected at 0.005.
+Q j26v-q43-03:D j26v-q43-05:B j26v-q43-09:A inf-t15-m-04:D inf-t15-m-05:A inf-t15-m-11:C iss-statistics-paper-ii-2024-4189-q026
+
+@ confidence-probability | What 95% confidence means
+W Once the interval (49.2, 55.6) is computed, μ lies in it with probability 0.95.
+R The 95% belongs to the method. In repeated sampling 95% of such intervals contain μ. One computed interval either contains μ or it does not.
+Y Before the data are seen, the statement P(L < μ < U) = 0.95 is correct, and it is easy to put the numbers in afterwards.
+X Two observations from U(θ − 1/2, θ + 1/2) give the 50% interval (min, max). If they are more than 1/2 apart, the interval certainly contains θ, although its confidence is only 50%.
+M In P(X̄ − 1.96σ/√n < μ < X̄ + 1.96σ/√n) = 0.95 the random part is X̄, not μ. When x̄ replaces X̄, nothing random is left.
+L inference-t13:s7 inference-t13:s2
+T 200 students each compute a 95% interval for the same μ from their own samples. About how many intervals miss μ?
+A About 5% of 200, which is 10. Nobody can tell from one interval whether it is one of them.
+Q j26v-q10-09:BCD
+
+@ not-reject-proof | Not rejecting is not proving
+W If H₀ is not rejected, H₀ is true.
+R Not rejecting means that the data do not give enough evidence against H₀. A small sample often fails to reject a false H₀.
+Y Older books say "accept H₀", which sounds like a proof.
+X A coin has P(heads) = 0.6. In 10 tosses it gives 6 heads. A test of H₀: p = 0.5 does not reject, though H₀ is false.
+M The chance of not rejecting a false H₀ is β, and β can be large. Only a test with high power makes "not rejected" informative.
+L inference-t15:s7 inference-t12:s11
+T With n = 5 tosses, H₀: p = 1/2 is rejected only for 5 heads. Find β when p = 0.8.
+A β = 1 − 0.8⁵ = 1 − 0.32768 = 0.672. A clearly unfair coin escapes about two times in three.
+Q j26v-q43-06:C inf-t10-m-16:A inf-t15-m-06:A
+
+@ significant-important | Significant and important
+W A statistically significant effect is a large or important effect.
+R Significant means only that the effect is unlikely to be pure chance. With a very large sample even a tiny effect is significant.
+Y In everyday English "significant" means "important".
+X With σ = 1 and n = 10000, a difference of 0.02 gives z = 2 and p = 0.0455. The effect is one fiftieth of a standard deviation.
+M z = √n·(x̄ − μ₀)/σ. The effect (x̄ − μ₀)/σ can stay the same while z grows like √n, so report the effect and its interval too.
+L inference-t15:s2 inference-t15:s10
+T The effect is 0.1 standard deviations. Find z for n = 100 and for n = 900.
+A √100 × 0.1 = 1 and √900 × 0.1 = 3. The effect is the same, but only the second is significant at 5%.
+Q j26v-q43-07
+
+@ ump-two-sided | A best test against both sides
+W A uniformly most powerful test exists for every pair of hypotheses, including H₁: θ ≠ θ₀.
+R For the usual one-parameter families a UMP test exists for a one-sided alternative and not for a two-sided one. There one uses the UMP unbiased test.
+Y The two-sided z and t tests are standard, so they are taken to be best in every sense.
+X For a normal mean, the test that rejects for large x̄ is best when θ > θ₀, and the test that rejects for small x̄ is best when θ < θ₀. No single test can be both.
+M By Neyman–Pearson the best region against θ₁ depends on the sign of θ₁ − θ₀. A two-sided test spends α/2 on each side, so on one side it loses to the one-sided test.
+L inference-t9:s8 inference-t17:s3
+T For N(θ, 1) with n = 1 and α = 0.05, compare the power at θ = 2 of the tests x > 1.645 and |x| > 1.96.
+A P(Z > −0.355) = 0.639 for the one-sided test. For the two-sided test it is P(Z > −0.04) plus almost nothing, 0.516.
+Q gate-statistics-paper-2026-wi-0e68-q021:A j26v-q14-01:B gate25-q19:A gate-statistics-paper-2020-with-an-q040:B inf-t12-m-15:B
+
+@ one-two-tails | One-sided and two-sided cut-offs
+W α/2 is used in every test and interval.
+R α/2 belongs to two-sided problems, where the error is shared between two tails. A one-sided test or bound puts the whole α in one tail.
+Y The value 1.96 is remembered better than any other.
+X At α = 0.05 the one-sided cut-off for z is 1.645. A value z = 1.8 rejects against θ > θ₀, but it does not reject against θ ≠ θ₀.
+M P(Z > 1.645) = 0.05 and P(|Z| > 1.96) = 0.05. Using 1.96 for a one-sided test gives size 0.025, half of what was asked.
+L inference-t13:s6 inference-t12:s10
+T n = 25, σ = 5 and x̄ = 20. Give the 95% upper confidence bound for μ.
+A 20 + 1.645 × 1 = 21.645, so the interval is (−∞, 21.645).
+Q gdc-2026-q073:D iss-statistics-paper-ii-2016-f130-q052:CD j26v-q10-08:A gdc-2026-q043:C inf-t13-m-05:A inf-t13-m-08:C
+
+@ cramer-rao-attained | The Cramér–Rao bound
+W The UMVUE always reaches the Cramér–Rao bound, and nothing can be below it.
+R The bound is a floor only under its regularity conditions, and even then the best unbiased estimator may lie above it.
+Y In the standard examples, such as the normal mean, the bound is reached exactly.
+X For a Poisson mean λ, the UMVUE of e^(−λ) has a variance above the bound. For U(0, θ) the support depends on θ, and the bound does not apply at all.
+M The bound is reached only when the score, the slope of ln L in θ, equals k(θ)·(T − θ). This happens in an exponential family, for one special function of θ.
+L inference-t6:s7 inference-t6:s8
+T For U(0, θ), T = (n + 1)X₍ₙ₎/n has variance θ²/[n(n + 2)]. Compare it with θ²/n, the value that the formula would give, for n = 4.
+A θ²/24 against θ²/4. The estimator is "below the bound" because the conditions fail, not because the theorem is wrong.
+Q w1c40:C
+
+@ gof-degrees | Degrees of freedom in goodness of fit
+W The degrees of freedom are the number of classes minus 1, always.
+R One is lost because the counts add to n, and one more for every parameter estimated from the data: k − 1 − m for k classes and m estimated parameters.
+Y The first examples, such as a fair die, have no estimated parameter.
+X A Poisson law is fitted to 7 classes and λ is estimated. The degrees of freedom are 7 − 1 − 1 = 5, not 6.
+M An estimated parameter pulls the expected counts towards the observed ones. This makes χ² smaller on average, and the lower degrees of freedom allow for it.
+L inference-t14:s3 inference-t14:s14
+T A normal law is fitted to 10 classes, with μ and σ estimated. How many degrees of freedom are there?
+A 10 − 1 − 2 = 7.
+Q inf-t14-m-10:B inf-t14-m-08:B phd-bhu-2019-88ca-q028

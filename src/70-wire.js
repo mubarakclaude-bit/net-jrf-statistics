@@ -64,11 +64,15 @@ function gotoScene(i){
   const cur=document.querySelector(".wsnav .steprow.cur");
   if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});
 }
-function openTopic(tid){
+/* sid: open the lesson at this section instead of at its first page */
+function openTopic(tid,sid){
   captureText();resetLearn(tid);
   if(narrow()){S.navOpen=false;S.aideOpen=false}   // the drawer is full-screen here — get out of the way
-  if(S.lessons[tid]===undefined)loadLesson(tid).then(()=>{if(S.route==="learn")render()});
+  const at=()=>{const les=S.lessons[tid],i=les&&sid?(les.scenes||[]).findIndex(x=>x.id===sid):-1;
+    if(i>=0&&S.learn.topicId===tid&&S.learn.i<0)gotoScene(i);else render()};
+  if(S.lessons[tid]===undefined)loadLesson(tid).then(()=>{if(S.route==="learn")at()});
   go("learn");
+  if(sid&&S.lessons[tid])at();
 }
 /* Draw a paper from the topic's pool: hold the difficulty mix the policy asks for,
    prefer items this profile has not met, and pull back anything recently got wrong. */
@@ -204,7 +208,8 @@ function wireAll(){
   on("[data-paper]",e=>{const v=e.dataset.paper;
     S.paper=(v==="all")?"all":+v;S.cfg.paper=S.paper;saveCfg();render()});
   on("[data-mod]",e=>{const id=e.dataset.mod;S.open[id]=!S.open[id];render()});
-  on("[data-topic]",e=>openTopic(e.dataset.topic));
+  on("[data-topic]",e=>openTopic(e.dataset.topic,e.dataset.scene));
+  on("[data-mix]",e=>practiseMixup(e.dataset.mix));
   on("[data-nav-toggle]",()=>{S.navOpen=!S.navOpen;savePanels();render()});
   on("[data-alltopics]",()=>{resetLearn(null);S.route="learn";
     if(!narrow())S.navOpen=true;        // never land on a page with no way to navigate
@@ -489,7 +494,7 @@ function wireAll(){
     const keep=()=>{const b=blank();Object.keys(b).forEach(k=>b[k]=D[k]);(D.seen=D.seen||{})[D.i]=b};
     const move=i=>{if(!D.sum)keep();D.sum=false;D.i=cl(i,0,D.list.length-1);Object.assign(D,D.seen[D.i]||blank());render();window.scrollTo(0,0)};
     const mark=ok=>{(D.log=D.log||{})[D.i]=ok;record(q,ok)};
-    on("[data-exit]",()=>{S.drill=null;render()});
+    on("[data-exit]",()=>{S.drill=(S.drill&&S.drill.back)||null;render()});
     on("[data-nav]",e=>{const t=V.querySelector("#freeAns");if(t)D.free=t.value;
       move(D.i+ +e.dataset.nav)});
     on("[data-sum]",()=>{keep();D.sum=true;render();window.scrollTo(0,0)});

@@ -1,0 +1,155 @@
+# Misconceptions: mathematics, stochastic processes, official statistics and R.
+
+@ terms-to-zero | Terms that go to 0
+W If the terms aₙ go to 0, the series Σaₙ converges.
+R Terms that go to 0 are necessary but not enough. They must also go to 0 fast enough.
+Y The rule is true in the other direction: if the series converges, its terms go to 0.
+X The terms of Σ1/n go to 0, but the sum grows without limit: 1/3 + 1/4 > 1/2, 1/5 + … + 1/8 > 1/2, and so on.
+M Σ1/nᵖ converges only for p > 1. For p = 1 the partial sums grow like ln n.
+L maths-t4:s2 maths-t4:s7
+T Does Σ1/√n converge? Does Σ1/n²?
+A The first does not (p = 1/2). The second does (p = 2).
+Q j26v-q28-03:B j26v-q29-01 ma-t4-m-13:C gate-statistics-paper-2021-with-an-q033 ma-t4-m-04:AC
+
+@ continuous-differentiable | Continuous and differentiable
+W A continuous function has a derivative at every point.
+R Differentiable gives continuous, but not the other way round. A corner is continuous and has no derivative.
+Y Most functions met in class are smooth, so the two always appear together.
+X f(x) = |x| is continuous at 0, but the slope is −1 on the left and 1 on the right.
+M f′(a) exists only if [f(a + h) − f(a)]/h has one limit from both sides. Continuity needs only f(a + h) → f(a).
+L maths-t5:s1 maths-t5:s4
+T f(x) = x² for x ≤ 1 and 2x − 1 for x > 1. Is f continuous at 1? Is it differentiable at 1?
+A Both pieces give 1 at x = 1, so it is continuous. Both slopes are 2, so it is differentiable too.
+Q j26-id114524:A j26v-id114524-01:A j26v-id114524-06:B j26v-id114524-08:A
+
+@ bounded-uniform | Bounded and uniformly continuous
+W A continuous function that is bounded is uniformly continuous, or a uniformly continuous function must be bounded.
+R Neither is true on an infinite interval. On a closed interval [a, b] every continuous function has both properties.
+Y On [a, b] the two properties always come together.
+X sin(x²) stays between −1 and 1, but it swings faster and faster, so it is not uniformly continuous on [0, ∞). f(x) = x is uniformly continuous there and is not bounded.
+M One δ must serve every point at once. A bounded derivative is enough for this; the function itself need not be bounded.
+L maths-t9:s10
+T Is √x uniformly continuous on [0, 1]? Its slope is not bounded near 0.
+A Yes, because [0, 1] is closed and √x is continuous. A bounded derivative is sufficient but not necessary.
+Q gate-statistics-paper-2021-with-an-q027:A ma-t9-m-10:CD gate-statistics-paper-2022-with-an-q050
+
+@ bounded-convergent | Bounded sequences
+W A bounded sequence converges.
+R A convergent sequence is bounded, but a bounded one need not converge. Bounded and monotone together are enough.
+Y The theorem on monotone sequences is remembered without the word "monotone".
+X (−1)ⁿ stays between −1 and 1 and never settles.
+M A bounded sequence always has a convergent subsequence (Bolzano–Weierstrass). The whole sequence converges only when lim inf = lim sup.
+L maths-t4:s16
+T a₁ = √6 and aₙ₊₁ = √(6 + aₙ). The sequence rises and stays below 3. Find its limit.
+A The limit solves L² = 6 + L, so L = 3.
+Q gate-statistics-paper-2024-wi-8fa4-q012 uppsc-gdc-2017-q032
+
+@ diagonalisable-invertible | Diagonalisable and invertible
+W A matrix with an inverse can be diagonalised, or a matrix that can be diagonalised has an inverse.
+R The two are unrelated. An inverse needs every eigenvalue to be non-zero. Diagonalising needs enough independent eigenvectors.
+Y Both are taught as marks of a "good" matrix, and both use the eigenvalues.
+X [[1, 1], [0, 1]] has determinant 1 but only one independent eigenvector. [[1, 0], [0, 0]] is already diagonal but has determinant 0.
+M A has an inverse when det(A), the product of the eigenvalues, is not 0. A can be diagonalised when the geometric and the algebraic multiplicity agree for every eigenvalue. Distinct eigenvalues are enough for this but not necessary.
+L maths-t2:s3 maths-t2:s12
+T A 3 × 3 matrix has eigenvalues 0, 2 and 5. Can it be diagonalised? Does it have an inverse?
+A Three different eigenvalues, so it can be diagonalised. One of them is 0, so it has no inverse.
+Q ma-t2-m-10:D gate-statistics-paper-2019-with-an-q029 gate-statistics-paper-2020-with-an-q028
+
+@ rank-of-product | The rank of a product
+W rank(AB) is the smaller of rank(A) and rank(B), or two non-zero matrices have a non-zero product.
+R The smaller rank is only the upper limit. For n × n matrices rank(AB) is at least rank(A) + rank(B) − n, and the product can be 0.
+Y For numbers a non-zero times a non-zero is never 0.
+X A = [[0, 1], [0, 0]] has rank 1, but A² = 0.
+M Multiplying by A loses the directions of B that fall in the null space of A. At most n − rank(A) directions are lost (Sylvester).
+L maths-t1:s6
+T A and B are 5 × 5 with rank 3 each. What ranks can AB have?
+A From 3 + 3 − 5 = 1 up to 3.
+Q j26v-g01-01:BC j26v-q01-02:D j26v-q01-03
+
+@ eigen-inverse | Eigenvalues of the inverse
+W A⁻¹ has the same eigenvalues as A.
+R If Av = λv, then A⁻¹v = (1/λ)v. The eigenvector is the same and the eigenvalue is turned over.
+Y The eigenvector does not change, so nothing else is expected to change.
+X A = [[2, 0], [0, 4]] doubles one direction and multiplies the other by 4. Its inverse multiplies them by 1/2 and 1/4.
+M Multiply Av = λv by A⁻¹: v = λA⁻¹v. In the same way A² has λ² and A + cI has λ + c, all with the vector v.
+L maths-t2:s0 maths-t2:s7
+T A has eigenvalue 5. Name an eigenvalue of 2A⁻¹ and one of A² + A.
+A 2/5 and 25 + 5 = 30.
+Q j26-id114519:A j26v-id114519-01 j26v-id114519-06 j26v-id114519-10
+
+@ periodic-no-stationary | Periodic chains
+W A periodic chain has no stationary distribution.
+R Every finite chain has at least one stationary distribution. In a periodic irreducible chain it is unique, but Pⁿ does not converge to it.
+Y For the usual examples π is found as the limit of Pⁿ, so "no limit" is read as "no π".
+X P = [[0, 1], [1, 0]] moves back and forth for ever. Still (1/2, 1/2)P = (1/2, 1/2).
+M πP = π is a linear equation and does not need a limit. π is also the long-run share of time in each state, and that average does converge.
+L stochastic-t2:s1 stochastic-t2:s16
+T For P = [[0, 1], [1, 0]] started in state 1, find P(state 1 at time 100), and the share of time in state 1.
+A The probability at the even time 100 is 1. The long-run share is 1/2.
+Q stochastic-t1-m-20:B stochastic-t2-m-12:A stochastic-t2-m-18:A gate-statistics-paper-2022-with-an-q016
+
+@ recurrent-absorbing | Recurrent and absorbing
+W A recurrent state is absorbing: once there, the chain stays.
+R A recurrent state is one to which the chain is certain to return; it may leave and come back for ever. An absorbing state is never left.
+Y An absorbing state is the simplest recurrent state, so it becomes the picture of all of them.
+X In a chain that moves between states 1 and 2 at every step, both states are recurrent and neither is absorbing.
+M Recurrent means that the return probability fᵢᵢ is 1. Absorbing means pᵢᵢ = 1. The second gives the first, but not the other way round.
+L stochastic-t4:s1 stochastic-t4:s2
+T P = [[1, 0], [1/3, 2/3]]. Classify both states.
+A State 1 is absorbing, so it is recurrent. State 2 can leave and never return, so it is transient.
+Q stochastic-t4-m-17:D stochastic-t4-m-14:D stochastic-t4-m-02:C stochastic-t1-m-20:D phd-bhu-2021-q054
+
+@ count-wait | Counts and waiting times in a Poisson process
+W The number of events and the time between events both follow the Poisson distribution.
+R The number of events in time t is Poisson with mean λt. The time between events is exponential with mean 1/λ, and the time to the k-th event is gamma.
+Y All of them come from one process with one number λ.
+X At 3 calls per hour the number in 2 hours is 0, 1, 2, … with mean 6. The wait for the next call is any positive time, with mean 20 minutes.
+M The two are linked by one event: the first wait is longer than t exactly when N(t) = 0. So P(T > t) = e^(−λt).
+L stochastic-t5:s4 stochastic-t5:s6
+T Events come at rate 2 per minute. Find P(no event in 3 minutes) and the mean time to the 4th event.
+A e^(−6), about 0.0025, and 4/2 = 2 minutes.
+Q csir-mv-50 j26v-q26-01 j26-id114581 gate-statistics-paper-2020-with-an-q011
+
+@ crude-death-rate | Comparing crude death rates
+W The country with the higher crude death rate has the worse health.
+R The crude rate also depends on the age structure. A country with many old people can have a higher crude rate and still lower risks at every age. Compare standardised rates or life expectancy.
+Y The rate is given per 1,000 people, which looks like a fair comparison.
+X In both countries the young die at 2 and the old at 50 per 1,000 a year. With 10% old the crude rate is 6.8, and with 30% old it is 16.4. The risks are the same.
+M Crude rate = Σ(share of age group × rate of age group). Standardising uses the same shares for both countries, so only the rates can differ.
+L official-t5:s7
+T Country A: 80% young at 2 and 20% old at 60. Country B: 95% young at 3 and 5% old at 80. Find both crude rates, and say which country has the lower risks.
+A A: 1.6 + 12 = 13.6. B: 2.85 + 4 = 6.85. A has the higher crude rate, but the lower risk at both ages.
+Q phd-bhu-2019-88ca-q057:A phd-bhu-2022-q074
+
+@ fertility-replacement | Fertility below replacement
+W When the total fertility rate falls below replacement, the population starts to shrink at once.
+R The population can grow for decades more, because many young people born earlier are still reaching the ages of childbearing. This is population momentum.
+Y "Replacement level" sounds like the point where births equal deaths today.
+X India's total fertility rate is below 2.1, and its population is still growing.
+M Births = women of childbearing age × fertility. A large young generation keeps the first factor high for a long time after the second has fallen.
+L official-t5:s7 official-t5:s8
+T TFR = 2.00, with 900 girls born for every 1,000 boys. Find the gross reproduction rate. Is it above 1?
+A 2.00 × 900/1900 = 0.947. It is below 1: a woman is followed by fewer than one daughter.
+Q phd-bhu-2019-88ca-q054:A phd-bhu-2019-88ca-q061 up-higher-edu-statistics-2026-bc55-q058 official-t5-m-18:D up-higher-edu-statistics-2026-bc55-q052
+
+@ star-matrix-product | A * B and A %*% B in R
+W A * B multiplies two matrices.
+R In R the sign * multiplies element by element. The matrix product is A %*% B.
+Y On paper AB is the matrix product, and * is the usual sign for "times".
+X Let A have the rows (1, 2) and (3, 4). Then A * A has the rows (1, 4) and (9, 16), but A %*% A has the rows (7, 10) and (15, 22).
+M A * B needs equal sizes and gives aᵢⱼbᵢⱼ. A %*% B needs the columns of A to match the rows of B and gives Σₖ aᵢₖbₖⱼ.
+L rprog-t4:s2 rprog-t4:s5
+T A is 2 × 3 and B is 3 × 2. Which of A * B and A %*% B works, and what size does it have?
+A Only A %*% B, a 2 × 2 matrix. A * B stops with an error, because the sizes differ.
+Q j26v-q27-02:A j26v-q27-05:C j26v-q16-08:C
+
+@ sort-order-rank | sort, order, rank and which in R
+W order(x) gives the ordered values, or it gives the rank of each value.
+R sort(x) gives the values in order. order(x) gives the positions from which to take them. rank(x) gives the place of each value. which() gives positions where a condition is TRUE.
+Y In English "order" and "rank" mean nearly the same.
+X For x = c(30, 10, 20): sort(x) is 10 20 30, order(x) is 2 3 1, and rank(x) is 3 1 2.
+M x[order(x)] is always the same as sort(x). Without ties order(order(x)) is the same as rank(x).
+L rprog-t1:s2 rprog-t1:s5
+T x = c(8, 3, 6, 1). Find order(x) and rank(x).
+A order(x) is 4 2 3 1 and rank(x) is 4 2 3 1. Here the two happen to agree.
+Q j26v-q16-01:B j26v-q16-02:AD j26v-q16-03:A j26v-q16-05:B j26v-q48-03:D j26v-q48-05:B j26-q16:B

@@ -1,7 +1,8 @@
 /* ---------- drill ---------- */
-function startDrill(list,i){
+/* back: the set to return to when this one is left (practising a mix-up in the middle of a set) */
+function startDrill(list,i,back){
   if(!list.length){toast("No questions in that set yet");return}
-  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null,log:{},seen:{},sum:false};
+  S.drill={list:list,i:i||0,pick:null,verd:{},wrote:false,checked:false,matched:false,mp:{},sel:null,shown:false,self:null,free:"",err:null,log:{},seen:{},sum:false,back:back||null};
   S.route="bank";location.hash="bank";render();window.scrollTo(0,0);
 }
 function drillHTML(){
@@ -41,7 +42,7 @@ function drillHTML(){
   const wrong=D.shown&&(free?D.self===false:D.pick!==q.answer);
   const writeIn=free?'<label class="fl">Your answer — write it down before you look at the solution</label>'+
     '<textarea id="freeAns" placeholder="θ̂ = … , and the quantity asked is …" style="min-height:76px"'+(D.shown?" readonly":"")+'>'+esc(D.free||"")+'</textarea>':"";
-  return '<div class="hd"><button class="btn sm" data-exit="1">‹ Bank</button>'+
+  return '<div class="hd"><button class="btn sm" data-exit="1">'+(D.back?"‹ Back to your set":"‹ Bank")+'</button>'+
     '<p><b class="qno num">'+esc(refOf(q))+'</b> · '+esc(m?m.name:q.moduleId)+' · '+esc(F.n)+(q.source==="pyq"?" · previous year"+(q.year?" "+esc(String(q.year)):""):"")+(q.pno?" · Q"+esc(String(q.pno)):"")+'</p>'+
     '<div class="sp row tight"><span class="chip dim num">'+(D.i+1)+' / '+total+'</span>'+
       '<button class="btn sm" data-flag="'+esc(progressKeyOf(q))+'">'+(a.f?"★ flagged":"☆ flag")+'</button></div></div>'+
@@ -73,7 +74,7 @@ function drillHTML(){
     (D.shown?
       (q.check?'<div class="expl och"><h4>Check your arithmetic</h4>'+richText(q.check)+'</div>':"")+
       '<div class="expl'+(ok?" ok":"")+'"><h4>'+(free?"Answer":"Why "+esc(q.answer))+'</h4>'+
-        (free?'<b>'+richText(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+(ML?matchKeyHTML(q,free?null:D.pick):"")+verd+learnRow(q)+
+        (free?'<b>'+richText(q.answer)+'</b><br>':"")+(q.explanation?explainQ(q):"No explanation loaded for this question yet.")+'</div>'+(ML?matchKeyHTML(q,free?null:D.pick):"")+verd+(free?"":mixCardHTML(q,D.pick))+learnRow(q)+
       (wrong?'<div style="margin-top:10px"><div class="lbl" style="margin-bottom:5px">Log what went wrong — this builds your error profile</div><div class="row tight">'+
         ERRT.map(e=>'<button class="tog" data-err="'+e[0]+'" aria-pressed="'+(D.err===e[0])+'" title="'+esc(e[1])+'">'+esc(e[1])+'</button>').join("")+'</div></div>':"")+
       askBox("ask-q","Explain it another way",

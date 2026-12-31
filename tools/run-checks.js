@@ -16,6 +16,8 @@ const STEPS = [
   ["tests/content.test.js", 8, true],           // the content tool, against a made-up content set
   ["tools/content.js check", 5],                // the real seed files agree with each other
   ["tools/teach.js check", 1],                  // teaching notes still match their questions, and their arithmetic holds
+  ["tools/misconceptions.js check", 3],         // every common mix-up is complete, and its lessons, options and questions exist
+  ["tests/misconceptions.test.js", 1, true],    // the mix-up tool itself, against made-up entries
   ["tools/coverage.js check", 3],               // every word of the official syllabus has subtopics, and their sections still teach them
   ["tools/state-set.js check", 2],              // the State SET syllabus map: its lessons still teach what it says
   ["tests/coverage.test.js", 4, true],          // the coverage matrix tool itself

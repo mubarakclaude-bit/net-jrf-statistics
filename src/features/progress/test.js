@@ -36,6 +36,10 @@ module.exports = async function (t) {
   await page.waitForFunction(() => S.errs.length === 0);
   expect("the second press clears the log and the view says so", (await page.textContent(view)).includes("Nothing logged yet"));
 
+  await page.click("#mixOpen"); await page.waitForFunction(() => S.route === "f-mixups");
+  expect("it opens the list of common mix-ups", (await page.textContent("#v-f-mixups h1")).trim() === "Common mix-ups");
+  await page.click("#mixups-back"); await page.waitForFunction(() => S.route === "progress");
+
   expect("its tab is the built-in Progress tab and is the current one",
     (await page.locator('#nav [data-tab="progress"]').count()) === 1 && (await page.getAttribute('#nav [data-tab="progress"]', "aria-current")) === "true");
 };

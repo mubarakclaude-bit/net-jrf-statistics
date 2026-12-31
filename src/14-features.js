@@ -15,7 +15,7 @@
      ctx.route                      the route it is shown at: "f-<id>", or the built-in route it replaces (see below)
      ctx.app                        the host interface (version 2), see appApi() below: gate, overall, formatStats, errors,
                                     loadAll, clearErrors, settings.get/set (exam date, target), lessons(), learnProgress(),
-                                    navigate(route), ui helpers and data tables. A feature never touches the app's internal
+                                    mixups(), mixupHTML(id), rich(text), navigate(route), ui helpers and data tables. A feature never touches the app's internal
                                     state S or its global helpers directly.
      ctx.store.get/set/remove(key)  learner data. ONLY the keys declared in feature.json "storage"; each is stored at
                                     data/users/<uid>/features/<id>/<key> (under p/<profile>/ for a non-default profile),
@@ -83,6 +83,11 @@ function appApi(){
     lessons:()=>{const ix=(S.lessonIdx&&S.lessonIdx.topics)||{};   /* every lesson of every subject, as copies: topicId, id, title, moduleId, estMin, scenes, status, version */
       return Object.keys(ix).sort().map(t=>Object.assign({topicId:t},ix[t]))},
     learnProgress:()=>Object.assign({},learnProgress()),
+    /* the common mix-ups of this subject, with how the learner did on their bank questions; mixupHTML draws one as its card,
+       whose lesson and practice buttons the app wires; rich draws a line of text with formulas */
+    mixups:()=>mixups().filter(m=>modById(m.moduleId)).map(m=>Object.assign({id:m.id,name:m.name,moduleId:m.moduleId,moduleName:modById(m.moduleId).name},mixupStats(m))),
+    mixupHTML:id=>{const m=mixups().find(x=>x.id===id);return m?mixupHTML(m):""},
+    rich:t=>richText(t),
     navigate:route=>{if(!routeKnown(route))throw new Error("navigate: '"+route+"' is not a route (known: "+allRoutes().join(", ")+")");location.hash="#"+route},
     ui:Object.freeze({bar:bar,pc:pc,fmtPct:fmtPct,nTag:nTag,modNo:modNo,askBox:askBox}),
     data:Object.freeze({FORDER:FORDER,FMT:FMT,ERRT:ERRT})

@@ -88,7 +88,7 @@ function setSummary(D){
   const by={};idx.forEach(i=>{const id=D.list[i].moduleId,b=by[id]=by[id]||{n:0,c:0};b.n++;if(D.log[i])b.c++});
   const tid={};missed.forEach(i=>lessonsFor(D.list[i]).slice(0,1).forEach(e=>{(tid[e[0]]=tid[e[0]]||{t:e[1],n:0}).n++}));
   const learn=Object.keys(tid).sort((a,b)=>tid[b].n-tid[a].n).slice(0,3),p=pc(right,idx.length);
-  return '<div class="hd"><h1>Set finished</h1><div class="sp"><button class="btn sm" data-exit="1">‹ Bank</button></div></div>'+
+  return '<div class="hd"><h1>Set finished</h1><div class="sp"><button class="btn sm" data-exit="1">'+(D.back?"‹ Back to your set":"‹ Bank")+'</button></div></div>'+
   '<div class="card" style="margin-bottom:12px"><div class="big">'+right+'<small>/'+idx.length+' right</small></div>'+bar(p,p>=80?"ok":p>=60?"mid":"bad")+
     '<p class="note" style="margin-top:8px">'+(idx.length<D.list.length?(D.list.length-idx.length)+" of "+D.list.length+" left unanswered. ":"")+
       (missed.length?"The ones you missed come back as reviews after half a day.":"Nothing missed.")+'</p>'+

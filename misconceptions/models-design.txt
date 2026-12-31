@@ -1,0 +1,287 @@
+# Misconceptions: regression, time series, multivariate analysis, sampling, design and nonparametric tests.
+
+@ r-squared-better | A higher R²
+W The model with the higher R² is the better model.
+R R² never falls when a regressor is added, even a useless one. For models with different numbers of regressors, compare adjusted R² or a similar measure.
+Y R² is the share of variation explained, and more seems better.
+X With 20 observations and 20 free coefficients the fit is perfect, R² = 1, for any linearly independent regressors.
+M A larger model can always set the new coefficient to 0, so its residual sum of squares cannot be larger. Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k) charges for each coefficient.
+L regression-t4:s2 regression-t4:s5
+T n = 21. Model 1 has k = 2 and R² = 0.50. Model 2 has k = 5 and R² = 0.52. Which has the higher adjusted R²?
+A Model 1: 1 − 0.5 × 20/19 = 0.474. Model 2: 1 − 0.48 × 20/16 = 0.40. Model 1.
+Q j26v-id114558-01:D j26v-id114558-02:C j26v-id114558-03:D j26v-id114558-04:D j26v-id114558-05:D j26v-id114558-06:C j26v-id114558-07:D j26v-id114558-08:D j26v-id114558-09:D j26v-q15-04 j26v-q15-07:A
+
+@ heteroscedastic-biased | Unequal variances and bias
+W Heteroscedastic or correlated errors make the least squares estimates biased.
+R If E(u) = 0 given X, least squares stays unbiased. What fails is that it is no longer the best linear unbiased estimator, and that the usual standard errors are wrong.
+Y "An assumption is broken" is heard as "the estimate is wrong".
+X For y = βx + u the estimate is b = β + Σxu/Σx². Its mean is β for any pattern of variances.
+M E(b) = β + (X′X)⁻¹X′E(u) = β uses only E(u) = 0. The variance V(u) enters V(b) = (X′X)⁻¹X′V(u)X(X′X)⁻¹, not E(b).
+L regression-t7:s3 regression-t2:s4
+T Name one thing that is still correct and one that is not when V(u) = σ²V with V ≠ I.
+A Still correct: E(b) = β. Not correct: V(b) = σ²(X′X)⁻¹, and with it the usual t and F tests.
+Q j26v-q12-01:BD j26v-g38-01 j26v-q38-02 regression-t2-m-08:BD regression-t7-m-03:AB
+
+@ collinearity-biased | What multicollinearity harms
+W Near multicollinearity makes the coefficients biased and the predictions useless.
+R The estimates stay unbiased, and predictions inside the range of the data stay good. The harm is a large variance of the single coefficients.
+Y The coefficients can have strange signs and sizes, which looks like bias.
+X Two regressors have correlation 0.99. Then VIF = 1/(1 − 0.9801), about 50, so the variance of each slope is about 50 times as large, yet its mean is still right.
+M V(b_j) = σ²·VIF_j/S_jj with VIF_j = 1/(1 − R_j²). Nothing in E(b) = β needs the regressors to be unrelated; it needs only that X′X has an inverse.
+L regression-t5:s3 regression-t5:s7
+T R_j² = 0.95. Find the VIF, and by how much the standard error grows.
+A VIF = 1/0.05 = 20. The standard error is √20 = 4.47 times as large.
+Q j26-q38 j26v-q38-04:B j26v-g38-03 j26v-q39-03
+
+@ error-residual | Errors and residuals
+W The residuals eᵢ are the errors uᵢ, so they are independent with variance σ².
+R The errors are unknown and belong to the model. The residuals are computed from the fit; they are correlated, and their variances are below σ².
+Y Both are called "the error term", and both are what remains after the line.
+X With an intercept the residuals always add to 0. The errors have no such rule.
+M e = (I − H)u, so V(e) = σ²(I − H) and E(e′e) = (n − k)σ². This is why s² divides by n − k and not by n.
+L regression-t1:s3 regression-t2:s2
+T n = 30, k = 4 and σ² = 2. Find E(u′u) and E(e′e).
+A 30 × 2 = 60 and 26 × 2 = 52.
+Q j26v-q05-02:A j26v-id114559-01:B j26v-id114559-02:A j26v-id114559-03:A j26v-id114559-04:A j26v-id114559-05:B j26v-id114559-06:A j26v-id114559-07:A
+
+@ two-regression-lines | The two regression lines
+W There is one regression line, so the slope of X on Y is one over the slope of Y on X.
+R There are two different lines. Their slopes satisfy b_yx·b_xy = r², so they are reciprocals only when r = ±1.
+Y Solving y = a + bx for x is ordinary algebra, and it gives 1/b.
+X With r = 0.5 and equal standard deviations both slopes are 0.5. The reciprocal of 0.5 is 2.
+M b_yx = r·s_y/s_x and b_xy = r·s_x/s_y. One line makes the vertical distances small, the other the horizontal ones.
+L regression-t2:s16
+T b_yx = 0.8 and b_xy = 0.45. Find r.
+A r² = 0.36 and both slopes are positive, so r = 0.6.
+Q mv-t1-m-11:B j26v-q46-18 iss-statistics-paper-i-2024-q-a98e-q015 iss-statistics-paper-i-2019-q-5fcb-q006 up-higher-edu-statistics-2026-bc55-q083
+
+@ stationary-ergodic | Stationary and ergodic
+W A stationary process is ergodic, so one long series is always enough to find its mean.
+R Stationary means that the distribution, or the mean and covariances, do not change with time. Ergodic for the mean means that the time average converges to the process mean. The second does not follow from the first.
+Y We nearly always see one series only, and we use its average without a second thought.
+X Toss a coin once: Yₜ = 1 for all t if heads, and Yₜ = −1 for all t if tails. The process is stationary with mean 0, but every time average is 1 or −1.
+M For a weakly stationary process, γₖ → 0 is sufficient for ergodicity in the mean, because then Var(Ȳₙ) → 0. In the example γₖ = 1 for every k.
+L timeseries-t9:s1 timeseries-t9:s3
+T Yₜ = A + εₜ, with A ~ N(0, 4) drawn once and εₜ white noise. To what does the time average converge?
+A To the drawn value of A, not to the mean 0. The process is stationary with γₖ = 4 for k ≥ 1, and it is not ergodic for the mean.
+Q j26v-q23-01:A ts-t9-m-01:B ts-t9-m-02:AC
+
+@ acf-pacf-swapped | ACF and PACF
+W The ACF gives the order of an AR model and the PACF gives the order of an MA model.
+R It is the other way round. For an AR(p) the PACF stops after lag p, and for an MA(q) the ACF stops after lag q. The other function dies away slowly.
+Y The two plots look alike, and "autoregressive" and "autocorrelation" begin with the same letters.
+X For yₜ = 0.5yₜ₋₁ + εₜ the ACF is 0.5, 0.25, 0.125, … and never stops, but the PACF is 0.5 at lag 1 and 0 afterwards.
+M In an MA(q), yₜ and yₜ₋ₖ share no shock when k > q, so ρₖ = 0. The PACF at lag k is the last coefficient of a regression on k past values, which is 0 for k > p in an AR(p).
+L timeseries-t2:s3 timeseries-t2:s7
+T The ACF is 0.4 at lag 1 and 0 after it, and the PACF dies away. Which model is it?
+A An MA(1): the ACF stops after lag 1.
+Q j26v-q03-10:D j26v-q03-13:B j26v-q18-06:D j26v-q18-09:C j26v-id114607-01:D j26-id114607:D j26v-id114607-03:A ts-t2-m-01:A ts-t2-m-02:A ts-t2-m-06:B ts-t2-m-16:B ts-t3-m-13:B
+
+@ stationary-invertible | Stationarity and invertibility
+W Stationarity and invertibility are the same condition, or each is checked on both parts of the model.
+R Stationarity depends only on the AR part and invertibility only on the MA part. A pure AR process is always invertible, and a finite MA process is always stationary.
+Y Both conditions ask that the roots of a polynomial lie outside the unit circle.
+X yₜ = εₜ − 2εₜ₋₁ is stationary, because it is a finite sum of shocks, but it is not invertible, because |θ| = 2 > 1.
+M φ(B)yₜ = θ(B)εₜ. Writing yₜ through past shocks needs 1/φ(B) to converge. Writing εₜ through past values needs 1/θ(B) to converge.
+L timeseries-t1:s3 timeseries-t1:s7
+T Classify yₜ = 0.3yₜ₋₁ + εₜ − 1.5εₜ₋₁.
+A Stationary, because 0.3 < 1 in size, and not invertible, because 1.5 > 1.
+Q j26v-id114603-01:B j26-id114603:A j26v-q18-07:B j26v-q18-10:A ts-t1-m-05:A ts-t1-m-06:B ts-t1-m-15:AC
+
+@ weak-strict | Weak and strict stationarity
+W Weak stationarity means that the whole distribution stays the same over time.
+R Weak stationarity fixes only the mean, the variance and the covariances. Strict stationarity fixes every joint distribution. For a Gaussian process the two agree.
+Y The word "stationary" alone is used for both.
+X Independent values that are N(0, 1) at odd times and (exponential with mean 1) − 1 at even times have the same mean 0 and variance 1. The process is weakly but not strictly stationary.
+M A normal law is fixed by its mean and covariances, so equal first and second moments give equal distributions. For other laws they do not. Strict gives weak only when the variance is finite.
+L timeseries-t6:s7
+T The Yₜ are independent, each with the Cauchy distribution. Is the process strictly stationary? Weakly?
+A Strictly yes, because all joint distributions are the same. Weakly no, because the mean and the variance do not exist.
+Q ts-t6-m-11:A j26v-q23-01
+
+@ arima-orders | The three numbers in ARIMA(p, d, q)
+W The first number, or the sum p + d, tells how often to difference the series.
+R Only the middle number d counts the differences. p is the AR order and q is the MA order of the differenced series.
+Y The three numbers stand together without labels, and a unit root hides inside the AR part.
+X yₜ = 1.4yₜ₋₁ − 0.4yₜ₋₂ + εₜ looks like an AR(2). But 1 − 1.4B + 0.4B² = (1 − B)(1 − 0.4B), so it is an ARIMA(1, 1, 0).
+M φ(B)(1 − B)ᵈyₜ = θ(B)εₜ. Every root B = 1 of the full AR polynomial moves from the AR order into d.
+L timeseries-t5:s1 timeseries-t5:s2
+T Name the model (1 − B)²(1 − 0.4B)yₜ = εₜ.
+A ARIMA(1, 2, 0): two differences, one AR term.
+Q j26v-q18-05:A j26v-id114606-01:A j26-id114606:A j26v-q23-04:D j26v-q23-09
+
+@ partial-simple | Simple and partial correlation
+W If r₁₂ is large, X₁ and X₂ are still related when X₃ is held fixed.
+R r₁₂ and r₁₂.₃ answer different questions. The partial correlation can be 0, or can even have the opposite sign.
+Y Both are correlations between the same two variables.
+X r₁₃ = 0.8, r₂₃ = 0.8 and r₁₂ = 0.64. Then r₁₂.₃ = 0: X₃ explains the whole relation.
+M r₁₂.₃ = (r₁₂ − r₁₃r₂₃)/√[(1 − r₁₃²)(1 − r₂₃²)]. The product r₁₃r₂₃ is the part of the relation that runs through X₃.
+L multivariate-t2:s2 multivariate-t2:s3
+T All three correlations are 0.6. Find r₁₂.₃.
+A (0.6 − 0.36)/(1 − 0.36) = 0.24/0.64 = 0.375.
+Q j26v-q12-05:D j26v-q12-12:C j26v-q24-02:B j26v-q24-04:D j26v-q24-03:A j26v-q24-05:C mv-t1-m-15:A
+
+@ marginal-conditional | Marginal and conditional variance
+W The variance of Y stays the same when X is known, or it depends on the value of x.
+R For a joint normal pair Var(Y | X = x) = σ_Y²(1 − ρ²). It is below σ_Y² unless ρ = 0, and it is the same for every x.
+Y The conditional mean does change with x, so either nothing or everything is expected to change.
+X σ_Y² = 25 and ρ = 0.6. Knowing X reduces the variance from 25 to 16, whether x is large or small.
+M In blocks, V(X₂ | X₁) = Σ₂₂ − Σ₂₁Σ₁₁⁻¹Σ₁₂. The marginal variance is Σ₂₂ alone; the second term is what X₁ explains.
+L multivariate-t1:s1 multivariate-t1:s5
+T Var(X) = 4, Var(Y) = 9 and Cov(X, Y) = 2 for a normal pair. Find Var(Y | X).
+A 9 − 2²/4 = 8.
+Q mv-t1-m-03:A mv-t1-m-06:C mv-t1-m-10:C mv-t1-m-16:A mv-t1-m-18:C j26v-q44-08:B
+
+@ mle-covariance-divisor | Divisor n or n − 1
+W The maximum likelihood estimate of a variance divides by n − 1, or var() in R divides by n.
+R Maximum likelihood divides by n and is biased. The unbiased estimate divides by n − 1.
+Y Calculators, R and most formulas for S² use n − 1, so it is taken to be the only version.
+X The deviations are −1, 0 and 1. The MLE is 2/3 and the unbiased estimate is 2/2 = 1.
+M E[Σ(Xᵢ − X̄)²] = (n − 1)σ², because one degree of freedom goes to the estimated mean. Maximising the likelihood gives the divisor n and ignores this loss.
+L multivariate-t7:s2 multivariate-t7:s6
+T A sample of 5 has Σ(xᵢ − x̄)² = 20. Give both estimates, and what var() in R returns.
+A The MLE is 4 and the unbiased estimate is 5. R returns 5.
+Q w1c28:BC j26v-q37-08:D j26v-q48-06:A mv-t7-m-11:B mv-t7-m-17:A
+
+@ strata-clusters | Strata and clusters
+W Good clusters are like good strata: the units inside each should be alike.
+R Strata should be alike inside and different from each other. Clusters should be the opposite: each cluster a small copy of the whole population.
+Y Both methods divide the population into groups.
+X Take 30 households. If all 10 households of a village have the same income, a sample of 3 villages holds only 3 different facts, not 30.
+M A stratified sample takes units from every stratum, so only the variation within strata remains. A cluster sample takes only some clusters, so the variation between clusters remains; it is 1 + (M − 1)ρ times as large as for simple random sampling of equal size.
+L sampling-t2:s2s2 sampling-t4:s1
+T Clusters have M = 11 units and intraclass correlation 0.2. Find the design effect.
+A 1 + 10 × 0.2 = 3: the variance is three times that of a simple random sample of the same size.
+Q phd-bhu-2022-q057:B sampling-t4-m06:A sampling-t2-m01:B
+
+@ with-without-replacement | With and without replacement
+W The variance of the sample mean is the same whether or not units are replaced.
+R Without replacement the variance is smaller, by the factor (N − n)/(N − 1). The two are nearly equal only when n is a small part of N.
+Y The sample mean is unbiased in both cases, and for a very large population the formulas agree.
+X Draw all N units without replacement. The sample mean is then exactly the population mean and its variance is 0, not σ²/N.
+M With replacement V(ȳ) = σ²/n. Without it V(ȳ) = (1 − n/N)S²/n, where S² has the divisor N − 1. Two draws without replacement have a negative covariance.
+L sampling-t10:s10s4 sampling-t10:s10s5
+T N = 100, n = 20 and S² = 50. Find V(ȳ) without replacement.
+A (1 − 0.2) × 50/20 = 2.
+Q gdc-2026-q092:A j26v-id114533-01:BC j26-id114533:C iss-statistics-paper-i-2026-q-8a2a-q034 sampling-t10-m06:C sampling-t10-m08:A sampling-t10-m12:AB
+
+@ hansen-horvitz | Hansen–Hurwitz and Horvitz–Thompson
+W The two estimators are the same thing with different letters.
+R Hansen–Hurwitz is for draws with replacement and uses pᵢ, the chance on one draw. Horvitz–Thompson uses πᵢ, the chance that the unit is in the sample at all, and it is the one to use without replacement.
+Y Both divide y by a selection chance, and both are used with probability proportional to size.
+X Under simple random sampling without replacement pᵢ = 1/N but πᵢ = n/N, which is n times as large.
+M Hansen–Hurwitz is (1/n)Σyᵢ/pᵢ and Horvitz–Thompson is Σyᵢ/πᵢ. With a fixed size n without replacement the πᵢ add to n, while the pᵢ add to 1.
+L sampling-t6:s3 sampling-t1:s3
+T N = 50 and n = 5, simple random sampling without replacement. The sampled values add to 40. Give the Horvitz–Thompson total.
+A πᵢ = 0.1, so the total is 40/0.1 = 400.
+Q j26v-q08-01:A j26v-q08-08:D sampling-t6-m03:A sampling-t6-m04:A sampling-t6-m11:C
+
+@ sampling-error | Sampling and non-sampling error
+W A wrong answer, a missing household or a typing mistake is a sampling error, and a larger sample repairs it.
+R Sampling error comes only from seeing a part of the population. All the rest is non-sampling error; it can be present in a full census and does not become smaller as n grows.
+Y "Sampling error" sounds like "an error made while sampling".
+X If a question makes everybody report an age 2 years too low, a census of all people is still 2 years wrong.
+M Mean square error = variance + bias². The variance falls like 1/n. The bias from bad questions or non-response stays.
+L sampling-t8:s1 sampling-t8:s7
+T The variance is 100/n and the bias is 3. Find the mean square error for n = 25 and for n = 10000.
+A 4 + 9 = 13 and 0.01 + 9 = 9.01. After a point a larger sample changes almost nothing.
+Q sampling-t8-m05:B sampling-t8-m06:D sampling-t8-m08:C sampling-t8-m11:B phd-bhu-2019-88ca-q065:A official-t5-m-20:A
+
+@ ratio-always-better | The ratio estimator
+W The ratio estimator is unbiased, and it is always better than the sample mean.
+R Under simple random sampling it has a bias of order 1/n. It is better than ȳ only when y is nearly proportional to x, which needs ρ > C_x/(2C_y).
+Y Extra information seems as if it could only help.
+X If x and y are unrelated, multiplying ȳ by X̄/x̄ adds the noise of x̄ and gains nothing.
+M To first order V(ȳ_R) is proportional to C_y² + C_x² − 2ρC_xC_y, and V(ȳ) to C_y². The first is smaller when 2ρC_y > C_x. Under Midzuno sampling the estimator is exactly unbiased.
+L sampling-t3:s3 sampling-t3:s7
+T C_x = 0.3, C_y = 0.2 and ρ = 0.7. Is the ratio estimator better than ȳ?
+A C_x/(2C_y) = 0.75, which is above 0.7. No.
+Q syl-mz-03:B gdc-2026-q116 j26v-id114533-02
+
+@ randomisation-local-control | The three principles of design
+W The three principles do the same job; for example, randomisation reduces the error variance.
+R Local control (blocking) reduces the error variance. Randomisation protects against bias and makes the tests valid. Replication gives an estimate of the error and makes the means more exact.
+Y The three are always named together, as if they did one job.
+X A field is wetter at one end. Randomising plots over the whole field leaves this difference in the error. Blocks across the field take it out.
+M Var(treatment mean) = σ²/r. Replication changes r, blocking makes σ² smaller, and randomisation changes neither.
+L design-t5:s1 design-t5:s2
+T Which principle does a completely randomised design not use?
+A Local control: it has no blocks.
+Q design-t1-m-12:A j26v-id114534-01:A j26-id114534:AB j26v-id114534-02 j26v-id114534-03:A
+
+@ error-df-blocks | Degrees of freedom of the error
+W The error degrees of freedom are N − t in every design.
+R N − t is right only for a completely randomised design. Blocks, rows, columns and covariates each take their own degrees of freedom out of the error.
+Y The one-way table is learned first.
+X 4 treatments in 6 blocks: the error has 24 − 1 − 3 − 5 = 15 degrees of freedom, not 24 − 4 = 20.
+M The total N − 1 is shared among the sources in the model. In a randomised block design the error has (t − 1)(b − 1), and in a t × t Latin square (t − 1)(t − 2).
+L design-t2:s4 design-t1:s7
+T Give the error degrees of freedom of a 5 × 5 Latin square and of 5 treatments in 5 blocks.
+A 4 × 3 = 12 and 4 × 4 = 16.
+Q j26v-id114527-01:A j26v-id114527-02:B j26v-id114527-03:A j26v-id114527-04:A j26v-id114527-05:A j26v-id114527-06:B j26v-id114527-07:A j26v-id114527-08:A syl-ac-02
+
+@ main-effect-interaction | Main effects when factors interact
+W The main effect of A tells what A does at every level of B.
+R The main effect is an average over the levels of B. With an interaction the effect of A changes with B, so the average can hide it.
+Y Without interaction the main effect really is the effect everywhere, and that case comes first.
+X A raises the yield by 6 at low B and lowers it by 6 at high B. The main effect of A is 0, yet A matters at both levels.
+M In a 2² design A = [(ab − b) + (a − (1))]/2 and AB = [(ab − b) − (a − (1))]/2: the average and half the difference of the two simple effects.
+L design-t3:s2 design-t3:s3
+T The means are (1) = 9, a = 13, b = 11 and ab = 19. Find A and AB.
+A The simple effects are 4 and 8, so A = 6 and AB = 2 with the divisor 2. As a plain difference of the simple effects the interaction is 4.
+Q design-t3-m-02:AC design-t3-m-04:B
+
+@ bibd-r-lambda | r and λ in a BIBD
+W r and λ both count replications, so either may be used, or λ/r is the efficiency.
+R r counts the blocks that contain one given treatment. λ counts the blocks that contain two given treatments together. The efficiency is λv/(rk).
+Y Both are small whole numbers in the same list of parameters.
+X For v = 4, b = 6, r = 3, k = 2 and λ = 1 each treatment is in 3 blocks, but each pair meets only once.
+M Count the partners of one treatment: r(k − 1) = λ(v − 1). A difference of two treatments has variance 2kσ²/(λv), not 2σ²/r.
+L design-t4:s1 design-t4:s17
+T v = 7, r = 3 and k = 3. Find λ and the efficiency.
+A λ = 3 × 2/6 = 1, and the efficiency is 1 × 7/(3 × 3) = 7/9.
+Q syl-be-01:C syl-be-02:AC
+
+@ confounding-kinds | Complete and partial confounding
+W When an interaction is confounded, all information on it is lost in every design.
+R In complete confounding the same effect is mixed with blocks in every replicate, and it is lost. In partial confounding a different effect is given up in each replicate, so each can be estimated from the others.
+Y A single replicate looks the same in both cases.
+X In a 2³ design with four replicates, confound AB, AC, BC and ABC once each. Every interaction is then estimated from 3 of the 4 replicates.
+M An effect that is free of blocks in r − 1 of r replicates keeps the share (r − 1)/r of the information.
+L design-t6:s1 design-t6:s2
+T ABC is confounded in 1 of 3 replicates. What share of the information on ABC is kept?
+A 2/3, called the relative information.
+Q design-t6-m-04:A design-t6-m-12:A phd-bhu-2022-q047
+
+@ paired-independent | Paired and independent samples
+W Two columns of numbers are always compared with a two-sample test, such as Mann–Whitney or the two-sample t test.
+R If each value in one column belongs with one value in the other, use the differences: the paired t test, the sign test or the Wilcoxon signed-rank test.
+Y The data table looks the same in both cases.
+X Ten patients are measured before and after a drug. The differences between patients are large and the change is small. The pairing removes the first and shows the second.
+M Var(X̄ − Ȳ) = (σ₁² + σ₂² − 2ρσ₁σ₂)/n for pairs. The independent formula leaves out the last term, and for a positive ρ it is too large.
+L nonparam-t2:s1 nonparam-t1:s1
+T σ₁ = σ₂ = 5, ρ = 0.8 and n = 10 pairs. Find the variance of the mean difference, and what the independent formula gives.
+A (25 + 25 − 40)/10 = 1, against 50/10 = 5.
+Q j26v-q42-08:C j26-id114554:BC j26v-id114554-01:A
+
+@ sign-signed-rank | The sign test and the signed-rank test
+W The sign test and the Wilcoxon signed-rank test use the same information and need the same assumptions.
+R The sign test uses only whether each difference is positive or negative. The signed-rank test also uses the order of their sizes, and it needs the differences to be symmetric.
+Y Both begin by finding the signs of the same differences.
+X The differences are +10, +9, +8 and −1. The sign test sees 3 plus and 1 minus. The signed-rank test also sees that the minus is the smallest: W⁻ = 1 out of 10.
+M The number of plus signs is Binomial(n, 1/2). W⁺ has mean n(n + 1)/4, and this value rests on each rank being plus or minus with equal chance, which is where symmetry comes in.
+L nonparam-t2:s3 nonparam-t2:s7
+T The differences are 3, −1, 4 and 6. Find the number of plus signs and W⁺.
+A 3 plus signs. The ranks of the sizes are 2, 1, 3 and 4, so W⁺ = 2 + 3 + 4 = 9.
+Q j26v-q42-08
+
+@ pearson-spearman | Pearson's r and Spearman's rank correlation
+W A rank correlation of 1 means that the points lie on a straight line.
+R Spearman's coefficient is 1 whenever y always rises with x, on any curve. Pearson's r is ±1 only for a straight line.
+Y Both are called a correlation, and both run from −1 to 1.
+X For x = 1, 2, 3 and y = 1, 10, 100 the ranks agree, so Spearman gives 1, but r is about 0.90.
+M Spearman's coefficient is Pearson's r computed from the ranks. The ranks keep the order and forget the distances.
+L nonparam-t4:s3
+T x = 1, 2, 3, 4 and y = x³. Give Spearman's coefficient, and say whether r = 1.
+A Spearman's coefficient is 1. r is below 1, because the points lie on a curve; it is about 0.95.
+Q csir-mv-28:D j26v-q35-12 csir-mv-09:A
