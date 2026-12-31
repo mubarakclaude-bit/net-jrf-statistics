@@ -559,6 +559,12 @@ function wireAll(){
     if(timed)S.mock.tick=setInterval(()=>{const c=$("#mkClock");if(!c||!S.mock||S.mock.done)return;
       const l=S.mock.budget-(now()-S.mock.t0)/1000;c.textContent=(l<0?"+":"")+hhmm(Math.abs(l));c.classList.toggle("over",l<0)},1000);
     render();window.scrollTo(0,0)};
+  one("#mixStart",async e=>{const b=V.querySelector("#mixStart");b.disabled=true;b.textContent="Loading questions…";
+    await ensure(mixedSets());
+    const list=buildMixed(MIXN);
+    if(!list.length){b.disabled=false;b.textContent="Start mixed-topic test";toast("The questions did not load. Try again.");return}
+    S.mock={list:list,i:0,ans:{},t0:now(),timed:false,budget:0,pass:80,scope:"mixed",done:false};
+    render();window.scrollTo(0,0)});
   if(S.mock&&!S.mock.done){const M=S.mock;
     on("[data-mopt]",e=>{M.ans[M.i]=e.dataset.mopt;if(M.i<M.list.length-1)M.i++;render()});
     on("[data-mnav]",e=>{M.i=cl(M.i+ +e.dataset.mnav,0,M.list.length-1);render()});

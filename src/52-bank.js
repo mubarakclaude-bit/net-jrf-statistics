@@ -217,11 +217,17 @@ function optNotesHTML(q){
   const N=q.optNotes||{},L=Object.keys(N).filter(l=>l!==q.answer).sort();if(!L.length)return "";
   return '<div class="xwhy"><h5>Why the others are wrong</h5>'+L.map(l=>'<div class="xwn"><b>'+l+'</b><div><span class="xo">'+richText((q.options||[])["ABCD".indexOf(l)]||"")+'</span><p>'+richText(N[l])+'</p></div></div>').join("")+'</div>';
 }
+/* a question that joins two topics: what each of them brings to the solution (q.parts, written with the question) */
+function partsHTML(q){
+  const P=(q&&q.parts)||[];if(!P.length)return "";
+  const T=(S.lessonIdx&&S.lessonIdx.topics)||{};
+  return '<div class="xparts"><h5>How the topics work together</h5>'+P.map(p=>'<div><b>'+(topNo(p.topic)?esc(topNo(p.topic))+" · ":"")+esc((T[p.topic]&&T[p.topic].title||p.topic).replace(/^\d+\.\d+ — /,""))+'</b><p>'+richText(p.gives)+'</p></div>').join("")+'</div>';
+}
 function examLine(q,c){
   const T=((S.lessonIdx&&S.lessonIdx.topics)||{})[c.topic],e=(T&&T.exams)||{},k=Object.keys(e);
   const line=(h,t)=>t?'<p class="xexam"><b>'+h+':</b> '+t+'</p>':"";
   // where this question came from, which exams have really asked the topic, and whose syllabus names it are three different claims
-  return line("This question",q.source==="mastery"?"written for this lesson, not from a past paper.":q.setLabel?esc(q.setLabel)+".":"")+
+  return line("This question",q.source==="mastery"?"written for this lesson, not from a past paper.":q.parts?"new practice that joins two topics, not from a past paper.":q.setLabel?esc(q.setLabel)+".":"")+
     line("Asked before",k.length?k.map(x=>esc(x)+" ("+e[x]+")").join(", ")+". Real past questions on this topic in this bank.":"")+
     line("On the syllabus of",(c.on||[]).filter(n=>!setExam(n)).map(esc).join(", ").replace(/.$/,"$&."))+line("State SET",setLine(c.on||[]));
 }
@@ -268,7 +274,7 @@ function explainQ(q){
   // when there are steps, a long derivation is there for whoever wants it, not in the way of whoever does not
   const fold=w.steps.length&&x.body.length>LONGBODY;
   const paras=()=>explParas(q.explanation).map(p=>'<p>'+displayText(p)+'</p>').join("");
-  return introHTML(q)+idea.map(t=>'<p class="xidea">'+richText(t[1])+'</p>').join("")+(fold?"":richText(x.body))+workHTML(q)+answerLine(q)+doubtHTML(q)+elimHTML(q)+vizHTML(q)+optNotesHTML(q)+
+  return introHTML(q)+idea.map(t=>'<p class="xidea">'+richText(t[1])+'</p>').join("")+(fold?"":richText(x.body))+workHTML(q)+answerLine(q)+partsHTML(q)+doubtHTML(q)+elimHTML(q)+vizHTML(q)+optNotesHTML(q)+
     notes.map(t=>'<div class="xtag '+XTAGS[t[0]]+'"><b>'+t[0]+'</b>'+richText(t[1])+'</div>').join("")+
     (fold?'<details class="xfull"><summary>Read the full derivation</summary>'+paras()+'</details>':"")+
     examHTML(q)+

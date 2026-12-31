@@ -1,0 +1,100 @@
+{
+ "moduleId": "stochastic",
+ "topicId": null,
+ "source": "variant",
+ "label": "Stochastic processes with another topic — mixed practice",
+ "count": 2,
+ "joins": [
+  "stochastic",
+  "maths",
+  "inference"
+ ],
+ "items": [
+  {
+   "id": "mix-stochastic-1",
+   "format": "single",
+   "topic": "stochastic-t1 · maths-t2",
+   "diff": "moderate",
+   "stem": "A Markov chain on states 1 and 2 has transition matrix P = [[0.7, 0.3], [0.2, 0.8]], one row for each state. Its eigenvalues are 1 and 0.5. Starting in state 1, what is the probability of being in state 1 after 3 steps?",
+   "options": [
+    "0.343",
+    "0.475",
+    "0.4",
+    "0.55"
+   ],
+   "answer": "B",
+   "explanation": "p₁₁(n) = 0.4 + 0.6(0.5)ⁿ, where 0.4 is the long-run probability and 0.5 is the second eigenvalue. For n = 3 this is 0.4 + 0.075 = 0.475.",
+   "parts": [
+    {
+     "topic": "stochastic-t1",
+     "gives": "The n-step probabilities are the entries of the matrix power Pⁿ."
+    },
+    {
+     "topic": "maths-t2",
+     "gives": "The eigenvalues give that power without multiplying: 1 gives the long-run part, and 0.5ⁿ is how fast the start is forgotten."
+    }
+   ],
+   "concept": "stochastic-t1.nstep",
+   "asked": "Write the n-step probability with the two eigenvalues, then put n = 3.",
+   "work": [
+    "Every entry of Pⁿ has the form a + b × 0.5ⁿ, because the eigenvalues are 1 and 0.5.",
+    "As n grows, p₁₁(n) tends to a, the stationary probability 0.2/(0.2 + 0.3) = 0.4.",
+    "At n = 0, p₁₁ = 1, so b = 0.6.",
+    "p₁₁(3) = 0.4 + 0.6 × 0.125 = 0.475."
+   ],
+   "optNotes": {
+    "A": "This is the chance of never leaving state 1 in 3 steps. The chain may leave and come back.",
+    "C": "This is the long-run probability. After 3 steps the start still matters.",
+    "D": "This is the probability after 2 steps."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  },
+  {
+   "id": "mix-stochastic-2",
+   "format": "single",
+   "topic": "stochastic-t5 · inference-t3",
+   "diff": "moderate",
+   "stem": "Events follow a Poisson process with unknown rate λ per hour. Watching stops at the 5th event, which comes after T = 10 hours. Which value does the unbiased estimator of λ of the form c/T give?",
+   "options": [
+    "0.5",
+    "2",
+    "2.5",
+    "0.4"
+   ],
+   "answer": "D",
+   "explanation": "T is the 5th waiting time, a gamma variable with E(1/T) = λ/4. So 4/T is unbiased, and its value is 4/10 = 0.4.",
+   "parts": [
+    {
+     "topic": "stochastic-t5",
+     "gives": "The waiting time to the 5th event of a Poisson process is a gamma variable."
+    },
+    {
+     "topic": "inference-t3",
+     "gives": "Being unbiased is about the mean of 1/T, and the mean of 1/T is not 1 over the mean of T. That is why 4 replaces 5."
+    }
+   ],
+   "concept": "stochastic-t5.poisson",
+   "asked": "Find the distribution of the waiting time T, then choose c so that E(c/T) = λ.",
+   "work": [
+    "The time of the 5th event is the sum of 5 independent exponential gaps, so T is gamma with shape 5 and rate λ.",
+    "For shape 5, E(1/T) = λ/(5 − 1) = λ/4.",
+    "So c = 4 makes E(c/T) = λ.",
+    "The estimate is 4/10 = 0.4."
+   ],
+   "optNotes": {
+    "A": "This is the maximum likelihood estimate 5/T. Its mean is 5λ/4, which is too large.",
+    "B": "This is the average gap between events, which estimates 1/λ.",
+    "C": "This is 10/4 upside down. The 4 belongs on top."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  }
+ ]
+}
