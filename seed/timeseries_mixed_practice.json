@@ -1,0 +1,99 @@
+{
+ "moduleId": "timeseries",
+ "topicId": null,
+ "source": "variant",
+ "label": "Time series with another topic — mixed practice",
+ "count": 2,
+ "joins": [
+  "timeseries",
+  "probability",
+  "multivariate"
+ ],
+ "items": [
+  {
+   "id": "mix-timeseries-1",
+   "format": "single",
+   "topic": "timeseries-t4 · probability-t6",
+   "diff": "moderate",
+   "stem": "Xₜ = 0.6Xₜ₋₁ + eₜ is stationary, and the eₜ are independent normal with mean 0 and variance 16. With Z standard normal, P(Xₜ > 5) equals which of these?",
+   "options": [
+    "P(Z > 1)",
+    "P(Z > 1.25)",
+    "P(Z > 0.5)",
+    "P(Z > 0.79)"
+   ],
+   "answer": "A",
+   "explanation": "The stationary variance is 16/(1 − 0.36) = 25. So Xₜ is N(0, 25), and P(Xₜ > 5) = P(Z > 1).",
+   "parts": [
+    {
+     "topic": "timeseries-t4",
+     "gives": "Stationarity gives the variance of the series from φ and the variance of the shocks."
+    },
+    {
+     "topic": "probability-t6",
+     "gives": "With the variance known, the normal distribution turns the question into one about Z."
+    }
+   ],
+   "concept": "timeseries-t4.acvf",
+   "asked": "Find the variance of the series itself, then standardise 5.",
+   "work": [
+    "A stationary AR(1) has variance σ²/(1 − φ²) = 16/0.64 = 25.",
+    "Xₜ is a sum of normal shocks, so it is N(0, 25), with standard deviation 5.",
+    "P(Xₜ > 5) = P(Z > 5/5) = P(Z > 1)."
+   ],
+   "optNotes": {
+    "B": "This uses the standard deviation 4 of the shock eₜ. The series itself varies more.",
+    "C": "This is the probability when Xₜ₋₁ = 5 is known. Nothing is given about the past here.",
+    "D": "This divides 16 by 1 − 0.6. The variance divides by 1 − 0.6²."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  },
+  {
+   "id": "mix-timeseries-2",
+   "format": "single",
+   "topic": "timeseries-t4 · multivariate-t3",
+   "diff": "moderate",
+   "stem": "Xₜ = eₜ + 0.5eₜ₋₁, where the eₜ are uncorrelated with mean 0 and variance 1. What is the variance of the average of four consecutive values, (X₁ + X₂ + X₃ + X₄)/4?",
+   "options": [
+    "0.3125",
+    "0.40625",
+    "0.5625",
+    "0.5"
+   ],
+   "answer": "D",
+   "explanation": "γ₀ = 1.25 and γ₁ = 0.5, and later covariances are 0. The variance is [4 × 1.25 + 2 × 3 × 0.5]/16 = 8/16 = 0.5.",
+   "parts": [
+    {
+     "topic": "timeseries-t4",
+     "gives": "The autocovariances say how much each value varies and how it moves with its neighbours."
+    },
+    {
+     "topic": "multivariate-t3",
+     "gives": "The variance of a sum is a′Σa: all the variances, plus twice each covariance."
+    }
+   ],
+   "concept": "multivariate-t3.covariance",
+   "asked": "Find the variance and the covariance of neighbours, then add up all the terms of the variance of a sum.",
+   "work": [
+    "The variance is γ₀ = 1 + 0.5² = 1.25.",
+    "Neighbours share one shock, so γ₁ = 0.5. Values two or more apart share none.",
+    "The sum has variance 4 × 1.25 + 2 × 3 × 0.5 = 5 + 3 = 8, because there are 3 neighbouring pairs.",
+    "The average has variance 8/16 = 0.5."
+   ],
+   "optNotes": {
+    "A": "This is γ₀/4, which would be right if the four values were uncorrelated.",
+    "B": "Each covariance is counted once. In the variance of a sum it appears twice.",
+    "C": "This counts 4 neighbouring pairs. Four values in a row have 3."
+   },
+   "checked": {
+    "status": "verified",
+    "how": "computed",
+    "on": "2026-12-31"
+   }
+  }
+ ]
+}
