@@ -37,10 +37,13 @@ function check(entries, find, L = library()) {
     const den = x => L.VDENS[st.d].f(x, st.a), cdf = x => L.VDENS[st.d].F(x, st.a);
     const cond = u => L.rgInfo(st).slice.c(u), rel = t => L.lkInfo(st).rel(t);
     if (e.viz.type === "region" && Math.abs(L.rgInfo(st).R.total - 1) > 1e-4) bad("the joint density does not add to 1 but to " + L.rgInfo(st).R.total);
-    if (st.d === "lines" && Math.abs(cdf(1e9) - 1) > 1e-9) bad("the area under the density is not 1");
+    if ((st.d === "lines" || st.d === "poly") && Math.abs(cdf(1e9) - 1) > 1e-9) bad("the area under the density is not 1");
     if (st.P && st.P.some(r => Math.abs(r.reduce((a, b) => a + b, 0) - 1) > 1e-9)) bad("a row of the matrix does not add to 1");
     if (st.d === undefined && st.a && e.viz.type === "branch" && Math.abs(st.a.reduce((a, b) => a + b, 0) - 1) > 1e-9) bad("the offspring chances do not add to 1");
     if (st.pr && Math.abs(st.pr.reduce((a, b) => a + b, 0) - 1) > 1e-9) bad("the causes' probabilities do not add to 1");
+    if (e.viz.type === "bvn" && !(st.v[0] > 0 && st.v[1] > 0 && st.c * st.c < st.v[0] * st.v[1])) bad("the variances and the covariance do not fit together");
+    if (e.viz.type === "anova" && [st.df, st.ss, st.to].some(a => a && a.length !== st.src.length)) bad("give one number for each source");
+    if (e.viz.type === "fit" && st.x.length !== st.y.length) bad("give one y for each x");
     const k = "ABCD".indexOf(q.answer), key = q.options && q.options.length && k >= 0 && q.answer.length === 1 ? q.options[k] : q.answer;
     try { const got = teach.calc(e.is, { v, f, post, pi, step, hit, den, cdf, cond, rel }); if (!teach.matches(got, key)) bad("the check gives " + JSON.stringify(got) + " but the keyed answer is " + key); } catch (x) { bad(e.is + ": " + x.message); }
   }

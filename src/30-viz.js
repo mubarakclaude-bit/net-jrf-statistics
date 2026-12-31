@@ -1563,7 +1563,7 @@ VIZ["scatter-fit"]={
 function vnum(x){if(typeof x==="number")return x;const m=String(x).split("/");return m.length===2?+m[0]/+m[1]:+x}
 /* four decimals, or three figures for a small number, which must not read as 0 */
 function vtiny(x){const y=Math.abs(x);return y>1e-9&&y<0.001?x.toFixed(2-Math.floor(Math.log10(y))).replace(/0+$/,""):String(+x.toFixed(4))}
-function vval(x){const f=vfrac(x);return Math.abs(x)>1e-9&&Math.abs(x)<0.001?vtiny(x):f.indexOf("/")<0?f:f.length>9?vtiny(x):f+" = "+vtiny(x)}
+function vval(x){const f=vfrac(x);return (Math.abs(x)>1e-9&&Math.abs(x)<0.001?vtiny(x):f.indexOf("/")<0?f:f.length>9?vtiny(x):f+" = "+vtiny(x)).replace(/-/g,"−")}
 const VDIST={
  // n, p: the number of successes in n trials
  binom:{name:"binomial",par:[["n","number of trials n",1,40,1],["p","chance of success p",0.02,0.98,0.01]],lo:()=>0,hi:a=>a[0],f:(k,a)=>binpmf(k,a[0],a[1]),mean:a=>a[0]*a[1],vari:a=>a[0]*a[1]*(1-a[1])},
@@ -1642,6 +1642,9 @@ const VDENS={
  // straight pieces: from, height there, to, height there, and so on
  lines:{f:(x,a)=>{for(let i=a.length-4;i>=0;i-=4)if(x>=a[i]&&x<=a[i+2])return a[i+1]+(a[i+3]-a[i+1])*(x-a[i])/(a[i+2]-a[i]);return 0},F:(x,a)=>{let s=0;for(let i=0;i<a.length;i+=4){const u=Math.min(x,a[i+2]);if(u>a[i]){const h=a[i+1]+(a[i+3]-a[i+1])*(u-a[i])/(a[i+2]-a[i]);s+=(u-a[i])*(a[i+1]+h)/2}}return s},span:a=>{const l=a[0],h=a[a.length-2];return [l-(h-l)*0.06,h+(h-l)*0.06]},
   mom(a,k){let s=0;for(let i=0;i<a.length;i+=4){const l=a[i],w=a[i+2]-l,g=u=>Math.pow(l+w*u,k)*(a[i+1]+(a[i+3]-a[i+1])*u),r=Math.sqrt(0.6)/2;s+=w*(5*g(0.5-r)+8*g(0.5)+5*g(0.5+r))/18}return s},mean(a){return this.mom(a,1)},sd(a){return Math.sqrt(this.mom(a,2)-Math.pow(this.mom(a,1),2))}},
+ // from, to, then the polynomial's coefficients, constant term first
+ poly:{at:(a,x)=>{let s=0;for(let i=a.length-1;i>=2;i--)s=s*x+a[i];return s},in:(a,x,k)=>{let s=0;for(let i=2;i<a.length;i++)s+=a[i]*(Math.pow(x,i-1+k)-Math.pow(a[0],i-1+k))/(i-1+k);return s},
+  f(x,a){return x<a[0]||x>a[1]?0:this.at(a,x)},F(x,a){return x<=a[0]?0:this.in(a,Math.min(x,a[1]),0)},span:a=>[a[0]-(a[1]-a[0])*0.08,a[1]+(a[1]-a[0])*0.08],mean(a){return this.in(a,a[1],1)},sd(a){return Math.sqrt(this.in(a,a[1],2)-Math.pow(this.mean(a),2))}},
  // the largest of n values from U(0, b)
  umax:{f:(x,a)=>x<0||x>a[1]?0:a[0]*Math.pow(x/a[1],a[0]-1)/a[1],F:(x,a)=>x<=0?0:x>=a[1]?1:Math.pow(x/a[1],a[0]),span:a=>[-a[1]*0.05,a[1]*1.12],mean:a=>a[0]*a[1]/(a[0]+1),sd:a=>a[1]*Math.sqrt(a[0]/(a[0]+2))/(a[0]+1)}
 };
@@ -1933,4 +1936,104 @@ VIZ["psi"]={
    const read=[["weight at step 1",v4(w[1]),w[1]],["sum of the weights",v4(sum),sum],["sum of the squared weights",v4(sq),sq],["variance of the series",v4(V),V],["σ² × (sum of the weights)²",v4(st.s2*sum*sum),st.s2*sum*sum]];
    if(st.h){const e=cum[st.h-1];read.push(["error variance "+st.h+" steps ahead",v4(e),e],["share of the limit",v4(e/V),e/V])}
    return {svg:'<svg viewBox="0 0 '+VW+' '+(2*VH+16)+'" class="viz" role="img" aria-label="Bars for the weight of a shock after each number of steps, and bars for the forecast error variance rising to its limit">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* a frame with numbers on both axes: x0, x1, y0, y1 are the ends of the axes */
+function vframe(x0,x1,y0,y1,xl,yl,H){
+  const L=66,R=VW-16,T=30,B=H-52,X=x=>L+(R-L)*(x-x0)/(x1-x0),Y=y=>B-(B-T)*(y-y0)/(y1-y0),e=v=>String(v).replace("-","−");
+  const s='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--line2)"/><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="var(--line2)"/>'+
+    niceTicks(x0,x1).map(t=>'<line x1="'+X(t).toFixed(1)+'" y1="'+B+'" x2="'+X(t).toFixed(1)+'" y2="'+(B+4)+'" stroke="var(--line2)"/><text x="'+X(t).toFixed(1)+'" y="'+(B+22)+'" text-anchor="middle" class="vt">'+e(t)+'</text>').join("")+
+    niceTicks(y0,y1).filter(t=>Y(t)<B-8||y0===t).map(t=>'<line x1="'+(L-4)+'" y1="'+Y(t).toFixed(1)+'" x2="'+L+'" y2="'+Y(t).toFixed(1)+'" stroke="var(--line2)"/><text x="'+(L-7)+'" y="'+(Y(t)+5).toFixed(1)+'" text-anchor="end" class="vt">'+e(t)+'</text>').join("")+
+    '<text x="'+((L+R)/2)+'" y="'+(H-5)+'" text-anchor="middle" class="vt">'+svgText(xl)+'</text><text x="'+(L-14)+'" y="18" class="vt">'+svgText(yl)+'</text>';
+  const seg=(a,b,c,d,o)=>'<line x1="'+X(a).toFixed(1)+'" y1="'+Y(b).toFixed(1)+'" x2="'+X(c).toFixed(1)+'" y2="'+Y(d).toFixed(1)+'" '+o+'/>';
+  // the part of the line y = p + q·x that lies inside the frame; a null q is an upright line at x = p
+  const line=(p,q,o)=>{if(q===null)return seg(p,y0,p,y1,o);let a=x0,b=x1;if(q){const u=(y0-p)/q,v=(y1-p)/q;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v))}return a<b?seg(a,p+q*a,b,p+q*b,o):""};
+  return {X:X,Y:Y,s:s,seg:seg,line:line};
+}
+
+/* ---- two variables that move together: ellipses and the two regression lines ----
+   cfg: m [mean of X, mean of Y], v [Var X, Var Y], c: their covariance; or pts [x, y, x, y, …], from which these are computed (divisor n);
+   at: ["x", v] or ["y", v], a given value; both: 1 draws the line of X on Y too; flat: 1 for data that need not be normal (no ellipses);
+   n: the names of the two variables */
+VIZ["bvn"]={
+ title:"Two variables that move together",
+ init(c){let m=(c.m||[0,0]).map(vnum),v=(c.v||[1,1]).map(vnum),k=vnum(c.c||0),P=null;
+   if(c.pts){P=[];const z=c.pts.map(vnum);for(let i=0;i<z.length;i+=2)P.push([z[i],z[i+1]]);const n=P.length,A=f=>P.reduce((s,p)=>s+f(p),0)/n;m=[A(p=>p[0]),A(p=>p[1])];v=[A(p=>(p[0]-m[0])*(p[0]-m[0])),A(p=>(p[1]-m[1])*(p[1]-m[1]))];k=A(p=>(p[0]-m[0])*(p[1]-m[1]))}
+   return {m:m,v:v,c:k,pt:P,at:c.at?[c.at[0],vnum(c.at[1])]:null,both:!!c.both,flat:!!c.flat,n:c.n||["X","Y"]}},
+ controls:st=>{if(!st.at)return [];const i=st.at[0]==="x"?0:1,s=Math.sqrt(st.v[i]);return [{k:"g",label:"the given value of "+st.n[i],min:+(st.m[i]-2.5*s).toPrecision(3),max:+(st.m[i]+2.5*s).toPrecision(3),step:+(s/40).toPrecision(1),val:st.g===undefined?st.at[1]:st.g,fmt:v=>v4(+(+v).toFixed(3))}]},
+ draw(st){
+   const [mx,my]=st.m,[vx,vy]=st.v,c=st.c,sx=Math.sqrt(vx),sy=Math.sqrt(vy),r=c/sx/sy,[A,B]=st.n,byx=c/vx,bxy=c/vy,H=330,g=st.at?(st.g===undefined?st.at[1]:+st.g):0,onX=st.at&&st.at[0]==="x";
+   let x0=mx-2.9*sx,x1=mx+2.9*sx,y0=my-2.9*sy,y1=my+2.9*sy;
+   if(st.pt){const xs=st.pt.map(p=>p[0]),ys=st.pt.map(p=>p[1]);x0=Math.min(x0,...xs);x1=Math.max(x1,...xs);y0=Math.min(y0,...ys);y1=Math.max(y1,...ys)}
+   if(st.at){const e=onX?my+byx*(g-mx):mx+bxy*(g-my);if(onX){x0=Math.min(x0,g-0.3*sx);x1=Math.max(x1,g+0.3*sx);y0=Math.min(y0,e-1.2*sy);y1=Math.max(y1,e+1.2*sy)}else{y0=Math.min(y0,g-0.3*sy);y1=Math.max(y1,g+0.3*sy);x0=Math.min(x0,e-1.2*sx);x1=Math.max(x1,e+1.2*sx)}}
+   const F=vframe(x0,x1,y0,y1,A.length>2?A:A.toLowerCase(),B.length>2?B:B.toLowerCase(),H);let s=F.s;
+   const el=k=>Array.from({length:97},(_,i)=>{const t=i*Math.PI/48;return F.X(mx+k*sx*Math.cos(t)).toFixed(1)+","+F.Y(my+k*sy*(r*Math.cos(t)+Math.sqrt(1-r*r)*Math.sin(t))).toFixed(1)}).join(" ");
+   if(!st.flat)s+=[2.4477,1.1774].map(k=>'<polygon points="'+el(k)+'" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-opacity=".5"/>').join("");
+   s+=F.seg(mx,y0,mx,y1,'stroke="var(--line2)" stroke-dasharray="3 4"')+F.seg(x0,my,x1,my,'stroke="var(--line2)" stroke-dasharray="3 4"');
+   const twoLines=st.both||(st.at&&!onX);
+   if(!st.at||onX||st.both)s+=F.line(my-byx*mx,byx,'stroke="var(--accent)" stroke-width="3"');
+   if(twoLines)s+=bxy?F.line(my-mx/bxy,1/bxy,'stroke="var(--ochre)" stroke-width="3" stroke-dasharray="9 5"'):F.line(mx,null,'stroke="var(--ochre)" stroke-width="3" stroke-dasharray="9 5"');
+   if(st.pt)s+=st.pt.map(p=>'<circle cx="'+F.X(p[0]).toFixed(1)+'" cy="'+F.Y(p[1]).toFixed(1)+'" r="6" fill="var(--bad)"/>').join("");
+   const read=[["mean of "+A,vval(mx),mx],["mean of "+B,vval(my),my],["Var("+A+")",vval(vx),vx],["Var("+B+")",vval(vy),vy],["Cov("+A+", "+B+")",vval(c),c],["correlation",vval(r),r],["r²",vval(r*r),r*r],["slope of "+B+" on "+A,vval(byx),byx],["slope of "+A+" on "+B,vval(bxy),bxy],
+     ["Var("+B+" | "+A+")",vval(vy-c*byx),vy-c*byx],["Var("+A+" | "+B+")",vval(vx-c*bxy),vx-c*bxy]];
+   if(!st.flat){const q=0.25+Math.asin(r)/2/Math.PI;read.push(["P(both above their means)",vval(q),q])}
+   if(st.at){const e=onX?my+byx*(g-mx):mx+bxy*(g-my),w=Math.sqrt(Math.max(0,onX?vy-c*byx:vx-c*bxy)),o='stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"',t='stroke="var(--bad)" stroke-width="6" stroke-opacity=".55"';
+     s+=onX?F.seg(g,y0,g,y1,o)+F.seg(g,e-w,g,e+w,t):F.seg(x0,g,x1,g,o)+F.seg(e-w,g,e+w,g,t);
+     s+='<circle cx="'+F.X(onX?g:e).toFixed(1)+'" cy="'+F.Y(onX?e:g).toFixed(1)+'" r="7" fill="var(--bad)" stroke="var(--surface)" stroke-width="2"/>';
+     read.push(["E("+(onX?B+" | "+A:A+" | "+B)+" = "+v4(g)+")",vval(e),e])}
+   return {svg:'<svg viewBox="0 0 '+VW+' '+H+'" class="viz" role="img" aria-label="'+(st.flat?"":"Ellipses that hold 50% and 95% of a bivariate normal distribution, with ")+(twoLines?"regression lines of the two variables":"the regression line of "+svgText(B)+" on "+svgText(A))+'">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* ---- how a design shares out its degrees of freedom and its sum of squares ----
+   cfg: src [name, …] with the error last; df [ … ]; ss [ … ] (null where it is not known); to: the degrees of freedom after a change of the design */
+VIZ["anova"]={
+ title:"How a design shares out its degrees of freedom",
+ init:c=>({src:c.src||["Treatments","Error"],df:(c.df||[3,16]).map(vnum),ss:c.ss?c.ss.map(v=>v===null?null:vnum(v)):null,to:c.to?c.to.map(vnum):null}),
+ controls:()=>[],
+ draw(st){
+   const n=st.src.length,E=n-1,L=88,R=VW-10,C=["var(--accent)","var(--ochre)","var(--ok)","var(--bad)","var(--accent2,var(--accent))"],col=i=>i===E?"var(--fg3)":C[i%4],op=i=>i===E?.3:i>3?.3:.6,sum=a=>a.reduce((u,w)=>u+w,0),rows=[];
+   const known=st.ss&&st.ss.every(v=>v!==null);if(known)rows.push(["SS",st.ss]);rows.push([st.to?"before":"df",st.df]);if(st.to)rows.push(["after",st.to]);
+   const big=st.to?Math.max(sum(st.df),sum(st.to)):0;let s="";
+   rows.forEach((w,j)=>{const y=12+j*48,T=big||sum(w[1]);let x=L;s+='<text x="'+(L-10)+'" y="'+(y+25)+'" text-anchor="end" class="vt">'+w[0]+'</text>';
+     w[1].forEach((v,i)=>{const wd=(R-L)*v/T,t=vdec(v);s+='<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+Math.max(wd-2,1).toFixed(1)+'" height="36" fill="'+col(i)+'" fill-opacity="'+op(i)+'"/>'+(wd>t.length*13+8?'<text x="'+(x+wd/2).toFixed(1)+'" y="'+(y+25)+'" text-anchor="middle" class="vt vl">'+t+'</text>':"");x+=wd})});
+   const y=12+rows.length*48+22;st.src.forEach((t,i)=>{const X=i%2?330:24,Y=y+Math.floor(i/2)*30;s+='<rect x="'+X+'" y="'+(Y-13)+'" width="16" height="16" fill="'+col(i)+'" fill-opacity="'+op(i)+'"/><text x="'+(X+24)+'" y="'+(Y+1)+'" class="vt">'+svgText(t)+'</text>'});
+   const H=y+Math.floor((n-1)/2)*30+14,read=[];
+   st.src.forEach((t,i)=>read.push(["df "+t,vval(st.df[i]),st.df[i]]));read.push(["df total",vval(sum(st.df)),sum(st.df)]);
+   if(st.to)read.push(["df "+st.src[E]+", after",vval(st.to[E]),st.to[E]],["change in df "+st.src[E],vval(st.to[E]-st.df[E]),st.to[E]-st.df[E]]);
+   if(st.ss){const ms=st.ss.map((v,i)=>v===null?null:v/st.df[i]);if(known)read.push(["SS total",vval(sum(st.ss)),sum(st.ss)]);
+     st.src.forEach((t,i)=>{if(ms[i]!==null){read.push(["SS "+t,vval(st.ss[i]),st.ss[i]],["MS "+t,vval(ms[i]),ms[i]]);if(i<E)read.push(["F "+t,vval(ms[i]/ms[E]),ms[i]/ms[E]])}})}
+   return {svg:'<svg viewBox="0 0 '+VW+' '+H+'" class="viz" role="img" aria-label="Bars split between '+svgText(st.src.join(", "))+'">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* ---- a polynomial, its slope at a point and its largest and smallest value ----
+   cfg: p: coefficients, constant term first; w [from, to]; at: a point with its tangent; ch: 1 draws the chord between the two ends; g: "exp", "sin" or "cos", a dashed curve to compare with */
+VIZ["curve"]={
+ title:"A curve, its slope and its highest and lowest points",
+ init:c=>({p:(c.p||[0,0,1]).map(vnum),w:(c.w||[0,2]).map(vnum),at:c.at===undefined?null:vnum(c.at),ch:!!c.ch,g:c.g||null}),
+ controls:st=>st.at===null?[]:[{k:"x",label:"point x",min:st.w[0],max:st.w[1],step:+((st.w[1]-st.w[0])/100).toPrecision(1),val:st.x===undefined?st.at:st.x,fmt:v=>v4(+(+v).toFixed(2))}],
+ draw(st){
+   const f=x=>st.p.reduceRight((s,c)=>s*x+c,0),d=x=>{let s=0;for(let i=st.p.length-1;i>=1;i--)s=s*x+i*st.p[i];return s},g=st.g?Math[st.g]:null,[a,b]=st.w,N=400,H=300,V=Array.from({length:N+1},(_,i)=>f(a+(b-a)*i/N)),G=g?V.map((_,i)=>g(a+(b-a)*i/N)):[];
+   const mn=Math.min(...V),mxv=Math.max(...V),lo=Math.min(mn,...G),hi=Math.max(mxv,...G),pad=(hi-lo)*0.12,F=vframe(a-(b-a)*0.04,b+(b-a)*0.04,lo-pad,hi+pad,"x","f(x)",H),path=(h,c)=>'<path d="'+Array.from({length:161},(_,i)=>{const x=a+(b-a)*i/160;return(i?"L":"M")+F.X(x).toFixed(1)+" "+F.Y(h(x)).toFixed(1)}).join(" ")+'" class="'+c+'"/>';
+   let s=F.s;if(lo<0&&hi>0)s+=F.seg(a,0,b,0,'stroke="var(--line2)" stroke-dasharray="3 4"');
+   if(g)s+=path(g,"vcurve alt");s+=path(f,"vcurve");const ch=(f(b)-f(a))/(b-a),dot=(x,c)=>'<circle cx="'+F.X(x).toFixed(1)+'" cy="'+F.Y(f(x)).toFixed(1)+'" r="6" fill="'+c+'"/>';
+   if(st.ch)s+=F.seg(a,f(a),b,f(b),'stroke="var(--ochre)" stroke-width="2.5" stroke-dasharray="8 5"')+dot(a,"var(--ochre)")+dot(b,"var(--ochre)");
+   const read=[["largest value",vval(mxv),mxv],["smallest value",vval(mn),mn],["f("+v4(a)+")",vval(f(a)),f(a)],["f("+v4(b)+")",vval(f(b)),f(b)]];
+   if(st.ch)read.push(["slope of the chord",vval(ch),ch]);
+   if(st.at!==null){const x=st.x===undefined?st.at:+st.x,q=d(x);s+=F.line(f(x)-q*x,q,'stroke="var(--bad)" stroke-width="2.5"')+dot(x,"var(--bad)");read.push(["height at the point",vval(f(x)),f(x)],["slope at the point",vval(q),q]);if(g)read.push(["true value at the point",vtiny(g(x)),g(x)])}
+   return {svg:'<svg viewBox="0 0 '+VW+' '+H+'" class="viz" role="img" aria-label="A curve'+(st.ch?", the straight line between its ends":"")+(st.at!==null?" and the tangent at one point":"")+'">'+s+'</svg>',read:read,note:""};
+ }};
+
+/* ---- points, the least squares line and what it leaves over ----
+   cfg: x, y; o: 1 for a line through the origin; hi: which point to mark (1 for the first); xl, yl */
+VIZ["fit"]={
+ title:"The least squares line and the gaps it leaves",
+ init:c=>({x:(c.x||[0,1,2]).map(vnum),y:(c.y||[1,3,2]).map(vnum),o:!!c.o,h:c.hi||0,xl:c.xl||"x",yl:c.yl||"y"}),
+ controls:()=>[],
+ draw(st){
+   const x=st.x,y=st.y,n=x.length,S=a=>a.reduce((s,v)=>s+v,0),mx=S(x)/n,my=S(y)/n,cx=st.o?0:mx,cy=st.o?0:my,sxx=S(x.map(v=>(v-cx)*(v-cx))),b=S(x.map((v,i)=>(v-cx)*(y[i]-cy)))/sxx,a=cy-b*cx,rss=S(x.map((v,i)=>Math.pow(y[i]-a-b*v,2))),tss=S(y.map(v=>(v-my)*(v-my))),k=st.o?1:2;
+   const lx=Math.min(...x,st.o?0:1/0),hx=Math.max(...x),ly=Math.min(...y,...x.map(v=>a+b*v),st.o?0:1/0),hy=Math.max(...y,...x.map(v=>a+b*v)),px=(hx-lx)*0.1,py=(hy-ly)*0.14,F=vframe(lx-px,hx+px,ly-py,hy+py,st.xl,st.yl,300);
+   let s=F.s+x.map((v,i)=>F.seg(v,y[i],v,a+b*v,'stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="4 3"')).join("")+F.line(a,b,'stroke="var(--accent)" stroke-width="3"')+x.map((v,i)=>'<circle cx="'+F.X(v).toFixed(1)+'" cy="'+F.Y(y[i]).toFixed(1)+'" r="'+(i===st.h-1?9:6)+'" fill="'+(i===st.h-1?"var(--ochre)":"var(--accent)")+'"/>').join("");
+   const R=1-rss/tss,z=v=>Math.abs(v)<1e-12?0:v,V=(l,v)=>read.push([l,vval(z(v)),z(v)]),read=[];V("slope",b);if(!st.o)V("height at x = 0",a);V("sum of squared gaps",rss);if(tss>0){V("R²",R);if(!st.o&&n>2)V("adjusted R²",1-(rss/(n-k))/(tss/(n-1)))}if(n>k)V("s²",rss/(n-k));
+   if(st.h){const u=x[st.h-1];V("leverage of the marked point",(st.o?0:1/n)+(u-cx)*(u-cx)/sxx);V("fitted value at the marked point",a+b*u)}
+   return {svg:'<svg viewBox="0 0 '+VW+' 300" class="viz" role="img" aria-label="Points, the least squares line and the vertical gaps between them">'+s+'</svg>',read:read,note:""};
  }};
