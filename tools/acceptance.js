@@ -64,7 +64,7 @@ function build(branch, withFeatureTests) {                        // validate + 
   out.ok = out.contracts.status === 0 && out.index.status === 0 && out.build.status === 0 && out.site.status === 0 && (!withFeatureTests || out.features.status === 0);
   return out;
 }
-const lastLine = r => ((r.stdout || "").trim().split("\n").pop() || (r.stderr || "").trim().slice(0, 160));
+const lastLine = r => { const t = (r.stdout || "").trim(), bad = t.split("\n").filter(l => /^ +x /.test(l)).map(l => l.trim().slice(0, 300)); return (t.split("\n").pop() || (r.stderr || "").trim().slice(0, 160)) + (bad.length ? "\n     " + bad.join("\n     ") : ""); };   // the failing checks by name, when a test lists them
 const readJ = f => JSON.parse(fs.readFileSync(path.join(base, f), "utf8"));
 const writeJ = (f, o) => fs.writeFileSync(path.join(base, f), JSON.stringify(o));
 

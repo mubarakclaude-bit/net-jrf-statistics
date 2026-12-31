@@ -88,7 +88,7 @@ function wire(ctx, el) {
   const f = $("#map-find"); if (f) f.oninput = () => { find = f.value; const h = $("#map-hits"); h.innerHTML = hits(ctx); links(h); };
   el.querySelectorAll(".mpmod").forEach(d => { d.ontoggle = () => { if (!d.isConnected) return; if (d.open) openMods.add(d.dataset.modId); else openMods.delete(d.dataset.modId); }; });
   if (wire.watch) wire.watch.disconnect();
-  const net = $(".mpnet"); if (net) { wire.watch = new ResizeObserver(() => wires(el)); wire.watch.observe(net); }
+  const net = $(".mpnet"); if (net) { wires(el); wire.watch = new ResizeObserver(() => wires(el)); wire.watch.observe(net); }
 }
 
 return { render, wire };
