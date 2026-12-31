@@ -49,6 +49,7 @@ function render(ctx) {
   '</div>'+
   (mix.length?'<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:4px">Common mix-ups</h3><p class="note" style="margin-bottom:10px">'+mix.length+' ideas that are easy to confuse, each with a counterexample and an exercise.'+
     (mixBad?' You have wrong answers on '+mixBad+' of them.':'')+'</p><button class="btn sm" id="mixOpen">Open the list ›</button></div>':"")+
+  (app.map.here()?'<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:4px">Topic map</h3><p class="note" style="margin-bottom:10px">What each topic rests on, what it leads to and why, with a study path to any topic you choose.</p><button class="btn sm" id="mapOpen">Open the map ›</button></div>':"")+
   '<div class="card"><h3 style="margin-bottom:8px">Every module, one table</h3><div class="scroll"><table class="tbl"><thead><tr>'+
     '<th>Module</th><th>P</th><th>Marks</th>'+(june?'<th>June</th>':'')+'<th>Bank</th><th>Answered</th><th>Accuracy</th><th>Mock</th><th>Projected</th><th>Status</th></tr></thead><tbody>'+
     o2.ms.concat(o1.ms).map(x=>'<tr><td>'+nTag(modNo(x.m.id))+esc(x.m.name)+'</td><td class="num">'+x.m.paper+'</td><td class="num">'+x.m.marks+'</td>'+
@@ -69,6 +70,8 @@ function wire(ctx, el) {
   };
   const mo = el.querySelector("#mixOpen");
   if (mo) mo.onclick = () => app.navigate("f-mixups");
+  const tm = el.querySelector("#mapOpen");
+  if (tm) tm.onclick = () => app.navigate("f-map");
   const ec = el.querySelector("#errClear");
   if (ec) ec.onclick = () => {
     if (ec.dataset.c) { app.clearErrors(); ctx.rerender(); }

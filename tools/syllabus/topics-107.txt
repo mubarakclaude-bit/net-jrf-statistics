@@ -24,7 +24,7 @@ prob-bayes | theorem | Bayes' theorem | probability-t12:s2,s3,s6 | Bayes ; prior
 prob-indep | concept | Independent events; pairwise and mutual independence | probability-t8:s2,s6 | pairwise ; mutual | prob-cond
 = Random variables and distribution functions
 prob-rv | concept | Random variable as a function on the sample space | probability-t12:sigma | random variable | prob-space
-prob-cdf | concept | Distribution function: properties, jumps and densities | probability-t6:s15 | distribution function ; jump ; right.continu | prob-rv
+prob-cdf | concept | Distribution function: properties, jumps and densities | probability-t6:s15 | distribution function ; jump ; right.continu | prob-rv int-riemann
 = expectation and moments
 prob-exp | formula | Expectation, variance and central moments | probability-t4:s2,s6,s13 | mean ; central moment|μ₂ ; variance | prob-rv
 = moment generating function
@@ -32,19 +32,19 @@ prob-mgf | concept | Moment generating function and its derivatives | probabilit
 +prob-cum | formula | Cumulants and their link with moments | probability-t4:s1,s6 | cumulant | prob-mgf
 = Standard discrete
 dist-bin | concept | Bernoulli and binomial distributions | probability-t5:s3 | binomial ; npq|np\(1 | prob-exp
-dist-pois | concept | Poisson distribution and its binomial limit | probability-t5:s3,s7 | Poisson ; limit|approximat | dist-bin
-dist-geom | concept | Geometric and negative binomial distributions | probability-t5:s3 | geometric ; negative binomial | dist-bin
+dist-pois | concept | Poisson distribution and its binomial limit | probability-t5:s3,s7 | Poisson ; limit|approximat | dist-bin calc-taylor
+dist-geom | concept | Geometric and negative binomial distributions | probability-t5:s3 | geometric ; negative binomial | dist-bin ser-conv
 dist-hyper | concept | Hypergeometric distribution | probability-t5:s3,s7 | hypergeometric ; without replacement | dist-bin
 dist-multi | concept | Discrete uniform and multinomial distributions | probability-t5:s16 | multinomial ; uniform|equal chances | dist-bin
 = and continuous univariate distributions
-dist-unif | concept | Uniform and beta distributions | probability-t6:s2 | uniform ; beta | prob-cdf
-dist-exp | concept | Exponential and gamma distributions; lack of memory | probability-t6:s2,s1 probability-t10:s3 | exponential ; gamma ; memoryless | prob-cdf
+dist-unif | concept | Uniform and beta distributions | probability-t6:s2 | uniform ; beta | prob-cdf int-gammabeta
+dist-exp | concept | Exponential and gamma distributions; lack of memory | probability-t6:s2,s1 probability-t10:s3 | exponential ; gamma ; memoryless | prob-cdf int-gammabeta
 dist-norm | concept | Normal distribution and standardisation | probability-t6:s2 | normal ; standardi[sz] | prob-cdf
 +dist-heavy | concept | Lognormal and Pareto distributions | probability-t6:s13 | lognormal ; Pareto | dist-norm dist-exp
 dist-cauchy | concept | Cauchy distribution: density, and no mean exists | probability-t6:cauchy | Cauchy ; infinite|undefined ; 1 ?\+ ?x² | prob-exp
 = Jointly distributed random variables
-joint-dist | concept | Joint distribution, independence and covariance | probability-t2:s1,s2 probability-t8:s2 | joint ; independen ; support | prob-cdf
-joint-cov | formula | Covariance and correlation of two variables | multivariate-t1:s2,s3 probability-t13:s16 | covariance ; correlation | joint-dist
+joint-dist | concept | Joint distribution, independence and covariance | probability-t2:s1,s2 probability-t8:s2 | joint ; independen ; support | prob-cdf calc-double
+joint-cov | formula | Covariance and correlation of two variables | multivariate-t1:s2,s3 probability-t13:s16 | covariance ; correlation | joint-dist prob-exp
 = marginal
 joint-marg | method | Marginal distributions | probability-t2:s2 | marginal ; integrat|sum | joint-dist
 = and conditional distributions
@@ -56,7 +56,7 @@ ineq-cheb | theorem | Markov and Chebyshev inequalities | probability-t7:s2,s3,s
 samp-chi | concept | Chi-square, t and F distributions and how they arise | probability-t13:s3 probability-t6:s6 | chi-square|χ² ; degrees of freedom ; F | dist-norm dist-exp
 samp-normal | theorem | Sample mean and variance of a normal sample: distributions and independence | inference-t2:s8,s9 probability-t13:s3 | independent ; n ?[−-] ?1 ; S²|s² | samp-chi
 = transformation of random variables
-trans-jac | method | Change of variables and the Jacobian | probability-t10:s3,s14 | Jacobian ; one-to-one|inverse | joint-dist calc-double
+trans-jac | method | Change of variables and the Jacobian | probability-t10:s3,s14 | Jacobian ; one-to-one|inverse | joint-dist calc-triple
 trans-sum | method | Sums and ratios of independent variables | probability-t10:s2,s3,s7 | convolution|sum ; Gamma|gamma | trans-jac
 = Characteristic function and its properties
 cf-def | concept | Characteristic function: existence and properties | probability-t11:s1,s2 | φ\(0\) ; \|φ | prob-mgf
@@ -92,7 +92,7 @@ ser-power | method | Radius and interval of convergence | maths-t4:s3,s14 | radi
 = Functions of a real variable: Limit, continuity
 calc-cont | concept | Limits and continuity; intermediate and extreme values | maths-t5:s1,s2 maths-t6:s2 | limit ; continu ; intermediate value ; extreme value|attains|maximum | seq-conv
 = monotone functions
-calc-mono | concept | Monotone functions | maths-t9:monotone | increasing ; jump ; countabl | calc-cont
+calc-mono | concept | Monotone functions | maths-t9:monotone | increasing ; jump ; countabl | calc-diff
 = uniform continuity
 calc-unif | concept | Uniform continuity | maths-t9:s10 | uniform ; δ ; Lipschitz|compact|closed | calc-cont
 = differentiability
@@ -235,7 +235,7 @@ est-cons | concept | Consistency and conditions for it | inference-t4:s7,s8 infe
 = method of moments
 est-mom | method | Method of moments | inference-t5:s1,s3 | sample moment|moment ; equat | prob-exp
 = and maximum likelihood estimators
-est-mle | method | Maximum likelihood: solving and boundary cases | inference-t4:s3,s9 | log-likelihood ; boundary|support|not differentiable | one-ext
+est-mle | method | Maximum likelihood: solving and boundary cases | inference-t4:s3,s9 | log-likelihood ; boundary|support|not differentiable | one-ext joint-dist
 est-mleprop | theorem | Invariance and large-sample properties of the MLE | inference-t4:s7 | invarian ; asymptotic|large ; information | est-mle fisher clt
 = efficiency
 est-eff | concept | Efficiency and relative efficiency | inference-t6:s7 | efficien ; attain | crlb
@@ -255,7 +255,7 @@ ancil | concept | Ancillary statistics | inference-t2:s7 | ancillary | suff
 = completeness
 compl | concept | Completeness and exponential families | inference-t2:s3,s7 | complete ; exponential famil | suff
 = Rao-Blackwell theorem
-est-rb | theorem | Rao–Blackwell theorem | inference-t3:s3 | Rao ; Var|variance ; sufficient | suff joint-tower
+est-rb | theorem | Rao–Blackwell theorem | inference-t3:s3 | Rao ; Var|variance ; sufficient | suff joint-tower est-unb
 = Lehmann-Scheffe theorem
 est-ls | theorem | Lehmann–Scheffé theorem | inference-t3:s7 | Lehmann ; complete ; unique | est-rb compl
 = Basu's theorem
@@ -270,10 +270,10 @@ ci-ratio | formula | Two normal samples: ratio of variances | inference-t13:s16,
 = confidence intervals based on large samples
 ci-large | method | Large-sample intervals, including a proportion | inference-t13:s14 | proportion ; Wald|Wilson|large | ci-pivot clt
 = Nonparametric Inference: Distributions of order statistics
-ord-one | formula | Density of one order statistic; the uniform case | probability-t1:s3,s14 | Beta ; density ; F | trans-jac dist-unif
+ord-one | formula | Density of one order statistic; the uniform case | probability-t1:s3,s14 | Beta ; density ; F | trans-jac dist-unif dist-bin
 ord-joint | formula | Joint density, range and median | probability-t1:s3,s7 | joint ; range ; median | ord-one
 = empirical distribution function and its properties
-edf | concept | Empirical distribution function: mean, variance and Glivenko–Cantelli | nonparam-t7:s2,s3,s7 | unbiased|expect ; Glivenko|uniform ; variance | prob-cdf lln
+edf | concept | Empirical distribution function: mean, variance and Glivenko–Cantelli | nonparam-t7:s2,s3,s7 | unbiased|expect ; Glivenko|uniform ; variance | prob-cdf lln dist-bin
 = Rank correlation coefficients of Spearman
 rc-spear | formula | Spearman's coefficient, with ties | nonparam-t4:s3,s14 | Spearman ; tie | joint-cov
 = and Kendall
@@ -460,7 +460,7 @@ mc-def | concept | Markov property and transition matrix | stochastic-t1:s1,s2,s
 mc-count | concept | Chains with infinitely many states | stochastic-t2:s17 stochastic-t4:s12,s13 | infinite ; null recurren | mc-class
 = classification of states
 mc-class | concept | Communication, recurrence, transience and period | stochastic-t4:s1,s2,s11 | communicat ; recurrent ; transient ; period | mc-ck
-+mc-first | method | First passage and mean return times | stochastic-t3:s1,s2,s11 | first.step|one step ; return | mc-class
++mc-first | method | First passage and mean return times | stochastic-t3:s1,s2,s11 | first.step|one step ; return | mc-class prob-exp
 = Chapman-Kolmogorov equations
 mc-ck | theorem | n-step probabilities and Chapman–Kolmogorov | stochastic-t1:s7 | Chapman ; P[ⁿ²³]|P\^ | mc-def
 = limiting behaviour of n-step transition probabilities
