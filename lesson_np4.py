@@ -78,7 +78,7 @@ S.append({
   {"ask": "What is a permutation test, in one line?",
    "recall": "Compute the statistic for every possible rearrangement of the data and see where the observed value falls.",
    "refresh": [
-    "For rank correlation this is exact rather than approximate: if the two rankings are unrelated, every one of the n! pairings is equally likely, so the null distribution can be written down by counting.",
+    "For rank correlation this is exact rather than approximate: if the two rankings are unrelated, every one of the n! pairings is equally likely, so the null distribution can be written down by counting. Under the null hypothesis of no association, knowing the first ranking gives no reason to favor one matching of the second ranking over another. With n distinct ranks there are n! possible matchings, so the exact test counts them equally.",
     "That is what the chart in section 2 does — it enumerates all n! orderings for n up to 8 and shows the resulting distribution of ρ, with no approximation anywhere.",
     "It is also why exact tables exist for small n: the normal approximation is poor until n is reasonably large, as the chart makes visible."]}]})
 
@@ -91,7 +91,7 @@ S.append({
   "Now compute Pearson's r on the raw prices instead. It is 0.716682 — more than DOUBLE the rank correlation, and not even among the options offered. The two coefficients disagree about the same ten pairs by a factor of two.",
   "The reason is visible in the data. The last two years, 92.14 with 82.06 and 96.31 with 84.40, are high in both variables and far from the rest. Pearson's r weights those heavily, because it works with distances and those pairs contribute large products of deviations. Ranking compresses them to ranks 9 and 10 in both columns, where they contribute no more than any other agreeing pair. Meanwhile the middle years disagree substantially — crude rank 1 pairs with gasoline rank 5, crude rank 7 with gasoline rank 2 — and the rank measure counts that disagreement at full weight.",
   "Neither number is wrong. They answer different questions: r asks how close the cloud is to a straight line, ρ asks how consistently the two orderings agree. On these data the straight-line fit is respectable while the ordering agreement is mediocre, and that is a real feature of the data rather than an artefact.",
-  "One more thing the exam does not ask. Kendall's τ on the same data is 0.288889, and the exact one-sided probability of getting Σd² ≤ 108 by chance when the two rankings are unrelated is about 0.165. So the answer the question wants is not statistically significant at any conventional level. Knowing the value and knowing whether it means anything are separate skills, and only the first is being tested."],
+  "One more thing the exam does not ask. Kendall's τ on the same data is 0.288889, and the exact one-sided probability of getting Σd² ≤ 108 by chance when the two rankings are unrelated is about 0.165. For a positive rank association, closer agreement means smaller squared differences. So the one-sided tail counts random rankings whose Σd² is 108 or less, at least as strong an agreement as the observed one. So the answer the question wants is not statistically significant at any conventional level. Knowing the value and knowing whether it means anything are separate skills, and only the first is being tested."],
  "scenario": {
   "teaser": "An analyst reports r = 0.72 and a colleague reports ρ = 0.35 on the same ten pairs.",
   "title": "Which number to report",
@@ -138,7 +138,7 @@ S.append({
   {"t": "def", "h": "The tie rule",
    "body": "When values tie, assign each the MIDRANK — the average of the ranks they would have occupied. Three values tying for positions 4, 5 and 6 all get rank 5. With ties present the simplified formula is no longer exact, so the correct procedure is to compute PEARSON'S r on the midranks instead. Checked on a small tied example: 0.763158 by both the standard software routine and Pearson on midranks."},
   {"t": "formula", "h": "Kendall's tau",
-   "body": "Take all n(n−1)/2 pairs of observations. A pair is CONCORDANT if both variables order it the same way, DISCORDANT if they order it oppositely. Then\n    τ = (C − D) / [n(n − 1)/2].\nChecked against standard software on three permutations at n = 9: (C, D) = (10, 26), (23, 13) and (26, 10) giving τ = −0.444444, 0.277778 and 0.444444. On the exam's data τ = 0.288889 against ρ = 0.345455."},
+   "body": "Take all n(n−1)/2 pairs of observations. A pair is CONCORDANT if both variables order it the same way, DISCORDANT if they order it oppositely. Then\n    τ = (C − D) / [n(n − 1)/2].\nChecked against standard software on three permutations at n = 9: (C, D) = (10, 26), (23, 13) and (26, 10) giving τ = −0.444444, 0.277778 and 0.444444. On the exam's data τ = 0.288889 against ρ = 0.345455. For two people A and B, if A is higher than B on both variables, that pair is concordant. If A is higher on the first variable but lower on the second, it is discordant."},
   {"t": "step", "h": "Which to use",
    "body": "Both test the same null hypothesis of no monotone association and usually agree on the verdict. τ has a more direct interpretation — it is a difference of probabilities, P(concordant) − P(discordant) — and handles ties more gracefully; ρ is far more commonly tabulated and quicker to compute by hand from Σd². τ is typically smaller in magnitude than ρ on the same data, as the exam's figures show. For an exam, compute whichever the question names."},
   {"t": "def", "h": "Testing",
@@ -423,7 +423,7 @@ S.append({
  "objective": "See where 6 and n(n²−1) come from.",
  "blocks": [
   {"t": "step", "h": "Starting from Pearson",
-   "body": "Let Rᵢ and Sᵢ be the two rank columns. Both are a permutation of 1 to n, so both have mean R̄ = S̄ = (n+1)/2 and the same variance. Pearson's r on them is Σ(Rᵢ − R̄)(Sᵢ − S̄) divided by nσ_Rσ_S, and the denominator is a known constant because the ranks are known."},
+   "body": "Let Rᵢ and Sᵢ be the two rank columns. Both are a permutation of 1 to n, so both have mean R̄ = S̄ = (n+1)/2 and the same variance. Pearson's r on them is Σ(Rᵢ − R̄)(Sᵢ − S̄) divided by nσ_Rσ_S, and the denominator is a known constant because the ranks are known.\nσ_R and σ_S mean the standard deviations of the two rank columns. Here both columns contain the same ranks 1 through n in a different order, so their standard deviations are equal and can be worked out from n."},
   {"t": "formula", "h": "The variance of the ranks",
    "body": "Σ(Rᵢ − R̄)² = Σi² − n((n+1)/2)² = n(n+1)(2n+1)/6 − n(n+1)²/4 = n(n² − 1)/12.\nSo σ_R² = (n² − 1)/12, the same for S. That constant is why the final formula has no sample variances in it."},
   {"t": "formula", "h": "Turning the numerator into Σd²",

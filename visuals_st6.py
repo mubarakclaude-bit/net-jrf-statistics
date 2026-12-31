@@ -37,7 +37,7 @@ VIS["s4"] = [steps("recurrence-solve", "Solving the gambler's ruin recurrence",
     "Four steps: try the form x to the i, get the quadratic p x squared minus x plus q equals zero with roots 1 and q over p, combine them, and fit the two boundary conditions u zero equals zero and u N equals one.",
     [("Try u_i = xⁱ", "Substitute in u_i = p u_{i+1} + q u_{i−1} and divide by x^(i−1).", "p x² − x + q = 0"),
      ("Factor, using p + q = 1", "One root is x = 1 because p − 1 + q = 0.", "(x − 1)(p x − q) = 0,  so x = 1 or x = q/p"),
-     ("Combine the two solutions (p ≠ q)", "Any mix A·1ⁱ + B(q/p)ⁱ solves the recurrence.", "u_i = A + B (q/p)ⁱ"),
+     ("Combine the two solutions (p ≠ q)", "Any mix A·1ⁱ + B(q/p)ⁱ solves the recurrence. The recurrence is linear: if two sequences each satisfy it, multiplying them by constants and adding still satisfies it. The two roots give two independent sequences, and two constants are exactly what the two boundary conditions will determine.", "u_i = A + B (q/p)ⁱ"),
      ("Fit the boundaries", "u₀ = 0 gives A = −B; u_N = 1 fixes B. When p = q the two roots coincide and the solution is linear instead.", "u_i = [1 − (q/p)ⁱ] / [1 − (q/p)^N]")], at=2)]
 # numeric check of the formula against the recurrence, p = 0.45
 def u(p, N): 

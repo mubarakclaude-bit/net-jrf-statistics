@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.3 ANOVA decomposition and overall F test",
  "engine": "B",
  "engineName": "Decompose total variation into explained and residual parts, then derive the overall regression F test and its expression through R².",
- "version": "1.11",
+ "version": "1.12",
  "status": "approved",
  "estMin": 109,
  "overview": {
@@ -144,7 +144,7 @@
    "why": "Matrix basis for sums-of-squares decomposition."
   }
  ],
- "provenance": "v1.11, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.10, December 2026: added the t test for one slope and maximum likelihood, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: added a worked problem for a subtopic that had none (teach_worked_gaps.py; numbers asserted in verify_worked_gaps.py). v1.10, December 2026: added the t test for one slope and maximum likelihood, which the official syllabus names (teach_syllabus_gaps.py; numbers asserted in verify_syllabus_gaps.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg3.py): eight points with exact TSS = RegSS + RSS, an animated noise chart of R² and F, the sums-of-squares and F anatomies, F against R² with the 5% critical value, an F-against-t comparison, and R² against adjusted R² as noise predictors enter. Asserts the exact decomposition, F = t² at each animated frame, F(0.25) = 4 and F(0.5) = 12. Direct anchor: June 2026 UGC NET Statistics Paper 2 Q9 (j26-q09). Official key B. The stem asks for the F statistic for significance of complete regression excluding the intercept. The printed expression is normalized as F=[R²/(k−1)]/[(1−R²)/(n−k)], with k the total number of parameters including the intercept. The ten linked variants form a mixed cluster: ANOVA/F, adjusted R², multicollinearity and residual variance. Only relevant F/ANOVA variants are treated as related practice. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -625,7 +625,7 @@
    "objective": "Connect orthogonality to TSS=RegSS+RSS.",
    "body": [
     "Write y−ȳ1=(ŷ−ȳ1)+e. The first term is the fitted deviation from the mean; the second is the residual vector.",
-    "OLS residuals are orthogonal to the fitted space. With an intercept, e is also orthogonal to the constant vector, so e′(ŷ−ȳ1)=0.",
+    "OLS residuals are orthogonal to the fitted space. With an intercept, e is also orthogonal to the constant vector, so e′(ŷ−ȳ1)=0. The constant vector is the intercept column of X. The normal equations say X′e = 0, so the residual has zero inner product with every column of X, including that column of ones.",
     "Taking squared lengths gives (y−ȳ1)′(y−ȳ1)=(ŷ−ȳ1)′(ŷ−ȳ1)+e′e. This is TSS=RegSS+RSS."
    ],
    "ask": {
@@ -781,7 +781,7 @@
     {
      "t": "step",
      "h": "Degrees of freedom",
-     "body": "Regression: k−1. Residual: n−k. Total: n−1. The two component degrees of freedom add to n−1."
+     "body": "Regression: k−1. Residual: n−k. Total: n−1. The two component degrees of freedom add to n−1. There are n observed responses to start with. Fitting k coefficients uses k independent directions in those data, leaving n−k independent residual directions; the total deviations from the estimated mean similarly have n−1 directions."
     },
     {
      "t": "formula",
@@ -1308,7 +1308,7 @@
     {
      "t": "step",
      "h": "Maximum likelihood gives the same line",
-     "body": "With normal errors the log-likelihood is\n    −(n/2) ln(2πσ²) − RSS/(2σ²).\nFor any σ² it is largest when RSS is smallest, so the maximum likelihood line IS the least-squares line. Maximising over σ² gives RSS/n = 1.9/5 = 0.38. This is biased downwards. The unbiased estimate divides by n − 2 and gives 0.633."
+     "body": "With normal errors the log-likelihood is\n    −(n/2) ln(2πσ²) − RSS/(2σ²).\nFor any σ² it is largest when RSS is smallest, so the maximum likelihood line IS the least-squares line. Maximising over σ² gives RSS/n = 1.9/5 = 0.38. This is biased downwards. The unbiased estimate divides by n − 2 and gives 0.633. Treat RSS as fixed, write v = σ² and differentiate the log-likelihood: the derivative is −n/(2v) + RSS/(2v²). Setting it to zero gives v = RSS/n."
     }
    ],
    "ask": {

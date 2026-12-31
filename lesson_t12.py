@@ -221,7 +221,7 @@ S.append({
   {"t": "def", "h": "A composite null",
    "body": "H₀: θ = θ₀ names one value and is called simple. H₀: θ ≤ θ₀ names a whole range and is called composite. With a range there is no single 'probability of rejecting when H₀ is true', because H₀ being true could mean any of those values, each giving a different rejection probability."},
   {"t": "formula", "h": "Size of a test with a composite null",
-   "body": "The size is defined as the worst case over the null range: α = sup over θ in Θ₀ of π(θ). You promise that the false-alarm rate never exceeds α, whichever null value happens to hold."},
+   "body": "The size is defined as the worst case over the null range: α = sup over θ in Θ₀ of π(θ). You promise that the false-alarm rate never exceeds α, whichever null value happens to hold.\nHere, sup means the largest rejection probability among all values allowed by the null. For example, if those probabilities are 0.01, 0.03 and 0.05, the size is 0.05, because that is the null value most likely to trigger a false alarm."},
   {"t": "step", "h": "Why the worst case sits at the boundary",
    "body": "For the usual one-sided problems the power function increases in θ. Over the range θ ≤ θ₀ an increasing function is largest at the right-hand end, so the supremum is attained at θ = θ₀ itself. That is why, in practice, you compute the size of a composite-null test exactly as if the null were the single value at the boundary. It is a conclusion, not a definition — it depends on the power function being monotone, which it is for one-sided tests in the families NET uses."},
   {"t": "def", "h": "An unbiased test",
