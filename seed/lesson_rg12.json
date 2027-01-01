@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.12 Logistic regression",
  "engine": "B",
  "engineName": "Model binary outcomes through log-odds, odds ratios, fitted probabilities and likelihood-based inference.",
- "version": "1.7",
+ "version": "1.8",
  "status": "approved",
  "estMin": 92,
  "overview": {
@@ -138,7 +138,7 @@
    "why": "Clear treatment of odds, odds ratios and binary-response likelihood."
   }
  ],
- "provenance": "v1.7, December 2026: explanations added where a new reader would get stuck. v1.6, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
+ "provenance": "v1.8, January 2027: worked extension added from IIT Kanpur regression notes (intake 6bddfc85624e); numbers asserted in verify_shalabh_regression.py. v1.7, December 2026: explanations added where a new reader would get stuck. v1.6, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.5, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.4, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.3, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.2, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.1, December 2026: visuals added (visuals_rg12.py): linear probability against logistic fit on 80 simulated binary observations (fixed seed), a model comparison card, the odds-ratio anatomy (odds 1 to 2, probability 1/2 to 2/3), the marginal effect curve peaking at ln 2 / 4 = 0.173, an animated one-unit log-odds shift and the log-likelihood with its 1.92 line. Newton fit, chi-square(1)/2 = 1.92 asserted. Authored for UGC NET Statistics Paper 2 Unit VI. All numerical probability, odds-ratio and marginal-effect anchors are original practice examples and are checked in verify_regression_t12.py. No June 2026 question is claimed as a direct logistic-regression PYQ.",
  "revision": {
   "sheet": [
    "For binary Y, logistic regression models p(x)=P(Y=1|X=x).",
@@ -2175,6 +2175,42 @@
      "caption": "The likelihood-ratio test compares 2(ℓ_full − ℓ_restricted) with χ²(1) = 3.84, which is the same as asking whether the restricted value sits more than 1.92 below the top."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "poisw",
+   "mins": 7,
+   "ext": true,
+   "title": "Worked: Poisson regression with a log link",
+   "objective": "Fit log μ = β₀ + β₁x to counts and read the rate ratio and deviance.",
+   "ask": {
+    "q": "What does the log link do to effects?",
+    "nudge": "Effects multiply rather than add."
+   },
+   "problem": "Counts y = 1, 2, 2, 5, 8, 13 at x = 0..5.",
+   "steps": [
+    {
+     "say": "Model.",
+     "math": "y ~ Poisson(μ), log μ = β₀ + β₁x",
+     "why": "The log link keeps μ positive; the variance equals the mean."
+    },
+    {
+     "say": "Maximum likelihood (iterative weighted least squares).",
+     "math": "β̂₀ = -0.014, β̂₁ = 0.518",
+     "why": "There is no closed form; the algorithm refits a weighted regression until it settles."
+    },
+    {
+     "say": "Interpret the slope.",
+     "math": "exp(β̂₁) = 1.678",
+     "why": "Each unit of x multiplies the expected count by this amount."
+    },
+    {
+     "say": "Deviance.",
+     "math": "fitted 0.338, null 19.781\ndifference = 19.443 against χ²(1) point 3.841",
+     "why": "The drop in deviance is a likelihood-ratio test of β₁ = 0. It is far above the point."
+    }
+   ],
+   "after": "Deviance is twice the gap between the log-likelihood of the saturated model and the fitted model."
   },
   {
    "kind": "quiz",

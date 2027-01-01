@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.5 Multicollinearity",
  "engine": "B",
  "engineName": "Diagnose near-linear dependence among regressors and reason about what it changes in OLS.",
- "version": "1.13",
+ "version": "1.14",
  "status": "approved",
  "estMin": 90,
  "overview": {
@@ -132,7 +132,7 @@
    "why": "Classical econometric discussion of collinearity."
   }
  ],
- "provenance": "v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
+ "provenance": "v1.14, January 2027: worked extension added from IIT Kanpur regression notes (intake 6bddfc85624e); numbers asserted in verify_shalabh_regression.py. v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added tolerance and condition number, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: pictures added to text-heavy scenes and repeated sentences removed (visuals_companions.py). v1.1, December 2026: visuals added (visuals_rg5.py): an animated scatter of two regressors collapsing onto a line, a does/does-not comparison, exact and simulated standard deviations of b1 against b1 + b2, the VIF curve and the variance anatomy. Asserts Var(b1) = 1/(n(1 - r^2)) and Var(b1 + b2) = 2/(n(1 + r)) exactly, 1.005 at r = 0.99, and the 2,000-sample simulation within 8 percent. Anchored to repository item j26-q38 in seed/pyq_j26_full.json. The official answer is C (Estimates are biased). Four linked practice variants j26v-q38-01 to j26v-q38-04 are preserved in seed/regression_pyq_variants.json. Original mastery questions in this lesson are newly authored practice, not official PYQs. Version 1.2 (December 2026) rewords its June 2026 passages so they teach each trap as a trap, with no personal response data.",
  "anchors": [
   {
    "paper": "j26",
@@ -1655,6 +1655,42 @@
      "caption": "Only the last factor is about multicollinearity. With r = 0.99 and n = 50 it is 0.0199, so the variance is 1/(50 × 0.0199) = 1.005, about 50 times what it would be with uncorrelated regressors."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "ridgew",
+   "mins": 7,
+   "ext": true,
+   "title": "Worked: ridge regression shrinks unstable coefficients",
+   "objective": "Compute ridge estimates for two highly correlated standardised regressors.",
+   "ask": {
+    "q": "Is the ridge estimator unbiased?",
+    "nudge": "It is biased for every k > 0."
+   },
+   "problem": "Two standardised regressors have correlation 0.9, and correlations with y of 0.8 and 0.5. Solve (R + kI)b = r for k = 0, 0.1, 0.5.",
+   "steps": [
+    {
+     "say": "Variance inflation.",
+     "math": "VIF = 1/(1 − 0.81) = 5.26",
+     "why": "Each ordinary coefficient variance is over five times larger than with uncorrelated regressors."
+    },
+    {
+     "say": "Ordinary least squares (k = 0).",
+     "math": "b = (1.842, -1.158)",
+     "why": "A negative weight on a regressor that correlates +0.5 with y is a sign of instability."
+    },
+    {
+     "say": "Add k = 0.1 to the diagonal.",
+     "math": "b = (1.075, -0.425)",
+     "why": "Adding k to the diagonal stabilises the inverse and pulls the values toward 0."
+    },
+    {
+     "say": "Add k = 0.5.",
+     "math": "b = (0.521, 0.021)",
+     "why": "Shrinkage is stronger. The estimate is now biased, but its variance is much smaller."
+    }
+   ],
+   "after": "Choose k where the ridge trace flattens. The bias grows with k while the variance falls, so some k gives a smaller mean squared error than OLS."
   },
   {
    "kind": "quiz",
