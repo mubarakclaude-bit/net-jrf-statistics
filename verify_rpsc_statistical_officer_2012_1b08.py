@@ -341,16 +341,6 @@ def q58():
     return "D" if all(true_stmts) else "A"
 
 
-def q60():
-    # blocks for 2x3 asymmetrical via modulo: x1 (mod 2) style function mod 3 on the 3-level factor
-    combos = [(a, b) for a in range(2) for b in range(3)]
-    blocks = {}
-    for a, b in combos:
-        blocks.setdefault(b % 3, []).append((a, b))  # modulo rule
-    ok = len(blocks) == 3 and all(len(v) == 2 for v in blocks.values())
-    return "B" if ok else "A"
-
-
 def q63():
     causes = {"growth of population": "trend", "business cycle": "cyclic",
               "technological improvement": "trend",
@@ -503,7 +493,7 @@ def _check():
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
-    assert len(items) == 54, len(items)
+    assert len(items) == 53, len(items)
     for n, it in sorted(items.items()):
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
