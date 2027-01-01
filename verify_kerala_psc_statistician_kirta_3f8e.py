@@ -817,7 +817,7 @@ def _check():
     import json as _json, os as _os
     root = _os.path.dirname(_os.path.abspath(__file__))
     items = {}
-    for rel in ["seed/probability_kerala_psc_statistician_kirta_3f8e.json","seed/inference_kerala_psc_statistician_kirta_3f8e.json","seed/nonparam_kerala_psc_statistician_kirta_3f8e.json","seed/design_kerala_psc_statistician_kirta_3f8e.json","seed/sampling_kerala_psc_statistician_kirta_3f8e.json","seed/pe8_kerala_psc_statistician_kirta_3f8e.json","seed/multivariate_kerala_psc_statistician_kirta_3f8e.json","seed/stochastic_kerala_psc_statistician_kirta_3f8e.json","seed/regression_kerala_psc_statistician_kirta_3f8e.json","seed/maths_kerala_psc_statistician_kirta_3f8e.json"]:
+    for rel in ["seed/probability_kerala_psc_statistician_kirta_3f8e.json","seed/inference_kerala_psc_statistician_kirta_3f8e.json","seed/nonparam_kerala_psc_statistician_kirta_3f8e.json","seed/design_kerala_psc_statistician_kirta_3f8e.json","seed/sampling_kerala_psc_statistician_kirta_3f8e.json","seed/multivariate_kerala_psc_statistician_kirta_3f8e.json","seed/stochastic_kerala_psc_statistician_kirta_3f8e.json","seed/regression_kerala_psc_statistician_kirta_3f8e.json","seed/maths_kerala_psc_statistician_kirta_3f8e.json"]:
         with open(_os.path.join(root, rel), encoding="utf-8") as f:
             for it in _json.load(f)["items"]:
                 items[int(it["id"].rsplit("-q", 1)[1])] = it
@@ -826,7 +826,7 @@ def _check():
         want = "".join(L for L in "ABCD" if it["verdicts"][L]["tf"]) if it["format"] == "multi" else it["answer"]
         got = globals()["q%d" % n]()
         assert _same(it["format"], want, got), (n, want, got)
-    print("Verified %d answers independently against seed/probability_kerala_psc_statistician_kirta_3f8e.json, seed/inference_kerala_psc_statistician_kirta_3f8e.json, seed/nonparam_kerala_psc_statistician_kirta_3f8e.json, seed/design_kerala_psc_statistician_kirta_3f8e.json, seed/sampling_kerala_psc_statistician_kirta_3f8e.json, seed/pe8_kerala_psc_statistician_kirta_3f8e.json, seed/multivariate_kerala_psc_statistician_kirta_3f8e.json, seed/stochastic_kerala_psc_statistician_kirta_3f8e.json, seed/regression_kerala_psc_statistician_kirta_3f8e.json, seed/maths_kerala_psc_statistician_kirta_3f8e.json" % len(items))
+    print("Verified %d answers independently against seed/probability_kerala_psc_statistician_kirta_3f8e.json, seed/inference_kerala_psc_statistician_kirta_3f8e.json, seed/nonparam_kerala_psc_statistician_kirta_3f8e.json, seed/design_kerala_psc_statistician_kirta_3f8e.json, seed/sampling_kerala_psc_statistician_kirta_3f8e.json, seed/multivariate_kerala_psc_statistician_kirta_3f8e.json, seed/stochastic_kerala_psc_statistician_kirta_3f8e.json, seed/regression_kerala_psc_statistician_kirta_3f8e.json, seed/maths_kerala_psc_statistician_kirta_3f8e.json" % len(items))
 
 
 if __name__ == "__main__":
