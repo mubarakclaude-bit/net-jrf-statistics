@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.7 Autocorrelation and Durbin–Watson",
  "engine": "B",
  "engineName": "Understand serial correlation in regression disturbances, derive its consequences for OLS inference, and apply the Durbin–Watson diagnostic.",
- "version": "4.11",
+ "version": "4.12",
  "status": "approved",
  "estMin": 100,
  "overview": {
@@ -142,7 +142,7 @@
    "why": "Time-series background for lag dependence and residual autocorrelation."
   }
  ],
- "provenance": "v4.11, December 2026: explanations added where a new reader would get stuck. v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
+ "provenance": "v4.12, January 2027: worked extension added from IIT Kanpur regression notes (intake 6bddfc85624e); numbers asserted in verify_shalabh_regression.py. v4.11, December 2026: explanations added where a new reader would get stuck. v4.10, December 2026: statements corrected after a second reading of every lesson. v4.9, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v4.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v4.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v4.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v4.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v4.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v4.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v4.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v4.2, December 2026: visuals added (visuals_rg6.py): runs against alternation for three values of rho, a lag plot, an animated correlogram, the rejection rate of the usual t test under autocorrelation (3,000 simulated samples, fixed seed), DW = 2(1 - r) with a 200-observation check, the three bounds regions and a diagnostics comparison. Asserts sign-change ordering, size 5 percent at rho 0 and above 15 percent at rho 0.8, and DW within 0.03 of 2(1 - r). This lesson implements repository backlog topic regression-t6, numbered 6.7 in the regression lesson sequence. The June 2026 actual paper includes a Yule–Walker AR(2) question (j26-q03), which is adjacent time-series/autocorrelation knowledge, not a direct Durbin–Watson question. The lesson uses it only as a conceptual bridge; mastery questions are original practice.",
  "revision": {
   "sheet": [
    "Autocorrelation: Cov(uₜ,uₛ|X)≠0 for some t≠s; first-order AR(1): uₜ=ρuₜ₋₁+εₜ.",
@@ -1587,6 +1587,42 @@
      "caption": "With r₁ = 0.6, d is about 0.8; with r₁ = −0.6 it is about 3.2. A lagged response among the regressors rules this test out."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "cow",
+   "mins": 7,
+   "ext": true,
+   "title": "Worked: one Cochrane–Orcutt step",
+   "objective": "Estimate ρ from OLS residuals, transform, and refit.",
+   "ask": {
+    "q": "Why is one observation lost?",
+    "nudge": "t = 1 has no previous value."
+   },
+   "problem": "Eight observations x = 1..8, y = 2.4, 3.9, 5.7, 7.4, 8.9, 9.7, 10.2, 11.0 with suspected positive autocorrelation.",
+   "steps": [
+    {
+     "say": "OLS fit.",
+     "math": "ŷ = 1.764 + 1.252x",
+     "why": "The residuals run in long same-sign stretches."
+    },
+    {
+     "say": "Estimate ρ.",
+     "math": "ρ̂ = Σe_t e_(t−1)/Σe²_(t−1) = 0.657",
+     "why": "Regress each residual on the previous one."
+    },
+    {
+     "say": "Transform.",
+     "math": "y*_t = y_t − ρ̂ y_(t−1), x*_t = x_t − ρ̂ x_(t−1), t = 2..8",
+     "why": "This removes the AR(1) part of the error, at the cost of the first observation."
+    },
+    {
+     "say": "Refit and convert back.",
+     "math": "slope = 0.781\nintercept = 5.069",
+     "why": "The intercept of the transformed fit is divided by 1 − ρ̂. Repeat until ρ̂ stops changing."
+    }
+   ],
+   "after": "Hildreth–Lu instead searches a grid of ρ and keeps the one with the smallest residual sum of squares."
   },
   {
    "kind": "quiz",

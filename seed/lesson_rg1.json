@@ -6,7 +6,7 @@
  "breadcrumb": "Unit VI → Regression and linear models → 6.1 Hat matrix, residual maker and quadratic forms",
  "engine": "B",
  "engineName": "Derive the OLS projection and residual operators, then use their matrix properties to solve regression questions.",
- "version": "1.11",
+ "version": "1.12",
  "status": "approved",
  "estMin": 100,
  "overview": {
@@ -140,7 +140,7 @@
    "why": "Geometric and algebraic treatment of linear models."
   }
  ],
- "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
+ "provenance": "v1.12, January 2027: worked extension added from IIT Kanpur regression notes (intake 6bddfc85624e); numbers asserted in verify_shalabh_regression.py. v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.1, December 2026: visuals added (visuals_rg1.py): the split y = Hy + My, six points with their fitted values, an animated leverage bar chart, H against M, and the eigenvalues of M. Asserts exact X'e = 0, y'y = fitted + residual squares, tr(H) = 2 at every animated frame, and eigenvalues 0,0,1,1,1,1. This lesson is authored from the repository's regression-t1 catalog scope. The June 2026 Q9 variant cluster is predominantly adjusted R², ANOVA/F tests and model fit; it is not used as a hat-matrix anchor. The repository backlog itself notes that Q9's topic assignment is uncertain. No official PYQ is claimed as a direct hat-matrix question here. Mastery questions are original practice.",
  "anchors": [
   {
    "paper": "j26",
@@ -1614,6 +1614,47 @@
      "caption": "Four ones and two zeros: that is why u′Mu is a sum of exactly n − k squared N(0, σ²) terms. The ones keep four directions of the error; the zeros discard the two the model absorbs."
     }
    ]
+  },
+  {
+   "kind": "worked",
+   "id": "inflw",
+   "mins": 7,
+   "ext": true,
+   "title": "Worked: leverage, studentized residual, PRESS and Cook's distance",
+   "objective": "Judge one suspicious point with the hat diagonal and the residual-based measures.",
+   "ask": {
+    "q": "Can a point have high leverage and a small residual?",
+    "nudge": "Yes, when it lies on the line the others define."
+   },
+   "problem": "Eight points x = 1..8, y = 2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.8, 22. Look at the last point (p = 2 coefficients).",
+   "steps": [
+    {
+     "say": "Leverage.",
+     "math": "h₈₈ = 0.417; the cut-off 2p/n = 0.50\nΣh_ii = 2 = p",
+     "why": "The last x sits at the end of the range, so its leverage is above the average p/n = 0.25, but still below the cut-off."
+    },
+    {
+     "say": "Raw residual and its variance.",
+     "math": "e₈ = 3.525, s² = 3.581\nvar(e₈) = σ²(1 − h₈₈)",
+     "why": "Residuals at high-leverage points have smaller variance, so raw sizes mislead."
+    },
+    {
+     "say": "Internally studentized residual.",
+     "math": "r₈ = e₈/√(s²(1 − h₈₈)) = 2.439",
+     "why": "Divides by the estimated standard deviation of that residual."
+    },
+    {
+     "say": "PRESS residual and R-student.",
+     "math": "e₈/(1 − h₈₈) = 6.043\nt₈ = 24.134 with n − p − 1 = 5 df",
+     "why": "PRESS is the error of predicting the point from a fit that leaves it out. R-student uses s without the point."
+    },
+    {
+     "say": "Cook's distance.",
+     "math": "D₈ = (r₈²/p)·h₈₈/(1 − h₈₈) = 2.125",
+     "why": "A value above 1 marks a point that moves the fit a lot."
+    }
+   ],
+   "after": "Leverage says how strongly a point can pull the fit; the studentized residual says how far the point lies from it. Cook's D combines both. Here the leverage alone raises no alarm, yet D is well above 1."
   },
   {
    "kind": "quiz",
