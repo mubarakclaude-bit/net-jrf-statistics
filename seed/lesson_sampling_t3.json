@@ -1,1319 +1,1393 @@
 {
-  "id": "samplingt3",
-  "topicId": "sampling-t3",
-  "moduleId": "sampling",
-  "title": "Ratio and Regression Estimators",
-  "breadcrumb": "Sampling theory → Auxiliary information → Ratio and regression estimation",
-  "engine": "B",
-  "engineName": "Use known population auxiliary information to adjust the sample mean of a study variable.",
-  "version": "1.13",
-  "status": "review",
-  "estMin": 95,
-  "overview": {
-    "idea": "Use a related variable whose population mean is known to improve an estimate.",
-    "why": "Last census figures or farm areas often come free with the sampling frame.",
-    "level": 2,
-    "levelWhy": "Two short formulas; know when each fits.",
-    "look": {
-      "rows": [
-        [
-          "Sample means",
-          [
-            "y: 20",
-            "x: 10"
-          ]
-        ],
-        [
-          "True mean of x",
-          [
-            "12"
-          ]
-        ],
-        [
-          "Ratio estimate",
-          [
-            "(20/10) × 12",
-            "24"
-          ]
-        ]
-      ],
-      "note": "The sample was low on x, so it was probably low on y too. The ratio scales it up."
-    },
-    "route": [
-      [
-        "s1",
-        "Correct with a benchmark"
-      ],
-      [
-        "s2",
-        "See the adjustment"
-      ],
-      [
-        "s3",
-        "Learn both estimators"
-      ],
-      [
-        "s4",
-        "Work both"
-      ],
-      [
-        "s7",
-        "Learn bias and variance"
-      ],
-      [
-        "s8",
-        "Choose between them"
-      ]
+ "id": "samplingt3",
+ "topicId": "sampling-t3",
+ "moduleId": "sampling",
+ "title": "Ratio and Regression Estimators",
+ "breadcrumb": "Sampling theory → Auxiliary information → Ratio and regression estimation",
+ "engine": "B",
+ "engineName": "Use known population auxiliary information to adjust the sample mean of a study variable.",
+ "version": "1.14",
+ "status": "review",
+ "estMin": 117,
+ "overview": {
+  "idea": "Use a related variable whose population mean is known to improve an estimate.",
+  "why": "Last census figures or farm areas often come free with the sampling frame.",
+  "level": 2,
+  "levelWhy": "Two short formulas; know when each fits.",
+  "look": {
+   "rows": [
+    [
+     "Sample means",
+     [
+      "y: 20",
+      "x: 10"
+     ]
+    ],
+    [
+     "True mean of x",
+     [
+      "12"
+     ]
+    ],
+    [
+     "Ratio estimate",
+     [
+      "(20/10) × 12",
+      "24"
+     ]
     ]
+   ],
+   "note": "The sample was low on x, so it was probably low on y too. The ratio scales it up."
   },
-  "objectives": [
-    "State and calculate ratio and regression estimators of a population mean.",
-    "Explain when proportional versus linear auxiliary relationships support each estimator.",
-    "Compute adjusted estimates using known population auxiliary means.",
-    "Interpret residual-based approximate variances under SRSWOR.",
-    "Explain why the ratio estimator is generally not exactly design-unbiased."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Population and sample means",
-      "why": "Both estimators adjust the sample mean using a population benchmark."
-    },
-    {
-      "id": "p2",
-      "name": "Covariance and regression slope",
-      "why": "The regression estimator uses the fitted sample slope."
-    },
-    {
-      "id": "p3",
-      "name": "Simple random sampling without replacement",
-      "why": "The variance approximations use an SRSWOR design and its FPC."
-    }
-  ],
-  "traps": [
-    "Ratio estimation scales ȳ by X̄/x̄; regression adds b(X̄−x̄).",
-    "Do not reverse the sign in the regression adjustment.",
-    "A ratio estimator is generally not exactly design-unbiased in finite samples.",
-    "The ratio estimator is most plausible for a proportional near-origin relationship.",
-    "State the sampling design before quoting a variance approximation."
-  ],
-  "howto": "Identify the known population auxiliary mean X̄. Compare the relationship of y to x: use ratio estimation for an approximately proportional relationship and regression estimation for a linear relationship that may have an intercept. Write the formula before substitution. For variance, define residuals and state SRSWOR and first-order approximation assumptions.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 7,
-      "title": "Auxiliary information and sample means",
-      "objective": "Refresh population means, sample means and known auxiliary totals.",
-      "body": [
-        "A survey often measures an outcome y together with an auxiliary variable x. The auxiliary variable may be cheaper to collect, available from a register, or strongly related to y.",
-        "Write X̄ and Ȳ for the population means, and x̄ and ȳ for the corresponding sample means. Ratio and regression estimators use the known population information about x to improve estimation of y.",
-        "The sample is still selected under a probability design. Auxiliary information changes the estimator, not the sampling design itself."
-      ],
-      "items": [
-        {
-          "ask": "What is an auxiliary variable?",
-          "recall": "A variable related to the study variable and used to improve estimation.",
-          "refresh": [
-            "An auxiliary variable x is measured on the same population units as y and is useful because it is related to the study variable. It may come from a register, an earlier census or a cheaper measurement operation. Its purpose is to improve precision, not to replace the variable y that defines the target."
-          ]
-        },
-        {
-          "ask": "What does X̄ represent?",
-          "recall": "The known population mean of the auxiliary variable.",
-          "refresh": [
-            "The population mean X̄ is the fixed mean of x over all N population units. In this lesson it is assumed known from an external source. It is not the sample mean and it does not change when a different sample is drawn; the sample mean x̄ is calculated only from the selected units."
-          ]
-        },
-        {
-          "ask": "What is the sample mean of y?",
-          "recall": "ȳ=Σ_{i∈s} yᵢ/n.",
-          "refresh": [
-            "The sample mean ȳ is the arithmetic average of the observed study values: add the y-values for the n sampled units and divide by n. Under SRSWOR it is design-unbiased for the finite-population mean Ȳ. Ratio and regression estimators adjust this starting value using the difference between known X̄ and observed x̄."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "Why can a known population mean of x help estimate the population mean of y?",
-        "nudge": "If x and y are related, the sample's x̄ signals whether the sample is high or low relative to the population benchmark."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 8,
-      "title": "Correct the sample using a benchmark",
-      "objective": "Explain the ratio adjustment and its assumptions.",
-      "body": [
-        "Suppose the sample average household size is 3, but the known population average is 4. If expenditure tends to increase in proportion to household size, the sample expenditure mean may be scaled upward by 4/3.",
-        "The ratio estimator multiplies ȳ by X̄/x̄. It is intuitive when the relationship between y and x is approximately proportional and passes near the origin.",
-        "A regression estimator instead adjusts by a slope and the difference X̄−x̄. It is more flexible when the relationship has a nonzero intercept."
-      ],
-      "scenario": {
-        "teaser": "A household expenditure survey",
-        "title": "Using a population benchmark",
-        "uses": "Ratio estimator",
-        "body": [
-          "A survey measures monthly expenditure and household size. In the sample, the average household has 3 persons and spends ₹12,000. A reliable population register says the true average is 4 persons.",
-          "So the sample has households that are too small. If spending is roughly proportional to size, scale it up by 4/3: the estimate becomes 12,000 × 4/3 = ₹16,000.",
-          "No observations were invented. A known population figure was used to correct an imbalance in the sample. If spending is not proportional to size, a regression adjustment may be better.",
-          "The analyst must still consider the sampling design and the approximate nature of the ratio estimator's bias and variance formula."
-        ],
-        "heads": [
-          "The situation",
-          "Scale it up",
-          "What was used",
-          "What still matters"
-        ],
-        "facts": [
-          [
-            "Sample mean size",
-            "3"
-          ],
-          [
-            "True mean size",
-            "4"
-          ],
-          [
-            "Sample spending",
-            "₹12,000"
-          ]
-        ],
-        "q": "What ratio estimate follows from these sample and population means?",
-        "answer": "12,000×(4/3)=₹16,000."
-      },
-      "ask": {
-        "q": "When is a ratio estimator especially plausible?",
-        "nudge": "When y and x are positively related and the relationship is approximately proportional through the origin."
-      },
-      "visuals": [
-        {
-          "id": "line-1",
-          "kind": "steps",
-          "title": "Scale the sample up to a known mean",
-          "alt": "Scale the sample up to a known mean. What the sample says. What the census says. Correct in proportion.",
-          "items": [
-            {
-              "h": "What the sample says",
-              "body": "Mean household size 3; mean spending ȳ = 600."
-            },
-            {
-              "h": "What the census says",
-              "body": "The true mean size is 4, so the sample has small households."
-            },
-            {
-              "h": "Correct in proportion",
-              "math": "Ȳ_R = 600 × 4/3 = 800"
-            }
-          ],
-          "caption": "The spending figure is invented for illustration. The size figures are the ones above.",
-          "at": 1
-        }
-      ]
-    },
-    {
-      "kind": "explore",
-      "id": "s2",
-      "mins": 7,
-      "title": "See the ratio adjustment",
-      "objective": "Compute a ratio estimate from a simple sample.",
-      "body": [
-        "If X̄=x̄, the ratio estimator equals the ordinary sample mean ȳ; no auxiliary adjustment is needed.",
-        "If X̄ is larger than x̄, the ratio estimator scales ȳ upward. If X̄ is smaller, it scales ȳ downward.",
-        "For ȳ=12,000, x̄=3 and X̄=4, the adjustment factor is 1.333…, giving 16,000."
-      ],
-      "ask": {
-        "q": "If X̄/x̄=0.8 and ȳ=50, what is the ratio estimate?",
-        "nudge": "Multiply 50 by 0.8."
-      },
-      "visuals": [
-        {
-          "id": "ratio-line",
-          "kind": "chart",
-          "title": "The ratio estimate grows in proportion to X̄",
-          "alt": "Line chart of the ratio estimate against the known population mean X̄ from 2 to 6, for sample means ȳ = 12,000 and x̄ = 3. The solid line passes through the origin with slope 4,000, equals 12,000 at X̄ = 3 and equals 16,000 at X̄ = 4.",
-          "at": 2,
-          "type": "line",
-          "series": [
-            {
-              "label": "ratio estimate = 12,000 × X̄ / 3",
-              "y": [
-                8000.0,
-                8400.0,
-                8800.0,
-                9200.0,
-                9600.0,
-                10000.0,
-                10400.0,
-                10800.0,
-                11200.0,
-                11600.0,
-                12000.0,
-                12400.0,
-                12800.0,
-                13200.0,
-                13600.0,
-                14000.0,
-                14400.0,
-                14800.0,
-                15200.0,
-                15600.0,
-                16000.0,
-                16400.0,
-                16800.0,
-                17200.0,
-                17600.0,
-                18000.0,
-                18400.0,
-                18800.0,
-                19200.0,
-                19600.0,
-                20000.0,
-                20400.0,
-                20800.0,
-                21200.0,
-                21600.0,
-                22000.0,
-                22400.0,
-                22800.0,
-                23200.0,
-                23600.0,
-                24000.0
-              ],
-              "style": "main"
-            }
-          ],
-          "x": [
-            2.0,
-            2.1,
-            2.2,
-            2.3,
-            2.4,
-            2.5,
-            2.6,
-            2.7,
-            2.8,
-            2.9,
-            3.0,
-            3.1,
-            3.2,
-            3.3,
-            3.4,
-            3.5,
-            3.6,
-            3.7,
-            3.8,
-            3.9,
-            4.0,
-            4.1,
-            4.2,
-            4.3,
-            4.4,
-            4.5,
-            4.6,
-            4.7,
-            4.8,
-            4.9,
-            5.0,
-            5.1,
-            5.2,
-            5.3,
-            5.4,
-            5.5,
-            5.6,
-            5.7,
-            5.8,
-            5.9,
-            6.0
-          ],
-          "xlab": "known population mean X̄",
-          "ylab": "ratio estimate",
-          "ymin": 6000,
-          "ymax": 26000,
-          "marks": [
-            {
-              "x": 3,
-              "label": "X̄ = x̄: estimate = ȳ = 12,000",
-              "style": "alt"
-            },
-            {
-              "x": 4,
-              "label": "X̄ = 4: 16,000"
-            }
-          ],
-          "caption": "Where X̄ equals the sample mean x̄ = 3 the estimate is just ȳ. Each unit of X̄ above that adds 4,000, the ratio ȳ/x̄."
-        },
-        {
-          "id": "play-ratio",
-          "kind": "chart",
-          "title": "Five samples: the plain mean wanders, the ratio estimate holds",
-          "alt": "Two bars, the sample mean and the ratio estimate, for five samples. The sample mean runs from 12,000 to 19,800. The ratio estimate stays between 15,840 and 16,267.",
-          "at": 1,
-          "type": "bar",
-          "series": [
-            {
-              "label": "estimate of the mean",
-              "y": [
-                12000.0,
-                16000.0
-              ],
-              "style": "main"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0
-          ],
-          "frames": [
-            {
-              "label": "x̄ = 3, ȳ = 12,000",
-              "series": [
-                {
-                  "y": [
-                    12000.0,
-                    16000.0
-                  ]
-                }
-              ],
-              "note": "Factor 4/3 = 1.333. Ratio estimate 16,000."
-            },
-            {
-              "label": "x̄ = 3.5, ȳ = 14,200",
-              "series": [
-                {
-                  "y": [
-                    14200.0,
-                    16228.571429
-                  ]
-                }
-              ],
-              "note": "Factor 4/3.5 = 1.143. Ratio estimate 16,229."
-            },
-            {
-              "label": "x̄ = 4, ȳ = 15,900",
-              "series": [
-                {
-                  "y": [
-                    15900.0,
-                    15900.0
-                  ]
-                }
-              ],
-              "note": "Factor 4/4 = 1. Ratio estimate 15,900."
-            },
-            {
-              "label": "x̄ = 4.5, ȳ = 18,300",
-              "series": [
-                {
-                  "y": [
-                    18300.0,
-                    16266.666667
-                  ]
-                }
-              ],
-              "note": "Factor 4/4.5 = 0.889. Ratio estimate 16,267."
-            },
-            {
-              "label": "x̄ = 5, ȳ = 19,800",
-              "series": [
-                {
-                  "y": [
-                    19800.0,
-                    15840.0
-                  ]
-                }
-              ],
-              "note": "Factor 4/5 = 0.8. Ratio estimate 15,840."
-            }
-          ],
-          "xlabels": [
-            "sample mean ȳ",
-            "ratio estimate"
-          ],
-          "ylab": "estimate",
-          "ymin": 0,
-          "ymax": 21000,
-          "caption": "Invented samples, with X̄ = 4 known. A sample short on x is short on y too. The factor X̄/x̄ puts most of that back."
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s3",
-      "mins": 10,
-      "title": "Ratio and regression estimators",
-      "objective": "State estimators and distinguish their adjustment mechanisms.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Notation",
-          "body": "For a sample of size n, ȳ and x̄ are sample means. The known population auxiliary mean is X̄. The sample regression slope is b= s_xy/s_x²."
-        },
-        {
-          "t": "formula",
-          "h": "Ratio estimator",
-          "body": "Ȳ_R=ȳ(X̄/x̄). Equivalently, estimate the ratio R by r=ȳ/x̄ and use Ȳ_R=rX̄.\nIn words: If the sample is low on x, scale y up in the same proportion."
-        },
-        {
-          "t": "formula",
-          "h": "Regression estimator",
-          "body": "Ȳ_reg=ȳ+b(X̄−x̄). The sample mean is adjusted by the fitted slope times the auxiliary-mean discrepancy."
-        },
-        {
-          "t": "step",
-          "h": "Approximate variances under SRSWOR",
-          "body": "V(ȳ_R)≈(1−f)S_e²/n, where eᵢ=yᵢ−Rxᵢ. V(ȳ_reg)≈(1−f)S_{y·x}²/n, where residuals are yᵢ−α−βxᵢ. These are first-order approximations; the exact design variance depends on the design and estimator."
-        },
-        {
-          "t": "def",
-          "h": "Bias and choice",
-          "body": "The ratio estimator is generally not exactly design-unbiased in finite samples. Its bias is often small for a strong near-origin relationship. The regression estimator also uses estimated coefficients and is generally treated through approximation. Choose using the relationship, auxiliary quality and design."
-        }
-      ],
-      "flow": {
-        "title": "Choose the auxiliary adjustment",
-        "alt": "Start with the sample mean, compare the sample auxiliary mean with its known population mean, then choose ratio scaling for a proportional relationship or regression adjustment for a linear relationship with an intercept.",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Start with ȳ",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Known X̄ available?",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 0,
-            "label": "Proportional relation: ratio",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 2,
-            "c": 2,
-            "label": "Linear relation: regression",
-            "kind": "step"
-          },
-          {
-            "id": "e",
-            "r": 3,
-            "c": 1,
-            "label": "Check design and approximation",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "b",
-            "to": "d"
-          },
-          {
-            "from": "c",
-            "to": "e"
-          },
-          {
-            "from": "d",
-            "to": "e"
-          }
-        ],
-        "note": "A strong auxiliary relationship can improve precision; it does not remove the need to state assumptions."
-      },
-      "ask": {
-        "q": "What distinguishes the ratio adjustment from the regression adjustment?",
-        "nudge": "Ratio scales ȳ by X̄/x̄; regression adds b(X̄−x̄)."
-      },
-      "visuals": [
-        {
-          "id": "ratio-reg-scatter",
-          "kind": "chart",
-          "title": "Two lines through the same sample point, two different corrections",
-          "alt": "Scatter of 12 sampled points (dotted-marker series) with y roughly 25 plus x. The solid line is the ratio line through the origin; the dashed line is the regression line with a nonzero intercept. Both pass through the sample mean point. A vertical mark shows the known population mean X̄; each estimate is the height of its line at X̄.",
-          "at": 2,
-          "type": "line",
-          "series": [
-            {
-              "label": "sample points",
-              "x": [
-                35.16905,
-                22.006651,
-                30.391632,
-                30.595553,
-                12.370066,
-                27.803052,
-                35.003819,
-                31.645753,
-                10.471761,
-                25.177847,
-                33.599668,
-                35.588687
-              ],
-              "y": [
-                58.394725,
-                42.257873,
-                51.791922,
-                54.806416,
-                39.449696,
-                50.950373,
-                57.30117,
-                57.467369,
-                38.145285,
-                51.217203,
-                62.487935,
-                69.567713
-              ],
-              "style": "aux",
-              "dots": true
-            },
-            {
-              "label": "ratio line y = r·x (through the origin)",
-              "x": [
-                0.0,
-                55.0
-              ],
-              "y": [
-                0.0,
-                105.696132
-              ],
-              "style": "main"
-            },
-            {
-              "label": "regression line y = ȳ + b(x − x̄)",
-              "x": [
-                0.0,
-                55.0
-              ],
-              "y": [
-                25.36198,
-                80.307015
-              ],
-              "style": "alt"
-            }
-          ],
-          "xlab": "auxiliary x",
-          "ylab": "study variable y",
-          "xmin": 0,
-          "xmax": 55,
-          "ymin": 0,
-          "ymax": 115,
-          "marks": [
-            {
-              "x": 29.59,
-              "label": "X̄"
-            }
-          ],
-          "hline": [
-            {
-              "y": 54.19,
-              "label": "true Ȳ"
-            }
-          ],
-          "caption": "At X̄ the ratio line reads 56.9, the regression line 54.9; the true mean is 54.2. The data have a positive intercept, which a line forced through the origin cannot follow, so the ratio estimate misses by more."
-        },
-        {
-          "id": "ratio-vs-reg",
-          "kind": "compare",
-          "title": "Ratio estimator against regression estimator",
-          "alt": "Two columns comparing the ratio estimator ȳ times X̄ over x̄, which assumes proportionality, with the regression estimator ȳ plus b times X̄ minus x̄, which allows an intercept.",
-          "at": 4,
-          "cols": [
-            {
-              "h": "Ratio  ȳ·X̄/x̄",
-              "tone": "ac",
-              "items": [
-                "Multiplies ȳ by the benchmark factor X̄/x̄.",
-                "Line through the origin.",
-                "Best when y is nearly proportional to x.",
-                "Biased in finite samples."
-              ]
-            },
-            {
-              "h": "Regression  ȳ + b(X̄ − x̄)",
-              "tone": "ok",
-              "items": [
-                "Adds a slope times the gap X̄ − x̄ to ȳ.",
-                "Line with its own intercept.",
-                "Handles y = α + βx, α ≠ 0.",
-                "Slope b is estimated, so also approximate."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "parts-1",
-          "kind": "anatomy",
-          "title": "The ratio estimator, piece by piece",
-          "alt": "The formula Ȳ_R = ȳ × X̄ / x̄. Ȳ_R: corrected estimate; ȳ: the sample mean; X̄: known population mean of x; x̄: sample mean of x.",
-          "at": 1,
-          "parts": [
-            {
-              "text": "Ȳ_R",
-              "label": "corrected estimate",
-              "tone": "ac"
-            },
-            {
-              "text": "="
-            },
-            {
-              "text": "ȳ",
-              "label": "the sample mean",
-              "tone": "ok"
-            },
-            {
-              "text": "×"
-            },
-            {
-              "text": "X̄",
-              "label": "known population mean of x"
-            },
-            {
-              "text": "/"
-            },
-            {
-              "text": "x̄",
-              "label": "sample mean of x",
-              "tone": "och"
-            }
-          ],
-          "caption": "If the sample is low on x, the factor lifts ȳ. It works well when y is nearly proportional to x. With ȳ = 20, X̄ = 55 and x̄ = 50, the estimate is 22."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s4",
-      "mins": 9,
-      "title": "Worked ratio and regression estimates",
-      "objective": "Calculate and compare both adjusted estimates.",
-      "problem": "A sample has x̄=10 and ȳ=12. The known population auxiliary mean is X̄=15. Calculate the ratio estimate and the regression estimate when b=1.2.",
-      "steps": [
-        {
-          "say": "Calculate the ratio adjustment factor.",
-          "math": "X̄/x̄=15/10=1.5",
-          "why": "The sample auxiliary mean is two-thirds of the known population mean."
-        },
-        {
-          "say": "Multiply the sample study mean by this factor.",
-          "math": "Ȳ_R=12×1.5=18",
-          "why": "The ratio estimator scales the observed y mean by the auxiliary benchmark."
-        },
-        {
-          "say": "For regression, calculate the auxiliary mean difference.",
-          "math": "X̄−x̄=15−10=5",
-          "why": "This is the amount by which the sample auxiliary mean differs from the population benchmark."
-        },
-        {
-          "say": "Multiply the difference by the slope and add it to ȳ.",
-          "math": "Ȳ_reg=12+1.2(5)=18",
-          "why": "The regression estimator adjusts additively using the fitted slope."
-        },
-        {
-          "say": "Compare the results.",
-          "math": "Ȳ_R=Ȳ_reg=18",
-          "why": "They coincide for these chosen values, but the estimators are not generally identical."
-        }
-      ],
-      "ask": {
-        "q": "If the regression slope were 0.8 instead, what would the regression estimate be?",
-        "nudge": "Use 12+0.8×5."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s5",
-      "mins": 3,
-      "title": "Retrieve the two formulas",
-      "objective": "Recall the estimator forms and key assumptions.",
-      "intro": "Answer before revealing each response.",
-      "items": [
-        {
-          "q": "Ratio estimator of Ȳ?",
-          "a": "Ȳ_R=ȳ(X̄/x̄)."
-        },
-        {
-          "q": "Regression estimator of Ȳ?",
-          "a": "Ȳ_reg=ȳ+b(X̄−x̄)."
-        },
-        {
-          "q": "Sample ratio r?",
-          "a": "r=ȳ/x̄."
-        },
-        {
-          "q": "What is the ratio estimator's main relationship assumption?",
-          "a": "A strong approximately proportional relationship through the origin."
-        },
-        {
-          "q": "What does the regression adjustment multiply?",
-          "a": "The difference X̄−x̄ by the fitted slope b."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s6",
-      "mins": 8,
-      "title": "Complete the estimator comparison",
-      "objective": "Build both estimates from their components.",
-      "problem": "Given ȳ=20, x̄=5, X̄=6 and b=2, complete the ratio and regression estimates.",
-      "steps": [
-        {
-          "say": "The ratio adjustment factor is X̄/x̄.",
-          "blank": {
-            "prompt": "Find X̄/x̄.",
-            "answer": "1.2",
-            "accept": [
-              "1.2",
-              "6/5"
-            ],
-            "hint": "Divide 6 by 5."
-          },
-          "why": "The population auxiliary mean is 20% above the sample auxiliary mean."
-        },
-        {
-          "say": "Multiply the sample y mean by the ratio factor.",
-          "blank": {
-            "prompt": "Find the ratio estimate.",
-            "answer": "24",
-            "accept": [
-              "24",
-              "24.0"
-            ],
-            "hint": "Compute 20×1.2."
-          },
-          "why": "The ratio estimator scales the sample mean."
-        },
-        {
-          "say": "The auxiliary discrepancy is X̄−x̄.",
-          "blank": {
-            "prompt": "Find X̄−x̄.",
-            "answer": "1",
-            "accept": [
-              "1",
-              "1.0"
-            ],
-            "hint": "Subtract 5 from 6."
-          },
-          "why": "The regression adjustment uses this difference."
-        },
-        {
-          "say": "Add b times the discrepancy to ȳ.",
-          "blank": {
-            "prompt": "Find the regression estimate.",
-            "answer": "22",
-            "accept": [
-              "22",
-              "22.0"
-            ],
-            "hint": "Compute 20+2×1."
-          },
-          "why": "The regression estimate is an additive adjustment."
-        }
-      ],
-      "ask": {
-        "q": "Why can the ratio and regression estimates differ?",
-        "nudge": "They use different functional relationships and different adjustments."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s7",
-      "mins": 8,
-      "title": "Approximate variance and bias",
-      "objective": "Interpret residual-based variance and ratio bias.",
-      "blocks": [
-        {
-          "t": "formula",
-          "h": "Ratio residual",
-          "body": "For R=Ȳ/X̄, define eᵢ=yᵢ−Rxᵢ. Under SRSWOR, a first-order approximation is V(Ȳ_R)≈(1−f)S_e²/n.\nHere f=n/N is the fraction of population units sampled. S_e² measures the population spread of the leftover values y_i−Rx_i: smaller leftovers mean the x adjustment tracks y better, so the estimate varies less across samples."
-        },
-        {
-          "t": "formula",
-          "h": "Regression residual",
-          "body": "For population regression coefficients α and β, define eᵢ=yᵢ−α−βxᵢ. The regression estimator's approximate variance is driven by residual variation after explaining y with x."
-        },
-        {
-          "t": "def",
-          "h": "Bias caution",
-          "body": "The ratio estimator is a nonlinear function of sample means, so it is generally biased in finite samples. Its first-order bias is approximately (1−f)/(nX̄) [R S_x²−S_xy], under SRSWOR conventions. Here f=n/N, S_x² is the finite-population variance of x, and S_xy is its finite-population covariance with y. This is an approximation to the estimator's average error over repeated samples, not an extra term to add to each estimate."
-        },
-        {
-          "t": "step",
-          "h": "Exam method",
-          "body": "First identify whether X̄ or X is known. Then write the correct estimator, substitute the sample and population quantities, and state the design/approximation assumptions before using a variance formula."
-        },
-        {
-          "t": "step",
-          "h": "When does the ratio estimator beat the plain mean?",
-          "body": "Write C_x and C_y for the coefficients of variation and ρ for the correlation of x and y. To first order, dividing each variance by (1 − f)Ȳ²/n:\n    plain mean:   C_y²\n    ratio:        C_y² + C_x² − 2ρC_xC_y\n    regression:   C_y²(1 − ρ²)\nFor positive R the ratio estimator wins only if ρ > C_x/(2C_y). With C_x = 0.4 and C_y = 0.5 that means ρ > 0.4. Compare the two lines above: ratio wins when C_y² > C_y²+C_x²−2ρC_xC_y. Cancel C_y² and divide by positive 2C_xC_y to get ρ>C_x/(2C_y).\nThe regression estimator is never worse than the ratio one to this order. They tie when ρ = C_x/C_y, when the true line passes through the origin: at ρ = 0.8 both give 0.09, against 0.25 for the plain mean.\nA coefficient of variation is a variable's standard deviation divided by its mean (C_x=S_x/X̄ and C_y=S_y/Ȳ). It describes spread relative to the typical value, which lets the two variables' variability be compared despite different units."
-        }
-      ],
-      "ask": {
-        "q": "Why is the ratio estimator not generally exactly unbiased?",
-        "nudge": "It is a ratio of random sample quantities, and expectation of a ratio is not generally the ratio of expectations."
-      },
-      "visuals": [
-        {
-          "id": "exact-bias",
-          "kind": "chart",
-          "title": "All 20 samples of size 3: the ratio estimates do not average to the truth",
-          "alt": "Bar chart over the 20 possible samples of size 3 from a population of 6 units, sorted by ratio estimate. Solid bars are ratio estimates and dashed bars are regression estimates. A horizontal line marks the true mean 10.167. The 20 ratio estimates average 10.298 and the regression estimates 10.207; neither equals the true mean.",
-          "at": 2,
-          "type": "bar",
-          "series": [
-            {
-              "label": "ratio estimate",
-              "y": [
-                9.043478,
-                9.479167,
-                9.517857,
-                9.595238,
-                9.595238,
-                9.62,
-                9.75,
-                10.0,
-                10.075,
-                10.15625,
-                10.173913,
-                10.263158,
-                10.5,
-                10.52381,
-                10.833333,
-                10.833333,
-                11.142857,
-                11.266667,
-                11.78125,
-                11.818182
-              ],
-              "style": "main"
-            },
-            {
-              "label": "regression estimate",
-              "y": [
-                9.214286,
-                10.108974,
-                10.460526,
-                9.783333,
-                9.754386,
-                9.938776,
-                9.571429,
-                11.108108,
-                10.039474,
-                9.75,
-                10.648734,
-                10.18038,
-                9.223684,
-                10.583333,
-                10.673077,
-                10.857143,
-                9.881579,
-                10.916667,
-                11.337838,
-                10.107143
-              ],
-              "style": "alt"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0,
-            3.0,
-            4.0,
-            5.0,
-            6.0,
-            7.0,
-            8.0,
-            9.0,
-            10.0,
-            11.0,
-            12.0,
-            13.0,
-            14.0,
-            15.0,
-            16.0,
-            17.0,
-            18.0,
-            19.0,
-            20.0
-          ],
-          "xlab": "the 20 samples, sorted by ratio estimate",
-          "ylab": "estimate of the mean",
-          "ymin": 0,
-          "ymax": 16,
-          "hline": [
-            {
-              "y": 10.166666666666666,
-              "label": "true mean 10.167"
-            }
-          ],
-          "caption": "Averaging over every sample, the ratio estimator gives 10.298 and the regression estimator 10.207 against the true 10.167. Both are biased at n = 3. The bias is small compared with the spread of the estimates, which is why the lesson treats it as a first-order effect."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s8",
-      "mins": 9,
-      "title": "Guided practice: select the estimator",
-      "objective": "Choose and calculate an estimator from the relationship.",
-      "problem": "A sample has ȳ=30, x̄=6, and the known population mean X̄=8. The relationship is approximately proportional. Find the ratio estimate and explain the choice.",
-      "hints": [
-        "Identify the proportional relationship cue.",
-        "Calculate X̄/x̄.",
-        "Multiply by ȳ."
-      ],
-      "answer": "Ȳ_R=30×(8/6)=40. Ratio estimation is suitable because the relationship is approximately proportional.",
-      "check": "The adjustment factor is 4/3 and 30×4/3=40.",
-      "scenario": {
-        "teaser": "A crop-yield survey",
-        "title": "Register acreage as auxiliary information",
-        "uses": "Ratio or regression estimator",
-        "body": [
-          "A crop survey estimates average yield per holding. The sample gives yields and acreages, and an agricultural register gives the true mean acreage. The sample's mean acreage is too low.",
-          "In this region yield is roughly proportional to acreage. So the ratio of true to sample acreage can be used to scale the mean yield up.",
-          "The proportionality is what makes this work. If a large part of the yield does not depend on acreage, the line does not pass through the origin. Then a regression estimator, which has an intercept, may be more suitable.",
-          "The choice should be justified by the empirical relationship and the quality of the population auxiliary information, rather than by the availability of a convenient formula alone."
-        ],
-        "heads": [
-          "The situation",
-          "Use the acreage",
-          "When it does not fit",
-          "How to choose"
-        ],
-        "q": "Which estimator is suggested by an approximately proportional relationship?\nThen try: the sample means are 20 quintals and 4 acres, and the true mean acreage is 5. Find the ratio estimate. Find the regression estimate if the fitted slope is 3.",
-        "answer": "The ratio estimator.\nThe ratio estimate is 20 × 5/4 = 25 quintals. The regression estimate is 20 + 3(5 − 4) = 23. They agree only when the line passes through the origin, where the slope would be 20/4 = 5."
-      },
-      "solution": [
-        {
-          "say": "The proportional relationship supports ratio estimation.",
-          "why": "If y is about R times x, the ratio y/x is stable. Then what we know about x tells us a lot about y."
-        },
-        {
-          "say": "Find the auxiliary adjustment factor: true mean over sample mean.",
-          "why": "The sample happened to contain small x values: 6 against a true mean of 8. The factor corrects for that.",
-          "math": "8/6 = 4/3"
-        },
-        {
-          "say": "Multiply the sample mean by the factor.",
-          "why": "A sample with low x also has low y, so the estimate is raised in the same proportion. The estimator has a small bias that shrinks as n grows.",
-          "math": "30 × 4/3 = 40"
-        }
-      ],
-      "ask": {
-        "q": "What should be checked before using the ratio estimator?",
-        "nudge": "That x̄ is nonzero and the y–x relationship is plausibly proportional."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s9",
-      "mins": 7,
-      "title": "Avoid common estimator traps",
-      "objective": "Distinguish estimator forms and inference claims.",
-      "intro": "Judge each statement.",
-      "items": [
-        {
-          "claim": "The ratio estimator is ȳ(X̄/x̄).",
-          "tf": true,
-          "why": "It scales the sample mean by the known-to-sample auxiliary mean ratio."
-        },
-        {
-          "claim": "The regression estimator is ȳ+b(x̄−X̄).",
-          "tf": false,
-          "why": "The sign is reversed; the adjustment is b(X̄−x̄)."
-        },
-        {
-          "claim": "The ratio estimator is exactly design-unbiased for every finite population.",
-          "tf": false,
-          "why": "It is generally biased because it is a nonlinear ratio of random sample quantities."
-        },
-        {
-          "claim": "If X̄=x̄, both displayed adjusted estimators reduce to ȳ.",
-          "tf": true,
-          "why": "The ratio factor is one and the regression adjustment is zero."
-        },
-        {
-          "claim": "Ratio estimation is most natural for a proportional relationship through the origin.",
-          "tf": true,
-          "why": "A near-origin proportional relationship supports scaling by X̄/x̄."
-        },
-        {
-          "claim": "Regression adjustment requires the slope b to be multiplied by X̄−x̄.",
-          "tf": true,
-          "why": "This is the additive correction in the regression estimator."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s10",
-      "mins": 9,
-      "title": "Transfer: regression with an intercept",
-      "objective": "Apply regression adjustment when proportionality is unsuitable.",
-      "problem": "A sample gives ȳ=50 and x̄=10; the known population mean is X̄=12. A fitted regression slope is b=1.5. Calculate the regression estimate and explain why it can be preferred to a ratio estimate.",
-      "hints": [
-        "Calculate X̄−x̄.",
-        "Multiply by b.",
-        "Add the result to ȳ; explain the role of an intercept."
-      ],
-      "answer": "Ȳ_reg=50+1.5(12−10)=53. Regression can be preferred when the relationship is approximately linear but does not pass through the origin.",
-      "check": "The auxiliary difference is 2 and the adjustment is 3.",
-      "solution": [
-        {
-          "say": "The population auxiliary mean exceeds the sample mean by 2.",
-          "why": "The sample has smaller x values than the population: 12 − 10 = 2."
-        },
-        {
-          "say": "The fitted slope converts that difference into an estimated y adjustment of 3.",
-          "why": "Along the line, 2 more units of x go with 2 × 1.5 = 3 more units of y."
-        },
-        {
-          "say": "Add the adjustment to 50 to obtain 53.",
-          "why": "This is ȳ + b(X̄ − x̄). The ratio estimate would be 50 × 12/10 = 60, which assumes a line through the origin."
-        },
-        {
-          "say": "A regression line can accommodate a nonzero intercept, unlike a strict proportional model.",
-          "why": "The fitted line has intercept 50 − 1.5 × 10 = 35, far from 0. So the proportional model does not fit here."
-        }
-      ],
-      "ask": {
-        "q": "What feature of the relationship makes regression more flexible?",
-        "nudge": "It allows a nonzero intercept."
-      }
-    },
-    {
-      "kind": "summary",
-      "id": "s11",
-      "mins": 6,
-      "title": "Formula and decision checklist",
-      "objective": "Summarise estimator choice and caveats.",
-      "body": [
-        "Ratio estimator: Ȳ_R=ȳ(X̄/x̄). Use when y is approximately proportional to x and x̄ is nonzero.",
-        "Regression estimator: Ȳ_reg=ȳ+b(X̄−x̄). Use when a linear relationship with a possible nonzero intercept is plausible.",
-        "Under SRSWOR, first-order approximate variances are residual-based and include the FPC (1−f). State the design and approximation before using them.",
-        "The ratio estimator is generally not exactly design-unbiased in finite samples. Auxiliary information can improve precision when it is reliable and strongly related to y.",
-        "Exam sequence: identify known population auxiliary information, choose the relationship form, write the estimator, substitute carefully, and state bias/variance qualifications."
-      ],
-      "ask": {
-        "q": "A plot of y against x is a straight line, but it does not go through the origin. Ratio or regression estimator, and why?",
-        "nudge": "The ratio estimator assumes y is proportional to x."
-      },
-      "visuals": [
-        {
-          "id": "sumflow",
-          "kind": "flow",
-          "title": "Can x improve the estimate of Ȳ?",
-          "alt": "Decision diagram. Is the population mean X̄ known? If no: Use ȳ, or a two-phase sample. Is y nearly proportional to x? If yes: Ratio: ȳX̄/x̄. Is y linear in x, with an intercept? If yes: Regression: ȳ + b(X̄ − x̄). Otherwise: Stay with ȳ.",
-          "nodes": [
-            {
-              "id": "q0",
-              "r": 0,
-              "c": 0,
-              "label": "Is the population mean X̄ known?",
-              "kind": "decision"
-            },
-            {
-              "id": "a0",
-              "r": 1,
-              "c": 1,
-              "label": "Use ȳ, or a two-phase sample",
-              "kind": "end"
-            },
-            {
-              "id": "q1",
-              "r": 1,
-              "c": 0,
-              "label": "Is y nearly proportional to x?",
-              "kind": "decision"
-            },
-            {
-              "id": "a1",
-              "r": 2,
-              "c": 1,
-              "label": "Ratio: ȳX̄/x̄",
-              "kind": "end"
-            },
-            {
-              "id": "q2",
-              "r": 2,
-              "c": 0,
-              "label": "Is y linear in x, with an intercept?",
-              "kind": "decision"
-            },
-            {
-              "id": "a2",
-              "r": 3,
-              "c": 1,
-              "label": "Regression: ȳ + b(X̄ − x̄)",
-              "kind": "end"
-            },
-            {
-              "id": "z",
-              "r": 3,
-              "c": 0,
-              "label": "Stay with ȳ",
-              "kind": "end"
-            }
-          ],
-          "edges": [
-            {
-              "from": "q0",
-              "to": "a0",
-              "label": "no"
-            },
-            {
-              "from": "q0",
-              "to": "q1",
-              "label": "yes"
-            },
-            {
-              "from": "q1",
-              "to": "a1",
-              "label": "yes"
-            },
-            {
-              "from": "q1",
-              "to": "q2",
-              "label": "no"
-            },
-            {
-              "from": "q2",
-              "to": "a2",
-              "label": "yes"
-            },
-            {
-              "from": "q2",
-              "to": "z",
-              "label": "no"
-            }
-          ],
-          "caption": "ȳ = 20, x̄ = 10, X̄ = 12, b = 1.5: the ratio estimate is 24 and the regression estimate 23."
-        }
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s12",
-      "mins": 4,
-      "title": "Mastery check",
-      "objective": "Demonstrate independent command of ratio and regression estimators.",
-      "setId": "sampling_t3_mastery"
-    }
-  ],
-  "revision": {
-    "sheet": [
-      "Ratio: Ȳ_R=ȳ(X̄/x̄).",
-      "Regression: Ȳ_reg=ȳ+b(X̄−x̄).",
-      "Sample ratio r=ȳ/x̄.",
-      "Ratio residual eᵢ=yᵢ−Rxᵢ.",
-      "Approx. ratio variance: (1−f)S_e²/n.",
-      "Regression residuals determine residual variance.",
-      "Ratio estimator generally has finite-sample bias.",
-      "Under SRSWOR, f=n/N and V(ȳ)=(1−f)S_y²/n."
-    ],
-    "cards": [
-      [
-        "Ratio",
-        "ȳ(X̄/x̄)"
-      ],
-      [
-        "Regression",
-        "ȳ+b(X̄−x̄)"
-      ],
-      [
-        "Ratio cue",
-        "Proportional through origin"
-      ],
-      [
-        "Regression cue",
-        "Linear; intercept allowed"
-      ],
-      [
-        "Caveat",
-        "Ratio is generally biased"
-      ],
-      [
-        "Auxiliary mean",
-        "X̄ is the known population mean of x; x̄ is calculated from the sample."
-      ]
-    ],
-    "tricks": [
-      "Check whether x̄ is nonzero before ratio estimation.",
-      "For regression, calculate X̄−x̄ before multiplying by b.",
-      "Use the known population mean, not the sample mean, in the adjustment."
-    ],
-    "shortcuts": [
-      "If X̄=x̄, both adjustments reduce to ȳ.",
-      "A proportional relationship points to ratio; a nonzero intercept points to regression.",
-      "Calculate r=ȳ/x̄ once; the ratio estimate is rX̄."
-    ],
-    "remember": [
-      "Auxiliary information improves precision only when informative and reliable.",
-      "Approximate variance formulas need stated design assumptions."
-    ]
+  "route": [
+   [
+    "s1",
+    "Correct with a benchmark"
+   ],
+   [
+    "s2",
+    "See the adjustment"
+   ],
+   [
+    "s3",
+    "Learn both estimators"
+   ],
+   [
+    "s4",
+    "Work both"
+   ],
+   [
+    "s7",
+    "Learn bias and variance"
+   ],
+   [
+    "s8",
+    "Choose between them"
+   ]
+  ]
+ },
+ "objectives": [
+  "State and calculate ratio and regression estimators of a population mean.",
+  "Explain when proportional versus linear auxiliary relationships support each estimator.",
+  "Compute adjusted estimates using known population auxiliary means.",
+  "Interpret residual-based approximate variances under SRSWOR.",
+  "Explain why the ratio estimator is generally not exactly design-unbiased."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Population and sample means",
+   "why": "Both estimators adjust the sample mean using a population benchmark."
   },
-  "refs": [
-    {
-      "title": "Sampling Techniques",
-      "where": "Ratio and regression methods of estimation",
-      "site": "William G. Cochran",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical derivation and design-based properties of ratio and regression estimators."
-    },
-    {
-      "title": "Sampling: Design and Analysis",
-      "where": "Auxiliary information and regression estimation",
-      "site": "Sharon L. Lohr",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Modern survey-sampling treatment of auxiliary-variable estimators."
-    },
-    {
-      "title": "Sampling Theory lecture notes",
-      "where": "Ratio and regression estimation",
-      "site": "IIT Kanpur, Shalabh",
-      "url": "https://home.iitk.ac.in/~shalab/sampling/",
-      "type": "Open lecture notes",
-      "free": true,
-      "checked": "2026-11-12",
-      "why": "Open supporting material for sampling estimators."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform settings, not an NTA rule."
+  {
+   "id": "p2",
+   "name": "Covariance and regression slope",
+   "why": "The regression estimator uses the fitted sample slope."
   },
-  "provenance": "v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added when the ratio estimator beats the mean, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
+  {
+   "id": "p3",
+   "name": "Simple random sampling without replacement",
+   "why": "The variance approximations use an SRSWOR design and its FPC."
+  }
+ ],
+ "traps": [
+  "Ratio estimation scales ȳ by X̄/x̄; regression adds b(X̄−x̄).",
+  "Do not reverse the sign in the regression adjustment.",
+  "A ratio estimator is generally not exactly design-unbiased in finite samples.",
+  "The ratio estimator is most plausible for a proportional near-origin relationship.",
+  "State the sampling design before quoting a variance approximation."
+ ],
+ "howto": "Identify the known population auxiliary mean X̄. Compare the relationship of y to x: use ratio estimation for an approximately proportional relationship and regression estimation for a linear relationship that may have an intercept. Write the formula before substitution. For variance, define residuals and state SRSWOR and first-order approximation assumptions.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 7,
+   "title": "Auxiliary information and sample means",
+   "objective": "Refresh population means, sample means and known auxiliary totals.",
+   "body": [
+    "A survey often measures an outcome y together with an auxiliary variable x. The auxiliary variable may be cheaper to collect, available from a register, or strongly related to y.",
+    "Write X̄ and Ȳ for the population means, and x̄ and ȳ for the corresponding sample means. Ratio and regression estimators use the known population information about x to improve estimation of y.",
+    "The sample is still selected under a probability design. Auxiliary information changes the estimator, not the sampling design itself."
+   ],
+   "items": [
+    {
+     "ask": "What is an auxiliary variable?",
+     "recall": "A variable related to the study variable and used to improve estimation.",
+     "refresh": [
+      "An auxiliary variable x is measured on the same population units as y and is useful because it is related to the study variable. It may come from a register, an earlier census or a cheaper measurement operation. Its purpose is to improve precision, not to replace the variable y that defines the target."
+     ]
+    },
+    {
+     "ask": "What does X̄ represent?",
+     "recall": "The known population mean of the auxiliary variable.",
+     "refresh": [
+      "The population mean X̄ is the fixed mean of x over all N population units. In this lesson it is assumed known from an external source. It is not the sample mean and it does not change when a different sample is drawn; the sample mean x̄ is calculated only from the selected units."
+     ]
+    },
+    {
+     "ask": "What is the sample mean of y?",
+     "recall": "ȳ=Σ_{i∈s} yᵢ/n.",
+     "refresh": [
+      "The sample mean ȳ is the arithmetic average of the observed study values: add the y-values for the n sampled units and divide by n. Under SRSWOR it is design-unbiased for the finite-population mean Ȳ. Ratio and regression estimators adjust this starting value using the difference between known X̄ and observed x̄."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "Why can a known population mean of x help estimate the population mean of y?",
+    "nudge": "If x and y are related, the sample's x̄ signals whether the sample is high or low relative to the population benchmark."
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 8,
+   "title": "Correct the sample using a benchmark",
+   "objective": "Explain the ratio adjustment and its assumptions.",
+   "body": [
+    "Suppose the sample average household size is 3, but the known population average is 4. If expenditure tends to increase in proportion to household size, the sample expenditure mean may be scaled upward by 4/3.",
+    "The ratio estimator multiplies ȳ by X̄/x̄. It is intuitive when the relationship between y and x is approximately proportional and passes near the origin.",
+    "A regression estimator instead adjusts by a slope and the difference X̄−x̄. It is more flexible when the relationship has a nonzero intercept."
+   ],
+   "scenario": {
+    "teaser": "A household expenditure survey",
+    "title": "Using a population benchmark",
+    "uses": "Ratio estimator",
+    "body": [
+     "A survey measures monthly expenditure and household size. In the sample, the average household has 3 persons and spends ₹12,000. A reliable population register says the true average is 4 persons.",
+     "So the sample has households that are too small. If spending is roughly proportional to size, scale it up by 4/3: the estimate becomes 12,000 × 4/3 = ₹16,000.",
+     "No observations were invented. A known population figure was used to correct an imbalance in the sample. If spending is not proportional to size, a regression adjustment may be better.",
+     "The analyst must still consider the sampling design and the approximate nature of the ratio estimator's bias and variance formula."
+    ],
+    "heads": [
+     "The situation",
+     "Scale it up",
+     "What was used",
+     "What still matters"
+    ],
+    "facts": [
+     [
+      "Sample mean size",
+      "3"
+     ],
+     [
+      "True mean size",
+      "4"
+     ],
+     [
+      "Sample spending",
+      "₹12,000"
+     ]
+    ],
+    "q": "What ratio estimate follows from these sample and population means?",
+    "answer": "12,000×(4/3)=₹16,000."
+   },
+   "ask": {
+    "q": "When is a ratio estimator especially plausible?",
+    "nudge": "When y and x are positively related and the relationship is approximately proportional through the origin."
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "steps",
+     "title": "Scale the sample up to a known mean",
+     "alt": "Scale the sample up to a known mean. What the sample says. What the census says. Correct in proportion.",
+     "items": [
+      {
+       "h": "What the sample says",
+       "body": "Mean household size 3; mean spending ȳ = 600."
+      },
+      {
+       "h": "What the census says",
+       "body": "The true mean size is 4, so the sample has small households."
+      },
+      {
+       "h": "Correct in proportion",
+       "math": "Ȳ_R = 600 × 4/3 = 800"
+      }
+     ],
+     "caption": "The spending figure is invented for illustration. The size figures are the ones above.",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "kind": "explore",
+   "id": "s2",
+   "mins": 7,
+   "title": "See the ratio adjustment",
+   "objective": "Compute a ratio estimate from a simple sample.",
+   "body": [
+    "If X̄=x̄, the ratio estimator equals the ordinary sample mean ȳ; no auxiliary adjustment is needed.",
+    "If X̄ is larger than x̄, the ratio estimator scales ȳ upward. If X̄ is smaller, it scales ȳ downward.",
+    "For ȳ=12,000, x̄=3 and X̄=4, the adjustment factor is 1.333…, giving 16,000."
+   ],
+   "ask": {
+    "q": "If X̄/x̄=0.8 and ȳ=50, what is the ratio estimate?",
+    "nudge": "Multiply 50 by 0.8."
+   },
+   "visuals": [
+    {
+     "id": "ratio-line",
+     "kind": "chart",
+     "title": "The ratio estimate grows in proportion to X̄",
+     "alt": "Line chart of the ratio estimate against the known population mean X̄ from 2 to 6, for sample means ȳ = 12,000 and x̄ = 3. The solid line passes through the origin with slope 4,000, equals 12,000 at X̄ = 3 and equals 16,000 at X̄ = 4.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "ratio estimate = 12,000 × X̄ / 3",
+       "y": [
+        8000.0,
+        8400.0,
+        8800.0,
+        9200.0,
+        9600.0,
+        10000.0,
+        10400.0,
+        10800.0,
+        11200.0,
+        11600.0,
+        12000.0,
+        12400.0,
+        12800.0,
+        13200.0,
+        13600.0,
+        14000.0,
+        14400.0,
+        14800.0,
+        15200.0,
+        15600.0,
+        16000.0,
+        16400.0,
+        16800.0,
+        17200.0,
+        17600.0,
+        18000.0,
+        18400.0,
+        18800.0,
+        19200.0,
+        19600.0,
+        20000.0,
+        20400.0,
+        20800.0,
+        21200.0,
+        21600.0,
+        22000.0,
+        22400.0,
+        22800.0,
+        23200.0,
+        23600.0,
+        24000.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0,
+      4.1,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6,
+      4.7,
+      4.8,
+      4.9,
+      5.0,
+      5.1,
+      5.2,
+      5.3,
+      5.4,
+      5.5,
+      5.6,
+      5.7,
+      5.8,
+      5.9,
+      6.0
+     ],
+     "xlab": "known population mean X̄",
+     "ylab": "ratio estimate",
+     "ymin": 6000,
+     "ymax": 26000,
+     "marks": [
+      {
+       "x": 3,
+       "label": "X̄ = x̄: estimate = ȳ = 12,000",
+       "style": "alt"
+      },
+      {
+       "x": 4,
+       "label": "X̄ = 4: 16,000"
+      }
+     ],
+     "caption": "Where X̄ equals the sample mean x̄ = 3 the estimate is just ȳ. Each unit of X̄ above that adds 4,000, the ratio ȳ/x̄."
+    },
+    {
+     "id": "play-ratio",
+     "kind": "chart",
+     "title": "Five samples: the plain mean wanders, the ratio estimate holds",
+     "alt": "Two bars, the sample mean and the ratio estimate, for five samples. The sample mean runs from 12,000 to 19,800. The ratio estimate stays between 15,840 and 16,267.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "estimate of the mean",
+       "y": [
+        12000.0,
+        16000.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "frames": [
+      {
+       "label": "x̄ = 3, ȳ = 12,000",
+       "series": [
+        {
+         "y": [
+          12000.0,
+          16000.0
+         ]
+        }
+       ],
+       "note": "Factor 4/3 = 1.333. Ratio estimate 16,000."
+      },
+      {
+       "label": "x̄ = 3.5, ȳ = 14,200",
+       "series": [
+        {
+         "y": [
+          14200.0,
+          16228.571429
+         ]
+        }
+       ],
+       "note": "Factor 4/3.5 = 1.143. Ratio estimate 16,229."
+      },
+      {
+       "label": "x̄ = 4, ȳ = 15,900",
+       "series": [
+        {
+         "y": [
+          15900.0,
+          15900.0
+         ]
+        }
+       ],
+       "note": "Factor 4/4 = 1. Ratio estimate 15,900."
+      },
+      {
+       "label": "x̄ = 4.5, ȳ = 18,300",
+       "series": [
+        {
+         "y": [
+          18300.0,
+          16266.666667
+         ]
+        }
+       ],
+       "note": "Factor 4/4.5 = 0.889. Ratio estimate 16,267."
+      },
+      {
+       "label": "x̄ = 5, ȳ = 19,800",
+       "series": [
+        {
+         "y": [
+          19800.0,
+          15840.0
+         ]
+        }
+       ],
+       "note": "Factor 4/5 = 0.8. Ratio estimate 15,840."
+      }
+     ],
+     "xlabels": [
+      "sample mean ȳ",
+      "ratio estimate"
+     ],
+     "ylab": "estimate",
+     "ymin": 0,
+     "ymax": 21000,
+     "caption": "Invented samples, with X̄ = 4 known. A sample short on x is short on y too. The factor X̄/x̄ puts most of that back."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s3",
+   "mins": 10,
+   "title": "Ratio and regression estimators",
+   "objective": "State estimators and distinguish their adjustment mechanisms.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Notation",
+     "body": "For a sample of size n, ȳ and x̄ are sample means. The known population auxiliary mean is X̄. The sample regression slope is b= s_xy/s_x²."
+    },
+    {
+     "t": "formula",
+     "h": "Ratio estimator",
+     "body": "Ȳ_R=ȳ(X̄/x̄). Equivalently, estimate the ratio R by r=ȳ/x̄ and use Ȳ_R=rX̄.\nIn words: If the sample is low on x, scale y up in the same proportion."
+    },
+    {
+     "t": "formula",
+     "h": "Regression estimator",
+     "body": "Ȳ_reg=ȳ+b(X̄−x̄). The sample mean is adjusted by the fitted slope times the auxiliary-mean discrepancy."
+    },
+    {
+     "t": "step",
+     "h": "Approximate variances under SRSWOR",
+     "body": "V(ȳ_R)≈(1−f)S_e²/n, where eᵢ=yᵢ−Rxᵢ. V(ȳ_reg)≈(1−f)S_{y·x}²/n, where residuals are yᵢ−α−βxᵢ. These are first-order approximations; the exact design variance depends on the design and estimator."
+    },
+    {
+     "t": "def",
+     "h": "Bias and choice",
+     "body": "The ratio estimator is generally not exactly design-unbiased in finite samples. Its bias is often small for a strong near-origin relationship. The regression estimator also uses estimated coefficients and is generally treated through approximation. Choose using the relationship, auxiliary quality and design."
+    }
+   ],
+   "flow": {
+    "title": "Choose the auxiliary adjustment",
+    "alt": "Start with the sample mean, compare the sample auxiliary mean with its known population mean, then choose ratio scaling for a proportional relationship or regression adjustment for a linear relationship with an intercept.",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Start with ȳ",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Known X̄ available?",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 0,
+      "label": "Proportional relation: ratio",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 2,
+      "c": 2,
+      "label": "Linear relation: regression",
+      "kind": "step"
+     },
+     {
+      "id": "e",
+      "r": 3,
+      "c": 1,
+      "label": "Check design and approximation",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "b",
+      "to": "d"
+     },
+     {
+      "from": "c",
+      "to": "e"
+     },
+     {
+      "from": "d",
+      "to": "e"
+     }
+    ],
+    "note": "A strong auxiliary relationship can improve precision; it does not remove the need to state assumptions."
+   },
+   "ask": {
+    "q": "What distinguishes the ratio adjustment from the regression adjustment?",
+    "nudge": "Ratio scales ȳ by X̄/x̄; regression adds b(X̄−x̄)."
+   },
+   "visuals": [
+    {
+     "id": "ratio-reg-scatter",
+     "kind": "chart",
+     "title": "Two lines through the same sample point, two different corrections",
+     "alt": "Scatter of 12 sampled points (dotted-marker series) with y roughly 25 plus x. The solid line is the ratio line through the origin; the dashed line is the regression line with a nonzero intercept. Both pass through the sample mean point. A vertical mark shows the known population mean X̄; each estimate is the height of its line at X̄.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "sample points",
+       "x": [
+        35.16905,
+        22.006651,
+        30.391632,
+        30.595553,
+        12.370066,
+        27.803052,
+        35.003819,
+        31.645753,
+        10.471761,
+        25.177847,
+        33.599668,
+        35.588687
+       ],
+       "y": [
+        58.394725,
+        42.257873,
+        51.791922,
+        54.806416,
+        39.449696,
+        50.950373,
+        57.30117,
+        57.467369,
+        38.145285,
+        51.217203,
+        62.487935,
+        69.567713
+       ],
+       "style": "aux",
+       "dots": true
+      },
+      {
+       "label": "ratio line y = r·x (through the origin)",
+       "x": [
+        0.0,
+        55.0
+       ],
+       "y": [
+        0.0,
+        105.696132
+       ],
+       "style": "main"
+      },
+      {
+       "label": "regression line y = ȳ + b(x − x̄)",
+       "x": [
+        0.0,
+        55.0
+       ],
+       "y": [
+        25.36198,
+        80.307015
+       ],
+       "style": "alt"
+      }
+     ],
+     "xlab": "auxiliary x",
+     "ylab": "study variable y",
+     "xmin": 0,
+     "xmax": 55,
+     "ymin": 0,
+     "ymax": 115,
+     "marks": [
+      {
+       "x": 29.59,
+       "label": "X̄"
+      }
+     ],
+     "hline": [
+      {
+       "y": 54.19,
+       "label": "true Ȳ"
+      }
+     ],
+     "caption": "At X̄ the ratio line reads 56.9, the regression line 54.9; the true mean is 54.2. The data have a positive intercept, which a line forced through the origin cannot follow, so the ratio estimate misses by more."
+    },
+    {
+     "id": "ratio-vs-reg",
+     "kind": "compare",
+     "title": "Ratio estimator against regression estimator",
+     "alt": "Two columns comparing the ratio estimator ȳ times X̄ over x̄, which assumes proportionality, with the regression estimator ȳ plus b times X̄ minus x̄, which allows an intercept.",
+     "at": 4,
+     "cols": [
+      {
+       "h": "Ratio  ȳ·X̄/x̄",
+       "tone": "ac",
+       "items": [
+        "Multiplies ȳ by the benchmark factor X̄/x̄.",
+        "Line through the origin.",
+        "Best when y is nearly proportional to x.",
+        "Biased in finite samples."
+       ]
+      },
+      {
+       "h": "Regression  ȳ + b(X̄ − x̄)",
+       "tone": "ok",
+       "items": [
+        "Adds a slope times the gap X̄ − x̄ to ȳ.",
+        "Line with its own intercept.",
+        "Handles y = α + βx, α ≠ 0.",
+        "Slope b is estimated, so also approximate."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "The ratio estimator, piece by piece",
+     "alt": "The formula Ȳ_R = ȳ × X̄ / x̄. Ȳ_R: corrected estimate; ȳ: the sample mean; X̄: known population mean of x; x̄: sample mean of x.",
+     "at": 1,
+     "parts": [
+      {
+       "text": "Ȳ_R",
+       "label": "corrected estimate",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "ȳ",
+       "label": "the sample mean",
+       "tone": "ok"
+      },
+      {
+       "text": "×"
+      },
+      {
+       "text": "X̄",
+       "label": "known population mean of x"
+      },
+      {
+       "text": "/"
+      },
+      {
+       "text": "x̄",
+       "label": "sample mean of x",
+       "tone": "och"
+      }
+     ],
+     "caption": "If the sample is low on x, the factor lifts ȳ. It works well when y is nearly proportional to x. With ȳ = 20, X̄ = 55 and x̄ = 50, the estimate is 22."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s4",
+   "mins": 9,
+   "title": "Worked ratio and regression estimates",
+   "objective": "Calculate and compare both adjusted estimates.",
+   "problem": "A sample has x̄=10 and ȳ=12. The known population auxiliary mean is X̄=15. Calculate the ratio estimate and the regression estimate when b=1.2.",
+   "steps": [
+    {
+     "say": "Calculate the ratio adjustment factor.",
+     "math": "X̄/x̄=15/10=1.5",
+     "why": "The sample auxiliary mean is two-thirds of the known population mean."
+    },
+    {
+     "say": "Multiply the sample study mean by this factor.",
+     "math": "Ȳ_R=12×1.5=18",
+     "why": "The ratio estimator scales the observed y mean by the auxiliary benchmark."
+    },
+    {
+     "say": "For regression, calculate the auxiliary mean difference.",
+     "math": "X̄−x̄=15−10=5",
+     "why": "This is the amount by which the sample auxiliary mean differs from the population benchmark."
+    },
+    {
+     "say": "Multiply the difference by the slope and add it to ȳ.",
+     "math": "Ȳ_reg=12+1.2(5)=18",
+     "why": "The regression estimator adjusts additively using the fitted slope."
+    },
+    {
+     "say": "Compare the results.",
+     "math": "Ȳ_R=Ȳ_reg=18",
+     "why": "They coincide for these chosen values, but the estimators are not generally identical."
+    }
+   ],
+   "ask": {
+    "q": "If the regression slope were 0.8 instead, what would the regression estimate be?",
+    "nudge": "Use 12+0.8×5."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s5",
+   "mins": 3,
+   "title": "Retrieve the two formulas",
+   "objective": "Recall the estimator forms and key assumptions.",
+   "intro": "Answer before revealing each response.",
+   "items": [
+    {
+     "q": "Ratio estimator of Ȳ?",
+     "a": "Ȳ_R=ȳ(X̄/x̄)."
+    },
+    {
+     "q": "Regression estimator of Ȳ?",
+     "a": "Ȳ_reg=ȳ+b(X̄−x̄)."
+    },
+    {
+     "q": "Sample ratio r?",
+     "a": "r=ȳ/x̄."
+    },
+    {
+     "q": "What is the ratio estimator's main relationship assumption?",
+     "a": "A strong approximately proportional relationship through the origin."
+    },
+    {
+     "q": "What does the regression adjustment multiply?",
+     "a": "The difference X̄−x̄ by the fitted slope b."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s6",
+   "mins": 8,
+   "title": "Complete the estimator comparison",
+   "objective": "Build both estimates from their components.",
+   "problem": "Given ȳ=20, x̄=5, X̄=6 and b=2, complete the ratio and regression estimates.",
+   "steps": [
+    {
+     "say": "The ratio adjustment factor is X̄/x̄.",
+     "blank": {
+      "prompt": "Find X̄/x̄.",
+      "answer": "1.2",
+      "accept": [
+       "1.2",
+       "6/5"
+      ],
+      "hint": "Divide 6 by 5."
+     },
+     "why": "The population auxiliary mean is 20% above the sample auxiliary mean."
+    },
+    {
+     "say": "Multiply the sample y mean by the ratio factor.",
+     "blank": {
+      "prompt": "Find the ratio estimate.",
+      "answer": "24",
+      "accept": [
+       "24",
+       "24.0"
+      ],
+      "hint": "Compute 20×1.2."
+     },
+     "why": "The ratio estimator scales the sample mean."
+    },
+    {
+     "say": "The auxiliary discrepancy is X̄−x̄.",
+     "blank": {
+      "prompt": "Find X̄−x̄.",
+      "answer": "1",
+      "accept": [
+       "1",
+       "1.0"
+      ],
+      "hint": "Subtract 5 from 6."
+     },
+     "why": "The regression adjustment uses this difference."
+    },
+    {
+     "say": "Add b times the discrepancy to ȳ.",
+     "blank": {
+      "prompt": "Find the regression estimate.",
+      "answer": "22",
+      "accept": [
+       "22",
+       "22.0"
+      ],
+      "hint": "Compute 20+2×1."
+     },
+     "why": "The regression estimate is an additive adjustment."
+    }
+   ],
+   "ask": {
+    "q": "Why can the ratio and regression estimates differ?",
+    "nudge": "They use different functional relationships and different adjustments."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s7",
+   "mins": 8,
+   "title": "Approximate variance and bias",
+   "objective": "Interpret residual-based variance and ratio bias.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Ratio residual",
+     "body": "For R=Ȳ/X̄, define eᵢ=yᵢ−Rxᵢ. Under SRSWOR, a first-order approximation is V(Ȳ_R)≈(1−f)S_e²/n.\nHere f=n/N is the fraction of population units sampled. S_e² measures the population spread of the leftover values y_i−Rx_i: smaller leftovers mean the x adjustment tracks y better, so the estimate varies less across samples."
+    },
+    {
+     "t": "formula",
+     "h": "Regression residual",
+     "body": "For population regression coefficients α and β, define eᵢ=yᵢ−α−βxᵢ. The regression estimator's approximate variance is driven by residual variation after explaining y with x."
+    },
+    {
+     "t": "def",
+     "h": "Bias caution",
+     "body": "The ratio estimator is a nonlinear function of sample means, so it is generally biased in finite samples. Its first-order bias is approximately (1−f)/(nX̄) [R S_x²−S_xy], under SRSWOR conventions. Here f=n/N, S_x² is the finite-population variance of x, and S_xy is its finite-population covariance with y. This is an approximation to the estimator's average error over repeated samples, not an extra term to add to each estimate."
+    },
+    {
+     "t": "step",
+     "h": "Exam method",
+     "body": "First identify whether X̄ or X is known. Then write the correct estimator, substitute the sample and population quantities, and state the design/approximation assumptions before using a variance formula."
+    },
+    {
+     "t": "step",
+     "h": "When does the ratio estimator beat the plain mean?",
+     "body": "Write C_x and C_y for the coefficients of variation and ρ for the correlation of x and y. To first order, dividing each variance by (1 − f)Ȳ²/n:\n    plain mean:   C_y²\n    ratio:        C_y² + C_x² − 2ρC_xC_y\n    regression:   C_y²(1 − ρ²)\nFor positive R the ratio estimator wins only if ρ > C_x/(2C_y). With C_x = 0.4 and C_y = 0.5 that means ρ > 0.4. Compare the two lines above: ratio wins when C_y² > C_y²+C_x²−2ρC_xC_y. Cancel C_y² and divide by positive 2C_xC_y to get ρ>C_x/(2C_y).\nThe regression estimator is never worse than the ratio one to this order. They tie when ρ = C_x/C_y, when the true line passes through the origin: at ρ = 0.8 both give 0.09, against 0.25 for the plain mean.\nA coefficient of variation is a variable's standard deviation divided by its mean (C_x=S_x/X̄ and C_y=S_y/Ȳ). It describes spread relative to the typical value, which lets the two variables' variability be compared despite different units."
+    }
+   ],
+   "ask": {
+    "q": "Why is the ratio estimator not generally exactly unbiased?",
+    "nudge": "It is a ratio of random sample quantities, and expectation of a ratio is not generally the ratio of expectations."
+   },
+   "visuals": [
+    {
+     "id": "exact-bias",
+     "kind": "chart",
+     "title": "All 20 samples of size 3: the ratio estimates do not average to the truth",
+     "alt": "Bar chart over the 20 possible samples of size 3 from a population of 6 units, sorted by ratio estimate. Solid bars are ratio estimates and dashed bars are regression estimates. A horizontal line marks the true mean 10.167. The 20 ratio estimates average 10.298 and the regression estimates 10.207; neither equals the true mean.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "ratio estimate",
+       "y": [
+        9.043478,
+        9.479167,
+        9.517857,
+        9.595238,
+        9.595238,
+        9.62,
+        9.75,
+        10.0,
+        10.075,
+        10.15625,
+        10.173913,
+        10.263158,
+        10.5,
+        10.52381,
+        10.833333,
+        10.833333,
+        11.142857,
+        11.266667,
+        11.78125,
+        11.818182
+       ],
+       "style": "main"
+      },
+      {
+       "label": "regression estimate",
+       "y": [
+        9.214286,
+        10.108974,
+        10.460526,
+        9.783333,
+        9.754386,
+        9.938776,
+        9.571429,
+        11.108108,
+        10.039474,
+        9.75,
+        10.648734,
+        10.18038,
+        9.223684,
+        10.583333,
+        10.673077,
+        10.857143,
+        9.881579,
+        10.916667,
+        11.337838,
+        10.107143
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "xlab": "the 20 samples, sorted by ratio estimate",
+     "ylab": "estimate of the mean",
+     "ymin": 0,
+     "ymax": 16,
+     "hline": [
+      {
+       "y": 10.166666666666666,
+       "label": "true mean 10.167"
+      }
+     ],
+     "caption": "Averaging over every sample, the ratio estimator gives 10.298 and the regression estimator 10.207 against the true 10.167. Both are biased at n = 3. The bias is small compared with the spread of the estimates, which is why the lesson treats it as a first-order effect."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s8",
+   "mins": 9,
+   "title": "Guided practice: select the estimator",
+   "objective": "Choose and calculate an estimator from the relationship.",
+   "problem": "A sample has ȳ=30, x̄=6, and the known population mean X̄=8. The relationship is approximately proportional. Find the ratio estimate and explain the choice.",
+   "hints": [
+    "Identify the proportional relationship cue.",
+    "Calculate X̄/x̄.",
+    "Multiply by ȳ."
+   ],
+   "answer": "Ȳ_R=30×(8/6)=40. Ratio estimation is suitable because the relationship is approximately proportional.",
+   "check": "The adjustment factor is 4/3 and 30×4/3=40.",
+   "scenario": {
+    "teaser": "A crop-yield survey",
+    "title": "Register acreage as auxiliary information",
+    "uses": "Ratio or regression estimator",
+    "body": [
+     "A crop survey estimates average yield per holding. The sample gives yields and acreages, and an agricultural register gives the true mean acreage. The sample's mean acreage is too low.",
+     "In this region yield is roughly proportional to acreage. So the ratio of true to sample acreage can be used to scale the mean yield up.",
+     "The proportionality is what makes this work. If a large part of the yield does not depend on acreage, the line does not pass through the origin. Then a regression estimator, which has an intercept, may be more suitable.",
+     "The choice should be justified by the empirical relationship and the quality of the population auxiliary information, rather than by the availability of a convenient formula alone."
+    ],
+    "heads": [
+     "The situation",
+     "Use the acreage",
+     "When it does not fit",
+     "How to choose"
+    ],
+    "q": "Which estimator is suggested by an approximately proportional relationship?\nThen try: the sample means are 20 quintals and 4 acres, and the true mean acreage is 5. Find the ratio estimate. Find the regression estimate if the fitted slope is 3.",
+    "answer": "The ratio estimator.\nThe ratio estimate is 20 × 5/4 = 25 quintals. The regression estimate is 20 + 3(5 − 4) = 23. They agree only when the line passes through the origin, where the slope would be 20/4 = 5."
+   },
+   "solution": [
+    {
+     "say": "The proportional relationship supports ratio estimation.",
+     "why": "If y is about R times x, the ratio y/x is stable. Then what we know about x tells us a lot about y."
+    },
+    {
+     "say": "Find the auxiliary adjustment factor: true mean over sample mean.",
+     "why": "The sample happened to contain small x values: 6 against a true mean of 8. The factor corrects for that.",
+     "math": "8/6 = 4/3"
+    },
+    {
+     "say": "Multiply the sample mean by the factor.",
+     "why": "A sample with low x also has low y, so the estimate is raised in the same proportion. The estimator has a small bias that shrinks as n grows.",
+     "math": "30 × 4/3 = 40"
+    }
+   ],
+   "ask": {
+    "q": "What should be checked before using the ratio estimator?",
+    "nudge": "That x̄ is nonzero and the y–x relationship is plausibly proportional."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s9",
+   "mins": 7,
+   "title": "Avoid common estimator traps",
+   "objective": "Distinguish estimator forms and inference claims.",
+   "intro": "Judge each statement.",
+   "items": [
+    {
+     "claim": "The ratio estimator is ȳ(X̄/x̄).",
+     "tf": true,
+     "why": "It scales the sample mean by the known-to-sample auxiliary mean ratio."
+    },
+    {
+     "claim": "The regression estimator is ȳ+b(x̄−X̄).",
+     "tf": false,
+     "why": "The sign is reversed; the adjustment is b(X̄−x̄)."
+    },
+    {
+     "claim": "The ratio estimator is exactly design-unbiased for every finite population.",
+     "tf": false,
+     "why": "It is generally biased because it is a nonlinear ratio of random sample quantities."
+    },
+    {
+     "claim": "If X̄=x̄, both displayed adjusted estimators reduce to ȳ.",
+     "tf": true,
+     "why": "The ratio factor is one and the regression adjustment is zero."
+    },
+    {
+     "claim": "Ratio estimation is most natural for a proportional relationship through the origin.",
+     "tf": true,
+     "why": "A near-origin proportional relationship supports scaling by X̄/x̄."
+    },
+    {
+     "claim": "Regression adjustment requires the slope b to be multiplied by X̄−x̄.",
+     "tf": true,
+     "why": "This is the additive correction in the regression estimator."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s10",
+   "mins": 9,
+   "title": "Transfer: regression with an intercept",
+   "objective": "Apply regression adjustment when proportionality is unsuitable.",
+   "problem": "A sample gives ȳ=50 and x̄=10; the known population mean is X̄=12. A fitted regression slope is b=1.5. Calculate the regression estimate and explain why it can be preferred to a ratio estimate.",
+   "hints": [
+    "Calculate X̄−x̄.",
+    "Multiply by b.",
+    "Add the result to ȳ; explain the role of an intercept."
+   ],
+   "answer": "Ȳ_reg=50+1.5(12−10)=53. Regression can be preferred when the relationship is approximately linear but does not pass through the origin.",
+   "check": "The auxiliary difference is 2 and the adjustment is 3.",
+   "solution": [
+    {
+     "say": "The population auxiliary mean exceeds the sample mean by 2.",
+     "why": "The sample has smaller x values than the population: 12 − 10 = 2."
+    },
+    {
+     "say": "The fitted slope converts that difference into an estimated y adjustment of 3.",
+     "why": "Along the line, 2 more units of x go with 2 × 1.5 = 3 more units of y."
+    },
+    {
+     "say": "Add the adjustment to 50 to obtain 53.",
+     "why": "This is ȳ + b(X̄ − x̄). The ratio estimate would be 50 × 12/10 = 60, which assumes a line through the origin."
+    },
+    {
+     "say": "A regression line can accommodate a nonzero intercept, unlike a strict proportional model.",
+     "why": "The fitted line has intercept 50 − 1.5 × 10 = 35, far from 0. So the proportional model does not fit here."
+    }
+   ],
+   "ask": {
+    "q": "What feature of the relationship makes regression more flexible?",
+    "nudge": "It allows a nonzero intercept."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 11,
+   "title": "The ratio estimator: when it is best, in strata, and with less bias",
+   "objective": "State the model under which the ratio estimator is optimal, compare separate and combined ratio estimators, and remove most of the bias.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The model behind the ratio estimator",
+     "body": "Suppose y_i=βx_i+e_i with Var(e_i|x_i) proportional to x_i. Then the best linear unbiased estimate of β weights each unit by 1/x_i, and works out to Σy/Σx=ȳ/x̄. So ȳ(X̄/x̄) is the best linear unbiased estimator of Ȳ exactly when y is a straight line through the origin whose scatter grows with x.\nIf the scatter is constant, or the line has an intercept, it is not optimal."
+    },
+    {
+     "t": "formula",
+     "h": "Separate and combined ratio estimators in strata",
+     "body": "Separate: Ȳ_RS=ΣW_h(ȳ_h/x̄_h)X̄_h. It needs each stratum mean X̄_h.\nCombined: Ȳ_RC=(ȳ_st/x̄_st)X̄. It needs only the overall X̄.\nTo first order, with R_h=Ȳ_h/X̄_h and R=Ȳ/X̄: MSE(RS)=ΣW_h²((1−f_h)/n_h)(S_yh²+R_h²S_xh²−2R_hS_xyh), and MSE(RC) is the same with R in place of every R_h.\nThe separate estimator has a bias that adds up over the strata, so it suits large strata. The combined one is safer when strata are small. If the R_h differ a lot, separate is the more precise. Example with two strata (N=300, 200): MSE(RS)=0.544 and MSE(RC)=0.581, both confirmed by simulation."
+    },
+    {
+     "t": "formula",
+     "h": "Hartley–Ross: exactly unbiased",
+     "body": "With r_i=y_i/x_i and r̄ their sample mean, ȳ_HR=r̄X̄+(n(N−1)/(N(n−1)))(ȳ−r̄x̄). The second term cancels the bias of r̄X̄.\nChecked by listing all 20 samples of size 3 from a population of 6 (y=3, 7, 8, 12, 15, 21; x=2, 4, 5, 6, 9, 10): the average of ȳ_HR is exactly 11.0000, the population mean, while the average of the ordinary ratio estimator is 10.9345."
+    },
+    {
+     "t": "step",
+     "h": "Quenouille's jackknife",
+     "body": "Split the n units into g groups of m=n/g. Let R̂ be the ratio from the full sample and R̂_(i) the ratio with group i left out. Then R̂_Q=gR̂−(g−1)·mean of R̂_(i) removes the O(1/n) part of the bias.\nExample: y=(12, 15, 9, 20, 17, 11), x=(6, 8, 5, 9, 9, 6), g=3 groups of 2. R̂=1.9535, leave-out ratios 1.9655, 1.8966, 2.0000, so R̂_Q=1.9524. Multiply by X̄ to estimate Ȳ."
+    }
+   ],
+   "ask": {
+    "q": "In which situation would you choose the combined ratio estimator over the separate one?",
+    "nudge": "Think about small strata, and about whether each X̄_h is known."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s14",
+   "mins": 11,
+   "title": "Product and regression estimators in depth",
+   "objective": "Use x when it is negatively correlated with y, and derive the behaviour of the regression estimator.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "The product estimator",
+     "body": "When y and x are negatively correlated, ȳ_P=ȳx̄/X̄ corrects in the right direction. To first order MSE=((1−f)/n)(S_y²+R²S_x²+2RS_xy), and it beats the plain mean when ρ<−C_x/(2C_y), the mirror image of the ratio rule.\nExample: S_y²=100, S_x²=25, S_xy=−40, R=2, n=40, N=500: MSE=0.920 against 2.300 for the plain mean. The multivariate ratio estimator combines several auxiliary ratios with weights that sum to 1."
+    },
+    {
+     "t": "formula",
+     "h": "The regression estimator with b₀ fixed in advance",
+     "body": "ȳ_lr=ȳ+b₀(X̄−x̄) is unbiased for any fixed b₀, with V=((1−f)/n)(S_y²+b₀²S_x²−2b₀S_xy). It is smallest at b_opt=S_xy/S_x², where V_min=((1−f)/n)S_y²(1−ρ²).\nAt any other b₀ the variance is V_min+((1−f)/n)S_x²(b₀−b_opt)². Using S_y²=100, S_x²=25, S_xy=40 (so b_opt=1.6, ρ²=0.64, (1−f)/n=0.023): V(SRS)=2.300, V_min=0.828, and b₀=1 gives 1.035."
+    },
+    {
+     "t": "step",
+     "h": "Regression against ratio",
+     "body": "The ratio estimator is the regression estimator with b₀=R. So V(ratio)−V_min=((1−f)/n)S_x²(R−b_opt)²≥0. With R=2: 0.920−0.828=0.023×25×0.16=0.092. The two tie only when R=b_opt, a line through the origin."
+    },
+    {
+     "t": "def",
+     "h": "Estimated b",
+     "body": "In practice b=s_xy/s_x² comes from the same sample. Then ȳ_lr is slightly biased (of order 1/n), and to first order its MSE equals V_min. In a simulation (N=500, n=40) the bias was −0.001 and the MSE 0.870, against V_min=0.844 and 0.954 for the ratio estimator."
+    },
+    {
+     "t": "formula",
+     "h": "Regression estimators in strata",
+     "body": "Separate: a regression in each stratum with its own β_h, so V_min=ΣW_h²((1−f_h)/n_h)S_yh²(1−ρ_h²). Combined: one β=Σ_h W_h²((1−f_h)/n_h)S_xyh/ΣW_h²((1−f_h)/n_h)S_xh², the slope of ȳ_st on x̄_st.\nThe combined minimum is never smaller than the separate one: in the two-stratum example, 0.5434 (separate) against 0.5793 (combined). The combined estimator needs only the overall X̄, and it is the one to use with small strata."
+    }
+   ],
+   "ask": {
+    "q": "The regression estimator uses b₀=R. Which estimator have you built?",
+    "nudge": "Put b₀=R into ȳ+b₀(X̄−x̄)."
+   }
+  },
+  {
+   "kind": "summary",
+   "id": "s11",
+   "mins": 6,
+   "title": "Formula and decision checklist",
+   "objective": "Summarise estimator choice and caveats.",
+   "body": [
+    "Ratio estimator: Ȳ_R=ȳ(X̄/x̄). Use when y is approximately proportional to x and x̄ is nonzero.",
+    "Regression estimator: Ȳ_reg=ȳ+b(X̄−x̄). Use when a linear relationship with a possible nonzero intercept is plausible.",
+    "Under SRSWOR, first-order approximate variances are residual-based and include the FPC (1−f). State the design and approximation before using them.",
+    "The ratio estimator is generally not exactly design-unbiased in finite samples. Auxiliary information can improve precision when it is reliable and strongly related to y.",
+    "Exam sequence: identify known population auxiliary information, choose the relationship form, write the estimator, substitute carefully, and state bias/variance qualifications."
+   ],
+   "ask": {
+    "q": "A plot of y against x is a straight line, but it does not go through the origin. Ratio or regression estimator, and why?",
+    "nudge": "The ratio estimator assumes y is proportional to x."
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Can x improve the estimate of Ȳ?",
+     "alt": "Decision diagram. Is the population mean X̄ known? If no: Use ȳ, or a two-phase sample. Is y nearly proportional to x? If yes: Ratio: ȳX̄/x̄. Is y linear in x, with an intercept? If yes: Regression: ȳ + b(X̄ − x̄). Otherwise: Stay with ȳ.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is the population mean X̄ known?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Use ȳ, or a two-phase sample",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Is y nearly proportional to x?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Ratio: ȳX̄/x̄",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is y linear in x, with an intercept?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Regression: ȳ + b(X̄ − x̄)",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Stay with ȳ",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "ȳ = 20, x̄ = 10, X̄ = 12, b = 1.5: the ratio estimate is 24 and the regression estimate 23."
+    }
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s12",
+   "mins": 4,
+   "title": "Mastery check",
+   "objective": "Demonstrate independent command of ratio and regression estimators.",
+   "setId": "sampling_t3_mastery"
+  }
+ ],
+ "revision": {
+  "sheet": [
+   "Ratio: Ȳ_R=ȳ(X̄/x̄).",
+   "Regression: Ȳ_reg=ȳ+b(X̄−x̄).",
+   "Sample ratio r=ȳ/x̄.",
+   "Ratio residual eᵢ=yᵢ−Rxᵢ.",
+   "Approx. ratio variance: (1−f)S_e²/n.",
+   "Regression residuals determine residual variance.",
+   "Ratio estimator generally has finite-sample bias.",
+   "Under SRSWOR, f=n/N and V(ȳ)=(1−f)S_y²/n.",
+   "Ratio estimator is BLUE when y=βx+e and Var(e|x)∝x. Separate ratio needs every X̄_h; combined needs only X̄ and is safer in small strata.",
+   "Hartley–Ross r̄X̄+(n(N−1)/(N(n−1)))(ȳ−r̄x̄) is unbiased; jackknife R̂_Q=gR̂−(g−1)mean R̂_(i). Product estimator ȳx̄/X̄ wins when ρ<−C_x/(2C_y).",
+   "Regression: V_min=((1−f)/n)S_y²(1−ρ²); V(b₀)=V_min+((1−f)/n)S_x²(b₀−b_opt)²; ratio is b₀=R."
+  ],
+  "cards": [
+   [
+    "Ratio",
+    "ȳ(X̄/x̄)"
+   ],
+   [
+    "Regression",
+    "ȳ+b(X̄−x̄)"
+   ],
+   [
+    "Ratio cue",
+    "Proportional through origin"
+   ],
+   [
+    "Regression cue",
+    "Linear; intercept allowed"
+   ],
+   [
+    "Caveat",
+    "Ratio is generally biased"
+   ],
+   [
+    "Auxiliary mean",
+    "X̄ is the known population mean of x; x̄ is calculated from the sample."
+   ]
+  ],
+  "tricks": [
+   "Check whether x̄ is nonzero before ratio estimation.",
+   "For regression, calculate X̄−x̄ before multiplying by b.",
+   "Use the known population mean, not the sample mean, in the adjustment."
+  ],
+  "shortcuts": [
+   "If X̄=x̄, both adjustments reduce to ȳ.",
+   "A proportional relationship points to ratio; a nonzero intercept points to regression.",
+   "Calculate r=ȳ/x̄ once; the ratio estimate is rX̄."
+  ],
+  "remember": [
+   "Auxiliary information improves precision only when informative and reliable.",
+   "Approximate variance formulas need stated design assumptions."
+  ]
+ },
+ "refs": [
+  {
+   "title": "Sampling Techniques",
+   "where": "Ratio and regression methods of estimation",
+   "site": "William G. Cochran",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical derivation and design-based properties of ratio and regression estimators."
+  },
+  {
+   "title": "Sampling: Design and Analysis",
+   "where": "Auxiliary information and regression estimation",
+   "site": "Sharon L. Lohr",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Modern survey-sampling treatment of auxiliary-variable estimators."
+  },
+  {
+   "title": "Sampling Theory lecture notes",
+   "where": "Ratio and regression estimation",
+   "site": "IIT Kanpur, Shalabh",
+   "url": "https://home.iitk.ac.in/~shalab/sampling/",
+   "type": "Open lecture notes",
+   "free": true,
+   "checked": "2026-11-12",
+   "why": "Open supporting material for sampling estimators."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform settings, not an NTA rule."
+ },
+ "provenance": "v1.14, January 2027: scenes added for the ratio estimator's optimality model, stratified ratio and regression estimators, reduced-bias ratio estimators, the product estimator and the regression estimator's variance. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 79-106. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added when the ratio estimator beats the mean, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
 }

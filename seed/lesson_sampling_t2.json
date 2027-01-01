@@ -1,1149 +1,1217 @@
 {
-  "id": "samplingt2",
-  "topicId": "sampling-t2",
-  "moduleId": "sampling",
-  "title": "Stratified Sampling and Allocation",
-  "breadcrumb": "Sampling theory → Stratified sampling → Estimation and allocation",
-  "engine": "B",
-  "engineName": "Stratification divides the population into non-overlapping groups and samples each group separately.",
-  "version": "1.11",
-  "status": "review",
-  "estMin": 98,
-  "overview": {
-    "idea": "Divide the population into similar groups and sample every group.",
-    "why": "It is usually more precise than a simple random sample of the same size.",
-    "level": 2,
-    "levelWhy": "One estimator and three allocation rules.",
-    "look": {
-      "rows": [
-        [
-          "Stratum",
-          [
-            "urban: N = 600",
-            "rural: N = 400"
-          ]
-        ],
-        [
-          "Mean",
-          [
-            "50",
-            "30"
-          ]
-        ],
-        [
-          "Weighted mean",
-          [
-            "0.6 × 50 + 0.4 × 30",
-            "42"
-          ]
-        ]
-      ],
-      "note": "Weight by the size of the stratum in the population, not in the sample."
-    },
-    "route": [
-      [
-        "s2s2",
-        "See why we stratify"
-      ],
-      [
-        "s2s4",
-        "Learn the estimator and variance"
-      ],
-      [
-        "s2s5",
-        "Allocate in proportion"
-      ],
-      [
-        "s2s7",
-        "Use Neyman allocation"
-      ],
-      [
-        "s2s8",
-        "Compare the rules"
-      ],
-      [
-        "s2s11",
-        "Allow for costs"
-      ]
+ "id": "samplingt2",
+ "topicId": "sampling-t2",
+ "moduleId": "sampling",
+ "title": "Stratified Sampling and Allocation",
+ "breadcrumb": "Sampling theory → Stratified sampling → Estimation and allocation",
+ "engine": "B",
+ "engineName": "Stratification divides the population into non-overlapping groups and samples each group separately.",
+ "version": "1.12",
+ "status": "review",
+ "estMin": 119,
+ "overview": {
+  "idea": "Divide the population into similar groups and sample every group.",
+  "why": "It is usually more precise than a simple random sample of the same size.",
+  "level": 2,
+  "levelWhy": "One estimator and three allocation rules.",
+  "look": {
+   "rows": [
+    [
+     "Stratum",
+     [
+      "urban: N = 600",
+      "rural: N = 400"
+     ]
+    ],
+    [
+     "Mean",
+     [
+      "50",
+      "30"
+     ]
+    ],
+    [
+     "Weighted mean",
+     [
+      "0.6 × 50 + 0.4 × 30",
+      "42"
+     ]
     ]
+   ],
+   "note": "Weight by the size of the stratum in the population, not in the sample."
   },
-  "objectives": [
-    "Construct stratified estimators of a population mean and total.",
-    "Calculate variance under independent SRSWOR within strata.",
-    "Distinguish proportional, equal and Neyman allocation.",
-    "Allocate a fixed sample under unequal stratum sizes and variability.",
-    "Explain how finite-population corrections and costs affect allocation.",
-    "Prove that the stratified mean is unbiased."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Finite population",
-      "why": "The target is a fixed population partitioned into strata."
-    },
-    {
-      "id": "p2",
-      "name": "Sample mean and variance",
-      "why": "Each stratum has its own sample mean and variance."
-    },
-    {
-      "id": "p3",
-      "name": "Expectation and variance",
-      "why": "The combined design variance adds independent stratum contributions."
-    }
-  ],
-  "traps": [
-    "Use population shares W_h, not sample shares, in the combined mean.",
-    "Use the stratum-specific FPC 1−n_h/N_h.",
-    "Neyman allocation uses N_hS_h when unit costs are equal.",
-    "A stratum census has zero sampling variance.",
-    "Stratification does not guarantee a variance reduction for every partition."
-  ],
-  "howto": "List strata and their population sizes. Compute W_h=N_h/N. Estimate the mean with population-weighted stratum means. For variance, retain each stratum's own sampling fraction and variance. Choose allocation only after stating whether the objective is equal, proportional or variance-oriented and whether unit costs differ.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s2s1",
-      "mins": 7,
-      "title": "Partition the population",
-      "objective": "Identify a valid stratification.",
-      "body": [
-        "A stratified design divides the target population into non-overlapping groups before sampling.",
-        "Every eligible unit belongs to exactly one stratum. The strata together cover the target population.",
-        "A sample is selected separately within each stratum. This guarantees representation of each group and allows allocation to reflect population size or variability."
-      ],
-      "items": [
-        {
-          "ask": "What is a stratum?",
-          "recall": "A non-overlapping population subgroup.",
-          "refresh": [
-            "A stratum is a subgroup defined on the population frame before sample selection begins.",
-            "Every eligible population unit is assigned to exactly one stratum under a valid partition.",
-            "Examples include districts, age groups or farm-size categories, provided the groups do not overlap."
-          ]
-        },
-        {
-          "ask": "Must strata overlap?",
-          "recall": "No.",
-          "refresh": [
-            "Mutual exclusivity means that no eligible unit belongs to two different strata.",
-            "If a household appears in two strata, its membership must be resolved before selection.",
-            "Overlapping groups cannot be treated as a partition for the standard stratified estimator."
-          ]
-        },
-        {
-          "ask": "Must all target units be covered?",
-          "recall": "Yes.",
-          "refresh": [
-            "Collective exhaustiveness means that every eligible unit appears in one of the strata.",
-            "A unit omitted from the frame has zero chance of selection and creates a coverage problem.",
-            "Check the frame for missing units and duplicate membership before drawing samples."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "What two properties define a valid partition?",
-        "nudge": "Mutually exclusive and collectively exhaustive."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s2s2",
-      "mins": 8,
-      "title": "Why stratify?",
-      "objective": "Explain representation and precision gains.",
-      "body": [
-        "A population may contain distinct groups with different average values.",
-        "A simple random sample can, by chance, include too few units from a small but important group. Stratification ensures each group is represented.",
-        "Precision can improve when units within each stratum are relatively similar, while stratum means differ. This is a potential gain, not a guarantee: the result depends on the variable, the partition and the allocation."
-      ],
-      "scenario": {
-        "teaser": "A two-district survey",
-        "title": "Representation before estimation",
-        "uses": "Stratified estimator",
-        "body": [
-          "A survey covers two districts. District A has 100 households and District B has 200. Water use varies substantially between districts, but households within each district have similar use.",
-          "A stratified sample selects households separately in both districts. The final population mean must weight each district's sample mean by its share of the 300 households.",
-          "Equal sample sizes would not make the districts equally important in the population estimate. This example separates estimator weights from sample allocation."
-        ],
-        "heads": [
-          "The situation",
-          "Sample each, then weight",
-          "Weights are not allocation"
-        ],
-        "q": "Why can stratification improve precision?",
-        "answer": "It can reduce within-stratum variation while ensuring that each group is represented."
-      },
-      "ask": {
-        "q": "What determines the estimator weights?",
-        "nudge": "The population sizes of the strata."
-      },
-      "visuals": [
-        {
-          "id": "gap-gain",
-          "kind": "chart",
-          "title": "Stratifying pays when stratum means differ",
-          "alt": "Line chart against the gap between the two stratum means, from 0 to 20. The solid line is the variance of the sample mean under simple random sampling of 30 from 300 and rises steeply with the gap. The dashed line is the variance under proportional stratified sampling with the same 30 units and is flat.",
-          "at": 2,
-          "type": "line",
-          "series": [
-            {
-              "label": "simple random sample, n = 30",
-              "y": [
-                0.877726,
-                0.884415,
-                0.904482,
-                0.937926,
-                0.984749,
-                1.04495,
-                1.118528,
-                1.205485,
-                1.305819,
-                1.419532,
-                1.546622,
-                1.68709,
-                1.840936,
-                2.008161,
-                2.188763,
-                2.382742,
-                2.5901,
-                2.810836,
-                3.04495,
-                3.292441,
-                3.553311
-              ],
-              "style": "main"
-            },
-            {
-              "label": "proportional stratified, n = 30",
-              "y": [
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88,
-                0.88
-              ],
-              "style": "alt"
-            }
-          ],
-          "x": [
-            0.0,
-            1.0,
-            2.0,
-            3.0,
-            4.0,
-            5.0,
-            6.0,
-            7.0,
-            8.0,
-            9.0,
-            10.0,
-            11.0,
-            12.0,
-            13.0,
-            14.0,
-            15.0,
-            16.0,
-            17.0,
-            18.0,
-            19.0,
-            20.0
-          ],
-          "xlab": "gap between the two stratum means",
-          "ylab": "variance of the sample mean",
-          "ymin": 0,
-          "ymax": 3.7309765886287627,
-          "caption": "The stratified variance depends only on the within-stratum spread, so it does not move. The simple-random-sample variance also absorbs the gap between the groups. With no gap the two are essentially equal (within 0.3%); the gain grows as the means separate."
-        }
-      ]
-    },
-    {
-      "kind": "explore",
-      "id": "s2s3",
-      "mins": 7,
-      "title": "Population weights",
-      "objective": "Calculate stratum population shares.",
-      "body": [
-        "Let N be the total population size and N_h the size of stratum h. The population share is W_h=N_h/N.",
-        "These weights sum to one. They remain the correct weights for the overall mean even when the sample allocation is disproportionate.",
-        "Allocation changes precision; it does not change the target population weights."
-      ],
-      "ask": {
-        "q": "If stratum means are 10 and 20, what is the combined mean for these shares?",
-        "nudge": "Calculate (1/3)10+(2/3)20."
-      },
-      "visuals": [
-        {
-          "id": "play-alloc",
-          "kind": "chart",
-          "title": "Change the allocation and see which mean moves",
-          "alt": "Two bars: the weighted mean with population shares and the plain mean of the 60 sampled values. The weighted mean stays at 16.67. The plain mean goes 18.33, 16.67, 15, 13.33, 11.67 as more of the sample is taken from stratum 1.",
-          "at": 2,
-          "type": "bar",
-          "series": [
-            {
-              "label": "mean",
-              "y": [
-                16.666667,
-                18.333333
-              ],
-              "style": "main"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0
-          ],
-          "frames": [
-            {
-              "label": "n₁ = 10, n₂ = 50",
-              "series": [
-                {
-                  "y": [
-                    16.666667,
-                    18.333333
-                  ]
-                }
-              ],
-              "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 18.33."
-            },
-            {
-              "label": "n₁ = 20, n₂ = 40",
-              "series": [
-                {
-                  "y": [
-                    16.666667,
-                    16.666667
-                  ]
-                }
-              ],
-              "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 16.67. They agree because this allocation is proportional."
-            },
-            {
-              "label": "n₁ = 30, n₂ = 30",
-              "series": [
-                {
-                  "y": [
-                    16.666667,
-                    15.0
-                  ]
-                }
-              ],
-              "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 15."
-            },
-            {
-              "label": "n₁ = 40, n₂ = 20",
-              "series": [
-                {
-                  "y": [
-                    16.666667,
-                    13.333333
-                  ]
-                }
-              ],
-              "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 13.33."
-            },
-            {
-              "label": "n₁ = 50, n₂ = 10",
-              "series": [
-                {
-                  "y": [
-                    16.666667,
-                    11.666667
-                  ]
-                }
-              ],
-              "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 11.67."
-            }
-          ],
-          "xlabels": [
-            "weighted by W_h",
-            "plain mean"
-          ],
-          "ylab": "estimated mean",
-          "ymin": 0,
-          "ymax": 20,
-          "caption": "Stratum means 10 and 20, with N₁ = 100 and N₂ = 200. The population weights keep the answer right under every allocation."
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s2s4",
-      "mins": 13,
-      "title": "Estimator and variance",
-      "objective": "Derive the mean, total and variance estimators.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Notation",
-          "body": "There are L strata. N_h and n_h are the population and sample sizes. W_h=N_h/N, f_h=n_h/N_h, and ȳ_h and S_h² are the sample mean and finite-population variance in stratum h."
-        },
-        {
-          "t": "formula",
-          "h": "Combined mean and total",
-          "body": "ȳ_st=Σ_h W_hȳ_h. The total estimator is Ŷ_st=Σ_h N_hȳ_h=Nȳ_st.\nIn words: W_h = N_h/N is the share of the population in stratum h. Weight each stratum mean by its share."
-        },
-        {
-          "t": "formula",
-          "h": "Design variance",
-          "body": "Under independent SRSWOR within strata, V(ȳ_st)=Σ_h W_h²(1−f_h)S_h²/n_h. Therefore V(Ŷ_st)=N²V(ȳ_st).\nIn words: Strata are sampled independently, so their variances add, each with its squared weight. Differences between strata do not appear."
-        },
-        {
-          "t": "step",
-          "h": "Estimated variance",
-          "body": "Replace S_h² by the within-stratum sample variance s_h²: v(ȳ_st)=Σ_h W_h²(1−f_h)s_h²/n_h. Here s_h² is the variance of the sampled values inside stratum h: add their squared differences from ȳ_h and divide by n_h − 1. The divisor n_h − 1 makes its average over repeated SRS samples equal S_h²."
-        },
-        {
-          "t": "step",
-          "h": "Why it is unbiased",
-          "body": "Inside stratum h the sample is an SRS, so E(ȳ_h) = Ȳ_h. The weights W_h are fixed numbers, so\n    E(ȳ_st) = Σ_h W_h × E(ȳ_h) = Σ_h W_hȲ_h = Ȳ.\nThis holds for ANY allocation with every n_h ≥ 1. In the same way E(s_h²) = S_h², so v(ȳ_st) is unbiased for V(ȳ_st). That needs every n_h ≥ 2."
-        },
-        {
-          "t": "step",
-          "h": "Example",
-          "body": "Two strata have 60 and 40 units, and 10 are sampled from each. The sample means are 10 and 20, and the sample variances are 4 and 9.\n    ȳ_st = 0.6 × 10 + 0.4 × 20 = 14\n    v = 0.36 × (5/6) × 4/10 + 0.16 × (3/4) × 9/10 = 0.12 + 0.108 = 0.228\nThe standard error is 0.477. The plain mean of the 20 values is 15. It gives the smaller stratum too much weight, so it is biased here."
-        }
-      ],
-      "flow": {
-        "title": "Build the stratified estimate",
-        "alt": "Partition the population, sample within each stratum, calculate stratum means and combine with population weights.",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Define strata",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Select sample in each stratum",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Calculate each stratum mean",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Weight by W_h and combine",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          }
-        ],
-        "note": "Use population weights W_h=N_h/N for the overall mean."
-      },
-      "ask": {
-        "q": "Why are the weights W_h and not n_h/n?",
-        "nudge": "The target is the population mean, so weights represent population shares."
-      },
-      "visuals": [
-        {
-          "id": "vst-anatomy",
-          "kind": "anatomy",
-          "title": "The variance of the stratified mean, term by term",
-          "alt": "The formula V of y-bar-st equals the sum over strata of W sub h squared times one minus f sub h times S sub h squared over n sub h, with each factor labelled.",
-          "at": 2,
-          "parts": [
-            {
-              "text": "V(ȳ_st)",
-              "label": "variance of the combined mean",
-              "tone": "dim"
-            },
-            {
-              "text": "= Σ_h",
-              "label": "add the strata: they are sampled independently",
-              "tone": "ac"
-            },
-            {
-              "text": "W_h²",
-              "label": "share of the population, squared",
-              "tone": "ok"
-            },
-            {
-              "text": "(1 − f_h)",
-              "label": "finite-population correction",
-              "tone": "och"
-            },
-            {
-              "text": "S_h²",
-              "label": "spread inside the stratum",
-              "tone": "bad"
-            },
-            {
-              "text": "/ n_h",
-              "label": "sample size in the stratum",
-              "tone": "ac"
-            }
-          ],
-          "caption": "Spread between strata does not appear anywhere. Only the spread inside each stratum, its size share and its sample size matter."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s2s5",
-      "mins": 9,
-      "title": "Worked example: proportional allocation",
-      "objective": "Compute allocation and variance.",
-      "problem": "N₁=100, N₂=200, S₁=4, S₂=6 and total sample n=30. Use proportional allocation and calculate V(ȳ_st).",
-      "steps": [
-        {
-          "say": "The total population is 300, so the population shares are one-third and two-thirds.",
-          "math": "W₁=100/300=1/3; W₂=200/300=2/3",
-          "why": "Population shares determine the contribution of each stratum to the overall population mean."
-        },
-        {
-          "say": "Proportional allocation follows these shares.",
-          "math": "n₁=30/3=10; n₂=60/3=20",
-          "why": "Proportional allocation assigns the total sample in the same proportions as the population."
-        },
-        {
-          "say": "The sampling fractions are both one-tenth.",
-          "math": "f₁=10/100=0.1; f₂=20/200=0.1",
-          "why": "The FPC is computed separately because each stratum has its own sampling fraction."
-        },
-        {
-          "say": "Substitute the values into the stratified variance formula.",
-          "math": "V=(1/9)(0.9)(16/10)+(4/9)(0.9)(36/20)",
-          "why": "Each term is the variance contribution from one independently sampled stratum."
-        },
-        {
-          "say": "Evaluate the two contributions.",
-          "math": "0.16+0.72=0.88",
-          "why": "The two independent contributions are added to obtain the total design variance."
-        },
-        {
-          "say": "The standard error is the square root.",
-          "math": "SE=√0.88≈0.9381",
-          "why": "The standard error is the square root of the variance, in the original measurement units."
-        }
-      ],
-      "after": "The population weights determine the combined mean; allocation determines the precision.",
-      "ask": {
-        "q": "Which factor corrects for sampling without replacement?",
-        "nudge": "The stratum-specific factor 1−f_h."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s2s6",
-      "mins": 3,
-      "title": "Recall the formulas",
-      "objective": "Retrieve the core formulas.",
-      "intro": "Try each prompt before revealing its answer.",
-      "items": [
-        {
-          "q": "Stratified mean?",
-          "a": "Σ_h W_hȳ_h."
-        },
-        {
-          "q": "Stratified total?",
-          "a": "Σ_h N_hȳ_h."
-        },
-        {
-          "q": "Sampling fraction?",
-          "a": "f_h=n_h/N_h."
-        },
-        {
-          "q": "Variance contribution?",
-          "a": "W_h²(1−f_h)S_h²/n_h."
-        },
-        {
-          "q": "What is proportional allocation?",
-          "a": "n_h=nW_h."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s2s7",
-      "mins": 9,
-      "title": "Complete Neyman allocation",
-      "objective": "Allocate a sample using stratum sizes and standard deviations.",
-      "problem": "N₁=100, S₁=4; N₂=200, S₂=6; n=30; equal unit costs. Complete the Neyman allocation.",
-      "steps": [
-        {
-          "say": "The Neyman weight for stratum h is N_hS_h. Ignoring the finite-population correction, the variance contribution is W_h² S_h²/n_h. With a fixed total sample, the minimum occurs when each added sample unit gives the same variance reduction across strata; this makes n_h proportional to W_hS_h, and W_h=N_h/N makes that proportional to N_hS_h.",
-          "blank": {
-            "prompt": "Allocation weight = ?",
-            "answer": "N_hS_h",
-            "accept": [
-              "N_hS_h",
-              "N_h S_h"
-            ],
-            "hint": "Multiply population size by standard deviation."
-          },
-          "why": "The weight reflects both the size of the stratum and its within-stratum variability."
-        },
-        {
-          "say": "The two weights are 100×4=400 and 200×6=1200.",
-          "blank": {
-            "prompt": "Write the two weights.",
-            "answer": "400 and 1200",
-            "accept": [
-              "400 and 1200",
-              "400,1200"
-            ],
-            "hint": "Compute N₁S₁ and N₂S₂."
-          },
-          "why": "The second stratum has three times the first stratum's weight."
-        },
-        {
-          "say": "Allocate 30 in the ratio 400:1200, which is 1:3.",
-          "blank": {
-            "prompt": "Find the continuous allocations.",
-            "answer": "7.5 and 22.5",
-            "accept": [
-              "7.5 and 22.5",
-              "7.5,22.5"
-            ],
-            "hint": "Divide the total sample in the ratio 1:3."
-          },
-          "why": "The continuous allocations add to 30."
-        },
-        {
-          "say": "Round to feasible integers while preserving the total. Because the continuous values are 7.5 and 22.5, round one up and the other down to keep the total at 30. Either (8,22) or (7,23) is feasible here; compare their variances if you need the better integer choice.",
-          "blank": {
-            "prompt": "Give one feasible integer allocation.",
-            "answer": "8 and 22",
-            "accept": [
-              "8 and 22",
-              "8,22"
-            ],
-            "hint": "Round the first allocation up and the second down."
-          },
-          "why": "The rounded allocations still sum to 30 and remain below the stratum population sizes."
-        }
-      ],
-      "after": "Check that rounded allocations sum to n and do not exceed stratum sizes.",
-      "ask": {
-        "q": "Why does stratum 2 receive three times the continuous allocation?",
-        "nudge": "Its N_hS_h weight is three times as large."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s2s8",
-      "mins": 8,
-      "title": "Compare allocation rules",
-      "objective": "Distinguish equal, proportional and Neyman allocation.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Equal allocation",
-          "body": "n_h≈n/L. Each stratum receives approximately the same sample size."
-        },
-        {
-          "t": "formula",
-          "h": "Proportional allocation",
-          "body": "n_h=nN_h/N=nW_h. Every stratum has the same sampling fraction."
-        },
-        {
-          "t": "formula",
-          "h": "Neyman allocation",
-          "body": "For equal unit costs, n_h=nN_hS_h/(Σ_g N_gS_g). It accounts for both population size and variability."
-        },
-        {
-          "t": "trap",
-          "h": "Unequal costs",
-          "body": "With per-unit cost c_h and a fixed variable-cost budget, the continuous variance-oriented allocation is proportional to N_hS_h/√c_h, subject to feasibility and minimum-sample constraints. For a fixed cost, minimizing the approximate variance sum of (N_hS_h)²/n_h gives n_h proportional to N_hS_h/√(c_h). A stratum's cost is under a square root because increasing its sample both costs c_h per unit and reduces its variance contribution roughly in proportion to 1/n_h."
-        }
-      ],
-      "ask": {
-        "q": "Which allocation uses within-stratum standard deviations?",
-        "nudge": "Neyman allocation."
-      },
-      "visuals": [
-        {
-          "id": "alloc-bars",
-          "kind": "chart",
-          "title": "Where the 30 units go under each rule",
-          "alt": "Grouped bars for three allocation rules: equal gives 15 and 15, proportional gives 10 and 20, Neyman gives 7.5 and 22.5. Solid bars are stratum 1 (N = 100, S = 4); dashed bars are stratum 2 (N = 200, S = 6).",
-          "at": 2,
-          "type": "bar",
-          "series": [
-            {
-              "label": "stratum 1",
-              "y": [
-                15.0,
-                10.0,
-                7.5
-              ],
-              "style": "main"
-            },
-            {
-              "label": "stratum 2",
-              "y": [
-                15.0,
-                20.0,
-                22.5
-              ],
-              "style": "alt"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0,
-            3.0
-          ],
-          "xlabels": [
-            "equal",
-            "proportional",
-            "Neyman"
-          ],
-          "ymin": 0,
-          "ymax": 26,
-          "ylab": "sample size n_h",
-          "caption": "Proportional follows size alone. Neyman also follows spread, so the larger, more variable stratum 2 gets even more (22.5 of 30). Fractional sizes are the continuous solution; round for a real survey."
-        },
-        {
-          "id": "alloc-curve",
-          "kind": "chart",
-          "title": "Variance as the sample moves between strata",
-          "alt": "Line chart of the variance of the stratified mean against n₁, the units given to stratum 1, with n₁ + n₂ = 30. The solid curve falls to its minimum at n₁ = 7.5 (Neyman), with marks at n₁ = 10 (proportional) and 15 (equal), both higher.",
-          "at": 3,
-          "type": "line",
-          "series": [
-            {
-              "label": "V(ȳ_st) with n₁ + n₂ = 30",
-              "y": [
-                1.36254,
-                1.087407,
-                0.962051,
-                0.897778,
-                0.865185,
-                0.851843,
-                0.851717,
-                0.861658,
-                0.88,
-                0.905944,
-                0.939259,
-                0.980151,
-                1.029206,
-                1.087407,
-                1.15619,
-                1.237567,
-                1.334321,
-                1.450335,
-                1.591111,
-                1.764656,
-                1.98303,
-                2.265231,
-                2.642963,
-                3.173333,
-                3.970598,
-                5.301399,
-                7.965714
-              ],
-              "style": "main"
-            }
-          ],
-          "x": [
-            2.0,
-            3.0,
-            4.0,
-            5.0,
-            6.0,
-            7.0,
-            8.0,
-            9.0,
-            10.0,
-            11.0,
-            12.0,
-            13.0,
-            14.0,
-            15.0,
-            16.0,
-            17.0,
-            18.0,
-            19.0,
-            20.0,
-            21.0,
-            22.0,
-            23.0,
-            24.0,
-            25.0,
-            26.0,
-            27.0,
-            28.0
-          ],
-          "xlab": "n₁ (units in stratum 1)",
-          "ylab": "variance",
-          "marks": [
-            {
-              "x": 7.5,
-              "label": "Neyman 7.5"
-            },
-            {
-              "x": 10,
-              "label": "proportional 10",
-              "style": "alt"
-            },
-            {
-              "x": 15,
-              "label": "equal 15",
-              "style": "aux"
-            }
-          ],
-          "ymin": 0,
-          "ymax": 8.364,
-          "caption": "The minimum sits at n₁ = 7.5. Moving to proportional costs little here; equal allocation costs more, because it gives too much to the small, less variable stratum."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s2s9",
-      "mins": 9,
-      "title": "Guided comparison",
-      "objective": "Compare proportional and Neyman allocation.",
-      "problem": "For N₁=100, N₂=200, S₁=4, S₂=6 and n=30, find both allocations.",
-      "hints": [
-        "Proportional allocation uses N_h/N.",
-        "Neyman allocation uses N_hS_h.",
-        "Round only after finding the continuous allocation."
-      ],
-      "answer": "Proportional: (10,20). Neyman: (7.5,22.5), with feasible rounding such as (8,22).",
-      "check": "Both allocations sum to 30; the Neyman weights are 400 and 1200.",
-      "scenario": {
-        "teaser": "A fieldwork decision",
-        "title": "Two districts, one field team",
-        "uses": "Proportional and Neyman allocation",
-        "body": [
-          "A team can complete 30 interviews. District A contains 100 households and has a target-variable standard deviation of 4. District B contains 200 households and standard deviation 6.",
-          "Interview costs are equal. The manager asks for a population-proportional allocation and a variance-oriented allocation. The first uses population sizes only; the second uses both population size and variability.",
-          "The final integer allocation must preserve the total workload and respect each district's available population."
-        ],
-        "heads": [
-          "The situation",
-          "Two ways to share 30 interviews",
-          "Finish with whole numbers"
-        ],
-        "facts": [
-          [
-            "Interviews",
-            "30"
-          ],
-          [
-            "District A: size, SD",
-            "100, 4"
-          ],
-          [
-            "District B: size, SD",
-            "200, 6"
-          ]
-        ],
-        "q": "Which rule uses the standard deviations?",
-        "answer": "Neyman allocation."
-      },
-      "solution": [
-        {
-          "say": "Proportional shares are one-third and two-thirds, giving 10 and 20.",
-          "why": "Proportional allocation follows stratum size only: 100/300 and 200/300 of 30."
-        },
-        {
-          "say": "Neyman weights are 400 and 1200.",
-          "why": "Neyman allocation uses N_h S_h, because a large and variable stratum needs more units: 100 × 4 and 200 × 6."
-        },
-        {
-          "say": "The continuous Neyman allocation is 7.5 and 22.5.",
-          "why": "The shares are 400/1600 and 1200/1600 of 30. The second stratum gains because it is more variable."
-        },
-        {
-          "say": "A feasible rounded allocation is 8 and 22.",
-          "why": "Sample sizes must be whole numbers that add to 30, with no n_h above N_h. The variance changes very little near the optimum."
-        }
-      ],
-      "ask": {
-        "q": "What assumption supports ordinary Neyman allocation?",
-        "nudge": "Equal per-unit costs and a fixed total sample size."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s2s10",
-      "mins": 7,
-      "title": "Check common traps",
-      "objective": "Identify incorrect weighting and allocation claims.",
-      "intro": "Judge each statement.",
-      "items": [
-        {
-          "claim": "The stratified mean uses sample shares n_h/n.",
-          "tf": false,
-          "why": "It uses population shares W_h=N_h/N."
-        },
-        {
-          "claim": "The within-stratum FPC is 1−n_h/N_h.",
-          "tf": true,
-          "why": "The sampling fraction is calculated within stratum h."
-        },
-        {
-          "claim": "Proportional allocation gives equal sampling fractions.",
-          "tf": true,
-          "why": "n_h/N_h=n/N for each stratum."
-        },
-        {
-          "claim": "Neyman allocation is proportional to N_hS_h for equal costs.",
-          "tf": true,
-          "why": "It accounts for population size and standard deviation."
-        },
-        {
-          "claim": "A stratum sampled by census contributes zero sampling variance.",
-          "tf": true,
-          "why": "Its sampling fraction is one, so the FPC is zero."
-        },
-        {
-          "claim": "Stratification always lowers variance.",
-          "tf": false,
-          "why": "The gain depends on the strata, variable and allocation."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s2s11",
-      "mins": 9,
-      "title": "Transfer: unequal costs",
-      "objective": "Apply cost-adjusted Neyman allocation.",
-      "problem": "Two strata have N₁S₁=600 and N₂S₂=1200. Costs are c₁=1 and c₂=4. Find n₁:n₂ under a fixed variable-cost budget.",
-      "hints": [
-        "Use N_hS_h/√c_h.",
-        "Calculate each adjusted weight.",
-        "Reduce the ratio."
-      ],
-      "answer": "600/√1 : 1200/√4 = 600:600 = 1:1.",
-      "check": "Both adjusted weights equal 600.",
-      "solution": [
-        {
-          "say": "Divide each N_hS_h by the square root of its cost.",
-          "why": "With a cost constraint the optimum is n_h ∝ N_h S_h/√c_h. The square root arises from balancing variance against cost."
-        },
-        {
-          "say": "The first adjusted weight is 600.",
-          "why": "√1 = 1, so the first stratum keeps its weight."
-        },
-        {
-          "say": "Divide N₂S₂ by the square root of its cost, √4 = 2.",
-          "why": "Units here cost four times as much, so the weight is halved, not quartered.",
-          "math": "1200/2 = 600"
-        },
-        {
-          "say": "The allocation ratio is therefore 1:1.",
-          "why": "The second stratum has twice the variability weight, and its cost exactly cancels that. The budget then fixes the actual sizes."
-        }
-      ],
-      "ask": {
-        "q": "Why does the more expensive stratum not receive more sample?",
-        "nudge": "Its higher cost offsets its larger size-variability weight."
-      }
-    },
-    {
-      "kind": "summary",
-      "id": "s2s12",
-      "mins": 6,
-      "title": "Final checklist",
-      "objective": "Summarise estimation and allocation.",
-      "body": [
-        "A valid stratification partitions the population into non-overlapping groups.",
-        "Under independent SRSWOR within strata, estimate the mean by Σ_hW_hȳ_h and the total by Σ_hN_hȳ_h.",
-        "The variance of the mean is Σ_hW_h²(1−f_h)S_h²/n_h.",
-        "Proportional allocation follows N_h. Neyman allocation follows N_hS_h when costs are equal. With unequal costs, use N_hS_h/√c_h.",
-        "Check population weights, finite-population corrections, sample-size totals and feasibility."
-      ],
-      "ask": {
-        "q": "You must split a sample between two strata of equal size, and one is much more variable. Which allocation responds to that, and in which direction?",
-        "nudge": "Neyman allocation uses NₕSₕ. Which stratum has the larger S?"
-      },
-      "visuals": [
-        {
-          "id": "sumcmp",
-          "kind": "compare",
-          "title": "Three ways to share out n = 60",
-          "alt": "Side-by-side comparison. Proportional: Rule: nₕ ∝ Nₕ; Example: 36 and 24. Neyman: Rule: nₕ ∝ NₕSₕ; Example: 20 and 40. Cost-optimal: Rule: nₕ ∝ NₕSₕ/√cₕ; Example: 30 and 30.",
-          "cols": [
-            {
-              "h": "Proportional",
-              "tone": "ac",
-              "items": [
-                "Rule: nₕ ∝ Nₕ",
-                "Example: 36 and 24",
-                "Variance of the mean: 1.75",
-                "Use when: the Sₕ are unknown or similar"
-              ]
-            },
-            {
-              "h": "Neyman",
-              "tone": "ok",
-              "items": [
-                "Rule: nₕ ∝ NₕSₕ",
-                "Example: 20 and 40",
-                "Variance of the mean: 1.35, the smallest for n = 60",
-                "Use when: costs are equal and the Sₕ differ"
-              ]
-            },
-            {
-              "h": "Cost-optimal",
-              "tone": "och",
-              "items": [
-                "Rule: nₕ ∝ NₕSₕ/√cₕ",
-                "Example: 30 and 30",
-                "Total cost: 150, against 180 for Neyman",
-                "Trap: divide by √cₕ, not by cₕ"
-              ]
-            }
-          ],
-          "caption": "Strata: N = 600 and 400, S = 5 and 15, cost per unit 1 and 4. Variances ignore the finite population correction."
-        }
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s2s13",
-      "mins": 3,
-      "title": "Mastery check",
-      "objective": "Demonstrate independent command of stratified sampling.",
-      "setId": "sampling_t2_mastery"
-    }
-  ],
-  "revision": {
-    "sheet": [
-      "W_h=N_h/N; ΣW_h=1.",
-      "ȳ_st=ΣW_hȳ_h.",
-      "Ŷ_st=ΣN_hȳ_h.",
-      "V(ȳ_st)=ΣW_h²(1−f_h)S_h²/n_h.",
-      "f_h=n_h/N_h.",
-      "Proportional: n_h=nW_h.",
-      "Neyman: n_h∝N_hS_h.",
-      "Unequal costs: n_h∝N_hS_h/√c_h.",
-      "E(ȳ_st) = Ȳ for any allocation with every n_h ≥ 1."
-    ],
-    "cards": [
-      [
-        "Mean",
-        "ΣW_hȳ_h"
-      ],
-      [
-        "Total",
-        "ΣN_hȳ_h"
-      ],
-      [
-        "FPC",
-        "1−n_h/N_h"
-      ],
-      [
-        "Proportional",
-        "n_h=nW_h"
-      ],
-      [
-        "Neyman",
-        "n_h∝N_hS_h"
-      ],
-      [
-        "Allocation choice",
-        "Population size, variability and unit cost determine the rule."
-      ]
-    ],
-    "tricks": [
-      "Write population weights before combining means.",
-      "Calculate each stratum FPC separately.",
-      "Round only after the continuous allocation."
-    ],
-    "shortcuts": [
-      "Proportional allocation gives equal sampling fractions.",
-      "Check that population weights sum to one.",
-      "For two strata, calculate W₁ and W₂ first and confirm that they sum to one."
-    ],
-    "remember": [
-      "Estimator weights are population shares.",
-      "Ordinary Neyman allocation assumes equal costs."
-    ]
+  "route": [
+   [
+    "s2s2",
+    "See why we stratify"
+   ],
+   [
+    "s2s4",
+    "Learn the estimator and variance"
+   ],
+   [
+    "s2s5",
+    "Allocate in proportion"
+   ],
+   [
+    "s2s7",
+    "Use Neyman allocation"
+   ],
+   [
+    "s2s8",
+    "Compare the rules"
+   ],
+   [
+    "s2s11",
+    "Allow for costs"
+   ]
+  ]
+ },
+ "objectives": [
+  "Construct stratified estimators of a population mean and total.",
+  "Calculate variance under independent SRSWOR within strata.",
+  "Distinguish proportional, equal and Neyman allocation.",
+  "Allocate a fixed sample under unequal stratum sizes and variability.",
+  "Explain how finite-population corrections and costs affect allocation.",
+  "Prove that the stratified mean is unbiased."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Finite population",
+   "why": "The target is a fixed population partitioned into strata."
   },
-  "refs": [
-    {
-      "title": "Sampling Techniques",
-      "where": "Stratified random sampling, variance and allocation",
-      "site": "William G. Cochran",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical treatment of stratified estimators and allocation."
-    },
-    {
-      "title": "Sampling: Design and Analysis",
-      "where": "Stratified sampling and optimal allocation",
-      "site": "Sharon L. Lohr",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Modern treatment of design-based stratified estimation."
-    },
-    {
-      "title": "Sampling Theory lecture notes",
-      "where": "Stratified sampling and allocation",
-      "site": "IIT Kanpur, Shalabh",
-      "url": "https://home.iitk.ac.in/~shalab/sampling/",
-      "type": "Open lecture notes",
-      "free": true,
-      "checked": "2026-11-12",
-      "why": "Open supporting material for classical sampling designs."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform settings, not an NTA rule."
+  {
+   "id": "p2",
+   "name": "Sample mean and variance",
+   "why": "Each stratum has its own sample mean and variance."
   },
-  "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added the unbiasedness of the stratified mean, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
+  {
+   "id": "p3",
+   "name": "Expectation and variance",
+   "why": "The combined design variance adds independent stratum contributions."
+  }
+ ],
+ "traps": [
+  "Use population shares W_h, not sample shares, in the combined mean.",
+  "Use the stratum-specific FPC 1−n_h/N_h.",
+  "Neyman allocation uses N_hS_h when unit costs are equal.",
+  "A stratum census has zero sampling variance.",
+  "Stratification does not guarantee a variance reduction for every partition."
+ ],
+ "howto": "List strata and their population sizes. Compute W_h=N_h/N. Estimate the mean with population-weighted stratum means. For variance, retain each stratum's own sampling fraction and variance. Choose allocation only after stating whether the objective is equal, proportional or variance-oriented and whether unit costs differ.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s2s1",
+   "mins": 7,
+   "title": "Partition the population",
+   "objective": "Identify a valid stratification.",
+   "body": [
+    "A stratified design divides the target population into non-overlapping groups before sampling.",
+    "Every eligible unit belongs to exactly one stratum. The strata together cover the target population.",
+    "A sample is selected separately within each stratum. This guarantees representation of each group and allows allocation to reflect population size or variability."
+   ],
+   "items": [
+    {
+     "ask": "What is a stratum?",
+     "recall": "A non-overlapping population subgroup.",
+     "refresh": [
+      "A stratum is a subgroup defined on the population frame before sample selection begins.",
+      "Every eligible population unit is assigned to exactly one stratum under a valid partition.",
+      "Examples include districts, age groups or farm-size categories, provided the groups do not overlap."
+     ]
+    },
+    {
+     "ask": "Must strata overlap?",
+     "recall": "No.",
+     "refresh": [
+      "Mutual exclusivity means that no eligible unit belongs to two different strata.",
+      "If a household appears in two strata, its membership must be resolved before selection.",
+      "Overlapping groups cannot be treated as a partition for the standard stratified estimator."
+     ]
+    },
+    {
+     "ask": "Must all target units be covered?",
+     "recall": "Yes.",
+     "refresh": [
+      "Collective exhaustiveness means that every eligible unit appears in one of the strata.",
+      "A unit omitted from the frame has zero chance of selection and creates a coverage problem.",
+      "Check the frame for missing units and duplicate membership before drawing samples."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "What two properties define a valid partition?",
+    "nudge": "Mutually exclusive and collectively exhaustive."
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s2s2",
+   "mins": 8,
+   "title": "Why stratify?",
+   "objective": "Explain representation and precision gains.",
+   "body": [
+    "A population may contain distinct groups with different average values.",
+    "A simple random sample can, by chance, include too few units from a small but important group. Stratification ensures each group is represented.",
+    "Precision can improve when units within each stratum are relatively similar, while stratum means differ. This is a potential gain, not a guarantee: the result depends on the variable, the partition and the allocation."
+   ],
+   "scenario": {
+    "teaser": "A two-district survey",
+    "title": "Representation before estimation",
+    "uses": "Stratified estimator",
+    "body": [
+     "A survey covers two districts. District A has 100 households and District B has 200. Water use varies substantially between districts, but households within each district have similar use.",
+     "A stratified sample selects households separately in both districts. The final population mean must weight each district's sample mean by its share of the 300 households.",
+     "Equal sample sizes would not make the districts equally important in the population estimate. This example separates estimator weights from sample allocation."
+    ],
+    "heads": [
+     "The situation",
+     "Sample each, then weight",
+     "Weights are not allocation"
+    ],
+    "q": "Why can stratification improve precision?",
+    "answer": "It can reduce within-stratum variation while ensuring that each group is represented."
+   },
+   "ask": {
+    "q": "What determines the estimator weights?",
+    "nudge": "The population sizes of the strata."
+   },
+   "visuals": [
+    {
+     "id": "gap-gain",
+     "kind": "chart",
+     "title": "Stratifying pays when stratum means differ",
+     "alt": "Line chart against the gap between the two stratum means, from 0 to 20. The solid line is the variance of the sample mean under simple random sampling of 30 from 300 and rises steeply with the gap. The dashed line is the variance under proportional stratified sampling with the same 30 units and is flat.",
+     "at": 2,
+     "type": "line",
+     "series": [
+      {
+       "label": "simple random sample, n = 30",
+       "y": [
+        0.877726,
+        0.884415,
+        0.904482,
+        0.937926,
+        0.984749,
+        1.04495,
+        1.118528,
+        1.205485,
+        1.305819,
+        1.419532,
+        1.546622,
+        1.68709,
+        1.840936,
+        2.008161,
+        2.188763,
+        2.382742,
+        2.5901,
+        2.810836,
+        3.04495,
+        3.292441,
+        3.553311
+       ],
+       "style": "main"
+      },
+      {
+       "label": "proportional stratified, n = 30",
+       "y": [
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88,
+        0.88
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "xlab": "gap between the two stratum means",
+     "ylab": "variance of the sample mean",
+     "ymin": 0,
+     "ymax": 3.7309765886287627,
+     "caption": "The stratified variance depends only on the within-stratum spread, so it does not move. The simple-random-sample variance also absorbs the gap between the groups. With no gap the two are essentially equal (within 0.3%); the gain grows as the means separate."
+    }
+   ]
+  },
+  {
+   "kind": "explore",
+   "id": "s2s3",
+   "mins": 7,
+   "title": "Population weights",
+   "objective": "Calculate stratum population shares.",
+   "body": [
+    "Let N be the total population size and N_h the size of stratum h. The population share is W_h=N_h/N.",
+    "These weights sum to one. They remain the correct weights for the overall mean even when the sample allocation is disproportionate.",
+    "Allocation changes precision; it does not change the target population weights."
+   ],
+   "ask": {
+    "q": "If stratum means are 10 and 20, what is the combined mean for these shares?",
+    "nudge": "Calculate (1/3)10+(2/3)20."
+   },
+   "visuals": [
+    {
+     "id": "play-alloc",
+     "kind": "chart",
+     "title": "Change the allocation and see which mean moves",
+     "alt": "Two bars: the weighted mean with population shares and the plain mean of the 60 sampled values. The weighted mean stays at 16.67. The plain mean goes 18.33, 16.67, 15, 13.33, 11.67 as more of the sample is taken from stratum 1.",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "mean",
+       "y": [
+        16.666667,
+        18.333333
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0
+     ],
+     "frames": [
+      {
+       "label": "n₁ = 10, n₂ = 50",
+       "series": [
+        {
+         "y": [
+          16.666667,
+          18.333333
+         ]
+        }
+       ],
+       "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 18.33."
+      },
+      {
+       "label": "n₁ = 20, n₂ = 40",
+       "series": [
+        {
+         "y": [
+          16.666667,
+          16.666667
+         ]
+        }
+       ],
+       "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 16.67. They agree because this allocation is proportional."
+      },
+      {
+       "label": "n₁ = 30, n₂ = 30",
+       "series": [
+        {
+         "y": [
+          16.666667,
+          15.0
+         ]
+        }
+       ],
+       "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 15."
+      },
+      {
+       "label": "n₁ = 40, n₂ = 20",
+       "series": [
+        {
+         "y": [
+          16.666667,
+          13.333333
+         ]
+        }
+       ],
+       "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 13.33."
+      },
+      {
+       "label": "n₁ = 50, n₂ = 10",
+       "series": [
+        {
+         "y": [
+          16.666667,
+          11.666667
+         ]
+        }
+       ],
+       "note": "Weighted: (1/3) × 10 + (2/3) × 20 = 16.67. Plain mean of the sample: 11.67."
+      }
+     ],
+     "xlabels": [
+      "weighted by W_h",
+      "plain mean"
+     ],
+     "ylab": "estimated mean",
+     "ymin": 0,
+     "ymax": 20,
+     "caption": "Stratum means 10 and 20, with N₁ = 100 and N₂ = 200. The population weights keep the answer right under every allocation."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s2s4",
+   "mins": 13,
+   "title": "Estimator and variance",
+   "objective": "Derive the mean, total and variance estimators.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Notation",
+     "body": "There are L strata. N_h and n_h are the population and sample sizes. W_h=N_h/N, f_h=n_h/N_h, and ȳ_h and S_h² are the sample mean and finite-population variance in stratum h."
+    },
+    {
+     "t": "formula",
+     "h": "Combined mean and total",
+     "body": "ȳ_st=Σ_h W_hȳ_h. The total estimator is Ŷ_st=Σ_h N_hȳ_h=Nȳ_st.\nIn words: W_h = N_h/N is the share of the population in stratum h. Weight each stratum mean by its share."
+    },
+    {
+     "t": "formula",
+     "h": "Design variance",
+     "body": "Under independent SRSWOR within strata, V(ȳ_st)=Σ_h W_h²(1−f_h)S_h²/n_h. Therefore V(Ŷ_st)=N²V(ȳ_st).\nIn words: Strata are sampled independently, so their variances add, each with its squared weight. Differences between strata do not appear."
+    },
+    {
+     "t": "step",
+     "h": "Estimated variance",
+     "body": "Replace S_h² by the within-stratum sample variance s_h²: v(ȳ_st)=Σ_h W_h²(1−f_h)s_h²/n_h. Here s_h² is the variance of the sampled values inside stratum h: add their squared differences from ȳ_h and divide by n_h − 1. The divisor n_h − 1 makes its average over repeated SRS samples equal S_h²."
+    },
+    {
+     "t": "step",
+     "h": "Why it is unbiased",
+     "body": "Inside stratum h the sample is an SRS, so E(ȳ_h) = Ȳ_h. The weights W_h are fixed numbers, so\n    E(ȳ_st) = Σ_h W_h × E(ȳ_h) = Σ_h W_hȲ_h = Ȳ.\nThis holds for ANY allocation with every n_h ≥ 1. In the same way E(s_h²) = S_h², so v(ȳ_st) is unbiased for V(ȳ_st). That needs every n_h ≥ 2."
+    },
+    {
+     "t": "step",
+     "h": "Example",
+     "body": "Two strata have 60 and 40 units, and 10 are sampled from each. The sample means are 10 and 20, and the sample variances are 4 and 9.\n    ȳ_st = 0.6 × 10 + 0.4 × 20 = 14\n    v = 0.36 × (5/6) × 4/10 + 0.16 × (3/4) × 9/10 = 0.12 + 0.108 = 0.228\nThe standard error is 0.477. The plain mean of the 20 values is 15. It gives the smaller stratum too much weight, so it is biased here."
+    }
+   ],
+   "flow": {
+    "title": "Build the stratified estimate",
+    "alt": "Partition the population, sample within each stratum, calculate stratum means and combine with population weights.",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Define strata",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Select sample in each stratum",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Calculate each stratum mean",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Weight by W_h and combine",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     }
+    ],
+    "note": "Use population weights W_h=N_h/N for the overall mean."
+   },
+   "ask": {
+    "q": "Why are the weights W_h and not n_h/n?",
+    "nudge": "The target is the population mean, so weights represent population shares."
+   },
+   "visuals": [
+    {
+     "id": "vst-anatomy",
+     "kind": "anatomy",
+     "title": "The variance of the stratified mean, term by term",
+     "alt": "The formula V of y-bar-st equals the sum over strata of W sub h squared times one minus f sub h times S sub h squared over n sub h, with each factor labelled.",
+     "at": 2,
+     "parts": [
+      {
+       "text": "V(ȳ_st)",
+       "label": "variance of the combined mean",
+       "tone": "dim"
+      },
+      {
+       "text": "= Σ_h",
+       "label": "add the strata: they are sampled independently",
+       "tone": "ac"
+      },
+      {
+       "text": "W_h²",
+       "label": "share of the population, squared",
+       "tone": "ok"
+      },
+      {
+       "text": "(1 − f_h)",
+       "label": "finite-population correction",
+       "tone": "och"
+      },
+      {
+       "text": "S_h²",
+       "label": "spread inside the stratum",
+       "tone": "bad"
+      },
+      {
+       "text": "/ n_h",
+       "label": "sample size in the stratum",
+       "tone": "ac"
+      }
+     ],
+     "caption": "Spread between strata does not appear anywhere. Only the spread inside each stratum, its size share and its sample size matter."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s2s5",
+   "mins": 9,
+   "title": "Worked example: proportional allocation",
+   "objective": "Compute allocation and variance.",
+   "problem": "N₁=100, N₂=200, S₁=4, S₂=6 and total sample n=30. Use proportional allocation and calculate V(ȳ_st).",
+   "steps": [
+    {
+     "say": "The total population is 300, so the population shares are one-third and two-thirds.",
+     "math": "W₁=100/300=1/3; W₂=200/300=2/3",
+     "why": "Population shares determine the contribution of each stratum to the overall population mean."
+    },
+    {
+     "say": "Proportional allocation follows these shares.",
+     "math": "n₁=30/3=10; n₂=60/3=20",
+     "why": "Proportional allocation assigns the total sample in the same proportions as the population."
+    },
+    {
+     "say": "The sampling fractions are both one-tenth.",
+     "math": "f₁=10/100=0.1; f₂=20/200=0.1",
+     "why": "The FPC is computed separately because each stratum has its own sampling fraction."
+    },
+    {
+     "say": "Substitute the values into the stratified variance formula.",
+     "math": "V=(1/9)(0.9)(16/10)+(4/9)(0.9)(36/20)",
+     "why": "Each term is the variance contribution from one independently sampled stratum."
+    },
+    {
+     "say": "Evaluate the two contributions.",
+     "math": "0.16+0.72=0.88",
+     "why": "The two independent contributions are added to obtain the total design variance."
+    },
+    {
+     "say": "The standard error is the square root.",
+     "math": "SE=√0.88≈0.9381",
+     "why": "The standard error is the square root of the variance, in the original measurement units."
+    }
+   ],
+   "after": "The population weights determine the combined mean; allocation determines the precision.",
+   "ask": {
+    "q": "Which factor corrects for sampling without replacement?",
+    "nudge": "The stratum-specific factor 1−f_h."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s2s6",
+   "mins": 3,
+   "title": "Recall the formulas",
+   "objective": "Retrieve the core formulas.",
+   "intro": "Try each prompt before revealing its answer.",
+   "items": [
+    {
+     "q": "Stratified mean?",
+     "a": "Σ_h W_hȳ_h."
+    },
+    {
+     "q": "Stratified total?",
+     "a": "Σ_h N_hȳ_h."
+    },
+    {
+     "q": "Sampling fraction?",
+     "a": "f_h=n_h/N_h."
+    },
+    {
+     "q": "Variance contribution?",
+     "a": "W_h²(1−f_h)S_h²/n_h."
+    },
+    {
+     "q": "What is proportional allocation?",
+     "a": "n_h=nW_h."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s2s7",
+   "mins": 9,
+   "title": "Complete Neyman allocation",
+   "objective": "Allocate a sample using stratum sizes and standard deviations.",
+   "problem": "N₁=100, S₁=4; N₂=200, S₂=6; n=30; equal unit costs. Complete the Neyman allocation.",
+   "steps": [
+    {
+     "say": "The Neyman weight for stratum h is N_hS_h. Ignoring the finite-population correction, the variance contribution is W_h² S_h²/n_h. With a fixed total sample, the minimum occurs when each added sample unit gives the same variance reduction across strata; this makes n_h proportional to W_hS_h, and W_h=N_h/N makes that proportional to N_hS_h.",
+     "blank": {
+      "prompt": "Allocation weight = ?",
+      "answer": "N_hS_h",
+      "accept": [
+       "N_hS_h",
+       "N_h S_h"
+      ],
+      "hint": "Multiply population size by standard deviation."
+     },
+     "why": "The weight reflects both the size of the stratum and its within-stratum variability."
+    },
+    {
+     "say": "The two weights are 100×4=400 and 200×6=1200.",
+     "blank": {
+      "prompt": "Write the two weights.",
+      "answer": "400 and 1200",
+      "accept": [
+       "400 and 1200",
+       "400,1200"
+      ],
+      "hint": "Compute N₁S₁ and N₂S₂."
+     },
+     "why": "The second stratum has three times the first stratum's weight."
+    },
+    {
+     "say": "Allocate 30 in the ratio 400:1200, which is 1:3.",
+     "blank": {
+      "prompt": "Find the continuous allocations.",
+      "answer": "7.5 and 22.5",
+      "accept": [
+       "7.5 and 22.5",
+       "7.5,22.5"
+      ],
+      "hint": "Divide the total sample in the ratio 1:3."
+     },
+     "why": "The continuous allocations add to 30."
+    },
+    {
+     "say": "Round to feasible integers while preserving the total. Because the continuous values are 7.5 and 22.5, round one up and the other down to keep the total at 30. Either (8,22) or (7,23) is feasible here; compare their variances if you need the better integer choice.",
+     "blank": {
+      "prompt": "Give one feasible integer allocation.",
+      "answer": "8 and 22",
+      "accept": [
+       "8 and 22",
+       "8,22"
+      ],
+      "hint": "Round the first allocation up and the second down."
+     },
+     "why": "The rounded allocations still sum to 30 and remain below the stratum population sizes."
+    }
+   ],
+   "after": "Check that rounded allocations sum to n and do not exceed stratum sizes.",
+   "ask": {
+    "q": "Why does stratum 2 receive three times the continuous allocation?",
+    "nudge": "Its N_hS_h weight is three times as large."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s2s8",
+   "mins": 8,
+   "title": "Compare allocation rules",
+   "objective": "Distinguish equal, proportional and Neyman allocation.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Equal allocation",
+     "body": "n_h≈n/L. Each stratum receives approximately the same sample size."
+    },
+    {
+     "t": "formula",
+     "h": "Proportional allocation",
+     "body": "n_h=nN_h/N=nW_h. Every stratum has the same sampling fraction."
+    },
+    {
+     "t": "formula",
+     "h": "Neyman allocation",
+     "body": "For equal unit costs, n_h=nN_hS_h/(Σ_g N_gS_g). It accounts for both population size and variability."
+    },
+    {
+     "t": "trap",
+     "h": "Unequal costs",
+     "body": "With per-unit cost c_h and a fixed variable-cost budget, the continuous variance-oriented allocation is proportional to N_hS_h/√c_h, subject to feasibility and minimum-sample constraints. For a fixed cost, minimizing the approximate variance sum of (N_hS_h)²/n_h gives n_h proportional to N_hS_h/√(c_h). A stratum's cost is under a square root because increasing its sample both costs c_h per unit and reduces its variance contribution roughly in proportion to 1/n_h."
+    }
+   ],
+   "ask": {
+    "q": "Which allocation uses within-stratum standard deviations?",
+    "nudge": "Neyman allocation."
+   },
+   "visuals": [
+    {
+     "id": "alloc-bars",
+     "kind": "chart",
+     "title": "Where the 30 units go under each rule",
+     "alt": "Grouped bars for three allocation rules: equal gives 15 and 15, proportional gives 10 and 20, Neyman gives 7.5 and 22.5. Solid bars are stratum 1 (N = 100, S = 4); dashed bars are stratum 2 (N = 200, S = 6).",
+     "at": 2,
+     "type": "bar",
+     "series": [
+      {
+       "label": "stratum 1",
+       "y": [
+        15.0,
+        10.0,
+        7.5
+       ],
+       "style": "main"
+      },
+      {
+       "label": "stratum 2",
+       "y": [
+        15.0,
+        20.0,
+        22.5
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "xlabels": [
+      "equal",
+      "proportional",
+      "Neyman"
+     ],
+     "ymin": 0,
+     "ymax": 26,
+     "ylab": "sample size n_h",
+     "caption": "Proportional follows size alone. Neyman also follows spread, so the larger, more variable stratum 2 gets even more (22.5 of 30). Fractional sizes are the continuous solution; round for a real survey."
+    },
+    {
+     "id": "alloc-curve",
+     "kind": "chart",
+     "title": "Variance as the sample moves between strata",
+     "alt": "Line chart of the variance of the stratified mean against n₁, the units given to stratum 1, with n₁ + n₂ = 30. The solid curve falls to its minimum at n₁ = 7.5 (Neyman), with marks at n₁ = 10 (proportional) and 15 (equal), both higher.",
+     "at": 3,
+     "type": "line",
+     "series": [
+      {
+       "label": "V(ȳ_st) with n₁ + n₂ = 30",
+       "y": [
+        1.36254,
+        1.087407,
+        0.962051,
+        0.897778,
+        0.865185,
+        0.851843,
+        0.851717,
+        0.861658,
+        0.88,
+        0.905944,
+        0.939259,
+        0.980151,
+        1.029206,
+        1.087407,
+        1.15619,
+        1.237567,
+        1.334321,
+        1.450335,
+        1.591111,
+        1.764656,
+        1.98303,
+        2.265231,
+        2.642963,
+        3.173333,
+        3.970598,
+        5.301399,
+        7.965714
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0
+     ],
+     "xlab": "n₁ (units in stratum 1)",
+     "ylab": "variance",
+     "marks": [
+      {
+       "x": 7.5,
+       "label": "Neyman 7.5"
+      },
+      {
+       "x": 10,
+       "label": "proportional 10",
+       "style": "alt"
+      },
+      {
+       "x": 15,
+       "label": "equal 15",
+       "style": "aux"
+      }
+     ],
+     "ymin": 0,
+     "ymax": 8.364,
+     "caption": "The minimum sits at n₁ = 7.5. Moving to proportional costs little here; equal allocation costs more, because it gives too much to the small, less variable stratum."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s2s9",
+   "mins": 9,
+   "title": "Guided comparison",
+   "objective": "Compare proportional and Neyman allocation.",
+   "problem": "For N₁=100, N₂=200, S₁=4, S₂=6 and n=30, find both allocations.",
+   "hints": [
+    "Proportional allocation uses N_h/N.",
+    "Neyman allocation uses N_hS_h.",
+    "Round only after finding the continuous allocation."
+   ],
+   "answer": "Proportional: (10,20). Neyman: (7.5,22.5), with feasible rounding such as (8,22).",
+   "check": "Both allocations sum to 30; the Neyman weights are 400 and 1200.",
+   "scenario": {
+    "teaser": "A fieldwork decision",
+    "title": "Two districts, one field team",
+    "uses": "Proportional and Neyman allocation",
+    "body": [
+     "A team can complete 30 interviews. District A contains 100 households and has a target-variable standard deviation of 4. District B contains 200 households and standard deviation 6.",
+     "Interview costs are equal. The manager asks for a population-proportional allocation and a variance-oriented allocation. The first uses population sizes only; the second uses both population size and variability.",
+     "The final integer allocation must preserve the total workload and respect each district's available population."
+    ],
+    "heads": [
+     "The situation",
+     "Two ways to share 30 interviews",
+     "Finish with whole numbers"
+    ],
+    "facts": [
+     [
+      "Interviews",
+      "30"
+     ],
+     [
+      "District A: size, SD",
+      "100, 4"
+     ],
+     [
+      "District B: size, SD",
+      "200, 6"
+     ]
+    ],
+    "q": "Which rule uses the standard deviations?",
+    "answer": "Neyman allocation."
+   },
+   "solution": [
+    {
+     "say": "Proportional shares are one-third and two-thirds, giving 10 and 20.",
+     "why": "Proportional allocation follows stratum size only: 100/300 and 200/300 of 30."
+    },
+    {
+     "say": "Neyman weights are 400 and 1200.",
+     "why": "Neyman allocation uses N_h S_h, because a large and variable stratum needs more units: 100 × 4 and 200 × 6."
+    },
+    {
+     "say": "The continuous Neyman allocation is 7.5 and 22.5.",
+     "why": "The shares are 400/1600 and 1200/1600 of 30. The second stratum gains because it is more variable."
+    },
+    {
+     "say": "A feasible rounded allocation is 8 and 22.",
+     "why": "Sample sizes must be whole numbers that add to 30, with no n_h above N_h. The variance changes very little near the optimum."
+    }
+   ],
+   "ask": {
+    "q": "What assumption supports ordinary Neyman allocation?",
+    "nudge": "Equal per-unit costs and a fixed total sample size."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s2s10",
+   "mins": 7,
+   "title": "Check common traps",
+   "objective": "Identify incorrect weighting and allocation claims.",
+   "intro": "Judge each statement.",
+   "items": [
+    {
+     "claim": "The stratified mean uses sample shares n_h/n.",
+     "tf": false,
+     "why": "It uses population shares W_h=N_h/N."
+    },
+    {
+     "claim": "The within-stratum FPC is 1−n_h/N_h.",
+     "tf": true,
+     "why": "The sampling fraction is calculated within stratum h."
+    },
+    {
+     "claim": "Proportional allocation gives equal sampling fractions.",
+     "tf": true,
+     "why": "n_h/N_h=n/N for each stratum."
+    },
+    {
+     "claim": "Neyman allocation is proportional to N_hS_h for equal costs.",
+     "tf": true,
+     "why": "It accounts for population size and standard deviation."
+    },
+    {
+     "claim": "A stratum sampled by census contributes zero sampling variance.",
+     "tf": true,
+     "why": "Its sampling fraction is one, so the FPC is zero."
+    },
+    {
+     "claim": "Stratification always lowers variance.",
+     "tf": false,
+     "why": "The gain depends on the strata, variable and allocation."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s2s11",
+   "mins": 9,
+   "title": "Transfer: unequal costs",
+   "objective": "Apply cost-adjusted Neyman allocation.",
+   "problem": "Two strata have N₁S₁=600 and N₂S₂=1200. Costs are c₁=1 and c₂=4. Find n₁:n₂ under a fixed variable-cost budget.",
+   "hints": [
+    "Use N_hS_h/√c_h.",
+    "Calculate each adjusted weight.",
+    "Reduce the ratio."
+   ],
+   "answer": "600/√1 : 1200/√4 = 600:600 = 1:1.",
+   "check": "Both adjusted weights equal 600.",
+   "solution": [
+    {
+     "say": "Divide each N_hS_h by the square root of its cost.",
+     "why": "With a cost constraint the optimum is n_h ∝ N_h S_h/√c_h. The square root arises from balancing variance against cost."
+    },
+    {
+     "say": "The first adjusted weight is 600.",
+     "why": "√1 = 1, so the first stratum keeps its weight."
+    },
+    {
+     "say": "Divide N₂S₂ by the square root of its cost, √4 = 2.",
+     "why": "Units here cost four times as much, so the weight is halved, not quartered.",
+     "math": "1200/2 = 600"
+    },
+    {
+     "say": "The allocation ratio is therefore 1:1.",
+     "why": "The second stratum has twice the variability weight, and its cost exactly cancels that. The budget then fixes the actual sizes."
+    }
+   ],
+   "ask": {
+    "q": "Why does the more expensive stratum not receive more sample?",
+    "nudge": "Its higher cost offsets its larger size-variability weight."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s2s14",
+   "mins": 10,
+   "title": "Allocation with costs, and strata that are too small",
+   "objective": "Allocate n by cost for a fixed budget or a fixed variance, and repair an allocation that exceeds a stratum size.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Minimise variance for a given cost",
+     "body": "Let stratum h cost C_h per unit and the budget be C₀ (ignore the overhead, and the finite-population correction). Minimising ΣW_h²S_h²/n_h with Σn_hC_h=C₀ (Lagrange multipliers) gives\nn_h ∝ W_hS_h/√C_h.\nA stratum gets more units when it is large, variable and cheap. The resulting variance is V_min=(ΣW_hS_h√C_h)²/C₀ and n=C₀·Σ(W_hS_h/√C_h)/Σ(W_hS_h√C_h)."
+    },
+    {
+     "t": "step",
+     "h": "Worked example",
+     "body": "W=(0.5, 0.3, 0.2), S=(10, 20, 40), C=(4, 9, 16), C₀=1000. Shares of n: 0.3846, 0.3077, 0.3077. n=108.33 and n_h=(41.67, 33.33, 33.33). Check the cost: 41.67×4+33.33×9+33.33×16=1000.\nV_min=3.60. Proportional allocation with the same budget (n=C₀/ΣW_hC_h=126.58, Bowley's allocation for fixed cost) has variance 3.871, which is larger."
+    },
+    {
+     "t": "formula",
+     "h": "Minimise cost for a given variance",
+     "body": "For a target variance V, the cost is C₀=(ΣW_hS_h√C_h)²/V, with the same shares and n=(ΣW_hS_h√C_h)(ΣW_hS_h/√C_h)/V. With V=1 in the example: n=390 and cost 3600.\nNeyman allocation is the case of equal costs."
+    },
+    {
+     "t": "step",
+     "h": "When n_h would exceed N_h",
+     "body": "A small, highly variable stratum can be asked for more units than it has. Set n_h=N_h for that stratum, then share the remaining n over the other strata by the same rule, and check again.\nExample: N=(600, 300, 100), S=(5, 10, 60), n=260. Neyman gives (65, 65, 130); the third exceeds 100. Take all 100 and split the other 160 in the ratio 3000:3000, giving (80, 80, 100)."
+    }
+   ],
+   "ask": {
+    "q": "Two strata have the same size and variability, but one costs four times as much per unit. How should the sample be split?",
+    "nudge": "The share is proportional to 1/√C_h."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s2s15",
+   "mins": 11,
+   "title": "Proportions, post-stratification and subsamples",
+   "objective": "Use stratification for proportions, stratify after the survey, and estimate variance from independent subsamples.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Stratified estimate of a proportion",
+     "body": "p_st=ΣW_hp_h, with V(p_st)=ΣW_h²·((N_h−n_h)/(N_h−1))·P_hQ_h/n_h. Ignoring costs, the best split is n_h ∝ N_h√(P_hQ_h), so strata near 50% get more sample than strata near 0 or 1."
+    },
+    {
+     "t": "step",
+     "h": "How much did stratifying gain?",
+     "body": "To compare with SRS you need S² for the whole population, yet only stratified data exist. For large N, S²≈ΣW_hS_h²+ΣW_h(ȳ_h−ȳ_st)²: the within part plus the between part.\nExample: W=(0.6, 0.4), p=(0.3, 0.8). p_st=0.5, within=0.19, between=0.06, S²=0.25=p_st(1−p_st), as it must be for a proportion."
+    },
+    {
+     "t": "formula",
+     "h": "Post-stratification",
+     "body": "Sometimes the stratum of a unit is known only after the survey, so the stratum sample sizes m_h are random. Use ȳ_post=ΣW_hȳ_h. Then V(ȳ_post)≈((1−f)/n)ΣW_hS_h²+((1−f)/n²)Σ(1−W_h)S_h².\nThe first term is the variance with proportional allocation; the second is the price of random m_h, and it falls as 1/n². Example, N=400, n=40, two strata: proportional 0.866, post-stratified 0.892 (simulation: 0.896).\nSo for large n post-stratification is nearly as good as proportional allocation."
+    },
+    {
+     "t": "step",
+     "h": "Interpenetrating subsamples",
+     "body": "Draw g independent subsamples by the same design. Each subsample mean ȳ_i is unbiased, so ȳ=mean of the ȳ_i is unbiased, and v=Σ(ȳ_i−ȳ)²/(g(g−1)) is an unbiased estimate of V(ȳ), without any variance formula for the design.\nExample: values (2, 5, 9, 12), g=2 subsamples of size 2, with each subsample drawn without replacement. Over all 36 pairs, the mean of v equals V(ȳ)=2.4167. It extends to stratified totals by adding within each subsample."
+    }
+   ],
+   "ask": {
+    "q": "Why does post-stratification lose a little against proportional allocation?",
+    "nudge": "The stratum sample sizes are now random instead of fixed."
+   }
+  },
+  {
+   "kind": "summary",
+   "id": "s2s12",
+   "mins": 6,
+   "title": "Final checklist",
+   "objective": "Summarise estimation and allocation.",
+   "body": [
+    "A valid stratification partitions the population into non-overlapping groups.",
+    "Under independent SRSWOR within strata, estimate the mean by Σ_hW_hȳ_h and the total by Σ_hN_hȳ_h.",
+    "The variance of the mean is Σ_hW_h²(1−f_h)S_h²/n_h.",
+    "Proportional allocation follows N_h. Neyman allocation follows N_hS_h when costs are equal. With unequal costs, use N_hS_h/√c_h.",
+    "Check population weights, finite-population corrections, sample-size totals and feasibility."
+   ],
+   "ask": {
+    "q": "You must split a sample between two strata of equal size, and one is much more variable. Which allocation responds to that, and in which direction?",
+    "nudge": "Neyman allocation uses NₕSₕ. Which stratum has the larger S?"
+   },
+   "visuals": [
+    {
+     "id": "sumcmp",
+     "kind": "compare",
+     "title": "Three ways to share out n = 60",
+     "alt": "Side-by-side comparison. Proportional: Rule: nₕ ∝ Nₕ; Example: 36 and 24. Neyman: Rule: nₕ ∝ NₕSₕ; Example: 20 and 40. Cost-optimal: Rule: nₕ ∝ NₕSₕ/√cₕ; Example: 30 and 30.",
+     "cols": [
+      {
+       "h": "Proportional",
+       "tone": "ac",
+       "items": [
+        "Rule: nₕ ∝ Nₕ",
+        "Example: 36 and 24",
+        "Variance of the mean: 1.75",
+        "Use when: the Sₕ are unknown or similar"
+       ]
+      },
+      {
+       "h": "Neyman",
+       "tone": "ok",
+       "items": [
+        "Rule: nₕ ∝ NₕSₕ",
+        "Example: 20 and 40",
+        "Variance of the mean: 1.35, the smallest for n = 60",
+        "Use when: costs are equal and the Sₕ differ"
+       ]
+      },
+      {
+       "h": "Cost-optimal",
+       "tone": "och",
+       "items": [
+        "Rule: nₕ ∝ NₕSₕ/√cₕ",
+        "Example: 30 and 30",
+        "Total cost: 150, against 180 for Neyman",
+        "Trap: divide by √cₕ, not by cₕ"
+       ]
+      }
+     ],
+     "caption": "Strata: N = 600 and 400, S = 5 and 15, cost per unit 1 and 4. Variances ignore the finite population correction."
+    }
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s2s13",
+   "mins": 3,
+   "title": "Mastery check",
+   "objective": "Demonstrate independent command of stratified sampling.",
+   "setId": "sampling_t2_mastery"
+  }
+ ],
+ "revision": {
+  "sheet": [
+   "W_h=N_h/N; ΣW_h=1.",
+   "ȳ_st=ΣW_hȳ_h.",
+   "Ŷ_st=ΣN_hȳ_h.",
+   "V(ȳ_st)=ΣW_h²(1−f_h)S_h²/n_h.",
+   "f_h=n_h/N_h.",
+   "Proportional: n_h=nW_h.",
+   "Neyman: n_h∝N_hS_h.",
+   "Unequal costs: n_h∝N_hS_h/√c_h.",
+   "E(ȳ_st) = Ȳ for any allocation with every n_h ≥ 1.",
+   "Cost allocation: n_h ∝ W_hS_h/√C_h; V_min=(ΣW_hS_h√C_h)²/C₀. If n_h>N_h, take the whole stratum and reallocate the rest.",
+   "Proportions: p_st=ΣW_hp_h, n_h ∝ N_h√(P_hQ_h). Post-stratification: V≈proportional variance+((1−f)/n²)Σ(1−W_h)S_h². Interpenetrating subsamples: v=Σ(ȳ_i−ȳ)²/(g(g−1))."
+  ],
+  "cards": [
+   [
+    "Mean",
+    "ΣW_hȳ_h"
+   ],
+   [
+    "Total",
+    "ΣN_hȳ_h"
+   ],
+   [
+    "FPC",
+    "1−n_h/N_h"
+   ],
+   [
+    "Proportional",
+    "n_h=nW_h"
+   ],
+   [
+    "Neyman",
+    "n_h∝N_hS_h"
+   ],
+   [
+    "Allocation choice",
+    "Population size, variability and unit cost determine the rule."
+   ]
+  ],
+  "tricks": [
+   "Write population weights before combining means.",
+   "Calculate each stratum FPC separately.",
+   "Round only after the continuous allocation."
+  ],
+  "shortcuts": [
+   "Proportional allocation gives equal sampling fractions.",
+   "Check that population weights sum to one.",
+   "For two strata, calculate W₁ and W₂ first and confirm that they sum to one."
+  ],
+  "remember": [
+   "Estimator weights are population shares.",
+   "Ordinary Neyman allocation assumes equal costs."
+  ]
+ },
+ "refs": [
+  {
+   "title": "Sampling Techniques",
+   "where": "Stratified random sampling, variance and allocation",
+   "site": "William G. Cochran",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical treatment of stratified estimators and allocation."
+  },
+  {
+   "title": "Sampling: Design and Analysis",
+   "where": "Stratified sampling and optimal allocation",
+   "site": "Sharon L. Lohr",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Modern treatment of design-based stratified estimation."
+  },
+  {
+   "title": "Sampling Theory lecture notes",
+   "where": "Stratified sampling and allocation",
+   "site": "IIT Kanpur, Shalabh",
+   "url": "https://home.iitk.ac.in/~shalab/sampling/",
+   "type": "Open lecture notes",
+   "free": true,
+   "checked": "2026-11-12",
+   "why": "Open supporting material for classical sampling designs."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform settings, not an NTA rule."
+ },
+ "provenance": "v1.12, January 2027: scenes added for cost allocation, capped strata, proportions, post-stratification and interpenetrating subsamples. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 54-71. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added the unbiasedness of the stratified mean, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
 }

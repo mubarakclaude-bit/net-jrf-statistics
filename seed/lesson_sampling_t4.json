@@ -6,9 +6,9 @@
  "breadcrumb": "Sampling theory → Cluster sampling → One-stage estimators and design effect",
  "engine": "B",
  "engineName": "Select groups as primary sampling units and estimate using cluster totals.",
- "version": "1.13",
+ "version": "1.14",
  "status": "review",
- "estMin": 95,
+ "estMin": 106,
  "overview": {
   "idea": "Sample whole groups, such as villages or schools, and measure everyone in them.",
   "why": "It saves travel and needs no list of individuals.",
@@ -1008,6 +1008,44 @@
    }
   },
   {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 11,
+   "title": "Clusters of unequal size",
+   "objective": "Compare three estimators of the population mean when cluster sizes M_i differ, and sample clusters with probability proportional to size.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "The set-up",
+     "body": "N clusters of sizes M_i (mean M̄, total M₀=ΣM_i) have means Ȳ_i. A sample of n clusters is taken by SRSWOR and each is fully enumerated. The target is Ȳ=ΣM_iȲ_i/M₀. Because the sum of the selected M_i is random, a plain average is no longer automatically right."
+    },
+    {
+     "t": "formula",
+     "h": "Mean of cluster means: biased",
+     "body": "ȳ_c=(1/n)Σȳ_i has expectation (1/N)ΣȲ_i, not Ȳ. Its bias is −((N−1)/(NM̄))S_my, with S_my the population covariance of M_i and Ȳ_i (divisor N−1). It is zero when size and mean are uncorrelated.\nExample: N=4, M=(2, 4, 6, 8), Ȳ_i=(10, 14, 20, 30), n=2. Ȳ=21.8, but the average of ȳ_c over all 6 samples is 18.5: bias −3.3, exactly as the formula says."
+    },
+    {
+     "t": "formula",
+     "h": "Two unbiased fixes",
+     "body": "Weighted: ȳ_w=(1/(nM̄))ΣM_iȳ_i. It is unbiased, with V=(1/n−1/N)S*², where S*²=Σ(M_iȲ_i/M̄−Ȳ)²/(N−1). In the example V=93.37. Its weakness: the variability of M_i goes into the variance.\nRatio-type unbiased: ȳ_c+((N−1)/(NM̄))s_my, with s_my the sample covariance of M_i and ȳ_i. It corrects the bias term exactly (the example average is 21.8)."
+    },
+    {
+     "t": "formula",
+     "h": "The ratio estimator",
+     "body": "ȳ_r=ΣM_iȳ_i/ΣM_i treats the cluster total of M_i as the auxiliary variable. It is biased (example: average 20.69, bias −1.11) but has, to first order, MSE≈((1−f)/(nM̄²))·ΣM_i²(Ȳ_i−Ȳ)²/(N−1): it depends on the differences of Ȳ_i from Ȳ, not on the size of the M_iȲ_i, so it is usually the most precise."
+    },
+    {
+     "t": "formula",
+     "h": "Clusters drawn with probability proportional to size",
+     "body": "Draw n clusters with replacement, with p_i=M_i/M₀. The mean of the cluster means ȳ=(1/n)Σȳ_i is then unbiased for Ȳ, with V=(1/n)Σp_i(Ȳ_i−Ȳ)², and v=Σ(ȳ_i−ȳ)²/(n(n−1)) is unbiased for it.\nExample: the same population with n=2 draws gives E(ȳ)=21.80 and V=26.98, and the mean of v equals 26.98 (all 16 ordered draws listed). Compare SRS of the same number of elements nM̄: its variance (N−n)S²/(NnM̄) is the benchmark for any of these."
+    }
+   ],
+   "ask": {
+    "q": "When does the mean of cluster means have no bias?",
+    "nudge": "Look at the covariance of M_i and Ȳ_i."
+   }
+  },
+  {
    "kind": "summary",
    "id": "s11",
    "mins": 6,
@@ -1074,7 +1112,8 @@
    "DEFF≈1+(m−1)ρ.",
    "n_eff≈n/DEFF, with n the number of elements sampled (not clusters).",
    "In one-stage sampling, all elements in every selected cluster are enumerated.",
-   "Cluster sampling selects groups; stratified sampling draws units from every stratum."
+   "Cluster sampling selects groups; stratified sampling draws units from every stratum.",
+   "Unequal clusters: mean of means has bias −((N−1)/(NM̄))S_my; ȳ_w=ΣM_iȳ_i/(nM̄) is unbiased; ratio ΣM_iȳ_i/ΣM_i is biased but precise; PPSWR on M_i gives an unbiased mean of means."
   ],
   "cards": [
    [
@@ -1166,7 +1205,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA rule."
  },
- "provenance": "v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: statements corrected after a second reading of every lesson. v1.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.7, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: cluster vs SRS exact enumeration, estimator steps, design-effect curves; verified by listing all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t4. Practice items are original and are not represented as official PYQs. Worked cluster expansion and design-effect examples are independently recomputed in verify_sampling_t4.py. The total variance assumes SRSWOR of clusters; the design-effect expression is an equal-cluster-size approximation.",
+ "provenance": "v1.14, January 2027: one scene added for unequal clusters: mean of cluster means, weighted, ratio-type and PPSWR estimators. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 166-176. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: statements corrected after a second reading of every lesson. v1.11, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.9, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.8, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.7, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.6, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: cluster vs SRS exact enumeration, estimator steps, design-effect curves; verified by listing all samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t4. Practice items are original and are not represented as official PYQs. Worked cluster expansion and design-effect examples are independently recomputed in verify_sampling_t4.py. The total variance assumes SRSWOR of clusters; the design-effect expression is an equal-cluster-size approximation.",
  "anchors": [
   {
    "paper": "j26",

@@ -1,1442 +1,1500 @@
 {
-  "id": "samplingt5",
-  "topicId": "sampling-t5",
-  "moduleId": "sampling",
-  "title": "Systematic Sampling",
-  "breadcrumb": "Sampling theory → Systematic sampling → Random start, inclusion probabilities and variance",
-  "engine": "B",
-  "engineName": "Choose a random start and select every kth unit from an ordered frame.",
-  "version": "1.15",
-  "status": "review",
-  "estMin": 95,
-  "overview": {
-    "idea": "Choose a random start, then take every k-th unit.",
-    "why": "It is the quickest field method, and a hidden pattern can ruin it.",
-    "level": 1,
-    "levelWhy": "Easy to carry out; its variance is the subtle part.",
-    "look": {
-      "rows": [
-        [
-          "List of 12, k = 4",
-          [
-            [
-              "start at 3",
-              "random"
-            ]
-          ]
-        ],
-        [
-          "Sample",
-          [
-            "3",
-            "7",
-            "11"
-          ]
-        ],
-        [
-          "Possible samples",
-          [
-            [
-              "only 4",
-              "one per start"
-            ]
-          ]
-        ]
-      ],
-      "note": "Units 3 and 4 can never be chosen together, so the usual variance formula does not apply."
-    },
-    "route": [
+ "id": "samplingt5",
+ "topicId": "sampling-t5",
+ "moduleId": "sampling",
+ "title": "Systematic Sampling",
+ "breadcrumb": "Sampling theory → Systematic sampling → Random start, inclusion probabilities and variance",
+ "engine": "B",
+ "engineName": "Choose a random start and select every kth unit from an ordered frame.",
+ "version": "1.16",
+ "status": "review",
+ "estMin": 114,
+ "overview": {
+  "idea": "Choose a random start, then take every k-th unit.",
+  "why": "It is the quickest field method, and a hidden pattern can ruin it.",
+  "level": 1,
+  "levelWhy": "Easy to carry out; its variance is the subtle part.",
+  "look": {
+   "rows": [
+    [
+     "List of 12, k = 4",
+     [
       [
-        "s1",
-        "Walk through an ordered list"
-      ],
-      [
-        "s2",
-        "Explore the starts"
-      ],
-      [
-        "s3",
-        "Learn the inclusion probabilities"
-      ],
-      [
-        "s4",
-        "Work a sample"
-      ],
-      [
-        "s7",
-        "Compare it with SRS"
-      ],
-      [
-        "s8",
-        "Spot periodicity"
+       "start at 3",
+       "random"
       ]
+     ]
+    ],
+    [
+     "Sample",
+     [
+      "3",
+      "7",
+      "11"
+     ]
+    ],
+    [
+     "Possible samples",
+     [
+      [
+       "only 4",
+       "one per start"
+      ]
+     ]
     ]
+   ],
+   "note": "Units 3 and 4 can never be chosen together, so the usual variance formula does not apply."
   },
-  "objectives": [
-    "Construct a linear systematic sample from an ordered frame.",
-    "Calculate first- and second-order inclusion probabilities.",
-    "Explain the restricted sample space compared with SRSWOR.",
-    "Calculate exact design variance by enumerating possible starts.",
-    "Diagnose periodicity and variance-estimation limitations.",
-    "Distinguish linear and circular systematic sampling and prove design-unbiasedness of the circular sample mean.",
-    "Explain why the usual within-sample variance is not generally unbiased under circular systematic sampling."
-  ],
-  "prereq": [
-    {
-      "id": "p1",
-      "name": "Sampling frame and population size",
-      "why": "The interval is calculated from the ordered frame size."
-    },
-    {
-      "id": "p2",
-      "name": "Simple random sampling",
-      "why": "Sample-space comparison clarifies the design."
-    },
-    {
-      "id": "p3",
-      "name": "Inclusion probabilities and variance",
-      "why": "Joint inclusion probabilities determine design properties."
-    }
-  ],
-  "traps": [
-    "The random start is selected from 1,…,k in the standard linear design.",
-    "Equal first-order inclusion probabilities do not imply the same variance as SRS.",
-    "Only k systematic samples are possible when N=nk.",
-    "Many second-order inclusion probabilities are zero.",
-    "A periodic frame pattern aligned with k can be harmful.",
-    "A single sample generally cannot provide an unbiased design-based variance estimate.",
-    "Do not confuse the linear design's k possible starts with the circular design's N possible start positions.",
-    "The circular sample mean is design-unbiased, but the usual within-sample variance is not generally design-unbiased for the population variance."
-  ],
-  "howto": "Compute k=N/n, choose the random start from the first k positions and add k repeatedly. Each unit is included under one of k starts. Two distinct units occur together only if they occupy the same residue class modulo k. For exact variance, enumerate all k possible sample means. For circular systematic sampling with N=nk, choose R uniformly from 1,…,N and select R,R+k,… modulo N. Each unit has π_i=n/N; averaging over all N starts proves the sample mean is unbiased. The usual within-sample variance is not generally unbiased for S² under this restricted sample space.",
-  "scenes": [
-    {
-      "kind": "foundation",
-      "id": "s0",
-      "mins": 7,
-      "title": "The frame, interval and random start",
-      "objective": "Refresh ordered frames and equal-probability selection.",
-      "body": [
-        "Systematic sampling selects units from an ordered list using a fixed interval. The frame contains N units and the design selects n units, often with N=nk.",
-        "A random start r is selected from 1,…,k. The sample is r,r+k,r+2k,…,r+(n−1)k. Every unit has the same first-order inclusion probability in this design.",
-        "The ordering matters. If the frame contains a periodic pattern related to the study variable, systematic sampling can produce an unusually high or low sample."
-      ],
-      "items": [
-        {
-          "ask": "What is a sampling frame?",
-          "recall": "The list or operational representation from which units are selected.",
-          "refresh": [
-            "A sampling frame is the operational list or device that identifies the population units from which the sample is selected. It should cover every eligible unit once. Missing units create undercoverage, duplicate entries create overcoverage, and outdated entries can cause contact or eligibility errors."
-          ]
-        },
-        {
-          "ask": "What is the interval k when N is divisible by n?",
-          "recall": "k=N/n.",
-          "refresh": [
-            "When N is divisible by n, the systematic interval is k=N/n. Choose one integer start r uniformly from 1,…,k, then select r, r+k, r+2k and continue until n units are selected. The interval is fixed; the random start is what makes the procedure a probability design."
-          ]
-        },
-        {
-          "ask": "Why is the start random?",
-          "recall": "Randomising the first position gives each eligible unit a known selection chance.",
-          "refresh": [
-            "The random start prevents the investigator from choosing a convenient first unit and gives each frame position its required first-order inclusion probability. If the start were fixed, the sample would be deterministic and units outside that sequence would have zero chance of selection."
-          ]
-        }
-      ],
-      "ask": {
-        "q": "Once the random start is chosen, how are the remaining units selected?",
-        "nudge": "Add the fixed interval k repeatedly."
-      }
-    },
-    {
-      "kind": "intuition",
-      "id": "s1",
-      "mins": 8,
-      "title": "A simple route through an ordered list",
-      "objective": "Explain systematic selection and periodicity risk.",
-      "body": [
-        "Imagine a register of 20 households and a required sample of four. The interval is five. A random start from positions 1 to 5 determines one of five possible samples.",
-        "If the start is 3, select positions 3, 8, 13 and 18. Every possible start gives four observations and every household appears in exactly one of the five possible samples.",
-        "This design is operationally simple and spreads the sample across the list. However, a repeating pattern with period five can align with the interval and make the selected units unrepresentative."
-      ],
-      "scenario": {
-        "teaser": "A register ordered by street blocks",
-        "title": "When the order helps or harms",
-        "uses": "Systematic sampling and periodicity",
-        "body": [
-          "A municipal register lists 2,000 households and the survey needs 200, so k = 10. The list is in geographical order. Taking every tenth entry spreads the interviews across the town with little effort, which is useful if households change gradually along the list.",
-          "But suppose every tenth entry is a corner shop, and the survey is about household electricity. One random start picks a shop every time. The other nine starts never pick one.",
-          "Every unit still has the same chance of selection, 1/10. The danger comes from the match between the pattern in the list and the interval.",
-          "Before using systematic sampling, inspect the frame order and consider whether periodicity or hidden grouping can coincide with the interval."
-        ],
-        "heads": [
-          "The situation",
-          "When the pattern matches",
-          "Equal chances are not enough",
-          "Check first"
-        ],
-        "q": "What is the main risk in the corner-shop example?",
-        "answer": "Periodicity: the frame pattern may align with the sampling interval."
-      },
-      "ask": {
-        "q": "Does equal first-order inclusion probability guarantee that every possible sample is equally likely?",
-        "nudge": "No. The design only permits the k samples generated by the k possible starts."
-      },
-      "visuals": [
-        {
-          "id": "line-1",
-          "kind": "grid",
-          "title": "Start at 3, then every fifth household",
-          "alt": "Households 1 to 20 in four rows of five. Numbers 3, 8, 13 and 18 are highlighted and form one column.",
-          "rows": [
-            [
-              "1",
-              "2",
-              {
-                "t": "3",
-                "tone": "ac"
-              },
-              "4",
-              "5"
-            ],
-            [
-              "6",
-              "7",
-              {
-                "t": "8",
-                "tone": "ac"
-              },
-              "9",
-              "10"
-            ],
-            [
-              "11",
-              "12",
-              {
-                "t": "13",
-                "tone": "ac"
-              },
-              "14",
-              "15"
-            ],
-            [
-              "16",
-              "17",
-              {
-                "t": "18",
-                "tone": "ac"
-              },
-              "19",
-              "20"
-            ]
-          ],
-          "caption": "The five columns are the five possible samples. The random start picks a column. A pattern repeating every five would fill one column with similar homes.",
-          "at": 1
-        }
-      ]
-    },
-    {
-      "kind": "explore",
-      "id": "s2",
-      "mins": 7,
-      "title": "Explore the possible starts",
-      "objective": "Enumerate systematic samples for a small frame.",
-      "body": [
-        "For N=20 and n=4, k=5. Start 1 selects 1,6,11,16; start 2 selects 2,7,12,17; and so on.",
-        "There are five possible samples, each with probability 1/5. Each population unit occurs in exactly one of these samples, so π_i=1/5.",
-        "Only five of the many possible size-four subsets can be selected. This is why pairwise inclusion probabilities are zero for most pairs."
-      ],
-      "ask": {
-        "q": "What is the probability that unit 14 is selected?",
-        "nudge": "It is selected only when the random start is 4, so the probability is 1/5."
-      },
-      "visuals": [
-        {
-          "id": "start-anim",
-          "kind": "chart",
-          "title": "The five possible systematic samples, played",
-          "alt": "Bar chart of 20 ordered values rising with position. Solid bars show all values; dashed bars highlight the four selected positions for the current random start. As the start moves from 1 to 5 the selected positions shift by one place, and each position is chosen under exactly one start.",
-          "at": 1,
-          "type": "bar",
-          "series": [
-            {
-              "label": "every unit",
-              "y": [
-                13.0,
-                12.0,
-                14.0,
-                16.0,
-                18.0,
-                23.0,
-                22.0,
-                24.0,
-                26.0,
-                28.0,
-                33.0,
-                32.0,
-                34.0,
-                36.0,
-                38.0,
-                43.0,
-                42.0,
-                44.0,
-                46.0,
-                48.0
-              ],
-              "style": "main"
-            },
-            {
-              "label": "selected for this start",
-              "y": [
-                13.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                23.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                33.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                43.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0
-              ],
-              "style": "alt"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0,
-            3.0,
-            4.0,
-            5.0,
-            6.0,
-            7.0,
-            8.0,
-            9.0,
-            10.0,
-            11.0,
-            12.0,
-            13.0,
-            14.0,
-            15.0,
-            16.0,
-            17.0,
-            18.0,
-            19.0,
-            20.0
-          ],
-          "xlab": "position in the list",
-          "ylab": "value",
-          "ymin": 0,
-          "ymax": 60,
-          "frames": [
-            {
-              "label": "start 1",
-              "series": [
-                {
-                  "y": [
-                    13.0,
-                    12.0,
-                    14.0,
-                    16.0,
-                    18.0,
-                    23.0,
-                    22.0,
-                    24.0,
-                    26.0,
-                    28.0,
-                    33.0,
-                    32.0,
-                    34.0,
-                    36.0,
-                    38.0,
-                    43.0,
-                    42.0,
-                    44.0,
-                    46.0,
-                    48.0
-                  ]
-                },
-                {
-                  "y": [
-                    13.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    23.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    33.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    43.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0
-                  ]
-                }
-              ],
-              "note": "Start 1 selects positions 1, 6, 11, 16. Their mean is 28.0; the population mean is 29.6."
-            },
-            {
-              "label": "start 2",
-              "series": [
-                {
-                  "y": [
-                    13.0,
-                    12.0,
-                    14.0,
-                    16.0,
-                    18.0,
-                    23.0,
-                    22.0,
-                    24.0,
-                    26.0,
-                    28.0,
-                    33.0,
-                    32.0,
-                    34.0,
-                    36.0,
-                    38.0,
-                    43.0,
-                    42.0,
-                    44.0,
-                    46.0,
-                    48.0
-                  ]
-                },
-                {
-                  "y": [
-                    0.0,
-                    12.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    22.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    32.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    42.0,
-                    0.0,
-                    0.0,
-                    0.0
-                  ]
-                }
-              ],
-              "note": "Start 2 selects positions 2, 7, 12, 17. Their mean is 27.0; the population mean is 29.6."
-            },
-            {
-              "label": "start 3",
-              "series": [
-                {
-                  "y": [
-                    13.0,
-                    12.0,
-                    14.0,
-                    16.0,
-                    18.0,
-                    23.0,
-                    22.0,
-                    24.0,
-                    26.0,
-                    28.0,
-                    33.0,
-                    32.0,
-                    34.0,
-                    36.0,
-                    38.0,
-                    43.0,
-                    42.0,
-                    44.0,
-                    46.0,
-                    48.0
-                  ]
-                },
-                {
-                  "y": [
-                    0.0,
-                    0.0,
-                    14.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    24.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    34.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    44.0,
-                    0.0,
-                    0.0
-                  ]
-                }
-              ],
-              "note": "Start 3 selects positions 3, 8, 13, 18. Their mean is 29.0; the population mean is 29.6."
-            },
-            {
-              "label": "start 4",
-              "series": [
-                {
-                  "y": [
-                    13.0,
-                    12.0,
-                    14.0,
-                    16.0,
-                    18.0,
-                    23.0,
-                    22.0,
-                    24.0,
-                    26.0,
-                    28.0,
-                    33.0,
-                    32.0,
-                    34.0,
-                    36.0,
-                    38.0,
-                    43.0,
-                    42.0,
-                    44.0,
-                    46.0,
-                    48.0
-                  ]
-                },
-                {
-                  "y": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    16.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    26.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    36.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    46.0,
-                    0.0
-                  ]
-                }
-              ],
-              "note": "Start 4 selects positions 4, 9, 14, 19. Their mean is 31.0; the population mean is 29.6."
-            },
-            {
-              "label": "start 5",
-              "series": [
-                {
-                  "y": [
-                    13.0,
-                    12.0,
-                    14.0,
-                    16.0,
-                    18.0,
-                    23.0,
-                    22.0,
-                    24.0,
-                    26.0,
-                    28.0,
-                    33.0,
-                    32.0,
-                    34.0,
-                    36.0,
-                    38.0,
-                    43.0,
-                    42.0,
-                    44.0,
-                    46.0,
-                    48.0
-                  ]
-                },
-                {
-                  "y": [
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    18.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    28.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    38.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    0.0,
-                    48.0
-                  ]
-                }
-              ],
-              "note": "Start 5 selects positions 5, 10, 15, 20. Their mean is 33.0; the population mean is 29.6."
-            }
-          ],
-          "ms": 1500,
-          "caption": "Press play. Each start gives a different sample and a different mean, so the estimate depends on the random start. Across the five starts every position is picked exactly once, and the five means average to the population mean 29.6."
-        }
-      ]
-    },
-    {
-      "kind": "theory",
-      "id": "s3",
-      "mins": 10,
-      "title": "Inclusion probabilities and variance",
-      "objective": "Derive first- and second-order probabilities.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Linear systematic design",
-          "body": "Assume N=nk and choose r uniformly from {1,…,k}. The selected positions are r,r+k,…,r+(n−1)k."
-        },
-        {
-          "t": "formula",
-          "h": "First-order inclusion probability",
-          "body": "π_i=1/k=n/N for every unit i. Each unit is selected for exactly one of the k possible random starts."
-        },
-        {
-          "t": "formula",
-          "h": "Second-order inclusion probability",
-          "body": "For distinct units i and j, π_ij=1/k if i and j are congruent modulo k; otherwise π_ij=0 in this linear design."
-        },
-        {
-          "t": "formula",
-          "h": "Variance from the random starts",
-          "body": "For a population-mean estimator, each possible start gives a systematic sample mean ȳ_r. V(ȳ_sys)=(1/k)Σ_{r=1}^k(ȳ_r−Ȳ)^2. The total estimator variance is N² times this quantity.\nThe total estimate is N times the mean estimate. When a random quantity is multiplied by N, each deviation from its mean is also multiplied by N, so its squared deviations, and therefore its variance, are multiplied by N²."
-        },
-        {
-          "t": "def",
-          "h": "Variance estimation limitation",
-          "body": "A single realised systematic sample reveals only one of the k possible start-specific means. Since many pairs have π_ij=0, the usual pairwise-probability unbiased variance estimator is unavailable for those pairs. A single systematic sample therefore does not generally permit an unbiased design-based variance estimate without additional assumptions or design features."
-        },
-        {
-          "t": "def",
-          "h": "Circular systematic sampling",
-          "body": "When N=nk, arrange the N population units around a circle. Choose a random start R uniformly from {1,…,N}, then select R, R+k, R+2k,…, R+(n−1)k, wrapping around to the beginning whenever the position exceeds N. This differs from the linear design, whose start is chosen only from {1,…,k}."
-        },
-        {
-          "t": "formula",
-          "h": "Inclusion probability under the circular design",
-          "body": "Each population unit appears in exactly n of the N possible random starts. Therefore π_i=n/N for every unit i."
-        },
-        {
-          "t": "def",
-          "h": "Why the circular sample mean is unbiased",
-          "body": "Average the sample mean over all N possible starts. Each population value appears exactly n times among the N samples, and each appearance has weight 1/(Nn). Its total weight is therefore 1/N. Thus E_d(ȳ_circ)=(1/N)Σ_i y_i=Ȳ."
-        },
-        {
-          "t": "def",
-          "h": "Why the usual sample variance is not generally unbiased",
-          "body": "The circular design permits only a restricted set of systematic samples, not every possible subset. The usual within-sample variance s²=(1/(n−1))Σ(y_i−ȳ_s)² is therefore not generally design-unbiased for the finite-population variance S²=(1/(N−1))Σ(y_i−Ȳ)². Do not import the SRSWOR variance result into circular systematic sampling."
-        },
-        {
-          "t": "step",
-          "h": "A small circular design",
-          "body": "Let N = 12 and n = 3, so k = 4. If the random start is R = 11, the selected positions are 11, 3 and 7, wrapping round after 12.\nThere are 12 equally likely starts, and a fixed unit appears in 3 of them. So π_i = 3/12 = 1/4.\nAveraging the sample means over all 12 starts gives the population mean."
-        }
-      ],
-      "flow": {
-        "title": "Systematic selection",
-        "alt": "Calculate interval, choose a random start between one and k, select every kth unit, then inspect the frame order for periodicity.",
-        "nodes": [
-          {
-            "id": "a",
-            "r": 0,
-            "c": 1,
-            "label": "Compute k=N/n",
-            "kind": "start"
-          },
-          {
-            "id": "b",
-            "r": 1,
-            "c": 1,
-            "label": "Choose r in 1,…,k",
-            "kind": "step"
-          },
-          {
-            "id": "c",
-            "r": 2,
-            "c": 1,
-            "label": "Select r,r+k,…",
-            "kind": "step"
-          },
-          {
-            "id": "d",
-            "r": 3,
-            "c": 1,
-            "label": "Check periodicity",
-            "kind": "step"
-          },
-          {
-            "id": "e",
-            "r": 4,
-            "c": 1,
-            "label": "Estimate and assess variance",
-            "kind": "end"
-          }
-        ],
-        "edges": [
-          {
-            "from": "a",
-            "to": "b"
-          },
-          {
-            "from": "b",
-            "to": "c"
-          },
-          {
-            "from": "c",
-            "to": "d"
-          },
-          {
-            "from": "d",
-            "to": "e"
-          }
-        ],
-        "note": "The random start determines the random component in the basic linear design."
-      },
-      "ask": {
-        "q": "Why are many π_ij equal to zero?",
-        "nudge": "Only units at the same residue position modulo k can appear together."
-      },
-      "visuals": [
-        {
-          "id": "circ-means",
-          "kind": "chart",
-          "title": "Twelve possible circular samples, twelve possible means",
-          "alt": "Bar chart of the sample mean for each of the 12 equally likely random starts in the circular design with N = 12, n = 3. The bars differ, and the horizontal line marks their average, equal to the population mean 9.5. The start R = 11 is marked: it selects positions 11, 3 and 7.",
-          "at": 9,
-          "type": "bar",
-          "series": [
-            {
-              "label": "sample mean for start R",
-              "y": [
-                6.0,
-                12.666667,
-                7.333333,
-                12.0,
-                6.0,
-                12.666667,
-                7.333333,
-                12.0,
-                6.0,
-                12.666667,
-                7.333333,
-                12.0
-              ],
-              "style": "main"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0,
-            3.0,
-            4.0,
-            5.0,
-            6.0,
-            7.0,
-            8.0,
-            9.0,
-            10.0,
-            11.0,
-            12.0
-          ],
-          "xlab": "random start R",
-          "ylab": "sample mean",
-          "ymin": 0,
-          "ymax": 16,
-          "hline": [
-            {
-              "y": 9.5,
-              "label": "population mean 9.5"
-            }
-          ],
-          "marks": [
-            {
-              "x": 11,
-              "label": "R = 11: positions 11, 3, 7"
-            }
-          ],
-          "caption": "Every unit appears in exactly 3 of the 12 samples, so π = 3/12 = 1/4 and the 12 means average to the population mean: unbiased. A single sample, though, is one bar, and gives no direct view of the spread."
-        },
-        {
-          "id": "parts-1",
-          "kind": "anatomy",
-          "title": "The variance of a systematic sample mean",
-          "alt": "The formula V(ȳ_sys) = (1/k) Σᵣ (ȳᵣ − Ȳ)². V(ȳ_sys): uncertainty over the random start; (1/k): k equally likely starts; Σᵣ: over every possible sample; (ȳᵣ − Ȳ)²: how far that sample's mean is off.",
-          "at": 3,
-          "parts": [
-            {
-              "text": "V(ȳ_sys)",
-              "label": "uncertainty over the random start",
-              "tone": "ac"
-            },
-            {
-              "text": "="
-            },
-            {
-              "text": "(1/k)",
-              "label": "k equally likely starts",
-              "tone": "och"
-            },
-            {
-              "text": "Σᵣ",
-              "label": "over every possible sample"
-            },
-            {
-              "text": "(ȳᵣ − Ȳ)²",
-              "label": "how far that sample's mean is off",
-              "tone": "ok"
-            }
-          ],
-          "caption": "It holds for N = nk. For the list 1, 2, 3, 4 with k = 2, the two means are 2 and 3 and Ȳ = 2.5, so the variance is 0.25."
-        }
-      ]
-    },
-    {
-      "kind": "worked",
-      "id": "s4",
-      "mins": 9,
-      "title": "Worked sample and inclusion probabilities",
-      "objective": "Construct a sample and calculate its probabilities.",
-      "problem": "A frame has N=20 units and n=4. The random start is r=3. List selected positions and calculate π_i.",
-      "steps": [
-        {
-          "say": "Calculate the interval.",
-          "math": "k=N/n=20/4=5",
-          "why": "The interval determines spacing between selected positions. Here 20 positions must be split into 4 selections at equal spacing, so the spacing is 20/4=5. Starting at 3 and adding 5 gives exactly four positions before the list ends."
-        },
-        {
-          "say": "Start at three and add five repeatedly.",
-          "math": "s={3,8,13,18}",
-          "why": "The sample contains four positions separated by the fixed interval."
-        },
-        {
-          "say": "Count possible starts.",
-          "math": "r∈{1,2,3,4,5}",
-          "why": "There are five equally likely starts."
-        },
-        {
-          "say": "Calculate first-order probability.",
-          "math": "π_i=1/5=0.20=n/N",
-          "why": "Every unit belongs to exactly one of the five possible samples."
-        }
-      ],
-      "ask": {
-        "q": "What is π_8,13 for this design?",
-        "nudge": "The positions differ by five and occur together for start three, so π_8,13=1/5."
-      }
-    },
-    {
-      "kind": "recall",
-      "id": "s5",
-      "mins": 3,
-      "title": "Retrieve the systematic rules",
-      "objective": "Recall interval, start and inclusion probabilities.",
-      "intro": "Try each prompt before revealing the answer.",
-      "items": [
-        {
-          "q": "Systematic interval?",
-          "a": "k=N/n, when N is divisible by n."
-        },
-        {
-          "q": "Possible random starts?",
-          "a": "1,2,…,k."
-        },
-        {
-          "q": "First-order inclusion probability?",
-          "a": "π_i=1/k=n/N."
-        },
-        {
-          "q": "When is π_ij=1/k for distinct units?",
-          "a": "When the two positions are congruent modulo k in the stated linear design."
-        },
-        {
-          "q": "Why can variance estimation be difficult?",
-          "a": "Many pairwise inclusion probabilities are zero and only one start is observed."
-        }
-      ]
-    },
-    {
-      "kind": "completion",
-      "id": "s6",
-      "mins": 8,
-      "title": "Complete a systematic sample",
-      "objective": "Apply interval and random-start rule.",
-      "problem": "A frame contains N=36 units and n=6 are required. The random start is r=4. Complete the selection.",
-      "steps": [
-        {
-          "say": "Calculate the interval.",
-          "blank": {
-            "prompt": "Find k.",
-            "answer": "6",
-            "accept": [
-              "6"
-            ],
-            "hint": "Divide 36 by 6."
-          },
-          "why": "The interval is the frame size divided by the sample size."
-        },
-        {
-          "say": "Begin at r=4 and add six repeatedly.",
-          "blank": {
-            "prompt": "List the six selected positions.",
-            "answer": "4,10,16,22,28,34",
-            "accept": [
-              "4,10,16,22,28,34",
-              "4 10 16 22 28 34"
-            ],
-            "hint": "Start at four and keep adding six."
-          },
-          "why": "There are six selected units."
-        },
-        {
-          "say": "Calculate the first-order probability.",
-          "blank": {
-            "prompt": "Find π_i.",
-            "answer": "1/6",
-            "accept": [
-              "1/6",
-              "0.1667",
-              "0.167"
-            ],
-            "hint": "Use 1/k or n/N."
-          },
-          "why": "Every frame unit is selected by one of six equally likely starts."
-        }
-      ],
-      "ask": {
-        "q": "What is the probability that unit 35 is selected?",
-        "nudge": "It is 1/6, as for every unit in this design."
-      }
-    },
-    {
-      "kind": "theory",
-      "id": "s7",
-      "mins": 8,
-      "title": "Systematic sampling versus SRS",
-      "objective": "Compare sample spaces and variance implications.",
-      "blocks": [
-        {
-          "t": "def",
-          "h": "Sample space",
-          "body": "SRSWOR permits every subset of size n with equal probability. Linear systematic sampling with N=nk permits only k possible samples, one for each random start."
-        },
-        {
-          "t": "formula",
-          "h": "Same first-order probability",
-          "body": "Both designs can have π_i=n/N. Equal first-order probabilities do not imply equal second-order probabilities or equal variance."
-        },
-        {
-          "t": "formula",
-          "h": "Systematic variance",
-          "body": "The exact design variance is the variation among the k possible start-specific estimates. Its value depends on how y-values are arranged in the ordered frame."
-        },
-        {
-          "t": "def",
-          "h": "When systematic sampling can work well",
-          "body": "A well-ordered frame can spread the sample across the population. A periodic pattern aligned with k can be harmful. Randomising or carefully ordering the frame can reduce this risk."
-        }
-      ],
-      "ask": {
-        "q": "Why can two designs with the same π_i have different variances?",
-        "nudge": "Their joint inclusion probabilities and sets of possible samples differ."
-      },
-      "visuals": [
-        {
-          "id": "sys-vs-srs",
-          "kind": "compare",
-          "title": "Same first-order probability, very different designs",
-          "alt": "Two columns comparing simple random sampling without replacement of 4 from 20, which allows 4845 samples, with linear systematic sampling, which allows 5. Both give each unit probability 1/5.",
-          "at": 1,
-          "cols": [
-            {
-              "h": "SRSWOR of 4 from 20",
-              "tone": "ac",
-              "items": [
-                "C(20, 4) = 4845 possible samples. C(20,4) means the number of ways to choose 4 different units from 20 when order does not matter. It equals 20·19·18·17 divided by 4·3·2·1, which is 4,845; systematic sampling allows only its 5 start-based samples.",
-                "Every pair can occur: πᵢⱼ > 0.",
-                "πᵢ = 4/20 = 1/5.",
-                "Variance does not depend on the order of the list."
-              ]
-            },
-            {
-              "h": "Systematic, k = 5",
-              "tone": "ok",
-              "items": [
-                "5 possible samples, one per start.",
-                "Only pairs 5, 10 or 15 apart can occur; other πᵢⱼ = 0.",
-                "πᵢ = 1/5 as well.",
-                "Variance depends on how values are ordered."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "periodic-starts",
-          "kind": "chart",
-          "title": "The five start-specific means for two frames",
-          "alt": "Bar chart of the five possible sample means (one per random start, k = 5, n = 12) for two frames of 60 units. Solid bars: a frame with a steady upward trend, whose means are close together. Dashed bars: a frame with a repeating cycle of length 5, whose means differ widely from each other and from the population mean.",
-          "at": 3,
-          "type": "bar",
-          "series": [
-            {
-              "label": "trending frame",
-              "y": [
-                27.5,
-                28.5,
-                29.5,
-                30.5,
-                31.5
-              ],
-              "style": "main"
-            },
-            {
-              "label": "frame cycling every 5 units",
-              "y": [
-                11.0,
-                21.0,
-                31.0,
-                41.0,
-                51.0
-              ],
-              "style": "alt"
-            }
-          ],
-          "x": [
-            1.0,
-            2.0,
-            3.0,
-            4.0,
-            5.0
-          ],
-          "xlabels": [
-            "start 1",
-            "start 2",
-            "start 3",
-            "start 4",
-            "start 5"
-          ],
-          "ymin": 0,
-          "ymax": 55,
-          "ylab": "sample mean",
-          "caption": "Both frames have a population mean near 29.5 and 31.0. For the trending frame the systematic variance is 2.0 against 20.33 for SRSWOR, so ordering helps. For the cycling frame it is 200.0 against 13.6: about 15 times as large (the standard error about 4 times), since the interval 5 locks onto the cycle."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s8",
-      "mins": 9,
-      "title": "Guided practice: diagnose periodicity",
-      "objective": "Identify alignment between a frame pattern and interval.",
-      "problem": "A factory register is ordered by production line, with every sixth entry belonging to the night shift. A systematic sample uses k=6. Explain the risk and suggest a safeguard.",
-      "hints": [
-        "Compare frame period with k.",
-        "Consider what each possible start selects.",
-        "Consider changing ordering or design."
-      ],
-      "answer": "The period six pattern is aligned with k=6. Each start repeatedly selects the same position within the six-entry cycle, so the sample can overrepresent or miss a shift category. Randomise the frame order or stratify by shift.",
-      "check": "The periodicity period equals the systematic interval.",
-      "scenario": {
-        "teaser": "Factory production register",
-        "title": "The interval matches a repeating shift pattern",
-        "uses": "Systematic sampling and periodicity",
-        "body": [
-          "A factory register lists machines in a repeating order: five day-shift machines followed by one night-shift machine. The survey selects every sixth machine using an interval of six.",
-          "Depending on the random start, the sample can select only night-shift machines or only day-shift machines.",
-          "The first-order inclusion probability of each machine remains 1/6, but the sample space is restricted to six possible samples and each sample is highly homogeneous with respect to shift. This illustrates why equal inclusion probabilities alone do not protect against periodicity.",
-          "A better approach may randomise the list or stratify by shift and sample within each shift, depending on the survey objective and frame quality."
-        ],
-        "heads": [
-          "The situation",
-          "What the sample can be",
-          "Why equal chances do not help",
-          "A better plan"
-        ],
-        "q": "What frame feature creates the risk?",
-        "answer": "A repeating period equal to the systematic interval."
-      },
-      "solution": [
-        {
-          "say": "Identify the repeating period: six positions.",
-          "why": "The danger comes from a pattern in the list, so look for one before choosing k."
-        },
-        {
-          "say": "Compare it with the sampling interval.",
-          "why": "The interval equals the period. A multiple of the period would be just as harmful.",
-          "math": "k = 6"
-        },
-        {
-          "say": "A random start selects the same position in each repeated block.",
-          "why": "One start in six gives a sample made only of night-shift entries, and the other five give none. The sample itself shows no sign of this."
-        },
-        {
-          "say": "Randomise the frame or stratify by shift.",
-          "why": "Shuffling breaks the link between position and shift. Stratifying is better still, since it guarantees entries from every shift."
-        }
-      ],
-      "ask": {
-        "q": "Would changing the random start alone remove the structural risk?",
-        "nudge": "No. It changes which repeated position is selected, but each sample remains aligned with the cycle."
-      }
-    },
-    {
-      "kind": "trapcheck",
-      "id": "s9",
-      "mins": 7,
-      "title": "Avoid systematic-sampling traps",
-      "objective": "Distinguish probabilities, sample space and variance.",
-      "intro": "Judge each statement.",
-      "items": [
-        {
-          "claim": "For N=nk and a uniform random start, every unit has π_i=1/k.",
-          "tf": true,
-          "why": "Each unit is selected for exactly one of the k possible starts."
-        },
-        {
-          "claim": "Systematic sampling permits every size-n subset with equal probability.",
-          "tf": false,
-          "why": "Only the k interval-spaced samples generated by possible starts can occur."
-        },
-        {
-          "claim": "Equal first-order inclusion probabilities imply equal variance under systematic sampling and SRS.",
-          "tf": false,
-          "why": "Second-order probabilities and sample spaces differ."
-        },
-        {
-          "claim": "In the linear design, distinct units in different residue classes modulo k have π_ij=0.",
-          "tf": true,
-          "why": "They cannot be included together under one random start."
-        },
-        {
-          "claim": "A periodic frame pattern aligned with k can be harmful.",
-          "tf": true,
-          "why": "The sample may repeatedly select the same phase of the pattern."
-        },
-        {
-          "claim": "One realised sample generally reveals all possible start-specific means.",
-          "tf": false,
-          "why": "It reveals only the mean corresponding to the realised start."
-        }
-      ]
-    },
-    {
-      "kind": "guided",
-      "id": "s10",
-      "mins": 9,
-      "title": "Transfer: variance across possible starts",
-      "objective": "Calculate exact design variance by enumerating starts.",
-      "problem": "A frame of N=8 units has n=2 and k=4. The four possible systematic sample means are 3, 5, 7 and 9. Calculate the population mean and design variance of the sample mean.",
-      "hints": [
-        "Average the four possible sample means.",
-        "Calculate squared deviations from that mean.",
-        "Average the four squared deviations."
-      ],
-      "answer": "Ȳ=(3+5+7+9)/4=6. V(ȳ_sys)=[9+1+1+9]/4=5.",
-      "check": "The mean of the four start-specific means is six and the mean squared deviation is five.",
-      "solution": [
-        {
-          "say": "Average the four possible estimates.",
-          "math": "Ȳ=(3+5+7+9)/4=6",
-          "why": "The design expectation averages equally over four starts. Each of the four starts selects one pair: (1,5), (2,6), (3,7), or (4,8). Across these pairs every unit is used once, so averaging the four pair means is the same as averaging all eight values."
-        },
-        {
-          "say": "Calculate deviations from six.",
-          "math": "−3,−1,1,3",
-          "why": "These are deviations of the possible systematic sample means."
-        },
-        {
-          "say": "Square and average.",
-          "math": "V(ȳ_sys)=(9+1+1+9)/4=5",
-          "why": "The variance averages squared deviations over the random-start sample space."
-        }
-      ],
-      "ask": {
-        "q": "Why can this exact variance not usually be calculated from one realised sample?",
-        "nudge": "The other three start-specific means are not observed."
-      }
-    },
-    {
-      "kind": "summary",
-      "id": "s11",
-      "mins": 6,
-      "title": "Systematic sampling checklist",
-      "objective": "Summarise design and limitations.",
-      "body": [
-        "For N=nk, calculate k=N/n, choose r∈{1,…,k}, and select r,r+k,…,r+(n−1)k.",
-        "Every unit has π_i=1/k=n/N. In the linear design, distinct units in different residue classes modulo k have π_ij=0.",
-        "The exact design variance is the variation among the k possible start-specific estimates. It depends on the arrangement of values in the ordered frame.",
-        "Only one start is observed in a single sample. The usual pairwise-probability unbiased variance estimator is generally unavailable when many π_ij are zero.",
-        "Inspect the frame for periodicity aligned with k. Equal first-order probabilities do not guarantee low variance."
-      ],
-      "ask": {
-        "q": "Name one ordering of the frame that makes systematic sampling very good, and one that makes it very bad.",
-        "nudge": "Think of a steady trend, and of a cycle whose length equals k."
-      },
-      "visuals": [
-        {
-          "id": "sumflow",
-          "kind": "flow",
-          "title": "Planning a systematic sample",
-          "alt": "Decision diagram. Is N/n a whole number? If no: Circular: start anywhere, count round. Does the list cycle in step with k? If yes: Avoid it, or shuffle the list. Is an unbiased variance estimate needed? If yes: Take two or more random starts. Otherwise: Linear: one start from 1 to k, then every kth.",
-          "nodes": [
-            {
-              "id": "q0",
-              "r": 0,
-              "c": 0,
-              "label": "Is N/n a whole number?",
-              "kind": "decision"
-            },
-            {
-              "id": "a0",
-              "r": 1,
-              "c": 1,
-              "label": "Circular: start anywhere, count round",
-              "kind": "end"
-            },
-            {
-              "id": "q1",
-              "r": 1,
-              "c": 0,
-              "label": "Does the list cycle in step with k?",
-              "kind": "decision"
-            },
-            {
-              "id": "a1",
-              "r": 2,
-              "c": 1,
-              "label": "Avoid it, or shuffle the list",
-              "kind": "end"
-            },
-            {
-              "id": "q2",
-              "r": 2,
-              "c": 0,
-              "label": "Is an unbiased variance estimate needed?",
-              "kind": "decision"
-            },
-            {
-              "id": "a2",
-              "r": 3,
-              "c": 1,
-              "label": "Take two or more random starts",
-              "kind": "end"
-            },
-            {
-              "id": "z",
-              "r": 3,
-              "c": 0,
-              "label": "Linear: one start from 1 to k, then every kth",
-              "kind": "end"
-            }
-          ],
-          "edges": [
-            {
-              "from": "q0",
-              "to": "a0",
-              "label": "no"
-            },
-            {
-              "from": "q0",
-              "to": "q1",
-              "label": "yes"
-            },
-            {
-              "from": "q1",
-              "to": "a1",
-              "label": "yes"
-            },
-            {
-              "from": "q1",
-              "to": "q2",
-              "label": "no"
-            },
-            {
-              "from": "q2",
-              "to": "a2",
-              "label": "yes"
-            },
-            {
-              "from": "q2",
-              "to": "z",
-              "label": "no"
-            }
-          ],
-          "caption": "N = 20, n = 5: k = 4, and a start of 3 selects 3, 7, 11, 15, 19."
-        }
-      ]
-    },
-    {
-      "kind": "quiz",
-      "id": "s12",
-      "mins": 4,
-      "title": "Mastery check",
-      "objective": "Demonstrate independent command of systematic sampling.",
-      "setId": "sampling_t5_mastery"
-    }
-  ],
-  "revision": {
-    "sheet": [
-      "k=N/n.",
-      "Random start r∈{1,…,k}.",
-      "Selected positions r,r+k,…,r+(n−1)k.",
-      "π_i=1/k=n/N.",
-      "π_ij=1/k for same residue class; zero otherwise.",
-      "V(ȳ_sys)=(1/k)Σ_r(ȳ_r−Ȳ)².",
-      "Periodicity aligned with k can be harmful.",
-      "When N/n is not an integer, use a stated fractional-interval or circular convention; do not silently round k.",
-      "A single systematic sample generally cannot provide an unbiased design-based variance estimate because many pairwise inclusion probabilities are zero.",
-      "Circular: choose R from 1,…,N and take every kth unit modulo N.",
-      "Circular π_i=n/N; each unit appears in n of the N possible starts.",
-      "Circular sample mean is unbiased; the usual sample variance is not generally unbiased for S²."
-    ],
-    "cards": [
-      [
-        "Interval",
-        "N/n"
-      ],
-      [
-        "Start",
-        "1,…,k"
-      ],
-      [
-        "First order",
-        "1/k"
-      ],
-      [
-        "Pair probability",
-        "1/k or 0"
-      ],
-      [
-        "Variance",
-        "Across k starts"
-      ],
-      [
-        "Periodicity",
-        "A repeating frame pattern aligned with k can make a systematic sample unrepresentative."
-      ],
-      [
-        "Circular start",
-        "1,…,N"
-      ],
-      [
-        "Circular π_i",
-        "n/N"
-      ],
-      [
-        "Circular mean",
-        "Design-unbiased"
-      ],
-      [
-        "Usual sample variance",
-        "Not generally unbiased"
-      ]
-    ],
-    "tricks": [
-      "List k possible starts before computing pair probabilities.",
-      "Check whether i−j is a multiple of k.",
-      "Inspect frame order for periodicity.",
-      "For circular sampling, average across all N starts; each unit appears n times."
-    ],
-    "shortcuts": [
-      "A pair in different residue classes cannot appear together.",
-      "Exact design variance is variance across possible starts.",
-      "Check the ordering of the frame before using systematic sampling; random start does not remove periodicity."
-    ],
-    "remember": [
-      "Systematic sample space is smaller than SRS sample space.",
-      "One start does not reveal other start-specific estimates.",
-      "Do not transfer SRSWOR's unbiased sample-variance result to circular systematic sampling."
-    ]
+  "route": [
+   [
+    "s1",
+    "Walk through an ordered list"
+   ],
+   [
+    "s2",
+    "Explore the starts"
+   ],
+   [
+    "s3",
+    "Learn the inclusion probabilities"
+   ],
+   [
+    "s4",
+    "Work a sample"
+   ],
+   [
+    "s7",
+    "Compare it with SRS"
+   ],
+   [
+    "s8",
+    "Spot periodicity"
+   ]
+  ]
+ },
+ "objectives": [
+  "Construct a linear systematic sample from an ordered frame.",
+  "Calculate first- and second-order inclusion probabilities.",
+  "Explain the restricted sample space compared with SRSWOR.",
+  "Calculate exact design variance by enumerating possible starts.",
+  "Diagnose periodicity and variance-estimation limitations.",
+  "Distinguish linear and circular systematic sampling and prove design-unbiasedness of the circular sample mean.",
+  "Explain why the usual within-sample variance is not generally unbiased under circular systematic sampling."
+ ],
+ "prereq": [
+  {
+   "id": "p1",
+   "name": "Sampling frame and population size",
+   "why": "The interval is calculated from the ordered frame size."
   },
-  "refs": [
-    {
-      "title": "Sampling Techniques",
-      "where": "Systematic sampling",
-      "site": "William G. Cochran",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Classical treatment of systematic sampling and variance."
-    },
-    {
-      "title": "Sampling: Design and Analysis",
-      "where": "Systematic sampling",
-      "site": "Sharon L. Lohr",
-      "url": "",
-      "type": "Textbook",
-      "free": false,
-      "checked": "2026-11-12",
-      "why": "Design-based treatment of systematic sampling and frame ordering."
-    },
-    {
-      "title": "Sampling Theory lecture notes",
-      "where": "Systematic sampling",
-      "site": "IIT Kanpur, Shalabh",
-      "url": "https://home.iitk.ac.in/~shalab/sampling/",
-      "type": "Open lecture notes",
-      "free": true,
-      "checked": "2026-11-12",
-      "why": "Open supporting material for probability sampling designs."
-    }
-  ],
-  "mastery": {
-    "minQ": 10,
-    "pass": 80,
-    "draw": 10,
-    "fmtMin": {
-      "numeric": 70,
-      "multi": 70
-    },
-    "diffMix": {
-      "easy": 3,
-      "moderate": 5,
-      "hard": 2
-    },
-    "noHints": true,
-    "retestDays": 7,
-    "note": "Platform settings, not an NTA rule."
+  {
+   "id": "p2",
+   "name": "Simple random sampling",
+   "why": "Sample-space comparison clarifies the design."
   },
-  "provenance": "v1.15, December 2026: explanations added where a new reader would get stuck. v1.14, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.13, December 2026: statements corrected after a second reading of every lesson. v1.12, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.11, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.10, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v1.8, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t5. Practice questions are original, not official PYQs. Worked samples, probabilities and design-variance calculations are independently recomputed in verify_sampling_t5.py. Assumptions: linear systematic design, N=nk and a uniform random start from 1,…,k. A circular-systematic extension covers the supplied CSIR-UGC NET Estimation PDF, printed Question 37 (26 November 2020), with a design-based explanation."
+  {
+   "id": "p3",
+   "name": "Inclusion probabilities and variance",
+   "why": "Joint inclusion probabilities determine design properties."
+  }
+ ],
+ "traps": [
+  "The random start is selected from 1,…,k in the standard linear design.",
+  "Equal first-order inclusion probabilities do not imply the same variance as SRS.",
+  "Only k systematic samples are possible when N=nk.",
+  "Many second-order inclusion probabilities are zero.",
+  "A periodic frame pattern aligned with k can be harmful.",
+  "A single sample generally cannot provide an unbiased design-based variance estimate.",
+  "Do not confuse the linear design's k possible starts with the circular design's N possible start positions.",
+  "The circular sample mean is design-unbiased, but the usual within-sample variance is not generally design-unbiased for the population variance."
+ ],
+ "howto": "Compute k=N/n, choose the random start from the first k positions and add k repeatedly. Each unit is included under one of k starts. Two distinct units occur together only if they occupy the same residue class modulo k. For exact variance, enumerate all k possible sample means. For circular systematic sampling with N=nk, choose R uniformly from 1,…,N and select R,R+k,… modulo N. Each unit has π_i=n/N; averaging over all N starts proves the sample mean is unbiased. The usual within-sample variance is not generally unbiased for S² under this restricted sample space.",
+ "scenes": [
+  {
+   "kind": "foundation",
+   "id": "s0",
+   "mins": 7,
+   "title": "The frame, interval and random start",
+   "objective": "Refresh ordered frames and equal-probability selection.",
+   "body": [
+    "Systematic sampling selects units from an ordered list using a fixed interval. The frame contains N units and the design selects n units, often with N=nk.",
+    "A random start r is selected from 1,…,k. The sample is r,r+k,r+2k,…,r+(n−1)k. Every unit has the same first-order inclusion probability in this design.",
+    "The ordering matters. If the frame contains a periodic pattern related to the study variable, systematic sampling can produce an unusually high or low sample."
+   ],
+   "items": [
+    {
+     "ask": "What is a sampling frame?",
+     "recall": "The list or operational representation from which units are selected.",
+     "refresh": [
+      "A sampling frame is the operational list or device that identifies the population units from which the sample is selected. It should cover every eligible unit once. Missing units create undercoverage, duplicate entries create overcoverage, and outdated entries can cause contact or eligibility errors."
+     ]
+    },
+    {
+     "ask": "What is the interval k when N is divisible by n?",
+     "recall": "k=N/n.",
+     "refresh": [
+      "When N is divisible by n, the systematic interval is k=N/n. Choose one integer start r uniformly from 1,…,k, then select r, r+k, r+2k and continue until n units are selected. The interval is fixed; the random start is what makes the procedure a probability design."
+     ]
+    },
+    {
+     "ask": "Why is the start random?",
+     "recall": "Randomising the first position gives each eligible unit a known selection chance.",
+     "refresh": [
+      "The random start prevents the investigator from choosing a convenient first unit and gives each frame position its required first-order inclusion probability. If the start were fixed, the sample would be deterministic and units outside that sequence would have zero chance of selection."
+     ]
+    }
+   ],
+   "ask": {
+    "q": "Once the random start is chosen, how are the remaining units selected?",
+    "nudge": "Add the fixed interval k repeatedly."
+   }
+  },
+  {
+   "kind": "intuition",
+   "id": "s1",
+   "mins": 8,
+   "title": "A simple route through an ordered list",
+   "objective": "Explain systematic selection and periodicity risk.",
+   "body": [
+    "Imagine a register of 20 households and a required sample of four. The interval is five. A random start from positions 1 to 5 determines one of five possible samples.",
+    "If the start is 3, select positions 3, 8, 13 and 18. Every possible start gives four observations and every household appears in exactly one of the five possible samples.",
+    "This design is operationally simple and spreads the sample across the list. However, a repeating pattern with period five can align with the interval and make the selected units unrepresentative."
+   ],
+   "scenario": {
+    "teaser": "A register ordered by street blocks",
+    "title": "When the order helps or harms",
+    "uses": "Systematic sampling and periodicity",
+    "body": [
+     "A municipal register lists 2,000 households and the survey needs 200, so k = 10. The list is in geographical order. Taking every tenth entry spreads the interviews across the town with little effort, which is useful if households change gradually along the list.",
+     "But suppose every tenth entry is a corner shop, and the survey is about household electricity. One random start picks a shop every time. The other nine starts never pick one.",
+     "Every unit still has the same chance of selection, 1/10. The danger comes from the match between the pattern in the list and the interval.",
+     "Before using systematic sampling, inspect the frame order and consider whether periodicity or hidden grouping can coincide with the interval."
+    ],
+    "heads": [
+     "The situation",
+     "When the pattern matches",
+     "Equal chances are not enough",
+     "Check first"
+    ],
+    "q": "What is the main risk in the corner-shop example?",
+    "answer": "Periodicity: the frame pattern may align with the sampling interval."
+   },
+   "ask": {
+    "q": "Does equal first-order inclusion probability guarantee that every possible sample is equally likely?",
+    "nudge": "No. The design only permits the k samples generated by the k possible starts."
+   },
+   "visuals": [
+    {
+     "id": "line-1",
+     "kind": "grid",
+     "title": "Start at 3, then every fifth household",
+     "alt": "Households 1 to 20 in four rows of five. Numbers 3, 8, 13 and 18 are highlighted and form one column.",
+     "rows": [
+      [
+       "1",
+       "2",
+       {
+        "t": "3",
+        "tone": "ac"
+       },
+       "4",
+       "5"
+      ],
+      [
+       "6",
+       "7",
+       {
+        "t": "8",
+        "tone": "ac"
+       },
+       "9",
+       "10"
+      ],
+      [
+       "11",
+       "12",
+       {
+        "t": "13",
+        "tone": "ac"
+       },
+       "14",
+       "15"
+      ],
+      [
+       "16",
+       "17",
+       {
+        "t": "18",
+        "tone": "ac"
+       },
+       "19",
+       "20"
+      ]
+     ],
+     "caption": "The five columns are the five possible samples. The random start picks a column. A pattern repeating every five would fill one column with similar homes.",
+     "at": 1
+    }
+   ]
+  },
+  {
+   "kind": "explore",
+   "id": "s2",
+   "mins": 7,
+   "title": "Explore the possible starts",
+   "objective": "Enumerate systematic samples for a small frame.",
+   "body": [
+    "For N=20 and n=4, k=5. Start 1 selects 1,6,11,16; start 2 selects 2,7,12,17; and so on.",
+    "There are five possible samples, each with probability 1/5. Each population unit occurs in exactly one of these samples, so π_i=1/5.",
+    "Only five of the many possible size-four subsets can be selected. This is why pairwise inclusion probabilities are zero for most pairs."
+   ],
+   "ask": {
+    "q": "What is the probability that unit 14 is selected?",
+    "nudge": "It is selected only when the random start is 4, so the probability is 1/5."
+   },
+   "visuals": [
+    {
+     "id": "start-anim",
+     "kind": "chart",
+     "title": "The five possible systematic samples, played",
+     "alt": "Bar chart of 20 ordered values rising with position. Solid bars show all values; dashed bars highlight the four selected positions for the current random start. As the start moves from 1 to 5 the selected positions shift by one place, and each position is chosen under exactly one start.",
+     "at": 1,
+     "type": "bar",
+     "series": [
+      {
+       "label": "every unit",
+       "y": [
+        13.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        23.0,
+        22.0,
+        24.0,
+        26.0,
+        28.0,
+        33.0,
+        32.0,
+        34.0,
+        36.0,
+        38.0,
+        43.0,
+        42.0,
+        44.0,
+        46.0,
+        48.0
+       ],
+       "style": "main"
+      },
+      {
+       "label": "selected for this start",
+       "y": [
+        13.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        43.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0
+     ],
+     "xlab": "position in the list",
+     "ylab": "value",
+     "ymin": 0,
+     "ymax": 60,
+     "frames": [
+      {
+       "label": "start 1",
+       "series": [
+        {
+         "y": [
+          13.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0,
+          23.0,
+          22.0,
+          24.0,
+          26.0,
+          28.0,
+          33.0,
+          32.0,
+          34.0,
+          36.0,
+          38.0,
+          43.0,
+          42.0,
+          44.0,
+          46.0,
+          48.0
+         ]
+        },
+        {
+         "y": [
+          13.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          23.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          33.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          43.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Start 1 selects positions 1, 6, 11, 16. Their mean is 28.0; the population mean is 29.6."
+      },
+      {
+       "label": "start 2",
+       "series": [
+        {
+         "y": [
+          13.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0,
+          23.0,
+          22.0,
+          24.0,
+          26.0,
+          28.0,
+          33.0,
+          32.0,
+          34.0,
+          36.0,
+          38.0,
+          43.0,
+          42.0,
+          44.0,
+          46.0,
+          48.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          12.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          22.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          32.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          42.0,
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Start 2 selects positions 2, 7, 12, 17. Their mean is 27.0; the population mean is 29.6."
+      },
+      {
+       "label": "start 3",
+       "series": [
+        {
+         "y": [
+          13.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0,
+          23.0,
+          22.0,
+          24.0,
+          26.0,
+          28.0,
+          33.0,
+          32.0,
+          34.0,
+          36.0,
+          38.0,
+          43.0,
+          42.0,
+          44.0,
+          46.0,
+          48.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          14.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          24.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          34.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          44.0,
+          0.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Start 3 selects positions 3, 8, 13, 18. Their mean is 29.0; the population mean is 29.6."
+      },
+      {
+       "label": "start 4",
+       "series": [
+        {
+         "y": [
+          13.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0,
+          23.0,
+          22.0,
+          24.0,
+          26.0,
+          28.0,
+          33.0,
+          32.0,
+          34.0,
+          36.0,
+          38.0,
+          43.0,
+          42.0,
+          44.0,
+          46.0,
+          48.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.0,
+          16.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          26.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          36.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          46.0,
+          0.0
+         ]
+        }
+       ],
+       "note": "Start 4 selects positions 4, 9, 14, 19. Their mean is 31.0; the population mean is 29.6."
+      },
+      {
+       "label": "start 5",
+       "series": [
+        {
+         "y": [
+          13.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0,
+          23.0,
+          22.0,
+          24.0,
+          26.0,
+          28.0,
+          33.0,
+          32.0,
+          34.0,
+          36.0,
+          38.0,
+          43.0,
+          42.0,
+          44.0,
+          46.0,
+          48.0
+         ]
+        },
+        {
+         "y": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          18.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          28.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          38.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          48.0
+         ]
+        }
+       ],
+       "note": "Start 5 selects positions 5, 10, 15, 20. Their mean is 33.0; the population mean is 29.6."
+      }
+     ],
+     "ms": 1500,
+     "caption": "Press play. Each start gives a different sample and a different mean, so the estimate depends on the random start. Across the five starts every position is picked exactly once, and the five means average to the population mean 29.6."
+    }
+   ]
+  },
+  {
+   "kind": "theory",
+   "id": "s3",
+   "mins": 10,
+   "title": "Inclusion probabilities and variance",
+   "objective": "Derive first- and second-order probabilities.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Linear systematic design",
+     "body": "Assume N=nk and choose r uniformly from {1,…,k}. The selected positions are r,r+k,…,r+(n−1)k."
+    },
+    {
+     "t": "formula",
+     "h": "First-order inclusion probability",
+     "body": "π_i=1/k=n/N for every unit i. Each unit is selected for exactly one of the k possible random starts."
+    },
+    {
+     "t": "formula",
+     "h": "Second-order inclusion probability",
+     "body": "For distinct units i and j, π_ij=1/k if i and j are congruent modulo k; otherwise π_ij=0 in this linear design."
+    },
+    {
+     "t": "formula",
+     "h": "Variance from the random starts",
+     "body": "For a population-mean estimator, each possible start gives a systematic sample mean ȳ_r. V(ȳ_sys)=(1/k)Σ_{r=1}^k(ȳ_r−Ȳ)^2. The total estimator variance is N² times this quantity.\nThe total estimate is N times the mean estimate. When a random quantity is multiplied by N, each deviation from its mean is also multiplied by N, so its squared deviations, and therefore its variance, are multiplied by N²."
+    },
+    {
+     "t": "def",
+     "h": "Variance estimation limitation",
+     "body": "A single realised systematic sample reveals only one of the k possible start-specific means. Since many pairs have π_ij=0, the usual pairwise-probability unbiased variance estimator is unavailable for those pairs. A single systematic sample therefore does not generally permit an unbiased design-based variance estimate without additional assumptions or design features."
+    },
+    {
+     "t": "def",
+     "h": "Circular systematic sampling",
+     "body": "When N=nk, arrange the N population units around a circle. Choose a random start R uniformly from {1,…,N}, then select R, R+k, R+2k,…, R+(n−1)k, wrapping around to the beginning whenever the position exceeds N. This differs from the linear design, whose start is chosen only from {1,…,k}."
+    },
+    {
+     "t": "formula",
+     "h": "Inclusion probability under the circular design",
+     "body": "Each population unit appears in exactly n of the N possible random starts. Therefore π_i=n/N for every unit i."
+    },
+    {
+     "t": "def",
+     "h": "Why the circular sample mean is unbiased",
+     "body": "Average the sample mean over all N possible starts. Each population value appears exactly n times among the N samples, and each appearance has weight 1/(Nn). Its total weight is therefore 1/N. Thus E_d(ȳ_circ)=(1/N)Σ_i y_i=Ȳ."
+    },
+    {
+     "t": "def",
+     "h": "Why the usual sample variance is not generally unbiased",
+     "body": "The circular design permits only a restricted set of systematic samples, not every possible subset. The usual within-sample variance s²=(1/(n−1))Σ(y_i−ȳ_s)² is therefore not generally design-unbiased for the finite-population variance S²=(1/(N−1))Σ(y_i−Ȳ)². Do not import the SRSWOR variance result into circular systematic sampling."
+    },
+    {
+     "t": "step",
+     "h": "A small circular design",
+     "body": "Let N = 12 and n = 3, so k = 4. If the random start is R = 11, the selected positions are 11, 3 and 7, wrapping round after 12.\nThere are 12 equally likely starts, and a fixed unit appears in 3 of them. So π_i = 3/12 = 1/4.\nAveraging the sample means over all 12 starts gives the population mean."
+    }
+   ],
+   "flow": {
+    "title": "Systematic selection",
+    "alt": "Calculate interval, choose a random start between one and k, select every kth unit, then inspect the frame order for periodicity.",
+    "nodes": [
+     {
+      "id": "a",
+      "r": 0,
+      "c": 1,
+      "label": "Compute k=N/n",
+      "kind": "start"
+     },
+     {
+      "id": "b",
+      "r": 1,
+      "c": 1,
+      "label": "Choose r in 1,…,k",
+      "kind": "step"
+     },
+     {
+      "id": "c",
+      "r": 2,
+      "c": 1,
+      "label": "Select r,r+k,…",
+      "kind": "step"
+     },
+     {
+      "id": "d",
+      "r": 3,
+      "c": 1,
+      "label": "Check periodicity",
+      "kind": "step"
+     },
+     {
+      "id": "e",
+      "r": 4,
+      "c": 1,
+      "label": "Estimate and assess variance",
+      "kind": "end"
+     }
+    ],
+    "edges": [
+     {
+      "from": "a",
+      "to": "b"
+     },
+     {
+      "from": "b",
+      "to": "c"
+     },
+     {
+      "from": "c",
+      "to": "d"
+     },
+     {
+      "from": "d",
+      "to": "e"
+     }
+    ],
+    "note": "The random start determines the random component in the basic linear design."
+   },
+   "ask": {
+    "q": "Why are many π_ij equal to zero?",
+    "nudge": "Only units at the same residue position modulo k can appear together."
+   },
+   "visuals": [
+    {
+     "id": "circ-means",
+     "kind": "chart",
+     "title": "Twelve possible circular samples, twelve possible means",
+     "alt": "Bar chart of the sample mean for each of the 12 equally likely random starts in the circular design with N = 12, n = 3. The bars differ, and the horizontal line marks their average, equal to the population mean 9.5. The start R = 11 is marked: it selects positions 11, 3 and 7.",
+     "at": 9,
+     "type": "bar",
+     "series": [
+      {
+       "label": "sample mean for start R",
+       "y": [
+        6.0,
+        12.666667,
+        7.333333,
+        12.0,
+        6.0,
+        12.666667,
+        7.333333,
+        12.0,
+        6.0,
+        12.666667,
+        7.333333,
+        12.0
+       ],
+       "style": "main"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0
+     ],
+     "xlab": "random start R",
+     "ylab": "sample mean",
+     "ymin": 0,
+     "ymax": 16,
+     "hline": [
+      {
+       "y": 9.5,
+       "label": "population mean 9.5"
+      }
+     ],
+     "marks": [
+      {
+       "x": 11,
+       "label": "R = 11: positions 11, 3, 7"
+      }
+     ],
+     "caption": "Every unit appears in exactly 3 of the 12 samples, so π = 3/12 = 1/4 and the 12 means average to the population mean: unbiased. A single sample, though, is one bar, and gives no direct view of the spread."
+    },
+    {
+     "id": "parts-1",
+     "kind": "anatomy",
+     "title": "The variance of a systematic sample mean",
+     "alt": "The formula V(ȳ_sys) = (1/k) Σᵣ (ȳᵣ − Ȳ)². V(ȳ_sys): uncertainty over the random start; (1/k): k equally likely starts; Σᵣ: over every possible sample; (ȳᵣ − Ȳ)²: how far that sample's mean is off.",
+     "at": 3,
+     "parts": [
+      {
+       "text": "V(ȳ_sys)",
+       "label": "uncertainty over the random start",
+       "tone": "ac"
+      },
+      {
+       "text": "="
+      },
+      {
+       "text": "(1/k)",
+       "label": "k equally likely starts",
+       "tone": "och"
+      },
+      {
+       "text": "Σᵣ",
+       "label": "over every possible sample"
+      },
+      {
+       "text": "(ȳᵣ − Ȳ)²",
+       "label": "how far that sample's mean is off",
+       "tone": "ok"
+      }
+     ],
+     "caption": "It holds for N = nk. For the list 1, 2, 3, 4 with k = 2, the two means are 2 and 3 and Ȳ = 2.5, so the variance is 0.25."
+    }
+   ]
+  },
+  {
+   "kind": "worked",
+   "id": "s4",
+   "mins": 9,
+   "title": "Worked sample and inclusion probabilities",
+   "objective": "Construct a sample and calculate its probabilities.",
+   "problem": "A frame has N=20 units and n=4. The random start is r=3. List selected positions and calculate π_i.",
+   "steps": [
+    {
+     "say": "Calculate the interval.",
+     "math": "k=N/n=20/4=5",
+     "why": "The interval determines spacing between selected positions. Here 20 positions must be split into 4 selections at equal spacing, so the spacing is 20/4=5. Starting at 3 and adding 5 gives exactly four positions before the list ends."
+    },
+    {
+     "say": "Start at three and add five repeatedly.",
+     "math": "s={3,8,13,18}",
+     "why": "The sample contains four positions separated by the fixed interval."
+    },
+    {
+     "say": "Count possible starts.",
+     "math": "r∈{1,2,3,4,5}",
+     "why": "There are five equally likely starts."
+    },
+    {
+     "say": "Calculate first-order probability.",
+     "math": "π_i=1/5=0.20=n/N",
+     "why": "Every unit belongs to exactly one of the five possible samples."
+    }
+   ],
+   "ask": {
+    "q": "What is π_8,13 for this design?",
+    "nudge": "The positions differ by five and occur together for start three, so π_8,13=1/5."
+   }
+  },
+  {
+   "kind": "recall",
+   "id": "s5",
+   "mins": 3,
+   "title": "Retrieve the systematic rules",
+   "objective": "Recall interval, start and inclusion probabilities.",
+   "intro": "Try each prompt before revealing the answer.",
+   "items": [
+    {
+     "q": "Systematic interval?",
+     "a": "k=N/n, when N is divisible by n."
+    },
+    {
+     "q": "Possible random starts?",
+     "a": "1,2,…,k."
+    },
+    {
+     "q": "First-order inclusion probability?",
+     "a": "π_i=1/k=n/N."
+    },
+    {
+     "q": "When is π_ij=1/k for distinct units?",
+     "a": "When the two positions are congruent modulo k in the stated linear design."
+    },
+    {
+     "q": "Why can variance estimation be difficult?",
+     "a": "Many pairwise inclusion probabilities are zero and only one start is observed."
+    }
+   ]
+  },
+  {
+   "kind": "completion",
+   "id": "s6",
+   "mins": 8,
+   "title": "Complete a systematic sample",
+   "objective": "Apply interval and random-start rule.",
+   "problem": "A frame contains N=36 units and n=6 are required. The random start is r=4. Complete the selection.",
+   "steps": [
+    {
+     "say": "Calculate the interval.",
+     "blank": {
+      "prompt": "Find k.",
+      "answer": "6",
+      "accept": [
+       "6"
+      ],
+      "hint": "Divide 36 by 6."
+     },
+     "why": "The interval is the frame size divided by the sample size."
+    },
+    {
+     "say": "Begin at r=4 and add six repeatedly.",
+     "blank": {
+      "prompt": "List the six selected positions.",
+      "answer": "4,10,16,22,28,34",
+      "accept": [
+       "4,10,16,22,28,34",
+       "4 10 16 22 28 34"
+      ],
+      "hint": "Start at four and keep adding six."
+     },
+     "why": "There are six selected units."
+    },
+    {
+     "say": "Calculate the first-order probability.",
+     "blank": {
+      "prompt": "Find π_i.",
+      "answer": "1/6",
+      "accept": [
+       "1/6",
+       "0.1667",
+       "0.167"
+      ],
+      "hint": "Use 1/k or n/N."
+     },
+     "why": "Every frame unit is selected by one of six equally likely starts."
+    }
+   ],
+   "ask": {
+    "q": "What is the probability that unit 35 is selected?",
+    "nudge": "It is 1/6, as for every unit in this design."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s7",
+   "mins": 8,
+   "title": "Systematic sampling versus SRS",
+   "objective": "Compare sample spaces and variance implications.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Sample space",
+     "body": "SRSWOR permits every subset of size n with equal probability. Linear systematic sampling with N=nk permits only k possible samples, one for each random start."
+    },
+    {
+     "t": "formula",
+     "h": "Same first-order probability",
+     "body": "Both designs can have π_i=n/N. Equal first-order probabilities do not imply equal second-order probabilities or equal variance."
+    },
+    {
+     "t": "formula",
+     "h": "Systematic variance",
+     "body": "The exact design variance is the variation among the k possible start-specific estimates. Its value depends on how y-values are arranged in the ordered frame."
+    },
+    {
+     "t": "def",
+     "h": "When systematic sampling can work well",
+     "body": "A well-ordered frame can spread the sample across the population. A periodic pattern aligned with k can be harmful. Randomising or carefully ordering the frame can reduce this risk."
+    }
+   ],
+   "ask": {
+    "q": "Why can two designs with the same π_i have different variances?",
+    "nudge": "Their joint inclusion probabilities and sets of possible samples differ."
+   },
+   "visuals": [
+    {
+     "id": "sys-vs-srs",
+     "kind": "compare",
+     "title": "Same first-order probability, very different designs",
+     "alt": "Two columns comparing simple random sampling without replacement of 4 from 20, which allows 4845 samples, with linear systematic sampling, which allows 5. Both give each unit probability 1/5.",
+     "at": 1,
+     "cols": [
+      {
+       "h": "SRSWOR of 4 from 20",
+       "tone": "ac",
+       "items": [
+        "C(20, 4) = 4845 possible samples. C(20,4) means the number of ways to choose 4 different units from 20 when order does not matter. It equals 20·19·18·17 divided by 4·3·2·1, which is 4,845; systematic sampling allows only its 5 start-based samples.",
+        "Every pair can occur: πᵢⱼ > 0.",
+        "πᵢ = 4/20 = 1/5.",
+        "Variance does not depend on the order of the list."
+       ]
+      },
+      {
+       "h": "Systematic, k = 5",
+       "tone": "ok",
+       "items": [
+        "5 possible samples, one per start.",
+        "Only pairs 5, 10 or 15 apart can occur; other πᵢⱼ = 0.",
+        "πᵢ = 1/5 as well.",
+        "Variance depends on how values are ordered."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "periodic-starts",
+     "kind": "chart",
+     "title": "The five start-specific means for two frames",
+     "alt": "Bar chart of the five possible sample means (one per random start, k = 5, n = 12) for two frames of 60 units. Solid bars: a frame with a steady upward trend, whose means are close together. Dashed bars: a frame with a repeating cycle of length 5, whose means differ widely from each other and from the population mean.",
+     "at": 3,
+     "type": "bar",
+     "series": [
+      {
+       "label": "trending frame",
+       "y": [
+        27.5,
+        28.5,
+        29.5,
+        30.5,
+        31.5
+       ],
+       "style": "main"
+      },
+      {
+       "label": "frame cycling every 5 units",
+       "y": [
+        11.0,
+        21.0,
+        31.0,
+        41.0,
+        51.0
+       ],
+       "style": "alt"
+      }
+     ],
+     "x": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "xlabels": [
+      "start 1",
+      "start 2",
+      "start 3",
+      "start 4",
+      "start 5"
+     ],
+     "ymin": 0,
+     "ymax": 55,
+     "ylab": "sample mean",
+     "caption": "Both frames have a population mean near 29.5 and 31.0. For the trending frame the systematic variance is 2.0 against 20.33 for SRSWOR, so ordering helps. For the cycling frame it is 200.0 against 13.6: about 15 times as large (the standard error about 4 times), since the interval 5 locks onto the cycle."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s8",
+   "mins": 9,
+   "title": "Guided practice: diagnose periodicity",
+   "objective": "Identify alignment between a frame pattern and interval.",
+   "problem": "A factory register is ordered by production line, with every sixth entry belonging to the night shift. A systematic sample uses k=6. Explain the risk and suggest a safeguard.",
+   "hints": [
+    "Compare frame period with k.",
+    "Consider what each possible start selects.",
+    "Consider changing ordering or design."
+   ],
+   "answer": "The period six pattern is aligned with k=6. Each start repeatedly selects the same position within the six-entry cycle, so the sample can overrepresent or miss a shift category. Randomise the frame order or stratify by shift.",
+   "check": "The periodicity period equals the systematic interval.",
+   "scenario": {
+    "teaser": "Factory production register",
+    "title": "The interval matches a repeating shift pattern",
+    "uses": "Systematic sampling and periodicity",
+    "body": [
+     "A factory register lists machines in a repeating order: five day-shift machines followed by one night-shift machine. The survey selects every sixth machine using an interval of six.",
+     "Depending on the random start, the sample can select only night-shift machines or only day-shift machines.",
+     "The first-order inclusion probability of each machine remains 1/6, but the sample space is restricted to six possible samples and each sample is highly homogeneous with respect to shift. This illustrates why equal inclusion probabilities alone do not protect against periodicity.",
+     "A better approach may randomise the list or stratify by shift and sample within each shift, depending on the survey objective and frame quality."
+    ],
+    "heads": [
+     "The situation",
+     "What the sample can be",
+     "Why equal chances do not help",
+     "A better plan"
+    ],
+    "q": "What frame feature creates the risk?",
+    "answer": "A repeating period equal to the systematic interval."
+   },
+   "solution": [
+    {
+     "say": "Identify the repeating period: six positions.",
+     "why": "The danger comes from a pattern in the list, so look for one before choosing k."
+    },
+    {
+     "say": "Compare it with the sampling interval.",
+     "why": "The interval equals the period. A multiple of the period would be just as harmful.",
+     "math": "k = 6"
+    },
+    {
+     "say": "A random start selects the same position in each repeated block.",
+     "why": "One start in six gives a sample made only of night-shift entries, and the other five give none. The sample itself shows no sign of this."
+    },
+    {
+     "say": "Randomise the frame or stratify by shift.",
+     "why": "Shuffling breaks the link between position and shift. Stratifying is better still, since it guarantees entries from every shift."
+    }
+   ],
+   "ask": {
+    "q": "Would changing the random start alone remove the structural risk?",
+    "nudge": "No. It changes which repeated position is selected, but each sample remains aligned with the cycle."
+   }
+  },
+  {
+   "kind": "trapcheck",
+   "id": "s9",
+   "mins": 7,
+   "title": "Avoid systematic-sampling traps",
+   "objective": "Distinguish probabilities, sample space and variance.",
+   "intro": "Judge each statement.",
+   "items": [
+    {
+     "claim": "For N=nk and a uniform random start, every unit has π_i=1/k.",
+     "tf": true,
+     "why": "Each unit is selected for exactly one of the k possible starts."
+    },
+    {
+     "claim": "Systematic sampling permits every size-n subset with equal probability.",
+     "tf": false,
+     "why": "Only the k interval-spaced samples generated by possible starts can occur."
+    },
+    {
+     "claim": "Equal first-order inclusion probabilities imply equal variance under systematic sampling and SRS.",
+     "tf": false,
+     "why": "Second-order probabilities and sample spaces differ."
+    },
+    {
+     "claim": "In the linear design, distinct units in different residue classes modulo k have π_ij=0.",
+     "tf": true,
+     "why": "They cannot be included together under one random start."
+    },
+    {
+     "claim": "A periodic frame pattern aligned with k can be harmful.",
+     "tf": true,
+     "why": "The sample may repeatedly select the same phase of the pattern."
+    },
+    {
+     "claim": "One realised sample generally reveals all possible start-specific means.",
+     "tf": false,
+     "why": "It reveals only the mean corresponding to the realised start."
+    }
+   ]
+  },
+  {
+   "kind": "guided",
+   "id": "s10",
+   "mins": 9,
+   "title": "Transfer: variance across possible starts",
+   "objective": "Calculate exact design variance by enumerating starts.",
+   "problem": "A frame of N=8 units has n=2 and k=4. The four possible systematic sample means are 3, 5, 7 and 9. Calculate the population mean and design variance of the sample mean.",
+   "hints": [
+    "Average the four possible sample means.",
+    "Calculate squared deviations from that mean.",
+    "Average the four squared deviations."
+   ],
+   "answer": "Ȳ=(3+5+7+9)/4=6. V(ȳ_sys)=[9+1+1+9]/4=5.",
+   "check": "The mean of the four start-specific means is six and the mean squared deviation is five.",
+   "solution": [
+    {
+     "say": "Average the four possible estimates.",
+     "math": "Ȳ=(3+5+7+9)/4=6",
+     "why": "The design expectation averages equally over four starts. Each of the four starts selects one pair: (1,5), (2,6), (3,7), or (4,8). Across these pairs every unit is used once, so averaging the four pair means is the same as averaging all eight values."
+    },
+    {
+     "say": "Calculate deviations from six.",
+     "math": "−3,−1,1,3",
+     "why": "These are deviations of the possible systematic sample means."
+    },
+    {
+     "say": "Square and average.",
+     "math": "V(ȳ_sys)=(9+1+1+9)/4=5",
+     "why": "The variance averages squared deviations over the random-start sample space."
+    }
+   ],
+   "ask": {
+    "q": "Why can this exact variance not usually be calculated from one realised sample?",
+    "nudge": "The other three start-specific means are not observed."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 10,
+   "title": "Trend in the population, and estimating the variance",
+   "objective": "Rank stratified, systematic and simple random sampling when the values follow a linear trend, and list the variance estimators for a systematic sample.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "A linear trend",
+     "body": "Let the ordered values be y_i=i for i=1, …, N=nk. Systematic sampling has k equally likely samples whose means differ by one per start, so V_sys=(k²−1)/12. Stratified sampling with one unit drawn at random in each of the n blocks of k has V_st=(k²−1)/(12n). SRSWOR has V_ran=(k−1)(N+1)/12.\nSo V_st<V_sys<V_ran. Example n=6, k=5, N=30: 0.333, 2.000, 10.333 (all three checked by enumeration)."
+    },
+    {
+     "t": "def",
+     "h": "Why that order",
+     "body": "A trend makes neighbouring values alike, so systematic sampling spreads the sample over the whole range and beats SRS. Stratified sampling does better still because the n random offsets partly cancel; systematic sampling uses one shared offset."
+    },
+    {
+     "t": "step",
+     "h": "Four ways to estimate the variance",
+     "body": "There is in effect one cluster, so no design-based estimate exists. Four approximations are in use.\n(1) Treat the sample as SRS: (1/n−1/N)s². It can overstate badly under a trend. Example (y=i, n=6, k=5): estimate 11.67 against true 2.00.\n(2) Successive differences: (1/n−1/N)Σ(y_{j+1}−y_j)²/(2(n−1)). It is nearly right under a trend: 1.67 against 2.00, though biased.\n(3) Balanced differences: a second-order contrast y_{j−1}/2−y_j+y_{j+1}/2, whose squares are summed and divided by 1.5(n−2) (the weights ¼, 1, ¼ have squares summing to 1.5). It removes a straight trend exactly.\n(4) Interpenetrating subsamples: split into c groups, take the variance of the group means, Σ(ȳ_t−ȳ)²/(c(c−1)). Works if the groups were drawn independently."
+    }
+   ],
+   "ask": {
+    "q": "Why is the SRS variance formula a poor guide for a systematic sample from a trending list?",
+    "nudge": "Neighbouring values are alike, so the sample carries more than SRS would."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s14",
+   "mins": 9,
+   "title": "When N is not a multiple of nk",
+   "objective": "Handle a systematic sample whose size varies and whose ordinary mean is biased.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "What goes wrong",
+     "body": "If N≠nk, the k possible samples do not all have n units: some have n and some n+1. The sample mean is then a ratio of random quantities and is biased.\nExample: N=11, k=3, y=(4, 9, 5, 12, 8, 20, 7, 15, 11, 6, 18). Samples from starts 1, 2, 3 have sizes 4, 4, 3. Ȳ=10.4545 but the average of the three sample means is 10.5833."
+    },
+    {
+     "t": "formula",
+     "h": "An unbiased estimator",
+     "body": "ȳ*=(k/N)Σ_j y_ij (the sample total times k/N). Each unit is in the sample with probability 1/k, so E(ȳ*)=Ȳ. In the example the three estimates are 7.909, 13.636 and 9.818, averaging 10.4545. The price is a larger variance when the sample size varies."
+    },
+    {
+     "t": "step",
+     "h": "Circular systematic sampling",
+     "body": "Choose k as the integer nearest N/n and take the start at random from 1, …, N, wrapping round the end of the list. Every start gives exactly n units, and every unit is reached from exactly n starts, so each has inclusion probability n/N and the ordinary mean is unbiased.\nExample: N=11, n=4, k=3: all 11 samples have 4 units and their means average 10.4545."
+    }
+   ],
+   "ask": {
+    "q": "Why is ȳ* unbiased even though the sample size changes?",
+    "nudge": "Each unit is included with probability 1/k, whatever the start."
+   }
+  },
+  {
+   "kind": "summary",
+   "id": "s11",
+   "mins": 6,
+   "title": "Systematic sampling checklist",
+   "objective": "Summarise design and limitations.",
+   "body": [
+    "For N=nk, calculate k=N/n, choose r∈{1,…,k}, and select r,r+k,…,r+(n−1)k.",
+    "Every unit has π_i=1/k=n/N. In the linear design, distinct units in different residue classes modulo k have π_ij=0.",
+    "The exact design variance is the variation among the k possible start-specific estimates. It depends on the arrangement of values in the ordered frame.",
+    "Only one start is observed in a single sample. The usual pairwise-probability unbiased variance estimator is generally unavailable when many π_ij are zero.",
+    "Inspect the frame for periodicity aligned with k. Equal first-order probabilities do not guarantee low variance."
+   ],
+   "ask": {
+    "q": "Name one ordering of the frame that makes systematic sampling very good, and one that makes it very bad.",
+    "nudge": "Think of a steady trend, and of a cycle whose length equals k."
+   },
+   "visuals": [
+    {
+     "id": "sumflow",
+     "kind": "flow",
+     "title": "Planning a systematic sample",
+     "alt": "Decision diagram. Is N/n a whole number? If no: Circular: start anywhere, count round. Does the list cycle in step with k? If yes: Avoid it, or shuffle the list. Is an unbiased variance estimate needed? If yes: Take two or more random starts. Otherwise: Linear: one start from 1 to k, then every kth.",
+     "nodes": [
+      {
+       "id": "q0",
+       "r": 0,
+       "c": 0,
+       "label": "Is N/n a whole number?",
+       "kind": "decision"
+      },
+      {
+       "id": "a0",
+       "r": 1,
+       "c": 1,
+       "label": "Circular: start anywhere, count round",
+       "kind": "end"
+      },
+      {
+       "id": "q1",
+       "r": 1,
+       "c": 0,
+       "label": "Does the list cycle in step with k?",
+       "kind": "decision"
+      },
+      {
+       "id": "a1",
+       "r": 2,
+       "c": 1,
+       "label": "Avoid it, or shuffle the list",
+       "kind": "end"
+      },
+      {
+       "id": "q2",
+       "r": 2,
+       "c": 0,
+       "label": "Is an unbiased variance estimate needed?",
+       "kind": "decision"
+      },
+      {
+       "id": "a2",
+       "r": 3,
+       "c": 1,
+       "label": "Take two or more random starts",
+       "kind": "end"
+      },
+      {
+       "id": "z",
+       "r": 3,
+       "c": 0,
+       "label": "Linear: one start from 1 to k, then every kth",
+       "kind": "end"
+      }
+     ],
+     "edges": [
+      {
+       "from": "q0",
+       "to": "a0",
+       "label": "no"
+      },
+      {
+       "from": "q0",
+       "to": "q1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "a1",
+       "label": "yes"
+      },
+      {
+       "from": "q1",
+       "to": "q2",
+       "label": "no"
+      },
+      {
+       "from": "q2",
+       "to": "a2",
+       "label": "yes"
+      },
+      {
+       "from": "q2",
+       "to": "z",
+       "label": "no"
+      }
+     ],
+     "caption": "N = 20, n = 5: k = 4, and a start of 3 selects 3, 7, 11, 15, 19."
+    }
+   ]
+  },
+  {
+   "kind": "quiz",
+   "id": "s12",
+   "mins": 4,
+   "title": "Mastery check",
+   "objective": "Demonstrate independent command of systematic sampling.",
+   "setId": "sampling_t5_mastery"
+  }
+ ],
+ "revision": {
+  "sheet": [
+   "k=N/n.",
+   "Random start r∈{1,…,k}.",
+   "Selected positions r,r+k,…,r+(n−1)k.",
+   "π_i=1/k=n/N.",
+   "π_ij=1/k for same residue class; zero otherwise.",
+   "V(ȳ_sys)=(1/k)Σ_r(ȳ_r−Ȳ)².",
+   "Periodicity aligned with k can be harmful.",
+   "When N/n is not an integer, use a stated fractional-interval or circular convention; do not silently round k.",
+   "A single systematic sample generally cannot provide an unbiased design-based variance estimate because many pairwise inclusion probabilities are zero.",
+   "Circular: choose R from 1,…,N and take every kth unit modulo N.",
+   "Circular π_i=n/N; each unit appears in n of the N possible starts.",
+   "Circular sample mean is unbiased; the usual sample variance is not generally unbiased for S².",
+   "Linear trend: V_st=(k²−1)/(12n) < V_sys=(k²−1)/12 < V_ran=(k−1)(N+1)/12. Variance estimators: SRS-style, successive differences, balanced differences, subsamples.",
+   "N≠nk: the plain mean is biased; (k/N)Σy is unbiased. Circular sampling gives exactly n units per start."
+  ],
+  "cards": [
+   [
+    "Interval",
+    "N/n"
+   ],
+   [
+    "Start",
+    "1,…,k"
+   ],
+   [
+    "First order",
+    "1/k"
+   ],
+   [
+    "Pair probability",
+    "1/k or 0"
+   ],
+   [
+    "Variance",
+    "Across k starts"
+   ],
+   [
+    "Periodicity",
+    "A repeating frame pattern aligned with k can make a systematic sample unrepresentative."
+   ],
+   [
+    "Circular start",
+    "1,…,N"
+   ],
+   [
+    "Circular π_i",
+    "n/N"
+   ],
+   [
+    "Circular mean",
+    "Design-unbiased"
+   ],
+   [
+    "Usual sample variance",
+    "Not generally unbiased"
+   ]
+  ],
+  "tricks": [
+   "List k possible starts before computing pair probabilities.",
+   "Check whether i−j is a multiple of k.",
+   "Inspect frame order for periodicity.",
+   "For circular sampling, average across all N starts; each unit appears n times."
+  ],
+  "shortcuts": [
+   "A pair in different residue classes cannot appear together.",
+   "Exact design variance is variance across possible starts.",
+   "Check the ordering of the frame before using systematic sampling; random start does not remove periodicity."
+  ],
+  "remember": [
+   "Systematic sample space is smaller than SRS sample space.",
+   "One start does not reveal other start-specific estimates.",
+   "Do not transfer SRSWOR's unbiased sample-variance result to circular systematic sampling."
+  ]
+ },
+ "refs": [
+  {
+   "title": "Sampling Techniques",
+   "where": "Systematic sampling",
+   "site": "William G. Cochran",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Classical treatment of systematic sampling and variance."
+  },
+  {
+   "title": "Sampling: Design and Analysis",
+   "where": "Systematic sampling",
+   "site": "Sharon L. Lohr",
+   "url": "",
+   "type": "Textbook",
+   "free": false,
+   "checked": "2026-11-12",
+   "why": "Design-based treatment of systematic sampling and frame ordering."
+  },
+  {
+   "title": "Sampling Theory lecture notes",
+   "where": "Systematic sampling",
+   "site": "IIT Kanpur, Shalabh",
+   "url": "https://home.iitk.ac.in/~shalab/sampling/",
+   "type": "Open lecture notes",
+   "free": true,
+   "checked": "2026-11-12",
+   "why": "Open supporting material for probability sampling designs."
+  }
+ ],
+ "mastery": {
+  "minQ": 10,
+  "pass": 80,
+  "draw": 10,
+  "fmtMin": {
+   "numeric": 70,
+   "multi": 70
+  },
+  "diffMix": {
+   "easy": 3,
+   "moderate": 5,
+   "hard": 2
+  },
+  "noHints": true,
+  "retestDays": 7,
+  "note": "Platform settings, not an NTA rule."
+ },
+ "provenance": "v1.16, January 2027: scenes added for a linear-trend population, the four variance estimators and the case where N is not a multiple of nk. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 206-214. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.15, December 2026: explanations added where a new reader would get stuck. v1.14, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.13, December 2026: statements corrected after a second reading of every lesson. v1.12, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.11, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.10, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v1.8, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t5. Practice questions are original, not official PYQs. Worked samples, probabilities and design-variance calculations are independently recomputed in verify_sampling_t5.py. Assumptions: linear systematic design, N=nk and a uniform random start from 1,…,k. A circular-systematic extension covers the supplied CSIR-UGC NET Estimation PDF, printed Question 37 (26 November 2020), with a design-based explanation."
 }
