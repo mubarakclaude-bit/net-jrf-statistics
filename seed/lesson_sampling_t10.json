@@ -1,1541 +1,1541 @@
 {
- "id": "samplingt10",
- "topicId": "sampling-t10",
- "moduleId": "sampling",
- "title": "Simple Random Sampling With and Without Replacement",
- "breadcrumb": "Sampling theory → Equal-probability designs → SRSWR and SRSWOR",
- "engine": "B",
- "engineName": "Both designs give an unbiased sample mean; without replacement reduces variance through the finite-population correction.",
- "version": "1.13",
- "status": "review",
- "estMin": 116,
- "overview": {
-  "idea": "Draw a sample in which every unit has the same chance, with or without putting units back.",
-  "why": "It is the standard against which every other design is judged.",
-  "level": 1,
-  "levelWhy": "Two variance formulas to keep apart.",
-  "look": {
-   "rows": [
-    [
-     "Population",
-     [
-      "1",
-      "2",
+  "id": "samplingt10",
+  "topicId": "sampling-t10",
+  "moduleId": "sampling",
+  "title": "Simple Random Sampling With and Without Replacement",
+  "breadcrumb": "Sampling theory → Equal-probability designs → SRSWR and SRSWOR",
+  "engine": "B",
+  "engineName": "Both designs give an unbiased sample mean; without replacement reduces variance through the finite-population correction.",
+  "version": "1.13",
+  "status": "review",
+  "estMin": 116,
+  "overview": {
+    "idea": "Draw a sample in which every unit has the same chance, with or without putting units back.",
+    "why": "It is the standard against which every other design is judged.",
+    "level": 1,
+    "levelWhy": "Two variance formulas to keep apart.",
+    "look": {
+      "rows": [
+        [
+          "Population",
+          [
+            "1",
+            "2",
+            [
+              "3",
+              "mean 2"
+            ]
+          ]
+        ],
+        [
+          "Samples of 2, no replacement",
+          [
+            "1, 2",
+            "1, 3",
+            "2, 3"
+          ]
+        ],
+        [
+          "Sample means",
+          [
+            "1.5",
+            "2",
+            [
+              "2.5",
+              "average 2"
+            ]
+          ]
+        ]
+      ],
+      "note": "The average of all possible sample means is the population mean. That is unbiasedness."
+    },
+    "route": [
       [
-       "3",
-       "mean 2"
-      ]
-     ]
-    ],
-    [
-     "Samples of 2, no replacement",
-     [
-      "1, 2",
-      "1, 3",
-      "2, 3"
-     ]
-    ],
-    [
-     "Sample means",
-     [
-      "1.5",
-      "2",
+        "s10s2",
+        "Compare the two ways to draw"
+      ],
       [
-       "2.5",
-       "average 2"
+        "s10s3",
+        "Find selection probabilities"
+      ],
+      [
+        "s10s4",
+        "See why both are unbiased"
+      ],
+      [
+        "s10s5",
+        "Learn the variances"
+      ],
+      [
+        "s10s6",
+        "Work a population of five"
+      ],
+      [
+        "s10s10",
+        "Estimate a proportion"
       ]
-     ]
     ]
-   ],
-   "note": "The average of all possible sample means is the population mean. That is unbiasedness."
   },
-  "route": [
-   [
-    "s10s2",
-    "Compare the two ways to draw"
-   ],
-   [
-    "s10s3",
-    "Find selection probabilities"
-   ],
-   [
-    "s10s4",
-    "See why both are unbiased"
-   ],
-   [
-    "s10s5",
-    "Learn the variances"
-   ],
-   [
-    "s10s6",
-    "Work a population of five"
-   ],
-   [
-    "s10s10",
-    "Estimate a proportion"
-   ]
-  ]
- },
- "objectives": [
-  "Distinguish simple random sampling with replacement (SRSWR) from without replacement (SRSWOR).",
-  "Calculate the probability of a sample or ordered sequence under each design.",
-  "Show that the sample mean and sample proportion are unbiased under both designs.",
-  "Derive the variance of the sample mean under SRSWR and SRSWOR.",
-  "Apply and interpret the finite-population correction.",
-  "Compare the two designs in a small numerical example."
- ],
- "prereq": [
-  {
-   "id": "p1",
-   "name": "Population and sample mean",
-   "why": "The estimator is the arithmetic mean of the selected observations."
-  },
-  {
-   "id": "p2",
-   "name": "Expectation and variance",
-   "why": "Unbiasedness and precision are assessed using expectation and variance."
-  },
-  {
-   "id": "p3",
-   "name": "Indicator variables and proportions",
-   "why": "A sample proportion is the average of zero-one indicators."
-  }
- ],
- "traps": [
-  "With replacement, the same unit can be selected more than once; the sample is a sequence of draws and repeats count.",
-  "Without replacement, every selected unit is distinct.",
-  "Both sample means are unbiased for the finite-population mean.",
-  "SRSWR draws are independent; SRSWOR draws are dependent.",
-  "For SRSWOR, match the correction to the variance: (N−n)/(N−1) goes with σ²_N (denominator N), and (1−n/N) goes with S² (denominator N−1).",
-  "Do not say the variance reduction makes the SRSWOR estimator biased; expectation and variance are separate properties.",
-  "When n=1, the two variance expressions agree; when n=N, SRSWOR is a census and its variance is zero."
- ],
- "howto": "First identify whether a selected unit can appear again. Write the population values and the sampling design. For unbiasedness, use symmetry: every draw or sampled unit has the population mean as its expectation. For variance, use σ²_pop=N⁻¹Σ(y_i−Ȳ)² for SRSWR, or S²=(N−1)⁻¹Σ(y_i−Ȳ)² for SRSWOR. Then V(ȳ_WR)=σ²_pop/n and V(ȳ_WOR)=(1−n/N)S²/n. Equivalently, V(ȳ_WOR)=((N−n)/(N−1))σ²_pop/n. State the variance convention before substituting.",
- "scenes": [
-  {
-   "kind": "foundation",
-   "id": "s10s1",
-   "mins": 7,
-   "title": "A finite population and a sample",
-   "objective": "Set up the quantities used in both designs.",
-   "body": [
-    "Suppose a finite population contains N fixed values y₁,…,y_N. Its population mean is Ȳ=(1/N)Σy_i. We want to estimate this mean by selecting n observations.",
-    "A sample mean is ȳ=(1/n)Σ of the n observed values. The sampling design determines which samples can occur and how likely they are.",
-    "The population values are fixed. The estimator is random because a different sample can be selected on another repetition of the design."
-   ],
-   "items": [
-    {
-     "ask": "What does N represent?",
-     "recall": "The number of units in the population.",
-     "refresh": [
-      "A finite population contains N distinct units, each with a fixed value y_i for the variable being studied.",
-      "The population total is the sum of all these fixed values, and the population mean is that total divided by N.",
-      "For example, if the five household values are 2, 3, 4, 5 and 6, the population mean is 4; this target does not change when a sample is drawn."
-     ]
-    },
-    {
-     "ask": "What does n represent?",
-     "recall": "The number of draws or observations in the sample.",
-     "refresh": [
-      "The sample size n tells us how many observations are collected in one repetition of the sampling procedure.",
-      "Under sampling with replacement, n counts draws even if the same unit is selected more than once.",
-      "Under sampling without replacement, all n observations are distinct population units, so n cannot exceed N."
-     ]
-    },
-    {
-     "ask": "What is the population mean?",
-     "recall": "Ȳ=Σy_i/N.",
-     "refresh": [
-      "To calculate the population mean, add the values of every unit in the finite population.",
-      "Divide this population total by N, the number of units; do not divide by the sample size.",
-      "The sample mean uses only the selected observations and varies from one possible sample to another, while the population mean remains fixed."
-     ]
-    }
-   ],
-   "ask": {
-    "q": "Why is the sample mean random if the population is fixed?",
-    "nudge": "Different samples can produce different observed averages."
-   }
-  },
-  {
-   "kind": "intuition",
-   "id": "s10s2",
-   "mins": 7,
-   "title": "Two ways to draw the sample",
-   "objective": "Explain replacement using a simple analogy.",
-   "body": [
-    "Imagine drawing numbered household cards from a box. With replacement, return each card before the next draw. A household can therefore appear more than once.",
-    "Without replacement, keep each drawn card outside the box. No household can appear twice in the sample.",
-    "Both are probability sampling designs. The difference changes the dependence between draws and the variance, not the target population mean."
-   ],
-   "scenario": {
-    "teaser": "Five household cards",
-    "title": "What happens after the first draw?",
-    "uses": "With and without replacement",
-    "body": [
-     "There are five cards labelled 1, 2, 3, 4 and 5, one for each household. We draw two cards to represent a sample of size two.",
-     "If card 2 is drawn first and returned to the box, the second draw can again be card 2. The ordered sequence (2,2) is possible under sampling with replacement.",
-     "If card 2 is kept out after the first draw, the second draw must be one of the other four cards. The sequence (2,2) is impossible under sampling without replacement."
-    ],
-    "heads": [
-     "The situation",
-     "Put the card back",
-     "Keep it out"
-    ],
-    "q": "Which design permits the same household to be selected twice?",
-    "answer": "SRSWR, because the selected unit is returned before the next draw."
-   },
-   "ask": {
-    "q": "What is the key operational difference?",
-    "nudge": "Return the selected unit or keep it out."
-   },
-   "visuals": [
-    {
-     "id": "mean-pmf",
-     "kind": "chart",
-     "title": "Same centre, different spread",
-     "alt": "Bar chart of the probability of each possible sample mean when 3 values are drawn from the population 1 to 6. Solid bars: with replacement, spread widely with variance 0.972. Dashed bars: without replacement, bunched closer to the centre 3.5 with variance 0.583. Both are centred at 3.5.",
-     "at": 2,
-     "type": "bar",
-     "series": [
-      {
-       "label": "with replacement",
-       "y": [
-        0.00463,
-        0.013889,
-        0.027778,
-        0.046296,
-        0.069444,
-        0.097222,
-        0.115741,
-        0.125,
-        0.125,
-        0.115741,
-        0.097222,
-        0.069444,
-        0.046296,
-        0.027778,
-        0.013889,
-        0.00463
-       ],
-       "style": "main"
-      },
-      {
-       "label": "without replacement",
-       "y": [
-        0.0,
-        0.0,
-        0.0,
-        0.05,
-        0.05,
-        0.1,
-        0.15,
-        0.15,
-        0.15,
-        0.15,
-        0.1,
-        0.05,
-        0.05,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "style": "alt"
-      }
-     ],
-     "x": [
-      1.0,
-      1.333333,
-      1.666667,
-      2.0,
-      2.333333,
-      2.666667,
-      3.0,
-      3.333333,
-      3.666667,
-      4.0,
-      4.333333,
-      4.666667,
-      5.0,
-      5.333333,
-      5.666667,
-      6.0
-     ],
-     "xlabels": [
-      "1.0",
-      "1.33",
-      "1.67",
-      "2.0",
-      "2.33",
-      "2.67",
-      "3.0",
-      "3.33",
-      "3.67",
-      "4.0",
-      "4.33",
-      "4.67",
-      "5.0",
-      "5.33",
-      "5.67",
-      "6.0"
-     ],
-     "xlab": "sample mean",
-     "ylab": "probability",
-     "ymin": 0,
-     "ymax": 0.2,
-     "caption": "Both designs average to 3.5, so both are unbiased. Without replacement the extreme means (all small or all large values) are less likely, so the variance falls from 0.972 to 0.583: a variance ratio of 0.6, a standard-error ratio of 0.775."
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s10s3",
-   "mins": 10,
-   "title": "Probability of selection",
-   "objective": "Compare probabilities under the two designs.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "SRS with replacement",
-     "body": "Each draw independently selects one of N units with probability 1/N. An ordered sequence of n draws has probability (1/N)^n. Repeated units are allowed."
-    },
-    {
-     "t": "def",
-     "h": "SRS without replacement",
-     "body": "The first draw has N possible units, the second has N−1, and so on. Each ordered sequence of n distinct units has probability 1/[N(N−1)…(N−n+1)]."
-    },
-    {
-     "t": "formula",
-     "h": "Number of possible samples",
-     "body": "For SRSWR there are N^n ordered draw sequences. For SRSWOR there are N(N−1)…(N−n+1) ordered sequences, or C(N,n) unordered subsets when order is ignored.\nFor N = 6 and n = 3, each set of three units appears in 3 × 2 × 1 = 6 orders. So the 6 × 5 × 4 = 120 ordered sequences make 120/6 = 20 unordered sets."
-    },
-    {
-     "t": "note",
-     "h": "Keep the sample space clear",
-     "body": "A sample may be treated as an ordered sequence of draws or as an unordered set. State which interpretation is being used before counting probabilities."
-    }
-   ],
-   "ask": {
-    "q": "Can the ordered sequence 2,2,5 occur under SRSWOR?",
-    "nudge": "No. A unit cannot be selected twice without replacement."
-   },
-   "visuals": [
-    {
-     "id": "wr-vs-wor",
-     "kind": "compare",
-     "title": "Counting samples: with and without replacement",
-     "alt": "Two columns comparing with replacement, which has N to the power n ordered sequences and allows repeats, with without replacement, which has N times N minus 1 and so on ordered sequences or C(N, n) unordered sets, and no repeats.",
-     "at": 2,
-     "cols": [
-      {
-       "h": "With replacement",
-       "tone": "ac",
-       "items": [
-        "N^n ordered sequences (for N = 6, n = 3: 216).",
-        "Each has probability (1/N)^n.",
-        "A unit can repeat.",
-        "Draws are independent."
-       ]
-      },
-      {
-       "h": "Without replacement",
-       "tone": "ok",
-       "items": [
-        "N(N−1)…(N−n+1) ordered sequences (120).",
-        "C(N, n) unordered sets (20).",
-        "No repeats.",
-        "Draws are dependent."
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s10s4",
-   "mins": 10,
-   "title": "Why both sample means are unbiased",
-   "objective": "Show unbiasedness for both designs.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "Unbiasedness",
-     "body": "An estimator is unbiased when its expectation over repeated samples equals the fixed population parameter. We check E(ȳ)=Ȳ."
-    },
-    {
-     "t": "formula",
-     "h": "With replacement",
-     "body": "Each draw Y_j is uniform over the N population values, so E(Y_j)=Ȳ. Therefore E(ȳ)=E[(Y₁+…+Y_n)/n]=Ȳ."
-    },
-    {
-     "t": "formula",
-     "h": "Without replacement",
-     "body": "Every population unit has inclusion probability n/N. The sample mean is (1/n)Σ I_i y_i. Hence E(ȳ)=(1/n)Σ(n/N)y_i=Ȳ.\nAll N units are equally likely to be included, and exactly n units are included. Therefore their equal inclusion probabilities must add to n, making each one n/N.\nI_i is an indicator: it is 1 when unit i is selected and 0 otherwise. Thus I_i y_i contributes y_i if selected and contributes zero if not."
-    },
-    {
-     "t": "note",
-     "h": "The same conclusion for a proportion",
-     "body": "For a characteristic coded 1 if present and 0 otherwise, the sample proportion is a sample mean of zero-one values. It is unbiased under both SRSWR and SRSWOR."
-    }
-   ],
-   "ask": {
-    "q": "Does sampling without replacement make the sample mean biased?",
-    "nudge": "No. Its expectation still equals the population mean."
-   },
-   "scenario": {
-    "teaser": "A small population with different values",
-    "title": "Unbiasedness does not depend on replacement",
-    "uses": "Unbiased sample mean",
-    "body": [
-     "Consider a fixed population with values 2, 4 and 6. The population mean is Ȳ=(2+4+6)/3=4. The aim is to estimate this same fixed mean under two different sampling rules.",
-     "Under SRSWR, each draw has expected value 4 because every population unit is equally likely on every draw. The draws may repeat, but averaging them still gives expectation 4.",
-     "Under SRSWOR, each unit has inclusion probability n/N. The expected sample total is therefore nȲ, and dividing by n gives E(ȳ)=Ȳ. The sample mean is unbiased under this design too.",
-     "Thus replacement status does not decide unbiasedness in this example. It changes the joint behaviour of the observations and therefore the variance of the sample mean."
-    ],
-    "heads": [
-     "The situation",
-     "With replacement",
-     "Without replacement",
-     "What replacement does change"
-    ],
-    "q": "What changes between the designs if both sample means are unbiased?",
-    "answer": "Their variances differ because replacement changes dependence between draws."
-   },
-   "visuals": [
-    {
-     "id": "play-1",
-     "kind": "chart",
-     "title": "Take bigger samples from {2, 4, 6, 8, 10}: the centre stays, the spread falls",
-     "alt": "Four bars. The average of all possible sample means is 6 for both methods at every n. The spread of those means falls from 2.83 to 1.26 with replacement and to 0 without replacement at n = 5.",
-     "at": 2,
-     "type": "bar",
-     "series": [
-      {
-       "label": "with replacement",
-       "y": [
-        6.0,
-        2.828427
-       ],
-       "style": "main"
-      },
-      {
-       "label": "without replacement",
-       "y": [
-        6.0,
-        2.828427
-       ],
-       "style": "alt"
-      }
-     ],
-     "x": [
-      1.0,
-      2.0
-     ],
-     "frames": [
-      {
-       "label": "n = 1",
-       "series": [
-        {
-         "y": [
-          6.0,
-          2.828427
-         ]
-        },
-        {
-         "y": [
-          6.0,
-          2.828427
-         ]
-        }
-       ],
-       "note": "Average of all sample means: 6 and 6. Spread: 2.83 and 2.83."
-      },
-      {
-       "label": "n = 2",
-       "series": [
-        {
-         "y": [
-          6.0,
-          2.0
-         ]
-        },
-        {
-         "y": [
-          6.0,
-          1.732051
-         ]
-        }
-       ],
-       "note": "Average of all sample means: 6 and 6. Spread: 2 and 1.73."
-      },
-      {
-       "label": "n = 3",
-       "series": [
-        {
-         "y": [
-          6.0,
-          1.632993
-         ]
-        },
-        {
-         "y": [
-          6.0,
-          1.154701
-         ]
-        }
-       ],
-       "note": "Average of all sample means: 6 and 6. Spread: 1.63 and 1.15."
-      },
-      {
-       "label": "n = 4",
-       "series": [
-        {
-         "y": [
-          6.0,
-          1.414214
-         ]
-        },
-        {
-         "y": [
-          6.0,
-          0.707107
-         ]
-        }
-       ],
-       "note": "Average of all sample means: 6 and 6. Spread: 1.41 and 0.71."
-      },
-      {
-       "label": "n = 5",
-       "series": [
-        {
-         "y": [
-          6.0,
-          1.264911
-         ]
-        },
-        {
-         "y": [
-          6.0,
-          0.0
-         ]
-        }
-       ],
-       "note": "Average of all sample means: 6 and 6. Spread: 1.26 and 0."
-      }
-     ],
-     "xlabels": [
-      "average of the sample means",
-      "spread (sd) of the sample means"
-     ],
-     "ylab": "value",
-     "ymin": 0,
-     "ymax": 6.6,
-     "caption": "Computed by listing every possible sample. Unbiased means the average is right for every n. It says nothing about the spread, and there drawing without replacement wins."
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s10s5",
-   "mins": 11,
-   "title": "Variance and the finite-population correction",
-   "objective": "Derive and compare the variance formulas.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "Population variance convention",
-     "body": "Let σ²_N=(1/N)Σ(y_i−Ȳ)². Let S²=(1/(N−1))Σ(y_i−Ȳ)². Thus S²=Nσ²_N/(N−1). Always identify which convention is used."
-    },
-    {
-     "t": "formula",
-     "h": "SRSWR variance",
-     "body": "The draws are independent, each with variance σ²_N. Therefore V(ȳ_WR)=σ²_N/n."
-    },
-    {
-     "t": "formula",
-     "h": "SRSWOR variance",
-     "body": "The draws are dependent because a selected unit is not returned. The sample mean variance is V(ȳ_WOR)=(1−n/N)S²/n."
-    },
-    {
-     "t": "formula",
-     "h": "Same variance convention",
-     "body": "Substitute S²=Nσ²_N/(N−1): V(ȳ_WOR)=[(N−n)/(N−1)]σ²_N/n.\nIn words: This is the usual σ²/n multiplied by a correction that shrinks to 0 when the whole population is taken."
-    },
-    {
-     "t": "note",
-     "h": "Finite-population correction",
-     "body": "The factor (N−n)/(N−1) is at most 1 for 1≤n<N. It equals 1 when n=1 and is strictly below 1 when n>1. At n=N, the census variance is zero. Without replacement, two different draws have covariance −σ²_N/(N−1): a high value on one draw leaves slightly lower values for the others. Adding the n variances and n(n−1) covariances and dividing by n² gives (σ²_N/n)(N−n)/(N−1)."
-    },
-    {
-     "t": "def",
-     "h": "An unbiased estimator of P(1−P)",
-     "body": "For SRSWOR, E(p)=P and Var(p)=[(N−n)/(N−1)]·P(1−P)/n. Since p(1−p)=p−p², E[p(1−p)]=E(p)−E(p²)=P−{Var(p)+P²}=P(1−P)−Var(p). Substituting the variance gives E[p(1−p)]=[N(n−1)/(n(N−1))]P(1−P). Therefore, for n>1, an unbiased estimator of P(1−P) is [n(N−1)/(N(n−1))]p(1−p). The finite-population correction here is essential; p(1−p) by itself is biased downward for this target."
-    },
-    {
-     "t": "def",
-     "h": "Using one known population unit to estimate the total",
-     "body": "Suppose y₁ is known exactly. Draw an SRSWOR sample of size n from the other N − 1 units, with sample mean ȳ₀, and use\n    t₂ = y₁ + (N − 1)ȳ₀\nThis is unbiased for the total: the known unit is added exactly, and the sample mean estimates the mean of the rest.\nCompare it with t₁ = Nȳ from an ordinary SRSWOR sample of size n from all N units:\n    Var(t₁) = N²σ²(N − n)/[n(N − 1)]\n    Var(t₂) ≤ Var(t₁)\nKnowing one unit can only help. In the second design, use N − 1 for both the frame size and the finite-population correction."
-    },
-    {
-     "t": "def",
-     "h": "Hypergeometric likelihood when the population size is unknown",
-     "body": "A population has N units, N unknown, of which m are marked. An SRSWOR sample of size n contains x marked units. The hypergeometric likelihood, as a function of N, is\n    L(N) ∝ C(N − m, n − x)/C(N, n), with N ≥ m + n − x\nN is a whole number, so do not differentiate. Compare neighbours instead, using R(N) = L(N + 1)/L(N). The likelihood rises while R > 1 and falls once R < 1.\nIn the CSIR example m = 40, n = 30 and x = 10. There R(N) − 1 has the sign of 119 − N, so L(120) = L(119) and both are maximisers. Using the binomial-coefficient ratios gives R(N)=[(N−39)(N−29)]/[(N−59)(N+1)]. Its difference from 1 has the sign of 119−N, so likelihood rises up to 119, ties at 119 and 120, then falls.\nA discrete likelihood can have more than one MLE. Report them all, and check the supplied key independently."
-    }
-   ],
-   "ask": {
-    "q": "Why is the SRSWOR variance smaller for 1<n<N?",
-    "nudge": "Its variance is the SRSWR variance multiplied by a factor less than one."
-   },
-   "flow": {
-    "title": "Compare the sampling designs",
-    "alt": "Identify replacement status, establish the sample space, select the matching expectation and variance formula, and compare precision.",
-    "nodes": [
-     {
-      "id": "a",
-      "r": 0,
-      "c": 1,
-      "label": "Identify replacement status",
-      "kind": "start"
-     },
-     {
-      "id": "b",
-      "r": 1,
-      "c": 1,
-      "label": "Write the sample space",
-      "kind": "step"
-     },
-     {
-      "id": "c",
-      "r": 2,
-      "c": 1,
-      "label": "Check unbiasedness",
-      "kind": "step"
-     },
-     {
-      "id": "d",
-      "r": 3,
-      "c": 1,
-      "label": "Choose the variance formula",
-      "kind": "step"
-     },
-     {
-      "id": "e",
-      "r": 4,
-      "c": 1,
-      "label": "Apply the FPC and compare",
-      "kind": "end"
-     }
-    ],
-    "edges": [
-     {
-      "from": "a",
-      "to": "b"
-     },
-     {
-      "from": "b",
-      "to": "c"
-     },
-     {
-      "from": "c",
-      "to": "d"
-     },
-     {
-      "from": "d",
-      "to": "e"
-     }
-    ],
-    "note": "The replacement rule determines whether draws are independent and which variance formula applies."
-   },
-   "visuals": [
-    {
-     "id": "fpc-curve",
-     "kind": "chart",
-     "title": "Without replacement the variance reaches zero at n = N",
-     "alt": "Line chart of the variance of the sample mean against n from 1 to 30, with N = 30 and σ² = 16. The solid curve (with replacement) is 16/n, falling slowly. The dashed curve (without replacement) equals it at n = 1 and falls faster, reaching exactly 0 at n = 30.",
-     "at": 4,
-     "type": "line",
-     "series": [
-      {
-       "label": "with replacement, σ²/n",
-       "y": [
-        16.0,
-        8.0,
-        5.333333,
-        4.0,
-        3.2,
-        2.666667,
-        2.285714,
-        2.0,
-        1.777778,
-        1.6,
-        1.454545,
-        1.333333,
-        1.230769,
-        1.142857,
-        1.066667,
-        1.0,
-        0.941176,
-        0.888889,
-        0.842105,
-        0.8,
-        0.761905,
-        0.727273,
-        0.695652,
-        0.666667,
-        0.64,
-        0.615385,
-        0.592593,
-        0.571429,
-        0.551724,
-        0.533333
-       ],
-       "style": "main"
-      },
-      {
-       "label": "without replacement, (N − n)/(N − 1) · σ²/n",
-       "y": [
-        16.0,
-        7.724138,
-        4.965517,
-        3.586207,
-        2.758621,
-        2.206897,
-        1.812808,
-        1.517241,
-        1.287356,
-        1.103448,
-        0.952978,
-        0.827586,
-        0.721485,
-        0.630542,
-        0.551724,
-        0.482759,
-        0.421907,
-        0.367816,
-        0.319419,
-        0.275862,
-        0.236453,
-        0.200627,
-        0.167916,
-        0.137931,
-        0.110345,
-        0.084881,
-        0.061303,
-        0.039409,
-        0.019025,
-        0.0
-       ],
-       "style": "alt"
-      }
-     ],
-     "x": [
-      1.0,
-      2.0,
-      3.0,
-      4.0,
-      5.0,
-      6.0,
-      7.0,
-      8.0,
-      9.0,
-      10.0,
-      11.0,
-      12.0,
-      13.0,
-      14.0,
-      15.0,
-      16.0,
-      17.0,
-      18.0,
-      19.0,
-      20.0,
-      21.0,
-      22.0,
-      23.0,
-      24.0,
-      25.0,
-      26.0,
-      27.0,
-      28.0,
-      29.0,
-      30.0
-     ],
-     "xlab": "sample size n",
-     "ylab": "variance of the sample mean",
-     "ymin": 0,
-     "ymax": 17,
-     "caption": "The gap is the factor (N − n)/(N − 1): 1 at n = 1 (no difference with a single draw), 0.5 when n is about half of N, and 0 at n = N, where the sample is the census. At n = 15 the variance without replacement is 0.52 of the variance with replacement."
-    },
-    {
-     "id": "pq-bias",
-     "kind": "chart",
-     "title": "The plain p(1 − p) falls short of P(1 − P)",
-     "alt": "Line chart for a population of 10 units with P = 0.3, against sample size n from 2 to 10. The solid curve is the exact average of p(1 − p) divided by P(1 − P): it starts at 0.556 for n = 2, rises, and reaches 1 only at n = 10, always below 1 before then. The dashed flat line at 1 is the corrected estimator's average divided by P(1 − P).",
-     "at": 5,
-     "type": "line",
-     "series": [
-      {
-       "label": "E[p(1−p)] / (P(1−P))",
-       "y": [
-        0.555556,
-        0.740741,
-        0.833333,
-        0.888889,
-        0.925926,
-        0.952381,
-        0.972222,
-        0.987654,
-        1.0
-       ],
-       "style": "main"
-      },
-      {
-       "label": "corrected estimator, same ratio",
-       "y": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
-       ],
-       "style": "alt"
-      }
-     ],
-     "x": [
-      2.0,
-      3.0,
-      4.0,
-      5.0,
-      6.0,
-      7.0,
-      8.0,
-      9.0,
-      10.0
-     ],
-     "xlab": "sample size n",
-     "ylab": "average divided by the target",
-     "ymin": 0,
-     "ymax": 1.1,
-     "caption": "Exact average over every possible sample. The ratio equals N(n − 1)/(n(N − 1)), e.g. 0.556 at n = 2 and 0.889 at n = 5, so p(1 − p) is biased downward. Multiplying by the inverse of that factor makes the average exactly 1 at every n."
-    },
-    {
-     "id": "hyper-lik",
-     "kind": "chart",
-     "title": "A likelihood with two equal peaks",
-     "alt": "Line chart of the hypergeometric likelihood of the population size N from 70 to 200, for 40 marked units, a sample of 30 and 10 marked in the sample. The curve rises steeply to a flat top near N = 119 and 120 and then declines slowly. A mark at 119.5 says L(119) = L(120).",
-     "at": 7,
-     "type": "line",
-     "series": [
-      {
-       "label": "likelihood L(N), scaled",
-       "y": [
-        0.002606,
-        0.006598,
-        0.014247,
-        0.027162,
-        0.046879,
-        0.074606,
-        0.11103,
-        0.156219,
-        0.209615,
-        0.27011,
-        0.33617,
-        0.405988,
-        0.477639,
-        0.549215,
-        0.618936,
-        0.68523,
-        0.746782,
-        0.80256,
-        0.851813,
-        0.89406,
-        0.929064,
-        0.956799,
-        0.977416,
-        0.991209,
-        0.998578,
-        1.0,
-        0.996005,
-        0.987148,
-        0.973995,
-        0.957104,
-        0.937015,
-        0.914242,
-        0.889266,
-        0.862529,
-        0.834438,
-        0.805358,
-        0.775613,
-        0.745492,
-        0.715246,
-        0.685094,
-        0.65522,
-        0.625783,
-        0.596913,
-        0.568717,
-        0.541282,
-        0.514674,
-        0.488945,
-        0.464132,
-        0.440258,
-        0.417338,
-        0.395375,
-        0.374365,
-        0.354301,
-        0.335165,
-        0.31694,
-        0.299601,
-        0.283124,
-        0.26748,
-        0.252641,
-        0.238575,
-        0.225254,
-        0.212644,
-        0.200716,
-        0.189438,
-        0.17878,
-        0.168712
-       ],
-       "style": "main"
-      }
-     ],
-     "x": [
-      70.0,
-      72.0,
-      74.0,
-      76.0,
-      78.0,
-      80.0,
-      82.0,
-      84.0,
-      86.0,
-      88.0,
-      90.0,
-      92.0,
-      94.0,
-      96.0,
-      98.0,
-      100.0,
-      102.0,
-      104.0,
-      106.0,
-      108.0,
-      110.0,
-      112.0,
-      114.0,
-      116.0,
-      118.0,
-      120.0,
-      122.0,
-      124.0,
-      126.0,
-      128.0,
-      130.0,
-      132.0,
-      134.0,
-      136.0,
-      138.0,
-      140.0,
-      142.0,
-      144.0,
-      146.0,
-      148.0,
-      150.0,
-      152.0,
-      154.0,
-      156.0,
-      158.0,
-      160.0,
-      162.0,
-      164.0,
-      166.0,
-      168.0,
-      170.0,
-      172.0,
-      174.0,
-      176.0,
-      178.0,
-      180.0,
-      182.0,
-      184.0,
-      186.0,
-      188.0,
-      190.0,
-      192.0,
-      194.0,
-      196.0,
-      198.0,
-      200.0
-     ],
-     "xlab": "population size N",
-     "ylab": "likelihood (peak = 1)",
-     "ymin": 0,
-     "ymax": 1.1,
-     "marks": [
-      {
-       "x": 119.5,
-       "label": "L(119) = L(120)"
-      }
-     ],
-     "caption": "The ratio L(N+1)/L(N) exceeds 1 up to N = 118 and falls below 1 from N = 120. At N = 119 it equals 1, so L(119) = L(120) exactly, and both integers maximise the likelihood. The curve is drawn at even N for light data; the tie itself was checked with exact fractions."
-    },
-    {
-     "id": "parts-1",
-     "kind": "anatomy",
-     "title": "The variance of the mean without replacement",
-     "alt": "The formula V(ȳ) = (1 − n/N) S² / n. V(ȳ): uncertainty of the sample mean; (1 − n/N): shrinks as the sample nears a census; S²: population variance, divisor N − 1; n: sample size.",
-     "at": 2,
-     "parts": [
-      {
-       "text": "V(ȳ)",
-       "label": "uncertainty of the sample mean",
-       "tone": "ac"
-      },
-      {
-       "text": "="
-      },
-      {
-       "text": "(1 − n/N)",
-       "label": "shrinks as the sample nears a census",
-       "tone": "ok"
-      },
-      {
-       "text": "S²",
-       "label": "population variance, divisor N − 1",
-       "tone": "och"
-      },
-      {
-       "text": "/"
-      },
-      {
-       "text": "n",
-       "label": "sample size"
-      }
-     ],
-     "caption": "With N = 100, n = 20 and S² = 50, V(ȳ) = 0.8 × 50 ÷ 20 = 2."
-    }
-   ]
-  },
-  {
-   "kind": "worked",
-   "id": "s10s6",
-   "mins": 10,
-   "title": "Worked example: a population of five",
-   "objective": "Calculate both variances for a proportion.",
-   "problem": "A population has N=5 households. Two households have the characteristic of interest, so P=2/5. Draw n=2 observations. Compare the variance of the sample proportion under SRSWR and SRSWOR.",
-   "steps": [
-    {
-     "say": "Write the population proportion and its complement.",
-     "math": "P=2/5=0.4; 1−P=0.6",
-     "why": "The indicator is one for two households and zero for the other three."
-    },
-    {
-     "say": "Under SRSWR, draws are independent Bernoulli(P).",
-     "math": "V(p_WR)=P(1−P)/n=(0.4×0.6)/2=0.12",
-     "why": "The variance of the average of n independent Bernoulli observations is P(1−P)/n."
-    },
-    {
-     "say": "Apply the finite-population correction for SRSWOR.",
-     "math": "V(p_WOR)=0.12×(N−n)/(N−1)=0.12×3/4=0.09",
-     "why": "Without replacement, the sample proportion has the smaller variance."
-    },
-    {
-     "say": "Compare the two results.",
-     "math": "0.09<0.12",
-     "why": "The SRSWOR variance is lower by the factor 3/4. Both estimators remain unbiased for P=0.4."
-    }
-   ],
-   "ask": {
-    "q": "What is the finite-population correction in this example?",
-    "nudge": "(5−2)/(5−1)=3/4."
-   }
-  },
-  {
-   "kind": "recall",
-   "id": "s10s7",
-   "mins": 4,
-   "title": "Retrieve the core formulas",
-   "objective": "Recall design and variance distinctions.",
-   "intro": "Try each prompt before revealing the answer.",
-   "items": [
-    {
-     "q": "Can a unit repeat in SRSWR?",
-     "a": "Yes. Each selected unit is returned before the next draw."
-    },
-    {
-     "q": "Can a unit repeat in SRSWOR?",
-     "a": "No. Selected units are not returned."
-    },
-    {
-     "q": "Are both sample means unbiased?",
-     "a": "Yes, both have expectation Ȳ."
-    },
-    {
-     "q": "SRSWR variance of ȳ?",
-     "a": "σ²_N/n."
-    },
-    {
-     "q": "SRSWOR variance of ȳ?",
-     "a": "(1−n/N)S²/n."
-    },
-    {
-     "q": "What is the FPC?",
-     "a": "(N−n)/(N−1) when comparing with σ²_N/n."
-    }
-   ]
-  },
-  {
-   "kind": "trapcheck",
-   "id": "s10s8",
-   "mins": 6,
-   "title": "Avoid common SRS traps",
-   "objective": "Separate unbiasedness, independence and precision.",
-   "intro": "Judge each statement.",
-   "items": [
-    {
-     "claim": "The sample mean is unbiased under both SRSWR and SRSWOR.",
-     "tf": true,
-     "why": "Both designs give every draw or selected unit the correct population-average expectation."
-    },
-    {
-     "claim": "SRSWR draws are independent.",
-     "tf": true,
-     "why": "Each unit is returned, so the next draw uses the same population composition."
-    },
-    {
-     "claim": "SRSWOR draws are independent.",
-     "tf": false,
-     "why": "The available population changes after each selection; draws are dependent."
-    },
-    {
-     "claim": "SRSWOR always gives a biased sample proportion.",
-     "tf": false,
-     "why": "The sample proportion is unbiased under both designs."
-    },
-    {
-     "claim": "For 1<n<N, the SRSWOR variance is lower for the sample mean.",
-     "tf": true,
-     "why": "The finite-population correction is below one."
-    },
-    {
-     "claim": "If n=N under SRSWOR, the variance is zero.",
-     "tf": true,
-     "why": "A census observes every population unit."
-    }
-   ]
-  },
-  {
-   "kind": "guided",
-   "id": "s10s9",
-   "mins": 8,
-   "title": "Transfer: compare two designs",
-   "objective": "Apply the FPC to a new sample size.",
-   "problem": "A finite population has N=20 units and population variance σ²_N=25. A sample of n=5 is selected. Find the variance of the sample mean under SRSWR and SRSWOR.",
-   "hints": [
-    "For SRSWR, divide σ²_N by n.",
-    "For SRSWOR, multiply the SRSWR variance by (N−n)/(N−1).",
-    "Calculate the two values and compare."
-   ],
-   "answer": "V(ȳ_WR)=25/5=5. V(ȳ_WOR)=5×15/19=75/19≈3.947.",
-   "check": "The without-replacement variance is smaller because 15/19 is less than one.",
-   "solution": [
-    {
-     "say": "Calculate the with-replacement variance.",
-     "math": "V(ȳ_WR)=25/5=5",
-     "why": "The draws are independent and the population variance is 25."
-    },
-    {
-     "say": "Calculate the finite-population correction.",
-     "math": "FPC=(20−5)/(20−1)=15/19",
-     "why": "The correction compares the two sampling designs."
-    },
-    {
-     "say": "Multiply to obtain the without-replacement variance.",
-     "math": "V(ȳ_WOR)=5×15/19=75/19≈3.947",
-     "why": "The result is below five, as expected."
-    }
-   ]
-  },
-  {
-   "kind": "guided",
-   "id": "s10s10",
-   "mins": 8,
-   "title": "Transfer: a sample proportion",
-   "objective": "Apply the two variance formulas to a binary characteristic.",
-   "problem": "A population contains N=8 households, of which 3 have a specified characteristic. A sample of n=2 is drawn. Calculate the variance of the sample proportion under SRSWR and SRSWOR.",
-   "hints": [
-    "Set P=3/8 and calculate P(1−P)/n for SRSWR.",
-    "For SRSWOR, multiply that result by (N−n)/(N−1).",
-    "Keep the exact fractions until the final comparison."
-   ],
-   "answer": "V(p_WR)=(3/8)(5/8)/2=15/128. V(p_WOR)=(15/128)(6/7)=45/448≈0.10045.",
-   "check": "The SRSWOR variance is smaller because the finite-population correction is 6/7.",
-   "solution": [
-    {
-     "say": "Calculate the with-replacement variance.",
-     "math": "V(p_WR)=P(1−P)/n=(3/8)(5/8)/2=15/128",
-     "why": "Each draw is an independent zero-one observation with success probability 3/8."
-    },
-    {
-     "say": "Calculate the finite-population correction.",
-     "math": "FPC=(8−2)/(8−1)=6/7",
-     "why": "There are fewer remaining units after each draw without replacement."
-    },
-    {
-     "say": "Multiply to obtain the without-replacement variance.",
-     "math": "V(p_WOR)=(15/128)(6/7)=45/448≈0.10045",
-     "why": "The correction is below one, so this variance is smaller than 15/128."
-    }
-   ],
-   "ask": {
-    "q": "What remains unchanged when moving from SRSWR to SRSWOR?",
-    "nudge": "The sample proportion remains unbiased for the population proportion."
-   }
-  },
-  {
-   "kind": "theory",
-   "id": "s10s13",
-   "mins": 7,
-   "title": "Choosing a sampling method",
-   "objective": "Match a description of the population to the design that suits it.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "What simple random sampling asks for",
-     "body": "Simple random sampling gives every sample of size n the same chance. It needs a complete list of units, called a frame, and it uses no other information. It works well when the units are much alike."
-    },
-    {
-     "t": "step",
-     "h": "Stratified or cluster? Look at where the variation is",
-     "body": "Stratified: groups that are alike INSIDE and different from each other. Sample some units from EVERY group. The aim is precision.\nCluster: groups that are mixed inside, each like a small copy of the population. Take SOME groups and measure all their units. The aim is lower cost."
-    },
-    {
-     "t": "step",
-     "h": "Systematic and PPS",
-     "body": "Systematic: a random start, then every k-th unit of a list. It is simple and spreads the sample evenly. It goes wrong when the list has a cycle whose length matches k.\nPPS: when units differ greatly in size and the total grows with size, select with probability proportional to size."
-    },
-    {
-     "t": "def",
-     "h": "Methods without known probabilities",
-     "body": "Quota, convenience, judgement and snowball sampling do not give each unit a known, non-zero chance. So there is no design-based standard error, and unbiasedness cannot be claimed however large the sample is."
-    }
-   ],
-   "ask": {
-    "q": "A state has 30 districts, each with rich and poor villages in similar proportions. Travel is expensive. Which design suits it?",
-    "nudge": "Is each district uniform, or a small copy of the state?"
-   },
-   "visuals": [
-    {
-     "id": "line-1",
-     "kind": "compare",
-     "title": "Which design fits?",
-     "alt": "Which design fits?. Simple random: Units much alike; Complete list. Stratified: Groups alike inside; Sample every group; For precision. Cluster: Groups mixed inside; Take some groups whole; For cost.",
-     "cols": [
-      {
-       "h": "Simple random",
-       "tone": "ac",
-       "items": [
-        "Units much alike",
-        "Complete list"
-       ]
-      },
-      {
-       "h": "Stratified",
-       "tone": "ok",
-       "items": [
-        "Groups alike inside",
-        "Sample every group",
-        "For precision"
-       ]
-      },
-      {
-       "h": "Cluster",
-       "tone": "och",
-       "items": [
-        "Groups mixed inside",
-        "Take some groups whole",
-        "For cost"
-       ]
-      }
-     ],
-     "caption": "For a long ordered list, take every k-th unit. When sizes are very unequal, select with probability proportional to size.",
-     "at": 2
-    }
-   ]
-  },
-  {
-   "kind": "theory",
-   "id": "s10s14",
-   "mins": 10,
-   "title": "How large a sample? Precision targets and kurtosis",
-   "objective": "Choose n for a stated precision under SRSWOR, and see why the spread of s² depends on kurtosis.",
-   "blocks": [
-    {
-     "t": "step",
-     "h": "Start from the variance you can accept",
-     "body": "Under SRSWOR, V(ȳ)=(1/n−1/N)S². Ask for V(ȳ)=V and solve. First n₀=S²/V, the size ignoring the finite population, then\nn = n₀/(1+n₀/N) = 1/(1/n₀+1/N).\nThe second line shrinks n₀ because sampling without replacement already gives some information for free.\nExample: S²=400, N=2000, V=4. n₀=100, n=100/1.05=95.24, so take 96. Check: (1/96−1/2000)×400 = 3.67 ≤ 4."
-    },
-    {
-     "t": "formula",
-     "h": "The same idea with a margin of error",
-     "body": "Require P(|ȳ−Ȳ|≤e)=1−α, with z the normal point. Then n₀=z²S²/e² and n=n₀/(1+n₀/N).\nMeaning: e is half the width of the confidence interval. Example: S²=400, e=2, z=1.96, N=2000. n₀=384.16, n=322.26, take 323.\nWhen the sample is small, replace z by the t point with n−1 degrees of freedom (which itself needs n, so iterate)."
-    },
-    {
-     "t": "formula",
-     "h": "Relative error, coefficient of variation and cost",
-     "body": "Relative error r (|ȳ−Ȳ|/Ȳ ≤ r): n₀=z²C²/r² with C=S/Ȳ. For C=0.40, r=5%, z=1.96: n₀=245.9.\nFor a fixed budget with cost C=C₀+C₁n (C₀ the overhead, C₁ per unit), n=(C−C₀)/C₁. Budget 2900, C₀=500, C₁=12 gives n=200.\nIn every case S² comes from a pilot or an earlier survey; the answer is only as good as that guess."
-    },
-    {
-     "t": "formula",
-     "h": "Kurtosis enters when we plan with s²",
-     "body": "s² estimates S², and its variance depends on the shape of the population, not only its spread. For large n, V(s²)≈σ⁴(β₂−1)/n, where β₂=μ₄/σ⁴ is the kurtosis (3 for a normal population).\nRelative to the normal case 2σ⁴/n this is multiplied by (β₂−1)/2, whatever the skewness. β₂=5 doubles the variance of s² and β₂=9 multiplies it by 4. Exactly, for n draws with replacement, V(s²)=[μ₄−(n−3)σ⁴/(n−1)]/n."
-    },
-    {
-     "t": "def",
-     "h": "What to take away",
-     "body": "A heavy-tailed population makes the pilot estimate of S² unreliable, so the computed n is uncertain too. Add a safety margin, or plan with an upper confidence limit on S²."
-    }
-   ],
-   "ask": {
-    "q": "Would a population with a very heavy tail need a larger or smaller safety margin on n?",
-    "nudge": "A heavy tail raises the kurtosis, and the variance of s² grows with it."
-   }
-  },
-  {
-   "kind": "theory",
-   "id": "s10s15",
-   "mins": 9,
-   "title": "Inverse sampling and several classes",
-   "objective": "Estimate a proportion when the sample size is not fixed, and extend the proportion formulas to more than two classes.",
-   "blocks": [
-    {
-     "t": "def",
-     "h": "Inverse (negative binomial) sampling",
-     "body": "Draw units one at a time with replacement, and stop at the m-th success. The sample size n is now random: P(n)=C(n−1,m−1)Pᵐ Q^(n−m), n=m, m+1, …\nUse it for rare attributes, where a fixed n may catch no success at all."
-    },
-    {
-     "t": "formula",
-     "h": "The natural estimator is biased; (m−1)/(n−1) is not",
-     "body": "m/n is biased upward. The estimator P̂=(m−1)/(n−1) is exactly unbiased: E(P̂)=P. An unbiased estimate of its variance is P̂(1−P̂)/(n−2).\nChecked by summing the distribution for m=4, P=0.3: E(P̂)=0.3000 and Var(P̂)=0.022847, equal to the mean of P̂(1−P̂)/(n−2); the mean of m/n is 0.3565.\nThe m−1 removes the fact that the last draw is certain to be a success."
-    },
-    {
-     "t": "formula",
-     "h": "Several classes",
-     "body": "With k classes and class proportions P_i (Q_i=1−P_i), the sample proportion p_i has\nV(p_i)=((N−n)/(N−1))·P_iQ_i/n under SRSWOR and P_iQ_i/n with replacement.\nIt is the two-class result applied to one class against the rest. The covariance of two classes is negative: Cov(p_i,p_j)=−P_iP_j/n with replacement.\nExample: a population of 6 with classes 3, 2 and 1 units, n=3. For the first class P=0.5, and the variance is (3/5)(0.25)/3=0.05 without replacement and 0.0833 with replacement (checked by listing all samples)."
-    }
-   ],
-   "ask": {
-    "q": "In inverse sampling, what is random: the sample size or the number of successes?",
-    "nudge": "You fix m and wait for the m-th success."
-   }
-  },
-  {
-   "kind": "summary",
-   "id": "s10s11",
-   "mins": 5,
-   "title": "SRSWR and SRSWOR checklist",
-   "objective": "Summarise the comparison.",
-   "body": [
-    "SRSWR returns each selected unit before the next draw. Repeats are possible and draws are independent.",
-    "SRSWOR keeps selected units out. Repeats are impossible and draws are dependent.",
-    "The sample mean and sample proportion are unbiased under both designs.",
-    "Using σ²_N=(1/N)Σ(y_i−Ȳ)², V(ȳ_WR)=σ²_N/n and V(ȳ_WOR)=[(N−n)/(N−1)]σ²_N/n.",
-    "Equivalently, with S²=(1/(N−1))Σ(y_i−Ȳ)², V(ȳ_WOR)=(1−n/N)S²/n.",
-    "For 1≤n<N, the FPC is at most one; it equals one at n=1 and is below one when n>1. A census (n=N) has zero sampling variance under SRSWOR."
-   ],
-   "ask": {
-    "q": "What are the two formulas you should write before comparing precision?",
-    "nudge": "Write the SRSWR variance and the SRSWOR variance with its finite-population correction."
-   },
-   "visuals": [
-    {
-     "id": "sumflow",
-     "kind": "flow",
-     "title": "Which variance of ȳ?",
-     "alt": "Decision diagram. Are units returned after each draw? If yes: σ²/n, where σ² has divisor N. Is n/N very small? If yes: S²/n is close enough. Otherwise: (1 − n/N)S²/n.",
-     "nodes": [
-      {
-       "id": "q0",
-       "r": 0,
-       "c": 0,
-       "label": "Are units returned after each draw?",
-       "kind": "decision"
-      },
-      {
-       "id": "a0",
-       "r": 1,
-       "c": 1,
-       "label": "σ²/n, where σ² has divisor N",
-       "kind": "end"
-      },
-      {
-       "id": "q1",
-       "r": 1,
-       "c": 0,
-       "label": "Is n/N very small?",
-       "kind": "decision"
-      },
-      {
-       "id": "a1",
-       "r": 2,
-       "c": 1,
-       "label": "S²/n is close enough",
-       "kind": "end"
-      },
-      {
-       "id": "z",
-       "r": 2,
-       "c": 0,
-       "label": "(1 − n/N)S²/n",
-       "kind": "end"
-      }
-     ],
-     "edges": [
-      {
-       "from": "q0",
-       "to": "a0",
-       "label": "yes"
-      },
-      {
-       "from": "q0",
-       "to": "q1",
-       "label": "no"
-      },
-      {
-       "from": "q1",
-       "to": "a1",
-       "label": "yes"
-      },
-      {
-       "from": "q1",
-       "to": "z",
-       "label": "no"
-      }
-     ],
-     "caption": "N = 100, n = 20, S² = 50, so σ² = 49.5. With replacement 2.475; without replacement 2."
-    }
-   ]
-  },
-  {
-   "kind": "quiz",
-   "id": "s10s12",
-   "mins": 4,
-   "title": "Mastery check",
-   "objective": "Demonstrate independent command of SRSWR and SRSWOR.",
-   "setId": "sampling_t10_mastery"
-  }
- ],
- "revision": {
-  "sheet": [
-   "SRSWR: return each unit; repeats possible; independent draws.",
-   "SRSWOR: do not return; no repeats; dependent draws.",
-   "Both designs: E(ȳ)=Ȳ and E(p)=P.",
-   "σ²_N=(1/N)Σ(y_i−Ȳ)²; S²=(1/(N−1))Σ(y_i−Ȳ)².",
-   "V(ȳ_WR)=σ²_N/n.",
-   "V(ȳ_WOR)=(1−n/N)S²/n=[(N−n)/(N−1)]σ²_N/n.",
-   "FPC is at most one for 1≤n<N; it equals one at n=1 and is zero at a census.",
-   "For a zero-one variable, the sample mean is the sample proportion.",
-   "SRSWR permits repeated units; SRSWOR does not.",
-   "Sample size for variance V: n₀=S²/V, n=n₀/(1+n₀/N); margin of error e: n₀=z²S²/e²; relative error r: n₀=z²C²/r². Example S²=400, N=2000, V=4 gives n=96.",
-   "Kurtosis β₂ multiplies V(s²) by (β₂−1)/2 relative to the normal case.",
-   "Inverse sampling to m successes: P̂=(m−1)/(n−1) is unbiased, with variance estimate P̂(1−P̂)/(n−2). Several classes: V(p_i)=((N−n)/(N−1))P_iQ_i/n under SRSWOR."
+  "objectives": [
+    "Distinguish simple random sampling with replacement (SRSWR) from without replacement (SRSWOR).",
+    "Calculate the probability of a sample or ordered sequence under each design.",
+    "Show that the sample mean and sample proportion are unbiased under both designs.",
+    "Derive the variance of the sample mean under SRSWR and SRSWOR.",
+    "Apply and interpret the finite-population correction.",
+    "Compare the two designs in a small numerical example."
   ],
-  "cards": [
-   [
-    "SRSWR",
-    "Replacement; independent draws"
-   ],
-   [
-    "SRSWOR",
-    "No replacement; distinct units"
-   ],
-   [
-    "Unbiasedness",
-    "Both sample means are unbiased"
-   ],
-   [
-    "WR variance",
-    "σ²_N/n"
-   ],
-   [
-    "WOR variance",
-    "(1−n/N)S²/n"
-   ],
-   [
-    "FPC",
-    "(N−n)/(N−1) against σ²_N/n"
-   ]
+  "prereq": [
+    {
+      "id": "p1",
+      "name": "Population and sample mean",
+      "why": "The estimator is the arithmetic mean of the selected observations."
+    },
+    {
+      "id": "p2",
+      "name": "Expectation and variance",
+      "why": "Unbiasedness and precision are assessed using expectation and variance."
+    },
+    {
+      "id": "p3",
+      "name": "Indicator variables and proportions",
+      "why": "A sample proportion is the average of zero-one indicators."
+    }
   ],
-  "tricks": [
-   "Identify replacement status before choosing a formula.",
-   "Use the variance convention shown in the question.",
-   "For a sample proportion, treat each observation as a zero-one variable.",
-   "Check n=1: the two designs have the same variance because the FPC equals one."
+  "traps": [
+    "With replacement, the same unit can be selected more than once; the sample is a sequence of draws and repeats count.",
+    "Without replacement, every selected unit is distinct.",
+    "Both sample means are unbiased for the finite-population mean.",
+    "SRSWR draws are independent; SRSWOR draws are dependent.",
+    "For SRSWOR, match the correction to the variance: (N−n)/(N−1) goes with σ²_N (denominator N), and (1−n/N) goes with S² (denominator N−1).",
+    "Do not say the variance reduction makes the SRSWOR estimator biased; expectation and variance are separate properties.",
+    "When n=1, the two variance expressions agree; when n=N, SRSWOR is a census and its variance is zero."
   ],
-  "shortcuts": [
-   "Both designs are unbiased; variance is the distinguishing property.",
-   "For SRSWOR, multiply the matching SRSWR variance by the FPC.",
-   "For a proportion, replace the population variance by P(1−P) with the matching FPC convention."
+  "howto": "First identify whether a selected unit can appear again. Write the population values and the sampling design. For unbiasedness, use symmetry: every draw or sampled unit has the population mean as its expectation. For variance, use σ²_pop=N⁻¹Σ(y_i−Ȳ)² for SRSWR, or S²=(N−1)⁻¹Σ(y_i−Ȳ)² for SRSWOR. Then V(ȳ_WR)=σ²_pop/n and V(ȳ_WOR)=(1−n/N)S²/n. Equivalently, V(ȳ_WOR)=((N−n)/(N−1))σ²_pop/n. State the variance convention before substituting.",
+  "scenes": [
+    {
+      "kind": "foundation",
+      "id": "s10s1",
+      "mins": 7,
+      "title": "A finite population and a sample",
+      "objective": "Set up the quantities used in both designs.",
+      "body": [
+        "Suppose a finite population contains N fixed values y₁,…,y_N. Its population mean is Ȳ=(1/N)Σy_i. We want to estimate this mean by selecting n observations.",
+        "A sample mean is ȳ=(1/n)Σ of the n observed values. The sampling design determines which samples can occur and how likely they are.",
+        "The population values are fixed. The estimator is random because a different sample can be selected on another repetition of the design."
+      ],
+      "items": [
+        {
+          "ask": "What does N represent?",
+          "recall": "The number of units in the population.",
+          "refresh": [
+            "A finite population contains N distinct units, each with a fixed value y_i for the variable being studied.",
+            "The population total is the sum of all these fixed values, and the population mean is that total divided by N.",
+            "For example, if the five household values are 2, 3, 4, 5 and 6, the population mean is 4; this target does not change when a sample is drawn."
+          ]
+        },
+        {
+          "ask": "What does n represent?",
+          "recall": "The number of draws or observations in the sample.",
+          "refresh": [
+            "The sample size n tells us how many observations are collected in one repetition of the sampling procedure.",
+            "Under sampling with replacement, n counts draws even if the same unit is selected more than once.",
+            "Under sampling without replacement, all n observations are distinct population units, so n cannot exceed N."
+          ]
+        },
+        {
+          "ask": "What is the population mean?",
+          "recall": "Ȳ=Σy_i/N.",
+          "refresh": [
+            "To calculate the population mean, add the values of every unit in the finite population.",
+            "Divide this population total by N, the number of units; do not divide by the sample size.",
+            "The sample mean uses only the selected observations and varies from one possible sample to another, while the population mean remains fixed."
+          ]
+        }
+      ],
+      "ask": {
+        "q": "Why is the sample mean random if the population is fixed?",
+        "nudge": "Different samples can produce different observed averages."
+      }
+    },
+    {
+      "kind": "intuition",
+      "id": "s10s2",
+      "mins": 7,
+      "title": "Two ways to draw the sample",
+      "objective": "Explain replacement using a simple analogy.",
+      "body": [
+        "Imagine drawing numbered household cards from a box. With replacement, return each card before the next draw. A household can therefore appear more than once.",
+        "Without replacement, keep each drawn card outside the box. No household can appear twice in the sample.",
+        "Both are probability sampling designs. The difference changes the dependence between draws and the variance, not the target population mean."
+      ],
+      "scenario": {
+        "teaser": "Five household cards",
+        "title": "What happens after the first draw?",
+        "uses": "With and without replacement",
+        "body": [
+          "There are five cards labelled 1, 2, 3, 4 and 5, one for each household. We draw two cards to represent a sample of size two.",
+          "If card 2 is drawn first and returned to the box, the second draw can again be card 2. The ordered sequence (2,2) is possible under sampling with replacement.",
+          "If card 2 is kept out after the first draw, the second draw must be one of the other four cards. The sequence (2,2) is impossible under sampling without replacement."
+        ],
+        "heads": [
+          "The situation",
+          "Put the card back",
+          "Keep it out"
+        ],
+        "q": "Which design permits the same household to be selected twice?",
+        "answer": "SRSWR, because the selected unit is returned before the next draw."
+      },
+      "ask": {
+        "q": "What is the key operational difference?",
+        "nudge": "Return the selected unit or keep it out."
+      },
+      "visuals": [
+        {
+          "id": "mean-pmf",
+          "kind": "chart",
+          "title": "Same centre, different spread",
+          "alt": "Bar chart of the probability of each possible sample mean when 3 values are drawn from the population 1 to 6. Solid bars: with replacement, spread widely with variance 0.972. Dashed bars: without replacement, bunched closer to the centre 3.5 with variance 0.583. Both are centred at 3.5.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "with replacement",
+              "y": [
+                0.00463,
+                0.013889,
+                0.027778,
+                0.046296,
+                0.069444,
+                0.097222,
+                0.115741,
+                0.125,
+                0.125,
+                0.115741,
+                0.097222,
+                0.069444,
+                0.046296,
+                0.027778,
+                0.013889,
+                0.00463
+              ],
+              "style": "main"
+            },
+            {
+              "label": "without replacement",
+              "y": [
+                0.0,
+                0.0,
+                0.0,
+                0.05,
+                0.05,
+                0.1,
+                0.15,
+                0.15,
+                0.15,
+                0.15,
+                0.1,
+                0.05,
+                0.05,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            1.333333,
+            1.666667,
+            2.0,
+            2.333333,
+            2.666667,
+            3.0,
+            3.333333,
+            3.666667,
+            4.0,
+            4.333333,
+            4.666667,
+            5.0,
+            5.333333,
+            5.666667,
+            6.0
+          ],
+          "xlabels": [
+            "1.0",
+            "1.33",
+            "1.67",
+            "2.0",
+            "2.33",
+            "2.67",
+            "3.0",
+            "3.33",
+            "3.67",
+            "4.0",
+            "4.33",
+            "4.67",
+            "5.0",
+            "5.33",
+            "5.67",
+            "6.0"
+          ],
+          "xlab": "sample mean",
+          "ylab": "probability",
+          "ymin": 0,
+          "ymax": 0.2,
+          "caption": "Both designs average to 3.5, so both are unbiased. Without replacement the extreme means (all small or all large values) are less likely, so the variance falls from 0.972 to 0.583: a variance ratio of 0.6, a standard-error ratio of 0.775."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s10s3",
+      "mins": 10,
+      "title": "Probability of selection",
+      "objective": "Compare probabilities under the two designs.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "SRS with replacement",
+          "body": "Each draw independently selects one of N units with probability 1/N. An ordered sequence of n draws has probability (1/N)^n. Repeated units are allowed."
+        },
+        {
+          "t": "def",
+          "h": "SRS without replacement",
+          "body": "The first draw has N possible units, the second has N−1, and so on. Each ordered sequence of n distinct units has probability 1/[N(N−1)…(N−n+1)]."
+        },
+        {
+          "t": "formula",
+          "h": "Number of possible samples",
+          "body": "For SRSWR there are N^n ordered draw sequences. For SRSWOR there are N(N−1)…(N−n+1) ordered sequences, or C(N,n) unordered subsets when order is ignored.\nFor N = 6 and n = 3, each set of three units appears in 3 × 2 × 1 = 6 orders. So the 6 × 5 × 4 = 120 ordered sequences make 120/6 = 20 unordered sets."
+        },
+        {
+          "t": "note",
+          "h": "Keep the sample space clear",
+          "body": "A sample may be treated as an ordered sequence of draws or as an unordered set. State which interpretation is being used before counting probabilities."
+        }
+      ],
+      "ask": {
+        "q": "Can the ordered sequence 2,2,5 occur under SRSWOR?",
+        "nudge": "No. A unit cannot be selected twice without replacement."
+      },
+      "visuals": [
+        {
+          "id": "wr-vs-wor",
+          "kind": "compare",
+          "title": "Counting samples: with and without replacement",
+          "alt": "Two columns comparing with replacement, which has N to the power n ordered sequences and allows repeats, with without replacement, which has N times N minus 1 and so on ordered sequences or C(N, n) unordered sets, and no repeats.",
+          "at": 2,
+          "cols": [
+            {
+              "h": "With replacement",
+              "tone": "ac",
+              "items": [
+                "N^n ordered sequences (for N = 6, n = 3: 216).",
+                "Each has probability (1/N)^n.",
+                "A unit can repeat.",
+                "Draws are independent."
+              ]
+            },
+            {
+              "h": "Without replacement",
+              "tone": "ok",
+              "items": [
+                "N(N−1)…(N−n+1) ordered sequences (120).",
+                "C(N, n) unordered sets (20).",
+                "No repeats.",
+                "Draws are dependent."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s10s4",
+      "mins": 10,
+      "title": "Why both sample means are unbiased",
+      "objective": "Show unbiasedness for both designs.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Unbiasedness",
+          "body": "An estimator is unbiased when its expectation over repeated samples equals the fixed population parameter. We check E(ȳ)=Ȳ."
+        },
+        {
+          "t": "formula",
+          "h": "With replacement",
+          "body": "Each draw Y_j is uniform over the N population values, so E(Y_j)=Ȳ. Therefore E(ȳ)=E[(Y₁+…+Y_n)/n]=Ȳ."
+        },
+        {
+          "t": "formula",
+          "h": "Without replacement",
+          "body": "Every population unit has inclusion probability n/N. The sample mean is (1/n)Σ I_i y_i. Hence E(ȳ)=(1/n)Σ(n/N)y_i=Ȳ.\nAll N units are equally likely to be included, and exactly n units are included. Therefore their equal inclusion probabilities must add to n, making each one n/N.\nI_i is an indicator: it is 1 when unit i is selected and 0 otherwise. Thus I_i y_i contributes y_i if selected and contributes zero if not."
+        },
+        {
+          "t": "note",
+          "h": "The same conclusion for a proportion",
+          "body": "For a characteristic coded 1 if present and 0 otherwise, the sample proportion is a sample mean of zero-one values. It is unbiased under both SRSWR and SRSWOR."
+        }
+      ],
+      "ask": {
+        "q": "Does sampling without replacement make the sample mean biased?",
+        "nudge": "No. Its expectation still equals the population mean."
+      },
+      "scenario": {
+        "teaser": "A small population with different values",
+        "title": "Unbiasedness does not depend on replacement",
+        "uses": "Unbiased sample mean",
+        "body": [
+          "Consider a fixed population with values 2, 4 and 6. The population mean is Ȳ=(2+4+6)/3=4. The aim is to estimate this same fixed mean under two different sampling rules.",
+          "Under SRSWR, each draw has expected value 4 because every population unit is equally likely on every draw. The draws may repeat, but averaging them still gives expectation 4.",
+          "Under SRSWOR, each unit has inclusion probability n/N. The expected sample total is therefore nȲ, and dividing by n gives E(ȳ)=Ȳ. The sample mean is unbiased under this design too.",
+          "Thus replacement status does not decide unbiasedness in this example. It changes the joint behaviour of the observations and therefore the variance of the sample mean."
+        ],
+        "heads": [
+          "The situation",
+          "With replacement",
+          "Without replacement",
+          "What replacement does change"
+        ],
+        "q": "What changes between the designs if both sample means are unbiased?",
+        "answer": "Their variances differ because replacement changes dependence between draws."
+      },
+      "visuals": [
+        {
+          "id": "play-1",
+          "kind": "chart",
+          "title": "Take bigger samples from {2, 4, 6, 8, 10}: the centre stays, the spread falls",
+          "alt": "Four bars. The average of all possible sample means is 6 for both methods at every n. The spread of those means falls from 2.83 to 1.26 with replacement and to 0 without replacement at n = 5.",
+          "at": 2,
+          "type": "bar",
+          "series": [
+            {
+              "label": "with replacement",
+              "y": [
+                6.0,
+                2.828427
+              ],
+              "style": "main"
+            },
+            {
+              "label": "without replacement",
+              "y": [
+                6.0,
+                2.828427
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0
+          ],
+          "frames": [
+            {
+              "label": "n = 1",
+              "series": [
+                {
+                  "y": [
+                    6.0,
+                    2.828427
+                  ]
+                },
+                {
+                  "y": [
+                    6.0,
+                    2.828427
+                  ]
+                }
+              ],
+              "note": "Average of all sample means: 6 and 6. Spread: 2.83 and 2.83."
+            },
+            {
+              "label": "n = 2",
+              "series": [
+                {
+                  "y": [
+                    6.0,
+                    2.0
+                  ]
+                },
+                {
+                  "y": [
+                    6.0,
+                    1.732051
+                  ]
+                }
+              ],
+              "note": "Average of all sample means: 6 and 6. Spread: 2 and 1.73."
+            },
+            {
+              "label": "n = 3",
+              "series": [
+                {
+                  "y": [
+                    6.0,
+                    1.632993
+                  ]
+                },
+                {
+                  "y": [
+                    6.0,
+                    1.154701
+                  ]
+                }
+              ],
+              "note": "Average of all sample means: 6 and 6. Spread: 1.63 and 1.15."
+            },
+            {
+              "label": "n = 4",
+              "series": [
+                {
+                  "y": [
+                    6.0,
+                    1.414214
+                  ]
+                },
+                {
+                  "y": [
+                    6.0,
+                    0.707107
+                  ]
+                }
+              ],
+              "note": "Average of all sample means: 6 and 6. Spread: 1.41 and 0.71."
+            },
+            {
+              "label": "n = 5",
+              "series": [
+                {
+                  "y": [
+                    6.0,
+                    1.264911
+                  ]
+                },
+                {
+                  "y": [
+                    6.0,
+                    0.0
+                  ]
+                }
+              ],
+              "note": "Average of all sample means: 6 and 6. Spread: 1.26 and 0."
+            }
+          ],
+          "xlabels": [
+            "average of the sample means",
+            "spread (sd) of the sample means"
+          ],
+          "ylab": "value",
+          "ymin": 0,
+          "ymax": 6.6,
+          "caption": "Computed by listing every possible sample. Unbiased means the average is right for every n. It says nothing about the spread, and there drawing without replacement wins."
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s10s5",
+      "mins": 11,
+      "title": "Variance and the finite-population correction",
+      "objective": "Derive and compare the variance formulas.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Population variance convention",
+          "body": "Let σ²_N=(1/N)Σ(y_i−Ȳ)². Let S²=(1/(N−1))Σ(y_i−Ȳ)². Thus S²=Nσ²_N/(N−1). Always identify which convention is used."
+        },
+        {
+          "t": "formula",
+          "h": "SRSWR variance",
+          "body": "The draws are independent, each with variance σ²_N. Therefore V(ȳ_WR)=σ²_N/n."
+        },
+        {
+          "t": "formula",
+          "h": "SRSWOR variance",
+          "body": "The draws are dependent because a selected unit is not returned. The sample mean variance is V(ȳ_WOR)=(1−n/N)S²/n."
+        },
+        {
+          "t": "formula",
+          "h": "Same variance convention",
+          "body": "Substitute S²=Nσ²_N/(N−1): V(ȳ_WOR)=[(N−n)/(N−1)]σ²_N/n.\nIn words: This is the usual σ²/n multiplied by a correction that shrinks to 0 when the whole population is taken."
+        },
+        {
+          "t": "note",
+          "h": "Finite-population correction",
+          "body": "The factor (N−n)/(N−1) is at most 1 for 1≤n<N. It equals 1 when n=1 and is strictly below 1 when n>1. At n=N, the census variance is zero. Without replacement, two different draws have covariance −σ²_N/(N−1): a high value on one draw leaves slightly lower values for the others. Adding the n variances and n(n−1) covariances and dividing by n² gives (σ²_N/n)(N−n)/(N−1)."
+        },
+        {
+          "t": "def",
+          "h": "An unbiased estimator of P(1−P)",
+          "body": "For SRSWOR, E(p)=P and Var(p)=[(N−n)/(N−1)]·P(1−P)/n. Since p(1−p)=p−p², E[p(1−p)]=E(p)−E(p²)=P−{Var(p)+P²}=P(1−P)−Var(p). Substituting the variance gives E[p(1−p)]=[N(n−1)/(n(N−1))]P(1−P). Therefore, for n>1, an unbiased estimator of P(1−P) is [n(N−1)/(N(n−1))]p(1−p). The finite-population correction here is essential; p(1−p) by itself is biased downward for this target."
+        },
+        {
+          "t": "def",
+          "h": "Using one known population unit to estimate the total",
+          "body": "Suppose y₁ is known exactly. Draw an SRSWOR sample of size n from the other N − 1 units, with sample mean ȳ₀, and use\n    t₂ = y₁ + (N − 1)ȳ₀\nThis is unbiased for the total: the known unit is added exactly, and the sample mean estimates the mean of the rest.\nCompare it with t₁ = Nȳ from an ordinary SRSWOR sample of size n from all N units:\n    Var(t₁) = N²σ²(N − n)/[n(N − 1)]\n    Var(t₂) ≤ Var(t₁)\nKnowing one unit can only help. In the second design, use N − 1 for both the frame size and the finite-population correction."
+        },
+        {
+          "t": "def",
+          "h": "Hypergeometric likelihood when the population size is unknown",
+          "body": "A population has N units, N unknown, of which m are marked. An SRSWOR sample of size n contains x marked units. The hypergeometric likelihood, as a function of N, is\n    L(N) ∝ C(N − m, n − x)/C(N, n), with N ≥ m + n − x\nN is a whole number, so do not differentiate. Compare neighbours instead, using R(N) = L(N + 1)/L(N). The likelihood rises while R > 1 and falls once R < 1.\nIn the CSIR example m = 40, n = 30 and x = 10. There R(N) − 1 has the sign of 119 − N, so L(120) = L(119) and both are maximisers. Using the binomial-coefficient ratios gives R(N)=[(N−39)(N−29)]/[(N−59)(N+1)]. Its difference from 1 has the sign of 119−N, so likelihood rises up to 119, ties at 119 and 120, then falls.\nA discrete likelihood can have more than one MLE. Report them all, and check the supplied key independently."
+        }
+      ],
+      "ask": {
+        "q": "Why is the SRSWOR variance smaller for 1<n<N?",
+        "nudge": "Its variance is the SRSWR variance multiplied by a factor less than one."
+      },
+      "flow": {
+        "title": "Compare the sampling designs",
+        "alt": "Identify replacement status, establish the sample space, select the matching expectation and variance formula, and compare precision.",
+        "nodes": [
+          {
+            "id": "a",
+            "r": 0,
+            "c": 1,
+            "label": "Identify replacement status",
+            "kind": "start"
+          },
+          {
+            "id": "b",
+            "r": 1,
+            "c": 1,
+            "label": "Write the sample space",
+            "kind": "step"
+          },
+          {
+            "id": "c",
+            "r": 2,
+            "c": 1,
+            "label": "Check unbiasedness",
+            "kind": "step"
+          },
+          {
+            "id": "d",
+            "r": 3,
+            "c": 1,
+            "label": "Choose the variance formula",
+            "kind": "step"
+          },
+          {
+            "id": "e",
+            "r": 4,
+            "c": 1,
+            "label": "Apply the FPC and compare",
+            "kind": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "e"
+          }
+        ],
+        "note": "The replacement rule determines whether draws are independent and which variance formula applies."
+      },
+      "visuals": [
+        {
+          "id": "fpc-curve",
+          "kind": "chart",
+          "title": "Without replacement the variance reaches zero at n = N",
+          "alt": "Line chart of the variance of the sample mean against n from 1 to 30, with N = 30 and σ² = 16. The solid curve (with replacement) is 16/n, falling slowly. The dashed curve (without replacement) equals it at n = 1 and falls faster, reaching exactly 0 at n = 30.",
+          "at": 4,
+          "type": "line",
+          "series": [
+            {
+              "label": "with replacement, σ²/n",
+              "y": [
+                16.0,
+                8.0,
+                5.333333,
+                4.0,
+                3.2,
+                2.666667,
+                2.285714,
+                2.0,
+                1.777778,
+                1.6,
+                1.454545,
+                1.333333,
+                1.230769,
+                1.142857,
+                1.066667,
+                1.0,
+                0.941176,
+                0.888889,
+                0.842105,
+                0.8,
+                0.761905,
+                0.727273,
+                0.695652,
+                0.666667,
+                0.64,
+                0.615385,
+                0.592593,
+                0.571429,
+                0.551724,
+                0.533333
+              ],
+              "style": "main"
+            },
+            {
+              "label": "without replacement, (N − n)/(N − 1) · σ²/n",
+              "y": [
+                16.0,
+                7.724138,
+                4.965517,
+                3.586207,
+                2.758621,
+                2.206897,
+                1.812808,
+                1.517241,
+                1.287356,
+                1.103448,
+                0.952978,
+                0.827586,
+                0.721485,
+                0.630542,
+                0.551724,
+                0.482759,
+                0.421907,
+                0.367816,
+                0.319419,
+                0.275862,
+                0.236453,
+                0.200627,
+                0.167916,
+                0.137931,
+                0.110345,
+                0.084881,
+                0.061303,
+                0.039409,
+                0.019025,
+                0.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ],
+          "xlab": "sample size n",
+          "ylab": "variance of the sample mean",
+          "ymin": 0,
+          "ymax": 17,
+          "caption": "The gap is the factor (N − n)/(N − 1): 1 at n = 1 (no difference with a single draw), 0.5 when n is about half of N, and 0 at n = N, where the sample is the census. At n = 15 the variance without replacement is 0.52 of the variance with replacement."
+        },
+        {
+          "id": "pq-bias",
+          "kind": "chart",
+          "title": "The plain p(1 − p) falls short of P(1 − P)",
+          "alt": "Line chart for a population of 10 units with P = 0.3, against sample size n from 2 to 10. The solid curve is the exact average of p(1 − p) divided by P(1 − P): it starts at 0.556 for n = 2, rises, and reaches 1 only at n = 10, always below 1 before then. The dashed flat line at 1 is the corrected estimator's average divided by P(1 − P).",
+          "at": 5,
+          "type": "line",
+          "series": [
+            {
+              "label": "E[p(1−p)] / (P(1−P))",
+              "y": [
+                0.555556,
+                0.740741,
+                0.833333,
+                0.888889,
+                0.925926,
+                0.952381,
+                0.972222,
+                0.987654,
+                1.0
+              ],
+              "style": "main"
+            },
+            {
+              "label": "corrected estimator, same ratio",
+              "y": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "style": "alt"
+            }
+          ],
+          "x": [
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0
+          ],
+          "xlab": "sample size n",
+          "ylab": "average divided by the target",
+          "ymin": 0,
+          "ymax": 1.1,
+          "caption": "Exact average over every possible sample. The ratio equals N(n − 1)/(n(N − 1)), e.g. 0.556 at n = 2 and 0.889 at n = 5, so p(1 − p) is biased downward. Multiplying by the inverse of that factor makes the average exactly 1 at every n."
+        },
+        {
+          "id": "hyper-lik",
+          "kind": "chart",
+          "title": "A likelihood with two equal peaks",
+          "alt": "Line chart of the hypergeometric likelihood of the population size N from 70 to 200, for 40 marked units, a sample of 30 and 10 marked in the sample. The curve rises steeply to a flat top near N = 119 and 120 and then declines slowly. A mark at 119.5 says L(119) = L(120).",
+          "at": 7,
+          "type": "line",
+          "series": [
+            {
+              "label": "likelihood L(N), scaled",
+              "y": [
+                0.002606,
+                0.006598,
+                0.014247,
+                0.027162,
+                0.046879,
+                0.074606,
+                0.11103,
+                0.156219,
+                0.209615,
+                0.27011,
+                0.33617,
+                0.405988,
+                0.477639,
+                0.549215,
+                0.618936,
+                0.68523,
+                0.746782,
+                0.80256,
+                0.851813,
+                0.89406,
+                0.929064,
+                0.956799,
+                0.977416,
+                0.991209,
+                0.998578,
+                1.0,
+                0.996005,
+                0.987148,
+                0.973995,
+                0.957104,
+                0.937015,
+                0.914242,
+                0.889266,
+                0.862529,
+                0.834438,
+                0.805358,
+                0.775613,
+                0.745492,
+                0.715246,
+                0.685094,
+                0.65522,
+                0.625783,
+                0.596913,
+                0.568717,
+                0.541282,
+                0.514674,
+                0.488945,
+                0.464132,
+                0.440258,
+                0.417338,
+                0.395375,
+                0.374365,
+                0.354301,
+                0.335165,
+                0.31694,
+                0.299601,
+                0.283124,
+                0.26748,
+                0.252641,
+                0.238575,
+                0.225254,
+                0.212644,
+                0.200716,
+                0.189438,
+                0.17878,
+                0.168712
+              ],
+              "style": "main"
+            }
+          ],
+          "x": [
+            70.0,
+            72.0,
+            74.0,
+            76.0,
+            78.0,
+            80.0,
+            82.0,
+            84.0,
+            86.0,
+            88.0,
+            90.0,
+            92.0,
+            94.0,
+            96.0,
+            98.0,
+            100.0,
+            102.0,
+            104.0,
+            106.0,
+            108.0,
+            110.0,
+            112.0,
+            114.0,
+            116.0,
+            118.0,
+            120.0,
+            122.0,
+            124.0,
+            126.0,
+            128.0,
+            130.0,
+            132.0,
+            134.0,
+            136.0,
+            138.0,
+            140.0,
+            142.0,
+            144.0,
+            146.0,
+            148.0,
+            150.0,
+            152.0,
+            154.0,
+            156.0,
+            158.0,
+            160.0,
+            162.0,
+            164.0,
+            166.0,
+            168.0,
+            170.0,
+            172.0,
+            174.0,
+            176.0,
+            178.0,
+            180.0,
+            182.0,
+            184.0,
+            186.0,
+            188.0,
+            190.0,
+            192.0,
+            194.0,
+            196.0,
+            198.0,
+            200.0
+          ],
+          "xlab": "population size N",
+          "ylab": "likelihood (peak = 1)",
+          "ymin": 0,
+          "ymax": 1.1,
+          "marks": [
+            {
+              "x": 119.5,
+              "label": "L(119) = L(120)"
+            }
+          ],
+          "caption": "The ratio L(N+1)/L(N) exceeds 1 up to N = 118 and falls below 1 from N = 120. At N = 119 it equals 1, so L(119) = L(120) exactly, and both integers maximise the likelihood. The curve is drawn at even N for light data; the tie itself was checked with exact fractions."
+        },
+        {
+          "id": "parts-1",
+          "kind": "anatomy",
+          "title": "The variance of the mean without replacement",
+          "alt": "The formula V(ȳ) = (1 − n/N) S² / n. V(ȳ): uncertainty of the sample mean; (1 − n/N): shrinks as the sample nears a census; S²: population variance, divisor N − 1; n: sample size.",
+          "at": 2,
+          "parts": [
+            {
+              "text": "V(ȳ)",
+              "label": "uncertainty of the sample mean",
+              "tone": "ac"
+            },
+            {
+              "text": "="
+            },
+            {
+              "text": "(1 − n/N)",
+              "label": "shrinks as the sample nears a census",
+              "tone": "ok"
+            },
+            {
+              "text": "S²",
+              "label": "population variance, divisor N − 1",
+              "tone": "och"
+            },
+            {
+              "text": "/"
+            },
+            {
+              "text": "n",
+              "label": "sample size"
+            }
+          ],
+          "caption": "With N = 100, n = 20 and S² = 50, V(ȳ) = 0.8 × 50 ÷ 20 = 2."
+        }
+      ]
+    },
+    {
+      "kind": "worked",
+      "id": "s10s6",
+      "mins": 10,
+      "title": "Worked example: a population of five",
+      "objective": "Calculate both variances for a proportion.",
+      "problem": "A population has N=5 households. Two households have the characteristic of interest, so P=2/5. Draw n=2 observations. Compare the variance of the sample proportion under SRSWR and SRSWOR.",
+      "steps": [
+        {
+          "say": "Write the population proportion and its complement.",
+          "math": "P=2/5=0.4; 1−P=0.6",
+          "why": "The indicator is one for two households and zero for the other three."
+        },
+        {
+          "say": "Under SRSWR, draws are independent Bernoulli(P).",
+          "math": "V(p_WR)=P(1−P)/n=(0.4×0.6)/2=0.12",
+          "why": "The variance of the average of n independent Bernoulli observations is P(1−P)/n."
+        },
+        {
+          "say": "Apply the finite-population correction for SRSWOR.",
+          "math": "V(p_WOR)=0.12×(N−n)/(N−1)=0.12×3/4=0.09",
+          "why": "Without replacement, the sample proportion has the smaller variance."
+        },
+        {
+          "say": "Compare the two results.",
+          "math": "0.09<0.12",
+          "why": "The SRSWOR variance is lower by the factor 3/4. Both estimators remain unbiased for P=0.4."
+        }
+      ],
+      "ask": {
+        "q": "What is the finite-population correction in this example?",
+        "nudge": "(5−2)/(5−1)=3/4."
+      }
+    },
+    {
+      "kind": "recall",
+      "id": "s10s7",
+      "mins": 4,
+      "title": "Retrieve the core formulas",
+      "objective": "Recall design and variance distinctions.",
+      "intro": "Try each prompt before revealing the answer.",
+      "items": [
+        {
+          "q": "Can a unit repeat in SRSWR?",
+          "a": "Yes. Each selected unit is returned before the next draw."
+        },
+        {
+          "q": "Can a unit repeat in SRSWOR?",
+          "a": "No. Selected units are not returned."
+        },
+        {
+          "q": "Are both sample means unbiased?",
+          "a": "Yes, both have expectation Ȳ."
+        },
+        {
+          "q": "SRSWR variance of ȳ?",
+          "a": "σ²_N/n."
+        },
+        {
+          "q": "SRSWOR variance of ȳ?",
+          "a": "(1−n/N)S²/n."
+        },
+        {
+          "q": "What is the FPC?",
+          "a": "(N−n)/(N−1) when comparing with σ²_N/n."
+        }
+      ]
+    },
+    {
+      "kind": "trapcheck",
+      "id": "s10s8",
+      "mins": 6,
+      "title": "Avoid common SRS traps",
+      "objective": "Separate unbiasedness, independence and precision.",
+      "intro": "Judge each statement.",
+      "items": [
+        {
+          "claim": "The sample mean is unbiased under both SRSWR and SRSWOR.",
+          "tf": true,
+          "why": "Both designs give every draw or selected unit the correct population-average expectation."
+        },
+        {
+          "claim": "SRSWR draws are independent.",
+          "tf": true,
+          "why": "Each unit is returned, so the next draw uses the same population composition."
+        },
+        {
+          "claim": "SRSWOR draws are independent.",
+          "tf": false,
+          "why": "The available population changes after each selection; draws are dependent."
+        },
+        {
+          "claim": "SRSWOR always gives a biased sample proportion.",
+          "tf": false,
+          "why": "The sample proportion is unbiased under both designs."
+        },
+        {
+          "claim": "For 1<n<N, the SRSWOR variance is lower for the sample mean.",
+          "tf": true,
+          "why": "The finite-population correction is below one."
+        },
+        {
+          "claim": "If n=N under SRSWOR, the variance is zero.",
+          "tf": true,
+          "why": "A census observes every population unit."
+        }
+      ]
+    },
+    {
+      "kind": "guided",
+      "id": "s10s9",
+      "mins": 8,
+      "title": "Transfer: compare two designs",
+      "objective": "Apply the FPC to a new sample size.",
+      "problem": "A finite population has N=20 units and population variance σ²_N=25. A sample of n=5 is selected. Find the variance of the sample mean under SRSWR and SRSWOR.",
+      "hints": [
+        "For SRSWR, divide σ²_N by n.",
+        "For SRSWOR, multiply the SRSWR variance by (N−n)/(N−1).",
+        "Calculate the two values and compare."
+      ],
+      "answer": "V(ȳ_WR)=25/5=5. V(ȳ_WOR)=5×15/19=75/19≈3.947.",
+      "check": "The without-replacement variance is smaller because 15/19 is less than one.",
+      "solution": [
+        {
+          "say": "Calculate the with-replacement variance.",
+          "math": "V(ȳ_WR)=25/5=5",
+          "why": "The draws are independent and the population variance is 25."
+        },
+        {
+          "say": "Calculate the finite-population correction.",
+          "math": "FPC=(20−5)/(20−1)=15/19",
+          "why": "The correction compares the two sampling designs."
+        },
+        {
+          "say": "Multiply to obtain the without-replacement variance.",
+          "math": "V(ȳ_WOR)=5×15/19=75/19≈3.947",
+          "why": "The result is below five, as expected."
+        }
+      ]
+    },
+    {
+      "kind": "guided",
+      "id": "s10s10",
+      "mins": 8,
+      "title": "Transfer: a sample proportion",
+      "objective": "Apply the two variance formulas to a binary characteristic.",
+      "problem": "A population contains N=8 households, of which 3 have a specified characteristic. A sample of n=2 is drawn. Calculate the variance of the sample proportion under SRSWR and SRSWOR.",
+      "hints": [
+        "Set P=3/8 and calculate P(1−P)/n for SRSWR.",
+        "For SRSWOR, multiply that result by (N−n)/(N−1).",
+        "Keep the exact fractions until the final comparison."
+      ],
+      "answer": "V(p_WR)=(3/8)(5/8)/2=15/128. V(p_WOR)=(15/128)(6/7)=45/448≈0.10045.",
+      "check": "The SRSWOR variance is smaller because the finite-population correction is 6/7.",
+      "solution": [
+        {
+          "say": "Calculate the with-replacement variance.",
+          "math": "V(p_WR)=P(1−P)/n=(3/8)(5/8)/2=15/128",
+          "why": "Each draw is an independent zero-one observation with success probability 3/8."
+        },
+        {
+          "say": "Calculate the finite-population correction.",
+          "math": "FPC=(8−2)/(8−1)=6/7",
+          "why": "There are fewer remaining units after each draw without replacement."
+        },
+        {
+          "say": "Multiply to obtain the without-replacement variance.",
+          "math": "V(p_WOR)=(15/128)(6/7)=45/448≈0.10045",
+          "why": "The correction is below one, so this variance is smaller than 15/128."
+        }
+      ],
+      "ask": {
+        "q": "What remains unchanged when moving from SRSWR to SRSWOR?",
+        "nudge": "The sample proportion remains unbiased for the population proportion."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s10s13",
+      "mins": 7,
+      "title": "Choosing a sampling method",
+      "objective": "Match a description of the population to the design that suits it.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "What simple random sampling asks for",
+          "body": "Simple random sampling gives every sample of size n the same chance. It needs a complete list of units, called a frame, and it uses no other information. It works well when the units are much alike."
+        },
+        {
+          "t": "step",
+          "h": "Stratified or cluster? Look at where the variation is",
+          "body": "Stratified: groups that are alike INSIDE and different from each other. Sample some units from EVERY group. The aim is precision.\nCluster: groups that are mixed inside, each like a small copy of the population. Take SOME groups and measure all their units. The aim is lower cost."
+        },
+        {
+          "t": "step",
+          "h": "Systematic and PPS",
+          "body": "Systematic: a random start, then every k-th unit of a list. It is simple and spreads the sample evenly. It goes wrong when the list has a cycle whose length matches k.\nPPS: when units differ greatly in size and the total grows with size, select with probability proportional to size."
+        },
+        {
+          "t": "def",
+          "h": "Methods without known probabilities",
+          "body": "Quota, convenience, judgement and snowball sampling do not give each unit a known, non-zero chance. So there is no design-based standard error, and unbiasedness cannot be claimed however large the sample is."
+        }
+      ],
+      "ask": {
+        "q": "A state has 30 districts, each with rich and poor villages in similar proportions. Travel is expensive. Which design suits it?",
+        "nudge": "Is each district uniform, or a small copy of the state?"
+      },
+      "visuals": [
+        {
+          "id": "line-1",
+          "kind": "compare",
+          "title": "Which design fits?",
+          "alt": "Which design fits?. Simple random: Units much alike; Complete list. Stratified: Groups alike inside; Sample every group; For precision. Cluster: Groups mixed inside; Take some groups whole; For cost.",
+          "cols": [
+            {
+              "h": "Simple random",
+              "tone": "ac",
+              "items": [
+                "Units much alike",
+                "Complete list"
+              ]
+            },
+            {
+              "h": "Stratified",
+              "tone": "ok",
+              "items": [
+                "Groups alike inside",
+                "Sample every group",
+                "For precision"
+              ]
+            },
+            {
+              "h": "Cluster",
+              "tone": "och",
+              "items": [
+                "Groups mixed inside",
+                "Take some groups whole",
+                "For cost"
+              ]
+            }
+          ],
+          "caption": "For a long ordered list, take every k-th unit. When sizes are very unequal, select with probability proportional to size.",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "kind": "theory",
+      "id": "s10s14",
+      "mins": 10,
+      "title": "How large a sample? Precision targets and kurtosis",
+      "objective": "Choose n for a stated precision under SRSWOR, and see why the spread of s² depends on kurtosis.",
+      "blocks": [
+        {
+          "t": "step",
+          "h": "Start from the variance you can accept",
+          "body": "Under SRSWOR, V(ȳ)=(1/n−1/N)S². Ask for V(ȳ)=V and solve. First n₀=S²/V, the size ignoring the finite population, then\nn = n₀/(1+n₀/N) = 1/(1/n₀+1/N).\nThe second line shrinks n₀ because each unit drawn without replacement leaves fewer units unknown.\nExample: S²=400, N=2000, V=4. n₀=100, n=100/1.05=95.24, so take 96. Check: (1/96−1/2000)×400 = 3.97 ≤ 4."
+        },
+        {
+          "t": "formula",
+          "h": "The same idea with a margin of error",
+          "body": "Require P(|ȳ−Ȳ|≤e)=1−α, with z the normal point. Then n₀=z²S²/e² and n=n₀/(1+n₀/N).\nMeaning: e is half the width of the confidence interval. Example: S²=400, e=2, z=1.96, N=2000. n₀=384.16, n=322.26, take 323.\nWhen the sample is small, replace z by the t point with n−1 degrees of freedom (which itself needs n, so iterate)."
+        },
+        {
+          "t": "formula",
+          "h": "Relative error, coefficient of variation and cost",
+          "body": "Relative error r (|ȳ−Ȳ|/Ȳ ≤ r): n₀=z²C²/r² with C=S/Ȳ. For C=0.40, r=5%, z=1.96: n₀=245.9.\nFor a fixed budget with cost C=C₀+C₁n (C₀ the overhead, C₁ per unit), n=(C−C₀)/C₁. Budget 2900, C₀=500, C₁=12 gives n=200.\nIn every case S² comes from a pilot or an earlier survey; the answer is only as good as that guess."
+        },
+        {
+          "t": "formula",
+          "h": "Kurtosis enters when we plan with s²",
+          "body": "s² estimates S², and its variance depends on the shape of the population, not only its spread. For large n, V(s²)≈σ⁴(β₂−1)/n, where β₂=μ₄/σ⁴ is the kurtosis (3 for a normal population).\nRelative to the normal case 2σ⁴/n this is multiplied by (β₂−1)/2, whatever the skewness. β₂=5 doubles the variance of s² and β₂=9 multiplies it by 4. Exactly, for n draws with replacement, V(s²)=[μ₄−(n−3)σ⁴/(n−1)]/n."
+        },
+        {
+          "t": "def",
+          "h": "What to take away",
+          "body": "A heavy-tailed population makes the pilot estimate of S² unreliable, so the computed n is uncertain too. Add a safety margin, or plan with an upper confidence limit on S²."
+        }
+      ],
+      "ask": {
+        "q": "Would a population with a very heavy tail need a larger or smaller safety margin on n?",
+        "nudge": "A heavy tail raises the kurtosis, and the variance of s² grows with it."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s10s15",
+      "mins": 9,
+      "title": "Inverse sampling and several classes",
+      "objective": "Estimate a proportion when the sample size is not fixed, and extend the proportion formulas to more than two classes.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Inverse (negative binomial) sampling",
+          "body": "Draw units one at a time with replacement, and stop at the m-th success. The sample size n is now random: P(n)=C(n−1,m−1)Pᵐ Q^(n−m), n=m, m+1, …\nUse it for rare attributes, where a fixed n may catch no success at all."
+        },
+        {
+          "t": "formula",
+          "h": "The natural estimator is biased; (m−1)/(n−1) is not",
+          "body": "m/n is biased upward. The estimator P̂=(m−1)/(n−1) is exactly unbiased: E(P̂)=P. An unbiased estimate of its variance is P̂(1−P̂)/(n−2).\nChecked by summing the distribution for m=4, P=0.3: E(P̂)=0.3000 and Var(P̂)=0.022847, equal to the mean of P̂(1−P̂)/(n−2); the mean of m/n is 0.3565.\nSubtracting 1 from both leaves out the last draw, which is a success by design. (The estimator needs m ≥ 2, and its variance estimate needs m ≥ 3.)"
+        },
+        {
+          "t": "formula",
+          "h": "Several classes",
+          "body": "With k classes and class proportions P_i (Q_i=1−P_i), the sample proportion p_i has\nV(p_i)=((N−n)/(N−1))·P_iQ_i/n under SRSWOR and P_iQ_i/n with replacement.\nIt is the two-class result applied to one class against the rest. The covariance of two classes is negative: Cov(p_i,p_j)=−P_iP_j/n with replacement.\nExample: a population of 6 with classes 3, 2 and 1 units, n=3. For the first class P=0.5, and the variance is (3/5)(0.25)/3=0.05 without replacement and 0.0833 with replacement (checked by listing all samples)."
+        }
+      ],
+      "ask": {
+        "q": "In inverse sampling, what is random: the sample size or the number of successes?",
+        "nudge": "You fix m and wait for the m-th success."
+      }
+    },
+    {
+      "kind": "summary",
+      "id": "s10s11",
+      "mins": 5,
+      "title": "SRSWR and SRSWOR checklist",
+      "objective": "Summarise the comparison.",
+      "body": [
+        "SRSWR returns each selected unit before the next draw. Repeats are possible and draws are independent.",
+        "SRSWOR keeps selected units out. Repeats are impossible and draws are dependent.",
+        "The sample mean and sample proportion are unbiased under both designs.",
+        "Using σ²_N=(1/N)Σ(y_i−Ȳ)², V(ȳ_WR)=σ²_N/n and V(ȳ_WOR)=[(N−n)/(N−1)]σ²_N/n.",
+        "Equivalently, with S²=(1/(N−1))Σ(y_i−Ȳ)², V(ȳ_WOR)=(1−n/N)S²/n.",
+        "For 1≤n<N, the FPC is at most one; it equals one at n=1 and is below one when n>1. A census (n=N) has zero sampling variance under SRSWOR."
+      ],
+      "ask": {
+        "q": "What are the two formulas you should write before comparing precision?",
+        "nudge": "Write the SRSWR variance and the SRSWOR variance with its finite-population correction."
+      },
+      "visuals": [
+        {
+          "id": "sumflow",
+          "kind": "flow",
+          "title": "Which variance of ȳ?",
+          "alt": "Decision diagram. Are units returned after each draw? If yes: σ²/n, where σ² has divisor N. Is n/N very small? If yes: S²/n is close enough. Otherwise: (1 − n/N)S²/n.",
+          "nodes": [
+            {
+              "id": "q0",
+              "r": 0,
+              "c": 0,
+              "label": "Are units returned after each draw?",
+              "kind": "decision"
+            },
+            {
+              "id": "a0",
+              "r": 1,
+              "c": 1,
+              "label": "σ²/n, where σ² has divisor N",
+              "kind": "end"
+            },
+            {
+              "id": "q1",
+              "r": 1,
+              "c": 0,
+              "label": "Is n/N very small?",
+              "kind": "decision"
+            },
+            {
+              "id": "a1",
+              "r": 2,
+              "c": 1,
+              "label": "S²/n is close enough",
+              "kind": "end"
+            },
+            {
+              "id": "z",
+              "r": 2,
+              "c": 0,
+              "label": "(1 − n/N)S²/n",
+              "kind": "end"
+            }
+          ],
+          "edges": [
+            {
+              "from": "q0",
+              "to": "a0",
+              "label": "yes"
+            },
+            {
+              "from": "q0",
+              "to": "q1",
+              "label": "no"
+            },
+            {
+              "from": "q1",
+              "to": "a1",
+              "label": "yes"
+            },
+            {
+              "from": "q1",
+              "to": "z",
+              "label": "no"
+            }
+          ],
+          "caption": "N = 100, n = 20, S² = 50, so σ² = 49.5. With replacement 2.475; without replacement 2."
+        }
+      ]
+    },
+    {
+      "kind": "quiz",
+      "id": "s10s12",
+      "mins": 4,
+      "title": "Mastery check",
+      "objective": "Demonstrate independent command of SRSWR and SRSWOR.",
+      "setId": "sampling_t10_mastery"
+    }
   ],
-  "remember": [
-   "Unbiased does not mean minimum variance.",
-   "Do not mix σ²_N and S² without converting the denominator convention.",
-   "The FPC equals one when n=1; it is strictly below one only when n>1."
-  ]
- },
- "refs": [
-  {
-   "title": "Sampling Techniques",
-   "where": "Simple random sampling with and without replacement",
-   "site": "William G. Cochran",
-   "url": "",
-   "type": "Textbook",
-   "free": false,
-   "checked": "2026-11-14",
-   "why": "Classical design-based derivations of SRS estimators and variances."
+  "revision": {
+    "sheet": [
+      "SRSWR: return each unit; repeats possible; independent draws.",
+      "SRSWOR: do not return; no repeats; dependent draws.",
+      "Both designs: E(ȳ)=Ȳ and E(p)=P.",
+      "σ²_N=(1/N)Σ(y_i−Ȳ)²; S²=(1/(N−1))Σ(y_i−Ȳ)².",
+      "V(ȳ_WR)=σ²_N/n.",
+      "V(ȳ_WOR)=(1−n/N)S²/n=[(N−n)/(N−1)]σ²_N/n.",
+      "FPC is at most one for 1≤n<N; it equals one at n=1 and is zero at a census.",
+      "For a zero-one variable, the sample mean is the sample proportion.",
+      "SRSWR permits repeated units; SRSWOR does not.",
+      "Sample size for variance V: n₀=S²/V, n=n₀/(1+n₀/N); margin of error e: n₀=z²S²/e²; relative error r: n₀=z²C²/r². Example S²=400, N=2000, V=4 gives n=96.",
+      "Kurtosis β₂ multiplies V(s²) by (β₂−1)/2 relative to the normal case.",
+      "Inverse sampling to m successes: P̂=(m−1)/(n−1) is unbiased, with variance estimate P̂(1−P̂)/(n−2). Several classes: V(p_i)=((N−n)/(N−1))P_iQ_i/n under SRSWOR."
+    ],
+    "cards": [
+      [
+        "SRSWR",
+        "Replacement; independent draws"
+      ],
+      [
+        "SRSWOR",
+        "No replacement; distinct units"
+      ],
+      [
+        "Unbiasedness",
+        "Both sample means are unbiased"
+      ],
+      [
+        "WR variance",
+        "σ²_N/n"
+      ],
+      [
+        "WOR variance",
+        "(1−n/N)S²/n"
+      ],
+      [
+        "FPC",
+        "(N−n)/(N−1) against σ²_N/n"
+      ]
+    ],
+    "tricks": [
+      "Identify replacement status before choosing a formula.",
+      "Use the variance convention shown in the question.",
+      "For a sample proportion, treat each observation as a zero-one variable.",
+      "Check n=1: the two designs have the same variance because the FPC equals one."
+    ],
+    "shortcuts": [
+      "Both designs are unbiased; variance is the distinguishing property.",
+      "For SRSWOR, multiply the matching SRSWR variance by the FPC.",
+      "For a proportion, replace the population variance by P(1−P) with the matching FPC convention."
+    ],
+    "remember": [
+      "Unbiased does not mean minimum variance.",
+      "Do not mix σ²_N and S² without converting the denominator convention.",
+      "The FPC equals one when n=1; it is strictly below one only when n>1."
+    ]
   },
-  {
-   "title": "Sampling: Design and Analysis",
-   "where": "Simple random sampling",
-   "site": "Sharon L. Lohr",
-   "url": "",
-   "type": "Textbook",
-   "free": false,
-   "checked": "2026-11-14",
-   "why": "Finite-population sampling designs and variance formulas."
+  "refs": [
+    {
+      "title": "Sampling Techniques",
+      "where": "Simple random sampling with and without replacement",
+      "site": "William G. Cochran",
+      "url": "",
+      "type": "Textbook",
+      "free": false,
+      "checked": "2026-11-14",
+      "why": "Classical design-based derivations of SRS estimators and variances."
+    },
+    {
+      "title": "Sampling: Design and Analysis",
+      "where": "Simple random sampling",
+      "site": "Sharon L. Lohr",
+      "url": "",
+      "type": "Textbook",
+      "free": false,
+      "checked": "2026-11-14",
+      "why": "Finite-population sampling designs and variance formulas."
+    },
+    {
+      "title": "Sampling Theory",
+      "where": "Simple random sampling and finite population correction",
+      "site": "W. G. Cochran / standard sampling theory text",
+      "url": "",
+      "type": "Textbook",
+      "free": false,
+      "checked": "2026-11-14",
+      "why": "Supplementary reference for the finite-population correction and design variance."
+    }
+  ],
+  "mastery": {
+    "minQ": 10,
+    "pass": 80,
+    "draw": 10,
+    "fmtMin": {
+      "numeric": 70,
+      "multi": 70
+    },
+    "diffMix": {
+      "easy": 3,
+      "moderate": 5,
+      "hard": 2
+    },
+    "noHints": true,
+    "retestDays": 7,
+    "note": "Platform settings, not an NTA rule."
   },
-  {
-   "title": "Sampling Theory",
-   "where": "Simple random sampling and finite population correction",
-   "site": "W. G. Cochran / standard sampling theory text",
-   "url": "",
-   "type": "Textbook",
-   "free": false,
-   "checked": "2026-11-14",
-   "why": "Supplementary reference for the finite-population correction and design variance."
-  }
- ],
- "mastery": {
-  "minQ": 10,
-  "pass": 80,
-  "draw": 10,
-  "fmtMin": {
-   "numeric": 70,
-   "multi": 70
-  },
-  "diffMix": {
-   "easy": 3,
-   "moderate": 5,
-   "hard": 2
-  },
-  "noHints": true,
-  "retestDays": 7,
-  "note": "Platform settings, not an NTA rule."
- },
- "provenance": "v1.13, January 2027: scenes added for sample-size planning, kurtosis, inverse sampling and multi-class proportions. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 25, 29-35, 40-45. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s10s4, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: added choosing a sampling method, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
+  "provenance": "v1.13, January 2027: scenes added for sample-size planning, kurtosis, inverse sampling and multi-class proportions. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 25, 29-35, 40-45. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s10s4, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: added choosing a sampling method, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
 }

@@ -398,7 +398,7 @@ for nt_ in np.linspace(1, C0d / Cc - 1, 20000):
     np_ = (C0d - nt_ * Cc) / Cp; bestv = min(bestv, A / nt_ + B / np_)
 assert bestv >= Vopt - 1e-6 and abs(bestv - Vopt) / Vopt < 1e-3
 print("t7 Sy2=%.1f Sd2=%.1f rho=%.3f: cost C=4 C'=1 budget 400: n=%.2f n'=%.2f V=%.4f; SRS with same budget V=%.4f" %
-      (Sy2, Sd2, math.sqrt(rho2), nopt, npopt, Vopt, Sy2 / (C0d / (Cc + Cp)) ) )
+      (Sy2, Sd2, math.sqrt(rho2), nopt, npopt, Vopt, Sy2 / (C0d / Cc) ) )
 print("   ratio gain condition rho > Cx/(2Cy): rho=%.3f threshold=%.3f" % (Sxy/math.sqrt(Sx2*Sy2), (math.sqrt(Sx2)/Xq)/(2*math.sqrt(Sy2)/Yq)))
 # regression double sampling: Sd2 -> Sy2 (1-rho2)
 Ar = Sy2 * (1 - rho2); Br = Sy2 * rho2
@@ -497,3 +497,10 @@ close(Vr - Vl, k_ * 25 * (2 - 1.6) ** 2, what="teaching ratio-reg")
 print("t3 teaching: V_srs %.3f V_ratio %.3f V_lr %.4f V_b0=1 %.4f product(Sxy=-40) %.3f" %
       (Vs, Vr, Vl, k_ * (100 + 25 - 2 * 40), k_ * (100 + 100 - 160)))
 print("\nALL CHECKS PASSED (teaching numbers)")
+
+# ---------------------------------------------------------------- two worked numbers, and that the lessons print them
+close((1 / 96 - 1 / 2000) * 400, 3.97, 0.005, "t10 check at n=96")
+close(591.2 / (400 / 4), 5.91, 0.005, "t7 SRS at the same cost")
+for name, text in (("t10", "(1/96−1/2000)×400 = 3.97"), ("t7", "591.2/100=5.91")):
+    assert text in open("seed/lesson_sampling_%s.json" % name, encoding="utf-8").read(), (name, text)
+print("worked numbers printed in the lessons: ok")
