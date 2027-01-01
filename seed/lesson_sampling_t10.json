@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Equal-probability designs → SRSWR and SRSWOR",
   "engine": "B",
   "engineName": "Both designs give an unbiased sample mean; without replacement reduces variance through the finite-population correction.",
-  "version": "1.12",
+  "version": "1.13",
   "status": "review",
-  "estMin": 82,
+  "estMin": 116,
   "overview": {
     "idea": "Draw a sample in which every unit has the same chance, with or without putting units back.",
     "why": "It is the standard against which every other design is judged.",
@@ -1269,6 +1269,72 @@
       ]
     },
     {
+      "kind": "theory",
+      "id": "s10s14",
+      "mins": 10,
+      "title": "How large a sample? Precision targets and kurtosis",
+      "objective": "Choose n for a stated precision under SRSWOR, and see why the spread of s² depends on kurtosis.",
+      "blocks": [
+        {
+          "t": "step",
+          "h": "Start from the variance you can accept",
+          "body": "Under SRSWOR, V(ȳ)=(1/n−1/N)S². Ask for V(ȳ)=V and solve. First n₀=S²/V, the size ignoring the finite population, then\nn = n₀/(1+n₀/N) = 1/(1/n₀+1/N).\nThe second line shrinks n₀ because each unit drawn without replacement leaves fewer units unknown.\nExample: S²=400, N=2000, V=4. n₀=100, n=100/1.05=95.24, so take 96. Check: (1/96−1/2000)×400 = 3.97 ≤ 4."
+        },
+        {
+          "t": "formula",
+          "h": "The same idea with a margin of error",
+          "body": "Require P(|ȳ−Ȳ|≤e)=1−α, with z the normal point. Then n₀=z²S²/e² and n=n₀/(1+n₀/N).\nMeaning: e is half the width of the confidence interval. Example: S²=400, e=2, z=1.96, N=2000. n₀=384.16, n=322.26, take 323.\nWhen the sample is small, replace z by the t point with n−1 degrees of freedom (which itself needs n, so iterate)."
+        },
+        {
+          "t": "formula",
+          "h": "Relative error, coefficient of variation and cost",
+          "body": "Relative error r (|ȳ−Ȳ|/Ȳ ≤ r): n₀=z²C²/r² with C=S/Ȳ. For C=0.40, r=5%, z=1.96: n₀=245.9.\nFor a fixed budget with cost C=C₀+C₁n (C₀ the overhead, C₁ per unit), n=(C−C₀)/C₁. Budget 2900, C₀=500, C₁=12 gives n=200.\nIn every case S² comes from a pilot or an earlier survey; the answer is only as good as that guess."
+        },
+        {
+          "t": "formula",
+          "h": "Kurtosis enters when we plan with s²",
+          "body": "s² estimates S², and its variance depends on the shape of the population, not only its spread. For large n, V(s²)≈σ⁴(β₂−1)/n, where β₂=μ₄/σ⁴ is the kurtosis (3 for a normal population).\nRelative to the normal case 2σ⁴/n this is multiplied by (β₂−1)/2, whatever the skewness. β₂=5 doubles the variance of s² and β₂=9 multiplies it by 4. Exactly, for n draws with replacement, V(s²)=[μ₄−(n−3)σ⁴/(n−1)]/n."
+        },
+        {
+          "t": "def",
+          "h": "What to take away",
+          "body": "A heavy-tailed population makes the pilot estimate of S² unreliable, so the computed n is uncertain too. Add a safety margin, or plan with an upper confidence limit on S²."
+        }
+      ],
+      "ask": {
+        "q": "Would a population with a very heavy tail need a larger or smaller safety margin on n?",
+        "nudge": "A heavy tail raises the kurtosis, and the variance of s² grows with it."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s10s15",
+      "mins": 9,
+      "title": "Inverse sampling and several classes",
+      "objective": "Estimate a proportion when the sample size is not fixed, and extend the proportion formulas to more than two classes.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "Inverse (negative binomial) sampling",
+          "body": "Draw units one at a time with replacement, and stop at the m-th success. The sample size n is now random: P(n)=C(n−1,m−1)Pᵐ Q^(n−m), n=m, m+1, …\nUse it for rare attributes, where a fixed n may catch no success at all."
+        },
+        {
+          "t": "formula",
+          "h": "The natural estimator is biased; (m−1)/(n−1) is not",
+          "body": "m/n is biased upward. The estimator P̂=(m−1)/(n−1) is exactly unbiased: E(P̂)=P. An unbiased estimate of its variance is P̂(1−P̂)/(n−2).\nChecked by summing the distribution for m=4, P=0.3: E(P̂)=0.3000 and Var(P̂)=0.022847, equal to the mean of P̂(1−P̂)/(n−2); the mean of m/n is 0.3565.\nSubtracting 1 from both leaves out the last draw, which is a success by design. (The estimator needs m ≥ 2, and its variance estimate needs m ≥ 3.)"
+        },
+        {
+          "t": "formula",
+          "h": "Several classes",
+          "body": "With k classes and class proportions P_i (Q_i=1−P_i), the sample proportion p_i has\nV(p_i)=((N−n)/(N−1))·P_iQ_i/n under SRSWOR and P_iQ_i/n with replacement.\nIt is the two-class result applied to one class against the rest. The covariance of two classes is negative: Cov(p_i,p_j)=−P_iP_j/n with replacement.\nExample: a population of 6 with classes 3, 2 and 1 units, n=3. For the first class P=0.5, and the variance is (3/5)(0.25)/3=0.05 without replacement and 0.0833 with replacement (checked by listing all samples)."
+        }
+      ],
+      "ask": {
+        "q": "In inverse sampling, what is random: the sample size or the number of successes?",
+        "nudge": "You fix m and wait for the m-th success."
+      }
+    },
+    {
       "kind": "summary",
       "id": "s10s11",
       "mins": 5,
@@ -1374,7 +1440,10 @@
       "V(ȳ_WOR)=(1−n/N)S²/n=[(N−n)/(N−1)]σ²_N/n.",
       "FPC is at most one for 1≤n<N; it equals one at n=1 and is zero at a census.",
       "For a zero-one variable, the sample mean is the sample proportion.",
-      "SRSWR permits repeated units; SRSWOR does not."
+      "SRSWR permits repeated units; SRSWOR does not.",
+      "Sample size for variance V: n₀=S²/V, n=n₀/(1+n₀/N); margin of error e: n₀=z²S²/e²; relative error r: n₀=z²C²/r². Example S²=400, N=2000, V=4 gives n=96.",
+      "Kurtosis β₂ multiplies V(s²) by (β₂−1)/2 relative to the normal case.",
+      "Inverse sampling to m successes: P̂=(m−1)/(n−1) is unbiased, with variance estimate P̂(1−P̂)/(n−2). Several classes: V(p_i)=((N−n)/(N−1))P_iQ_i/n under SRSWOR."
     ],
     "cards": [
       [
@@ -1468,5 +1537,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s10s4, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: added choosing a sampling method, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
+  "provenance": "v1.13, January 2027: scenes added for sample-size planning, kurtosis, inverse sampling and multi-class proportions. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 25, 29-35, 40-45. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: statements corrected after a second reading of every lesson. v1.10, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.10, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.9, December 2026: statements corrected after a second reading of every lesson. v1.8, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.7, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.6, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.5, December 2026: a playable visual added to s10s4, where the learner changes one thing and watches the result (visuals_play.py). v1.4, December 2026: added choosing a sampling method, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.3, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.2, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.1, December 2026: visuals added: sample-mean pmf WR vs WOR, count compare, FPC curve, p(1-p) bias, hypergeometric likelihood; exact enumeration and Fractions Author-created lesson for UGC NET Statistics Paper 2, Sampling Theory. The 30 November 2020 CSIR-UGC NET question on comparison of SRS with and without replacement (Estimation PDF, printed Q24) is used as a source anchor; the lesson's explanations and practice questions are instructional additions, not official PYQs. Variance identities are stated with the finite-population variance conventions shown explicitly. Exact checks of the sample-proportion variance example, the finite-population variance identity, and the n=1 and n=N boundaries are in verify_sampling_t10.py."
 }

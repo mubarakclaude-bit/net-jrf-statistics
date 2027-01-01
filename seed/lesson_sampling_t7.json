@@ -6,9 +6,9 @@
  "breadcrumb": "Sampling theory → Multistage selection and two-phase sampling",
  "engine": "B",
  "engineName": "Follow the unit-selection path and distinguish it from phases of measurement.",
- "version": "1.12",
+ "version": "1.13",
  "status": "review",
- "estMin": 95,
+ "estMin": 129,
  "overview": {
   "idea": "Sample in stages, or measure cheaply first and in detail later.",
   "why": "National surveys go from districts to villages to households.",
@@ -940,6 +940,90 @@
    }
   },
   {
+   "kind": "theory",
+   "id": "s13",
+   "mins": 12,
+   "title": "Double sampling with ratio and regression estimators",
+   "objective": "Write the double-sampling ratio and regression estimators, their MSE, and the best sizes of the two phases for a fixed cost.",
+   "blocks": [
+    {
+     "t": "def",
+     "h": "Two phases, one estimate",
+     "body": "Phase one: a large sample of n′ units measures only x (cheap) and gives x̄′. Phase two: a subsample of n units of it measures y as well. Then ȳ_ds=ȳ·x̄′/x̄ (ratio) or ȳ+b(x̄′−x̄) (regression). The population mean X̄ is not needed."
+    },
+    {
+     "t": "formula",
+     "h": "MSE to first order",
+     "body": "Write S_d²=S_y²+R²S_x²−2RS_xy. Then MSE(ratio)=(1/n′−1/N)S_y²+(1/n−1/n′)S_d². For the regression version S_d² is replaced by S_y²(1−ρ²).\nTwo checks: with n′=N it is the ordinary ratio MSE, and with n′=n it is the variance of ȳ. Example: N=2000, n′=200, n=40, with ρ=0.93: formula 4.31, simulation 4.38, against 14.48 for SRS of 40."
+    },
+    {
+     "t": "step",
+     "h": "Best n and n′ for a budget",
+     "body": "The cost is C₀=nC+n′C′ (C per unit at phase two, C′ per unit at phase one). Ignoring 1/N, the variance is S_d²/n+(S_y²−S_d²)/n′. Lagrange multipliers give n ∝ S_d/√C and n′ ∝ √(S_y²−S_d²)/√C′, and the smallest variance is (S_d√C+√(S_y²−S_d²)√C′)²/C₀.\nFor regression S_d=S_y√(1−ρ²) and √(S_y²−S_d²)=S_yρ.\nExample: S_y²=591.2, S_d²=82.4, C=4, C′=1, C₀=400: n=44.6, n′=221.6, variance 4.14. Measuring y alone, the same budget buys an SRS of 400/4=100 units, with variance 591.2/100=5.91. A grid search confirms it."
+    },
+    {
+     "t": "def",
+     "h": "Is it worth it?",
+     "body": "Since S_y²−S_d²=2RS_xy−R²S_x², the ratio version can gain only if ρ>C_x/(2C_y). Even then the gain must pay for the first phase. If x predicts y weakly, or costs nearly as much as y, use SRS."
+    }
+   ],
+   "ask": {
+    "q": "What does the extra first-phase sample cost and what does it buy?",
+    "nudge": "It buys x̄′ with small error; it costs C′ per unit."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s14",
+   "mins": 11,
+   "title": "Unequal first-stage units, and a PPS second phase",
+   "objective": "Estimate a mean from a two-stage sample with unequal first-stage units, and from a double sample whose second phase is drawn proportional to x.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Two-stage, unequal first-stage units",
+     "body": "First-stage unit i has M_i second-stage units; n units are drawn by SRSWOR and m_i units within each. Three estimators of the mean: the mean of means ȳ=(1/n)Σȳ_i is biased; ȳ_w=ΣM_iȳ_i/(nM̄) is unbiased; the ratio ΣM_iȳ_i/ΣM_i is slightly biased.\nVar(ȳ_w)=(1/n−1/N)S*²+(1/(nN))Σ(M_i/M̄)²(1/m_i−1/M_i)S_wi², with S*² as in the one-stage case.\nExample: N=4, M=(2, 3, 4, 3), m=(1, 2, 2, 1), n=2, all samples at both stages listed. Ȳ=9.5833; mean of means averages 9.0000 (bias −0.5833), ȳ_w 9.5833, ratio 9.3849. Var(ȳ_w)=13.43, as the formula says."
+    },
+    {
+     "t": "formula",
+     "h": "Double sampling for PPS",
+     "body": "First sample of n′ by SRSWOR, measuring x. Then n draws with replacement from it with probability x_i/x′_tot, measuring y. Estimate the mean by x̄′·(1/n)Σ y_i/x_i. It is unbiased, because given the first sample the average of y_i/x_i is Σy/Σx over the n′ units, and multiplying by x̄′ gives ȳ′, whose mean is Ȳ.\nExample: N=5 with y=(5, 9, 14, 20, 30), x=(2, 3, 5, 8, 12), n′=3, n=2: the exact average is 15.6000, the population mean."
+    }
+   ],
+   "ask": {
+    "q": "Why does a PPS second phase remove the need to know X̄?",
+    "nudge": "The draw probabilities come from the first sample's own x-values."
+   }
+  },
+  {
+   "kind": "theory",
+   "id": "s15",
+   "mins": 11,
+   "title": "Best m and n in two-stage sampling, and repeated surveys",
+   "objective": "Choose the second-stage size m for a given cost, and combine matched and unmatched units on two occasions.",
+   "blocks": [
+    {
+     "t": "formula",
+     "h": "Cost and variance",
+     "body": "Cost C₀=k₁n+k₂nm (k₁ per first-stage unit, k₂ per second-stage unit). Ignoring 1/N, V=(A+S_w²/m)/n with A=S_b²−S_w²/M. For given cost n=C₀/(k₁+k₂m), so V∝(A+S_w²/m)(k₁+k₂m)."
+    },
+    {
+     "t": "step",
+     "h": "The best m",
+     "body": "If A>0: m_opt=√(k₁S_w²/(k₂A)), rounded and kept between 1 and M. If A≤0 (S_b²≤S_w²/M) the variance falls as m rises, so take m=M.\nExample: C₀=2000, k₁=25, k₂=4, M=20, S_b²=30, S_w²=120: A=24, m_opt=5.59. The integer search gives m=6, n=40.8, V=1.078. For a fixed variance V: n=(A+S_w²/m)/V; with V=2 and m=6 this is n=22 and cost 1078."
+    },
+    {
+     "t": "formula",
+     "h": "Two occasions, partial replacement",
+     "body": "On the second occasion keep m units measured earlier (matched) and add u fresh ones (unmatched), n=m+u. Combine t_u=ȳ_u (variance σ²/u) and the regression estimate t_m (variance σ²((1−ρ²)/m+ρ²/n)) with weights in proportion to the inverse variances. The best fraction to replace is u/n=1/(1+√(1−ρ²)), and the variance is then σ²(1+√(1−ρ²))/(2n).\nExample: ρ=0.8: replace 62.5%, variance 0.80σ²/n. For ρ=0 nothing is gained from matching, and as ρ→1 the best plan replaces nearly every unit and the variance tends to σ²/(2n)."
+    }
+   ],
+   "ask": {
+    "q": "Under what condition on S_b² and S_w²/M is it best to measure every second-stage unit?",
+    "nudge": "Look at the sign of A=S_b²−S_w²/M."
+   }
+  },
+  {
    "kind": "summary",
    "id": "s11",
    "mins": 6,
@@ -1043,7 +1127,10 @@
    "Two-phase: phase one auxiliary x; phase two subsample measures y.",
    "Stages = selection hierarchy; phases = measurement rounds.",
    "Two-stage variance has a between-PSU component and a within-PSU component.",
-   "For a multistage path, multiply the first-stage probability by each conditional later-stage probability to obtain the unit's overall inclusion probability."
+   "For a multistage path, multiply the first-stage probability by each conditional later-stage probability to obtain the unit's overall inclusion probability.",
+   "Double sampling: MSE=(1/n′−1/N)S_y²+(1/n−1/n′)S_d²; best n ∝ S_d/√C, n′ ∝ √(S_y²−S_d²)/√C′.",
+   "Unequal first-stage units: ȳ_w=ΣM_iȳ_i/(nM̄) is unbiased. PPS second phase: x̄′(1/n)Σy_i/x_i is unbiased.",
+   "Two-stage cost C₀=k₁n+k₂nm: m_opt=√(k₁S_w²/(k₂(S_b²−S_w²/M))), or M if the bracket is ≤0. Two occasions: replace the fraction 1/(1+√(1−ρ²))."
   ],
   "cards": [
    [
@@ -1135,7 +1222,7 @@
   "retestDays": 7,
   "note": "Platform settings, not an NTA rule."
  },
- "provenance": "v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: visuals: branch chances of the path tree written as fractions (visuals_sampling_t7.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: stage path tree, pi_ij anatomy, two-stage enumeration of 12 samples, stage vs phase compare, two-phase tree; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t7. Practice questions are original, not official PYQs. Worked inclusion probabilities and weights are independently recomputed in verify_sampling_t7.py. Illustrative designs state their SRSWOR assumptions.",
+ "provenance": "v1.13, January 2027: scenes added for double sampling (ratio, regression and PPS), unequal first-stage units, optimum two-stage allocation and sampling on successive occasions. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 139-155, 184-197, 215-225. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.12, December 2026: explanations added where a new reader would get stuck. v1.11, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: visuals: branch chances of the path tree written as fractions (visuals_sampling_t7.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.5, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: stage path tree, pi_ij anatomy, two-stage enumeration of 12 samples, stage vs phase compare, two-phase tree; exact Fractions Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t7. Practice questions are original, not official PYQs. Worked inclusion probabilities and weights are independently recomputed in verify_sampling_t7.py. Illustrative designs state their SRSWOR assumptions.",
  "anchors": [
   {
    "paper": "j26",

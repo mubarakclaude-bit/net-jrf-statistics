@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Auxiliary information → Ratio and regression estimation",
   "engine": "B",
   "engineName": "Use known population auxiliary information to adjust the sample mean of a study variable.",
-  "version": "1.13",
+  "version": "1.14",
   "status": "review",
-  "estMin": 95,
+  "estMin": 117,
   "overview": {
     "idea": "Use a related variable whose population mean is known to improve an estimate.",
     "why": "Last census figures or farm areas often come free with the sampling frame.",
@@ -1096,6 +1096,77 @@
       }
     },
     {
+      "kind": "theory",
+      "id": "s13",
+      "mins": 11,
+      "title": "The ratio estimator: when it is best, in strata, and with less bias",
+      "objective": "State the model under which the ratio estimator is optimal, compare separate and combined ratio estimators, and remove most of the bias.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "The model behind the ratio estimator",
+          "body": "Suppose y_i=βx_i+e_i with Var(e_i|x_i) proportional to x_i. Then the best linear unbiased estimate of β weights each unit by 1/x_i, and works out to Σy/Σx=ȳ/x̄. So ȳ(X̄/x̄) is the best linear unbiased estimator of Ȳ when y follows a straight line through the origin and its variance is proportional to x.\nIf the scatter is constant, or the line has an intercept, it is not optimal."
+        },
+        {
+          "t": "formula",
+          "h": "Separate and combined ratio estimators in strata",
+          "body": "Separate: Ȳ_RS=ΣW_h(ȳ_h/x̄_h)X̄_h. It needs each stratum mean X̄_h.\nCombined: Ȳ_RC=(ȳ_st/x̄_st)X̄. It needs only the overall X̄.\nTo first order, with R_h=Ȳ_h/X̄_h and R=Ȳ/X̄: MSE(RS)=ΣW_h²((1−f_h)/n_h)(S_yh²+R_h²S_xh²−2R_hS_xyh), and MSE(RC) is the same with R in place of every R_h.\nThe separate estimator has a bias that adds up over the strata, so it needs a fairly large sample in every stratum. The combined one is safer when the stratum samples are small. If the R_h differ a lot, separate is the more precise. Example with two strata (N=300, 200): MSE(RS)=0.544 and MSE(RC)=0.581, both confirmed by simulation."
+        },
+        {
+          "t": "formula",
+          "h": "Hartley–Ross: exactly unbiased",
+          "body": "With r_i=y_i/x_i and r̄ their sample mean, ȳ_HR=r̄X̄+(n(N−1)/(N(n−1)))(ȳ−r̄x̄). The second term cancels the bias of r̄X̄.\nChecked by listing all 20 samples of size 3 from a population of 6 (y=3, 7, 8, 12, 15, 21; x=2, 4, 5, 6, 9, 10): the average of ȳ_HR is exactly 11.0000, the population mean, while the average of the ordinary ratio estimator is 10.9345."
+        },
+        {
+          "t": "step",
+          "h": "Quenouille's jackknife",
+          "body": "Split the n units into g groups of m=n/g. Let R̂ be the ratio from the full sample and R̂_(i) the ratio with group i left out. Then R̂_Q=gR̂−(g−1)·mean of R̂_(i) removes the O(1/n) part of the bias.\nExample: y=(12, 15, 9, 20, 17, 11), x=(6, 8, 5, 9, 9, 6), g=3 groups of 2. R̂=1.9535, leave-out ratios 1.9655, 1.8966, 2.0000, so R̂_Q=1.9524. Multiply by X̄ to estimate Ȳ."
+        }
+      ],
+      "ask": {
+        "q": "In which situation would you choose the combined ratio estimator over the separate one?",
+        "nudge": "Think about small stratum samples, and about whether each X̄_h is known."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s14",
+      "mins": 11,
+      "title": "Product and regression estimators in depth",
+      "objective": "Use x when it is negatively correlated with y, and derive the behaviour of the regression estimator.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "The product estimator",
+          "body": "When y and x are negatively correlated, ȳ_P=ȳx̄/X̄ corrects in the right direction. To first order MSE=((1−f)/n)(S_y²+R²S_x²+2RS_xy), and it beats the plain mean when ρ<−C_x/(2C_y), the mirror image of the ratio rule.\nExample: S_y²=100, S_x²=25, S_xy=−40, R=2, n=40, N=500: MSE=0.920 against 2.300 for the plain mean. The multivariate ratio estimator combines several auxiliary ratios with weights that sum to 1."
+        },
+        {
+          "t": "formula",
+          "h": "The regression estimator with b₀ fixed in advance",
+          "body": "ȳ_lr=ȳ+b₀(X̄−x̄) is unbiased for any fixed b₀, with V=((1−f)/n)(S_y²+b₀²S_x²−2b₀S_xy). It is smallest at b_opt=S_xy/S_x², where V_min=((1−f)/n)S_y²(1−ρ²).\nAt any other b₀ the variance is V_min+((1−f)/n)S_x²(b₀−b_opt)². Using S_y²=100, S_x²=25, S_xy=40 (so b_opt=1.6, ρ²=0.64, (1−f)/n=0.023): V(SRS)=2.300, V_min=0.828, and b₀=1 gives 1.035."
+        },
+        {
+          "t": "step",
+          "h": "Regression against ratio",
+          "body": "To first order, the ratio estimator behaves like the regression estimator with b₀=R. So V(ratio)−V_min=((1−f)/n)S_x²(R−b_opt)²≥0. With R=2: 0.920−0.828=0.023×25×0.16=0.092. The two tie only when R=b_opt, a line through the origin."
+        },
+        {
+          "t": "def",
+          "h": "Estimated b",
+          "body": "In practice b=s_xy/s_x² comes from the same sample. Then ȳ_lr is slightly biased (of order 1/n), and to first order its MSE equals V_min. In a simulation (N=500, n=40) the bias was −0.001 and the MSE 0.870, against V_min=0.844 and 0.954 for the ratio estimator."
+        },
+        {
+          "t": "formula",
+          "h": "Regression estimators in strata",
+          "body": "Separate: a regression in each stratum with its own β_h, so V_min=ΣW_h²((1−f_h)/n_h)S_yh²(1−ρ_h²). Combined: one β=Σ_h W_h²((1−f_h)/n_h)S_xyh/ΣW_h²((1−f_h)/n_h)S_xh², the slope of ȳ_st on x̄_st.\nThe combined minimum is never smaller than the separate one: in the two-stratum example, 0.5434 (separate) against 0.5793 (combined). The combined estimator needs only the overall X̄, and it is the one to use when the stratum samples are small."
+        }
+      ],
+      "ask": {
+        "q": "The regression estimator uses b₀=R. Which estimator has the same first-order variance?",
+        "nudge": "Put b₀=R into S_y²+b₀²S_x²−2b₀S_xy and compare."
+      }
+    },
+    {
       "kind": "summary",
       "id": "s11",
       "mins": 6,
@@ -1223,7 +1294,10 @@
       "Approx. ratio variance: (1−f)S_e²/n.",
       "Regression residuals determine residual variance.",
       "Ratio estimator generally has finite-sample bias.",
-      "Under SRSWOR, f=n/N and V(ȳ)=(1−f)S_y²/n."
+      "Under SRSWOR, f=n/N and V(ȳ)=(1−f)S_y²/n.",
+      "Ratio estimator is BLUE when y=βx+e and Var(e|x)∝x. Separate ratio needs every X̄_h; combined needs only X̄ and is safer with small stratum samples.",
+      "Hartley–Ross r̄X̄+(n(N−1)/(N(n−1)))(ȳ−r̄x̄) is unbiased; jackknife R̂_Q=gR̂−(g−1)mean R̂_(i). Product estimator ȳx̄/X̄ wins when ρ<−C_x/(2C_y).",
+      "Regression: V_min=((1−f)/n)S_y²(1−ρ²); V(b₀)=V_min+((1−f)/n)S_x²(b₀−b_opt)²; to first order the ratio estimator is the case b₀=R."
     ],
     "cards": [
       [
@@ -1315,5 +1389,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added when the ratio estimator beats the mean, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
+  "provenance": "v1.14, January 2027: scenes added for the ratio estimator's optimality model, stratified ratio and regression estimators, reduced-bias ratio estimators, the product estimator and the regression estimator's variance. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 79-106. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.13, December 2026: explanations added where a new reader would get stuck. v1.12, December 2026: symbols set as they are written on paper, long paragraphs divided (teach_notation.py). v1.12, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.12, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.11, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.10, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.9, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.8, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.7, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: real-world scenarios given a question or a small calculation (teach_scenario_sums.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: added when the ratio estimator beats the mean, which its questions need (teach_gaps.py; numbers asserted in verify_lesson_gaps.py). v1.4, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: ratio line, ratio vs regression scatter and compare, exact-bias enumeration of all 20 samples Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t3. Practice items are original and are not represented as official PYQs. Worked ratio and regression estimates are independently recomputed in verify_sampling_t3.py. Variance statements are first-order approximations under SRSWOR."
 }

@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Stratified sampling → Estimation and allocation",
   "engine": "B",
   "engineName": "Stratification divides the population into non-overlapping groups and samples each group separately.",
-  "version": "1.11",
+  "version": "1.12",
   "status": "review",
-  "estMin": 98,
+  "estMin": 119,
   "overview": {
     "idea": "Divide the population into similar groups and sample every group.",
     "why": "It is usually more precise than a simple random sample of the same size.",
@@ -976,6 +976,72 @@
       }
     },
     {
+      "kind": "theory",
+      "id": "s2s14",
+      "mins": 10,
+      "title": "Allocation with costs, and strata that are too small",
+      "objective": "Allocate n by cost for a fixed budget or a fixed variance, and repair an allocation that exceeds a stratum size.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Minimise variance for a given cost",
+          "body": "Let stratum h cost C_h per unit and the budget be C₀ (ignore the overhead, and the finite-population correction). Minimising ΣW_h²S_h²/n_h with Σn_hC_h=C₀ (Lagrange multipliers) gives\nn_h ∝ W_hS_h/√C_h.\nA stratum gets more units when it is large, variable and cheap. The resulting variance is V_min=(ΣW_hS_h√C_h)²/C₀ and n=C₀·Σ(W_hS_h/√C_h)/Σ(W_hS_h√C_h)."
+        },
+        {
+          "t": "step",
+          "h": "Worked example",
+          "body": "W=(0.5, 0.3, 0.2), S=(10, 20, 40), C=(4, 9, 16), C₀=1000. Shares of n: 0.3846, 0.3077, 0.3077. n=108.33 and n_h=(41.67, 33.33, 33.33). Check the cost: 41.67×4+33.33×9+33.33×16=1000.\nV_min=3.60. Proportional allocation with the same budget (n=C₀/ΣW_hC_h=126.58, Bowley's allocation for fixed cost) has variance 3.871, which is larger."
+        },
+        {
+          "t": "formula",
+          "h": "Minimise cost for a given variance",
+          "body": "For a target variance V, the cost is C₀=(ΣW_hS_h√C_h)²/V, with the same shares and n=(ΣW_hS_h√C_h)(ΣW_hS_h/√C_h)/V. With V=1 in the example: n=390 and cost 3600.\nNeyman allocation is the case of equal costs."
+        },
+        {
+          "t": "step",
+          "h": "When n_h would exceed N_h",
+          "body": "A small, highly variable stratum can be asked for more units than it has. Set n_h=N_h for that stratum, then share the remaining n over the other strata by the same rule, and check again.\nExample: N=(600, 300, 100), S=(5, 10, 60), n=260. Neyman gives (65, 65, 130); the third exceeds 100. Take all 100 and split the other 160 in the ratio 3000:3000, giving (80, 80, 100)."
+        }
+      ],
+      "ask": {
+        "q": "Two strata have the same size and variability, but one costs four times as much per unit. How should the sample be split?",
+        "nudge": "The share is proportional to 1/√C_h."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s2s15",
+      "mins": 11,
+      "title": "Proportions, post-stratification and subsamples",
+      "objective": "Use stratification for proportions, stratify after the survey, and estimate variance from independent subsamples.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "Stratified estimate of a proportion",
+          "body": "p_st=ΣW_hp_h, with V(p_st)=ΣW_h²·((N_h−n_h)/(N_h−1))·P_hQ_h/n_h. Ignoring costs, the best split is n_h ∝ N_h√(P_hQ_h), so strata near 50% get more sample than strata near 0 or 1."
+        },
+        {
+          "t": "step",
+          "h": "How much did stratifying gain?",
+          "body": "To compare with SRS you need S² for the whole population, yet only stratified data exist. For large N, S²≈ΣW_hS_h²+ΣW_h(ȳ_h−ȳ_st)²: the within part plus the between part.\nExample: W=(0.6, 0.4), p=(0.3, 0.8). p_st=0.5, within=0.19, between=0.06, S²=0.25=p_st(1−p_st), as it must be for a proportion."
+        },
+        {
+          "t": "formula",
+          "h": "Post-stratification",
+          "body": "Sometimes the stratum of a unit is known only after the survey, so the stratum sample sizes m_h are random. Use ȳ_post=ΣW_hȳ_h. Then V(ȳ_post)≈((1−f)/n)ΣW_hS_h²+((1−f)/n²)Σ(1−W_h)S_h².\nThe first term is the variance with proportional allocation; the second is the price of random m_h, and it falls as 1/n². Example, N=400, n=40, two strata: proportional 0.866, post-stratified 0.892 (simulation: 0.896).\nSo for large n post-stratification is nearly as good as proportional allocation."
+        },
+        {
+          "t": "step",
+          "h": "Interpenetrating subsamples",
+          "body": "Draw g independent subsamples by the same design. Each subsample mean ȳ_i is unbiased, so ȳ=mean of the ȳ_i is unbiased, and v=Σ(ȳ_i−ȳ)²/(g(g−1)) is an unbiased estimate of V(ȳ), without any variance formula for the design.\nExample: values (2, 5, 9, 12), g=2 subsamples of size 2, with each subsample drawn without replacement. Over all 36 pairs, the mean of v equals V(ȳ)=2.4167. It extends to stratified totals by adding within each subsample."
+        }
+      ],
+      "ask": {
+        "q": "Why does post-stratification lose a little against proportional allocation?",
+        "nudge": "The stratum sample sizes are now random instead of fixed."
+      }
+    },
+    {
       "kind": "summary",
       "id": "s2s12",
       "mins": 6,
@@ -1053,7 +1119,9 @@
       "Proportional: n_h=nW_h.",
       "Neyman: n_h∝N_hS_h.",
       "Unequal costs: n_h∝N_hS_h/√c_h.",
-      "E(ȳ_st) = Ȳ for any allocation with every n_h ≥ 1."
+      "E(ȳ_st) = Ȳ for any allocation with every n_h ≥ 1.",
+      "Cost allocation: n_h ∝ W_hS_h/√C_h; V_min=(ΣW_hS_h√C_h)²/C₀. If n_h>N_h, take the whole stratum and reallocate the rest.",
+      "Proportions: p_st=ΣW_hp_h, n_h ∝ N_h√(P_hQ_h). Post-stratification: V≈proportional variance+((1−f)/n²)Σ(1−W_h)S_h². Interpenetrating subsamples: v=Σ(ȳ_i−ȳ)²/(g(g−1))."
     ],
     "cards": [
       [
@@ -1145,5 +1213,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added the unbiasedness of the stratified mean, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
+  "provenance": "v1.12, January 2027: scenes added for cost allocation, capped strata, proportions, post-stratification and interpenetrating subsamples. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 54-71. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.11, December 2026: explanations added where a new reader would get stuck. v1.10, December 2026: added the unbiasedness of the stratified mean, which the official syllabus covers (teach_syllabus_gaps2.py; checked in verify_syllabus_gaps2.py). v1.9, December 2026: a line in plain words under key results that were a bare formula (teach_inwords.py). v1.8, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.7, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.6, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead; drawings added (visuals_prompt.py). v1.5, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.4, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.3, December 2026: side-by-side summary added to the revision scene (visuals_summaries.py). v1.2, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.1, December 2026: visuals added: gain vs stratum gap, V(ybar_st) anatomy, allocation bars and variance curve; exact Fraction arithmetic Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t2. Practice items are original and are not represented as official PYQs. The worked proportional allocation and variance are independently recomputed in verify_sampling_t2.py. Formula assumptions are independent SRSWOR within strata; Neyman allocation assumes equal unit costs."
 }

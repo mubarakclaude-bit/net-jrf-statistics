@@ -6,9 +6,9 @@
   "breadcrumb": "Sampling theory → Systematic sampling → Random start, inclusion probabilities and variance",
   "engine": "B",
   "engineName": "Choose a random start and select every kth unit from an ordered frame.",
-  "version": "1.15",
+  "version": "1.16",
   "status": "review",
-  "estMin": 95,
+  "estMin": 114,
   "overview": {
     "idea": "Choose a random start, then take every k-th unit.",
     "why": "It is the quickest field method, and a hidden pattern can ruin it.",
@@ -1197,6 +1197,62 @@
       }
     },
     {
+      "kind": "theory",
+      "id": "s13",
+      "mins": 10,
+      "title": "Trend in the population, and estimating the variance",
+      "objective": "Rank stratified, systematic and simple random sampling when the values follow a linear trend, and list the variance estimators for a systematic sample.",
+      "blocks": [
+        {
+          "t": "formula",
+          "h": "A linear trend",
+          "body": "Let the ordered values be y_i=i for i=1, …, N=nk. Systematic sampling has k equally likely samples whose means differ by one per start, so V_sys=(k²−1)/12. Stratified sampling with one unit drawn at random in each of the n blocks of k has V_st=(k²−1)/(12n). SRSWOR has V_ran=(k−1)(N+1)/12.\nSo V_st<V_sys<V_ran. Example n=6, k=5, N=30: 0.333, 2.000, 10.333 (all three checked by enumeration)."
+        },
+        {
+          "t": "def",
+          "h": "Why that order",
+          "body": "A trend makes neighbouring values alike, so systematic sampling spreads the sample over the whole range and beats SRS. Stratified sampling does better still because the n random offsets partly cancel; systematic sampling uses one shared offset."
+        },
+        {
+          "t": "step",
+          "h": "Four ways to estimate the variance",
+          "body": "The sample is in effect one cluster, so no unbiased estimate of its variance exists. Four approximations are in use.\n(1) Treat the sample as SRS: (1/n−1/N)s². It can overstate badly under a trend. Example (y=i, n=6, k=5): estimate 11.67 against true 2.00.\n(2) Successive differences: (1/n−1/N)Σ(y_{j+1}−y_j)²/(2(n−1)). It is nearly right under a trend: 1.67 against 2.00, though biased.\n(3) Balanced differences: a second-order contrast y_{j−1}/2−y_j+y_{j+1}/2, whose squares are summed, divided by 1.5(n−2) and multiplied by (1/n−1/N). The 1.5 is the sum of the squared weights, ¼+1+¼. It removes a straight trend exactly, so for y=i it gives 0 against the true 2.00.\n(4) Interpenetrating subsamples: split into c groups, take the variance of the group means, Σ(ȳ_t−ȳ)²/(c(c−1)). Works if the groups were drawn independently."
+        }
+      ],
+      "ask": {
+        "q": "Why is the SRS variance formula a poor guide for a systematic sample from a trending list?",
+        "nudge": "Neighbouring values are alike, so the sample carries more than SRS would."
+      }
+    },
+    {
+      "kind": "theory",
+      "id": "s14",
+      "mins": 9,
+      "title": "When N is not a multiple of nk",
+      "objective": "Handle a systematic sample whose size varies and whose ordinary mean is biased.",
+      "blocks": [
+        {
+          "t": "def",
+          "h": "What goes wrong",
+          "body": "If N≠nk, the k possible samples do not all have n units: some have n and some n+1. The sample mean is then a ratio of random quantities and is biased.\nExample: N=11, k=3, y=(4, 9, 5, 12, 8, 20, 7, 15, 11, 6, 18). Samples from starts 1, 2, 3 have sizes 4, 4, 3. Ȳ=10.4545 but the average of the three sample means is 10.5833."
+        },
+        {
+          "t": "formula",
+          "h": "An unbiased estimator",
+          "body": "ȳ*=(k/N)Σ_j y_ij (the sample total times k/N). Each unit is in the sample with probability 1/k, so E(ȳ*)=Ȳ. In the example the three estimates are 7.909, 13.636 and 9.818, averaging 10.4545. The price is a larger variance when the sample size varies."
+        },
+        {
+          "t": "step",
+          "h": "Circular systematic sampling",
+          "body": "Choose k as the integer nearest N/n and take the start at random from 1, …, N, wrapping round the end of the list. Check that (n−1)k<N, so that no unit repeats. Every start gives exactly n units, and every unit is reached from exactly n starts, so each has inclusion probability n/N and the ordinary mean is unbiased.\nExample: N=11, n=4, k=3: all 11 samples have 4 units and their means average 10.4545."
+        }
+      ],
+      "ask": {
+        "q": "Why is ȳ* unbiased even though the sample size changes?",
+        "nudge": "Each unit is included with probability 1/k, whatever the start."
+      }
+    },
+    {
       "kind": "summary",
       "id": "s11",
       "mins": 6,
@@ -1328,7 +1384,9 @@
       "A single systematic sample generally cannot provide an unbiased design-based variance estimate because many pairwise inclusion probabilities are zero.",
       "Circular: choose R from 1,…,N and take every kth unit modulo N.",
       "Circular π_i=n/N; each unit appears in n of the N possible starts.",
-      "Circular sample mean is unbiased; the usual sample variance is not generally unbiased for S²."
+      "Circular sample mean is unbiased; the usual sample variance is not generally unbiased for S².",
+      "Linear trend: V_st=(k²−1)/(12n) < V_sys=(k²−1)/12 < V_ran=(k−1)(N+1)/12. Variance estimators: SRS-style, successive differences, balanced differences, subsamples.",
+      "N≠nk: the plain mean is biased; (k/N)Σy is unbiased. Circular sampling gives exactly n units per start."
     ],
     "cards": [
       [
@@ -1438,5 +1496,5 @@
     "retestDays": 7,
     "note": "Platform settings, not an NTA rule."
   },
-  "provenance": "v1.15, December 2026: explanations added where a new reader would get stuck. v1.14, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.13, December 2026: statements corrected after a second reading of every lesson. v1.12, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.11, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.10, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v1.8, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t5. Practice questions are original, not official PYQs. Worked samples, probabilities and design-variance calculations are independently recomputed in verify_sampling_t5.py. Assumptions: linear systematic design, N=nk and a uniform random start from 1,…,k. A circular-systematic extension covers the supplied CSIR-UGC NET Estimation PDF, printed Question 37 (26 November 2020), with a design-based explanation."
+  "provenance": "v1.16, January 2027: scenes added for a linear-trend population, the four variance estimators and the case where N is not a multiple of nk. Source: Survey Sampling Lecture by Prof.Shalabh.pdf, pp. 206-214. Every formula and every number in the new scenes is checked by verify_survey_sampling.py (exact enumeration of all samples where the result is exact, a fixed-seed simulation where it is a first-order approximation). v1.15, December 2026: explanations added where a new reader would get stuck. v1.14, December 2026: a picture for each teaching section that had none (visuals_line.py). v1.13, December 2026: statements corrected after a second reading of every lesson. v1.12, December 2026: the main formula taken apart piece by piece, with a computed example (visuals_parts.py). v1.11, December 2026: an overview that opens with the idea, a small worked picture and a study route (teach_overview.py). v1.10, December 2026: real-world cases set out in steps, with the idea at work named (teach_cases.py). v1.9, December 2026: checked against the redesign brief: a slider from another subject removed and this topic drawn instead (visuals_prompt.py). v1.8, December 2026: the maths of each solution step put on its own line (teach_scenario_sums.py). v1.7, December 2026: paragraphs over 60 words cut into shorter ones (teach_split60.py). v1.6, December 2026: a reason added to every solution step that had none (teach_whys.txt). v1.5, December 2026: decision diagram added to the revision scene (visuals_decisions.py). v1.4, December 2026: maths-dense passages set with one relation to a line, figures recomputed (teach_dense2.py). v1.3, December 2026: teaching passages over 90 words set as one idea per line, algebra on its own lines (teach_passages.py). v1.3, December 2026: teaching rewrite (teach_misc1.py): the closing question, worded the same in nine lessons, now asks about this lesson. v1.2, December 2026: visuals added: start animation, circular means, SRS vs systematic compare, periodic frame; all starts enumerated Author-created lesson for UGC NET Statistics Paper 2, Unit III-A, topic sampling-t5. Practice questions are original, not official PYQs. Worked samples, probabilities and design-variance calculations are independently recomputed in verify_sampling_t5.py. Assumptions: linear systematic design, N=nk and a uniform random start from 1,…,k. A circular-systematic extension covers the supplied CSIR-UGC NET Estimation PDF, printed Question 37 (26 November 2020), with a design-based explanation."
 }
