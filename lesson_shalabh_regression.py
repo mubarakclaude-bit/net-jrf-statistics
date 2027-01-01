@@ -6,7 +6,7 @@ import json
 import verify_shalabh_regression as V
 
 SRC = "IIT Kanpur regression notes (intake 6bddfc85624e)"
-f2, f3, f4 = V.f2, V.f3, V.f4
+f2, f3, f4 = [lambda v, f=f: f(v).replace("-", "−") for f in (V.f2, V.f3, V.f4)]
 
 def W(id, title, objective, problem, steps, after, qa):
     return {"kind": "worked", "id": id, "mins": 7, "ext": True, "title": title, "objective": objective,
@@ -52,14 +52,14 @@ new["rg1"] = [W("inflw", "Worked: leverage, studentized residual, PRESS and Cook
    "Judge one suspicious point with the hat diagonal and the residual-based measures.",
    f"Eight points x = 1..8, y = 2.1, 3.9, 6.2, 7.8, 10.1, 12.2, 13.8, 22. Look at the last point (p = 2 coefficients).",
    [("Leverage.", f"h₈₈ = {f3(c['h'])}; the cut-off 2p/n = {f2(c['cut'])}\nΣh_ii = {c['hsum']:.0f} = p",
-     "The last x is far from the others, so its leverage is well above the average p/n = 0.25."),
+     "The last x sits at the end of the range, so its leverage is above the average p/n = 0.25, but still below the cut-off."),
     ("Raw residual and its variance.", f"e₈ = {f3(c['e'])}, s² = {f3(c['s2'])}\nvar(e₈) = σ²(1 − h₈₈)",
      "Residuals at high-leverage points have smaller variance, so raw sizes mislead."),
     ("Internally studentized residual.", f"r₈ = e₈/√(s²(1 − h₈₈)) = {f3(c['r'])}", "Divides by the estimated standard deviation of that residual."),
     ("PRESS residual and R-student.", f"e₈/(1 − h₈₈) = {f3(c['press'])}\nt₈ = {f3(c['rs'])} with n − p − 1 = 5 df",
      "PRESS is the error of predicting the point from a fit that leaves it out. R-student uses s without the point."),
     ("Cook's distance.", f"D₈ = (r₈²/p)·h₈₈/(1 − h₈₈) = {f3(c['D'])}", "A value above 1 marks a point that moves the fit a lot.")],
-   "High leverage says the point can pull; a large residual says it did. Cook's D combines both.",
+   "Leverage says how strongly a point can pull the fit; the studentized residual says how far the point lies from it. Cook's D combines both. Here the leverage alone raises no alarm, yet D is well above 1.",
    ("Can a point have high leverage and a small residual?", "Yes, when it lies on the line the others define."))]
 
 d = V.ridge()
@@ -67,7 +67,7 @@ new["rg5"] = [W("ridgew", "Worked: ridge regression shrinks unstable coefficient
    "Compute ridge estimates for two highly correlated standardised regressors.",
    "Two standardised regressors have correlation 0.9, and correlations with y of 0.8 and 0.5. Solve (R + kI)b = r for k = 0, 0.1, 0.5.",
    [("Variance inflation.", f"VIF = 1/(1 − 0.81) = {f2(d['vif'])}", "Each ordinary coefficient variance is over five times larger than with uncorrelated regressors."),
-    ("Ordinary least squares (k = 0).", f"b = ({f3(d['b'][0.][0])}, {f3(d['b'][0.][1])})", "A negative weight on a regressor that correlates +0.5 with y is a sign of instability."),
+    ("Ordinary least squares (k = 0).", f"b = ({f3(d['b'][0.][0])}, {f3(d['b'][0.][1])})", "The second weight is negative although that regressor correlates +0.5 with y. Near-collinear regressors often give such sign changes."),
     ("Add k = 0.1 to the diagonal.", f"b = ({f3(d['b'][.1][0])}, {f3(d['b'][.1][1])})", "Adding k to the diagonal stabilises the inverse and pulls the values toward 0."),
     ("Add k = 0.5.", f"b = ({f3(d['b'][.5][0])}, {f3(d['b'][.5][1])})", "Shrinkage is stronger. The estimate is now biased, but its variance is much smaller.")],
    "Choose k where the ridge trace flattens. The bias grows with k while the variance falls, so some k gives a smaller mean squared error than OLS.",
